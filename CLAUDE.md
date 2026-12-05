@@ -36,7 +36,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Adresses e-mail de `nautilink.org` : rôle de chacune (`contact@` public, `nautilink@` expéditeur du serveur), réglages OVH | `docs/etudes/adresses-email.md` |
 | Cartes et données du SHOM sur la carte du Web : licences, WMTS | `docs/etudes/shom-cartes.md` |
 | Plusieurs versions de l'Application web : déploiement, compatibilité | `docs/etudes/versions-web.md` |
-| Étude du look de l'application mobile de décembre 2026 : diagnostic de la 0.5.23, 10 propositions, atelier interactif | `docs/etudes/etudeLook2dec/` (`index.html`, `atelier.html`, `evolution-0.5.23.md`, `atelier.md`), D-232 |
+| Étude du look de l'application mobile de décembre 2026 : diagnostic de la 0.5.23, 10 propositions, atelier interactif | `docs/etudes/etudeLook2dec/` (`index.html`, `atelier.html`, `evolution-0.5.23.md`, `atelier.md`), D-232 (thème clair annulé, D-243) |
 | Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture) et sur Google Play (Android : compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |
 
 ## Ordre de priorité en cas d'écart

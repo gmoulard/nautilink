@@ -186,26 +186,26 @@ Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautil
 |------|-------------|---------------------|
 | Titres, texte, marque | bleu marine `#0B2A55` | rouge clair `#FFB3B3` |
 | Texte secondaire | `#4A6380` | rouge `#FF9A9A` |
-| Fond de page | bleu `#60BDFB` ([D-232](07-decisions.md#d-232) ; avant : dégradé ciel `#DDEFFB` vers `#F4FAFE`) | `#0F3A60` vers `#0B2E4F` |
-| Cartes, champs | bleu clair `#AAE8FD` (D-232), coins arrondis (16 à 18 px), ombre douce | `#124A6E` |
-| Filets | `#C2E4FF` (D-232) | `#24577F` |
+| Fond de page | dégradé ciel `#DDEFFB` vers `#F4FAFE` (le bleu `#60BDFB` de [D-232](07-decisions.md#d-232) est annulé par [D-243](07-decisions.md#d-243)) | `#0F3A60` vers `#0B2E4F` |
+| Cartes, champs | blanc, coins arrondis (16 à 18 px), ombre douce | `#124A6E` |
+| Filets | `#D6E6F2` | `#24577F` |
 | Boutons | palette unique du tableau « Boutons » ci-dessous ([D-207](07-decisions.md#d-207)) ; le turquoise `#17A2B0` reste pour les traits, soulignés et décors | idem |
-| Liens | bleu `#004FA8` (D-232) | `#8FC8FF` |
+| Liens | bleu `#1565C0` | `#8FC8FF` |
 | SOS | rouge `#D94343` | `#E35D5D` |
 | Avertissement bêta | site : texte rouge `#B3261E` sur rose `#FDE8E8`, précédé de ⚠ ; application mobile et Application web : plus de bandeau, lien « Version bêta » du pied de page ([D-178](07-decisions.md#d-178)) | `#FFB4AB` sur `#3A1518` |
 
 
-**Boutons** ([D-207](07-decisions.md#d-207), couleurs du thème clair de [D-232](07-decisions.md#d-232)) : une seule palette pour le site vitrine (`site/style.css`, `site/memo.css`), l'Application web et l'espace administrateur (`server/web/static/style.css`) et l'application mobile (`app/lib/theme.dart`). Boutons en pilule.
+**Boutons** ([D-207](07-decisions.md#d-207) ; thème clair d'avant [D-232](07-decisions.md#d-232), remis par [D-243](07-decisions.md#d-243)) : une seule palette pour le site vitrine (`site/style.css`, `site/memo.css`), l'Application web et l'espace administrateur (`server/web/static/style.css`) et l'application mobile (`app/lib/theme.dart`). Boutons en pilule.
 
 | Bouton | Thème clair | Thème sombre | Contraste du texte |
 |--------|-------------|--------------|--------------------|
-| Action (« Démarrer navigation », « Enregistrer »…) et bouton choisi (page ouverte d'un menu, choix sélectionné) | bleu nuit `#343A89`, texte blanc | `#7B83FF`, texte `#08172A` | 9,9:1 ; 5,6:1 |
-| Non choisi (autres entrées d'un menu, choix non sélectionné) | violet `#4F57C9`, texte blanc | `#3B428F`, texte blanc | 5,9:1 ; 8,9:1 |
+| Action (« Démarrer navigation », « Enregistrer »…) et bouton choisi (page ouverte d'un menu, choix sélectionné) | turquoise foncé `#0B7F86`, texte blanc | `#7B83FF`, texte `#08172A` | 4,8:1 ; 5,6:1 |
+| Non choisi (autres entrées d'un menu, choix non sélectionné) | turquoise clair `#D9F2F3`, texte bleu marine `#0B2A55` | `#3B428F`, texte blanc | 12,2:1 ; 8,9:1 |
 | SOS (« SOS - Mayday »), incident (« PAN - Incident ») et détresse (« Copier le message » du MAYDAY) ; suppressions (« Supprimer le compte »…) | rouge `#D94343` ; sur turquoise clair, texte rouge foncé `#B3261E` | `#E35D5D` ; texte `#FFB4AB` | — ; 5,6:1 ; 5,4:1 |
 
-Le bleu des liens `#004FA8` (sombre `#8FC8FF`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte), sauf l'exception de D-232 sur le fond bleu (texte secondaire, liens, contour du bouton rouge, [RG-PRM-05](02-regles-metier.md#rg-prm-05)).
+Le bleu des liens `#1565C0` (sombre `#8FC8FF`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte).
 
-**Thème clair du 2026-12-05** ([D-232](07-decisions.md#d-232), troisième atelier du look, [étude](etudes/etudeLook2dec/README.md)) : les couleurs ci-dessus valent pour l'application mobile (`app/lib/theme.dart`), l'Application web et l'espace administrateur (`server/web/static/style.css`), le site vitrine (`site/style.css`, `site/memo.css`). Texte du bandeau de l'application et de l'en-tête de l'Application web en blanc sur un voile sombre. Application mobile : texte à 95 %, boutons de 48 px (action) et 46 px (non choisi), une icône par entrée du menu ⋮, filet avant « Se déconnecter ».
+**Thème clair du 2026-12-05 annulé** ([D-243](07-decisions.md#d-243)) : la palette bleue de [D-232](07-decisions.md#d-232) (fond `#60BDFB`, cartes `#AAE8FD`, boutons `#343A89` et `#4F57C9`, liens `#004FA8`, filets `#C2E4FF`), le texte blanc du bandeau, le texte à 95 %, les boutons moins hauts et les icônes du menu ⋮ sont retirés de l'application mobile, de l'Application web, de l'espace administrateur et du site vitrine : thème clair de la 0.5.23, ci-dessus. Application mobile : texte à 92 %, boutons de 50 px (action) et 48 px (non choisi), menu ⋮ sans icônes ([D-178](07-decisions.md#d-178)). Le thème sombre de [D-235](07-decisions.md#d-235) reste.
 
 - **Typographie** : Inter partout ; titres en Inter ExtraBold (800), resserrés ; signature « Your sea, your safety, your story. » en Inter italique.
 - **En-tête** : logo en carré arrondi devant « NautiLink » en gras, signature à côté ; barre blanche translucide, fixée en haut. Site : fond d'eau (`docs/etudes/fondEau.png`) sous un voile, depuis le 2026-11-30 ; en-tête blanc, logo de 64 px, nom en gros, signature en italique dessous, mention « Version bêta », menu en boutons pilule avec icône maison (section visible en bouton choisi) et bouton « Utiliser » ; fixé en haut sur ordinateur seulement. Application web : en-tête à la largeur de la page sur la photo du voilier (`site/assets/mer-voilier.jpg`), non fixé, fond d'eau (`docs/etudes/fondEau.png`) sous un panneau blanc qui porte le contenu, et sur les écrans d'accès en-tête blanc puis photo à la largeur de la page sur ordinateur (TODO-6.21, 2026-11-30) ; logo de 52 px, menu en boutons pilule (page ouverte en bouton choisi, autres entrées en bouton non choisi, tableau « Boutons ») ; replié derrière « Menu » sur un téléphone, boutons empilés ([D-178](07-decisions.md#d-178)).

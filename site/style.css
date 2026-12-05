@@ -1,31 +1,31 @@
 /* Feuille du site de présentation NautiLink, page unique index.html (D-192) et pages de renvoi ; le mémo sécurité en mer a ses styles dans memo.css, chargé avant, aussi recopié dans l'application (D-161, RG-SOS-22).
    Identité graphique du 2026-11-26 (D-157) et mise en page de l'étude docs/etudes/Nautilinkimages261126.png (D-161) :
-   valeurs dans docs/05-identite-marque.md §15 ; thème clair du 2026-12-05 (atelier du look, D-232). */
+   valeurs dans docs/05-identite-marque.md §15. */
 :root {
   --navy: #0B2A55;
   --teal: #17A2B0;
-  --action: #343A89;
-  --action-hover: #2A2F70;
+  --action: #0B7F86;
+  --action-hover: #096A70;
   --action-fg: #FFFFFF;
-  --choice: #4F57C9;      /* bouton non choisi (D-207, D-232) */
-  --choice-hover: #4148B5;
-  --choice-fg: #FFFFFF;
-  --link: #004FA8;
-  --icon: #004FA8;
+  --choice: #D9F2F3;      /* bouton non choisi (D-207) */
+  --choice-hover: #C2EAEC;
+  --choice-fg: #0B2A55;
+  --link: #1565C0;
+  --icon: #1565C0;
   --alert: #D94343;
   --alert-text: #B3261E;
   --alert-bg: #FDE8E8;
   --alert-line: #F6C6C6;
   --sky: #DDEFFB;
-  --page: #60BDFB;
+  --page: #F4FAFE;
   /* Image de fond et du bandeau (docs/assets/canetteMer.png, copie réduite assets/canette-mer.jpg, 2026-11-30) :
      à la largeur de la page, sur la longueur nécessaire ; voile clair sous le bandeau pour la lisibilité. */
   --bas-bandeau: calc(140px + clamp(380px, 44vw, 560px));
-  --voile: linear-gradient(rgba(96,189,251,0) 0, rgba(96,189,251,0) var(--bas-bandeau), rgba(96,189,251,.72) calc(var(--bas-bandeau) + 120px));
-  --surface: #AAE8FD;
+  --voile: linear-gradient(rgba(244,250,254,0) 0, rgba(244,250,254,0) var(--bas-bandeau), rgba(244,250,254,.72) calc(var(--bas-bandeau) + 120px));
+  --surface: #FFFFFF;
   --fg: #0B2A55;
   --muted: #4A6380;
-  --line: #C2E4FF;
+  --line: #D6E6F2;
   --sea-1: #4D9BD6;
   --sea-2: #1F6FB5;
   --sea-3: #0D4F8C;

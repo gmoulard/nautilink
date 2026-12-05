@@ -4,16 +4,13 @@
    Boutons : palette unique de l'application mobile, de l'Application web et
    de l'administration (D-207, docs/05-identite-marque.md §15, « Boutons ») :
    action et choisi (page ouverte du menu, filtre choisi) en turquoise foncé,
-   non choisi en turquoise clair ; le bleu ne sert qu'aux liens ; SOS en rouge.
-   Thème clair du 2026-12-05 (atelier du look, D-232) : fond bleu #60BDFB,
-   cartes #AAE8FD, actions bleu nuit #343A89, non choisi violet #4F57C9 en
-   texte blanc, liens #004FA8, filets #C2E4FF ; thème sombre inchangé. */
+   non choisi en turquoise clair ; le bleu ne sert qu'aux liens ; SOS en rouge. */
 :root {
-  --fond: #60BDFB; --bandeau: rgba(255,255,255,.82); --surface: #AAE8FD; --texte: #0B2A55; --texte2: #4A6380;
-  --filet: #C2E4FF; --lien: #004FA8; --action: #343A89; --bouton: #343A89; --sur-action: #FFFFFF; --sos: #D94343; --beta: #FDE8E8;
-  --sur-beta: #B3261E; --ok: #343A89; --ciel: #DDEFFB; --ombre: 0 6px 20px rgba(11,42,85,.08);
+  --fond: #FFFFFF; --bandeau: rgba(255,255,255,.82); --surface: #FFFFFF; --texte: #0B2A55; --texte2: #4A6380;
+  --filet: #D6E6F2; --lien: #1565C0; --action: #0B7F86; --bouton: #0B7F86; --sur-action: #FFFFFF; --sos: #D94343; --beta: #FDE8E8;
+  --sur-beta: #B3261E; --ok: #0B7F86; --ciel: #DDEFFB; --ombre: 0 6px 20px rgba(11,42,85,.08);
   /* Menu et choix (D-207) ; pied de page du site vitrine (site/style.css, D-161). */
-  --menu: #4F57C9; --sur-menu: #FFFFFF; --menu-actif: #343A89; --sur-menu-actif: #FFFFFF;
+  --menu: #D9F2F3; --sur-menu: #0B2A55; --menu-actif: #0B7F86; --sur-menu-actif: #FFFFFF;
   --pied: #0D4F8C; --sur-pied: #E6F0F5; --rayon: 18px;
 }
 @media (prefers-color-scheme: dark) {
@@ -99,7 +96,7 @@ footer .construction { font-size: .75rem; }
 textarea, input[type=date] { width: 100%; padding: 8px 12px; font: inherit; color: var(--texte);
   background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; }
 .admin header { background: var(--texte); }
-.admin header .marque, .admin header .signature { color: #FFFFFF; }
+.admin header .marque, .admin header .signature { color: var(--fond); }
 .admin nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px;
   background: var(--menu); color: var(--sur-menu); }
 .admin nav a:hover { text-decoration: none; filter: brightness(.96); }
@@ -322,12 +319,12 @@ body { background: url("canette-mer.jpg") center top / 100% auto no-repeat, #227
    sur un fond bleu clair. */
 body.fond-perso { background: url("../fond-ecran") center top / 100% auto no-repeat, #CFE8F8; }
 header { position: static; padding: 16px 16px 14px; border-bottom: 0; box-shadow: none;
-  background: linear-gradient(180deg, rgba(11,42,85,.4) 0, rgba(11,42,85,0) 75%); }
-header .marque, header .signature { color: #FFFFFF; text-shadow: 0 1px 3px rgba(11,42,85,.75); }
+  background: linear-gradient(180deg, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 75%); }
+header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(255,255,255,.7); }
 body:not(.admin) header nav { padding-top: 24px; }
 /* Bandeau : le voilier (jusqu'à 15 % de la largeur depuis le haut de la
    photo recadrée par l'utilisateur) reste visible au-dessus du panneau. */
-main { margin-top: clamp(0px, calc(16vw - 80px), 300px); background: rgba(96,189,251,.95);
+main { margin-top: clamp(0px, calc(16vw - 80px), 300px); background: rgba(255,255,255,.95);
   border-radius: var(--rayon); box-shadow: var(--ombre); }
 /* Écrans d'accès : le bandeau est celui de la page ; la carte du formulaire
    est posée dessous. */
@@ -346,7 +343,7 @@ body:has(.acces) main { margin-top: 0; background: transparent; box-shadow: none
   .acces-corps { position: relative; padding-top: 20px; }
 }
 @media (max-width: 720px) { body:not(.admin) header nav { padding-top: 0; } main { margin-top: 0; }
-  header { background: linear-gradient(180deg, rgba(11,42,85,.45) 0, rgba(11,42,85,.25) 100%); } }
+  header { background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.45) 100%); } }
 /* Log de nav : fenêtre d'aperçu à droite de la ligne, au-dessus si la place
    manque en bas de l'écran (static/log.js). */
 @media (min-width: 721px) { .bulle { left: auto; right: 16px; } }

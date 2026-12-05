@@ -194,30 +194,19 @@ class HomeScreen extends StatelessWidget {
       },
       // Autres écrans (cahier des charges §5.5, TODO-5.7).
       itemBuilder: (_) => [
-        _entree(demo, 'contacts', Icons.people_outline, l.menuContacts),
-        _entree(demo, 'params', Icons.settings_outlined, l.menuSettings),
-        _entree(demo, 'quota', Icons.credit_card, l.menuQuota),
+        PopupMenuItem(value: 'contacts', child: Text(l.menuContacts)),
+        PopupMenuItem(value: 'params', child: Text(l.menuSettings)),
+        PopupMenuItem(value: 'quota', child: Text(l.menuQuota)),
         if (demo)
           PopupMenuItem(value: 'web', child: Text(l.menuDashboard))
         else ...[
           // Vue ami : navigations des amis dans « Navigations
           // enregistrées » (RG-IOS-05, RG-AND-09, D-234).
-          _entree(
-            false,
-            'sos',
-            Icons.notifications_active_outlined,
-            l.menuSosHistory,
-          ),
+          PopupMenuItem(value: 'sos', child: Text(l.menuSosHistory)),
           // « Mon compte » (D-239), avant « Assistance » comme sur le Web.
-          _entree(
-            false,
-            'compte',
-            Icons.account_circle_outlined,
-            l.menuAccount,
-          ),
-          _entree(false, 'assistance', Icons.help_outline, l.menuAssistance),
-          const PopupMenuDivider(),
-          _entree(false, 'logout', Icons.logout, l.logout),
+          PopupMenuItem(value: 'compte', child: Text(l.menuAccount)),
+          PopupMenuItem(value: 'assistance', child: Text(l.menuAssistance)),
+          PopupMenuItem(value: 'logout', child: Text(l.logout)),
         ],
       ],
     );
@@ -801,23 +790,3 @@ class _BoutonAbonnementState extends State<BoutonAbonnement> {
     );
   }
 }
-
-/// Entrée du menu ⋮ avec son icône (D-232) ; la démonstration, figée
-/// (D-144), garde ses entrées sans icône.
-PopupMenuItem<String> _entree(
-  bool demo,
-  String valeur,
-  IconData icone,
-  String texte,
-) => PopupMenuItem(
-  value: valeur,
-  child: demo
-      ? Text(texte)
-      : Row(
-          children: [
-            Icon(icone, size: 20),
-            const SizedBox(width: 12),
-            Flexible(child: Text(texte)),
-          ],
-        ),
-);

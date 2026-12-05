@@ -7,24 +7,21 @@ import 'data.dart';
 import 'l10n/app_localizations.dart';
 
 /// Couleurs de l'identité graphique du 2026-11-26 (docs/05-identite-marque.md
-/// §15, D-157), qui remplace le design « Radar de pluie » (D-69, D-70) ;
-/// thème clair du 2026-12-05 (atelier du look, D-232) ; thème sombre de D-97.
+/// §15, D-157), qui remplace le design « Radar de pluie » (D-69, D-70) ; thème
+/// sombre de D-97.
 class NlColors {
-  static const sky = Color(0xFF60BDFB); // fond des écrans (D-232)
+  static const sky = Color(0xFFF4FAFE); // fond des écrans
   static const skyTop = Color(0xFFDDEFFB); // haut du dégradé ciel
   static const ink = Color(0xFF0B2A55); // bleu marine : titres, texte
   static const ink2 = Color(0xFF4A6380); // texte secondaire
-  static const accent = Color(0xFF004FA8); // liens (D-232)
+  static const accent = Color(0xFF1565C0); // liens
   static const turquoise = Color(0xFF17A2B0); // traits, décors
-  static const button = Color(0xFF343A89); // boutons d'action (D-232)
-  // Palette unique des boutons (D-207, §15 « Boutons », couleurs de D-232) :
-  // action et choisi en [button], non choisi en [choice] ; le bleu [accent]
-  // reste aux liens.
-  static const choice = Color(0xFF4F57C9); // bouton non choisi, texte blanc
-  static const onChoice = white;
-  static const line = Color(0xFFC2E4FF);
-  // Cartes et champs du thème clair (D-232).
-  static const surface = Color(0xFFAAE8FD);
+  static const button = Color(0xFF0B7F86); // boutons : contraste AA (D-161)
+  // Palette unique des boutons (D-207, §15 « Boutons ») : action et choisi en
+  // [button], non choisi en [choice] ; le bleu [accent] reste aux liens.
+  static const choice = Color(0xFFD9F2F3); // bouton non choisi
+  static const onChoice = ink;
+  static const line = Color(0xFFD6E6F2);
   // Bleu clair sous un fond d'écran personnel (RG-PRM-08).
   static const fondPerso = Color(0xFFCFE8F8);
   // Thème sombre : version sombre de la palette bleue, textes en rouge
@@ -96,7 +93,7 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         onPrimary: dark ? NlColors.onAccentDark : NlColors.white,
         secondary: accent,
         error: dark ? NlColors.alertDark : NlColors.alert,
-        surface: dark ? NlColors.surfaceDark : NlColors.surface,
+        surface: dark ? NlColors.surfaceDark : NlColors.white,
         onSurface: fg,
         // Texte secondaire (sous-titres…) ; rouge en thème sombre (D-235).
         onSurfaceVariant: dark ? NlColors.ink2Dark : NlColors.ink2,
@@ -258,10 +255,10 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
     ),
   );
   if (!reel) return theme;
-  // D-178 : texte plus petit, formes plus rondes ; D-232 : texte à 95 %.
+  // D-178 : texte plus petit, formes plus rondes.
   final texte = Typography.englishLike2021
       .merge(theme.textTheme)
-      .apply(fontSizeFactor: .95);
+      .apply(fontSizeFactor: .92);
   final rond = BorderRadius.circular(22);
   return theme.copyWith(
     textTheme: texte.copyWith(
@@ -274,8 +271,7 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: theme.filledButtonTheme.style!.copyWith(
-        // D-232 : boutons un peu moins hauts.
-        minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+        minimumSize: const WidgetStatePropertyAll(Size.fromHeight(50)),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(
             fontFamily: kFont,
@@ -287,7 +283,7 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: theme.outlinedButtonTheme.style!.copyWith(
-        minimumSize: const WidgetStatePropertyAll(Size.fromHeight(46)),
+        minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(
             fontFamily: kFont,
@@ -417,13 +413,13 @@ class BandeauPhoto extends StatelessWidget {
             alignment: Alignment.topCenter,
             excludeFromSemantics: true,
           ),
-          // Voile sombre derrière le logo et le nom, en blanc (D-232).
+          // Ciel éclairci derrière le logo et le nom.
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment(.5, .2),
-                colors: [Color(0x800B2A55), Color(0x000B2A55)],
+                colors: [Color(0xB3F4FAFE), Color(0x00F4FAFE)],
               ),
             ),
           ),
@@ -451,14 +447,14 @@ class BandeauPhoto extends StatelessWidget {
                     children: [
                       Text(
                         'NautiLink',
-                        style: displayStyle(26, color: NlColors.white),
+                        style: displayStyle(26, color: NlColors.ink),
                       ),
                       Text(
                         'Your sea, your safety, your story.',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: NlColors.white,
+                          color: NlColors.ink,
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w500,
                         ),

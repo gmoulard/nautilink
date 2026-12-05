@@ -1,6 +1,6 @@
 # Étude du look de l'application mobile — décembre 2026
 
-Étude demandée le 2026-12-05 à partir des captures de l'application **0.5.23**. Statut : **tranché le 2026-12-05** ([D-232](../../07-decisions.md#d-232)) : l'utilisateur est parti du look actuel et l'a retouché dans l'atelier (palette bleue du thème clair), puis a demandé la version sombre de cette palette avec les textes en rouge ([D-235](../../07-decisions.md#d-235)) ; les propositions restent pour les ateliers suivants. Look en vigueur : [05-identite-marque.md §15](../../05-identite-marque.md).
+Étude demandée le 2026-12-05 à partir des captures de l'application **0.5.23**. Statut : **tranché le 2026-12-05** ([D-232](../../07-decisions.md#d-232)) : l'utilisateur est parti du look actuel et l'a retouché dans l'atelier (palette bleue du thème clair), puis a demandé la version sombre de cette palette avec les textes en rouge ([D-235](../../07-decisions.md#d-235)) ; le même jour, l'utilisateur a annulé ce thème clair sur l'application, l'Application web et le site ([D-243](../../07-decisions.md#d-243)) : retour au thème clair de la 0.5.23, thème sombre de D-235 gardé ; les propositions restent pour les ateliers suivants. Look en vigueur : [05-identite-marque.md §15](../../05-identite-marque.md).
 
 | Fichier | Contenu |
 |---------|---------|
