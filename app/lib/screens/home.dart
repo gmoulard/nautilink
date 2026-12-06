@@ -442,7 +442,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
   String? role; // vide : toutes
 
   /// Logs de nav ouverts ou fermés par le navigateur (D-246) ; sans choix,
-  /// seul le premier log de l'écran est ouvert.
+  /// seul le log du premier bateau du navigateur est ouvert.
   final Map<String, bool> ouverts = {};
   List<ResumeNavigation> amis = const [];
 
@@ -532,7 +532,9 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
       for (final (bateau, navigations) in logParBateau(liste))
         ...() {
           final cle = '$groupe|$bateau';
-          premier ??= cle;
+          // Seul le premier bateau du navigateur est ouvert ; ceux des
+          // amis sont fermés, même avec le filtre « Mes amis en mer ».
+          if (groupe == 'navigateur') premier ??= cle;
           final ouvert = ouverts[cle] ?? cle == premier;
           return [
             InkWell(

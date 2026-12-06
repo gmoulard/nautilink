@@ -58,10 +58,16 @@ void main() {
         // Navigations des amis sous les miennes, filtrables (D-234) ; seul
         // le premier log (bateau du navigateur) est ouvert (D-246).
         expect(find.text('Mistral — Glénan'), findsNothing);
+        // Filtre « Mes amis en mer » : les logs des amis restent fermés.
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Mes amis en mer'));
+        await attendre(tester);
+        expect(find.text('Mistral — Glénan'), findsNothing);
+        await tester.tap(find.text('Toutes'));
+        await attendre(tester);
         await tester.tap(find.text('Log de nav de Mistral'));
         await attendre(tester);
         expect(find.text('Mistral — Glénan'), findsOneWidget);
-        // Filtre « Mes amis en mer » : le log reste ouvert.
+        // Filtre « Mes amis en mer » : le log ouvert à la main le reste.
         await tester.tap(find.widgetWithText(ChoiceChip, 'Mes amis en mer'));
         await attendre(tester);
         expect(find.text('Mistral — Glénan'), findsOneWidget);
