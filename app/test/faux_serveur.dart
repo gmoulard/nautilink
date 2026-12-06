@@ -620,6 +620,8 @@ class FauxServeurNautiLink {
             'id': 'b1',
             'nom': 'Alizé',
             'type': 'voilier',
+            'longueurPieds': 31,
+            'largeurMetres': 3.2,
             'appareilAssocieId': associations['b1'],
           },
           {

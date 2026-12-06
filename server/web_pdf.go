@@ -126,8 +126,11 @@ func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]by
 		}
 		ligne("Nom", b.Nom)
 		ligne("Type", typ)
-		if b.LongueurMetres != nil {
-			ligne("Longueur", decimal(*b.LongueurMetres, 2)+" m")
+		if b.LongueurPieds != nil {
+			ligne("Longueur", decimal(*b.LongueurPieds, 2)+" pieds")
+		}
+		if b.LargeurMetres != nil {
+			ligne("Largeur", decimal(*b.LargeurMetres, 2)+" m")
 		}
 		ligne("Immatriculation", b.Immatriculation)
 		ligne("Port d'attache", b.PortAttache)

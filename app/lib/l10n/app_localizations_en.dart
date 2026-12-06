@@ -909,6 +909,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sosSmsBoatSize(
+    String name,
+    String type,
+    String length,
+    String width,
+    String registration,
+  ) {
+    return 'SOS $name, $type, length $length, beam $width, $registration.';
+  }
+
+  @override
+  String get unitFeet => 'ft';
+
+  @override
   String sosSmsPersons(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1270,9 +1284,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String range,
     String fuel,
     String speed,
+    String width,
     String draft,
   ) {
-    return 'SOS $name (continued). Home port: $port. Engine: $engine. Range: $range. Fuel: $fuel. Speed: $speed. Draught: $draft.';
+    return 'SOS $name (continued). Home port: $port. Engine: $engine. Range: $range. Fuel: $fuel. Speed: $speed. Beam: $width. Draught: $draft.';
   }
 
   @override
@@ -1421,6 +1436,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boatLength => 'Length';
+
+  @override
+  String get boatWidth => 'Beam';
 
   @override
   String get boatRegistration => 'Registration';

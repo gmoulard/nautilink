@@ -1651,6 +1651,24 @@ abstract class AppLocalizations {
     String registration,
   );
 
+  /// Premier SMS SOS de la vraie application : longueur en pieds, largeur en mètres (RG-SOS-07, D-244).
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS {name}, {type}, longueur {length}, largeur {width}, {registration}.'**
+  String sosSmsBoatSize(
+    String name,
+    String type,
+    String length,
+    String width,
+    String registration,
+  );
+
+  /// Unité de la longueur du bateau (D-244).
+  ///
+  /// In fr, this message translates to:
+  /// **'pieds'**
+  String get unitFeet;
+
   /// No description provided for @sosSmsPersons.
   ///
   /// In fr, this message translates to:
@@ -2199,7 +2217,7 @@ abstract class AppLocalizations {
   /// No description provided for @sosSmsSecond.
   ///
   /// In fr, this message translates to:
-  /// **'SOS {name} (suite). Port d\'attache : {port}. Moteur : {engine}. Autonomie : {range}. Carburant : {fuel}. Vitesse : {speed}. Tirant d\'eau : {draft}.'**
+  /// **'SOS {name} (suite). Port d\'attache : {port}. Moteur : {engine}. Autonomie : {range}. Carburant : {fuel}. Vitesse : {speed}. Largeur : {width}. Tirant d\'eau : {draft}.'**
   String sosSmsSecond(
     String name,
     String port,
@@ -2207,6 +2225,7 @@ abstract class AppLocalizations {
     String range,
     String fuel,
     String speed,
+    String width,
     String draft,
   );
 
@@ -2443,6 +2462,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Longueur'**
   String get boatLength;
+
+  /// No description provided for @boatWidth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur'**
+  String get boatWidth;
 
   /// No description provided for @boatRegistration.
   ///

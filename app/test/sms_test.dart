@@ -453,13 +453,33 @@ void main() {
       autonomie: '30 h',
       capaciteCarburantLitres: 40,
       vitesseNoeuds: 6.5,
+      largeurMetres: 3.2,
       tirantEauMetres: 1.8,
     );
     final t = sms.secondSos(b, 'Alizé');
+    expect(t, contains('Largeur : 3.2 m.'));
     expect(t, contains("Port d'attache : La Trinité-sur-Mer."));
     expect(t, contains('Carburant : 40 L.'));
     expect(t, contains('Vitesse : 6.5 nd.'));
     expect(t, contains("Tirant d'eau : 1.8 m."));
+  });
+
+  test('fiche bateau : longueur en pieds, largeur en mètres (D-244)', () {
+    final b = BateauNl.depuisJson({
+      'id': 'b1',
+      'nom': 'Alizé',
+      'longueurPieds': 31,
+      'largeurMetres': 3.2,
+    })!;
+    expect(b.longueurPieds, 31);
+    expect(b.largeurMetres, 3.2);
+    // Serveur d'avant D-244 : longueur en mètres convertie en pieds.
+    final ancien = BateauNl.depuisJson({
+      'id': 'b2',
+      'nom': 'Mistral',
+      'longueurMetres': 9.5,
+    })!;
+    expect(ancien.longueurPieds, 31.17);
   });
 
   test('avec la permission : SMS ordinaire envoyé automatiquement, avec la copie (D-158, RG-SMS-03)', () async {

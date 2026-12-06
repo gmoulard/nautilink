@@ -515,6 +515,7 @@ class SmsNavigation {
       v(b?.autonomie),
       n(b?.capaciteCarburantLitres, 'L'),
       n(b?.vitesseNoeuds, 'nd'),
+      n(b?.largeurMetres, 'm'),
       n(b?.tirantEauMetres, 'm'),
     );
   }

@@ -252,9 +252,10 @@ func (a *app) bateauxAdmin(ctx context.Context, recherche, proprietaire string, 
 
 func lireBateauAdmin(l pgx.CollectableRow) (bateauAdminJSON, error) {
 	var b bateauAdminJSON
-	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurMetres, &b.Immatriculation, &b.PortAttache,
-		&b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
+	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
+		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
 		&b.AppareilAssocieID, &b.AUnePhoto, &b.ProprietaireEmail)
+	b.longueurEnMetres()
 	return b, err
 }
 

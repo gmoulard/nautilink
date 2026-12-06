@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.15
+  version: 0.2.16
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1748,7 +1748,9 @@ components:
       properties:
         nom: {type: string}
         type: {type: string, enum: [voilier, moteur]}
-        longueurMetres: {type: number}
+        longueurPieds: {type: number, description: 'Longueur en pieds (RG-BAT-01, D-244).'}
+        largeurMetres: {type: number, description: 'Largeur en mètres (RG-BAT-01, D-244).'}
+        longueurMetres: {type: number, deprecated: true, description: 'Ancienne longueur en mètres, pour les applications d''avant D-244 : en lecture, calculée depuis `longueurPieds` ; en saisie, convertie en pieds si `longueurPieds` n''est pas envoyé.'}
         immatriculation: {type: string}
         portAttache: {type: string}
         moteur: {type: string}

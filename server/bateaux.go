@@ -32,7 +32,9 @@ type bateauJSON struct {
 	ProprietaireID          string   `json:"proprietaireId"`
 	Nom                     string   `json:"nom"`
 	Type                    string   `json:"type"`
-	LongueurMetres          *float64 `json:"longueurMetres,omitempty"`
+	LongueurPieds           *float64 `json:"longueurPieds,omitempty"`
+	LongueurMetres          *float64 `json:"longueurMetres,omitempty"` // calculée, pour les applications d'avant D-244
+	LargeurMetres           *float64 `json:"largeurMetres,omitempty"`
 	Immatriculation         string   `json:"immatriculation"`
 	PortAttache             string   `json:"portAttache"`
 	Moteur                  string   `json:"moteur"`
@@ -44,15 +46,29 @@ type bateauJSON struct {
 	AUnePhoto               bool     `json:"aUnePhoto"`
 }
 
-const colonnesBateau = `id, proprietaire_id, nom, type, longueur_metres, immatriculation, port_attache, moteur,
-	autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL`
+const colonnesBateau = `id, proprietaire_id, nom, type, longueur_pieds, largeur_metres, immatriculation, port_attache,
+	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL`
+
+// metresParPied : un pied international.
+const metresParPied = 0.3048
 
 func lireBateau(l pgx.Row) (bateauJSON, error) {
 	var b bateauJSON
-	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurMetres, &b.Immatriculation, &b.PortAttache,
-		&b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
+	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
+		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
 		&b.AppareilAssocieID, &b.AUnePhoto)
+	b.longueurEnMetres()
 	return b, err
+}
+
+// longueurEnMetres : longueur en mètres calculée depuis les pieds (D-244),
+// lue par les applications d'avant la longueur en pieds.
+func (b *bateauJSON) longueurEnMetres() {
+	b.LongueurMetres = nil
+	if b.LongueurPieds != nil {
+		m := math.Round(*b.LongueurPieds*metresParPied*100) / 100
+		b.LongueurMetres = &m
+	}
 }
 
 // estUUID : identifiant au format UUID, sans quoi PostgreSQL refuserait la
@@ -259,7 +275,10 @@ func appliquerFiche(b *bateauJSON, c champs, creation bool) error {
 			}
 		}
 	}
-	nombres := map[string]**float64{"longueurMetres": &b.LongueurMetres, "capaciteCarburantLitres": &b.CapaciteCarburantLitres,
+	// longueurMetres : ancien champ (avant D-244), converti en pieds ;
+	// longueurPieds l'emporte s'il est aussi envoyé.
+	nombres := map[string]**float64{"longueurPieds": &b.LongueurPieds, "largeurMetres": &b.LargeurMetres,
+		"longueurMetres": &b.LongueurMetres, "capaciteCarburantLitres": &b.CapaciteCarburantLitres,
 		"vitesseNoeuds": &b.VitesseNoeuds, "tirantEauMetres": &b.TirantEauMetres}
 	for nom, v := range nombres {
 		if c.a(nom) {
@@ -273,6 +292,14 @@ func appliquerFiche(b *bateauJSON, c champs, creation bool) error {
 			*v = n
 		}
 	}
+	if c.a("longueurMetres") && !c.a("longueurPieds") {
+		b.LongueurPieds = nil
+		if b.LongueurMetres != nil {
+			p := math.Round(*b.LongueurMetres/metresParPied*100) / 100
+			b.LongueurPieds = &p
+		}
+	}
+	b.longueurEnMetres()
 	if b.Nom == "" && (creation || c.a("nom")) {
 		return errInvalide("Indiquez le nom du bateau.")
 	}
@@ -285,16 +312,16 @@ func appliquerFiche(b *bateauJSON, c champs, creation bool) error {
 func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool) (bateauJSON, error) {
 	var requete string
 	if creation {
-		requete = `INSERT INTO bateaux (proprietaire_id, nom, type, longueur_metres, immatriculation, port_attache, moteur,
-			autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ` + colonnesBateau
+		requete = `INSERT INTO bateaux (proprietaire_id, nom, type, longueur_pieds, immatriculation, port_attache, moteur,
+			autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, largeur_metres)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ` + colonnesBateau
 	} else {
-		requete = `UPDATE bateaux SET nom = $2, type = $3, longueur_metres = $4, immatriculation = $5, port_attache = $6,
+		requete = `UPDATE bateaux SET nom = $2, type = $3, longueur_pieds = $4, immatriculation = $5, port_attache = $6,
 			moteur = $7, autonomie = $8, capacite_carburant_litres = $9, vitesse_noeuds = $10, tirant_eau_metres = $11,
-			modifie_le = now() WHERE id = $12 AND proprietaire_id = $1 RETURNING ` + colonnesBateau
+			largeur_metres = $12, modifie_le = now() WHERE id = $13 AND proprietaire_id = $1 RETURNING ` + colonnesBateau
 	}
-	args := []any{b.ProprietaireID, b.Nom, b.Type, b.LongueurMetres, b.Immatriculation, b.PortAttache, b.Moteur,
-		b.Autonomie, b.CapaciteCarburantLitres, b.VitesseNoeuds, b.TirantEauMetres}
+	args := []any{b.ProprietaireID, b.Nom, b.Type, b.LongueurPieds, b.Immatriculation, b.PortAttache, b.Moteur,
+		b.Autonomie, b.CapaciteCarburantLitres, b.VitesseNoeuds, b.TirantEauMetres, b.LargeurMetres}
 	if !creation {
 		args = append(args, b.ID)
 	}

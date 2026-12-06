@@ -151,7 +151,8 @@ class BateauNl {
     required this.nom,
     required this.type,
     this.appareilAssocieId,
-    this.longueurMetres,
+    this.longueurPieds,
+    this.largeurMetres,
     this.immatriculation,
     this.portAttache,
     this.moteur,
@@ -165,8 +166,10 @@ class BateauNl {
   final String type; // voilier ou moteur
   final String? appareilAssocieId; // RG-BAT-02
 
-  /// Repris dans le premier SMS SOS (RG-SOS-07).
-  final double? longueurMetres;
+  /// Repris dans le premier SMS SOS (RG-SOS-07) ; longueur en pieds,
+  /// largeur en mètres (D-244).
+  final double? longueurPieds;
+  final double? largeurMetres;
   final String? immatriculation;
 
   /// Repris dans le second SMS SOS (RG-SOS-08).
@@ -184,7 +187,14 @@ class BateauNl {
       nom: (j['nom'] as String?) ?? '',
       type: (j['type'] as String?) ?? 'voilier',
       appareilAssocieId: j['appareilAssocieId'] as String?,
-      longueurMetres: (j['longueurMetres'] as num?)?.toDouble(),
+      // Serveur d'avant D-244 : longueur en mètres, convertie en pieds.
+      longueurPieds:
+          (j['longueurPieds'] as num?)?.toDouble() ??
+          switch (j['longueurMetres']) {
+            final num m => (m / 0.3048 * 100).roundToDouble() / 100,
+            _ => null,
+          },
+      largeurMetres: (j['largeurMetres'] as num?)?.toDouble(),
       immatriculation: j['immatriculation'] as String?,
       portAttache: j['portAttache'] as String?,
       moteur: j['moteur'] as String?,
@@ -201,7 +211,8 @@ class BateauNl {
     'nom': nom,
     'type': type,
     'appareilAssocieId': appareilAssocieId,
-    'longueurMetres': ?longueurMetres,
+    'longueurPieds': ?longueurPieds,
+    'largeurMetres': ?largeurMetres,
     'immatriculation': ?immatriculation,
     'portAttache': ?portAttache,
     'moteur': ?moteur,

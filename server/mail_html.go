@@ -225,7 +225,7 @@ type positionMail struct {
 }
 
 // champsBateau : tableau du bateau des e-mails, avec les champs des SMS SOS
-// (RG-SOS-07, RG-SOS-08, RG-NOT-10) : nom, type, longueur, immatriculation,
+// (RG-SOS-07, RG-SOS-08, RG-NOT-10) : nom, type, longueur, largeur, immatriculation,
 // personnes à bord, chef de bord, dernière position avec son heure et son
 // lien Google Maps, puis les autres informations de la fiche bateau. Les
 // champs vides sont omis.
@@ -238,7 +238,8 @@ func champsBateau(l string, b bateauJSON, personnes *int, chef string, pos *posi
 	}
 	ajout("Bateau", "Boat", b.Nom)
 	ajout("Type", "Type", b.Type)
-	ajout("Longueur", "Length", nombreTexte(b.LongueurMetres, "m"))
+	ajout("Longueur", "Length", nombreTexte(b.LongueurPieds, enLangue(l, "pieds", "ft")))
+	ajout("Largeur", "Beam", nombreTexte(b.LargeurMetres, "m"))
 	ajout("Immatriculation", "Registration", b.Immatriculation)
 	if personnes != nil {
 		ajout("Personnes à bord", "People on board", fmt.Sprint(*personnes))

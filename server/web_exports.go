@@ -151,8 +151,11 @@ func exportYAML(d donneesNavigation) []byte {
 	y.texte(2, "nom", n.Bateau.Nom)
 	if b := n.Fiche; b != nil {
 		y.texte(2, "type", b.Type)
-		if b.LongueurMetres != nil {
-			y.champ(2, "longueurMetres", decimal(*b.LongueurMetres, 2))
+		if b.LongueurPieds != nil {
+			y.champ(2, "longueurPieds", decimal(*b.LongueurPieds, 2))
+		}
+		if b.LargeurMetres != nil {
+			y.champ(2, "largeurMetres", decimal(*b.LargeurMetres, 2))
 		}
 		y.texte(2, "immatriculation", b.Immatriculation)
 		y.texte(2, "portAttache", b.PortAttache)

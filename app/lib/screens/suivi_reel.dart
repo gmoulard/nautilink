@@ -142,7 +142,8 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                     title: Text(l.followBoatSheet),
                     children: [
                       for (final (t, k, u) in [
-                        (l.boatLength, 'longueurMetres', ' m'),
+                        (l.boatLength, 'longueurPieds', ' ${l.unitFeet}'),
+                        (l.boatWidth, 'largeurMetres', ' m'),
                         (l.boatRegistration, 'immatriculation', ''),
                         (l.boatHomePort, 'portAttache', ''),
                         (l.boatEngine, 'moteur', ''),

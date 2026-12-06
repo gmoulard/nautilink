@@ -49,15 +49,15 @@ func TestTitresMails(t *testing.T) {
 // avec le lien Google Maps, lien vers la navigation, lien « Comment se
 // désabonner », pied de page ; texte brut avec les mêmes informations (TS-NOT-10).
 func TestPresentationMail(t *testing.T) {
-	longueur, deux := 9.5, 2
-	b := bateauJSON{Nom: "Alizé", Type: "voilier", LongueurMetres: &longueur, Immatriculation: "LO 123", PortAttache: "Lorient"}
+	longueur, largeur, deux := 31.0, 3.2, 2
+	b := bateauJSON{Nom: "Alizé", Type: "voilier", LongueurPieds: &longueur, LargeurMetres: &largeur, Immatriculation: "LO 123", PortAttache: "Lorient"}
 	pos := &positionMail{lat: 47.5, lon: -3.25, heure: time.Date(2026, 12, 2, 14, 0, 0, 0, time.UTC)}
 	m := messageNL{langue: "fr", rouge: true, gras: []string{"ALERTE SOS envoyée par Paul.", "Appelez d'abord Paul."},
 		champs: champsBateau("fr", b, &deux, "Léa", pos, "", nil), lien: "https://exemple.org/nautilink/navigations/n1",
 		desabonnement: lienDesabonnement("https://exemple.org/nautilink", "fr")}
 	h := m.html()
 	for _, attendu := range []string{"background:" + fondRougeMail, "<strong>ALERTE SOS envoyée par Paul.</strong>", "<strong>Appelez d&#39;abord Paul.</strong>",
-		`border="0" style="border:none;border-collapse:collapse`, ">Longueur</td>", ">9.5 m</td>", ">Personnes à bord</td>", ">Chef de bord</td>",
+		`border="0" style="border:none;border-collapse:collapse`, ">Longueur</td>", ">31 pieds</td>", ">Largeur</td>", ">3.2 m</td>", ">Personnes à bord</td>", ">Chef de bord</td>",
 		">Port d&#39;attache</td>", `href="https://www.google.com/maps?q=47.50000,-3.25000"`, `href="https://exemple.org/nautilink/navigations/n1"`,
 		"Voir la navigation dans NautiLink", `href="https://exemple.org/nautilink/desabonnement"`, "Comment se désabonner",
 		`src="cid:logo@nautilink.org"`, "Mémo sécurité en mer", "Version bêta"} {

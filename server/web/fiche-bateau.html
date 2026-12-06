@@ -7,8 +7,10 @@
     <option value="voilier" {{if eq .Type "voilier"}}selected{{end}}>{{t "Voilier"}}</option>
     <option value="moteur" {{if eq .Type "moteur"}}selected{{end}}>{{t "Bateau à moteur"}}</option>
   </select></div>
-  <div><label for="longueurMetres">{{t "Longueur (m)"}}</label>
-  <input id="longueurMetres" name="longueurMetres" type="text" inputmode="decimal" value="{{nombre .LongueurMetres}}"></div>
+  <div><label for="longueurPieds">{{t "Longueur (pieds)"}}</label>
+  <input id="longueurPieds" name="longueurPieds" type="text" inputmode="decimal" value="{{nombre .LongueurPieds}}"></div>
+  <div><label for="largeurMetres">{{t "Largeur (m)"}}</label>
+  <input id="largeurMetres" name="largeurMetres" type="text" inputmode="decimal" value="{{nombre .LargeurMetres}}"></div>
   <div><label for="immatriculation">{{t "Immatriculation"}}</label>
   <input id="immatriculation" name="immatriculation" type="text" maxlength="200" value="{{.Immatriculation}}"></div>
   <div><label for="portAttache">{{t "Port d'attache"}}</label>

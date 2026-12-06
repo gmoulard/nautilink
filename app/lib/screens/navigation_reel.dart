@@ -1857,16 +1857,19 @@ class _SosReelScreenState extends State<SosReelScreen> {
         d.bateaux.where((x) => x.id == n?.bateauId).firstOrNull;
     final nom = b?.nom ?? n?.bateauNom ?? '';
     final type = b?.type == 'moteur' ? l.sosReelMotorboat : l.sosReelSailboat;
-    final longueur = b?.longueurMetres == null
+    // D-244 : longueur en pieds, largeur en mètres.
+    String mesure(double? x, String u) => x == null
         ? '—'
-        : '${b!.longueurMetres!.toStringAsFixed(1)} m';
+        : '${x.toStringAsFixed(x == x.roundToDouble() ? 0 : 1)} $u';
+    final longueur = mesure(b?.longueurPieds, l.unitFeet);
+    final largeur = mesure(b?.largeurMetres, 'm');
     final personnes = n?.personnesABord ?? d.session.dernierNombrePersonnes;
     final p = position?.$1;
     final coord = p == null
         ? ''
         : '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}';
     return [
-      l.sosSmsBoat(nom, type, longueur, b?.immatriculation ?? '—'),
+      l.sosSmsBoatSize(nom, type, longueur, largeur, b?.immatriculation ?? '—'),
       l.sosSmsPersons(personnes),
       // RG-SOS-07, D-221 : chef de bord s'il est connu du téléphone.
       if (n?.chefDeBord?.isNotEmpty ?? false) l.sosSmsChief(n!.chefDeBord!),

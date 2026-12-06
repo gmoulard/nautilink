@@ -273,7 +273,8 @@ var anglais = map[string]string{
 	"Associer ce téléphone": "Link this phone",
 	"Aucun téléphone : connectez-vous à l'application NautiLink sur votre téléphone pour l'associer.": "No phone: sign in to the NautiLink app on your phone to link it.",
 	"Retour aux bateaux":        "Back to boats",
-	"Longueur (m)":              "Length (m)",
+	"Longueur (pieds)":          "Length (ft)",
+	"Largeur (m)":               "Beam (m)",
 	"Immatriculation":           "Registration",
 	"Moteur":                    "Engine",
 	"Autonomie":                 "Range",
@@ -281,6 +282,7 @@ var anglais = map[string]string{
 	"Vitesse (nœuds)":           "Speed (knots)",
 	"Tirant d'eau (m)":          "Draught (m)",
 	"Longueur":                  "Length",
+	"Largeur":                   "Beam",
 	"Tirant d'eau":              "Draught",
 
 	// Démarrage

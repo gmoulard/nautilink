@@ -24,15 +24,23 @@ func TestBateaux(t *testing.T) {
 	if code, _ := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Alizé"}); code != 422 {
 		t.Fatalf("sans type : %d", code)
 	}
-	if code, _ := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Alizé", "type": "voilier", "longueurMetres": -2}); code != 422 {
+	if code, _ := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Alizé", "type": "voilier", "longueurPieds": -2}); code != 422 {
 		t.Fatalf("longueur négative : %d", code)
 	}
 	// Plusieurs bateaux par compte (RG-CPT-04), fiche complète (RG-BAT-01).
-	code, b1 := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Alizé", "type": "voilier", "longueurMetres": 9.5,
-		"immatriculation": "TL 123456", "portAttache": "Toulon", "moteur": "Yanmar 20 ch", "autonomie": "200 milles",
+	// Longueur en pieds, largeur en mètres (D-244).
+	code, b1 := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Alizé", "type": "voilier", "longueurPieds": 31,
+		"largeurMetres": 3.2, "immatriculation": "TL 123456", "portAttache": "Toulon", "moteur": "Yanmar 20 ch", "autonomie": "200 milles",
 		"capaciteCarburantLitres": 40, "vitesseNoeuds": 6.5, "tirantEauMetres": 1.6})
-	if code != 201 || b1["proprietaireId"] != e.id(j) || b1["longueurMetres"] != 9.5 || b1["aUnePhoto"] != false {
+	if code != 201 || b1["proprietaireId"] != e.id(j) || b1["longueurPieds"] != 31.0 || b1["largeurMetres"] != 3.2 ||
+		b1["longueurMetres"] != 9.45 || b1["aUnePhoto"] != false {
 		t.Fatalf("création : %d %v", code, b1)
+	}
+	// Ancien champ longueurMetres (applications d'avant D-244) : converti en pieds.
+	ancien := e.compte("ancien@exemple.org", "Ancien")
+	if code, b := e.appel("POST", "/bateaux", ancien, map[string]any{"nom": "Ancien", "type": "moteur", "longueurMetres": 9.5}); code != 201 ||
+		b["longueurPieds"] != 31.17 || b["longueurMetres"] != 9.5 {
+		t.Fatalf("ancien champ : %d %v", code, b)
 	}
 	_, b2 := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Mistral", "type": "moteur"})
 	id1, id2 := b1["id"].(string), b2["id"].(string)
@@ -152,16 +160,16 @@ func TestPagesWebBateaux(t *testing.T) {
 	if rec := n.envoyer("GET", "/nautilink/bateaux", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "pas encore de bateau") {
 		t.Fatalf("liste vide : %d", rec.Code)
 	}
-	rec := n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier", "longueurMetres": "abc"})
+	rec := n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier", "longueurPieds": "abc"})
 	if rec.Code != 422 || !strings.Contains(rec.Body.String(), "Alizé") {
 		t.Fatalf("saisie invalide : %d", rec.Code)
 	}
-	rec = n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier", "longueurMetres": "9,5", "portAttache": "Toulon"})
+	rec = n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier", "longueurPieds": "31,5", "largeurMetres": "3,2", "portAttache": "Toulon"})
 	if rec.Code != 303 {
 		t.Fatalf("ajout : %d %s", rec.Code, rec.Body.String())
 	}
 	fiche := strings.Split(rec.Header().Get("Location"), "?")[0]
-	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), `value="9,5"`) || !strings.Contains(rec.Body.String(), "Aucun téléphone") {
+	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), `value="31,5"`) || !strings.Contains(rec.Body.String(), `value="3,2"`) || !strings.Contains(rec.Body.String(), "Aucun téléphone") {
 		t.Fatalf("fiche : %s", rec.Body.String())
 	}
 	if rec := n.envoyer("POST", fiche, map[string]string{"nom": "Alizé II", "type": "voilier"}); rec.Code != 303 {

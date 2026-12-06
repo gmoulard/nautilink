@@ -499,7 +499,10 @@ void main() {
       final (numeros, texte, _) = sms.preremplis.single;
       expect(numeros, ['+33612345678']);
       expect(texte, contains('SOS Alizé'));
+      // D-244 : longueur en pieds, largeur en mètres.
+      expect(texte, contains('longueur 31 pieds, largeur 3.2 m'));
       expect(texte, contains('(suite)')); // second SMS (RG-SOS-08)
+      expect(texte, contains('Largeur : 3.2 m.'));
       expect(texte, contains('Problème : Avarie moteur.'));
       expect(texte, contains('Appelez d\'abord Marin'));
       // SOS depuis l'accueil, sans navigation : chef de bord inconnu.
