@@ -120,7 +120,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/etudes/etudeLook2dec/`](docs/etudes/etudeLook2dec/README.md) | Étude du look de l'application mobile (2026-12-05) : diagnostic de la 0.5.23, proposition d'évolution, 10 propositions de look, atelier interactif ; choix du 2026-12-05 : [D-232](docs/07-decisions.md#d-232), thème clair annulé le même jour ([D-243](docs/07-decisions.md#d-243)). |
 | [`docs/textes/avertissement-beta.md`](docs/textes/avertissement-beta.md) | Texte de l'avertissement : version bêta et responsabilité. |
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Texte de l'écran « Que faire maintenant » : conduite à tenir après un SOS, en français et en anglais (RG-SOS-24). |
-| [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/). |
+| [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/) ; captures de la fiche Google Play dans [`docs/assets/play-store/`](docs/assets/play-store/). |
 | [`app/`](app/) | Application mobile Flutter (Android, iPhone), voir son [README](app/README.md). |
 | [`server/`](server/) | Serveur central en Go (squelette, TODO-3.7), image Docker et `compose.yaml` pour pi-appliance, voir son [README](server/README.md). |
 | [`site/`](site/) | Site de présentation publié sur GitHub Pages (accueil, mémo sécurité en mer, avertissement), par le workflow « vitrine » (`.github/workflows/vitrine.yml`). |
