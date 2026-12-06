@@ -246,7 +246,8 @@ class BaseSqlite implements BaseLocale {
     if (l.isEmpty) return null;
     return (
       valeur: jsonDecode(l.first['valeur'] as String),
-      recueLe: DateTime.parse(l.first['recue_le'] as String),
+      // Gardée en UTC, rendue en heure locale du téléphone (RG-NAV-10).
+      recueLe: DateTime.parse(l.first['recue_le'] as String).toLocal(),
     );
   }
 

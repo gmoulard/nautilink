@@ -167,7 +167,7 @@ class BateauNl {
   final String? appareilAssocieId; // RG-BAT-02
 
   /// Repris dans le premier SMS SOS (RG-SOS-07) ; longueur en pieds,
-  /// largeur en mètres (D-244).
+  /// largeur en mètres (D-245).
   final double? longueurPieds;
   final double? largeurMetres;
   final String? immatriculation;
@@ -187,7 +187,7 @@ class BateauNl {
       nom: (j['nom'] as String?) ?? '',
       type: (j['type'] as String?) ?? 'voilier',
       appareilAssocieId: j['appareilAssocieId'] as String?,
-      // Serveur d'avant D-244 : longueur en mètres, convertie en pieds.
+      // Serveur d'avant D-245 : longueur en mètres, convertie en pieds.
       longueurPieds:
           (j['longueurPieds'] as num?)?.toDouble() ??
           switch (j['longueurMetres']) {

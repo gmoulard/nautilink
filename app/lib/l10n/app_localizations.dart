@@ -1651,7 +1651,7 @@ abstract class AppLocalizations {
     String registration,
   );
 
-  /// Premier SMS SOS de la vraie application : longueur en pieds, largeur en mètres (RG-SOS-07, D-244).
+  /// Premier SMS SOS de la vraie application : longueur en pieds, largeur en mètres (RG-SOS-07, D-245).
   ///
   /// In fr, this message translates to:
   /// **'SOS {name}, {type}, longueur {length}, largeur {width}, {registration}.'**
@@ -1663,7 +1663,7 @@ abstract class AppLocalizations {
     String registration,
   );
 
-  /// Unité de la longueur du bateau (D-244).
+  /// Unité de la longueur du bateau (D-245).
   ///
   /// In fr, this message translates to:
   /// **'pieds'**

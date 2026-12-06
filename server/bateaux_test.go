@@ -28,7 +28,7 @@ func TestBateaux(t *testing.T) {
 		t.Fatalf("longueur négative : %d", code)
 	}
 	// Plusieurs bateaux par compte (RG-CPT-04), fiche complète (RG-BAT-01).
-	// Longueur en pieds, largeur en mètres (D-244).
+	// Longueur en pieds, largeur en mètres (D-245).
 	code, b1 := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Alizé", "type": "voilier", "longueurPieds": 31,
 		"largeurMetres": 3.2, "immatriculation": "TL 123456", "portAttache": "Toulon", "moteur": "Yanmar 20 ch", "autonomie": "200 milles",
 		"capaciteCarburantLitres": 40, "vitesseNoeuds": 6.5, "tirantEauMetres": 1.6})
@@ -36,7 +36,7 @@ func TestBateaux(t *testing.T) {
 		b1["longueurMetres"] != 9.45 || b1["aUnePhoto"] != false {
 		t.Fatalf("création : %d %v", code, b1)
 	}
-	// Ancien champ longueurMetres (applications d'avant D-244) : converti en pieds.
+	// Ancien champ longueurMetres (applications d'avant D-245) : converti en pieds.
 	ancien := e.compte("ancien@exemple.org", "Ancien")
 	if code, b := e.appel("POST", "/bateaux", ancien, map[string]any{"nom": "Ancien", "type": "moteur", "longueurMetres": 9.5}); code != 201 ||
 		b["longueurPieds"] != 31.17 || b["longueurMetres"] != 9.5 {

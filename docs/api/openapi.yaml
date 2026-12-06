@@ -1748,9 +1748,9 @@ components:
       properties:
         nom: {type: string}
         type: {type: string, enum: [voilier, moteur]}
-        longueurPieds: {type: number, description: 'Longueur en pieds (RG-BAT-01, D-244).'}
-        largeurMetres: {type: number, description: 'Largeur en mètres (RG-BAT-01, D-244).'}
-        longueurMetres: {type: number, deprecated: true, description: 'Ancienne longueur en mètres, pour les applications d''avant D-244 : en lecture, calculée depuis `longueurPieds` ; en saisie, convertie en pieds si `longueurPieds` n''est pas envoyé.'}
+        longueurPieds: {type: number, description: 'Longueur en pieds (RG-BAT-01, D-245).'}
+        largeurMetres: {type: number, description: 'Largeur en mètres (RG-BAT-01, D-245).'}
+        longueurMetres: {type: number, deprecated: true, description: 'Ancienne longueur en mètres, pour les applications d''avant D-245 : en lecture, calculée depuis `longueurPieds` ; en saisie, convertie en pieds si `longueurPieds` n''est pas envoyé.'}
         immatriculation: {type: string}
         portAttache: {type: string}
         moteur: {type: string}

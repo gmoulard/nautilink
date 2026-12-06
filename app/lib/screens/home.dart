@@ -681,8 +681,8 @@ class QuotaScreen extends StatelessWidget {
             if (q == null)
               Text(l.quotaUnknown)
             else ...[
-              Text(l.quotaUsed(fmtDuration(l, Duration(minutes: used)))),
-              Text(l.quotaLeft(fmtDuration(l, Duration(minutes: left)))),
+              Text(l.quotaUsed(fmtHeuresMinutes(l, Duration(minutes: used)))),
+              Text(l.quotaLeft(fmtHeuresMinutes(l, Duration(minutes: left)))),
             ],
             const SizedBox(height: 8),
             // Dernier état reçu, avec son heure (RG-COM-06).

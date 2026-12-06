@@ -472,7 +472,7 @@ var migrations = []string{
 	`ALTER TABLE utilisateurs ADD COLUMN lien_public boolean NOT NULL DEFAULT true;
 	ALTER TABLE navigations ADD COLUMN jeton_public text UNIQUE;
 	UPDATE navigations SET jeton_public = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');`,
-	// 30 — RG-BAT-01, D-244 : longueur du bateau en pieds (les longueurs en
+	// 30 — RG-BAT-01, D-245 : longueur du bateau en pieds (les longueurs en
 	// mètres déjà saisies sont converties ; longueur_metres n'est plus lue
 	// ni écrite) et largeur en mètres.
 	`ALTER TABLE bateaux ADD COLUMN longueur_pieds double precision, ADD COLUMN largeur_metres double precision;

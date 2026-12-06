@@ -157,6 +157,13 @@ String fmtDuration(AppLocalizations l, Duration d) {
   return d.inHours > 0 ? l.durationHoursMinutes(d.inHours, m) : '$m:$s';
 }
 
+/// Durée en heures et minutes, « 0 h 01 min » sous l'heure : temps consommé
+/// et disponible de « Quota et abonnement » (RG-ECO-09), dans le même format.
+String fmtHeuresMinutes(AppLocalizations l, Duration d) {
+  final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+  return l.durationHoursMinutes(d.inHours, m);
+}
+
 String fmtClock(Duration d) {
   final h = d.inHours.toString().padLeft(2, '0');
   final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');

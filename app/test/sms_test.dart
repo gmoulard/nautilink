@@ -464,7 +464,7 @@ void main() {
     expect(t, contains("Tirant d'eau : 1.8 m."));
   });
 
-  test('fiche bateau : longueur en pieds, largeur en mètres (D-244)', () {
+  test('fiche bateau : longueur en pieds, largeur en mètres (D-245)', () {
     final b = BateauNl.depuisJson({
       'id': 'b1',
       'nom': 'Alizé',
@@ -473,7 +473,7 @@ void main() {
     })!;
     expect(b.longueurPieds, 31);
     expect(b.largeurMetres, 3.2);
-    // Serveur d'avant D-244 : longueur en mètres convertie en pieds.
+    // Serveur d'avant D-245 : longueur en mètres convertie en pieds.
     final ancien = BateauNl.depuisJson({
       'id': 'b2',
       'nom': 'Mistral',

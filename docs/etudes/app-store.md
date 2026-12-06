@@ -308,7 +308,8 @@ En place :
 - l'APK de production est signé par le workflow « AppAndroidAPK » avec une **clé fixe** (secrets `ANDROID_KEYSTORE_*`, voir `app/README.md`) ;
 - l'achat unique est codé dans l'application (`app/lib/reel/achats.dart`) et vérifié par le serveur (`POST /v1/abonnement/google-play`, `server/achats.go`, TODO-5.8) ;
 - la suppression du compte existe dans l'application et l'Application web (RG-CPT-14), exigée aussi par Google Play ;
-- pas de localisation en arrière-plan (`ACCESS_BACKGROUND_LOCATION` absente du manifeste, D-51) : pas de déclaration à remplir pour elle.
+- pas de localisation en arrière-plan (`ACCESS_BACKGROUND_LOCATION` absente du manifeste, D-51) : pas de déclaration à remplir pour elle ;
+- état de la Play Console au 2026-12-06 : compte personnel `nautilink@nautilink.org`, application « NautiLink » (`fr.nautilink.nautilink`) créée en brouillon, une release de test interne créée (testeurs à choisir), et toutes les déclarations de « Contenu de l'application » enregistrées : règles de confidentialité, accès, annonces, classification, public cible, sécurité des données (tableau du § 15.1, « Autre contenu généré par l'utilisateur » rangé par Google dans « Activité dans les applis » ; photos et enregistrements audio facultatifs, le reste obligatoire), identifiant publicitaire (non), applis gouvernementales, fonctionnalités financières et santé (aucune). Elles partent à l'examen avec la première soumission (« Vue d'ensemble de la publication »).
 
 Manque :
 
@@ -384,8 +385,8 @@ Play Console, NautiLink, « Règles et programmes », « Contenu de l'applicatio
 | **Accès aux applications** | « Toutes les fonctionnalités ou certaines sont limitées » : connexion obligatoire. Donner un compte de relecture créé comme au § 6.8, **distinct de celui d'Apple** (proposition : un bateau n'a qu'un téléphone, RG-BAT-04 ; deux relectures en même temps sur le même compte se le prendraient), avec des instructions en anglais reprises du § 6.8 |
 | **Annonces** | Non, l'application ne contient pas d'annonces |
 | **Identifiant publicitaire** | Non utilisé (vérifier qu'aucune bibliothèque n'ajoute `com.google.android.gms.permission.AD_ID` au manifeste fusionné : `app/build/app/intermediates/merged_manifests/`) |
-| **Classification du contenu** | Questionnaire IARC, catégorie « Toutes les autres types d'applications » (ou équivalent) ; répondre non à la violence, la sexualité, les jeux d'argent, etc. ; **oui** au partage de la position avec d'autres utilisateurs (les amis) et aux échanges de contenu entre utilisateurs (journal vu des amis invités) ; pas d'achat de biens numériques hors achat intégré. Classement attendu : tout public (PEGI 3), avec la mention du partage de la position, à constater |
-| **Public cible** | 18 ans et plus (proposition non validée : NautiLink n'est pas conçue pour les enfants, ce qui évite les règles « Familles ») |
+| **Classification du contenu** | Questionnaire IARC, catégorie « Toutes les autres types d'applications » (ou équivalent) ; répondre non à la violence, la sexualité, les jeux d'argent, etc. ; **oui** au partage de la position avec d'autres utilisateurs (les amis) et aux échanges de contenu entre utilisateurs (journal vu des amis invités) ; pas d'achat de biens numériques hors achat intégré. Classement attendu : tout public (PEGI 3), avec la mention du partage de la position, à constater. **Obtenu le 2026-12-06** : PEGI « Accord parental », USK 12, ESRB « Adolescents », ClassInd 14 ans et plus, 12 ans et plus ailleurs, avec les mentions interactivité des utilisateurs, partage de la position et achats intégrés : réponses « oui » au contenu des utilisateurs comme source principale (journal, notes, photos) et au contenu en ligne (cartes, météo) ; interactions limitées aux amis invités, blocage par retrait d'accès (RG-PAR-06), pas de signalement ni de modération ; contact `contact@nautilink.org` ([D-244](../07-decisions.md#d-244)) |
+| **Public cible** | 16 ans et plus (tranches 16-17 et 18 ans et plus, [D-244](../07-decisions.md#d-244)) ; la Play Console rappelle que les règles « Familles » peuvent s'appliquer aux moins de 18 ans selon les pays (pas d'annonces dans NautiLink) |
 | **Applications d'actualités**, **gouvernementales**, **fonctionnalités financières**, **santé** | Non / aucune |
 | **Sécurité des données** | Voir § 15.1 |
 | **Services de premier plan** | Type `location` (« Localisation ») : service qui garde la navigation active écran éteint et envoie les positions aux amis ([étude GPS](gps-arriere-plan-android.md)). Joindre une vidéo : « Démarrer navigation », notification permanente, écran verrouillé, positions reçues sur l'Application web |
@@ -396,7 +397,7 @@ Play Console, NautiLink, « Règles et programmes », « Contenu de l'applicatio
 « Commencer », puis :
 
 - **Collecte ou partage de données** : oui ; **chiffrées en transit** : oui (HTTPS) ;
-- **Suppression des données** : l'utilisateur peut demander la suppression : dans l'application (« Assistance », « Supprimer mon compte ») et sur le Web. Google demande une **adresse Web** où demander la suppression sans installer l'application : `https://app.nautilink.org/` (connexion, page « Compte », « Supprimer mon compte »), ou une page du site qui l'explique (à décider, proposition non validée) ;
+- **Suppression des données** : l'utilisateur peut demander la suppression : dans l'application (« Assistance », « Supprimer mon compte ») et sur le Web. Google demande une **adresse Web** où demander la suppression sans installer l'application : `https://app.nautilink.org/` (connexion, page « Compte », « Supprimer mon compte », [D-244](../07-decisions.md#d-244)). Risque : Google veut que la page nomme l'application, décrive les étapes et les données supprimées ou conservées ; la page de connexion ne le fait pas sans se connecter. En cas de refus, la remplacer par une page du site qui l'explique ;
 - **Données collectées**, toutes « collectées », non « partagées » (les envois aux amis sont faits à la demande du navigateur, les prestataires du serveur ne comptent pas comme partage), obligatoires sauf mention, finalité « Fonctionnalités de l'application » et « Gestion du compte » :
 
 | Catégorie Google | Type | Pourquoi dans NautiLink |
@@ -431,7 +432,7 @@ Un refus bloque **toute la version** tant que `SEND_SMS` reste dans le manifeste
 - **Description complète** (4 000 caractères au plus) : reprendre celle du § 6.1, en remplaçant la phrase sur l'iPhone par : « Sur Android, les amis qui n'ont pas Internet peuvent recevoir les positions par SMS. » ; garder la dernière phrase sur les moyens officiels de secours.
 - **Icône** : 512 × 512 pixels, PNG 32 bits, 1 Mo au plus (logo de la charte, [`05-identite-marque.md`](../05-identite-marque.md)).
 - **Image de présentation** : 1024 × 500 pixels, JPEG ou PNG 24 bits sans transparence.
-- **Captures d'écran du téléphone** : 2 à 8, JPEG ou PNG 24 bits sans transparence, côté le plus court d'au moins 320 pixels, le plus long de 3 840 pixels au plus, rapport de 2:1 au plus ; Google recommande au moins 4 captures de 1080 pixels de large. Prises sur un vrai téléphone ou un émulateur Android. Pas de captures de tablette (l'application vise le téléphone, comme sur iPhone, D-195).
+- **Captures d'écran du téléphone** : 2 à 8, JPEG ou PNG 24 bits sans transparence, côté le plus court d'au moins 320 pixels, le plus long de 3 840 pixels au plus, rapport de 2:1 au plus ; Google recommande au moins 4 captures de 1080 pixels de large. Prises sur un vrai téléphone ou un émulateur Android. Pas de captures de tablette (l'application vise le téléphone, comme sur iPhone, D-195). **Prêtes** (2026-12-06, application 0.5.37 sur un téléphone Android) : 8 captures dans [`docs/assets/play-store/`](../assets/play-store/), dans l'ordre de la fiche (accueil, « Démarrer navigation », navigation en cours, confirmation du SOS, « Que faire maintenant », récapitulatif, « Quota et abonnement », menu). Les captures du téléphone (923 × 2000, rapport 2,17) dépassaient le 2:1 : barre d'état et barre de navigation retirées, 923 × 1795. Elles montrent le nom de l'utilisateur, une position à terre et un bateau d'essai, gardés tels quels à sa demande ; à refaire en 1080 pixels de large avec un compte de démonstration si besoin.
 - **Catégorie** : proposition « Cartes et navigation » ; **tags** au choix de la Play Console (voile, sécurité).
 - **Coordonnées** : e-mail (obligatoire), site `https://nautilink.org/`.
 
@@ -519,11 +520,11 @@ Risques connus :
 
 Questions pour vous :
 
-1. Compte développeur **personnel** (essai fermé de 14 jours avec 12 testeurs) ou **organisation** (D-U-N-S) ?
+1. ~~Compte développeur **personnel** (essai fermé de 14 jours avec 12 testeurs) ou **organisation** (D-U-N-S) ?~~ Personnel ([D-244](../07-decisions.md#d-244)).
 2. Clé de signature : **garder la clé fixe de l'APK des Releases GitHub** (mises à jour par-dessus cet APK) ou laisser Google en créer une (désinstallation de l'APK des Releases) ?
 3. `SEND_SMS` : soumettre la première version avec, au risque d'un refus, ou d'abord une version sans (Q-12, D-91) ?
 4. Envoi à Google Play : à la main (§ 13.2) ou par un job du workflow (AAB construit et envoyé avec un compte de service qui a le droit de publier, secret dans GitHub) ?
-5. Public cible (18 ans et plus ?), catégorie de la fiche, adresse Web de suppression du compte.
+5. Catégorie de la fiche (public cible et adresse de suppression du compte : [D-244](../07-decisions.md#d-244)).
 6. Garder l'APK des Releases GitHub après la publication (D-145, D-228) ?
 
 ## 21. Sources (Google Play)

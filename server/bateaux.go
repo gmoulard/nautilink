@@ -33,7 +33,7 @@ type bateauJSON struct {
 	Nom                     string   `json:"nom"`
 	Type                    string   `json:"type"`
 	LongueurPieds           *float64 `json:"longueurPieds,omitempty"`
-	LongueurMetres          *float64 `json:"longueurMetres,omitempty"` // calculée, pour les applications d'avant D-244
+	LongueurMetres          *float64 `json:"longueurMetres,omitempty"` // calculée, pour les applications d'avant D-245
 	LargeurMetres           *float64 `json:"largeurMetres,omitempty"`
 	Immatriculation         string   `json:"immatriculation"`
 	PortAttache             string   `json:"portAttache"`
@@ -61,7 +61,7 @@ func lireBateau(l pgx.Row) (bateauJSON, error) {
 	return b, err
 }
 
-// longueurEnMetres : longueur en mètres calculée depuis les pieds (D-244),
+// longueurEnMetres : longueur en mètres calculée depuis les pieds (D-245),
 // lue par les applications d'avant la longueur en pieds.
 func (b *bateauJSON) longueurEnMetres() {
 	b.LongueurMetres = nil
@@ -275,7 +275,7 @@ func appliquerFiche(b *bateauJSON, c champs, creation bool) error {
 			}
 		}
 	}
-	// longueurMetres : ancien champ (avant D-244), converti en pieds ;
+	// longueurMetres : ancien champ (avant D-245), converti en pieds ;
 	// longueurPieds l'emporte s'il est aussi envoyé.
 	nombres := map[string]**float64{"longueurPieds": &b.LongueurPieds, "largeurMetres": &b.LargeurMetres,
 		"longueurMetres": &b.LongueurMetres, "capaciteCarburantLitres": &b.CapaciteCarburantLitres,
