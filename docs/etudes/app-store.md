@@ -133,13 +133,15 @@ Un échec de cette étape ne bloque pas la release : l'IPA non signée est publi
 | Message | Cause et remède |
 |---------|-----------------|
 | `Cloud signing permission error` | Clé sans le rôle « Admin » (§ 3). |
+| `Your account has reached the maximum number of certificates` | Ancienne version du workflow (archive signée) : révoquer les certificats « Apple Development » dans « Certificates » ; ne devrait plus arriver. |
+| `droit … absent de l'IPA signée` | L'export n'a pas repris les droits de la signature ad hoc : voir le journal de l'étape (liste des droits affichée). |
 | `Your team has no devices from which to generate a provisioning profile` | Aucun iPhone enregistré (§ 1.5). |
 | `No profiles for 'org.moulard.nautilink' were found` ou `doesn't support the Push Notifications capability` | Identifiant non enregistré ou sans les capacités du § 1.3. |
 | `The bundle version must be higher than the previously uploaded version` | Build déjà envoyé avec ce numéro : relancer le workflow (nouveau numéro). |
 | `Missing Compliance` dans TestFlight | Ne devrait plus arriver : `ITSAppUsesNonExemptEncryption` vaut « non » dans `app/ios/Runner/Info.plist` (chiffrement du système, HTTPS, seulement). |
 | `Invalid Pre-Release Train` ou version refusée | La version de `app/pubspec.yaml` est déjà publiée sur l'App Store : changer de version. |
 
-À chaque nouvelle création de certificat de développement par la machine de construction, Apple peut en garder un de plus dans « Certificates » ; si la limite est atteinte, révoquer les anciens certificats « Apple Development » créés par la clé (à constater au fil des envois).
+Jusqu'au 2026-12-06, le workflow signait l'archive, ce qui créait un certificat « Apple Development » à chaque exécution, jusqu'à la limite d'Apple (`Your account has reached the maximum number of certificates`, envoi bloqué). Depuis, l'archive est construite sans signature (signature ad hoc qui porte les droits de `Runner.entitlements`) et seul l'export signe, avec le certificat de distribution géré par Apple : plus de certificat créé à chaque envoi. L'étape vérifie ensuite que l'IPA est signée « Apple Distribution » et garde les droits `aps-environment` et `com.apple.developer.applesignin`. Les anciens certificats « Apple Development » créés par la clé peuvent être révoqués dans « Certificates ».
 
 ## 6. Fiche App Store
 
