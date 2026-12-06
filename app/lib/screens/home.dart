@@ -389,9 +389,9 @@ String titreLog(AppLocalizations l, ResumeNavigation n) {
   return s.toString();
 }
 
-/// Navigations rangées comme le log de nav de l'Application web (D-156) :
-/// en cours d'abord, puis de la plus récente à la plus ancienne, par bateau
-/// dans l'ordre de leur première apparition.
+/// Navigations rangées par bateau, les bateaux dans l'ordre alphabétique
+/// (D-246) ; dans chaque bateau, comme le log de nav de l'Application web
+/// (D-156) : en cours d'abord, puis de la plus récente à la plus ancienne.
 List<(String, List<ResumeNavigation>)> logParBateau(
   List<ResumeNavigation> navigations,
 ) {
@@ -405,7 +405,21 @@ List<(String, List<ResumeNavigation>)> logParBateau(
     final cle = '${n.bateauId}|${n.bateauNom}';
     groupes.putIfAbsent(cle, () => (n.bateauNom ?? '', [])).$2.add(n);
   }
-  return groupes.values.toList();
+  return groupes.values.toList()
+    ..sort((a, b) => _cleTri(a.$1).compareTo(_cleTri(b.$1)));
+}
+
+/// Nom sans majuscules ni accents, pour l'ordre alphabétique (« Éole »
+/// entre « Alizé » et « Mistral »).
+String _cleTri(String nom) {
+  const avec = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ';
+  const sans = 'aaaaaaceeeeiiiinooooouuuuyy';
+  final b = StringBuffer();
+  for (final c in nom.toLowerCase().split('')) {
+    final i = avec.indexOf(c);
+    b.write(i < 0 ? c : (i < sans.length ? sans[i] : (c == 'œ' ? 'oe' : 'ae')));
+  }
+  return b.toString();
 }
 
 /// « Navigations enregistrées » de la vraie application : liste reçue du
@@ -426,6 +440,10 @@ class SavedVoyagesScreen extends StatefulWidget {
 
 class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
   String? role; // vide : toutes
+
+  /// Logs de nav ouverts ou fermés par le navigateur (D-246) ; sans choix,
+  /// seul le premier log de l'écran est ouvert.
+  final Map<String, bool> ouverts = {};
   List<ResumeNavigation> amis = const [];
 
   @override
@@ -507,17 +525,39 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
         },
       ),
     );
-    List<Widget> log(List<ResumeNavigation> liste) => [
-      for (final (bateau, navigations) in logParBateau(liste)) ...[
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-          child: Text(
-            l.logOfBoat(bateau),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        for (final n in navigations) ligne(n),
-      ],
+    // D-246 : chaque titre « Log de nav de <bateau> » ouvre ou ferme sa
+    // liste ; bateaux du navigateur d'abord, puis ceux des amis.
+    String? premier;
+    List<Widget> log(List<ResumeNavigation> liste, String groupe) => [
+      for (final (bateau, navigations) in logParBateau(liste))
+        ...() {
+          final cle = '$groupe|$bateau';
+          premier ??= cle;
+          final ouvert = ouverts[cle] ?? cle == premier;
+          return [
+            InkWell(
+              key: Key('log-$cle'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() => ouverts[cle] = !ouvert),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.logOfBoat(bateau),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    Icon(ouvert ? Icons.expand_less : Icons.expand_more),
+                  ],
+                ),
+              ),
+            ),
+            if (ouvert)
+              for (final n in navigations) ligne(n),
+          ];
+        }(),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(l.savedVoyages)),
@@ -555,7 +595,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                 ),
               ),
             if (mine.isEmpty && suivies.isEmpty) Text(l.noSavedVoyages),
-            ...log(mine),
+            ...log(mine, 'navigateur'),
             if (suivies.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -564,7 +604,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              ...log(suivies),
+              ...log(suivies, 'ami'),
             ],
             const PiedDePage(),
           ],

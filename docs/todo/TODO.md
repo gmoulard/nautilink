@@ -355,6 +355,10 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : `flutter analyze` et `flutter test` réussis ; `go vet` et `go test` réussis ; écrans regardés par l'utilisateur en mode sombre sur son téléphone et dans un navigateur.
   - Fait (2026-12-05, application 0.5.26, serveur 0.2.55, site 0.0.22) : couleurs sombres de `NlColors` (`app/lib/theme.dart`, avec `ink2Dark` en `onSurfaceVariant`), bloc sombre de `server/web/static/style.css`, `site/style.css`, `site/memo.css` (copies du mémo refaites) ; `theme_test.dart` mis à jour ; site regardé en mode sombre dans Chromium. Reste : regard de l'utilisateur sur le téléphone et l'Application web.
 
+- [~] **TODO-5.47**: Demande du 2026-12-06 (conversation, [D-246](../07-decisions.md#d-246), [RG-NAV-43](../02-regles-metier.md#rg-nav-43)) : logs de nav repliables dans « Navigations enregistrées », premier log ouvert, bateaux du navigateur d'abord puis par ordre alphabétique.
+  - Critères d'acceptation : titres en boutons ouvrir/fermer ; seul le premier log ouvert à l'ouverture ; bateaux du navigateur avant ceux des amis, par ordre alphabétique ; essais Flutter ; écran constaté sur un téléphone.
+  - Fait (2026-12-06, application 0.5.40) : `app/lib/screens/home.dart` (`logParBateau` trié par nom sans accents, titres `InkWell` avec flèche, état des logs ouverts) ; essais `log_nav_test`, `suivi_reel_test` ; TS-NAV-47. Reste : écran constaté sur un téléphone.
+
 ## 6. Étape 3 — Application web
 
 - [~] **TODO-6.1**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.

@@ -74,7 +74,7 @@ void main() {
     );
   });
 
-  test('rangement : par bateau, en cours d\'abord, puis du plus récent', () {
+  test('rangement : par bateau dans l\'ordre alphabétique (D-246), en cours d\'abord, puis du plus récent', () {
     final t = DateTime(2026, 11, 20, 9);
     final groupes = logParBateau([
       nav('ancienne', debut: t, fin: t.add(const Duration(hours: 1))),
@@ -84,6 +84,8 @@ void main() {
         fin: t.add(const Duration(days: 1, hours: 1)),
         bateau: 'Mistral',
       ),
+      nav('zephyr', debut: t.add(const Duration(days: 5)), bateau: 'Zéphyr'),
+      nav('bise', debut: t, fin: t, bateau: 'bise'),
       nav(
         'recente',
         debut: t.add(const Duration(days: 2)),
@@ -91,7 +93,7 @@ void main() {
       ),
       nav('encours', debut: t.add(const Duration(hours: 3))),
     ]);
-    expect(groupes.map((g) => g.$1), ['Alizé', 'Mistral']);
+    expect(groupes.map((g) => g.$1), ['Alizé', 'bise', 'Mistral', 'Zéphyr']);
     expect(groupes[0].$2.map((n) => n.id), ['encours', 'recente', 'ancienne']);
   });
 
