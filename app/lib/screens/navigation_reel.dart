@@ -1536,33 +1536,39 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                           ],
                         ),
                       ),
-                      // Q-102 : lien vers la météo marine.
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          key: const Key('weather-link'),
-                          icon: const Icon(Icons.cloud_outlined),
-                          label: Text(l.weatherLink),
-                          onPressed: () =>
-                              ouvrirLien(Uri.parse(meteoMarineUrl)),
-                        ),
+                      // RG-NAV-37, D-248 : « Météo-France » (météo marine)
+                      // et « Windy » (prévision AROME centrée sur la
+                      // dernière position connue), côte à côte, comme « Note ».
+                      Row(
+                        children: [
+                          Expanded(
+                            child: BoutonCompact(
+                              key: const Key('weather-link'),
+                              icon: Icons.cloud_outlined,
+                              label: l.weatherMeteoFrance,
+                              onPressed: () =>
+                                  ouvrirLien(Uri.parse(meteoMarineUrl)),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: BoutonCompact(
+                              key: const Key('arome-link'),
+                              icon: Icons.air,
+                              label: l.weatherWindy,
+                              onPressed: () {
+                                final p = n.dernierePositionConnue;
+                                ouvrirLien(
+                                  Uri.parse(
+                                    aromeUrl(p?.latitude, p?.longitude),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
-                      // RG-NAV-37, D-232 : « Prévision AROME » sur Windy,
-                      // centrée sur la dernière position connue.
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          key: const Key('arome-link'),
-                          icon: const Icon(Icons.air),
-                          label: Text('${l.aromeLink} ${l.aromeNote}'),
-                          onPressed: () {
-                            final p = n.dernierePositionConnue;
-                            ouvrirLien(
-                              Uri.parse(aromeUrl(p?.latitude, p?.longitude)),
-                            );
-                          },
-                        ),
-                      ),
+                      const SizedBox(height: 4),
                       const SizedBox(height: 8),
                       ..._boutons(depot, l),
                       const SizedBox(height: 24),
@@ -1594,9 +1600,10 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                         )
                       else
                         // Turquoise des boutons, comme sur l'Application web (D-178, D-185).
-                        FilledButton(
+                        FilledButton.icon(
+                          icon: const Icon(Icons.sports_score), // D-248
                           onPressed: envoi ? null : () => _terminer(depot),
-                          child: Text(l.endVoyage),
+                          label: Text(l.endVoyage),
                         ),
                       const SizedBox(height: 20),
                       Text(

@@ -232,6 +232,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
+      // D-248 : « Météo-France » et « Windy » côte à côte.
+      expect(find.text('Météo-France'), findsOneWidget);
+      expect(find.text('Windy'), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
       // D-241 : « SOS - Mayday » sans l'icône qui répétait « SOS » ; « Note »
       // écrit comme « Photo » et « Vocal ».

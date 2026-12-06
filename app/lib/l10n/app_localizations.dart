@@ -2679,6 +2679,18 @@ abstract class AppLocalizations {
   /// **'Météo marine'**
   String get weatherLink;
 
+  /// Bouton de la météo marine de Météo-France sur l'écran de navigation (RG-NAV-37, D-248).
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo-France'**
+  String get weatherMeteoFrance;
+
+  /// Bouton de la prévision AROME sur Windy (RG-NAV-37, D-248).
+  ///
+  /// In fr, this message translates to:
+  /// **'Windy'**
+  String get weatherWindy;
+
   /// No description provided for @voyageEndingSending.
   ///
   /// In fr, this message translates to:

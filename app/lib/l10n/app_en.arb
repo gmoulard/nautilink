@@ -442,6 +442,8 @@
   "alertByEmail": "E-mail",
   "alertBySms": "SMS",
   "weatherLink": "Marine weather",
+  "weatherMeteoFrance": "Météo-France",
+  "weatherWindy": "Windy",
   "voyageEndingSending": "Voyage ended, sending",
   "homeSecurityRules": "Safety rules at sea",
   "loginSubtitle": "Access your NautiLink account",

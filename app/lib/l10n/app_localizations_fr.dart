@@ -1566,6 +1566,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weatherLink => 'Météo marine';
 
   @override
+  String get weatherMeteoFrance => 'Météo-France';
+
+  @override
+  String get weatherWindy => 'Windy';
+
+  @override
   String get voyageEndingSending => 'Navigation terminée, en cours d\'envoi';
 
   @override

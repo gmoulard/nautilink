@@ -362,6 +362,10 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : SMS de début avec « Suivre la navigation : <lien public> » ; e-mails de trace et récapitulatif au navigateur avec le lien public ; sans lien valable, la page avec connexion ; `go vet`, `go test`, `flutter analyze` et `flutter test` sans erreur ; SMS et e-mails constatés sur un téléphone.
   - Fait (2026-12-06, serveur 0.2.58, application 0.5.41) : `lienVersNavigation` (`server/trace.go`), utilisé par les e-mails de trace, le récapitulatif, l'incident et le début ; `relireLienPublic` (`app/lib/reel/depot_reel.dart`) appelé avant le SMS de début (`navigation_reel.dart`), lien public dans `smsFollowLine` (`sms_navigation.dart`) ; essais `trace_test.go`, `sms_test.dart` ; TS-PAR-23, TS-PAR-24. Reste : `go vet`, `go test`, `flutter analyze` et `flutter test` (ni Flutter ni accès aux modules Go sur le poste de cette session : la CI les lance au push) ; constat sur un téléphone. Dépend de : aucune.
 
+- [~] **TODO-5.49**: Demande du 2026-12-06 (conversation, [D-248](../07-decisions.md#d-248)) : boutons « Météo-France » et « Windy » côte à côte comme « Note », logo sur « Terminer la navigation », logos dans le menu ⋮.
+  - Critères d'acceptation : deux boutons côte à côte avec icône ; icône sur « Terminer la navigation » ; icône devant chaque entrée du menu ⋮ ; essais Flutter ; écrans constatés sur un téléphone.
+  - Fait (2026-12-06, application 0.5.42) : `app/lib/screens/navigation_reel.dart` (`BoutonCompact` pour les deux liens, `FilledButton.icon` pour la fin), `app/lib/screens/home.dart` (entrées du menu avec icône) ; textes `weatherMeteoFrance`, `weatherWindy` ; essai `navigation_reel_widget_test`. Reste : écrans constatés sur un téléphone.
+
 ## 6. Étape 3 — Application web
 
 - [~] **TODO-6.1**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.

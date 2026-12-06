@@ -175,6 +175,18 @@ class HomeScreen extends StatelessWidget {
       // Pied de page en fin de page, mémo compris (Q-102).
       const PiedDePage(),
     ];
+    PopupMenuItem<String> entree(String v, IconData icone, String texte) =>
+        PopupMenuItem(
+          value: v,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icone, size: 20),
+              const SizedBox(width: 12),
+              Flexible(child: Text(texte)),
+            ],
+          ),
+        );
     final menu = PopupMenuButton<String>(
       onSelected: (v) {
         if (v == 'logout') {
@@ -193,20 +205,21 @@ class HomeScreen extends StatelessWidget {
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
       },
       // Autres écrans (cahier des charges §5.5, TODO-5.7).
+      // D-248 : un petit logo devant chaque entrée.
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'contacts', child: Text(l.menuContacts)),
-        PopupMenuItem(value: 'params', child: Text(l.menuSettings)),
-        PopupMenuItem(value: 'quota', child: Text(l.menuQuota)),
+        entree('contacts', Icons.people_outline, l.menuContacts),
+        entree('params', Icons.settings_outlined, l.menuSettings),
+        entree('quota', Icons.data_usage, l.menuQuota),
         if (demo)
-          PopupMenuItem(value: 'web', child: Text(l.menuDashboard))
+          entree('web', Icons.dashboard_outlined, l.menuDashboard)
         else ...[
           // Vue ami : navigations des amis dans « Navigations
           // enregistrées » (RG-IOS-05, RG-AND-09, D-234).
-          PopupMenuItem(value: 'sos', child: Text(l.menuSosHistory)),
+          entree('sos', Icons.warning_amber_rounded, l.menuSosHistory),
           // « Mon compte » (D-239), avant « Assistance » comme sur le Web.
-          PopupMenuItem(value: 'compte', child: Text(l.menuAccount)),
-          PopupMenuItem(value: 'assistance', child: Text(l.menuAssistance)),
-          PopupMenuItem(value: 'logout', child: Text(l.logout)),
+          entree('compte', Icons.account_circle_outlined, l.menuAccount),
+          entree('assistance', Icons.help_outline, l.menuAssistance),
+          entree('logout', Icons.logout, l.logout),
         ],
       ],
     );
