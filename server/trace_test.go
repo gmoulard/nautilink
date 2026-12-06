@@ -7,7 +7,8 @@ import (
 )
 
 // Trace au navigateur (RG-NOT-06, D-159) : un e-mail par élément reçu, et
-// un récapitulatif du journal à la fin de la navigation.
+// un récapitulatif du journal à la fin de la navigation, avec le lien public
+// de la navigation (D-247).
 func TestTraceNavigateur(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Yann", "Mistral")
@@ -30,7 +31,7 @@ func TestTraceNavigateur(t *testing.T) {
 	}
 	trace := e.courrier.dernier(t, "nav@exemple.org")
 	if !strings.Contains(trace, "Position automatique") || !strings.Contains(trace, "47.75000, -3.95000") ||
-		!strings.Contains(trace, "/navigations/"+id) {
+		!strings.Contains(trace, e.lienPublicDe(id)) { // lien public (D-247)
 		t.Fatalf("e-mail de trace : %s", trace)
 	}
 	note := map[string]any{"id": uuid(t), "type": "note", "heureAcquisition": heure(t0.Add(40 * time.Minute)),
@@ -41,7 +42,7 @@ func TestTraceNavigateur(t *testing.T) {
 		t.Fatalf("fin : %d %v", code, r)
 	}
 	recap := e.courrier.dernier(t, "nav@exemple.org")
-	for _, attendu := range []string{"Journal de bord", "Début de navigation", "Position automatique", "Cap au 270", "Fin de navigation"} {
+	for _, attendu := range []string{"Journal de bord", "Début de navigation", "Position automatique", "Cap au 270", "Fin de navigation", e.lienPublicDe(id)} {
 		if !strings.Contains(recap, attendu) {
 			t.Fatalf("récapitulatif sans « %s » : %s", attendu, recap)
 		}

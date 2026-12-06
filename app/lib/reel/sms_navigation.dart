@@ -160,8 +160,8 @@ class SmsNavigation {
   final String Function() langue;
 
   /// Adresse de la page de la navigation sur la plateforme Web, avec
-  /// connexion (RG-SMS-09 : lien des SMS quand le téléphone ne connaît pas le
-  /// lien public de la navigation).
+  /// connexion (RG-SMS-09, D-247 : lien des SMS quand le téléphone ne connaît
+  /// pas le lien public de la navigation).
   final String Function(String navigationId) pageNavigation;
 
   /// Envoi des statuts des SMS SOS au serveur (RG-SOS-12).
@@ -290,8 +290,9 @@ class SmsNavigation {
       _ => l.smsKindPosition,
     };
     final page = pageNavigation(n.id);
-    // RG-SMS-09 : lien public de la navigation quand le téléphone le
-    // connaît (RG-PAR-15), sinon la page avec connexion.
+    // RG-SMS-09, D-247 : lien public de la navigation quand le téléphone
+    // le connaît (RG-PAR-15), sinon la page avec connexion ; SMS de début
+    // compris.
     final base = n.lienPublic ?? page;
     final lienEvenement = evenementId == null
         ? base
@@ -315,7 +316,7 @@ class SmsNavigation {
       if (type == 'note_vocale') l.smsVoiceLine(lienEvenement),
       // RG-JRN-11 : incident ou avarie, mis en évidence sur la page de la navigation.
       if (type == 'incident') l.smsIncidentLine(lienEvenement),
-      if (type == 'debut') l.smsFollowLine(page),
+      if (type == 'debut') l.smsFollowLine(base),
     ].join('\n');
   }
 

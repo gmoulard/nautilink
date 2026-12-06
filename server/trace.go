@@ -110,6 +110,15 @@ func (a *app) lienNavigation(navigation string) string {
 	return a.cfg.AdressePublique + "/navigations/" + navigation
 }
 
+// lienVersNavigation : lien d'un e-mail vers la navigation : le lien public
+// tant qu'il est valable (RG-PAR-15, D-247), sinon la page avec connexion.
+func (a *app) lienVersNavigation(n navLigne) string {
+	if p := a.lienPublicValable(n); p != "" {
+		return p
+	}
+	return a.lienNavigation(n.id)
+}
+
 // positionDe : position d'un élément du journal, pour le tableau du bateau.
 func positionDe(e evenementJSON) *positionMail {
 	if e.Position == nil {
@@ -119,7 +128,8 @@ func positionDe(e evenementJSON) *positionMail {
 }
 
 // traceEvenement : e-mail au navigateur pour un élément reçu (position,
-// note, photo, note vocale), titre « COPIE » (RG-NOT-06, RG-NOT-10).
+// note, photo, note vocale), titre « COPIE » (RG-NOT-06, RG-NOT-10), avec
+// le lien public de la navigation tant qu'il est valable (D-247).
 func (a *app) traceEvenement(ctx context.Context, navigation string, e evenementJSON) {
 	i, err := a.infosTrace(ctx, navigation)
 	if err != nil || i.email == "" {
@@ -137,7 +147,7 @@ func (a *app) traceEvenement(ctx context.Context, navigation string, e evenement
 	m := messageNL{langue: l, gras: []string{
 		enLangue(l, "Trace de votre navigation « ", "Trace of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :",
 		ligneTrace(l, e.Type, e.HeureAcquisition, i.decalage, lat, lon, choisie, e.Lieu, e.Texte)},
-		champs: i.champs(l, positionDe(e), ""), lien: a.lienNavigation(navigation)}
+		champs: i.champs(l, positionDe(e), ""), lien: a.lienVersNavigation(i.n)}
 	a.envoyerMessage(i.email, i.titre(l, true, ""), m)
 }
 
@@ -178,7 +188,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		pos = &positionMail{lat: p.lat, lon: p.lon, heure: p.heure, choisie: p.choisie}
 	}
 	m := messageNL{langue: l, gras: []string{enLangue(l, "Journal de bord de votre navigation « ", "Logbook of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :"},
-		champs: i.champs(l, pos, ""), suite: journal, lien: a.lienNavigation(navigation)}
+		champs: i.champs(l, pos, ""), suite: journal, lien: a.lienVersNavigation(i.n)}
 	a.envoyerMessage(i.email, i.titre(l, true, ""), m)
 }
 
@@ -230,11 +240,7 @@ func (a *app) emailsIncident(ctx context.Context, navigation string, e evenement
 		if derniere {
 			nomPos = ""
 		}
-		lien := a.lienNavigation(navigation)
-		if p := a.lienPublicValable(i.n); p != "" { // RG-PAR-15
-			lien = p
-		}
-		return messageNL{langue: l, rouge: true, gras: gras, champs: i.champs(l, pos, nomPos), suite: suite, lien: lien}
+		return messageNL{langue: l, rouge: true, gras: gras, champs: i.champs(l, pos, nomPos), suite: suite, lien: a.lienVersNavigation(i.n)}
 	}
 	for _, x := range dests {
 		l := a.langueCompte(ctx, x, i.langue)

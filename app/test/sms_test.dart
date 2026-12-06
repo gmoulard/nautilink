@@ -166,7 +166,7 @@ void main() {
     );
   });
 
-  test('texte : lien public de la navigation quand le téléphone le connaît (RG-SMS-09, RG-PAR-15)', () {
+  test('texte : lien public de la navigation quand le téléphone le connaît (RG-SMS-09, RG-PAR-15, D-247)', () {
     final nav = navigation()
       ..lienPublic = 'https://essai.example/public/jeton1';
     expect(
@@ -180,6 +180,11 @@ void main() {
     expect(
       sms.texte(nav, 'incident', evenementId: 'e3'),
       contains('https://essai.example/public/jeton1#evenement-e3'),
+    );
+    // SMS de début aussi (D-247).
+    expect(
+      sms.texte(nav, 'debut'),
+      contains('Suivre la navigation : https://essai.example/public/jeton1'),
     );
     // Gardé avec la navigation du téléphone.
     expect(

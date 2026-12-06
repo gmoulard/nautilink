@@ -439,6 +439,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
       if (!mounted) return;
       await _enregistrerNouvelles(depot, n.id);
       final etat = await depot.file.etat('demarrage:${n.id}');
+      // Lien public donné par le serveur, pour le SMS de début (D-247).
+      if (etat.recu) await depot.relireLienPublic();
       // SMS de début, prérempli (RG-NAV-08, RG-SMS-03).
       final sms = depot.canalSms.disponible
           ? await depot.sms.ordinaire(

@@ -75,7 +75,8 @@ Les domaines prioritaires (SOS, modèle économique, partage) viennent en premie
 - **TS-PAR-20** ([RG-PAR-15](../02-regles-metier.md#rg-par-15)) — Étant donné une navigation avec lien public, quand son navigateur choisit « Créer un nouveau lien » ou « Désactiver le lien public », alors l'ancien lien affiche « Ce lien n'ouvre plus cette navigation : … » ; un ami ne voit pas la section « Lien public » et ne peut pas changer le lien.
 - **TS-PAR-21** ([RG-PAR-15](../02-regles-metier.md#rg-par-15)) — Étant donné une navigation terminée depuis plus de trois mois, ou dans la corbeille, quand on ouvre son lien public, alors la page refuse l'accès.
 - **TS-PAR-22** ([RG-PAR-15](../02-regles-metier.md#rg-par-15)) — Étant donné un navigateur qui décoche « Lien public pour mes nouvelles navigations », quand il démarre une navigation, alors elle n'a pas de lien public et sa page propose « Créer un lien public ».
-- **TS-PAR-23** ([RG-PAR-15](../02-regles-metier.md#rg-par-15)) — Étant donné une navigation avec lien public valable, quand le serveur envoie l'e-mail de début, SOS, d'incident ou de retard à un ami, alors l'e-mail donne le lien public.
+- **TS-PAR-23** ([RG-PAR-15](../02-regles-metier.md#rg-par-15)) — Étant donné une navigation avec lien public valable, quand le serveur envoie l'e-mail de début, SOS, d'incident ou de retard à un ami, ou un e-mail de trace ou le récapitulatif au navigateur, alors l'e-mail donne le lien public ([D-247](../07-decisions.md#d-247)).
+- **TS-PAR-24** ([RG-PAR-15](../02-regles-metier.md#rg-par-15), [RG-SMS-09](../02-regles-metier.md#rg-sms-09)) — Étant donné un navigateur dont « Lien public pour mes nouvelles navigations » est coché, quand il démarre une navigation sur Android avec Internet, alors le SMS de début donne « Suivre la navigation : <lien public> », qui ouvre la page sans compte ; hors connexion ou sans lien public, il donne la page avec connexion ([D-247](../07-decisions.md#d-247)).
 
 ## 4. Comptes (RG-CPT)
 

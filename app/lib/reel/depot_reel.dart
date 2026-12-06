@@ -484,6 +484,23 @@ class DepotReel extends Depot {
     }
   }
 
+  /// Lien public de la navigation en cours, relu du serveur juste après le
+  /// démarrage pour le SMS de début (RG-SMS-09, D-247) ; sans lien ou hors
+  /// connexion, le SMS garde la page avec connexion.
+  Future<void> relireLienPublic() async {
+    final n = conduite.enCours;
+    if (n == null || n.lienPublic != null || _horsConnexion) return;
+    try {
+      await conduite.reprendreParametres(
+        await api
+            .appelObjet('GET', '/v1/navigations/${n.id}')
+            .timeout(const Duration(seconds: 5)),
+      );
+    } catch (e) {
+      debugPrint('Lien public de la navigation : $e');
+    }
+  }
+
   /// Navigation du téléphone d'après la liste reçue : nom donné par le serveur
   /// (RG-NAV-17) ; paramètres changés ailleurs (RG-NAV-42).
   Future<void> _rapprocherNavigation() async {

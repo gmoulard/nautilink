@@ -755,10 +755,7 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sansCompte []string, i infosDebut,
 	fabriquer func(l string) messageNL, introCopie func(l string) string) {
 	finir := func(m messageNL, avecCompte bool) messageNL {
-		m.lien = a.lienNavigation(n.id)
-		if l := a.lienPublicValable(n); l != "" { // RG-PAR-15
-			m.lien = l
-		}
+		m.lien = a.lienVersNavigation(n) // RG-PAR-15
 		if avecCompte {
 			m.suite = append(m.suite, enLangue(m.langue, "Pour ne plus recevoir ces e-mails, décochez « E-mail au début d'une navigation » dans votre compte NautiLink.",
 				"To stop receiving these e-mails, untick “E-mail at the start of a trip” in your NautiLink account."))
