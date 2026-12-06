@@ -421,6 +421,8 @@ Pas de contacts du téléphone (les amis sont saisis à la main), pas de SMS lus
 2. Exception demandée : la ligne « sécurité / alertes d'urgence » ; préciser honnêtement que les SMS de positions automatiques et les autres SMS partent aussi automatiquement (D-158), ce qui sort de l'exception (risque accepté par D-82).
 3. Vidéo : un SOS qui part écran verrouillé, sans appui sur « Envoyer » dans l'application SMS.
 
+**Enregistrée le 2026-12-07** (demandée à la première release de test fermé « Alpha », pays France, liste « Testeurs pi-appliance ») : fonctionnalité « Applications de sécurité physique ou d'alerte d'urgence », instructions pour l'examen en anglais (SOS et PAN par SMS écran verrouillé, SMS de positions automatiques aux amis qui l'ont choisi, SMS jamais lus), sans vidéo, les quatre engagements cochés. La déclaration du service de premier plan (« Partage de position à l'initiative de l'utilisateur ») attend sa **vidéo obligatoire** ; tant qu'elle manque, la release 537 (0.5.42) du test fermé reste en brouillon.
+
 Un refus bloque **toute la version** tant que `SEND_SMS` reste dans le manifeste ; la voie de repli est une version Google Play sans `SEND_SMS` (positions au serveur seulement, D-91 ; SMS préremplis, RG-AND-04). Elle demande une construction séparée, non faite : question pour vous (§ 20, question 3), qui rejoint Q-12.
 
 ## 16. Fiche Play Store
