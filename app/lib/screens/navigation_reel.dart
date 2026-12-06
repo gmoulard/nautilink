@@ -2289,20 +2289,7 @@ class EvenementTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final e = evenement;
-    final (icone, titre) = switch (e.type) {
-      'debut' => (Icons.flag_outlined, l.eventStart),
-      'position_automatique' => (Icons.place_outlined, l.eventAutoPosition),
-      'position_manuelle' => (Icons.place_outlined, l.eventManualPosition),
-      'note' => (Icons.edit_note, l.eventNote),
-      'photo' => (Icons.photo_outlined, l.eventPhoto),
-      'note_vocale' => (Icons.mic_none, l.eventVoice),
-      'incident' => (Icons.report_problem_outlined, l.eventIncident),
-      // RG-NAV-42, D-221 : paramètres de la navigation, écrits par le serveur.
-      'parametres' => (Icons.tune, l.voyageParams),
-      'sos' => (Icons.sos, l.eventSos),
-      'fin' => (Icons.sports_score, l.eventEnd),
-      _ => (Icons.circle_outlined, e.type),
-    };
+    final (icone, titre) = iconeTitreEvenement(l, e.type);
     final p = e.position;
     final positionnable = const {
       'debut',

@@ -16,6 +16,25 @@ import 'pied.dart';
 import 'dashboard.dart' show SeaMap;
 import 'navigation.dart' show fmtSeconds;
 
+/// Icône et titre d'un événement du journal (RG-JRN-06), les mêmes sur
+/// l'écran de la navigation en cours et sur le récapitulatif d'une
+/// navigation terminée ou suivie (« Paramètres navigation » : RG-NAV-42,
+/// D-221).
+(IconData, String) iconeTitreEvenement(AppLocalizations l, String type) =>
+    switch (type) {
+      'debut' => (Icons.flag_outlined, l.eventStart),
+      'position_automatique' => (Icons.place_outlined, l.eventAutoPosition),
+      'position_manuelle' => (Icons.place_outlined, l.eventManualPosition),
+      'note' || 'ajout' => (Icons.edit_note, l.eventNote),
+      'photo' => (Icons.photo_outlined, l.eventPhoto),
+      'note_vocale' => (Icons.mic_none, l.eventVoice),
+      'incident' => (Icons.report_problem_outlined, l.eventIncident),
+      'parametres' => (Icons.tune, l.voyageParams),
+      'sos' => (Icons.sos, l.eventSos),
+      'fin' => (Icons.sports_score, l.eventEnd),
+      _ => (Icons.circle_outlined, type),
+    };
+
 /// Vue ami de la vraie application, sur Android et iPhone (RG-IOS-05,
 /// RG-AND-09) : page d'une navigation avec la carte, en lecture seule
 /// (§6.2, §6.4, RG-PAR-07, RG-PAR-08), ouverte depuis « Navigations
@@ -382,17 +401,7 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final e = widget.evenement;
-    final (icone, titre) = switch (e.type) {
-      'debut' => (Icons.flag_outlined, l.eventStart),
-      'position_automatique' => (Icons.place_outlined, l.eventAutoPosition),
-      'position_manuelle' => (Icons.place_outlined, l.eventManualPosition),
-      'note' || 'ajout' => (Icons.edit_note, l.eventNote),
-      'photo' => (Icons.photo_outlined, l.eventPhoto),
-      'note_vocale' => (Icons.mic_none, l.eventVoice),
-      'sos' => (Icons.sos, l.eventSos),
-      'fin' => (Icons.sports_score, l.eventEnd),
-      _ => (Icons.circle_outlined, e.type),
-    };
+    final (icone, titre) = iconeTitreEvenement(l, e.type);
     final p = e.position;
     final details = [
       if (e.texte != null && e.texte!.isNotEmpty) e.texte!,
