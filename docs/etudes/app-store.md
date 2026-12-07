@@ -152,7 +152,7 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 | Fait dans App Store Connect | Reste pour vous |
 |-----------------------------|-----------------|
 | Version renommée `0.5.42`, build 537 (0.5.42) joint ; 7 captures (§ 6.2) chargées par vous dans l'emplacement « iPhone avec Dynamic Island » | |
-| Texte promotionnel, description, mots-clés, URL d'assistance et marketing (§ 6.1) ; copyright `2026 Guillaume Moulard` confirmé par vous | |
+| Texte promotionnel, description, mots-clés, URL d'assistance et marketing (§ 6.1) ; copyright `2026 Moulard & Co` (choisi par vous) | |
 | Remarques pour la vérification (texte du § 6.8) ; informations de connexion du compte de relecture et coordonnées, saisies par vous | |
 | Sous-titre « Sécurité en mer et journal », catégorie principale « Navigation » ; droits relatifs au contenu « Oui » (cartes OpenStreetMap et OpenSeaMap sous licence libre) et classement par âge (§ 6.4 : « Position partagée » à oui, tout le reste à non) répondus par vous : **4+** dans 172 pays | |
 | URL de la politique de confidentialité (§ 6.3) ; données collectées (les 10 types du tableau du § 6.3, « Fonctionnalité de l'app », liées à l'identité, sans suivi ; Firebase Messaging, Google Sign-In et Sign in with Apple compris) remplies puis publiées par vous | |
@@ -170,7 +170,7 @@ Les déclarations (droits, âge, confidentialité) et les informations personnel
 - **Mots-clés** (100 caractères au plus, séparés par des virgules, sans espace) : proposition `voile,bateau,plaisance,navigation,sécurité,mer,SOS,position,suivi,journal de bord,marin` (87).
 - **URL d'assistance** (obligatoire) : `https://nautilink.org/` (le site, section FAQ).
 - **URL marketing** (facultative) : la même.
-- **Copyright** : par exemple `2026 Guillaume Moulard`.
+- **Copyright** : `2026 Moulard & Co` (choisi le 2026-12-07).
 
 ### 6.2 Captures d'écran
 
