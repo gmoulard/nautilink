@@ -453,6 +453,11 @@ Un refus bloque **toute la version** tant que `SEND_SMS` reste dans le manifeste
    - **Prix** : 15,00 € (prix de base en euros, Google calcule les autres pays) ;
    - type d'achat : **achat unique, non consommable**, comme sur l'App Store : c'est le serveur qui compte les 10 ans (RG-ECO-06) ; pas d'abonnement Google Play ;
    - « Enregistrer », puis « Activer ».
+
+   **Créé et activé le 2026-12-07** (« Monétiser avec Play », « Produits ponctuels », « Créer un produit ponctuel ») :
+   - option d'achat `achat-unique`, type « Acheter », **rétrocompatible** (celle que le paquet `in_app_purchase` prend par défaut, sans code à changer), 174 pays ;
+   - classification « Service » (accès au service du serveur pendant 10 ans), catégorie de taxe « Ventes d'applications numériques » ;
+   - prix : la Play Console ajoute la TVA au prix saisi (15 € donnaient 17,99 € en France). Prix de base **12,50 € hors taxes** pour tous les pays, puis **15,00 €** saisi à la main pour la France, pour que l'acheteur paie 15 € (RG-ECO-06) ; les autres pays gardent le prix converti par Google (par exemple 14,99 € à 20 % de TVA).
 4. **Testeurs de licence** : « Paramètres », « Test des licences » : ajouter vos adresses Gmail ; leurs achats passent par un moyen de paiement de test, sans débit.
 
 ### 17.2 Compte de service pour le serveur
