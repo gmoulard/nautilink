@@ -39,6 +39,9 @@ nav a:hover, .lien:hover { text-decoration: underline; }
 /* Menu de l'Application web (D-178) : boutons turquoise clair, turquoise
    foncé pour la page ouverte (D-207). */
 body:not(.admin) header nav { flex-basis: 100%; gap: 6px; justify-content: center; margin-left: 0; }
+/* Boutons du menu sur une seule ligne quand la largeur de l'écran le permet :
+   en-tête à toute la largeur de la page. */
+body:not(.admin) header .ligne { max-width: none; }
 body:not(.admin) header nav a, button.menu {
   display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 8px 14px; border: 0; border-radius: 999px;
   background: var(--menu); color: var(--sur-menu); font-size: .92rem; font-weight: 600; box-shadow: none; text-decoration: none; }
@@ -322,9 +325,9 @@ header { position: static; padding: 16px 16px 14px; border-bottom: 0; box-shadow
   background: linear-gradient(180deg, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 75%); }
 header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(255,255,255,.7); }
 body:not(.admin) header nav { padding-top: 24px; }
-/* Bandeau : le voilier (jusqu'à 15 % de la largeur depuis le haut de la
-   photo recadrée par l'utilisateur) reste visible au-dessus du panneau. */
-main { margin-top: clamp(0px, calc(16vw - 80px), 300px); background: rgba(255,255,255,.95);
+/* Panneau blanc à 1,5 cm sous les boutons du menu (marge moins le bas
+   de l'en-tête, 14 px). */
+main { margin-top: calc(1.5cm - 14px); background: rgba(255,255,255,.95);
   border-radius: var(--rayon); box-shadow: var(--ombre); }
 /* Écrans d'accès : le bandeau est celui de la page ; la carte du formulaire
    est posée dessous. */
