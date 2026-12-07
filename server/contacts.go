@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -91,9 +92,10 @@ const colonnesContact = `c.id, c.navigateur_id, c.nom, c.telephone, c.email, c.i
 
 // compteDeLAdresse : une adresse e-mail désigne une seule personne : un ami
 // ajouté avec l'adresse d'un compte existant est rattaché à ce compte
-// (RG-CTC-06, D-197) ; nul sans adresse ou sans compte. Le rattachement ne
-// donne aucun accès : l'ami suit les navigations quand il a accepté une
-// invitation (RG-CTC-04).
+// (RG-CTC-06, D-197) ; nul sans adresse ou sans compte. Le rattachement
+// d'un compte existant ne donne aucun accès : l'ami suit les navigations
+// quand il a accepté une invitation (RG-CTC-04) ; un compte créé ensuite à
+// cette adresse les suit dès sa confirmation (partagerAvecLesAmis, D-256).
 func compteDeLAdresse(parametre string) string {
 	return "(SELECT u.id FROM utilisateurs u WHERE lower(u.email) = lower(" + parametre + "::text))"
 }
@@ -478,6 +480,98 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 	return i, envoi, nil
 }
 
+// accesNouveau : accès nouveau, pour ses e-mails « nouvel accès ».
+type accesNouveau struct {
+	navigateur, ami, perimetre string
+	navigation                 *string
+}
+
+// sqlPartageDesAmis : accès des amis rattachés à un compte, à l'adresse
+// confirmée, que le navigateur a invités, sans annuler leur dernière
+// invitation (RG-PAR-05) ni retirer leurs accès (RG-PAR-06), avec le
+// périmètre de leur fiche (D-256). %s : amis concernés.
+const sqlPartageDesAmis = `INSERT INTO acces (navigateur_id, ami_id, perimetre, navigation_id, contact_id)
+	SELECT c.navigateur_id, c.utilisateur_id, coalesce(c.perimetre, 'navigateur'),
+		CASE WHEN c.perimetre = 'navigation' THEN c.navigation_id END, c.id FROM contacts c
+	WHERE %s AND c.utilisateur_id <> c.navigateur_id AND c.invite AND NOT c.acces_retire AND c.supprime_le IS NULL
+		AND (c.perimetre IS DISTINCT FROM 'navigation' OR c.navigation_id IS NOT NULL)
+		AND EXISTS (SELECT 1 FROM utilisateurs u WHERE u.id = c.utilisateur_id AND u.email_verifie_le IS NOT NULL)
+		AND coalesce((SELECT i.etat FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), '') <> 'annulee'
+	ON CONFLICT DO NOTHING RETURNING navigateur_id, ami_id, perimetre, navigation_id, contact_id`
+
+// partagerAvecLesAmis : par défaut, les amis partagent les navigations
+// (D-256) : à la création d'un compte (adresse confirmée), les amis
+// rattachés à ce compte (RG-CTC-06) suivent les navigations de leur
+// navigateur, même sans invitation valable (compte supprimé puis recréé,
+// invitation expirée…). Leurs invitations en attente sont acceptées. Pas
+// d'accès en retour (RG-PAR-14) : le nouveau compte n'a rien accepté.
+func partagerAvecLesAmis(ctx context.Context, tx pgx.Tx, condition string, args ...any) ([]accesNouveau, error) {
+	lignes, err := tx.Query(ctx, fmt.Sprintf(sqlPartageDesAmis, condition), args...)
+	if err != nil {
+		return nil, err
+	}
+	var nouveaux []accesNouveau
+	var contacts []string
+	for lignes.Next() {
+		var n accesNouveau
+		var c string
+		if err := lignes.Scan(&n.navigateur, &n.ami, &n.perimetre, &n.navigation, &c); err != nil {
+			lignes.Close()
+			return nil, err
+		}
+		nouveaux = append(nouveaux, n)
+		contacts = append(contacts, c)
+	}
+	if err := lignes.Err(); err != nil {
+		return nil, err
+	}
+	if len(contacts) == 0 {
+		return nil, nil
+	}
+	if _, err := tx.Exec(ctx, `UPDATE invitations i SET etat = 'acceptee', acceptee_le = now(), acceptee_par = c.utilisateur_id
+		FROM contacts c WHERE i.contact_id = c.id AND c.id = ANY($1::uuid[]) AND i.etat = 'envoyee'`, contacts); err != nil {
+		return nil, err
+	}
+	_, err = tx.Exec(ctx, `UPDATE contacts SET modification = nextval('modifications'), modifie_le = now()
+		WHERE id = ANY($1::uuid[])`, contacts)
+	return nouveaux, err
+}
+
+// annoncerAcces : e-mails « nouvel accès » à l'ami et copie au navigateur
+// (RG-NOT-02, RG-NOT-03), chacun dans la langue de son compte (D-227) ;
+// accepte : par une invitation que l'ami a acceptée.
+func (a *app) annoncerAcces(ctx context.Context, n accesNouveau, accepte bool) {
+	ac, err := a.accesDeLAmi(ctx, n.navigateur, n.ami, n.navigation)
+	if err != nil {
+		log.Printf("accès de %s à %s : %v", n.ami, n.navigateur, err)
+		return
+	}
+	if ac.Ami.Email != nil {
+		l := a.langueCompte(ctx, *ac.Ami.Email, "fr")
+		portee := enLangue(l, "toutes ses navigations, présentes et futures", "all their trips, present and future")
+		if n.perimetre == "navigation" {
+			portee = enLangue(l, "une de ses navigations", "one of their trips")
+		}
+		a.courriel(*ac.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+ac.Navigateur.Nom, "You now follow "+ac.Navigateur.Nom)),
+			enLangue(l, "Bonjour "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" vous a donné accès à "+portee+" sur NautiLink.",
+				"Hello "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" has given you access to "+portee+" on NautiLink."))
+	}
+	if ac.Navigateur.Email != nil {
+		l := a.langueCompte(ctx, *ac.Navigateur.Email, "fr")
+		portee := enLangue(l, "toutes vos navigations, présentes et futures", "all your trips, present and future")
+		if n.perimetre == "navigation" {
+			portee = enLangue(l, "une de vos navigations", "one of your trips")
+		}
+		fr, en := " a accepté votre invitation et suit ", " has accepted your invitation and follows "
+		if !accepte {
+			fr, en = ", votre ami, suit maintenant ", ", your friend, now follows "
+		}
+		a.courriel(*ac.Navigateur.Email, l, titreMail(l, true, enLangue(l, ac.Ami.Nom+" suit maintenant vos navigations", ac.Ami.Nom+" now follows your trips")),
+			enLangue(l, "Bonjour "+ac.Navigateur.Nom+",\n\nCopie : "+ac.Ami.Nom+fr+portee+".",
+				"Hello "+ac.Navigateur.Nom+",\n\nCopy: "+ac.Ami.Nom+en+portee+"."))
+	}
+}
+
 // nouvelleInvitation : POST /v1/invitations. Sans contact donné, l'invité est
 // ajouté à la liste de contacts, les deux cases cochées (RG-CTC-04, RG-PAR-03).
 func (a *app) nouvelleInvitation(ctx context.Context, r *http.Request, navigateur string, c champs) (invitationJSON, error) {
@@ -753,26 +847,7 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 			}
 		}
 	}
-	if ac.Ami.Email != nil {
-		l := a.langueCompte(ctx, *ac.Ami.Email, "fr")
-		portee := enLangue(l, "toutes ses navigations, présentes et futures", "all their trips, present and future")
-		if perimetre == "navigation" {
-			portee = enLangue(l, "une de ses navigations", "one of their trips")
-		}
-		a.courriel(*ac.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+ac.Navigateur.Nom, "You now follow "+ac.Navigateur.Nom)),
-			enLangue(l, "Bonjour "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" vous a donné accès à "+portee+" sur NautiLink.",
-				"Hello "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" has given you access to "+portee+" on NautiLink."))
-	}
-	if ac.Navigateur.Email != nil {
-		l := a.langueCompte(ctx, *ac.Navigateur.Email, "fr")
-		portee := enLangue(l, "toutes vos navigations, présentes et futures", "all your trips, present and future")
-		if perimetre == "navigation" {
-			portee = enLangue(l, "une de vos navigations", "one of your trips")
-		}
-		a.courriel(*ac.Navigateur.Email, l, titreMail(l, true, enLangue(l, ac.Ami.Nom+" suit maintenant vos navigations", ac.Ami.Nom+" now follows your trips")),
-			enLangue(l, "Bonjour "+ac.Navigateur.Nom+",\n\nCopie : "+ac.Ami.Nom+" a accepté votre invitation et suit "+portee+".",
-				"Hello "+ac.Navigateur.Nom+",\n\nCopy: "+ac.Ami.Nom+" has accepted your invitation and follows "+portee+"."))
-	}
+	a.annoncerAcces(ctx, accesNouveau{navigateur: navigateur, ami: ami, perimetre: perimetre, navigation: navigation}, true)
 	return ac, nil
 }
 
@@ -868,6 +943,25 @@ func (a *app) accepterInvitationsDeLAdresse(ctx context.Context, utilisateur str
 		if _, err := a.accepterInvitation(ctx, utilisateur, j); err != nil {
 			log.Printf("invitation en attente acceptée pour %s : %v", utilisateur, err)
 		}
+	}
+	// Amis rattachés sans invitation en attente (expirée, compte supprimé
+	// puis recréé…) : ils suivent aussi les navigations (D-256).
+	tx, err := a.b.pool.Begin(ctx)
+	if err != nil {
+		log.Printf("amis de %s : %v", utilisateur, err)
+		return
+	}
+	defer tx.Rollback(ctx)
+	nouveaux, err := partagerAvecLesAmis(ctx, tx, "c.utilisateur_id = $1", utilisateur)
+	if err == nil {
+		err = tx.Commit(ctx)
+	}
+	if err != nil {
+		log.Printf("amis de %s : %v", utilisateur, err)
+		return
+	}
+	for _, n := range nouveaux {
+		a.annoncerAcces(ctx, n, false)
 	}
 }
 

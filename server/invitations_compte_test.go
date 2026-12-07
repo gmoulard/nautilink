@@ -50,7 +50,7 @@ func TestInvitationsAccepteesALaCreation(t *testing.T) {
 		t.Fatalf("confirmation : %d %v", code, r)
 	}
 	_, recus := e.liste("GET", "/acces?role=ami", lea, nil)
-	if len(recus) != 1 || recus[0]["navigateur"].(map[string]any)["nom"] != "Anne" || recus[0]["perimetre"] != "navigateur" {
+	if len(recus) != 3 || recus[0]["navigateur"].(map[string]any)["nom"] != "Anne" || recus[0]["perimetre"] != "navigateur" {
 		t.Fatalf("accès reçus : %v", recus)
 	}
 	if c := contactParEmail(e, anne, "lea@exemple.org"); c["etatInvitation"] != "acceptee" || c["utilisateurId"] != idLea {
@@ -59,15 +59,21 @@ func TestInvitationsAccepteesALaCreation(t *testing.T) {
 	if !strings.Contains(e.courrier.dernier(t, "anne@exemple.org"), "a accepté votre invitation") {
 		t.Fatal("copie « nouvel accès » au navigateur absente")
 	}
-	// Invitation expirée, annulée ou par téléphone : pas d'accès ; l'ami de
-	// même adresse est tout de même rattaché (RG-CTC-06).
+	// Par défaut, les amis partagent les navigations (D-256) : invitation
+	// expirée (Bob) ou par téléphone (Dana), l'ami de même adresse est
+	// rattaché (RG-CTC-06) et suit les navigations ; invitation annulée
+	// (Carl) : rattaché, sans accès.
 	for _, j := range []string{bob, carl, dana} {
-		if _, d := e.liste("GET", "/acces?role=navigateur", j, nil); len(d) != 0 {
-			t.Fatalf("accès donné sans invitation valable : %v", d)
+		_, d := e.liste("GET", "/acces?role=navigateur", j, nil)
+		if attendu := map[string]int{bob: 1, carl: 0, dana: 1}[j]; len(d) != attendu {
+			t.Fatalf("accès donnés : %d attendu, %v", attendu, d)
 		}
 		if c := contactParEmail(e, j, "lea@exemple.org"); c["utilisateurId"] != idLea {
 			t.Fatalf("ami non rattaché : %v", c)
 		}
+	}
+	if !strings.Contains(e.courrier.dernier(t, "bob@exemple.org"), "votre ami, suit maintenant") {
+		t.Fatal("copie « nouvel accès » à Bob absente")
 	}
 
 	// Compte créé par Google, adresse vérifiée : accepté dès la création.
@@ -95,5 +101,56 @@ func TestInvitationsAccepteesALaCreation(t *testing.T) {
 	}
 	if _, recus := e.liste("GET", "/acces?role=ami", s["jetonAcces"].(string), nil); len(recus) != 0 {
 		t.Fatalf("accès sans adresse vérifiée : %v", recus)
+	}
+}
+
+// TestCompteRecreeRetrouveSesAmis : un compte supprimé puis recréé à la même
+// adresse suit de nouveau les navigations des amis qui l'avaient gardé dans
+// leur liste (D-256, RG-CTC-06) ; sauf si l'un d'eux lui avait retiré ses
+// accès (RG-PAR-06).
+func TestCompteRecreeRetrouveSesAmis(t *testing.T) {
+	e := nouvelEssai(t)
+	anne := e.compte("anne@exemple.org", "Anne")
+	e.verifier("anne@exemple.org")
+	lea := e.compte("lea@exemple.org", "Léa")
+	e.verifier("lea@exemple.org")
+	tom := e.compte("tom@exemple.org", "Tom")
+	e.verifier("tom@exemple.org")
+	// Anne invite Léa et Tom, qui acceptent : Anne devient leur amie, avec
+	// accès à leurs navigations (RG-PAR-14). Tom lui retire ensuite ses accès.
+	e.suivre(anne, lea, "lea@exemple.org", "navigateur", "")
+	e.suivre(anne, tom, "tom@exemple.org", "navigateur", "")
+	idTom := e.id(tom)
+	if _, d := e.liste("GET", "/acces?role=navigateur", tom, nil); len(d) != 1 {
+		t.Fatalf("accès de Tom à Anne : %v", d)
+	} else if code, _ := e.appel("DELETE", "/acces/"+d[0]["id"].(string), tom, nil); code != 204 {
+		t.Fatalf("retrait : %d", code)
+	}
+	// Anne supprime son compte, puis le recrée avec la même adresse.
+	if code, r := e.appel("POST", "/compte/suppression", anne, map[string]any{"motDePasse": "motdepasse"}); code != 204 {
+		t.Fatalf("suppression : %d %v", code, r)
+	}
+	n0 := e.courrier.nombre()
+	anne = e.compte("anne@exemple.org", "Anne")
+	if _, recus := e.liste("GET", "/acces?role=ami", anne, nil); len(recus) != 0 {
+		t.Fatalf("accès avant la confirmation de l'adresse : %v", recus)
+	}
+	lien := e.courrier.texte(n0, "anne@exemple.org", "confirmez")
+	if code, r := e.appel("POST", "/compte/verification", "", map[string]any{"jeton": jetonDuTexte(t, lien)}); code != 204 {
+		t.Fatalf("confirmation : %d %v", code, r)
+	}
+	_, recus := e.liste("GET", "/acces?role=ami", anne, nil)
+	if len(recus) != 1 || recus[0]["navigateur"].(map[string]any)["nom"] != "Léa" || recus[0]["perimetre"] != "navigateur" {
+		t.Fatalf("accès reçus par Anne recréée : %v", recus)
+	}
+	if !strings.Contains(e.courrier.dernier(t, "lea@exemple.org"), "Anne, votre ami, suit maintenant toutes vos navigations") {
+		t.Fatal("copie « nouvel accès » à Léa absente")
+	}
+	// Pas d'accès en retour : Léa ne suit pas Anne sans l'avoir accepté.
+	if _, d := e.liste("GET", "/acces?role=navigateur", anne, nil); len(d) != 0 {
+		t.Fatalf("accès donnés par Anne recréée : %v", d)
+	}
+	if n := e.compter("SELECT count(*) FROM acces WHERE navigateur_id = $1", idTom); n != 0 {
+		t.Fatalf("Tom avait retiré ses accès : %d", n)
 	}
 }

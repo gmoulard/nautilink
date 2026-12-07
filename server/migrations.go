@@ -478,6 +478,22 @@ var migrations = []string{
 	`ALTER TABLE bateaux ADD COLUMN longueur_pieds double precision, ADD COLUMN largeur_metres double precision;
 	UPDATE bateaux SET longueur_pieds = round((longueur_metres / 0.3048)::numeric, 2)::double precision
 		WHERE longueur_metres IS NOT NULL;`,
+	// 31 — D-256 : par défaut, les amis partagent les navigations. Amis
+	// déjà rattachés à un compte (adresse confirmée), invités, sans
+	// invitation annulée ni accès retirés (comptes supprimés puis recréés…) :
+	// accès avec le périmètre de leur fiche (sqlPartageDesAmis, recopiée
+	// pour rester figée) ; leurs invitations en attente acceptées.
+	`WITH donnes AS (
+		INSERT INTO acces (navigateur_id, ami_id, perimetre, navigation_id, contact_id)
+		SELECT c.navigateur_id, c.utilisateur_id, coalesce(c.perimetre, 'navigateur'),
+			CASE WHEN c.perimetre = 'navigation' THEN c.navigation_id END, c.id FROM contacts c
+		WHERE c.utilisateur_id IS NOT NULL AND c.utilisateur_id <> c.navigateur_id AND c.invite AND NOT c.acces_retire
+			AND c.supprime_le IS NULL AND (c.perimetre IS DISTINCT FROM 'navigation' OR c.navigation_id IS NOT NULL)
+			AND EXISTS (SELECT 1 FROM utilisateurs u WHERE u.id = c.utilisateur_id AND u.email_verifie_le IS NOT NULL)
+			AND coalesce((SELECT i.etat FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), '') <> 'annulee'
+		ON CONFLICT DO NOTHING RETURNING contact_id)
+	UPDATE invitations i SET etat = 'acceptee', acceptee_le = now(), acceptee_par = c.utilisateur_id
+	FROM contacts c WHERE i.contact_id = c.id AND i.etat = 'envoyee' AND c.id IN (SELECT contact_id FROM donnes);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
