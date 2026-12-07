@@ -153,7 +153,7 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 |-----------------------------|-----------------|
 | Version renommée `0.5.42`, build 537 (0.5.42) joint | Captures d'écran (§ 6.2) : à glisser dans « Aperçus d'app et captures d'écran », emplacement « iPhone avec Dynamic Island » |
 | Texte promotionnel, description, mots-clés, URL d'assistance et marketing (§ 6.1) | Copyright : saisi `2026 Guillaume Moulard` alors que le compte Apple est au nom de Tom Moulard : à corriger si besoin |
-| Remarques pour la vérification (texte du § 6.8) | Informations de connexion (compte du § 6.8) et coordonnées (nom, téléphone, e-mail) |
+| Remarques pour la vérification (texte du § 6.8) ; informations de connexion du compte de relecture et coordonnées, saisies par vous | |
 | Sous-titre « Sécurité en mer et journal », catégorie principale « Navigation » | Droits relatifs au contenu (proposition : « Oui », l'application affiche les cartes OpenStreetMap et OpenSeaMap sous licence libre) et classement par âge (§ 6.4, dont les nouvelles questions sur le partage de position) |
 | URL de la politique de confidentialité (§ 6.3) | Déclaration des données collectées (« Démarrer », tableau du § 6.3), puis « Publier » |
 | Achat intégré `nautilink_abonnement_10_ans` créé (non consommable, « Abonnement 10 ans », 15,00 € avec la France comme pays de base, 175 pays, remarques pour la vérification) | Disponibilité de l'achat et de l'application (§ 6.5 ; exclure la Chine continentale évite les déclarations de « Conformité de l'app »), capture de l'écran d'achat pour la vérification de l'achat |
