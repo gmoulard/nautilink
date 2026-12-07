@@ -158,7 +158,7 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 | URL de la politique de confidentialité (§ 6.3) ; données collectées (les 10 types du tableau du § 6.3, « Fonctionnalité de l'app », liées à l'identité, sans suivi ; Firebase Messaging, Google Sign-In et Sign in with Apple compris) remplies puis publiées par vous | |
 | Achat intégré `nautilink_abonnement_10_ans` créé (non consommable, « Abonnement 10 ans », 15,00 € avec la France comme pays de base, remarques pour la vérification) ; capture de l'écran d'achat (`7-quota-abonnement.jpg`) chargée par vous | |
 | Application gratuite (0 €, France comme pays de base) ; application et achat intégré disponibles dans 174 pays, tous sauf la Chine continentale (choix du 2026-12-07 : évite les déclarations de « Conformité de l'app ») ; disponibilité sur Mac et Apple Vision Pro décochée (iPhone seulement, D-195) | |
-| | Joindre l'achat à la version, puis « Ajouter pour vérification » (§ 7) |
+| Version 0.5.42 (build 537) et achat « Abonnement 10 ans » placés ensemble dans une soumission (« Ajouter pour vérification » de chacun, même brouillon ; la nouvelle page ne joint plus l'achat depuis la version) | « Envoyer pour vérification » (§ 7) |
 
 Les déclarations (droits, âge, confidentialité) et les informations personnelles restent à remplir par vous : ce sont des attestations faites en votre nom.
 
