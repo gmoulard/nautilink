@@ -156,7 +156,8 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 | Remarques pour la vérification (texte du § 6.8) ; informations de connexion du compte de relecture et coordonnées, saisies par vous | |
 | Sous-titre « Sécurité en mer et journal », catégorie principale « Navigation » ; droits relatifs au contenu « Oui » (cartes OpenStreetMap et OpenSeaMap sous licence libre) et classement par âge (§ 6.4 : « Position partagée » à oui, tout le reste à non) répondus par vous : **4+** dans 172 pays | |
 | URL de la politique de confidentialité (§ 6.3) ; données collectées (les 10 types du tableau du § 6.3, « Fonctionnalité de l'app », liées à l'identité, sans suivi ; Firebase Messaging, Google Sign-In et Sign in with Apple compris) remplies puis publiées par vous | |
-| Achat intégré `nautilink_abonnement_10_ans` créé (non consommable, « Abonnement 10 ans », 15,00 € avec la France comme pays de base, 175 pays, remarques pour la vérification) | Disponibilité de l'achat et de l'application (§ 6.5 ; exclure la Chine continentale évite les déclarations de « Conformité de l'app »), capture de l'écran d'achat pour la vérification de l'achat |
+| Achat intégré `nautilink_abonnement_10_ans` créé (non consommable, « Abonnement 10 ans », 15,00 € avec la France comme pays de base, remarques pour la vérification) | Capture de l'écran d'achat pour la vérification de l'achat (`7-quota-abonnement.jpg` convient) |
+| Application gratuite (0 €, France comme pays de base) ; application et achat intégré disponibles dans 174 pays, tous sauf la Chine continentale (choix du 2026-12-07 : évite les déclarations de « Conformité de l'app ») ; disponibilité sur Mac et Apple Vision Pro décochée (iPhone seulement, D-195) | |
 | | Joindre l'achat à la version, puis « Ajouter pour vérification » (§ 7) |
 
 Les déclarations (droits, âge, confidentialité) et les informations personnelles restent à remplir par vous : ce sont des attestations faites en votre nom.
