@@ -73,6 +73,7 @@ type donneesPage struct {
 	Admin                  bool // menu « Administration » (RG-WEB-03)
 	FondPerso              bool // fond d'écran personnel du compte (RG-PRM-08) : body.fond-perso
 	Nom                    string
+	Email                  string
 	Message, Erreur        string
 	Retour                 string
 	DemanderAvertissement  bool
@@ -163,7 +164,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 					a.erreurPage(w, d, err)
 					return
 				}
-				d.Connecte, d.Nom, d.EmailVerifie = true, p.Nom, p.EmailVerifie
+				d.Connecte, d.Nom, d.Email, d.EmailVerifie = true, p.Nom, p.Email, p.EmailVerifie
 				if p.Langue == "fr" || p.Langue == "en" {
 					d.Langue = p.Langue // langue du compte (RG-PRM-03, D-231)
 				}

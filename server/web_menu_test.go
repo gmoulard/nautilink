@@ -29,6 +29,18 @@ func TestRenduMenu(t *testing.T) {
 	}
 }
 
+// TestPiedUtilisateur : nom et adresse du compte connecté dans le pied de
+// page (05-identite-marque.md, demande du 2026-12-07) ; rien hors connexion.
+func TestPiedUtilisateur(t *testing.T) {
+	s := rendu(t, "message.html", &donneesPage{Base: "/nautilink", Connecte: true, Nom: "Guillaume Moulard", Email: "guillaume@exemple.org"})
+	if !strings.Contains(s, `<p class="utilisateur">user : Guillaume Moulard &lt;guillaume@exemple.org&gt;</p>`) {
+		t.Fatalf("pied de page : %s", s)
+	}
+	if s := rendu(t, "message.html", &donneesPage{Base: "/nautilink"}); strings.Contains(s, "user :") {
+		t.Fatal("pied de page hors connexion")
+	}
+}
+
 // TestIconeOnglet : logo NautiLink dans l'onglet du navigateur Internet, sur
 // les pages de l'Application web et de l'espace administrateur (TODO-6.27).
 func TestIconeOnglet(t *testing.T) {
