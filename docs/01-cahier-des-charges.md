@@ -76,7 +76,7 @@ Trois boutons, de la même couleur ([D-178](07-decisions.md#d-178)) :
 
 - **Démarrer navigation** ;
 - **Reprendre la dernière navigation** : ouvre l'écran de la navigation en cours (RG-NAV-12) ;
-- **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <bateau> », une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)). Sous mes navigations, celles de mes amis (« Mes amis en mer »), avec les filtres « Toutes », « Comme navigateur », « Mes amis en mer » ; la sélection d'une navigation d'ami ouvre sa page en lecture seule, carte comprise ([RG-AND-09](02-regles-metier.md#rg-and-09), [D-234](07-decisions.md#d-234)).
+- **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <bateau> », une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)). Sous mes navigations, celles de mes amis (« Mes amis en mer »), sans filtre ([D-249](07-decisions.md#d-249)) ; la sélection d'une navigation d'ami ouvre sa page en lecture seule, carte comprise ([RG-AND-09](02-regles-metier.md#rg-and-09), [D-234](07-decisions.md#d-234)).
 
 L'accueil affiche aussi le bouton rouge **SOS - Mayday** (RG-SOS-15, RG-SOS-01) ; « PAN - Incident » n'y figure pas (RG-JRN-11).
 
@@ -132,7 +132,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 
 ### 6.1 Log de nav
 
-Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : sous le filtre « Afficher », une liste par bateau (« Log de nav de <bateau> »), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)) ; avant D-156 :
+Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes navigations et celles de mes amis, sans filtre ([D-249](07-decisions.md#d-249)) (« Log de nav de <bateau> »), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)) ; avant D-156 :
 
 - en haut, les navigations **en cours** : les miennes et celles que je suis ;
 - en dessous, l'**historique**, de la plus récente à la plus ancienne, filtrable « comme navigateur » / « comme ami » ;

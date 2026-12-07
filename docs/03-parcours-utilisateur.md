@@ -93,7 +93,7 @@ Accueil → « Navigations enregistrées » → liste du serveur → sélection 
 
 ### 4.1 Suivre une navigation en cours
 
-Depuis son tableau de bord (sur l'application mobile : « Navigations enregistrées », filtre « Mes amis en mer », [D-234](07-decisions.md#d-234)), l'ami ouvre la navigation et voit la dernière position, les positions successives, le tracé, les dates et heures, les notes, les photos, les notes vocales, les événements et les alertes SOS (RG-PAR-07). La page se met à jour à mesure que les positions arrivent. Il peut aussi consulter la fiche du bateau, la liste « Amis », et exporter la navigation en PDF (RG-PAR-08). Le suivi est gratuit et sans limite (RG-ECO-08).
+Depuis son tableau de bord (sur l'application mobile : « Navigations enregistrées », sous « Mes amis en mer », [D-234](07-decisions.md#d-234), [D-249](07-decisions.md#d-249)), l'ami ouvre la navigation et voit la dernière position, les positions successives, le tracé, les dates et heures, les notes, les photos, les notes vocales, les événements et les alertes SOS (RG-PAR-07). La page se met à jour à mesure que les positions arrivent. Il peut aussi consulter la fiche du bateau, la liste « Amis », et exporter la navigation en PDF (RG-PAR-08). Le suivi est gratuit et sans limite (RG-ECO-08).
 
 ### 4.2 Suivre depuis un iPhone
 

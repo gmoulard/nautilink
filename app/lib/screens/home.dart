@@ -441,9 +441,9 @@ String _cleTri(String nom) {
 /// dernière liste reçue, marquée « hors connexion », et l'écran de détail
 /// ne s'ouvre pas (cahier des charges §5.2, RG-COM-06). Une navigation
 /// choisie s'ouvre sur l'écran de détail de l'application (RG-NAV-41).
-/// Les navigations des amis y sont aussi, avec le filtre « Toutes »,
-/// « Comme navigateur », « Mes amis en mer » ; elles s'ouvrent sur la page
-/// en lecture seule de la vue ami (RG-AND-09, RG-IOS-05, D-234).
+/// Les navigations des amis y sont aussi, sous « Mes amis en mer », sans
+/// filtre (D-249) ; elles s'ouvrent sur la page en lecture seule de la vue
+/// ami (RG-AND-09, RG-IOS-05, D-234).
 class SavedVoyagesScreen extends StatefulWidget {
   const SavedVoyagesScreen({super.key});
 
@@ -452,8 +452,6 @@ class SavedVoyagesScreen extends StatefulWidget {
 }
 
 class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
-  String? role; // vide : toutes
-
   /// Logs de nav ouverts ou fermés par le navigateur (D-246) ; sans choix,
   /// seul le log du premier bateau du navigateur est ouvert.
   final Map<String, bool> ouverts = {};
@@ -502,10 +500,8 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
     final depot = DepotScope.of(context);
     final reel = depot is DepotReel;
     final recue = reel ? depot.navigationsRecuesLe : null;
-    final mine = role == 'ami'
-        ? const <ResumeNavigation>[]
-        : depot.navigations.where((n) => !n.commeAmi).toList();
-    final suivies = role == 'navigateur' ? const <ResumeNavigation>[] : amis;
+    final mine = depot.navigations.where((n) => !n.commeAmi).toList();
+    final suivies = amis;
     Widget ligne(ResumeNavigation n) => Card(
       child: ListTile(
         title: Text(titreLog(l, n)),
@@ -546,7 +542,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
         ...() {
           final cle = '$groupe|$bateau';
           // Seul le premier bateau du navigateur est ouvert ; ceux des
-          // amis sont fermés, même avec le filtre « Mes amis en mer ».
+          // amis sont fermés.
           if (groupe == 'navigateur') premier ??= cle;
           final ouvert = ouverts[cle] ?? cle == premier;
           return [
@@ -588,25 +584,6 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                 child: Text(
                   l.savedOffline(recue == null ? '—' : fmtDate(l, recue)),
                   style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            if (reel)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final (v, t) in [
-                      (null, l.filterAll),
-                      ('navigateur', l.filterNavigator),
-                      ('ami', l.filterFriend),
-                    ])
-                      ChoiceChip(
-                        label: Text(t),
-                        selected: role == v,
-                        onSelected: (_) => setState(() => role = v),
-                      ),
-                  ],
                 ),
               ),
             if (mine.isEmpty && suivies.isEmpty) Text(l.noSavedVoyages),

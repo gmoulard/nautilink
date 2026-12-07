@@ -198,7 +198,6 @@ func parBateau(listes ...[]ligneNav) []groupeBateau {
 type donneesTableau struct {
 	EnCours, Historique []ligneNav
 	Bateaux             []groupeBateau
-	Role                string     // filtre : "", navigateur ou ami (D-156 : en cours compris)
 	Suivant             int        // décalage de la page suivante de l'historique, 0 sans suite
 	Quota               *quotaJSON // résumé du quota (RG-ECO-09)
 	Disponible          string
@@ -280,14 +279,11 @@ func (a *app) lignesDe(ctx context.Context, navs []navigationJSON, lng string) (
 
 // tableauDeBord : données de la page d'accueil d'un utilisateur connecté,
 // dans la langue [l].
-func (a *app) tableauDeBord(ctx context.Context, utilisateur, role string, decalage int, l string) (donneesTableau, error) {
-	if role != "navigateur" && role != "ami" {
-		role = ""
-	}
-	d := donneesTableau{Role: role}
+// Toutes ses navigations et celles qu'il suit comme ami, sans filtre (D-249).
+func (a *app) tableauDeBord(ctx context.Context, utilisateur string, decalage int, l string) (donneesTableau, error) {
+	var d donneesTableau
 	if decalage == 0 {
-		// Le filtre « Afficher » vaut aussi pour les navigations en cours (D-156).
-		enCours, _, err := a.navigations(ctx, utilisateur, role, "en_cours", "", 0)
+		enCours, _, err := a.navigations(ctx, utilisateur, "", "en_cours", "", 0)
 		if err != nil {
 			return d, err
 		}
@@ -295,7 +291,7 @@ func (a *app) tableauDeBord(ctx context.Context, utilisateur, role string, decal
 			return d, err
 		}
 	}
-	hist, suivant, err := a.navigations(ctx, utilisateur, role, "terminee", "", decalage)
+	hist, suivant, err := a.navigations(ctx, utilisateur, "", "terminee", "", decalage)
 	if err != nil {
 		return d, err
 	}
@@ -313,7 +309,7 @@ func (a *app) pageTableau(w http.ResponseWriter, r *http.Request, s *session, d 
 		return err
 	}
 	decalage, _ := strconv.Atoi(r.URL.Query().Get("curseur"))
-	t, err := a.tableauDeBord(r.Context(), s.utilisateur, r.URL.Query().Get("role"), max(0, decalage), d.langue())
+	t, err := a.tableauDeBord(r.Context(), s.utilisateur, max(0, decalage), d.langue())
 	if err != nil {
 		return err
 	}

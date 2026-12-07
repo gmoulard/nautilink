@@ -16,10 +16,6 @@
 {{end}}
 {{with .D}}
 {{with .Quota}}<p><a class="lien" href="{{$.Base}}/quota">{{if .Abonnement.Actif}}{{t "Version abonné"}}{{else}}{{t "Version gratuite : %s de navigation disponibles" $.D.Disponible}}{{if .Epuise}} — {{t "quota épuisé"}}{{end}}{{end}}</a></p>{{end}}
-<p class="filtres">{{t "Afficher :"}}
-  <a class="lien{{if eq .Role ""}} actif{{end}}" href="{{$.Base}}/"{{if eq .Role ""}} aria-current="page"{{end}}>{{t "Toutes"}}</a>
-  <a class="lien{{if eq .Role "navigateur"}} actif{{end}}" href="{{$.Base}}/?role=navigateur"{{if eq .Role "navigateur"}} aria-current="page"{{end}}>{{t "Comme navigateur"}}</a>
-  <a class="lien{{if eq .Role "ami"}} actif{{end}}" href="{{$.Base}}/?role=ami"{{if eq .Role "ami"}} aria-current="page"{{end}}>{{t "Mes amis en mer"}}</a></p>
 {{range $i, $g := .Bateaux}}
 <section class="log" aria-labelledby="log-{{$i}}">
 <h2 id="log-{{$i}}">{{t "Log de nav de %s" $g.Nom}}</h2>
@@ -29,7 +25,7 @@
 </ul>
 </section>
 {{else}}<p class="aide">{{t "Aucune navigation."}}</p>{{end}}
-{{if .Suivant}}<p><a class="lien" href="{{$.Base}}/?curseur={{.Suivant}}{{if .Role}}&amp;role={{.Role}}{{end}}">{{t "Navigations plus anciennes"}}</a></p>{{end}}
+{{if .Suivant}}<p><a class="lien" href="{{$.Base}}/?curseur={{.Suivant}}">{{t "Navigations plus anciennes"}}</a></p>{{end}}
 {{end}}
 <script src="{{.Base}}/static/log.js"></script>
 {{template "bas" .}}

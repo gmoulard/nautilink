@@ -130,12 +130,6 @@ dl.chiffres dd { margin: 0; font-weight: 600; }
 h3 { font-size: 1.05rem; margin: 0 0 4px; }
 section { margin-bottom: 24px; }
 .masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.filtres { margin-bottom: 8px; }
-/* Filtres du Log de nav : boutons de choix (D-207). */
-.filtres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.filtres a.lien { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px;
-  background: var(--menu); color: var(--sur-menu); text-decoration: none; }
-.filtres a.lien.actif { background: var(--menu-actif); color: var(--sur-menu-actif); }
 ul.log { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--filet); border-radius: 16px; box-shadow: var(--ombre); }
 ul.log li.navigation { position: relative; padding: 10px 16px; border-top: 1px solid var(--filet); white-space: nowrap; overflow: visible; }
 ul.log li.navigation:first-child { border-top: 0; }
@@ -305,7 +299,7 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
   table.empilable tr { border-bottom: 1px solid var(--filet); padding: 8px 0; }
   table.empilable td { border: 0; padding: 2px 0; }
   table.empilable td[data-label]::before { content: attr(data-label) " : "; color: var(--texte2); font-weight: 600; }
-  .filtres a, .lien { display: inline-flex; align-items: center; min-height: 44px; }
+  .lien { display: inline-flex; align-items: center; min-height: 44px; }
   dl.resume, dl.chiffres { grid-template-columns: minmax(0, 1fr); }
   dl.resume dt { margin-top: 6px; }
   ul.log li.navigation { white-space: normal; }

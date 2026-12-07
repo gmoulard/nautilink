@@ -157,24 +157,23 @@ func TestRenduTableau(t *testing.T) {
 	enCours := []ligneNav{ligne(navEssai("Alizé — Glénan", "en_cours", "navigateur"), "Alizé")}
 	hist := []ligneNav{ligne(navEssai("Mistral — Groix", "terminee", "ami"), "Mistral"), ligne(navEssai("Alizé — Houat", "terminee", "navigateur"), "Alizé")}
 	d := &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, Nom: "Paul", D: donneesTableau{
-		EnCours: enCours, Historique: hist, Bateaux: parBateau(enCours, hist), Role: "ami", Suivant: 50}}
+		EnCours: enCours, Historique: hist, Bateaux: parBateau(enCours, hist), Suivant: 50}}
 	page := rendu(t, "tableau.html", d)
-	filtre, alize, mistral := strings.Index(page, "Afficher :"), strings.Index(page, "Log de nav de Alizé"), strings.Index(page, "Log de nav de Mistral")
+	alize, mistral := strings.Index(page, "Log de nav de Alizé"), strings.Index(page, "Log de nav de Mistral")
 	glenan, houat := strings.Index(page, "Alizé — Glénan"), strings.Index(page, "Alizé — Houat")
-	if filtre < 0 || alize < filtre || mistral < alize || glenan > houat || houat > mistral {
-		t.Fatalf("ordre : filtre %d, Alizé %d, Mistral %d, en cours %d, terminée %d", filtre, alize, mistral, glenan, houat)
+	if alize < 0 || mistral < alize || glenan > houat || houat > mistral {
+		t.Fatalf("ordre : Alizé %d, Mistral %d, en cours %d, terminée %d", alize, mistral, glenan, houat)
 	}
-	for _, attendu := range []string{"Bonjour Paul", "Comme navigateur", "Mes amis en mer",
-		`href="/nautilink/?role=ami" aria-current="page"`, "Vous suivez cette navigation", "Votre navigation",
+	for _, attendu := range []string{"Bonjour Paul", "Vous suivez cette navigation", "Votre navigation",
 		"20-nov-26 09:00-11:05 UTC 5 milles", "20-nov-26 09:00-en cours UTC", "En cours",
 		"2 h 05", "9,3 km (5,0 milles)", "2026-11-20 09:00 UTC", `class="bulle"`, "<polyline",
-		`href="/nautilink/navigations/11111111-0000-4000-8000-000000000001"`, "?curseur=50&amp;role=ami",
+		`href="/nautilink/navigations/11111111-0000-4000-8000-000000000001"`, "?curseur=50\"",
 		"https://tile.openstreetmap.org/", "https://tiles.openseamap.org/seamark/", "Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent du log de nav", attendu)
 		}
 	}
-	for _, absent := range []string{"<h1>Tableau de bord</h1>", "Aperçu</summary>"} {
+	for _, absent := range []string{"<h1>Tableau de bord</h1>", "Aperçu</summary>", "Afficher :", "?role="} {
 		if strings.Contains(page, absent) {
 			t.Errorf("%q présent dans le log de nav", absent)
 		}
@@ -212,11 +211,12 @@ func TestTableauDeBordWeb(t *testing.T) {
 	if strings.Index(page, enCours) > strings.Index(page, terminee) {
 		t.Fatal("navigation en cours après l'historique")
 	}
-	if p := web.envoyer("GET", "/nautilink/?role=navigateur", nil).Body.String(); strings.Contains(p, "/navigations/"+terminee) {
-		t.Fatal("filtre « comme navigateur » : navigation suivie affichée")
+	// Plus de filtre « Afficher » (D-249) : un ancien lien avec `role` montre tout.
+	if p := web.envoyer("GET", "/nautilink/?role=navigateur", nil).Body.String(); !strings.Contains(p, "/navigations/"+terminee) {
+		t.Fatal("ancien filtre « comme navigateur » : navigation suivie masquée")
 	}
 	navWeb := e.webConnecte("nav@exemple.org")
-	p := navWeb.envoyer("GET", "/nautilink/?role=navigateur", nil).Body.String()
+	p := navWeb.envoyer("GET", "/nautilink/", nil).Body.String()
 	if !strings.Contains(p, "/navigations/"+terminee) || !strings.Contains(p, "Votre navigation") || !strings.Contains(p, "<polyline") {
 		t.Fatalf("tableau de bord du navigateur : %s", p)
 	}
