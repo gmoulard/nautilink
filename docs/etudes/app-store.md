@@ -151,7 +151,7 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 
 | Fait dans App Store Connect | Reste pour vous |
 |-----------------------------|-----------------|
-| Version renommée `0.5.42`, build 537 (0.5.42) joint | Captures d'écran (§ 6.2) : à glisser dans « Aperçus d'app et captures d'écran », emplacement « iPhone avec Dynamic Island » |
+| Version renommée `0.5.42`, build 537 (0.5.42) joint ; 7 captures (§ 6.2) chargées par vous dans l'emplacement « iPhone avec Dynamic Island » | |
 | Texte promotionnel, description, mots-clés, URL d'assistance et marketing (§ 6.1) | Copyright : saisi `2026 Guillaume Moulard` alors que le compte Apple est au nom de Tom Moulard : à corriger si besoin |
 | Remarques pour la vérification (texte du § 6.8) ; informations de connexion du compte de relecture et coordonnées, saisies par vous | |
 | Sous-titre « Sécurité en mer et journal », catégorie principale « Navigation » ; droits relatifs au contenu « Oui » (cartes OpenStreetMap et OpenSeaMap sous licence libre) et classement par âge (§ 6.4 : « Position partagée » à oui, tout le reste à non) répondus par vous : **4+** dans 172 pays | |
