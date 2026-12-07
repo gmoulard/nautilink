@@ -131,9 +131,13 @@ h3 { font-size: 1.05rem; margin: 0 0 4px; }
 section { margin-bottom: 24px; }
 .masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Titre du log de nav en bouton qui ouvre ou ferme la liste ; « Export :
-   CSV YAML » tout à droite, sur la même ligne (D-250). */
-.tete-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
-.tete-log h2 { flex: 1 1 auto; margin: 0; }
+   CSV YAML » tout à droite, sur la même ligne (D-250). Le bouton s'étend
+   jusqu'à 2 mm de « Export : » : tous les titres ont la même largeur
+   (D-257). */
+.tete-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 2mm; margin: 0 0 8px; }
+.tete-log h2 { flex: 1 1 16rem; margin: 0; }
+.tete-log button.ouvre-log { width: 100%; }
+button.ouvre-log::after { margin-left: auto; }
 /* Titre du log, CSV et YAML : boutons turquoise foncé, comme « Démarrer
    navigation » (2026-12-07). */
 button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 8px 18px;

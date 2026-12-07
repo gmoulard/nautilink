@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -179,15 +180,16 @@ type groupeBateau struct {
 }
 
 // parBateau : lignes rangées par bateau, dans l'ordre de leur première
-// apparition (en cours d'abord) ; le premier bateau de l'utilisateur
-// (navigations qu'il mène) est ouvert, les autres fermés.
+// apparition (en cours d'abord) ; les bateaux de l'utilisateur (navigations
+// qu'il mène) d'abord, puis ceux des amis qu'il suit (D-257) ; son premier
+// bateau est ouvert, les autres fermés.
 func parBateau(listes ...[]ligneNav) []groupeBateau {
 	g := grouperParBateau(listes...)
-	for i := range g {
-		if g[i].Lignes[0].N.Role != "ami" {
-			g[i].Ouvert = true
-			break
-		}
+	sort.SliceStable(g, func(i, j int) bool {
+		return g[i].Lignes[0].N.Role != "ami" && g[j].Lignes[0].N.Role == "ami"
+	})
+	if len(g) > 0 && g[0].Lignes[0].N.Role != "ami" {
+		g[0].Ouvert = true
 	}
 	return g
 }

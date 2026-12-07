@@ -154,7 +154,9 @@ func TestRenduTableau(t *testing.T) {
 		l.Apercu = cadrer([]pointCarte{{Latitude: 47.7, Longitude: -4}, {Latitude: 47.6, Longitude: -3.9}}, nil, 320, 200, true)
 		return l
 	}
-	enCours := []ligneNav{ligne(navEssai("Alizé — Glénan", "en_cours", "navigateur"), "Alizé")}
+	// Navigation d'un ami en cours d'abord : ses logs passent tout de même
+	// après ceux du navigateur (D-257).
+	enCours := []ligneNav{ligne(navEssai("Mistral — Sein", "en_cours", "ami"), "Mistral"), ligne(navEssai("Alizé — Glénan", "en_cours", "navigateur"), "Alizé")}
 	hist := []ligneNav{ligne(navEssai("Mistral — Groix", "terminee", "ami"), "Mistral"), ligne(navEssai("Alizé — Houat", "terminee", "navigateur"), "Alizé")}
 	d := &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, Nom: "Paul", D: donneesTableau{
 		EnCours: enCours, Historique: hist, Bateaux: parBateau(enCours, hist), Suivant: 50}}
@@ -187,7 +189,7 @@ func TestRenduTableau(t *testing.T) {
 			t.Errorf("%q absent du log de nav", attendu)
 		}
 	}
-	for _, absent := range []string{"<h1>Tableau de bord</h1>", "Aperçu</summary>", "Afficher :", "?role="} {
+	for _, absent := range []string{"<h1>Tableau de bord</h1>", "Aperçu</summary>", "Afficher :", "?role=", "SOS - Mayday", "/sos\""} {
 		if strings.Contains(page, absent) {
 			t.Errorf("%q présent dans le log de nav", absent)
 		}

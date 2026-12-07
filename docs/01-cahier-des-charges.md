@@ -131,7 +131,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 
 ### 6.1 Log de nav
 
-Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes navigations et celles de mes amis, sans filtre ([D-249](07-decisions.md#d-249)), sous un bouton « Log de nav de <navigateur> sur <bateau> » qui l'ouvre ou la ferme, avec « Export : CSV YAML » à droite ([RG-WEB-15](02-regles-metier.md#rg-web-15), [RG-WEB-14](02-regles-metier.md#rg-web-14)), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)) ; avant D-156 :
+Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes bateaux d'abord puis ceux de mes amis ([D-257](07-decisions.md#d-257)), sans filtre ([D-249](07-decisions.md#d-249)), sous un bouton « Log de nav de <navigateur> sur <bateau> » qui l'ouvre ou la ferme, avec « Export : CSV YAML » à droite ([RG-WEB-15](02-regles-metier.md#rg-web-15), [RG-WEB-14](02-regles-metier.md#rg-web-14)), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)) ; avant D-156 :
 
 - en haut, les navigations **en cours** : les miennes et celles que je suis ;
 - en dessous, l'**historique**, de la plus récente à la plus ancienne, filtrable « comme navigateur » / « comme ami » ;
