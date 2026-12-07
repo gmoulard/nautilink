@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/mail"
 	"regexp"
@@ -32,7 +33,7 @@ var (
 	errEmailDejaUtilise = &erreurAPI{http.StatusConflict, "email_deja_utilise",
 		"Un compte existe déjà avec cette adresse e-mail.", 0}
 	errIdentifiants = &erreurAPI{http.StatusUnauthorized, "non_authentifie",
-		"Adresse e-mail ou mot de passe incorrect.", 0}
+		"E-mail, nom ou mot de passe incorrect.", 0}
 	errAvertissement = &erreurAPI{http.StatusPreconditionRequired, "avertissement_a_accepter",
 		"Lisez et acceptez l'avertissement bêta pour continuer.", 0}
 	reTelephone = regexp.MustCompile(`^\+[1-9][0-9]{6,14}$`)
@@ -175,12 +176,28 @@ func (a *app) verifierEmail(ctx context.Context, jeton string) (string, error) {
 	return id, err
 }
 
-// connexionEmail : vérifie l'e-mail et le mot de passe, avec la protection
-// contre les essais répétés ; demande l'acceptation de l'avertissement s'il a
-// changé depuis la dernière acceptation (RG-CPT-07).
+// cleNomSQL : nom d'un compte sans majuscules, sans accents et sans espaces
+// en trop, pour la connexion par le nom (RG-CPT-16) ; appliquée en SQL au nom
+// gardé comme au nom saisi, pour que les deux soient normalisés pareil.
+const cleNomSQL = `translate(lower(regexp_replace(btrim(%s), '\s+', ' ', 'g')),
+	'àáâãäåçèéêëìíîïñòóôõöøùúûüýÿ', 'aaaaaaceeeeiiiinoooooouuuuyy')`
+
+// connexionEmail : vérifie l'identifiant (adresse e-mail, ou nom du compte
+// quand il n'a pas de « @ », RG-CPT-16) et le mot de passe, avec la
+// protection contre les essais répétés ; demande l'acceptation de
+// l'avertissement s'il a changé depuis la dernière acceptation (RG-CPT-07).
+// Plusieurs comptes portant le même nom : le mot de passe est essayé sur
+// chacun, du plus ancien au plus récent, et le premier qui correspond s'ouvre.
 func (a *app) connexionEmail(ctx context.Context, r *http.Request, email, mdp, avertissement string) (string, error) {
 	email = strings.ToLower(strings.TrimSpace(email))
+	parNom := !strings.Contains(email, "@")
+	if parNom {
+		email = strings.Join(strings.Fields(email), " ")
+	}
 	cleEmail, cleIP := "email:"+email, "ip:"+adresseClient(r)
+	if parNom {
+		cleEmail = "nom:" + email
+	}
 	for _, l := range []struct {
 		l *limiteur
 		c string
@@ -189,19 +206,40 @@ func (a *app) connexionEmail(ctx context.Context, r *http.Request, email, mdp, a
 			return "", errTropDEssais(attente)
 		}
 	}
-	var id, hache, version string
-	err := a.b.pool.QueryRow(ctx, "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE email = $1",
-		email).Scan(&id, &hache, &version)
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+	type candidat struct{ id, hache, version string }
+	var candidats []candidat
+	requete := "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE email = $1"
+	if parNom {
+		requete = "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE " +
+			fmt.Sprintf(cleNomSQL, "nom") + " = " + fmt.Sprintf(cleNomSQL, "$1") + " ORDER BY cree_le, id LIMIT 20"
+	}
+	lignes, err := a.b.pool.Query(ctx, requete, email)
+	if err != nil {
 		return "", err
 	}
-	if !verifierMotDePasse(hache, mdp) {
-		a.limConnexionEmail.noter(cleEmail)
-		a.limConnexionIP.noter(cleIP)
-		return "", errIdentifiants
+	for lignes.Next() {
+		var c candidat
+		if err := lignes.Scan(&c.id, &c.hache, &c.version); err != nil {
+			lignes.Close()
+			return "", err
+		}
+		candidats = append(candidats, c)
 	}
-	a.limConnexionEmail.oublier(cleEmail)
-	return id, a.accepterAvertissementSiBesoin(ctx, id, version, avertissement)
+	if err := lignes.Err(); err != nil {
+		return "", err
+	}
+	if len(candidats) == 0 {
+		candidats = []candidat{{}} // même durée de réponse qu'un compte existant
+	}
+	for _, c := range candidats {
+		if verifierMotDePasse(c.hache, mdp) {
+			a.limConnexionEmail.oublier(cleEmail)
+			return c.id, a.accepterAvertissementSiBesoin(ctx, c.id, c.version, avertissement)
+		}
+	}
+	a.limConnexionEmail.noter(cleEmail)
+	a.limConnexionIP.noter(cleIP)
+	return "", errIdentifiants
 }
 
 func (a *app) accepterAvertissementSiBesoin(ctx context.Context, id, accepte, avertissement string) error {
@@ -488,7 +526,16 @@ func (a *app) routesComptes(mux *http.ServeMux, v string) {
 		if err != nil {
 			return err
 		}
-		ecrireJSON(w, http.StatusOK, nouvelleSessionJSON(acces, renouv))
+		// Adresse du compte ouvert : le téléphone y reconnaît un changement de
+		// compte même après une connexion par le nom (RG-CPT-13, RG-CPT-16).
+		var email string
+		if err := a.b.pool.QueryRow(r.Context(), "SELECT email FROM utilisateurs WHERE id = $1", id).Scan(&email); err != nil {
+			return err
+		}
+		ecrireJSON(w, http.StatusOK, struct {
+			sessionJSON
+			Email string `json:"email"`
+		}{nouvelleSessionJSON(acces, renouv), email})
 		return nil
 	}))
 

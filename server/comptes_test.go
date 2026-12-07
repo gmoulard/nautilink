@@ -148,6 +148,46 @@ func TestInscriptionVerificationConnexion(t *testing.T) {
 	}
 }
 
+// TestConnexionParNom : connexion avec le nom du compte, sans tenir compte
+// des majuscules, des accents ni des espaces en trop ; deux comptes du même
+// nom : celui dont le mot de passe correspond s'ouvre (RG-CPT-16, D-251).
+func TestConnexionParNom(t *testing.T) {
+	e := nouvelEssai(t)
+	premier := e.id(e.compte("helene@exemple.org", "Hélène Le Gall"))
+	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": "autre@exemple.org", "motDePasse": "autresecret",
+		"nom": "Helene  le gall", "avertissementVersion": versionAvertissement})
+	if code != http.StatusCreated {
+		t.Fatalf("second compte : %d %v", code, s)
+	}
+	second := e.id(s["jetonAcces"].(string))
+	for _, c := range []struct{ nom, mdp, id string }{
+		{"hélène le gall", "motdepasse", premier},
+		{"  HELENE   LE GALL ", "motdepasse", premier},
+		{"Hélène Le Gall", "autresecret", second},
+	} {
+		code, r := e.appel("POST", "/sessions", "", map[string]string{"email": c.nom, "motDePasse": c.mdp})
+		if code != 200 {
+			t.Fatalf("connexion %q : %d %v", c.nom, code, r)
+		}
+		if id := e.id(r["jetonAcces"].(string)); id != c.id {
+			t.Errorf("connexion %q : compte %s, attendu %s", c.nom, id, c.id)
+		}
+		if attendu := map[string]string{premier: "helene@exemple.org", second: "autre@exemple.org"}[c.id]; r["email"] != attendu {
+			t.Errorf("connexion %q : adresse %v, attendu %s", c.nom, r["email"], attendu)
+		}
+	}
+	if code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "Hélène Le Gall", "motDePasse": "faux"}); code != 401 || r["code"] != "non_authentifie" {
+		t.Fatalf("mauvais mot de passe : %d %v", code, r)
+	}
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "Inconnu", "motDePasse": "motdepasse"}); code != 401 {
+		t.Fatalf("nom inconnu : %d", code)
+	}
+	n := e.navigateur()
+	if rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "helene le gall", "motdepasse": "motdepasse"}); rec.Code != 303 {
+		t.Fatalf("connexion web par le nom : %d", rec.Code)
+	}
+}
+
 func TestEssaisRepetes(t *testing.T) {
 	e := nouvelEssai(t)
 	e.compte("marin@exemple.org", "Marin")

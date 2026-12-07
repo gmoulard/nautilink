@@ -35,6 +35,14 @@
 <p class="separateur"><span>{{t "ou"}}</span></p>
 {{end}}{{end}}
 
+{{define "champ-identifiant"}}
+<label class="masque" for="email">{{t "E-mail ou nom"}}</label>
+<div class="champ-icone">
+  <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6.5h17v11h-17z M3.5 7l8.5 6.5 8.5-6.5"/></svg>
+  <input id="email" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="{{t "E-mail ou nom"}}" value="{{.F.email}}">
+</div>
+{{end}}
+
 {{define "champ-email"}}
 <label class="masque" for="email">{{t "Adresse e-mail"}}</label>
 <div class="champ-icone">

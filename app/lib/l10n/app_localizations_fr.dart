@@ -513,6 +513,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get email => 'E-mail';
 
   @override
+  String get emailOrName => 'E-mail ou nom';
+
+  @override
   String get phoneNeededForSos =>
       'Un numéro de téléphone est nécessaire pour recevoir les SMS SOS.';
 

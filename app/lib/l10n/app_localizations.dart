@@ -980,6 +980,12 @@ abstract class AppLocalizations {
   /// **'E-mail'**
   String get email;
 
+  /// No description provided for @emailOrName.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail ou nom'**
+  String get emailOrName;
+
   /// No description provided for @phoneNeededForSos.
   ///
   /// In fr, this message translates to:

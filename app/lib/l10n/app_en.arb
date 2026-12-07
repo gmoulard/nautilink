@@ -157,6 +157,7 @@
   "name": "Name",
   "phone": "Phone",
   "email": "E-mail",
+  "emailOrName": "E-mail or name",
   "phoneNeededForSos": "A phone number is needed to receive SOS text messages.",
   "add": "Add",
 

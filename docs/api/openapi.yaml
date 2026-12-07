@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.17
+  version: 0.2.18
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -147,7 +147,7 @@ paths:
       tags: [Comptes]
       summary: 'Ouvrir une session.'
       description: |
-        E-mail et mot de passe, ou jeton d'identité Google ou Apple. Une première connexion par Google
+        E-mail (ou nom du compte, RG-CPT-16) et mot de passe, ou jeton d'identité Google ou Apple. Une première connexion par Google
         ou Apple crée le compte, avec la même acceptation de l'avertissement que `POST /v1/comptes` ;
         l''adresse d''un compte NautiLink existant est rattachée à ce compte si le fournisseur la garantit
         vérifiée, sinon refusée (409 `email_deja_utilise`, RG-CPT-11).
@@ -156,7 +156,7 @@ paths:
         Une session mobile expire après 90 jours sans usage, jamais sur le téléphone associé pendant
         une navigation en cours (RG-CPT-08).
       security: []
-      x-regles: [RG-CPT-02, RG-CPT-06, RG-CPT-08, RG-CPT-11, RG-CPT-12, RG-DON-03]
+      x-regles: [RG-CPT-02, RG-CPT-06, RG-CPT-08, RG-CPT-11, RG-CPT-12, RG-CPT-16, RG-DON-03]
       requestBody:
         required: true
         content:
@@ -1679,7 +1679,7 @@ components:
         - type: object
           required: [email, motDePasse]
           properties:
-            email: {type: string, format: email}
+            email: {type: string, description: 'Adresse e-mail, ou nom du compte quand il n''y a pas de « @ » : sans majuscules, accents ni espaces en trop ; plusieurs comptes du nom : le premier, du plus ancien au plus récent, dont le mot de passe correspond (RG-CPT-16). Nom accepté depuis l''API 0.2.18.'}
             motDePasse: {type: string}
             avertissementVersion: {type: string, description: 'À envoyer quand le texte a changé depuis la dernière acceptation (réponse 428).'}
         - type: object
@@ -1696,6 +1696,7 @@ components:
         jetonAcces: {type: string}
         jetonRenouvellement: {type: string}
         expireLe: {type: string, format: date-time, description: 'Expiration si la session n''est plus utilisée (90 jours, repoussée à chaque usage, RG-CPT-08).'}
+        email: {type: string, format: email, description: 'Adresse du compte ouvert, rendue par `POST /v1/sessions` (connexion par e-mail ou par le nom) : le téléphone y reconnaît un changement de compte (RG-CPT-13, RG-CPT-16). Ajouté par l''API 0.2.18.'}
 
     Langue:
       type: string

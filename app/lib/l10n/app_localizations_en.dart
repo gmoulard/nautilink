@@ -509,6 +509,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get email => 'E-mail';
 
   @override
+  String get emailOrName => 'E-mail or name';
+
+  @override
   String get phoneNeededForSos =>
       'A phone number is needed to receive SOS text messages.';
 

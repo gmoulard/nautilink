@@ -169,6 +169,7 @@
   "name": "Nom",
   "phone": "Téléphone",
   "email": "E-mail",
+  "emailOrName": "E-mail ou nom",
   "phoneNeededForSos": "Un numéro de téléphone est nécessaire pour recevoir les SMS SOS.",
   "add": "Ajouter",
 

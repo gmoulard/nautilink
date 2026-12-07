@@ -69,6 +69,8 @@ void main() {
       );
       expect(google.onPressed, isNull);
       expect(apple.onPressed, isNull);
+      // Connexion par l'e-mail ou par le nom du compte (RG-CPT-16, D-251).
+      expect(find.text('E-mail ou nom'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('login-email')),

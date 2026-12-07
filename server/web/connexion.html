@@ -5,7 +5,7 @@
 {{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/connexion">
   <input type="hidden" name="retour" value="{{.Retour}}">
-  {{template "champ-email" .}}
+  {{template "champ-identifiant" .}}
   {{template "champ-mot-de-passe" "current-password"}}
   {{if .DemanderAvertissement}}
   <label class="case"><input type="checkbox" name="avertissement" value="{{.VersionAvertissement}}" required>

@@ -220,10 +220,12 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                         TextField(
                           key: const Key('login-email'),
                           controller: _email,
+                          // E-mail ou nom du compte (RG-CPT-16, D-251).
                           keyboardType: TextInputType.emailAddress,
-                          autofillHints: const [AutofillHints.email],
+                          autocorrect: false,
+                          autofillHints: const [AutofillHints.username],
                           decoration: InputDecoration(
-                            labelText: l.email,
+                            labelText: l.emailOrName,
                             prefixIcon: const Icon(Icons.mail_outline),
                           ),
                         ),

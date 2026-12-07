@@ -903,7 +903,8 @@ class DepotReel extends Depot {
     return (a['version'] as String?) ?? '';
   }
 
-  /// Connexion par e-mail et mot de passe (RG-CPT-02, RG-CPT-12). Lève
+  /// Connexion par e-mail (ou nom du compte, RG-CPT-16) et mot de passe
+  /// (RG-CPT-02, RG-CPT-12). Lève
   /// [ErreurApi] (`avertissement_a_accepter`, 428, quand le texte a changé :
   /// rappeler avec [avertissementVersion]) ou [HorsConnexion].
   Future<void> connexion(
@@ -921,7 +922,10 @@ class DepotReel extends Depot {
         'avertissementVersion': ?avertissementVersion,
       },
     );
-    await _ouvrirSession(s, email);
+    // Connexion par le nom (RG-CPT-16) : le compte se reconnaît à l'adresse
+    // rendue par le serveur (RG-CPT-13) ; ancien serveur : l'identifiant saisi.
+    final adresse = s['email'];
+    await _ouvrirSession(s, adresse is String ? adresse : email);
   }
 
   /// Connexion par Google ou par Apple (RG-CPT-02, RG-CPT-11) : la première

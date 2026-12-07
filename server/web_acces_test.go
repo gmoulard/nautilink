@@ -13,7 +13,7 @@ func TestRenduAcces(t *testing.T) {
 	d := &donneesPage{Base: "/nautilink", F: map[string]string{"email": "lea@exemple.org"}}
 	page := rendu(t, "connexion.html", d)
 	for _, attendu := range []string{`class="acces-decor"`, "/nautilink/static/logo-nautilink.png", "Your sea, your safety, your story.",
-		`<h1 id="titre-acces">Se connecter</h1>`, "Accédez à votre compte NautiLink", `<label class="masque" for="email">Adresse e-mail</label>`,
+		`<h1 id="titre-acces">Se connecter</h1>`, "Accédez à votre compte NautiLink", `<label class="masque" for="email">E-mail ou nom</label>`, `type="text" autocomplete="username"`,
 		`value="lea@exemple.org"`, `<label class="masque" for="motdepasse">Mot de passe</label>`, `autocomplete="current-password"`,
 		`class="oeil" type="button" data-cible="motdepasse" aria-label="Afficher le mot de passe" aria-pressed="false" hidden`,
 		"Rester connecté", `class="pleine" type="submit">Se connecter</button>`, "Mot de passe oublié ?", "Pas encore de compte ?",
