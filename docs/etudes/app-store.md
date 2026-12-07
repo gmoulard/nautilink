@@ -147,7 +147,7 @@ Jusqu'au 2026-12-06, le workflow signait l'archive, ce qui créait un certificat
 
 App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare for Submission » (renommer la version en celle de `pubspec.yaml`, par exemple `0.5.5`). Les textes proposés ci-dessous sont des propositions à relire.
 
-**État le 2026-12-07** (application NautiLink, identifiant Apple 6840381632) :
+**État le 2026-12-07** (application NautiLink, identifiant Apple 6840381632) : fiche complète, version 0.5.42 envoyée à la vérification d'Apple.
 
 | Fait dans App Store Connect | Reste pour vous |
 |-----------------------------|-----------------|
@@ -158,7 +158,7 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 | URL de la politique de confidentialité (§ 6.3) ; données collectées (les 10 types du tableau du § 6.3, « Fonctionnalité de l'app », liées à l'identité, sans suivi ; Firebase Messaging, Google Sign-In et Sign in with Apple compris) remplies puis publiées par vous | |
 | Achat intégré `nautilink_abonnement_10_ans` créé (non consommable, « Abonnement 10 ans », 15,00 € avec la France comme pays de base, remarques pour la vérification) ; capture de l'écran d'achat (`7-quota-abonnement.jpg`) chargée par vous | |
 | Application gratuite (0 €, France comme pays de base) ; application et achat intégré disponibles dans 174 pays, tous sauf la Chine continentale (choix du 2026-12-07 : évite les déclarations de « Conformité de l'app ») ; disponibilité sur Mac et Apple Vision Pro décochée (iPhone seulement, D-195) | |
-| Version 0.5.42 (build 537) et achat « Abonnement 10 ans » placés ensemble dans une soumission (« Ajouter pour vérification » de chacun, même brouillon ; la nouvelle page ne joint plus l'achat depuis la version) | « Envoyer pour vérification » (§ 7) |
+| Version 0.5.42 (build 537) et achat « Abonnement 10 ans » placés ensemble dans une soumission (« Ajouter pour vérification » de chacun, même brouillon ; la nouvelle page ne joint plus l'achat depuis la version) ; **envoyés à la vérification d'Apple par vous le 2026-12-07**, état « En attente de vérification », publication automatique à l'acceptation | Suivre la réponse d'Apple (e-mail, « Centre de résolution » en cas de refus) ; à l'acceptation, § 8 |
 
 Les déclarations (droits, âge, confidentialité) et les informations personnelles restent à remplir par vous : ce sont des attestations faites en votre nom.
 
