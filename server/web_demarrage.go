@@ -42,6 +42,12 @@ type donneesDemarrage struct {
 	// PositionChoisie : position du début choisie sur la carte, gardée
 	// quand le serveur refuse le démarrage (RG-WEB-05) ; nulle sinon.
 	PositionChoisie *positionJSON
+
+	// « Ajouter un ami » sans quitter la page (RG-NAV-26, D-258) : nom de
+	// l'ami ajouté ; refus et saisie gardée.
+	AmiAjoute string
+	ErreurAmi string
+	NouvelAmi struct{ Nom, Telephone, Email string }
 }
 
 type optionFrequence struct {
@@ -236,5 +242,52 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 		}
 		w.WriteHeader(statut)
 		return page(w, r, s, d, &saisie)
+	}))
+	// « Ajouter l'ami » (RG-NAV-26, D-258) : l'ami est créé comme dans
+	// « Mes amis » (invitation à suivre toutes les navigations), puis la page
+	// revient avec ce qui était saisi et le nouvel ami coché.
+	mux.HandleFunc("POST "+c+"/demarrer/ami", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		if err := r.ParseForm(); err != nil {
+			return errInvalide("Formulaire illisible.")
+		}
+		saisie := demarrageWeb(r, d.Nom, a.heureWebMaintenant(decalageWeb(r.FormValue("decalage"))))
+		nom, tel, email := strings.TrimSpace(r.FormValue("nouvelAmiNom")), strings.TrimSpace(r.FormValue("nouvelAmiTelephone")),
+			strings.TrimSpace(r.FormValue("nouvelAmiEmail"))
+		champsAmi := champs{"nom": enJSON(nom), "perimetre": enJSON("navigateur"), "telephone": enJSON(nil), "email": enJSON(nil)}
+		if tel != "" {
+			champsAmi["telephone"] = enJSON(tel)
+		}
+		if email != "" {
+			champsAmi["email"] = enJSON(email)
+		}
+		k, _, err := a.creerContact(r.Context(), r, s.utilisateur, champsAmi)
+		if err != nil {
+			message, err := messageErreur(err)
+			if err != nil {
+				return err
+			}
+			dd, err := a.donneesDuDemarrage(r.Context(), s.utilisateur, d.Nom, &saisie, d.langue())
+			if err != nil {
+				return err
+			}
+			dd.ErreurAmi = message
+			dd.NouvelAmi.Nom, dd.NouvelAmi.Telephone, dd.NouvelAmi.Email = nom, tel, email
+			d.Titre, d.D = "Démarrer navigation", dd
+			origineSeulement(w)
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			a.rendre(w, "demarrer.html", d)
+			return nil
+		}
+		alertees := append(*saisie.PersonnesAlertees, k.ID)
+		saisie.PersonnesAlertees = &alertees
+		dd, err := a.donneesDuDemarrage(r.Context(), s.utilisateur, d.Nom, &saisie, d.langue())
+		if err != nil {
+			return err
+		}
+		dd.AmiAjoute = k.Nom
+		d.Titre, d.D = "Démarrer navigation", dd
+		origineSeulement(w)
+		a.rendre(w, "demarrer.html", d)
+		return nil
 	}))
 }

@@ -224,6 +224,9 @@ ul.personnes.alertees label.case input { margin-top: 0; }
 input[type=datetime-local], input[type=file] { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--texte);
   background: var(--fond); border: 1px solid var(--filet); border-radius: 8px; }
 details.modifier { margin-top: 6px; }
+/* « Ajouter un ami » de « Démarrer navigation », sans quitter la page (D-258). */
+details.ajout-ami { margin: 8px 0 0; }
+details.ajout-ami summary { color: var(--action); font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
 details.modifier summary { color: var(--action); font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
 details.modifier form { margin-bottom: 8px; }
 /* Fenêtre de confirmation de « Terminer la navigation » (D-178). */

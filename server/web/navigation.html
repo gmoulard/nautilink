@@ -9,7 +9,7 @@
 </nav>{{end}}{{end}}
 {{if .Public}}<p class="aide suivi">{{t "Navigation de %s, en lecture seule. Cette page publique s'ouvre sans compte avec son lien." .N.Navigateur.Nom}}</p>
 {{else if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
-{{if not .Edition}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a></p>{{end}}
+{{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a></p>{{end}}{{end}}
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
@@ -192,7 +192,7 @@
   <div><label for="parametres-frequence">{{t "Fréquence des positions"}}</label>
   <select id="parametres-frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
   </div>
-  <h3>{{t "Personnes alertées"}}</h3>
+  <h3>{{t "Amis alertés"}}</h3>
   {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web."}}</p>
   <ul class="personnes alertees">
   {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">

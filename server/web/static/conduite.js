@@ -224,7 +224,8 @@
     var d = champ(form, "decalage");
     if (d) { d.value = decalage(); }
     form.addEventListener("submit", function (ev) {
-      if (form.getAttribute("data-pret") === "oui") {
+      // « Ajouter l'ami » (formaction) : envoi sans position (D-258).
+      if (form.getAttribute("data-pret") === "oui" || (ev.submitter && ev.submitter.hasAttribute("formaction"))) {
         return;
       }
       ev.preventDefault();

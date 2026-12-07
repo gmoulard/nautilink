@@ -509,6 +509,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-6.36**: Demande du 2026-12-07 (conversation, [D-257](../07-decisions.md#d-257), [RG-WEB-15](../02-regles-metier.md#rg-web-15)) : log de nav de l'Application web : logs du navigateur en premier, boutons de titre agrandis et de même largeur jusqu'à 2 mm de « Export : », plus de bouton SOS.
   - Critères d'acceptation : bateaux du navigateur avant ceux des amis ; boutons de titre de même largeur, à 2 mm de « Export : » ; « SOS - Mayday » absent du log de nav ; essai `TestRenduTableau` ; rendu regardé sur le serveur déployé, en largeur d'ordinateur et de téléphone.
   - Fait (2026-12-07) : `parBateau` (`server/web_navigations.go`, tri stable), `server/web/tableau.html`, `.tete-log` de `server/web/static/style.css` ; essai `TestRenduTableau`. Reste : rendu regardé dans un navigateur Internet.
+- [~] **TODO-6.37**: Demande du 2026-12-07 (conversation, [D-260](../07-decisions.md#d-260), [RG-WEB-09](../02-regles-metier.md#rg-web-09)) : retirer « Exporter en PDF », « Exporter en CSV » et « Exporter en YAML » de la page d'une navigation en cours de l'Application web. Dépend de : aucune.
+  - Critères d'acceptation : page d'une navigation en cours sans les trois boutons ; page d'une navigation terminée avec eux ([TS-WEB-21](../tests/scenarios-fonctionnels.md)).
+  - Fait (2026-12-07) : condition `{{if not .EnCours}}` dans `server/web/navigation.html` ; essai `web_journal_test.go`. Reste : page regardée sur une navigation en cours.
 
 ## 7. Étape 4 — Administration
 

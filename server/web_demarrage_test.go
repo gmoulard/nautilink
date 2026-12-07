@@ -52,7 +52,8 @@ func TestRenduDemarrage(t *testing.T) {
 	page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd})
 	for _, attendu := range []string{"<h1>Démarrer navigation</h1>", `class="avec-position"`, `name="latitude"`, `name="decalage"`,
 		`<option value="b2" selected>Mistral`, `<option value="60" selected>1 heure`, `value="Paul"`, `name="personnesABord"`,
-		`value="c2" checked data-sos`, "aucune adresse connue", `id="sans-sos" hidden`, "Ajouter une personne", "Aucun SMS ne part",
+		`value="c2" checked data-sos`, "aucune adresse connue", `id="sans-sos" hidden`, "<summary>Ajouter un ami</summary>", "Amis alertés</h2>",
+		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "Aucun SMS ne part",
 		"tant que la page de la navigation reste ouverte", ">Début de navigation</button>", "/nautilink/static/conduite.js"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("démarrage : %q absent", attendu)
@@ -298,5 +299,41 @@ func TestLienMeteoMarine(t *testing.T) {
 		if got := lienMeteoMarine(c.lieu); got != c.attendu {
 			t.Errorf("lienMeteoMarine(%v) = %q, attendu %q", c.lieu, got, c.attendu)
 		}
+	}
+}
+
+// TestAjoutAmiAuDemarrageWeb : « Ajouter un ami » de « Démarrer navigation »
+// crée l'ami sans quitter la page, coché, ce qui était saisi gardé
+// (RG-NAV-26, D-258).
+func TestAjoutAmiAuDemarrageWeb(t *testing.T) {
+	e := nouvelEssai(t)
+	e.marin("nav@exemple.org", "Paul", "Alizé")
+	web := e.webConnecte("nav@exemple.org")
+	// Ni téléphone ni e-mail : refus affiché sur la page, saisie gardée.
+	rec := web.envoyer("POST", "/nautilink/demarrer/ami", map[string]string{"destination": "Groix", "frequence": "30",
+		"personnesABord": "3", "nouvelAmiNom": "Zoé"})
+	page := rec.Body.String()
+	if rec.Code != 422 || !strings.Contains(page, `<details class="ajout-ami" id="ajout-ami" open>`) || !strings.Contains(page, `value="Zoé"`) ||
+		!strings.Contains(page, `value="Groix"`) || !strings.Contains(page, `role="alert"`) {
+		t.Fatalf("refus de l'ajout : %d %s", rec.Code, page)
+	}
+	if n := e.compter("SELECT count(*) FROM contacts"); n != 0 {
+		t.Fatalf("ami créé malgré le refus : %d", n)
+	}
+	rec = web.envoyer("POST", "/nautilink/demarrer/ami", map[string]string{"destination": "Groix", "frequence": "30",
+		"personnesABord": "3", "nouvelAmiNom": "Léa", "nouvelAmiEmail": "lea@exemple.org"})
+	page = rec.Body.String()
+	var id string
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT id FROM contacts WHERE nom = 'Léa' AND invite").Scan(&id); err != nil {
+		t.Fatalf("ami non créé : %v", err)
+	}
+	for _, attendu := range []string{"Ami ajouté et coché : Léa.", `value="` + id + `" checked`, `value="Groix"`, `<option value="30" selected>`,
+		`<details class="ajout-ami" id="ajout-ami" >`} {
+		if rec.Code != 200 || !strings.Contains(page, attendu) {
+			t.Fatalf("après l'ajout : %d, %q absent de %s", rec.Code, attendu, page)
+		}
+	}
+	if !strings.Contains(e.courrier.dernier(t, "lea@exemple.org"), "vous invite à suivre toutes ses navigations") {
+		t.Fatal("invitation à Léa absente")
 	}
 }

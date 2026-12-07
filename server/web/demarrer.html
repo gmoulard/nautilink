@@ -12,6 +12,7 @@
 {{else}}
 <form class="avec-position" method="post" action="{{$.Base}}/demarrer" data-choix="debut">
 {{template "champs-position"}}
+<button class="masque" type="submit" tabindex="-1" aria-hidden="true">{{t "Début de navigation"}}</button>
 <section class="carte" aria-labelledby="titre-navigation">
 <h2 id="titre-navigation">{{t "Navigation"}}</h2>
 {{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>{{t "Bateau"}}{{t " :"}} <strong>{{.Nom}}</strong></p>{{end}}
@@ -29,7 +30,7 @@
 </div>
 </section>
 <section class="carte" aria-labelledby="titre-alertees">
-<h2 id="titre-alertees">{{t "Personnes alertées"}}</h2>
+<h2 id="titre-alertees">{{t "Amis alertés"}}</h2>
 {{if .Personnes}}
 <p class="aide">{{t "« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web."}}</p>
 <ul class="personnes alertees">
@@ -39,7 +40,21 @@
 {{end}}</ul>
 {{else}}<p class="aide">{{t "Aucun ami dans votre liste."}}</p>{{end}}
 <p class="erreur" id="sans-sos" {{if not .SansAmiAlerte}}hidden{{end}}>{{t "Aucun ami coché : personne ne recevra votre alerte SOS."}}</p>
-<p><a class="lien" href="{{$.Base}}/contacts">{{t "Ajouter une personne"}}</a></p>
+{{if .AmiAjoute}}<p class="message" role="status">{{t "Ami ajouté et coché : %s." .AmiAjoute}}</p>{{end}}
+<details class="ajout-ami" id="ajout-ami" {{if .ErreurAmi}}open{{end}}>
+<summary>{{t "Ajouter un ami"}}</summary>
+<p class="aide">{{t "Votre ami est ajouté à « Mes amis », coché pour cette navigation, et reçoit une invitation à suivre toutes vos navigations. Un numéro de téléphone ou une adresse e-mail au moins."}}</p>
+{{if .ErreurAmi}}<p class="erreur" role="alert">{{.ErreurAmi}}</p>{{end}}
+<div class="grille">
+<div><label for="nouvel-ami-nom">{{t "Nom"}}</label>
+<input id="nouvel-ami-nom" name="nouvelAmiNom" type="text" maxlength="100" value="{{.NouvelAmi.Nom}}"></div>
+<div><label for="nouvel-ami-telephone">{{t "Téléphone"}}</label>
+<input id="nouvel-ami-telephone" name="nouvelAmiTelephone" type="tel" value="{{.NouvelAmi.Telephone}}"></div>
+<div><label for="nouvel-ami-email">{{t "Adresse e-mail"}}</label>
+<input id="nouvel-ami-email" name="nouvelAmiEmail" type="email" value="{{.NouvelAmi.Email}}"></div>
+</div>
+<button class="secondaire" type="submit" formaction="{{$.Base}}/demarrer/ami" formnovalidate>{{t "Ajouter l'ami"}}</button>
+</details>
 </section>
 <section class="carte" aria-labelledby="titre-position">
 <h2 id="titre-position">{{t "Position et SMS"}}</h2>

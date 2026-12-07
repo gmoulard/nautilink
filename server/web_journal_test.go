@@ -170,6 +170,12 @@ func TestRenduModifier(t *testing.T) {
 	if strings.Contains(page, "Exporter en PDF") || !strings.Contains(page, "Modification de la navigation") || !strings.Contains(page, "Retour à la navigation") {
 		t.Error("page « Modification » : titre, retour ou exports")
 	}
+	// Navigation en cours : pas d'export (RG-WEB-09, D-260).
+	nav.EnCours = true
+	d.D = nav
+	if s := rendu(t, "navigation.html", d); strings.Contains(s, "Exporter en") {
+		t.Error("navigation en cours : boutons d'export affichés")
+	}
 }
 
 // envoyerFichier : formulaire multipart de l'Application web.
