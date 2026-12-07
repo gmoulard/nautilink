@@ -45,7 +45,7 @@
 </main>
 <footer>
 {{if .Connecte}}<p class="utilisateur">user : {{.Nom}} &lt;{{.Email}}&gt;</p>{{end}}
-<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{.Version.Memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a></p>
+<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{.Version.Memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a> · <a href="{{.Version.AppStore}}">{{t "Application iPhone"}}</a></p>
 <p class="construction">{{t "Tous droits réservés"}} · V{{.Version.Numero}} · build {{.Version.Build}} · commit {{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</p>
 </footer>
 </body>

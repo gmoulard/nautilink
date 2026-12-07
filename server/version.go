@@ -57,6 +57,10 @@ func (construction) Confidentialite() string {
 // de l'Application web (RG-SOS-22, D-166).
 func (construction) Memo() string { return adresseMemo }
 
+// AppStore : NautiLink sur l'App Store (D-259), lien du pied de page de
+// chaque page de l'Application web et de la page de connexion.
+func (construction) AppStore() string { return "https://apps.apple.com/app/nautilink/id6840381632" }
+
 // String : « 0.0.1 (build 12, commit 93b0f97) ».
 func (c construction) String() string {
 	return fmt.Sprintf("%s (build %s, commit %s)", c.Numero, c.Build, c.CommitCourt())

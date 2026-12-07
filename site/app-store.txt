@@ -1,5 +1,7 @@
 # Adresse de NautiLink sur l'App Store (D-194, TODO-10.7), sur une ligne sans « # » :
 # par exemple https://apps.apple.com/fr/app/nautilink/id1234567890
-# Sans adresse (aujourd'hui), les blocs « Télécharger dans l'App Store » de
+# Sans adresse, les blocs « Télécharger dans l'App Store » de
 # index.html sont retirés à la publication : rien ne change à l'écran.
 # Guide : docs/etudes/app-store.md, étape « Une fois l'application acceptée ».
+# Application acceptée par Apple le 2026-12-07 (D-259).
+https://apps.apple.com/app/nautilink/id6840381632

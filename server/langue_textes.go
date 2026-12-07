@@ -29,8 +29,12 @@ var anglais = map[string]string{
 	"Version bêta":         "Beta version",
 	"Mémo sécurité en mer": "Safety at sea memo",
 	"Confidentialité":      "Privacy",
+	"Application iPhone":   "iPhone app",
 	"Tous droits réservés": "All rights reserved",
 	" :":                   ":",
+
+	// Lien de l'App Store, page de connexion (D-259)
+	"NautiLink pour iPhone sur l'App Store": "NautiLink for iPhone on the App Store",
 
 	// Accueil, accès
 	"Bienvenue sur NautiLink": "Welcome to NautiLink",

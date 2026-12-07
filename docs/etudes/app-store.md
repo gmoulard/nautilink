@@ -271,6 +271,8 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 
 ## 8. Une fois l'application acceptée
 
+Fait le 2026-12-07 ([D-259](../07-decisions.md#d-259)) : adresse <https://apps.apple.com/app/nautilink/id6840381632> dans `site/app-store.txt`, liens sur le site et dans l'Application web.
+
 1. Relever l'adresse de l'App Store : App Store Connect, NautiLink, « Distribution », lien « Voir sur l'App Store » ; forme `https://apps.apple.com/fr/app/nautilink/id1234567890` (les chiffres après `id` sont l'« Apple ID » de l'application, dans « Informations sur l'app »).
 2. La donner pour mettre à jour le site (TODO-10.7) : elle s'écrit seule sur une ligne de `site/app-store.txt` (les lignes qui commencent par `#` sont des commentaires). Au prochain passage du workflow, les blocs « Télécharger dans l'App Store » de `site/index.html` (marqués `<!-- app-store:debut -->` et `<!-- app-store:fin -->`, dans « Install iPhone » et dans `#iphone`) sont montrés avec ce lien ; tant que le fichier ne donne pas d'adresse, ils sont retirés des pages publiées et rien ne change à l'écran. Une adresse qui ne commence pas par `https://apps.apple.com/` fait échouer la publication du site, pour éviter un lien faux.
 3. Le lien est aujourd'hui un bouton texte « Télécharger dans l'App Store ». Pour le badge officiel « Télécharger dans l'App Store », le prendre sur le [site des outils marketing d'Apple](https://tools.applemarketingtools.com/) (badge français, noir), le copier tel quel dans `site/` (Apple interdit de le modifier) et l'utiliser comme image du lien.
