@@ -28,8 +28,8 @@
 <p class="choix-carte-zoom" hidden><button type="button" class="secondaire" data-zoom="1" aria-label="{{t "Rapprocher"}}">+</button> <button type="button" class="secondaire" data-zoom="-1" aria-label="{{t "Éloigner"}}">−</button></p>
 <p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
 <div class="grille">
-<div><label>{{t "Latitude (degrés décimaux)"}}<input {{if .Champs}}name="latitude" required{{end}} data-champ="latitude" type="number" step="any" min="-90" max="90" inputmode="decimal"></label></div>
-<div><label>{{t "Longitude (degrés décimaux)"}}<input {{if .Champs}}name="longitude" required{{end}} data-champ="longitude" type="number" step="any" min="-180" max="180" inputmode="decimal"></label></div>
+<div><label>{{t "Latitude (degrés décimaux)"}}<input {{if .Champs}}name="latitude" required{{end}} data-champ="latitude"{{if .Posee}} value="{{.Latitude}}"{{end}} type="number" step="any" min="-90" max="90" inputmode="decimal"></label></div>
+<div><label>{{t "Longitude (degrés décimaux)"}}<input {{if .Champs}}name="longitude" required{{end}} data-champ="longitude"{{if .Posee}} value="{{.Longitude}}"{{end}} type="number" step="any" min="-180" max="180" inputmode="decimal"></label></div>
 </div>
 {{if .Champs}}<input type="hidden" name="choisie" value="carte">{{end}}
 </div>{{end}}

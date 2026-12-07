@@ -46,10 +46,11 @@
 <p class="aide">{{t "Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent à la fréquence choisie tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte."}}</p>
 <p class="aide">{{t "Aucun SMS ne part de l'Application web : les réglages des SMS n'ont pas d'effet pour cette navigation."}}</p>
 <p class="aide" data-etat-position aria-live="polite"></p>
-<div class="choix-position" id="choix-debut" hidden>
-<p class="erreur" data-cause></p>
+{{if $.Erreur}}<p class="erreur" id="refus-demarrage" role="alert">{{$.Erreur}}</p>{{end}}
+<div class="choix-position" id="choix-debut" {{if not .PositionChoisie}}hidden{{end}}>
+<p class="erreur" data-cause hidden></p>
 <p>{{t "Choisissez la position du début sur la carte, ou démarrez sans position."}}</p>
-{{template "choix-carte" (choixCarte nil false)}}
+{{template "choix-carte" (choixCartePosee .PositionChoisie)}}
 <p class="choix"><button type="button" data-avec-carte>{{t "Démarrer avec cette position"}}</button> <button type="button" class="secondaire" data-sans-position>{{t "Démarrer sans position"}}</button></p>
 </div>
 <button type="submit">{{t "Début de navigation"}}</button>

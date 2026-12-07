@@ -65,6 +65,21 @@ func TestRenduDemarrage(t *testing.T) {
 	if page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd}); !strings.Contains(page, `<p class="erreur" id="sans-sos" >`) {
 		t.Error("sans ami : avertissement caché")
 	}
+	if !strings.Contains(page, `id="choix-debut" hidden`) || strings.Contains(page, "refus-demarrage") {
+		t.Error("premier affichage : choix de la position ouvert ou refus affiché")
+	}
+	// Démarrage refusé par le serveur avec une position choisie sur la
+	// carte (RG-WEB-05) : refus près des boutons, choix ouvert, position
+	// gardée.
+	refuse := dd
+	refuse.PositionChoisie = &positionJSON{Latitude: 48.17554, Longitude: 1.17081, ChoisieSurCarte: true}
+	page = rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, Erreur: "Une navigation est déjà en cours.", D: refuse})
+	for _, attendu := range []string{`id="refus-demarrage" role="alert">Une navigation est déjà en cours.`, `id="choix-debut" >`,
+		`value="48.17554"`, `value="1.17081"`} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("démarrage refusé : %q absent", attendu)
+		}
+	}
 	dd.QuotaEpuise = "Quota épuisé."
 	if page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd}); !strings.Contains(page, "Quota épuisé.") ||
 		!strings.Contains(page, "/nautilink/quota") || strings.Contains(page, "Début de navigation") {

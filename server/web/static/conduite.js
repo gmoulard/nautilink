@@ -179,7 +179,8 @@
     cLat.addEventListener("change", saisie);
     cLon.addEventListener("change", saisie);
     window.addEventListener("resize", dessiner);
-    dessiner();
+    // Position déjà choisie (démarrage refusé par le serveur) : marque posée.
+    if (cLat.value !== "" && cLon.value !== "") { saisie(); } else { dessiner(); }
   }
 
   // ouvrirChoix : montre le choix de position avec la cause.
@@ -268,6 +269,7 @@
       var la = debut.querySelector('[data-champ="latitude"]').value, lo = debut.querySelector('[data-champ="longitude"]').value;
       var c = debut.querySelector("[data-cause]");
       if (la === "" || lo === "") {
+        c.hidden = false;
         c.textContent = tr("Touchez la carte ou indiquez la latitude et la longitude de votre position.",
           "Touch the map or enter the latitude and longitude of your position.");
         return;
@@ -279,7 +281,12 @@
       partir();
     });
     debut.querySelector("[data-sans-position]").addEventListener("click", partir);
+    // Démarrage refusé par le serveur : le choix reste ouvert avec la
+    // position choisie, et la page montre le refus près des boutons.
+    if (!debut.hidden) { preparerCarte(debut.querySelector(".choix-carte")); }
   }
+  var refus = document.getElementById("refus-demarrage");
+  if (refus) { refus.scrollIntoView({ block: "center" }); }
 
   // « Terminer la navigation » (RG-NAV-13, D-178) : fenêtre de confirmation
   // après le clic ; sans fenêtre possible, le formulaire part et le serveur

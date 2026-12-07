@@ -420,6 +420,7 @@ type choixCarte struct {
 	Latitude, Longitude float64
 	Zoom                int
 	Champs              bool // champs nommés, pour un formulaire propre
+	Posee               bool // latitude et longitude remplies et marque posée
 }
 
 // choixCarteDe : carte centrée sur la dernière position connue, sinon sur
@@ -429,6 +430,16 @@ func choixCarteDe(l *lieuJSON, champs bool) choixCarte {
 		return choixCarte{Latitude: l.Position.Latitude, Longitude: l.Position.Longitude, Zoom: 12, Champs: champs}
 	}
 	return choixCarte{Latitude: 46.5, Longitude: -2.5, Zoom: 5, Champs: champs}
+}
+
+// choixCartePosee : carte où la position [p] déjà choisie reste posée,
+// par exemple après un démarrage refusé par le serveur ; sans position,
+// carte centrée sur la France.
+func choixCartePosee(p *positionJSON) choixCarte {
+	if p == nil {
+		return choixCarteDe(nil, false)
+	}
+	return choixCarte{Latitude: p.Latitude, Longitude: p.Longitude, Zoom: 12, Posee: true}
 }
 
 // messageCause : cause réelle de l'absence de position, donnée par

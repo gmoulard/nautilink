@@ -38,6 +38,10 @@ type donneesDemarrage struct {
 	Personnes      []personneAlertee
 	SansAmiAlerte  bool
 	QuotaEpuise    string // RG-ECO-04 : explication et heure de disponibilité
+
+	// PositionChoisie : position du début choisie sur la carte, gardée
+	// quand le serveur refuse le démarrage (RG-WEB-05) ; nulle sinon.
+	PositionChoisie *positionJSON
 }
 
 type optionFrequence struct {
@@ -146,6 +150,9 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 			d.ChefDeBord = *saisie.ChefDeBord
 		}
 		cochees = *saisie.PersonnesAlertees
+		if p := saisie.Debut.Position; p != nil && p.ChoisieSurCarte {
+			d.PositionChoisie = p
+		}
 	}
 	seulement := func(id string) bool { // cochée par défaut (RG-NAV-25)
 		if saisie == nil || saisie.CasesAmis == nil {
