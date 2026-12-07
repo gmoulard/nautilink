@@ -167,17 +167,32 @@ type ligneNav struct {
 	Apercu           *carte
 }
 
-// groupeBateau : « Log de nav de <bateau> » (D-156) : navigations en cours,
-// puis terminées, de la plus récente à la plus ancienne.
+// groupeBateau : « Log de nav de <navigateur> sur <bateau> » (D-156,
+// D-250) : navigations en cours, puis terminées, de la plus récente à la
+// plus ancienne.
 type groupeBateau struct {
-	ID     string // exports du log de nav du bateau (RG-WEB-14)
-	Nom    string
-	Lignes []ligneNav
+	ID         string // exports du log de nav du bateau (RG-WEB-14)
+	Nom        string
+	Navigateur string // vide : titre « Log de nav de <bateau> »
+	Ouvert     bool   // seul le log du premier bateau du navigateur est ouvert (D-250)
+	Lignes     []ligneNav
 }
 
 // parBateau : lignes rangées par bateau, dans l'ordre de leur première
-// apparition (en cours d'abord).
+// apparition (en cours d'abord) ; le premier bateau de l'utilisateur
+// (navigations qu'il mène) est ouvert, les autres fermés.
 func parBateau(listes ...[]ligneNav) []groupeBateau {
+	g := grouperParBateau(listes...)
+	for i := range g {
+		if g[i].Lignes[0].N.Role != "ami" {
+			g[i].Ouvert = true
+			break
+		}
+	}
+	return g
+}
+
+func grouperParBateau(listes ...[]ligneNav) []groupeBateau {
 	var g []groupeBateau
 	index := map[string]int{}
 	for _, l := range listes {
@@ -187,7 +202,7 @@ func parBateau(listes ...[]ligneNav) []groupeBateau {
 			if !ok {
 				i = len(g)
 				index[cle] = i
-				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom})
+				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom, Navigateur: x.N.NomNavigateur})
 			}
 			g[i].Lignes = append(g[i].Lignes, x)
 		}

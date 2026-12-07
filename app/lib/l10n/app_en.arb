@@ -475,6 +475,7 @@
   "deleteAccountDone": "Your account and all its data are deleted.",
   "footerPrivacy": "Privacy",
   "logOfBoat": "Log of {boat}",
+  "logOfSkipperBoat": "Log of {skipper} on {boat}",
   "logNumber": "No. {number} · ",
   "logMonths": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
   "logUnderWay": "under way",

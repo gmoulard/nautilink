@@ -2877,6 +2877,12 @@ abstract class AppLocalizations {
   /// **'Log de nav de {boat}'**
   String logOfBoat(String boat);
 
+  /// No description provided for @logOfSkipperBoat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Log de nav de {skipper} sur {boat}'**
+  String logOfSkipperBoat(String skipper, String boat);
+
   /// No description provided for @logNumber.
   ///
   /// In fr, this message translates to:

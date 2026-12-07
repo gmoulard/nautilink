@@ -1683,6 +1683,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String logOfSkipperBoat(String skipper, String boat) {
+    return 'Log de nav de $skipper sur $boat';
+  }
+
+  @override
   String logNumber(int number) {
     return 'n° $number · ';
   }

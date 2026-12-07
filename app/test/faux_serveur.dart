@@ -579,6 +579,7 @@ class FauxServeurNautiLink {
                 'role': 'ami',
                 'etat': 'en_cours',
                 'bateau': {'id': 'b9', 'nom': 'Mistral'},
+                'nomNavigateur': 'Yann',
                 'debut': '2026-11-26T08:00:00+01:00',
               },
             ...demarrees.values.where((n) => n['etat'] == 'en_cours'),

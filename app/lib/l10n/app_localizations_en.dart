@@ -1672,6 +1672,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String logOfSkipperBoat(String skipper, String boat) {
+    return 'Log of $skipper on $boat';
+  }
+
+  @override
   String logNumber(int number) {
     return 'No. $number · ';
   }

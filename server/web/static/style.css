@@ -130,6 +130,18 @@ dl.chiffres dd { margin: 0; font-weight: 600; }
 h3 { font-size: 1.05rem; margin: 0 0 4px; }
 section { margin-bottom: 24px; }
 .masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Titre du log de nav en bouton qui ouvre ou ferme la liste ; « Export :
+   CSV YAML » tout à droite, sur la même ligne (D-250). */
+.tete-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.tete-log h2 { flex: 1 1 auto; margin: 0; }
+button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 0; border: 0; background: none;
+  box-shadow: none; color: var(--texte); font: inherit; text-align: left; cursor: pointer; }
+button.ouvre-log::after { content: "▾"; font-size: .9em; color: var(--texte2); transition: transform .15s; }
+button.ouvre-log[aria-expanded="false"]::after { transform: rotate(-90deg); }
+button.ouvre-log:hover { text-decoration: underline; filter: none; }
+.exports-log { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
+.exports-log .bouton { min-height: 40px; margin: 0; padding: 6px 14px; }
+ul.log[hidden] { display: none; }
 ul.log { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--filet); border-radius: 16px; box-shadow: var(--ombre); }
 ul.log li.navigation { position: relative; padding: 10px 16px; border-top: 1px solid var(--filet); white-space: nowrap; overflow: visible; }
 ul.log li.navigation:first-child { border-top: 0; }

@@ -57,19 +57,22 @@ void main() {
         await attendre(tester);
         // Navigations des amis sous les miennes, sous « Mes amis en mer »,
         // sans filtre (D-234, D-249) ; seul le premier log (bateau du
-        // navigateur) est ouvert (D-246).
+        // navigateur) est ouvert (D-246) ; titre avec le nom du navigateur
+        // (D-250).
         expect(find.text('Mes amis en mer'), findsOneWidget);
         expect(find.byType(ChoiceChip), findsNothing);
         expect(find.text('Comme navigateur'), findsNothing);
+        // Serveur sans nom du navigateur : titre « Log de nav de <bateau> ».
+        expect(find.text('Log de nav de Alizé'), findsOneWidget);
         expect(find.text('Mistral — Glénan'), findsNothing);
-        await tester.tap(find.text('Log de nav de Mistral'));
+        await tester.tap(find.text('Log de nav de Yann sur Mistral'));
         await attendre(tester);
         expect(find.text('Mistral — Glénan'), findsOneWidget);
         // Un deuxième appui sur le titre ferme le log, un troisième le rouvre.
-        await tester.tap(find.text('Log de nav de Mistral'));
+        await tester.tap(find.text('Log de nav de Yann sur Mistral'));
         await attendre(tester);
         expect(find.text('Mistral — Glénan'), findsNothing);
-        await tester.tap(find.text('Log de nav de Mistral'));
+        await tester.tap(find.text('Log de nav de Yann sur Mistral'));
         await attendre(tester);
 
         await tester.tap(find.text('Mistral — Glénan'));

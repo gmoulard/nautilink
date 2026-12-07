@@ -549,6 +549,8 @@
   "footerPrivacy": "Confidentialité",
   "logOfBoat": "Log de nav de {boat}",
   "@logOfBoat": {"placeholders": {"boat": {"type": "String"}}},
+  "logOfSkipperBoat": "Log de nav de {skipper} sur {boat}",
+  "@logOfSkipperBoat": {"placeholders": {"skipper": {"type": "String"}, "boat": {"type": "String"}}},
   "logNumber": "n° {number} · ",
   "@logNumber": {"placeholders": {"number": {"type": "int"}}},
   "logMonths": "jan,fév,mar,avr,mai,jun,jul,aoû,sep,oct,nov,déc",

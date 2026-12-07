@@ -158,8 +158,22 @@ func TestRenduTableau(t *testing.T) {
 	hist := []ligneNav{ligne(navEssai("Mistral — Groix", "terminee", "ami"), "Mistral"), ligne(navEssai("Alizé — Houat", "terminee", "navigateur"), "Alizé")}
 	d := &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, Nom: "Paul", D: donneesTableau{
 		EnCours: enCours, Historique: hist, Bateaux: parBateau(enCours, hist), Suivant: 50}}
+	// D-250 : premier bateau du navigateur ouvert, bateau de l'ami fermé ;
+	// titre avec le nom du navigateur quand le serveur le connaît.
+	g := d.D.(donneesTableau).Bateaux
+	if len(g) != 2 || !g[0].Ouvert || g[1].Ouvert {
+		t.Fatalf("logs ouverts : %+v", g)
+	}
+	g[0].ID, g[1].Navigateur = "22222222-0000-4000-8000-000000000002", "Yann"
 	page := rendu(t, "tableau.html", d)
-	alize, mistral := strings.Index(page, "Log de nav de Alizé"), strings.Index(page, "Log de nav de Mistral")
+	for _, attendu := range []string{`aria-expanded="true" aria-controls="liste-log-0">Log de nav de Alizé</button>`,
+		`aria-expanded="false" aria-controls="liste-log-1">Log de nav de Yann sur Mistral</button>`, `<ul class="log" id="liste-log-1">`,
+		"Export :", `/log/22222222-0000-4000-8000-000000000002/csv" download>CSV</a>`, `/log/22222222-0000-4000-8000-000000000002/yaml" download>YAML</a>`} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("%q absent du log de nav", attendu)
+		}
+	}
+	alize, mistral := strings.Index(page, "Log de nav de Alizé"), strings.Index(page, "Log de nav de Yann sur Mistral")
 	glenan, houat := strings.Index(page, "Alizé — Glénan"), strings.Index(page, "Alizé — Houat")
 	if alize < 0 || mistral < alize || glenan > houat || houat > mistral {
 		t.Fatalf("ordre : Alizé %d, Mistral %d, en cours %d, terminée %d", alize, mistral, glenan, houat)
@@ -205,7 +219,7 @@ func TestTableauDeBordWeb(t *testing.T) {
 		t.Fatalf("connexion : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 	page := web.envoyer("GET", "/nautilink/", nil).Body.String()
-	if !strings.Contains(page, "Log de nav de Alizé") || !strings.Contains(page, "/navigations/"+enCours) || !strings.Contains(page, "/navigations/"+terminee) {
+	if !strings.Contains(page, "Log de nav de Navigateur sur Alizé") || !strings.Contains(page, "/navigations/"+enCours) || !strings.Contains(page, "/navigations/"+terminee) {
 		t.Fatalf("tableau de bord de l'ami : %s", page)
 	}
 	if strings.Index(page, enCours) > strings.Index(page, terminee) {

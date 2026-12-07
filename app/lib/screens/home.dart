@@ -556,7 +556,10 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        l.logOfBoat(bateau),
+                        switch (navigations.first.nomNavigateur) {
+                          final String n => l.logOfSkipperBoat(n, bateau),
+                          null => l.logOfBoat(bateau),
+                        },
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),

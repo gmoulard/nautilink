@@ -61,6 +61,7 @@ class ResumeNavigation {
     this.fin,
     this.bateauId,
     this.bateauNom,
+    this.nomNavigateur,
     this.commeAmi = false,
     this.dureeMinutes,
     this.distanceMetres,
@@ -75,6 +76,10 @@ class ResumeNavigation {
   final DateTime? fin;
   final String? bateauId;
   final String? bateauNom;
+
+  /// Nom du navigateur, pour « Log de nav de <navigateur> sur <bateau> »
+  /// (D-250) ; absent d'un serveur d'avant l'API 0.2.17.
+  final String? nomNavigateur;
   final bool commeAmi;
   final int? dureeMinutes;
   final double? distanceMetres;
@@ -102,6 +107,10 @@ class ResumeNavigation {
       fin: _heure(j['fin']),
       bateauId: bateau is Map ? bateau['id'] as String? : null,
       bateauNom: bateau is Map ? bateau['nom'] as String? : null,
+      nomNavigateur: switch (j['nomNavigateur']) {
+        final String n when n.trim().isNotEmpty => n.trim(),
+        _ => null,
+      },
       commeAmi: j['role'] == 'ami',
       dureeMinutes: (j['dureeMinutes'] as num?)?.toInt(),
       distanceMetres: (j['distanceMetres'] as num?)?.toDouble(),

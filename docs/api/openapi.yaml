@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.16
+  version: 0.2.17
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1982,6 +1982,7 @@ components:
         etat: {type: string, enum: [en_cours, terminee, corbeille]}
         appareilId: {type: string, format: uuid, description: 'Pour son navigateur : téléphone qui a démarré la navigation (absent : démarrée sur le Web, sans téléphone) ; un autre téléphone peut la rejoindre (RG-NAV-39).'}
         bateau: {type: object, properties: {id: {type: string, format: uuid}, nom: {type: string}}}
+        nomNavigateur: {type: string, description: 'Nom du navigateur de la navigation, pour le titre « Log de nav de <navigateur> sur <bateau> » (D-250). Ajouté par l''API 0.2.17 ; absent d''un serveur plus ancien.'}
         debut: {type: string, format: date-time}
         fin: {type: [string, 'null'], format: date-time}
         lieuDepart: {$ref: '#/components/schemas/Lieu'}

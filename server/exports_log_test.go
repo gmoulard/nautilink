@@ -23,8 +23,8 @@ func TestExportsLogDeNav(t *testing.T) {
 	}
 	web := e.webConnecte("nav@exemple.org")
 	page := web.envoyer("GET", "/nautilink/", nil).Body.String()
-	if !strings.Contains(page, `href="/nautilink/log/`+bateau+`/csv" download>Exporter en CSV</a>`) ||
-		!strings.Contains(page, `href="/nautilink/log/`+bateau+`/yaml" download>Exporter en YAML</a>`) {
+	if !strings.Contains(page, `href="/nautilink/log/`+bateau+`/csv" download>CSV</a>`) ||
+		!strings.Contains(page, `href="/nautilink/log/`+bateau+`/yaml" download>YAML</a>`) {
 		t.Fatalf("log de nav sans les exports : %s", page)
 	}
 	rec := web.envoyer("GET", "/nautilink/log/"+bateau+"/csv", nil)

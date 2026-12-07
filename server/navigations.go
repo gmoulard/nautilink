@@ -325,6 +325,7 @@ type navigationJSON struct {
 	Role                      string           `json:"role"`
 	Etat                      string           `json:"etat"`
 	Bateau                    resumeBateau     `json:"bateau"`
+	NomNavigateur             string           `json:"nomNavigateur,omitempty"` // titre du log de nav (D-250)
 	Debut                     time.Time        `json:"debut"`
 	Fin                       *time.Time       `json:"fin"`
 	LieuDepart                *lieuJSON        `json:"lieuDepart"`
@@ -393,7 +394,8 @@ func (a *app) resumer(ctx context.Context, n navLigne, role string) (navigationJ
 		r.Etat = "terminee"
 	}
 	r.Bateau.ID = n.bateau
-	if err := a.b.pool.QueryRow(ctx, "SELECT nom FROM bateaux WHERE id = $1", n.bateau).Scan(&r.Bateau.Nom); err != nil {
+	if err := a.b.pool.QueryRow(ctx, "SELECT b.nom, coalesce(u.nom, '') FROM bateaux b LEFT JOIN utilisateurs u ON u.id = $2 WHERE b.id = $1",
+		n.bateau, n.navigateur).Scan(&r.Bateau.Nom, &r.NomNavigateur); err != nil {
 		return r, err
 	}
 	fin := a.maintenant()
