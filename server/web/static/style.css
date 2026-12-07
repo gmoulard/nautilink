@@ -134,11 +134,12 @@ section { margin-bottom: 24px; }
    CSV YAML » tout à droite, sur la même ligne (D-250). */
 .tete-log { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
 .tete-log h2 { flex: 1 1 auto; margin: 0; }
-button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 0; border: 0; background: none;
-  box-shadow: none; color: var(--texte); font: inherit; text-align: left; cursor: pointer; }
-button.ouvre-log::after { content: "▾"; font-size: .9em; color: var(--texte2); transition: transform .15s; }
+/* Titre du log, CSV et YAML : boutons turquoise foncé, comme « Démarrer
+   navigation » (2026-12-07). */
+button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 8px 18px;
+  font-size: 1.05rem; text-align: left; }
+button.ouvre-log::after { content: "▾"; font-size: .9em; color: var(--sur-action); transition: transform .15s; }
 button.ouvre-log[aria-expanded="false"]::after { transform: rotate(-90deg); }
-button.ouvre-log:hover { text-decoration: underline; filter: none; }
 .exports-log { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
 .exports-log .bouton { min-height: 40px; margin: 0; padding: 6px 14px; }
 ul.log[hidden] { display: none; }
