@@ -91,10 +91,16 @@ void main() {
       expect(find.text('Avant votre première navigation'), findsOneWidget);
       await toucher(tester, 'J\'ai compris');
 
+      // Deux bateaux dans le compte : menu déroulant, celui du téléphone
+      // choisi d'office (D-254).
+      expect(find.byKey(const Key('start-boat')), findsOneWidget);
       expect(
-        find.text('Bateau : Alizé'),
+        find.descendant(
+          of: find.byKey(const Key('start-boat')),
+          matching: find.text('Alizé'),
+        ),
         findsOneWidget,
-      ); // un seul bateau : pas de choix
+      );
       expect(find.text('Claire'), findsOneWidget); // personne alertée, cochée
       // TODO-5.13, TODO-5.14 : « Début de navigation » au-dessus des
       // personnes alertées et de leur titre.

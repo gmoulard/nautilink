@@ -37,7 +37,7 @@ void main() {
       'secret123',
     );
     await tapText(tester, 'Se connecter');
-    await tapText(tester, 'Navigations enregistrées');
+    await tapText(tester, 'Log de nav');
   }
 
   Future<void> toucher(WidgetTester tester, Key cle) async {
@@ -115,7 +115,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(serveur.n0Supprimee, isTrue);
       expect(serveur.appels, contains('DELETE /v1/navigations/n0'));
-      expect(find.text('Navigations enregistrées'), findsWidgets);
+      expect(find.text('Log de nav'), findsWidgets);
       expect(find.text('Sortie à Belle-Île'), findsNothing);
     },
   );

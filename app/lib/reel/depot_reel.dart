@@ -816,6 +816,18 @@ class DepotReel extends Depot {
     return miens.isNotEmpty ? miens : _bateaux;
   }
 
+  /// Bateaux proposés par « Démarrer navigation » (RG-NAV-34, D-254) : tous
+  /// ceux du compte, ceux de ce téléphone en premier (le premier est choisi
+  /// d'office) ; un bateau d'un autre téléphone passe à celui-ci au
+  /// démarrage ([demarrer]).
+  Future<List<BateauNl>> bateauxPourDemarrer() async {
+    final id = await session.appareilId();
+    return [
+      ..._bateaux.where((b) => b.appareilAssocieId == id),
+      ..._bateaux.where((b) => b.appareilAssocieId != id),
+    ];
+  }
+
   /// « Envoi message – Début de navigation » (RG-NAV-08). Un bateau associé à
   /// un autre téléphone passe d'abord à celui-ci (D-132) ; sans Internet, le
   /// serveur le refusera, et le refus sera affiché (D-140).
@@ -1072,6 +1084,84 @@ class DepotReel extends Depot {
       erreurAssociation = e;
       debugPrint('Association du téléphone : $e');
     }
+  }
+
+  // ------------------------------------------------------------ bateaux
+
+  /// Identifiant de ce téléphone, pour « Ce téléphone » des bateaux.
+  Future<String> appareilCourant() => session.appareilId();
+
+  /// « Bateaux » de « Paramètres » (RG-BAT-01, D-252) : création
+  /// (`POST /v1/bateaux`) ou modification des champs changés
+  /// (`PATCH /v1/bateaux/{id}`, `null` efface). Une fiche créée sur ce
+  /// téléphone lui est associée s'il est enregistré (RG-BAT-05). Lève
+  /// [ErreurApi] ou [HorsConnexion].
+  Future<BateauNl> enregistrerBateau(
+    String? id,
+    Map<String, Object?> champs,
+  ) async {
+    final r = id == null
+        ? await api.appel('POST', '/v1/bateaux', json: champs)
+        : await api.appel('PATCH', '/v1/bateaux/$id', json: champs);
+    final lu = BateauNl.depuisJson(r);
+    if (lu == null) throw const ErreurApi(500, 'erreur_interne', '');
+    var b = lu;
+    if (id == null && plateforme != null) {
+      try {
+        b = await associerBateau(b.id, actualiserEnsuite: false);
+      } catch (e) {
+        debugPrint('Association du nouveau bateau : $e');
+      }
+    }
+    await actualiser();
+    return b;
+  }
+
+  /// « Associer ce téléphone » : remplace le téléphone associé du bateau
+  /// (`PUT /v1/bateaux/{id}/telephone`, RG-BAT-02).
+  Future<BateauNl> associerBateau(
+    String id, {
+    bool actualiserEnsuite = true,
+  }) async {
+    final r = await api.appel(
+      'PUT',
+      '/v1/bateaux/$id/telephone',
+      json: {'appareilId': await session.appareilId()},
+    );
+    if (actualiserEnsuite) await actualiser();
+    return BateauNl.depuisJson(r) ??
+        _bateaux.firstWhere((b) => b.id == id);
+  }
+
+  /// Photo du bateau lue sur le serveur ; vide sans photo ou hors connexion.
+  Future<Uint8List?> photoBateau(String id) async {
+    try {
+      final r = await api.requete('GET', '/v1/bateaux/$id/photo');
+      return r.statut == 200 && r.octets.isNotEmpty
+          ? Uint8List.fromList(r.octets)
+          : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// « Choisir une photo » : image de la galerie envoyée au serveur
+  /// (`PUT /v1/bateaux/{id}/photo`, JPEG de 5 Mo au plus) ; vide si
+  /// l'utilisateur annule. Lève [ErreurApi] (format refusé) ou
+  /// [HorsConnexion].
+  Future<Uint8List?> poserPhotoBateau(String id) async {
+    final choix = await choisirImage();
+    if (choix == null) return null;
+    final (octets, type) = choix;
+    final r = await api.requete(
+      'PUT',
+      '/v1/bateaux/$id/photo',
+      octets: octets,
+      typeContenu: type,
+    );
+    if (!r.reussie) throw ErreurApi.depuis(r);
+    await actualiser();
+    return octets;
   }
 
   // ------------------------------------------------------------ fond d'écran

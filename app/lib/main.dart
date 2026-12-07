@@ -12,6 +12,7 @@ import 'reel/depot_reel.dart';
 import 'screens/connexion.dart';
 import 'screens/dashboard.dart';
 import 'screens/home.dart';
+import 'screens/langue.dart';
 import 'screens/pied.dart';
 import 'screens/suivi_reel.dart';
 import 'screens/warning.dart';
@@ -153,10 +154,10 @@ class _NautiLinkAppState extends State<NautiLinkApp>
           navigatorKey: navigateurApp,
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
           locale: _locale(),
+          // Langue du téléphone : le français, ou l'anglais pour toute autre
+          // langue (RG-PRM-03, D-255).
           localeResolutionCallback: (l, supportees) =>
-              supportees.any((s) => s.languageCode == l?.languageCode)
-              ? Locale(l!.languageCode)
-              : const Locale('fr'),
+              Locale(langueParDefaut(l?.languageCode)),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,

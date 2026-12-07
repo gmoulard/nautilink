@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/compte.dart' show SettingsScreen;
+import 'package:nautilink/screens/langue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
@@ -44,9 +46,24 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('settings-language')));
+      // « Langue » en dernier : deux drapeaux, l'anglais entouré (D-255).
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('language-fr')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(
+        tester.getSemantics(find.byKey(const Key('language-en'))),
+        isSemantics(isButton: true, isSelected: true, label: 'English'),
+      );
+      await tester.ensureVisible(find.byKey(const Key('language-fr')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Français (French)').last);
+      await tester.tap(find.byKey(const Key('language-fr')));
       await tester.pumpAndSettle();
       expect(find.text('Paramètres'), findsOneWidget);
       expect(session.langue, 'fr');
@@ -72,9 +89,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('login-language')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('login-language')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('English (anglais)').last);
+      await tester.tap(find.byKey(const Key('language-en')));
       await tester.pumpAndSettle();
       // Écran de connexion en anglais, rien envoyé tant qu'il n'y a pas de session.
       expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
@@ -97,13 +112,38 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('settings-language')),
-          matching: find.text('English'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
     },
   );
+
+  test('langue inconnue du téléphone : anglais par défaut (D-255)', () {
+    expect(langueParDefaut('fr'), 'fr');
+    expect(langueParDefaut('en'), 'en');
+    expect(langueParDefaut('de'), 'en');
+    expect(langueParDefaut(null), 'en');
+  });
+
+  testWidgets('téléphone en allemand : application en anglais (D-255)', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
+    tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final serveur = FauxServeurNautiLink()..navigationEnCours = false;
+    setPhone(tester);
+    final session = await tester.runAsync(StockageSession.ouvrir);
+    await tester.pumpWidget(
+      NautiLinkApp(
+        depot: serveur.depot(session!, BaseMemoire()),
+        langueDuTelephone: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(const Key('language-en'))),
+      isSemantics(isButton: true, isSelected: true, label: 'English'),
+    );
+  });
 }

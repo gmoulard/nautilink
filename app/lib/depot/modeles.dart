@@ -77,7 +77,7 @@ class ResumeNavigation {
   final String? bateauId;
   final String? bateauNom;
 
-  /// Nom du navigateur, pour « Log de nav de <navigateur> sur <bateau> »
+  /// Nom du navigateur, pour « Log de nav de `<navigateur>` sur `<bateau>` »
   /// (D-250) ; absent d'un serveur d'avant l'API 0.2.17.
   final String? nomNavigateur;
   final bool commeAmi;
@@ -169,6 +169,7 @@ class BateauNl {
     this.capaciteCarburantLitres,
     this.vitesseNoeuds,
     this.tirantEauMetres,
+    this.aUnePhoto = false,
   });
   final String id;
   final String nom;
@@ -188,6 +189,9 @@ class BateauNl {
   final double? capaciteCarburantLitres;
   final double? vitesseNoeuds;
   final double? tirantEauMetres;
+
+  /// Photo posée sur la fiche (`GET /v1/bateaux/{id}/photo`).
+  final bool aUnePhoto;
 
   static BateauNl? depuisJson(Object? j) {
     if (j is! Map || j['id'] is! String) return null;
@@ -212,6 +216,7 @@ class BateauNl {
           ?.toDouble(),
       vitesseNoeuds: (j['vitesseNoeuds'] as num?)?.toDouble(),
       tirantEauMetres: (j['tirantEauMetres'] as num?)?.toDouble(),
+      aUnePhoto: j['aUnePhoto'] == true,
     );
   }
 

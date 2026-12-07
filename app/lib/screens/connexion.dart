@@ -182,7 +182,15 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
             padding: EdgeInsets.zero,
             children: [
               // D-178 : bandeau photo du bateau et vague blanche, comme l'étude.
-              const BandeauPhoto(),
+              // Langue choisie avant la connexion : drapeaux sur la mer, à
+              // droite au-dessus de « Connexion » (RG-PRM-03, D-238, D-255).
+              BandeauPhoto(
+                basDroite: ChoixLangue(
+                  key: const Key('login-language'),
+                  depot: depot,
+                  compact: true,
+                ),
+              ),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
@@ -200,12 +208,6 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                           l.loginSubtitle,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 16),
-                        // Langue choisie avant la connexion (RG-PRM-03, D-238).
-                        ChoixLangue(
-                          key: const Key('login-language'),
-                          depot: depot,
                         ),
                         const SizedBox(height: 16),
                         if (depot.sessionExpiree) ...[

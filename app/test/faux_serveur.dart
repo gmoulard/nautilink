@@ -169,6 +169,40 @@ class FauxServeurNautiLink {
   };
 
   /// Téléphone associé à chaque bateau (RG-BAT-02).
+  List<Map<String, Object?>> _bateauxDuCompte() => [
+    for (final b in <Map<String, Object?>>[
+          {
+            'id': 'b1',
+            'nom': 'Alizé',
+            'type': 'voilier',
+            'longueurPieds': 31,
+            'largeurMetres': 3.2,
+            'appareilAssocieId': associations['b1'],
+          },
+          {
+            'id': 'b2',
+            'nom': 'Petit Pingouin',
+            'type': 'moteur',
+            'appareilAssocieId':
+                associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
+          },
+      ...bateauxAjoutes,
+    ])
+      {
+        ...b,
+        ...?modifsBateaux[b['id']],
+        if (associations[b['id']] != null)
+          'appareilAssocieId': associations[b['id']],
+        'aUnePhoto': photosBateaux.containsKey(b['id']),
+      },
+  ];
+
+  /// Bateaux créés (`POST /v1/bateaux`) et champs modifiés
+  /// (`PATCH /v1/bateaux/{id}`) depuis « Paramètres » (RG-BAT-06).
+  final bateauxAjoutes = <Map<String, Object?>>[];
+  final modifsBateaux = <String, Map<String, Object?>>{};
+  final photosBateaux = <String, List<int>>{};
+
   final associations = <String, String>{};
 
   Map<String, Object?> _resultat(Map e) {
@@ -529,14 +563,38 @@ class FauxServeurNautiLink {
         });
       }
     }
+    if (chemin.startsWith('/v1/bateaux/') && chemin.endsWith('/photo')) {
+      final id = chemin.split('/')[3];
+      if (r.method == 'PUT') {
+        if (r.headers['content-type'] != 'image/jpeg') {
+          return erreur(415, 'invalide', 'La photo doit être au format JPEG.');
+        }
+        photosBateaux[id] = r.bodyBytes;
+        return http.Response('', 204);
+      }
+      final p = photosBateaux[id];
+      return p == null
+          ? erreur(404, 'introuvable', 'Pas de photo.')
+          : http.Response.bytes(p, 200, headers: {'content-type': 'image/jpeg'});
+    }
+    if (r.method == 'PATCH' && chemin.startsWith('/v1/bateaux/')) {
+      final id = chemin.split('/')[3];
+      (modifsBateaux[id] ??= {}).addAll((c as Map).cast<String, Object?>());
+      return reponse(
+        200,
+        _bateauxDuCompte().firstWhere((b) => b['id'] == id),
+      );
+    }
     if (chemin.startsWith('/v1/bateaux/') && chemin.endsWith('/telephone')) {
-      associations[chemin.split('/')[3]] = (c as Map)['appareilId'] as String;
-      return reponse(200, {
-        'id': chemin.split('/')[3],
-        'nom': 'Alizé',
-        'type': 'voilier',
-        'appareilAssocieId': c['appareilId'],
-      });
+      final id = chemin.split('/')[3];
+      associations[id] = (c as Map)['appareilId'] as String;
+      return reponse(
+        200,
+        _bateauxDuCompte().firstWhere(
+          (b) => b['id'] == id,
+          orElse: () => {'id': id, 'nom': 'Alizé', 'type': 'voilier'},
+        )..['appareilAssocieId'] = c['appareilId'],
+      );
     }
     switch ((r.method, chemin)) {
       case ('GET', '/v1/compte'):
@@ -616,23 +674,15 @@ class FauxServeurNautiLink {
           'abonnement': {'actif': false},
         });
       case ('GET', '/v1/bateaux'):
-        return reponse(200, [
-          {
-            'id': 'b1',
-            'nom': 'Alizé',
-            'type': 'voilier',
-            'longueurPieds': 31,
-            'largeurMetres': 3.2,
-            'appareilAssocieId': associations['b1'],
-          },
-          {
-            'id': 'b2',
-            'nom': 'Petit Pingouin',
-            'type': 'moteur',
-            'appareilAssocieId':
-                associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
-          },
-        ]);
+        return reponse(200, _bateauxDuCompte());
+      case ('POST', '/v1/bateaux'):
+        final b = <String, Object?>{
+          ...(c as Map).cast<String, Object?>(),
+          'id': 'b${3 + bateauxAjoutes.length}',
+          'appareilAssocieId': null,
+        };
+        bateauxAjoutes.add(b);
+        return reponse(201, b);
       case ('GET', '/v1/annonces'):
         return reponse(200, [
           for (final a in annonces)

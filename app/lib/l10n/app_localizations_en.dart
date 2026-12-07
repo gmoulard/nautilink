@@ -176,6 +176,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedVoyages => 'Saved voyages';
 
   @override
+  String get logNav => 'Log';
+
+  @override
   String get homeDistressHint =>
       'In distress, first call on VHF channel 16 or 196.';
 
@@ -1090,7 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBoatYet =>
-      'No boat in your account: first create your boat on the web platform (\"Boats\").';
+      'No boat in your account: first create your boat in \"Settings\", under \"Boats\".';
 
   @override
   String get locationTitle => 'Your position';
@@ -1851,4 +1854,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountEmailsStart => 'E-mail at the start of a trip';
+
+  @override
+  String get settingsBoats => 'Boats';
+
+  @override
+  String get settingsVoyageSms => 'Voyages and SMS';
+
+  @override
+  String get boatsNone => 'You don\'t have a boat yet.';
+
+  @override
+  String get boatAdd => 'Add a boat';
+
+  @override
+  String get boatNew => 'New boat';
+
+  @override
+  String get boatType => 'Type';
+
+  @override
+  String get boatSailboat => 'Sailboat';
+
+  @override
+  String get boatMotorboat => 'Motorboat';
+
+  @override
+  String get boatLengthFeet => 'Length (ft)';
+
+  @override
+  String get boatWidthMeters => 'Beam (m)';
+
+  @override
+  String get boatAutonomy => 'Range';
+
+  @override
+  String get boatFuel => 'Fuel capacity (L)';
+
+  @override
+  String get boatSpeed => 'Speed (knots)';
+
+  @override
+  String get boatDraftMeters => 'Draft (m)';
+
+  @override
+  String get boatNumberInvalid => 'Invalid number';
+
+  @override
+  String get boatSaved => 'Boat saved.';
+
+  @override
+  String get boatPhoto => 'Boat photo';
+
+  @override
+  String get boatPhotoChoose => 'Choose a photo';
+
+  @override
+  String get boatPhotoHint => 'JPEG photo, 5 MB at most.';
+
+  @override
+  String get boatPhone => 'Paired phone';
+
+  @override
+  String get boatPhoneThis => 'this phone';
+
+  @override
+  String get boatPhoneOther => 'another phone';
+
+  @override
+  String get boatPhoneNone => 'none';
+
+  @override
+  String get boatPhoneAssociate => 'Pair this phone';
 }

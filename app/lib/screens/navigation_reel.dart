@@ -152,10 +152,11 @@ Future<void> openStartReel(BuildContext context) async {
     if (ok != true) return;
     await depot.session.voirRappelPremiereNavigation();
   }
-  final bateaux = await depot.bateauxDuTelephone();
+  final bateaux = await depot.bateauxPourDemarrer();
   if (!context.mounted) return;
   if (bateaux.isEmpty) {
-    // Compte sans bateau : la fiche se crée sur le Web (D-132, D-141).
+    // Compte sans bateau : la fiche se crée dans « Paramètres » ou sur le Web
+    // (D-132, D-141, D-252).
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -608,9 +609,11 @@ class _StartReelScreenState extends State<StartReelScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // RG-NAV-02 : pas de choix avec un seul bateau.
+                // RG-NAV-02 : menu déroulant dès que le compte a plusieurs
+                // bateaux (D-254) ; pas de choix avec un seul bateau.
                 if (widget.bateaux.length > 1) ...[
                   DropdownButtonFormField<int>(
+                    key: const Key('start-boat'),
                     isExpanded: true,
                     initialValue: bateau,
                     decoration: InputDecoration(

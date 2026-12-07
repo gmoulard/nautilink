@@ -81,7 +81,7 @@ Accueil → « Reprendre la dernière navigation » → écran de la navigation 
 
 ### 3.7 Consulter ses navigations
 
-Accueil → « Navigations enregistrées » → liste du serveur → sélection → écran de détail de la navigation, en lecture seule, dans l'application → « Modification » → écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)).
+Accueil → « Log de nav » → liste du serveur → sélection → écran de détail de la navigation, en lecture seule, dans l'application → « Modification » → écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)).
 
 ### 3.8 Sur iPhone
 
@@ -93,7 +93,7 @@ Accueil → « Navigations enregistrées » → liste du serveur → sélection 
 
 ### 4.1 Suivre une navigation en cours
 
-Depuis son tableau de bord (sur l'application mobile : « Navigations enregistrées », sous « Mes amis en mer », [D-234](07-decisions.md#d-234), [D-249](07-decisions.md#d-249)), l'ami ouvre la navigation et voit la dernière position, les positions successives, le tracé, les dates et heures, les notes, les photos, les notes vocales, les événements et les alertes SOS (RG-PAR-07). La page se met à jour à mesure que les positions arrivent. Il peut aussi consulter la fiche du bateau, la liste « Amis », et exporter la navigation en PDF (RG-PAR-08). Le suivi est gratuit et sans limite (RG-ECO-08).
+Depuis son tableau de bord (sur l'application mobile : « Log de nav », sous « Mes amis en mer », [D-234](07-decisions.md#d-234), [D-249](07-decisions.md#d-249)), l'ami ouvre la navigation et voit la dernière position, les positions successives, le tracé, les dates et heures, les notes, les photos, les notes vocales, les événements et les alertes SOS (RG-PAR-07). La page se met à jour à mesure que les positions arrivent. Il peut aussi consulter la fiche du bateau, la liste « Amis », et exporter la navigation en PDF (RG-PAR-08). Le suivi est gratuit et sans limite (RG-ECO-08).
 
 ### 4.2 Suivre depuis un iPhone
 
@@ -133,7 +133,7 @@ Le navigateur consulte le temps consommé, le temps disponible et l'heure à laq
 
 ### 5.6 Supprimer son compte
 
-Application mobile : « Mon compte » ou « Assistance » → « Supprimer mon compte » ; Application web : « Mon compte » → « Supprimer mon compte ». L'écran dit ce qui sera supprimé, que l'abonnement est perdu sans remboursement et que les sauvegardes s'en vident sous 30 jours ; l'utilisateur coche la case puis saisit son mot de passe (compte sans mot de passe : « Confirmer avec Google » ou « Confirmer avec Apple »). Le compte et toutes ses données sont supprimés tout de suite ; un e-mail le confirme ; l'application revient à l'écran de connexion, données du téléphone effacées (RG-CPT-14).
+Application mobile : « Paramètres » ou « Assistance » → « Supprimer mon compte » ([D-252](07-decisions.md#d-252)) ; Application web : « Mon compte » → « Supprimer mon compte ». L'écran dit ce qui sera supprimé, que l'abonnement est perdu sans remboursement et que les sauvegardes s'en vident sous 30 jours ; l'utilisateur coche la case puis saisit son mot de passe (compte sans mot de passe : « Confirmer avec Google » ou « Confirmer avec Apple »). Le compte et toutes ses données sont supprimés tout de suite ; un e-mail le confirme ; l'application revient à l'écran de connexion, données du téléphone effacées (RG-CPT-14).
 
 ## 6. Points restant à concevoir
 

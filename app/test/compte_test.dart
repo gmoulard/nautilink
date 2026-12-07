@@ -746,9 +746,13 @@ void main() {
       (tester) async {
         await ouvrir(tester, plateforme: 'ios');
         await menu(tester, 'Paramètres');
-        expect(find.byKey(const Key('settings-iphone')), findsOneWidget);
+        await reveal(tester, find.text('1 heure'));
         expect(find.text('1 heure'), findsOneWidget);
-        await tester.tap(find.widgetWithText(SwitchListTile, 'Notes écrites'));
+        await reveal(tester, find.byKey(const Key('settings-iphone')));
+        expect(find.byKey(const Key('settings-iphone')), findsOneWidget);
+        final notes = find.widgetWithText(SwitchListTile, 'Notes écrites');
+        await reveal(tester, notes);
+        await tester.tap(notes);
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );

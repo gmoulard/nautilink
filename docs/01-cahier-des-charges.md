@@ -76,7 +76,7 @@ Trois boutons, de la même couleur ([D-178](07-decisions.md#d-178)) :
 
 - **Démarrer navigation** ;
 - **Reprendre la dernière navigation** : ouvre l'écran de la navigation en cours (RG-NAV-12) ;
-- **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <navigateur> sur <bateau> » ([RG-NAV-43](02-regles-metier.md#rg-nav-43)), une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)). Sous mes navigations, celles de mes amis (« Mes amis en mer »), sans filtre ([D-249](07-decisions.md#d-249)) ; la sélection d'une navigation d'ami ouvre sa page en lecture seule, carte comprise ([RG-AND-09](02-regles-metier.md#rg-and-09), [D-234](07-decisions.md#d-234)).
+- **Log de nav** (bouton de l'accueil, anciennement « Navigations enregistrées », [D-253](07-decisions.md#d-253)) : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <navigateur> sur <bateau> » ([RG-NAV-43](02-regles-metier.md#rg-nav-43)), une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)). Sous mes navigations, celles de mes amis (« Mes amis en mer »), sans filtre ([D-249](07-decisions.md#d-249)) ; la sélection d'une navigation d'ami ouvre sa page en lecture seule, carte comprise ([RG-AND-09](02-regles-metier.md#rg-and-09), [D-234](07-decisions.md#d-234)).
 
 L'accueil affiche aussi le bouton rouge **SOS - Mayday** (RG-SOS-15, RG-SOS-01) ; « PAN - Incident » n'y figure pas (RG-JRN-11).
 
@@ -113,11 +113,10 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 
 ### 5.5 Autres écrans
 
-- **Paramètres généraux** (RG-PRM-01, RG-SMS-02) ;
+- **Paramètres** (menu ⋮) : page à rubriques « Mon compte », « Bateaux », « Navigation et SMS », « Quand je suis une navigation », « Fond d'écran », « Supprimer mon compte », puis « Langue » (deux drapeaux, [D-255](07-decisions.md#d-255)) ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-252](07-decisions.md#d-252)) ; paramètres généraux (RG-PRM-01, RG-SMS-02) ; bateaux : création et modification des fiches, photo, « Associer ce téléphone » ([RG-BAT-06](02-regles-metier.md#rg-bat-06)) ;
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
-- **Mon compte** (menu ⋮, vraie application, [D-239](07-decisions.md#d-239)) : adresse e-mail, nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications, « Supprimer mon compte » ([D-241](07-decisions.md#d-241), RG-CPT-15, RG-CPT-14) ;
 - **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).
 
 ### 5.6 Particularités de l'iPhone

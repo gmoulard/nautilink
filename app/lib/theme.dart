@@ -383,9 +383,18 @@ class RadarBackground extends StatelessWidget {
 /// signature, puis une vague turquoise et la vague blanche (couleur des
 /// pages). [actions] : boutons posés en haut à droite (menu ⋮ de l'accueil).
 class BandeauPhoto extends StatelessWidget {
-  const BandeauPhoto({super.key, this.hauteur = 230, this.actions});
+  const BandeauPhoto({
+    super.key,
+    this.hauteur = 230,
+    this.actions,
+    this.basDroite,
+  });
   final double hauteur;
   final Widget? actions;
+
+  /// Posé sur la mer, à droite au-dessus des vagues (drapeaux de la langue
+  /// de l'écran de connexion, D-255).
+  final Widget? basDroite;
 
   @override
   Widget build(BuildContext context) {
@@ -467,6 +476,8 @@ class BandeauPhoto extends StatelessWidget {
           ),
           if (actions != null)
             Positioned(right: 4, top: haut + 4, child: actions!),
+          if (basDroite != null)
+            Positioned(right: 16, bottom: 44, child: basDroite!),
           Positioned(
             left: 0,
             right: 0,

@@ -178,6 +178,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get savedVoyages => 'Navigations enregistrées';
 
   @override
+  String get logNav => 'Log de nav';
+
+  @override
   String get homeDistressHint =>
       'En cas de détresse, alertez d\'abord par le canal 16 de la VHF ou le 196.';
 
@@ -1097,7 +1100,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noBoatYet =>
-      'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau sur la plateforme Web (« Bateaux »).';
+      'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau dans « Paramètres », rubrique « Bateaux ».';
 
   @override
   String get locationTitle => 'Votre position';
@@ -1862,4 +1865,76 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountEmailsStart => 'E-mail au début d\'une navigation';
+
+  @override
+  String get settingsBoats => 'Bateaux';
+
+  @override
+  String get settingsVoyageSms => 'Navigation et SMS';
+
+  @override
+  String get boatsNone => 'Vous n\'avez pas encore de bateau.';
+
+  @override
+  String get boatAdd => 'Ajouter un bateau';
+
+  @override
+  String get boatNew => 'Nouveau bateau';
+
+  @override
+  String get boatType => 'Type';
+
+  @override
+  String get boatSailboat => 'Voilier';
+
+  @override
+  String get boatMotorboat => 'Bateau à moteur';
+
+  @override
+  String get boatLengthFeet => 'Longueur (pieds)';
+
+  @override
+  String get boatWidthMeters => 'Largeur (m)';
+
+  @override
+  String get boatAutonomy => 'Autonomie';
+
+  @override
+  String get boatFuel => 'Capacité en carburant (L)';
+
+  @override
+  String get boatSpeed => 'Vitesse (nœuds)';
+
+  @override
+  String get boatDraftMeters => 'Tirant d\'eau (m)';
+
+  @override
+  String get boatNumberInvalid => 'Nombre invalide';
+
+  @override
+  String get boatSaved => 'Fiche enregistrée.';
+
+  @override
+  String get boatPhoto => 'Photo du bateau';
+
+  @override
+  String get boatPhotoChoose => 'Choisir une photo';
+
+  @override
+  String get boatPhotoHint => 'Photo au format JPEG, 5 Mo au plus.';
+
+  @override
+  String get boatPhone => 'Téléphone associé';
+
+  @override
+  String get boatPhoneThis => 'ce téléphone';
+
+  @override
+  String get boatPhoneOther => 'un autre téléphone';
+
+  @override
+  String get boatPhoneNone => 'aucun';
+
+  @override
+  String get boatPhoneAssociate => 'Associer ce téléphone';
 }

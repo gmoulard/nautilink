@@ -15,7 +15,6 @@ import 'connexion.dart';
 import 'dashboard.dart';
 import 'detail_reel.dart';
 import 'memo.dart';
-import 'mon_compte.dart';
 import 'navigation.dart';
 import 'navigation_reel.dart';
 import 'suivi_reel.dart';
@@ -103,7 +102,8 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         icon: Icons.history,
-        label: l.savedVoyages,
+        // « Log de nav » dans la vraie application (D-253).
+        label: demo ? l.savedVoyages : l.logNav,
       ),
       const SizedBox(height: 32),
       SosButton(
@@ -199,7 +199,6 @@ class HomeScreen extends StatelessWidget {
           'quota' => const QuotaScreen(),
           'sos' => const SosHistoryScreen(),
           'assistance' => const AssistanceScreen(),
-          'compte' => const MonCompteScreen(),
           _ => const DashboardScreen(),
         };
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
@@ -216,8 +215,7 @@ class HomeScreen extends StatelessWidget {
           // Vue ami : navigations des amis dans « Navigations
           // enregistrées » (RG-IOS-05, RG-AND-09, D-234).
           entree('sos', Icons.warning_amber_rounded, l.menuSosHistory),
-          // « Mon compte » (D-239), avant « Assistance » comme sur le Web.
-          entree('compte', Icons.account_circle_outlined, l.menuAccount),
+          // « Mon compte » est une rubrique de « Paramètres » (D-252).
           entree('assistance', Icons.help_outline, l.menuAssistance),
           entree('logout', Icons.logout, l.logout),
         ],
@@ -574,7 +572,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
         }(),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l.savedVoyages)),
+      appBar: AppBar(title: Text(l.logNav)),
       body: RefreshIndicator(
         onRefresh: _actualiser,
         child: ListView(

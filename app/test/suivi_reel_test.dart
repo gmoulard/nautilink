@@ -28,7 +28,7 @@ void main() {
 
   for (final plateforme in ['android', 'ios']) {
     testWidgets(
-      'navigations des amis dans « Navigations enregistrées », page avec carte, journal, alerte SOS, mise à jour ($plateforme)',
+      'navigations des amis dans « Log de nav », page avec carte, journal, alerte SOS, mise à jour ($plateforme)',
       (tester) async {
         setPhone(tester);
         final session = await tester.runAsync(StockageSession.ouvrir);
@@ -53,7 +53,7 @@ void main() {
         await tester.tap(find.text('Se connecter'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Navigations enregistrées'));
+        await tester.tap(find.text('Log de nav'));
         await attendre(tester);
         // Navigations des amis sous les miennes, sous « Mes amis en mer »,
         // sans filtre (D-234, D-249) ; seul le premier log (bateau du

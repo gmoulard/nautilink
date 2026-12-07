@@ -10,6 +10,8 @@ import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
 import '../theme.dart';
+import 'bateaux.dart';
+import 'mon_compte.dart';
 import 'pied.dart';
 import 'connexion.dart';
 import 'langue.dart';
@@ -803,6 +805,10 @@ const typesSms = [
 
 /// Paramètres généraux (RG-PRM-01, RG-PRM-02, RG-SMS-02), modifiés champ par
 /// champ (RG-COM-04) ; synchronisés avec le Web dans la vraie application.
+/// Vraie application (D-252) : une page à rubriques, « Mon compte » (l'ancien écran « Mon compte », D-239,
+/// D-241), « Bateaux » (RG-BAT-01), « Navigation et SMS », « Quand je suis
+/// une navigation », « Fond d'écran » (RG-PRM-08), « Supprimer mon
+/// compte » (RG-CPT-14), puis « Langue » en dernier (D-255).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -811,27 +817,38 @@ class SettingsScreen extends StatelessWidget {
     final depot = DepotScope.of(context);
     final l = AppLocalizations.of(context);
     final demo = depot.demonstration;
+    final theme = Theme.of(context);
     // Valeurs d'un nouveau compte tant que rien n'est reçu (RG-PRM-06).
     final p = depot.parametres ?? ParametresGeneraux.depuisJson(const {})!;
     final frequence = frequencies.contains(p.frequenceParDefaut)
         ? p.frequenceParDefaut
         : 30;
+    final reel = depot is DepotReel ? depot : null;
+    Widget titre(String texte, String cle) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(texte, key: Key(cle), style: theme.textTheme.titleMedium),
+    );
+    const separation = Divider(height: 32);
+    final rouge = theme.colorScheme.error;
     return Scaffold(
       appBar: AppBar(title: Text(l.menuSettings)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (!demo) ...[
-            Text(
-              l.settingsSynced,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(l.settingsSynced, style: theme.textTheme.bodySmall),
             const SizedBox(height: 12),
           ],
-          // RG-PRM-03 : langue du téléphone par défaut, ou choisie.
-          if (depot is DepotReel) ...[
-            ChoixLangue(key: const Key('settings-language'), depot: depot),
-            const SizedBox(height: 16),
+          if (reel != null) ...[
+            if (reel.profil != null) ...[
+              titre(l.menuAccount, 'settings-account'),
+              RubriqueCompte(depot: reel),
+            ],
+            separation,
+            titre(l.settingsBoats, 'settings-boats'),
+            RubriqueBateaux(depot: reel),
+            separation,
+            titre(l.settingsVoyageSms, 'settings-voyage-sms'),
           ],
           DropdownButtonFormField<int>(
             key: ValueKey('frequence-$frequence'),
@@ -887,39 +904,34 @@ class SettingsScreen extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(l.sosAlwaysSent),
-          // RG-IOS-06, RG-AND-08 : notifications push par type, sauf le SOS.
-          if (depot is DepotReel && depot.notifications != null) ...[
-            const Divider(height: 32),
-            Text(l.pushTitle, style: Theme.of(context).textTheme.titleMedium),
-            for (final (cle, titre) in [
-              ('debut', l.pushStart),
-              ('fin', l.pushEnd),
-              ('photo', l.pushPhoto),
-              // Plus de réglage « Position en retard » : l'alerte de retard
-              // du serveur la remplace (RG-NOT-09, D-217, D-219).
-            ])
-              SwitchListTile(
-                key: Key('push-$cle'),
-                title: Text(titre),
-                value: depot.profil?.push[cle] ?? true,
-                onChanged: (v) => depot.modifierPush({cle: v}),
+          if (reel != null) ...[
+            // « Quand je suis une navigation » : e-mail du début et
+            // notifications push (D-241, RG-IOS-06, RG-AND-08).
+            if (reel.profil != null) ...[
+              separation,
+              titre(l.accountFollowTitle, 'settings-follow'),
+              RubriqueSuivi(depot: reel),
+            ],
+            separation,
+            FondEcranReglage(depot: reel),
+            separation,
+            Card(
+              child: ListTile(
+                key: const Key('account-delete'),
+                leading: Icon(Icons.delete_forever_outlined, color: rouge),
+                title: Text(l.deleteAccount),
+                subtitle: Text(l.deleteAccountHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SupprimerCompteScreen(),
+                  ),
+                ),
               ),
-            Text(l.pushSosAlways),
-          ],
-          // RG-PAR-15 : lien public des nouvelles navigations (D-233).
-          if (depot is DepotReel && depot.profil != null) ...[
-            const Divider(height: 32),
-            SwitchListTile(
-              key: const Key('lien-public'),
-              title: Text(l.publicLinkSetting),
-              subtitle: Text(l.publicLinkSettingHelp),
-              value: depot.profil!.lienPublic,
-              onChanged: (v) => depot.modifierLienPublic(v),
             ),
-          ],
-          if (depot is DepotReel) ...[
-            const Divider(height: 32),
-            FondEcranReglage(depot: depot),
+            // RG-PRM-03 : « Langue » en dernier, deux drapeaux (D-255).
+            separation,
+            ChoixLangue(key: const Key('settings-language'), depot: reel),
           ],
           const PiedDePage(),
         ],

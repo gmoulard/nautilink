@@ -398,6 +398,12 @@ abstract class AppLocalizations {
   /// **'Navigations enregistrées'**
   String get savedVoyages;
 
+  /// Bouton de l'accueil et titre de l'écran des navigations enregistrées de la vraie application (D-253).
+  ///
+  /// In fr, this message translates to:
+  /// **'Log de nav'**
+  String get logNav;
+
   /// No description provided for @homeDistressHint.
   ///
   /// In fr, this message translates to:
@@ -1936,7 +1942,7 @@ abstract class AppLocalizations {
   /// No description provided for @noBoatYet.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau sur la plateforme Web (« Bateaux »).'**
+  /// **'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau dans « Paramètres », rubrique « Bateaux ».'**
   String get noBoatYet;
 
   /// No description provided for @locationTitle.
@@ -3188,6 +3194,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'E-mail au début d\'une navigation'**
   String get accountEmailsStart;
+
+  /// No description provided for @settingsBoats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bateaux'**
+  String get settingsBoats;
+
+  /// No description provided for @settingsVoyageSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation et SMS'**
+  String get settingsVoyageSms;
+
+  /// No description provided for @boatsNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas encore de bateau.'**
+  String get boatsNone;
+
+  /// No description provided for @boatAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un bateau'**
+  String get boatAdd;
+
+  /// No description provided for @boatNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau bateau'**
+  String get boatNew;
+
+  /// No description provided for @boatType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get boatType;
+
+  /// No description provided for @boatSailboat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voilier'**
+  String get boatSailboat;
+
+  /// No description provided for @boatMotorboat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bateau à moteur'**
+  String get boatMotorboat;
+
+  /// No description provided for @boatLengthFeet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Longueur (pieds)'**
+  String get boatLengthFeet;
+
+  /// No description provided for @boatWidthMeters.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur (m)'**
+  String get boatWidthMeters;
+
+  /// No description provided for @boatAutonomy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autonomie'**
+  String get boatAutonomy;
+
+  /// No description provided for @boatFuel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité en carburant (L)'**
+  String get boatFuel;
+
+  /// No description provided for @boatSpeed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse (nœuds)'**
+  String get boatSpeed;
+
+  /// No description provided for @boatDraftMeters.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tirant d\'eau (m)'**
+  String get boatDraftMeters;
+
+  /// No description provided for @boatNumberInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre invalide'**
+  String get boatNumberInvalid;
+
+  /// No description provided for @boatSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche enregistrée.'**
+  String get boatSaved;
+
+  /// No description provided for @boatPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du bateau'**
+  String get boatPhoto;
+
+  /// No description provided for @boatPhotoChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get boatPhotoChoose;
+
+  /// No description provided for @boatPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo au format JPEG, 5 Mo au plus.'**
+  String get boatPhotoHint;
+
+  /// No description provided for @boatPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone associé'**
+  String get boatPhone;
+
+  /// No description provided for @boatPhoneThis.
+  ///
+  /// In fr, this message translates to:
+  /// **'ce téléphone'**
+  String get boatPhoneThis;
+
+  /// No description provided for @boatPhoneOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'un autre téléphone'**
+  String get boatPhoneOther;
+
+  /// No description provided for @boatPhoneNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'aucun'**
+  String get boatPhoneNone;
+
+  /// No description provided for @boatPhoneAssociate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Associer ce téléphone'**
+  String get boatPhoneAssociate;
 }
 
 class _AppLocalizationsDelegate

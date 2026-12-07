@@ -3,23 +3,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/stockage_session.dart';
-import 'package:nautilink/screens/mon_compte.dart';
+import 'package:nautilink/screens/compte.dart' show SettingsScreen;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
 import 'reel_widget_test.dart' show setPhone;
 
-/// « Mon compte » de l'application mobile (D-239) : adresse e-mail affichée,
-/// nom et téléphone modifiables, « Recevoir les SMS », e-mail du début et
-/// notifications (D-241), même « Langue » que dans « Paramètres » (RG-PRM-03), case
-/// du lien public (RG-PAR-15) et « Supprimer mon compte » (RG-CPT-14).
-/// Fait paraître le champ [cle] de « Mon compte », plus bas ou plus haut.
+/// « Paramètres » de l'application mobile, page à rubriques (RG-CPT-15,
+/// D-252) : « Langue », « Mon compte » (adresse e-mail affichée, nom et
+/// téléphone modifiables, « Recevoir les SMS », lien public, RG-PAR-15),
+/// « Bateaux » (RG-BAT-06), « Quand je suis une navigation » (e-mail du début,
+/// notifications, D-241) et « Supprimer mon compte » (RG-CPT-14).
+/// Fait paraître le champ [cle] de « Paramètres », plus bas ou plus haut.
 Future<void> voir(WidgetTester tester, String cle) async {
   final champ = find.byKey(Key(cle));
   if (champ.evaluate().isEmpty) {
     final liste = find
         .descendant(
-          of: find.byType(MonCompteScreen),
+          of: find.byType(SettingsScreen),
           matching: find.byType(Scrollable),
         )
         .first;
@@ -65,14 +66,23 @@ void main() {
     return (serveur, session);
   }
 
-  testWidgets('« Mon compte » depuis le menu ⋮ : e-mail, nom, langue, lien '
-      'public, « Supprimer mon compte » (D-239)', (tester) async {
+  Future<void> parametres(WidgetTester tester) async {
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paramètres'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('« Mon compte » dans « Paramètres » : e-mail, nom, langue, lien '
+      'public, « Supprimer mon compte » (D-252)', (tester) async {
     final (serveur, session) = await ouvrir(tester, const Locale('fr', 'FR'));
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mon compte'));
+    // Plus d'entrée « Mon compte » dans le menu ⋮ (D-252).
+    expect(find.text('Mon compte'), findsNothing);
+    await tester.tap(find.text('Paramètres'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Mon compte'), findsOneWidget);
+    expect(find.byKey(const Key('settings-account')), findsOneWidget);
 
     // Adresse e-mail affichée, pas modifiable.
     final email = tester.widget<Text>(find.byKey(const Key('account-email')));
@@ -83,33 +93,26 @@ void main() {
 
     // Nom : « Enregistrer » seulement après un changement.
     final enregistrer = find.byKey(const Key('account-save'));
+    await voir(tester, 'account-save');
     expect(tester.widget<FilledButton>(enregistrer).onPressed, isNull);
+    await voir(tester, 'account-name');
     await tester.enterText(find.byKey(const Key('account-name')), ' Marine ');
     await tester.pump();
+    await voir(tester, 'account-save');
     await tester.tap(enregistrer);
     await tester.pumpAndSettle();
     expect(serveur.corps['PATCH /v1/compte'], {'nom': 'Marine'});
     expect(serveur.nomNavigateur, 'Marine');
     expect(tester.widget<FilledButton>(enregistrer).onPressed, isNull);
 
-    // Case du lien public.
+    // Case du lien public, une seule fois.
     expect(serveur.lienPublic, isTrue);
-    await voir(tester, 'account-public-link');
+    await voir(tester, 'lien-public');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('account-public-link')));
+    expect(find.byKey(const Key('lien-public')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('lien-public')));
     await tester.pumpAndSettle();
     expect(serveur.lienPublic, isFalse);
-
-    // Même réglage « Langue » que dans « Paramètres ».
-    await voir(tester, 'account-language');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('account-language')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('English (anglais)').last);
-    await tester.pumpAndSettle();
-    expect(session.langue, 'en');
-    expect(find.widgetWithText(AppBar, 'My account'), findsOneWidget);
-    expect(serveur.corps['PATCH /v1/compte'], {'langue': 'en'});
 
     // Téléphone : enregistré au format donné, vidé pour le retirer (D-241).
     await voir(tester, 'account-phone');
@@ -145,11 +148,23 @@ void main() {
     await tester.tap(find.byKey(const Key('account-emails-start')));
     await tester.pumpAndSettle();
     expect(serveur.emailsDebut, isFalse);
-    await voir(tester, 'account-push-photo');
+    await voir(tester, 'push-photo');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('account-push-photo')));
+    expect(find.byKey(const Key('push-photo')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('push-photo')));
     await tester.pumpAndSettle();
     expect(serveur.push, {'photo': false});
+
+    // « Langue » en dernier : drapeau anglais (D-255).
+    await voir(tester, 'language-en');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-language')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('language-en')));
+    await tester.pumpAndSettle();
+    expect(session.langue, 'en');
+    expect(find.widgetWithText(AppBar, 'Settings'), findsOneWidget);
+    expect(serveur.corps['PATCH /v1/compte'], {'langue': 'en'});
+
     // « Supprimer mon compte » ouvre l'écran de suppression.
     await voir(tester, 'account-delete');
     await tester.pumpAndSettle();
@@ -158,11 +173,103 @@ void main() {
     expect(find.byKey(const Key('delete-account-confirm')), findsOneWidget);
   });
 
-  testWidgets('menu ⋮ en anglais : « My account » (D-239)', (tester) async {
+  testWidgets('« Bateaux » dans « Paramètres » : liste, ajout, modification, '
+      '« Associer ce téléphone » (RG-BAT-06, D-252)', (tester) async {
+    final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));
+    await parametres(tester);
+    await voir(tester, 'boat-b1');
+    await tester.pumpAndSettle();
+    expect(find.text('Alizé'), findsOneWidget);
+    expect(
+      find.text('Voilier · Téléphone associé : ce téléphone'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Bateau à moteur · Téléphone associé : un autre téléphone'),
+      findsOneWidget,
+    );
+
+    // Ajout : nom obligatoire, nombre à virgule, bateau associé au téléphone.
+    await voir(tester, 'boat-add');
+    await tester.tap(find.byKey(const Key('boat-add')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Nouveau bateau'), findsOneWidget);
+    final ajouter = find.byKey(const Key('boat-save'));
+    expect(tester.widget<FilledButton>(ajouter).onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('boat-field-nom')), 'Mistral');
+    await tester.enterText(
+      find.byKey(const Key('boat-field-longueurPieds')),
+      '27,5',
+    );
+    await tester.enterText(
+      find.byKey(const Key('boat-field-immatriculation')),
+      'LO 1234',
+    );
+    await tester.pump();
+    await tester.ensureVisible(ajouter);
+    await tester.tap(ajouter);
+    await tester.pumpAndSettle();
+    expect(serveur.corps['POST /v1/bateaux'], {
+      'type': 'voilier',
+      'nom': 'Mistral',
+      'immatriculation': 'LO 1234',
+      'longueurPieds': 27.5,
+    });
+    expect(serveur.associations['b3'], isNotNull);
+    expect(find.widgetWithText(AppBar, 'Mistral'), findsOneWidget);
+    expect(find.text('Fiche enregistrée.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('boat-phone')),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    expect(
+      find.text('Téléphone associé : ce téléphone'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('boat-associate')), findsNothing);
+
+    // Modification : seul le champ changé est envoyé ; vidé, il est effacé.
+    await tester.ensureVisible(
+      find.byKey(const Key('boat-field-immatriculation')),
+    );
+    await tester.enterText(
+      find.byKey(const Key('boat-field-immatriculation')),
+      '',
+    );
+    await tester.pump();
+    await tester.ensureVisible(ajouter);
+    await tester.tap(ajouter);
+    await tester.pumpAndSettle();
+    expect(serveur.corps['PATCH /v1/bateaux/b3'], {'immatriculation': null});
+
+    // Bateau associé à un autre téléphone : « Associer ce téléphone ».
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await voir(tester, 'boat-b2');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('boat-b2')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('boat-associate')),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('boat-associate')));
+    await tester.pumpAndSettle();
+    expect(serveur.appels, contains('PUT /v1/bateaux/b2/telephone'));
+    expect(find.byKey(const Key('boat-associate')), findsNothing);
+  });
+
+  testWidgets('menu ⋮ en anglais : plus de « My account » (D-252)', (
+    tester,
+  ) async {
     await ouvrir(tester, const Locale('en', 'US'));
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    expect(find.text('My account'), findsOneWidget);
+    expect(find.text('My account'), findsNothing);
+    expect(find.text('Settings'), findsOneWidget);
     // « Supprimer mon compte » reste aussi dans « Assistance ».
     await tester.tap(find.text('Help'));
     await tester.pumpAndSettle();
