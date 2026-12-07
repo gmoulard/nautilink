@@ -147,6 +147,20 @@ Jusqu'au 2026-12-06, le workflow signait l'archive, ce qui créait un certificat
 
 App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare for Submission » (renommer la version en celle de `pubspec.yaml`, par exemple `0.5.5`). Les textes proposés ci-dessous sont des propositions à relire.
 
+**État le 2026-12-07** (application NautiLink, identifiant Apple 6840381632) :
+
+| Fait dans App Store Connect | Reste pour vous |
+|-----------------------------|-----------------|
+| Version renommée `0.5.42`, build 537 (0.5.42) joint | Captures d'écran (§ 6.2) : à glisser dans « Aperçus d'app et captures d'écran », emplacement « iPhone avec Dynamic Island » |
+| Texte promotionnel, description, mots-clés, URL d'assistance et marketing (§ 6.1) | Copyright : saisi `2026 Guillaume Moulard` alors que le compte Apple est au nom de Tom Moulard : à corriger si besoin |
+| Remarques pour la vérification (texte du § 6.8) | Informations de connexion (compte du § 6.8) et coordonnées (nom, téléphone, e-mail) |
+| Sous-titre « Sécurité en mer et journal », catégorie principale « Navigation » | Droits relatifs au contenu (proposition : « Oui », l'application affiche les cartes OpenStreetMap et OpenSeaMap sous licence libre) et classement par âge (§ 6.4, dont les nouvelles questions sur le partage de position) |
+| URL de la politique de confidentialité (§ 6.3) | Déclaration des données collectées (« Démarrer », tableau du § 6.3), puis « Publier » |
+| Achat intégré `nautilink_abonnement_10_ans` créé (non consommable, « Abonnement 10 ans », 15,00 € avec la France comme pays de base, 175 pays, remarques pour la vérification) | Disponibilité de l'achat et de l'application (§ 6.5 ; exclure la Chine continentale évite les déclarations de « Conformité de l'app »), capture de l'écran d'achat pour la vérification de l'achat |
+| | Joindre l'achat à la version, puis « Ajouter pour vérification » (§ 7) |
+
+Les déclarations (droits, âge, confidentialité) et les informations personnelles restent à remplir par vous : ce sont des attestations faites en votre nom.
+
 ### 6.1 Textes
 
 - **Sous-titre** (30 caractères au plus) : proposition « Sécurité en mer et journal » (26).
@@ -165,6 +179,8 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 |----------|--------|-------------------|
 | iPhone 6,9 pouces (iPhone 16 Pro Max, 15 Pro Max…) | obligatoire | 1320 × 2868 (ou 1290 × 2796) |
 | iPhone 6,5 pouces (iPhone 11 Pro Max, XS Max…) | demandée si la 6,9 pouces manque ; reprise automatiquement sinon | 1284 × 2778 (ou 1242 × 2688) |
+
+Constaté le 2026-12-07 : la nouvelle page de la fiche propose d'abord l'emplacement « iPhone avec Dynamic Island (écran moyen) », qui accepte 1179 × 2556, 1206 × 2622, 2556 × 1179 et 2622 × 1206 ; les autres tailles sont reprises automatiquement. **Captures prêtes** : 7 captures de 1206 × 2622 dans [`docs/assets/app-store/`](../assets/app-store/), dans l'ordre de la fiche, fabriquées par `generer-captures-iphone.py` à partir de celles de Google Play (même application Flutter, agrandies, bandes en haut et en bas de la couleur du bord). La capture du SOS est écartée : elle montre un clavier Android. Ce sont des captures d'Android : à remplacer par de vraies captures d'iPhone (TestFlight) si Apple les refuse (règle 2.3.3).
 
 L'application ne vise que l'iPhone ([D-195](../07-decisions.md#d-195)) : `TARGETED_DEVICE_FAMILY = 1` dans `app/ios/Runner.xcodeproj/project.pbxproj` (toutes les configurations) et pas d'orientations iPad dans `Info.plist`. Pas de captures iPad à fournir ; Apple peut encore ouvrir l'application sur iPad en mode iPhone (agrandi), sans le demander à la fiche. Les captures se font sur un vrai iPhone 6,9 pouces ou dans le simulateur d'Xcode (Mac nécessaire).
 
