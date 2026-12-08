@@ -1,0 +1,12 @@
+# « Nouveautés de cette version » de la fiche App Store, en français (D-269).
+# À réécrire à chaque version soumise, dans le même commit que la version de
+# app/pubspec.yaml ; lu par le workflow AppStoreSoumission. Les lignes qui
+# commencent par « # » ne sont pas envoyées ; 4000 caractères au plus.
+- Compte créé d'office au premier lancement, sans mot de passe : l'application s'utilise tout de suite, même sans Internet, avec « Mon bateau » déjà prêt.
+- Paramètres : « Mon compte » y est regroupé, avec la gestion des bateaux (liste, ajout, fiche, photo).
+- Connexion par l'e-mail ou par le nom du compte.
+- Au démarrage : choix parmi tous les bateaux du compte et « Ajouter un ami ».
+- Log de nav : titre avec le navigateur et le bateau.
+- Langue choisie par deux drapeaux.
+- Sécurité : compte bloqué 1 minute après 3 mots de passe faux.
+- Messages d'erreur plus lisibles.

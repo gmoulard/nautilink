@@ -267,7 +267,15 @@ En français, pour mémoire : NautiLink aide les plaisanciers à partager leurs 
 4. Choisir la publication : « Publier automatiquement cette version » ou « manuellement » après l'acceptation.
 5. Réponse d'Apple en général en 1 à 3 jours, dans « Centre de résolution » en cas de refus : y répondre ou corriger puis renvoyer un build (relancer le workflow).
 
-Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, puis dans App Store Connect « + » à côté de « iOS App », nouvelle version, choisir le build et soumettre.
+Les versions suivantes, par GitHub ([D-269](../07-decisions.md#d-269)) : changer la version dans `app/pubspec.yaml` et réécrire les nouveautés dans `docs/textes/app-store-nouveautes/fr.txt` et `en.txt`, pousser sur `main` (le workflow « AppIphoneIPA » envoie le build), puis poser l'étiquette de la version :
+
+```bash
+git tag app-v0.5.52 && git push origin app-v0.5.52
+```
+
+Le workflow « AppStoreSoumission » attend que le build soit traité par Apple, crée la version, y met les nouveautés et le build, choisit « Publier automatiquement cette version » et soumet. Il s'arrête sans rien changer si une autre version est encore en vérification. Lancement manuel possible (Actions → AppStoreSoumission → Run workflow) : dernier build de la version, ou numéro donné ; case « soumettre » décochée pour tout préparer et vérifier dans App Store Connect avant de soumettre soi-même. La clé d'API des secrets doit avoir le rôle « Admin » ou « App Manager » (Utilisateurs et accès → Intégrations) : la clé « Developer » envoie les builds mais ne peut pas soumettre.
+
+À la main, comme avant : dans App Store Connect « + » à côté de « iOS App », nouvelle version, choisir le build et soumettre.
 
 ## 8. Une fois l'application acceptée
 

@@ -1,0 +1,97 @@
+name: AppStoreSoumission
+
+# Soumet l'application iPhone à la vérification d'Apple (D-269, TODO-10.12),
+# sans passer par la page d'App Store Connect. Le build lui-même est construit
+# et envoyé à App Store Connect par le workflow « AppIphoneIPA » à chaque push
+# sur main qui touche app/ (D-194) ; celui-ci ne construit rien : il attend que
+# le build soit traité par Apple, crée la version de l'App Store (ou reprend
+# celle en préparation ou refusée), écrit « Nouveautés de cette version » à
+# partir de docs/textes/app-store-nouveautes/<langue>.txt, joint le build,
+# choisit la publication automatique après acceptation et soumet.
+#
+# Déclenchement :
+#   - étiquette « app-v<version> » poussée sur un commit de main, par exemple
+#       git tag app-v0.5.52 && git push origin app-v0.5.52
+#     la version de l'étiquette doit être celle de app/pubspec.yaml du commit ;
+#     le build attendu est celui de ce commit (nombre de commits, D-217) ;
+#   - lancement manuel (Actions → AppStoreSoumission → Run workflow) : version
+#     de app/pubspec.yaml de main, dernier build reçu de cette version ou celui
+#     donné, case « soumettre » décochée pour tout préparer sans soumettre.
+#
+# Authentification : la clé d'API App Store Connect du workflow AppIphoneIPA
+# (secrets APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID,
+# APP_STORE_CONNECT_KEY_P8), jeton JWT de 20 minutes signé sur la machine ;
+# la clé doit avoir le rôle « Admin » ou « App Manager ».
+# Ce qu'Apple demande en plus (captures, confidentialité, compte de relecture,
+# docs/etudes/app-store.md §6) se règle toujours dans App Store Connect.
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Numéro de build (vide : le dernier de la version de pubspec.yaml)"
+        required: false
+        default: ""
+      soumettre:
+        description: "Soumettre à la vérification d'Apple (décoché : tout préparer sans soumettre)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-soumission
+  cancel-in-progress: false
+
+jobs:
+  soumettre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version et build
+        id: v
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          ETIQUETTE: ${{ github.ref_name }}
+          BUILD_DONNE: ${{ inputs.build }}
+        run: |
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
+          build="$BUILD_DONNE"
+          if [ "$EVENEMENT" = push ]; then
+            if [ "$ETIQUETTE" != "app-v$version" ]; then
+              echo "::error title=App Store::étiquette $ETIQUETTE, mais app/pubspec.yaml de ce commit porte la version $version (étiquette attendue : app-v$version)"
+              exit 1
+            fi
+            git fetch -q origin main
+            if ! git merge-base --is-ancestor HEAD origin/main; then
+              echo "::error title=App Store::l'étiquette $ETIQUETTE ne désigne pas un commit de main : aucun build ne lui correspond"
+              exit 1
+            fi
+            # Même calcul que AppIphoneIPA (D-217).
+            build=$(git rev-list --count HEAD)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Version $version, build ${build:-le dernier reçu}"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances
+        run: pip install --quiet "pyjwt[crypto]==2.10.1"
+      - name: Soumettre à Apple
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          BUNDLE_ID: org.moulard.nautilink
+          VERSION: ${{ steps.v.outputs.version }}
+          BUILD: ${{ steps.v.outputs.build }}
+          NOUVEAUTES: docs/textes/app-store-nouveautes
+          SOUMETTRE: ${{ (github.event_name == 'push' || inputs.soumettre) && '1' || '0' }}
+          ATTENTE_MINUTES: "90"
+        run: python3 .github/scripts/soumettre-app-store.py

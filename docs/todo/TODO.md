@@ -25,7 +25,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-13 | Web : compte, vue de l'ami, abonnement | TODO-6.5, TODO-6.6, TODO-6.7, TODO-6.8, TODO-6.9 | LOT-12 | [~] |
 | LOT-14 | Administration | TODO-7.1, TODO-7.2 | LOT-3, LOT-8 | [~] |
 | LOT-15 | Marque et publication Android | TODO-3.15, TODO-8.1, TODO-8.2, TODO-8.3, TODO-8.4, TODO-8.5, TODO-8.6, TODO-8.7, TODO-8.8 | LOT-3, LOT-11 | [~] |
-| LOT-16 | Application iPhone | TODO-10.3, TODO-10.4, TODO-10.5, TODO-10.6, TODO-10.7, TODO-10.8, TODO-10.9, TODO-10.10 | LOT-11, LOT-13, LOT-15 ; repris le 2026-11-28 ([D-191](../07-decisions.md#d-191)) | [~] |
+| LOT-16 | Application iPhone | TODO-10.3, TODO-10.4, TODO-10.5, TODO-10.6, TODO-10.7, TODO-10.8, TODO-10.9, TODO-10.10, TODO-10.12 | LOT-11, LOT-13, LOT-15 ; repris le 2026-11-28 ([D-191](../07-decisions.md#d-191)) | [~] |
 | LOT-17 | Évolutions futures | TODO-9.1, TODO-9.2, TODO-9.3 | LOT-13, LOT-14 | [ ] |
 | LOT-18 | Demandes du 2026-11-26 : nom, pied de page, paramètres, chef de bord, incidents | TODO-3.17, TODO-3.19, TODO-4.9, TODO-5.10, TODO-5.11 | LOT-11 | [ ] |
 | LOT-19 | Demandes du 2026-11-27 : amis, plusieurs téléphones, météo dans le monde | TODO-4.13, TODO-4.14, TODO-4.12 | aucun | [~] |
@@ -610,7 +610,7 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : stratégie de déploiement et de compatibilité écrite.
   - Fait (2026-11-27) : [étude](../etudes/versions-web.md) : stratégie de déploiement et de compatibilité proposée dans Q-28. Reste : choix de l'utilisateur.
 
-## 10. Étape 5 — iPhone (15)
+## 10. Étape 5 — iPhone (16)
 
 Construite après l'application Android et le Web (D-33).
 
@@ -655,3 +655,6 @@ Construite après l'application Android et le Web (D-33).
 - [~] **TODO-10.11**: Retours d'Apple sur la version 0.5.7 (build 83), note du 2026-11-30 (boîte de réception) : ITMS-90683, clé `NSLocationAlwaysAndWhenInUseUsageDescription` manquante dans `Info.plist` (exigée parce qu'un paquet cite l'API « Toujours », même si l'application ne la demande pas, RG-IOS-08, D-54) ; ITMS-90725 : à partir d'avril 2027, construire avec le SDK iOS 27 (Xcode 27). Dépend de : aucune.
   - Critères d'acceptation : build suivant reçu dans App Store Connect sans l'avertissement ITMS-90683 ; job « ios » de `.github/workflows/AppIphoneIPA.yml` sur Xcode 27 avant avril 2027.
   - Fait (2026-11-30) : clé `NSLocationAlwaysAndWhenInUseUsageDescription` ajoutée à `app/ios/Runner/Info.plist`, même texte que « Pendant l'utilisation » ; l'application ne demande toujours que « Pendant l'utilisation » (D-54). Reste : build suivant constaté sans l'avertissement ; passage à Xcode 27.
+- [~] **TODO-10.12**: Soumission à l'App Store par un workflow GitHub dédié ([D-269](../07-decisions.md#d-269)). Dépend de : TODO-10.9.
+  - Critères d'acceptation : une étiquette `app-v<version>` poussée sur `main` crée la version dans App Store Connect avec ses nouveautés et son build et la soumet, sans passer par la page ; lancement manuel sans soumission constaté.
+  - Fait (2026-12-08) : `.github/workflows/AppStoreSoumission.yml` et `.github/scripts/soumettre-app-store.py` (API App Store Connect, jeton ES256 de la clé d'API des secrets) ; textes `docs/textes/app-store-nouveautes/fr.txt` et `en.txt` (ceux de la 0.5.51) ; script essayé contre une fausse API (nouvelle version, version en préparation reprise, autre version en vérification, version déjà publiée, build refusé) ; guide § 7. Reste : premier lancement réel, d'abord sans soumettre (la 0.5.51 est en vérification : le workflow doit s'arrêter avec ce message).
