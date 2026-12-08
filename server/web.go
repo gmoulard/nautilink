@@ -249,6 +249,11 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 			// Connecté : tableau de bord (TODO-6.1, web_navigations.go).
 			return a.pageTableau(w, r, s, d)
 		}
+		// Lien de confirmation ouvert hors session (souvent sur le téléphone,
+		// depuis l'application mobile) : pas de « Créer un compte » (D-285).
+		if r.URL.Query().Get("ok") == "verifie" {
+			d.D = true
+		}
 		a.rendre(w, "accueil.html", d)
 		return nil
 	}))

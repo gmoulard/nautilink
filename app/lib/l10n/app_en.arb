@@ -306,6 +306,7 @@
   "warningNewVersion": "The warning has changed: read and accept it to continue.",
   "emailNotVerified": "Confirm your e-mail address ({email}) with the link you received: until then, you can neither start a voyage nor invite anyone.",
   "resendLink": "Send a new link",
+  "emailConfirmed": "E-mail address confirmed.",
   "linkSent": "Link sent.",
   "logout": "Sign out",
   "quotaUnknown": "Quota not yet received from the server",

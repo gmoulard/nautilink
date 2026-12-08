@@ -415,6 +415,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.60**: Demande du 2026-12-08 (conversation, [D-284](../07-decisions.md#d-284), [RG-CPT-26](../02-regles-metier.md#rg-cpt-26)) : identifiant du compte dans le pied de page.
   - Critères d'acceptation : « Compte : <identifiant> » sélectionnable en bas du pied de page de l'application mobile, en français et en anglais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait (2026-12-08) : application 0.5.57, `app/lib/screens/pied.dart`, texte `footerAccountId` ; essai dans `app/test/compte_par_defaut_test.dart`.
+- [~] **TODO-5.61**: Demande du 2026-12-08 (conversation, [D-285](../07-decisions.md#d-285), [RG-CPT-09](../02-regles-metier.md#rg-cpt-09)) : adresse confirmée annoncée sur l'accueil de l'application mobile.
+  - Critères d'acceptation : après le lien, retour dans l'application : « Adresse e-mail confirmée. » en tête de l'accueil, fermable ; page du Web hors session sans « Créer un compte », avec « Se connecter » ; `flutter analyze`, `flutter test`, `go vet`, `go test` sans erreur.
+  - Fait (2026-12-08) : application 0.5.57 (`app/lib/reel/depot_reel.dart`, `app/lib/screens/home.dart`, essai dans `app/test/compte_test.dart`) ; serveur 0.2.71 (`server/web.go`, `server/web/accueil.html`).
 
 ## 6. Étape 3 — Application web
 

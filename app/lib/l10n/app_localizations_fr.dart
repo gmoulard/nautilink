@@ -1041,6 +1041,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resendLink => 'Recevoir un nouveau lien';
 
   @override
+  String get emailConfirmed => 'Adresse e-mail confirmée.';
+
+  @override
   String get linkSent => 'Lien envoyé.';
 
   @override

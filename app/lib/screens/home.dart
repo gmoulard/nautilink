@@ -53,6 +53,22 @@ class HomeScreen extends StatelessWidget {
             label: Text(label),
           );
     final contenu = <Widget>[
+      // Lien de confirmation ouvert : message jusqu'à sa fermeture (D-285).
+      if (depot is DepotReel && depot.adresseConfirmee) ...[
+        Card(
+          key: const Key('email-confirmed'),
+          child: ListTile(
+            leading: const Icon(Icons.mark_email_read_outlined),
+            title: Text(l.emailConfirmed),
+            trailing: IconButton(
+              tooltip: l.close,
+              icon: const Icon(Icons.close),
+              onPressed: depot.oublierAdresseConfirmee,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
       // RG-CPT-09 ne vaut pas pour un compte par défaut (RG-CPT-21, D-283).
       if (!demo &&
           profil != null &&

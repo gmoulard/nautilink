@@ -312,9 +312,27 @@ class DepotReel extends Depot {
   static List<T> _liste<T>(Object? v, T? Function(Object?) lire) =>
       v is List ? [for (final e in v) ?lire(e)] : <T>[];
 
+  /// Adresse confirmée par le lien depuis la dernière lecture du profil :
+  /// l'accueil l'annonce jusqu'à sa fermeture (D-285).
+  bool adresseConfirmee = false;
+
+  void oublierAdresseConfirmee() {
+    adresseConfirmee = false;
+    _notifier();
+  }
+
   Future<void> _chargerCopies() async {
     final p = await base.lireCopie('profil');
+    final avant = _profil;
     _profil = ProfilNl.depuisJson(p?.valeur);
+    final apres = _profil;
+    if (avant != null &&
+        !avant.emailVerifie &&
+        apres != null &&
+        apres.emailVerifie &&
+        apres.email.isNotEmpty) {
+      adresseConfirmee = true;
+    }
     final n = await base.lireCopie('navigations');
     _navigations = _liste(n?.valeur, ResumeNavigation.depuisJson);
     _navigationsRecuesLe = n?.recueLe;

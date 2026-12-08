@@ -381,6 +381,21 @@ void main() {
       d.dispose();
     });
 
+    test('adresse confirmée par le lien : annoncée à l\'accueil une fois (D-285)', () async {
+      serveur.emailVerifie = false;
+      final d = serveur.depotSur(session, base);
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      expect(d.adresseConfirmee, isFalse);
+      serveur.emailVerifie = true;
+      await d.actualiser();
+      expect(d.adresseConfirmee, isTrue);
+      d.oublierAdresseConfirmee();
+      await d.actualiser();
+      expect(d.adresseConfirmee, isFalse);
+      d.dispose();
+    });
+
     test('paramètres : seuls les champs changés partent, hors connexion gardés (RG-PRM-01, RG-COM-04)', () async {
       final d = serveur.depotSur(session, base);
       await d.ouvrir();

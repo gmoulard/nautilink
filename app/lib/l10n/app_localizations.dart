@@ -1849,6 +1849,12 @@ abstract class AppLocalizations {
   /// **'Recevoir un nouveau lien'**
   String get resendLink;
 
+  /// No description provided for @emailConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail confirmée.'**
+  String get emailConfirmed;
+
   /// No description provided for @linkSent.
   ///
   /// In fr, this message translates to:

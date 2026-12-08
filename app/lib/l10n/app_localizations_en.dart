@@ -1036,6 +1036,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendLink => 'Send a new link';
 
   @override
+  String get emailConfirmed => 'E-mail address confirmed.';
+
+  @override
   String get linkSent => 'Link sent.';
 
   @override

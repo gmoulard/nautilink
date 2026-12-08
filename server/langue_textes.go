@@ -56,9 +56,10 @@ var anglais = map[string]string{
 	// Accueil, accès
 	"Bienvenue sur NautiLink": "Welcome to NautiLink",
 	"Suivez vos navigations, tenez votre journal de bord et prévenez vos proches en cas de besoin.": "Follow your trips, keep your logbook and alert your loved ones when needed.",
-	"Déjà inscrit ?":                   "Already registered?",
-	"Accédez à votre compte NautiLink": "Access your NautiLink account",
-	"L'avertissement a changé : j'ai lu et j'accepte la nouvelle version de l'": "The warning has changed: I have read and accept the new version of the ",
+	"Déjà inscrit ?": "Already registered?",
+	"Revenez dans l'application NautiLink pour continuer, ou connectez-vous ici.": "Go back to the NautiLink app to continue, or sign in here.",
+	"Accédez à votre compte NautiLink":                                            "Access your NautiLink account",
+	"L'avertissement a changé : j'ai lu et j'accepte la nouvelle version de l'":   "The warning has changed: I have read and accept the new version of the ",
 	"avertissement":                "warning",
 	"Rester connecté":              "Stay signed in",
 	"Mot de passe oublié ?":        "Forgot your password?",

@@ -345,6 +345,7 @@
   "emailNotVerified": "Confirmez votre adresse e-mail ({email}) avec le lien reçu : sans confirmation, vous ne pouvez ni démarrer une navigation ni inviter.",
   "@emailNotVerified": {"placeholders": {"email": {"type": "String"}}},
   "resendLink": "Recevoir un nouveau lien",
+  "emailConfirmed": "Adresse e-mail confirmée.",
   "linkSent": "Lien envoyé.",
   "logout": "Se déconnecter",
   "quotaUnknown": "Quota pas encore reçu du serveur",
