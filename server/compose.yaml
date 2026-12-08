@@ -16,8 +16,9 @@
 #     est servi directement par les labels Traefik ci-dessous (D-204) : un
 #     domaine renvoyé ferait une redirection 301 vers vdl.moulard.org, et
 #     l'adresse affichée changerait.
-# Base : joignable par le seul serveur, sur le réseau interne « base-interne »
-# (sans accès à internet, aucun port publié). Mot de passe « nautilink » par
+# Base : joignable par le serveur, sur le réseau interne « base-interne »
+# (sans accès à internet), et depuis le Pi lui-même sur 127.0.0.1:5432, pour
+# pgAdmin par tunnel SSH (D-270) ; aucun port ouvert sur le réseau. Mot de passe « nautilink » par
 # défaut, remplaçable par NAUTILINK_BASE_MOT_DE_PASSE dans .env (lettres et
 # chiffres seulement : il entre tel quel dans l'URL ; fixé à la création du
 # volume, le changer ensuite demande ALTER USER dans la base).
@@ -133,8 +134,14 @@ services:
     cap_drop:
       - ALL
 
-  # PostgreSQL propre à NautiLink (D-130), sur le seul réseau interne partagé
-  # avec le serveur, aucun port publié. Sauvegarde du volume : Q-85.
+  # PostgreSQL propre à NautiLink (D-130), sur le réseau interne partagé avec
+  # le serveur. Sauvegarde du volume : Q-85.
+  # Administration à distance (pgAdmin, psql) par tunnel SSH seulement (D-270) :
+  # port 5432 publié sur 127.0.0.1 du Pi, jamais sur le réseau ni sur internet.
+  # Le réseau « base-admin », que la base est seule à rejoindre, porte ce port
+  # (Docker ne publie pas de port par un réseau « internal »). Dans pgAdmin :
+  # hôte 127.0.0.1, port 5432, base et utilisateur nautilink ; onglet
+  # « SSH Tunnel » : hôte vdl.moulard.org, utilisateur SSH du Pi, clé SSH.
   base:
     image: postgres:16.6-alpine
     restart: unless-stopped
@@ -152,6 +159,9 @@ services:
       start_period: 120s
     networks:
       - base-interne
+      - base-admin
+    ports:
+      - "127.0.0.1:5432:5432"
     mem_limit: 256m
     security_opt:
       - no-new-privileges:true
@@ -162,3 +172,5 @@ volumes:
 networks:
   base-interne:
     internal: true
+  # Réseau de la seule base, pour son port publié sur 127.0.0.1 (D-270).
+  base-admin:
