@@ -104,3 +104,10 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Cas : les SMS ne partent que du téléphone Android ([RG-COM-01](02-regles-metier.md#rg-com-01)) ; un SOS déclenché depuis un iPhone ou l'Application web n'envoie donc pas de SMS aux amis (RG-IOS-02).
 - Prestataire choisi par le porteur du projet (2026-12-07) si le serveur envoie un jour des SMS : Octopush ([tarifs SMS France](https://www.octopush.com/tarifs/tarifs-sms-france/)). Étude et autres options : [sms-serveur.md](etudes/sms-serveur.md).
 - Proposition (non validée) : le serveur envoie un SMS aux amis pour un SOS seulement, quand le SMS n'est pas parti du téléphone (iPhone, Application web) ; jamais pour les positions, trop coûteuses.
+
+### <a id="q-95"></a>Q-95 — Compte par défaut, sans mot de passe
+
+- Priorité : à trancher avant tout développement.
+- Cas : le porteur du projet (2026-12-08) envisage un compte créé d'office au premier lancement de l'application mobile et de l'Application web, sans e-mail ni mot de passe, désigné par `anonyme_<numéro aléatoire>` ; nom et téléphone suffiraient pour envoyer e-mails et SMS ; un mot de passe (ou Google, Apple) s'ajouterait plus tard au même compte. Touche [RG-CPT-02](02-regles-metier.md#rg-cpt-02), [RG-CPT-09](02-regles-metier.md#rg-cpt-09), [RG-CPT-13](02-regles-metier.md#rg-cpt-13), [RG-CPT-14](02-regles-metier.md#rg-cpt-14), [RG-CTC-06](02-regles-metier.md#rg-ctc-06), [RG-NOT-03](02-regles-metier.md#rg-not-03), [RG-ECO-01](02-regles-metier.md#rg-eco-01).
+- Étude et 24 questions : [compte-par-defaut.md](etudes/compte-par-defaut.md).
+- Proposition (non validée) : le jeton de renouvellement prouve l'identité, `anonyme_…` n'est qu'un libellé ; plafonds d'e-mails et défi anti-robot ; le mot de passe ajouté complète la même ligne du compte ; purge des comptes par défaut inactifs.
