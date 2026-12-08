@@ -1,15 +1,65 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 /// Jetons de la session et identifiant du téléphone, gardés dans les
 /// préférences de l'application, sans chiffrement matériel (RG-CPT-12, D-116).
+///
+/// Sur iPhone, les jetons sont aussi gardés dans le trousseau, qui survit à
+/// la désinstallation : réinstaller l'application retrouve le compte par
+/// défaut (RG-CPT-18).
 class StockageSession {
-  StockageSession(this._p);
+  StockageSession(this._p, {this.trousseau});
 
-  static Future<StockageSession> ouvrir() async =>
-      StockageSession(await SharedPreferences.getInstance());
+  static Future<StockageSession> ouvrir() async {
+    final s = StockageSession(
+      await SharedPreferences.getInstance(),
+      trousseau: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+          ? TrousseauIphone()
+          : null,
+    );
+    await s.retrouverDuTrousseau();
+    return s;
+  }
 
   final SharedPreferences _p;
+
+  /// Trousseau de l'iPhone ; vide ailleurs.
+  final Trousseau? trousseau;
+
+  /// Jetons du trousseau remis dans les préférences, après une réinstallation.
+  Future<void> retrouverDuTrousseau() async {
+    final t = trousseau;
+    if (t == null || ouverte) return;
+    try {
+      final a = await t.lire(_acces), r = await t.lire(_renouvellement);
+      if (a == null || r == null) return;
+      await _p.setString(_acces, a);
+      await _p.setString(_renouvellement, r);
+      final c = await t.lire(_compte);
+      if (c != null) await _p.setString(_compte, c);
+    } catch (e) {
+      debugPrint('Trousseau : $e');
+    }
+  }
+
+  Future<void> _versTrousseau(String cle, String? valeur) async {
+    final t = trousseau;
+    if (t == null) return;
+    try {
+      await t.ecrire(cle, valeur);
+    } catch (e) {
+      debugPrint('Trousseau : $e');
+    }
+  }
+
+  /// Compte par défaut à créer au retour du réseau : l'avertissement a été
+  /// accepté au premier lancement sans Internet (RG-CPT-17, D-265).
+  static const _parDefautAttendu = 'nautilink.compteParDefautAttendu';
+  bool get compteParDefautAttendu => _p.getBool(_parDefautAttendu) ?? false;
+  Future<void> attendreCompteParDefaut(bool v) =>
+      v ? _p.setBool(_parDefautAttendu, true) : _p.remove(_parDefautAttendu);
 
   static const _acces = 'nautilink.jetonAcces';
   static const _renouvellement = 'nautilink.jetonRenouvellement';
@@ -23,8 +73,15 @@ class StockageSession {
 
   /// Adresse du dernier compte connecté sur ce téléphone (changement de compte : D-133).
   String? get compteEmail => _p.getString(_compte);
-  Future<void> retenirCompte(String email) => _p.setString(_compte, email);
-  Future<void> oublierCompte() => _p.remove(_compte);
+  Future<void> retenirCompte(String email) async {
+    await _p.setString(_compte, email);
+    await _versTrousseau(_compte, email);
+  }
+
+  Future<void> oublierCompte() async {
+    await _p.remove(_compte);
+    await _versTrousseau(_compte, null);
+  }
 
   /// Enregistre une réponse `Session` du serveur.
   Future<void> enregistrer(Map<String, Object?> session) async {
@@ -34,6 +91,8 @@ class StockageSession {
     }
     await _p.setString(_acces, a);
     await _p.setString(_renouvellement, r);
+    await _versTrousseau(_acces, a);
+    await _versTrousseau(_renouvellement, r);
     final e = session['expireLe'];
     if (e is String) await _p.setString(_expire, e);
   }
@@ -43,6 +102,8 @@ class StockageSession {
     await _p.remove(_acces);
     await _p.remove(_renouvellement);
     await _p.remove(_expire);
+    await _versTrousseau(_acces, null);
+    await _versTrousseau(_renouvellement, null);
   }
 
   static const _rappel = 'nautilink.rappelPremiereNavigationVu';
@@ -86,4 +147,25 @@ class StockageSession {
     await _p.setString(_appareil, nouveau);
     return nouveau;
   }
+}
+
+/// Coffre de l'appareil pour les jetons (trousseau de l'iPhone).
+abstract class Trousseau {
+  Future<String?> lire(String cle);
+
+  /// `null` efface.
+  Future<void> ecrire(String cle, String? valeur);
+}
+
+class TrousseauIphone implements Trousseau {
+  static const _s = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
+
+  @override
+  Future<String?> lire(String cle) => _s.read(key: cle);
+
+  @override
+  Future<void> ecrire(String cle, String? valeur) =>
+      valeur == null ? _s.delete(key: cle) : _s.write(key: cle, value: valeur);
 }

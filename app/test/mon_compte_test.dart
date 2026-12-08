@@ -37,7 +37,10 @@ void main() {
     WidgetTester tester,
     Locale locale,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+      'nautilink.compteEmail': 'ancien@exemple.fr',
+    });
     tester.platformDispatcher.localeTestValue = locale;
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -223,10 +226,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
-    expect(
-      find.text('Téléphone associé : ce téléphone'),
-      findsOneWidget,
-    );
+    expect(find.text('Téléphone associé : ce téléphone'), findsOneWidget);
     expect(find.byKey(const Key('boat-associate')), findsNothing);
 
     // Modification : seul le champ changé est envoyé ; vidé, il est effacé.

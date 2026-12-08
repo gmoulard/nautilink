@@ -9,6 +9,7 @@ import 'depot/depot.dart';
 import 'depot/depot_demo.dart';
 import 'l10n/app_localizations.dart';
 import 'reel/depot_reel.dart';
+import 'screens/compte_par_defaut.dart';
 import 'screens/connexion.dart';
 import 'screens/dashboard.dart';
 import 'screens/home.dart';
@@ -185,7 +186,15 @@ class _Root extends StatelessWidget {
         EtatSession.chargement => const Scaffold(
           body: PageAvecPied(child: CircularProgressIndicator()),
         ),
-        EtatSession.deconnecte => const ConnexionScreen(),
+        // Premier lancement : avertissement bêta, puis compte par défaut
+        // créé d'office (RG-CPT-17) ; un compte déjà ouvert sur ce
+        // téléphone revient à la connexion.
+        EtatSession.deconnecte =>
+          depot is DepotReel &&
+                  depot.session.compteEmail == null &&
+                  !depot.sessionExpiree
+              ? const PremierLancementScreen()
+              : const ConnexionScreen(),
         EtatSession.connecte => const HomeScreen(),
       };
     }

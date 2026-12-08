@@ -1138,6 +1138,7 @@ class ConduiteNavigation extends ChangeNotifier {
     String? probleme,
     int? personnesABord,
     String? id,
+    String? nomNavigateur,
   }) async {
     final n = _nav;
     id ??= file.nouvelId();
@@ -1157,6 +1158,9 @@ class ConduiteNavigation extends ChangeNotifier {
       },
       if (p != null && p.isNotEmpty) 'problemeRencontre': p,
       'personnesABord': ?(n?.personnesABord ?? personnesABord),
+      // Compte par défaut sans nom : « Votre nom » du SOS (RG-CPT-19, D-265).
+      if (nomNavigateur != null && nomNavigateur.trim().isNotEmpty)
+        'nomNavigateur': nomNavigateur.trim(),
     };
     if (n != null) {
       n.journal.add(

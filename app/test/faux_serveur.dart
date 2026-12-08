@@ -50,6 +50,11 @@ class FauxServeurNautiLink {
 
   /// « Lien public pour mes nouvelles navigations » (RG-PAR-15).
   bool lienPublic = true;
+
+  /// Compte par défaut, sans mot de passe (RG-CPT-17) ; vide (RG-CPT-22).
+  bool parDefaut = false;
+  bool parDefautVide = true;
+  final absorptions = <Map>[];
   final suppressions = <Map>[];
   bool compteSupprime = false;
 
@@ -171,21 +176,21 @@ class FauxServeurNautiLink {
   /// Téléphone associé à chaque bateau (RG-BAT-02).
   List<Map<String, Object?>> _bateauxDuCompte() => [
     for (final b in <Map<String, Object?>>[
-          {
-            'id': 'b1',
-            'nom': 'Alizé',
-            'type': 'voilier',
-            'longueurPieds': 31,
-            'largeurMetres': 3.2,
-            'appareilAssocieId': associations['b1'],
-          },
-          {
-            'id': 'b2',
-            'nom': 'Petit Pingouin',
-            'type': 'moteur',
-            'appareilAssocieId':
-                associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
-          },
+      {
+        'id': 'b1',
+        'nom': 'Alizé',
+        'type': 'voilier',
+        'longueurPieds': 31,
+        'largeurMetres': 3.2,
+        'appareilAssocieId': associations['b1'],
+      },
+      {
+        'id': 'b2',
+        'nom': 'Petit Pingouin',
+        'type': 'moteur',
+        'appareilAssocieId':
+            associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
+      },
       ...bateauxAjoutes,
     ])
       {
@@ -332,6 +337,16 @@ class FauxServeurNautiLink {
         }
         emailVerifie = false;
         return session();
+      case ('POST', '/v1/comptes/par-defaut'):
+        parDefaut = true;
+        nomNavigateur = '';
+        avecMotDePasse = false;
+        jetons++;
+        return reponse(201, {
+          'jetonAcces': 'A$jetons',
+          'jetonRenouvellement': 'R$jetons',
+          'libelle': 'anonyme_042917',
+        });
       case ('POST', '/v1/sessions/renouvellement'):
         return sessionsFermees
             ? erreur(401, 'non_authentifie', 'Session expirée.')
@@ -575,15 +590,16 @@ class FauxServeurNautiLink {
       final p = photosBateaux[id];
       return p == null
           ? erreur(404, 'introuvable', 'Pas de photo.')
-          : http.Response.bytes(p, 200, headers: {'content-type': 'image/jpeg'});
+          : http.Response.bytes(
+              p,
+              200,
+              headers: {'content-type': 'image/jpeg'},
+            );
     }
     if (r.method == 'PATCH' && chemin.startsWith('/v1/bateaux/')) {
       final id = chemin.split('/')[3];
       (modifsBateaux[id] ??= {}).addAll((c as Map).cast<String, Object?>());
-      return reponse(
-        200,
-        _bateauxDuCompte().firstWhere((b) => b['id'] == id),
-      );
+      return reponse(200, _bateauxDuCompte().firstWhere((b) => b['id'] == id));
     }
     if (chemin.startsWith('/v1/bateaux/') && chemin.endsWith('/telephone')) {
       final id = chemin.split('/')[3];
@@ -600,8 +616,10 @@ class FauxServeurNautiLink {
       case ('GET', '/v1/compte'):
         return reponse(200, {
           'id': 'u1',
-          'email': 'marin@example.org',
+          'email': parDefaut ? '' : 'marin@example.org',
           'nom': nomNavigateur,
+          'parDefaut': parDefaut,
+          if (parDefaut) 'libelle': 'anonyme_042917',
           'emailVerifie': emailVerifie,
           'avecMotDePasse': avecMotDePasse,
           'telephone': ?telephoneNavigateur,
@@ -736,13 +754,36 @@ class FauxServeurNautiLink {
         return reponse(200, []);
       case ('DELETE', '/v1/sessions/courante'):
         return reponse(204);
+      case ('POST', '/v1/compte/protection'):
+        final m = c as Map;
+        if (m['email'] == 'pris@example.org') {
+          return erreur(
+            409,
+            'email_deja_utilise_lien_envoye',
+            'Adresse déjà utilisée.',
+          );
+        }
+        parDefaut = false;
+        avecMotDePasse = m['motDePasse'] != null;
+        return reponse(200, {});
+      case ('POST', '/v1/compte/absorption'):
+        final m = c as Map;
+        absorptions.add(m);
+        if (!parDefautVide && m['choix'] == null) {
+          return erreur(409, 'choix_requis', 'Choisissez.');
+        }
+        return reponse(200, {
+          'resultat': m['choix'] == 'fusionner' ? 'fusionne' : 'supprime',
+        });
       case ('POST', '/v1/compte/suppression'):
         final m = c as Map;
         suppressions.add(m);
-        final ok = avecMotDePasse
-            ? m['motDePasse'] == motDePasse
-            : m['fournisseur'] != null &&
-                  m['jetonIdentite'] == 'jeton-$motDePasse';
+        final ok =
+            parDefaut ||
+            (avecMotDePasse
+                ? m['motDePasse'] == motDePasse
+                : m['fournisseur'] != null &&
+                      m['jetonIdentite'] == 'jeton-$motDePasse');
         if (!ok) {
           return erreur(
             403,

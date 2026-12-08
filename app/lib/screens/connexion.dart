@@ -7,6 +7,7 @@ import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
 import '../theme.dart';
+import 'compte_par_defaut.dart';
 import 'langue.dart';
 import 'pied.dart';
 import 'warning.dart';
@@ -93,6 +94,16 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
     super.dispose();
   }
 
+  /// Connecté : choix pour le compte par défaut quitté (RG-CPT-22), puis
+  /// retour à l'accueil si l'écran a été ouvert par-dessus.
+  Future<void> _apres() async {
+    if (!mounted) return;
+    await choisirAbsorptionSiBesoin(context);
+    if (mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    }
+  }
+
   Future<void> _seConnecter() async {
     final l = AppLocalizations.of(context);
     final depot = _depot(context);
@@ -124,6 +135,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
           avertissementVersion: version,
         );
       }
+      await _apres();
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
@@ -164,6 +176,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
           avertissementVersion: version,
         );
       }
+      await _apres();
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
@@ -403,6 +416,7 @@ class _CreationCompteScreenState extends State<CreationCompteScreen> {
         avertissementVersion: version,
         langue: langue,
       );
+      if (mounted) await choisirAbsorptionSiBesoin(context);
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(l, e));

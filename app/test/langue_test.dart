@@ -17,7 +17,10 @@ void main() {
   testWidgets(
     'téléphone en anglais, puis français choisi dans « Paramètres » (RG-PRM-03)',
     (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+        'nautilink.compteEmail': 'ancien@exemple.fr',
+      });
       tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
       tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
       addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -74,7 +77,10 @@ void main() {
   testWidgets(
     'téléphone en français, anglais choisi sur l\'écran de connexion puis envoyé au compte (RG-PRM-03, D-238)',
     (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+        'nautilink.compteEmail': 'ancien@exemple.fr',
+      });
       tester.platformDispatcher.localeTestValue = const Locale('fr', 'FR');
       tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
       addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -126,7 +132,10 @@ void main() {
   testWidgets('téléphone en allemand : application en anglais (D-255)', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+      'nautilink.compteEmail': 'ancien@exemple.fr',
+    });
     tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
     tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);

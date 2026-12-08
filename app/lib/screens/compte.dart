@@ -11,6 +11,7 @@ import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
 import '../theme.dart';
 import 'bateaux.dart';
+import 'compte_par_defaut.dart';
 import 'mon_compte.dart';
 import 'pied.dart';
 import 'connexion.dart';
@@ -196,12 +197,29 @@ class ContactsScreen extends StatelessWidget {
         for (final c in depot.contacts) _CarteContact(contact: c),
         if (!demo) ...[
           const SizedBox(height: 8),
+          // D-265 : compte par défaut pas encore créé, ajout au retour du réseau.
+          if (depot is DepotReel && depot.compteEnAttente)
+            Text(l.addFriendOffline, key: const Key('contact-add-offline')),
           OutlinedButton.icon(
             key: const Key('contact-add'),
             icon: const Icon(Icons.person_add_alt),
             label: Text(l.contactAdd),
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ContactScreen())),
+            onPressed: depot is DepotReel && depot.compteEnAttente
+                ? null
+                : () async {
+                    // RG-CPT-20 : 2 amis au plus pour un compte par défaut.
+                    if (depot is DepotReel &&
+                        depot.compteParDefaut &&
+                        depot.contacts.length >= 2) {
+                      return expliquerLimite(context, l.limitFriends);
+                    }
+                    // RG-CPT-19 : nom demandé avant le premier envoi.
+                    if (!await demanderNomSiBesoin(context)) return;
+                    if (!context.mounted) return;
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ContactScreen()),
+                    );
+                  },
           ),
         ],
         const PiedDePage(),
@@ -835,6 +853,8 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // RG-CPT-21 : compte sans mot de passe.
+          const BandeauCompteParDefaut(),
           if (!demo) ...[
             Text(l.settingsSynced, style: theme.textTheme.bodySmall),
             const SizedBox(height: 12),
@@ -1291,8 +1311,10 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
             : await _identites.jetonApple();
         if (jeton == null) return; // abandon
       }
+      // RG-CPT-24 : un compte par défaut se supprime sans mot de passe.
+      final parDefaut = depot.profil?.parDefaut ?? false;
       await depot.supprimerCompte(
-        motDePasse: fournisseur == null ? _mdp.text : null,
+        motDePasse: fournisseur == null && !parDefaut ? _mdp.text : null,
         fournisseur: fournisseur,
         jetonIdentite: jeton,
       );
@@ -1336,7 +1358,16 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
             title: Text(l.deleteAccountConfirm),
           ),
           const SizedBox(height: 8),
-          if (avecMdp) ...[
+          if (depot.profil?.parDefaut ?? false) ...[
+            Text(l.deleteAccountDefault),
+            const SizedBox(height: 16),
+            FilledButton(
+              key: const Key('delete-account-button'),
+              style: style,
+              onPressed: pret ? () => _supprimer(depot) : null,
+              child: Text(l.deleteAccount),
+            ),
+          ] else if (avecMdp) ...[
             TextField(
               key: const Key('delete-account-password'),
               controller: _mdp,

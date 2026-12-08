@@ -846,7 +846,11 @@ TextEditingController prerempli(String texte) =>
 /// Avec [bateau], « Problème rencontré » est prérempli avec le texte modèle
 /// « Détresse sur `bateau` : », qui seul compte comme vide (RG-SOS-02, D-211).
 class SosDialog extends StatefulWidget {
-  const SosDialog({super.key, this.bateau});
+  const SosDialog({super.key, this.bateau, this.surNom});
+
+  /// Compte par défaut sans nom : champ facultatif « Votre nom », remis à
+  /// la confirmation (RG-CPT-19, D-265) ; vide : pas de champ.
+  final ValueChanged<String>? surNom;
 
   /// Nom du bateau du texte modèle ; vide : pas de texte modèle.
   final String? bateau;
@@ -858,6 +862,7 @@ class SosDialog extends StatefulWidget {
 class _SosDialogState extends State<SosDialog> {
   String? modele;
   late final TextEditingController problem;
+  final nom = TextEditingController();
 
   @override
   void didChangeDependencies() {
@@ -873,6 +878,7 @@ class _SosDialogState extends State<SosDialog> {
   @override
   void dispose() {
     problem.dispose();
+    nom.dispose();
     super.dispose();
   }
 
@@ -887,6 +893,18 @@ class _SosDialogState extends State<SosDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l.sosConfirmText),
+          if (widget.surNom != null) ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('sos-name'),
+              controller: nom,
+              autofillHints: const [AutofillHints.name],
+              decoration: InputDecoration(
+                labelText: l.sosYourName,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           TextField(
             key: const Key('sos-problem'),
@@ -913,8 +931,10 @@ class _SosDialogState extends State<SosDialog> {
             backgroundColor: NlColors.alert,
             minimumSize: const Size(140, 44),
           ),
-          onPressed: () =>
-              Navigator.pop(context, sansModele(problem.text, modele)),
+          onPressed: () {
+            widget.surNom?.call(nom.text.trim());
+            Navigator.pop(context, sansModele(problem.text, modele));
+          },
           child: Text(l.sosConfirm),
         ),
       ],

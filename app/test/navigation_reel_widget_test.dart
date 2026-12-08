@@ -21,7 +21,10 @@ void main() {
 
   setUp(() {
     sms = FauxSms();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+      'nautilink.compteEmail': 'ancien@exemple.fr',
+    });
     serveur = FauxServeurNautiLink()..navigationEnCours = false;
     gps = FauxGps(positionEssai());
     medias = FauxMedias();

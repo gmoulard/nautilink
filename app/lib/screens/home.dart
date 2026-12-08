@@ -11,6 +11,7 @@ import '../reel/depot_reel.dart';
 import '../theme.dart';
 import 'pied.dart';
 import 'compte.dart';
+import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart';
 import 'detail_reel.dart';
@@ -262,6 +263,8 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const BandeauHorsConnexion(),
+              // RG-CPT-21 : compte sans mot de passe.
+              const BandeauCompteParDefaut(),
               // RG-ADM-06 : annonces de l'administrateur, jusqu'à leur fermeture.
               if (depot is DepotReel)
                 for (final a in depot.annonces)
@@ -553,13 +556,10 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        switch (navigations.first.nomNavigateur) {
-                          final String n => l.logOfSkipperBoat(n, bateau),
-                          null => l.logOfBoat(bateau),
-                        },
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+                      child: Text(switch (navigations.first.nomNavigateur) {
+                        final String n => l.logOfSkipperBoat(n, bateau),
+                        null => l.logOfBoat(bateau),
+                      }, style: Theme.of(context).textTheme.titleMedium),
                     ),
                     Icon(ouvert ? Icons.expand_less : Icons.expand_more),
                   ],
@@ -785,6 +785,10 @@ class _BoutonAbonnementState extends State<BoutonAbonnement> {
     void dire(String m) =>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
     if (depot.horsConnexion) return dire(l.subscribeOffline);
+    // RG-CPT-21 : un compte sans mot de passe se protège avant de s'abonner.
+    if (depot is DepotReel && depot.compteParDefaut) {
+      return expliquerLimite(context, l.subscribeProtect);
+    }
     final a = _achats;
     if (a == null) return dire(l.subscribeNotYet);
     setState(() => achat = true);

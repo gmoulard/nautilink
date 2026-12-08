@@ -51,6 +51,8 @@ class DepotReel extends Depot {
     this.file =
         file ??
         FileAttente(base: base, api: api, appareilId: session.appareilId);
+    // Premier lancement sans Internet : la file attend le compte (D-265).
+    this.file.pret ??= () => session.ouverte;
     api.surSessionPerdue = _sessionPerdue;
     conduite = ConduiteNavigation(
       file: this.file,
@@ -339,7 +341,9 @@ class DepotReel extends Depot {
     await compte.charger();
     await _chargerCopies();
     await conduite.charger();
-    _etat = session.ouverte ? EtatSession.connecte : EtatSession.deconnecte;
+    _etat = session.ouverte || session.compteParDefautAttendu
+        ? EtatSession.connecte
+        : EtatSession.deconnecte;
     _notifier();
     if (_etat == EtatSession.connecte) {
       // À l'ouverture : relecture du serveur et relance de la file (08-architecture.md §4 et §5).
@@ -353,6 +357,19 @@ class DepotReel extends Depot {
   @override
   Future<void> actualiser() async {
     if (_etat != EtatSession.connecte) return;
+    if (!session.ouverte && session.compteParDefautAttendu) {
+      // Premier lancement sans Internet : le compte est créé au retour du
+      // réseau, puis la file part (RG-CPT-17, D-265).
+      try {
+        await _creerCompteParDefautAttendu();
+      } on HorsConnexion {
+        _horsConnexion = true;
+        _notifier();
+      } catch (e) {
+        debugPrint('Compte par défaut : $e');
+      }
+      return;
+    }
     final maintenant = DateTime.now();
     try {
       // Modifications des contacts et des paramètres gardées sur le téléphone
@@ -937,8 +954,16 @@ class DepotReel extends Depot {
     // Connexion par le nom (RG-CPT-16) : le compte se reconnaît à l'adresse
     // rendue par le serveur (RG-CPT-13) ; ancien serveur : l'identifiant saisi.
     final adresse = s['email'];
+    final parDefaut = _jetonParDefaut;
     await _ouvrirSession(s, adresse is String ? adresse : email);
+    await _absorber(parDefaut);
   }
+
+  /// Jeton du compte par défaut de ce téléphone, gardé avant une connexion
+  /// à un autre compte (RG-CPT-22).
+  String? get _jetonParDefaut => session.ouverte && (profil?.parDefaut ?? false)
+      ? session.jetonAcces
+      : null;
 
   /// Connexion par Google ou par Apple (RG-CPT-02, RG-CPT-11) : la première
   /// crée le compte, avec l'avertissement accepté (428 sinon, comme
@@ -958,10 +983,12 @@ class DepotReel extends Depot {
         'avertissementVersion': ?avertissementVersion,
       },
     );
+    final parDefaut = _jetonParDefaut;
     await _ouvrirSession(
       s,
       _emailDuJeton(jetonIdentite) ?? '$fournisseur:compte',
     );
+    await _absorber(parDefaut);
   }
 
   /// Adresse e-mail lue dans le jeton d'identité, pour reconnaître un
@@ -977,6 +1004,137 @@ class DepotReel extends Depot {
     } catch (_) {
       return null;
     }
+  }
+
+  // ------------------------------------------------------------ compte par défaut
+
+  /// Compte par défaut pas encore créé sur le serveur (premier lancement
+  /// sans Internet) : « Ajouter un ami » attend le retour du réseau (D-265).
+  bool get compteEnAttente =>
+      !session.ouverte && session.compteParDefautAttendu;
+
+  /// Compte par défaut, sans mot de passe (RG-CPT-17) ; vrai aussi tant
+  /// qu'il attend sa création.
+  bool get compteParDefaut => compteEnAttente || (profil?.parDefaut ?? false);
+
+  /// Premier lancement, avertissement accepté : le serveur crée d'office un
+  /// compte sans e-mail ni mot de passe (`POST /v1/comptes/par-defaut`,
+  /// RG-CPT-17). Sans Internet, l'application s'ouvre quand même et le
+  /// compte est créé au retour du réseau (D-265). Lève [ErreurApi]
+  /// (`trop_de_comptes`, 429).
+  Future<void> creerCompteParDefaut() async {
+    await session.attendreCompteParDefaut(true);
+    try {
+      await _creerCompteParDefautAttendu();
+    } on HorsConnexion {
+      sessionExpiree = false;
+      _horsConnexion = true;
+      _etat = EtatSession.connecte;
+      _notifier();
+    } on ErreurApi {
+      await session.attendreCompteParDefaut(false);
+      rethrow;
+    }
+  }
+
+  Future<void> _creerCompteParDefautAttendu() async {
+    final version = await versionAvertissement();
+    final s = await api.appelObjet(
+      'POST',
+      '/v1/comptes/par-defaut',
+      authentifie: false,
+      json: {'avertissementVersion': version, 'langue': ?session.langue},
+    );
+    await session.attendreCompteParDefaut(false);
+    final libelle = s['libelle'];
+    await _ouvrirSession(
+      s,
+      'par-defaut:${libelle is String ? libelle : await session.appareilId()}',
+    );
+  }
+
+  /// « Protéger mon compte » (RG-CPT-21) : e-mail et mot de passe, ou
+  /// identité Google ou Apple ; même compte, aucune donnée ne bouge. Lève
+  /// [ErreurApi] (409 `email_deja_utilise_lien_envoye` : un lien de fusion
+  /// est parti à cette adresse) ou [HorsConnexion].
+  Future<void> protegerCompte({
+    String? email,
+    String? motDePasse,
+    String? fournisseur,
+    String? jetonIdentite,
+  }) async {
+    await api.appel(
+      'POST',
+      '/v1/compte/protection',
+      json: {
+        'email': ?email?.trim(),
+        'motDePasse': ?motDePasse,
+        'fournisseur': ?fournisseur,
+        'jetonIdentite': ?jetonIdentite,
+      },
+    );
+    if (email != null) await session.retenirCompte(email.trim().toLowerCase());
+    await actualiser();
+  }
+
+  /// Nom (et téléphone, facultatif) demandés avant le premier envoi aux
+  /// amis d'un compte par défaut (RG-CPT-19).
+  Future<void> nommerCompte(String nom, {String? telephone}) async {
+    await api.appel(
+      'PATCH',
+      '/v1/compte',
+      json: {
+        'nom': nom.trim(),
+        if (telephone != null && telephone.trim().isNotEmpty)
+          'telephone': telephone.trim(),
+      },
+    );
+    await actualiser();
+  }
+
+  /// Vrai si le nom doit être demandé avant un envoi aux amis (RG-CPT-19).
+  bool get nomADemander =>
+      compteParDefaut && (profil?.nom.trim().isEmpty ?? true);
+
+  /// Jeton du compte par défaut quitté par une connexion à un autre compte,
+  /// quand le navigateur doit choisir entre fusionner et abandonner
+  /// (RG-CPT-22).
+  String? absorptionAChoisir;
+
+  /// Après la connexion à un autre compte sur un téléphone qui portait un
+  /// compte par défaut (RG-CPT-22) : vide, il est supprimé sans question ;
+  /// sinon [absorptionAChoisir] attend le choix.
+  Future<void> _absorber(String? jetonParDefaut) async {
+    if (jetonParDefaut == null) return;
+    try {
+      await api.appel(
+        'POST',
+        '/v1/compte/absorption',
+        json: {'jetonCompteParDefaut': jetonParDefaut},
+      );
+    } on ErreurApi catch (e) {
+      if (e.statut == 409) {
+        absorptionAChoisir = jetonParDefaut;
+        _notifier();
+      } else {
+        debugPrint('Compte par défaut : $e');
+      }
+    } catch (e) {
+      debugPrint('Compte par défaut : $e');
+    }
+  }
+
+  /// Choix du navigateur : `fusionner` (RG-CPT-23) ou `abandonner`.
+  Future<void> choisirAbsorption(String choix) async {
+    final jeton = absorptionAChoisir;
+    if (jeton == null) return;
+    await api.appel(
+      'POST',
+      '/v1/compte/absorption',
+      json: {'jetonCompteParDefaut': jeton, 'choix': choix},
+    );
+    absorptionAChoisir = null;
+    await actualiser();
   }
 
   /// Création du compte, avec l'acceptation de l'avertissement bêta (RG-CPT-06) ;
@@ -1000,7 +1158,9 @@ class DepotReel extends Depot {
         'avertissementVersion': avertissementVersion,
       },
     );
+    final parDefaut = _jetonParDefaut;
     await _ouvrirSession(s, email);
+    await _absorber(parDefaut);
   }
 
   /// « Mot de passe oublié ? » (RG-CPT-10) : même réponse que l'adresse ait un compte ou non.
@@ -1129,8 +1289,7 @@ class DepotReel extends Depot {
       json: {'appareilId': await session.appareilId()},
     );
     if (actualiserEnsuite) await actualiser();
-    return BateauNl.depuisJson(r) ??
-        _bateaux.firstWhere((b) => b.id == id);
+    return BateauNl.depuisJson(r) ?? _bateaux.firstWhere((b) => b.id == id);
   }
 
   /// Photo du bateau lue sur le serveur ; vide sans photo ou hors connexion.

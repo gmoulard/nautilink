@@ -20,6 +20,7 @@ import '../reel/telephone.dart';
 import '../theme.dart';
 import 'pied.dart';
 import 'recapitulatif_reel.dart';
+import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'home.dart';
@@ -403,6 +404,10 @@ class _StartReelScreenState extends State<StartReelScreen> {
   Future<void> _demarrer() async {
     final depot = _depot(context);
     final l = AppLocalizations.of(context);
+    // RG-CPT-19 : compte par défaut sans nom, nom demandé avant le premier
+    // envoi aux amis.
+    if (!await demanderNomSiBesoin(context)) return;
+    if (!mounted) return;
     setState(() => envoi = true);
     try {
       await _expliquerPosition();
@@ -1821,15 +1826,24 @@ Future<void> confirmSosReel(BuildContext context) async {
   // RG-SOS-02 : confirmation, « Problème rencontré » facultatif, prérempli
   // avec le texte modèle « Détresse sur <bateau> : » (D-211).
   final nomBateau = bateau?.nom ?? depot.conduite.enCours?.bateauNom;
+  // RG-CPT-19, D-265 : compte par défaut sans nom, « Votre nom » facultatif.
+  String? nom;
   final probleme = await showDialog<String>(
     context: context,
-    builder: (_) => SosDialog(bateau: nomBateau),
+    builder: (_) => SosDialog(
+      bateau: nomBateau,
+      surNom: depot.nomADemander ? (v) => nom = v : null,
+    ),
   );
   if (probleme == null || !context.mounted) return;
   ScaffoldMessenger.of(context).clearSnackBars();
   await Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) => SosReelScreen(bateau: bateau, probleme: probleme),
+      builder: (_) => SosReelScreen(
+        bateau: bateau,
+        probleme: probleme,
+        nomNavigateur: nom == null || nom!.isEmpty ? null : nom,
+      ),
     ),
   );
 }
@@ -1838,7 +1852,15 @@ Future<void> confirmSosReel(BuildContext context) async {
 /// prérempli (RG-AND-04 : pas d'envoi automatique dans cette version),
 /// alerte au serveur, journal, résultat de chaque étape.
 class SosReelScreen extends StatefulWidget {
-  const SosReelScreen({super.key, this.bateau, this.probleme = ''});
+  const SosReelScreen({
+    super.key,
+    this.bateau,
+    this.probleme = '',
+    this.nomNavigateur,
+  });
+
+  /// Nom saisi dans la boîte du SOS d'un compte sans nom (RG-CPT-19).
+  final String? nomNavigateur;
 
   /// Bateau d'un SOS depuis l'accueil ; vide pendant la navigation.
   final BateauNl? bateau;
@@ -1952,6 +1974,7 @@ class _SosReelScreenState extends State<SosReelScreen> {
       bateauId: widget.bateau?.id,
       probleme: widget.probleme,
       personnesABord: d.session.dernierNombrePersonnes,
+      nomNavigateur: widget.nomNavigateur,
     );
     if (d.canalSms.disponible) {
       final r = await d.sms.sos(

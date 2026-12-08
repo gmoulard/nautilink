@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/depot/depot.dart';
+import 'package:nautilink/l10n/app_localizations.dart';
+import 'package:nautilink/main.dart';
+import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/navigation.dart' show SosDialog;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'faux_serveur.dart';
+import 'reel_widget_test.dart' show setPhone;
+
+/// Compte par défaut, sans mot de passe (RG-CPT-17 à RG-CPT-24, D-264, D-265).
+class FauxTrousseau implements Trousseau {
+  final valeurs = <String, String>{};
+  @override
+  Future<String?> lire(String cle) async => valeurs[cle];
+  @override
+  Future<void> ecrire(String cle, String? valeur) async =>
+      valeur == null ? valeurs.remove(cle) : valeurs[cle] = valeur;
+}
+
+void main() {
+  late FauxServeurNautiLink serveur;
+  late StockageSession session;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    session = await StockageSession.ouvrir();
+    serveur = FauxServeurNautiLink();
+  });
+
+  test('création d\'office : session ouverte, compte par défaut, nom à '
+      'demander, libellé reçu (RG-CPT-17 à RG-CPT-19)', () async {
+    final d = serveur.depot(session, BaseMemoire());
+    await d.ouvrir();
+    expect(d.etatSession, EtatSession.deconnecte);
+    await d.creerCompteParDefaut();
+    expect(d.etatSession, EtatSession.connecte);
+    expect(serveur.corps['POST /v1/comptes/par-defaut'], {
+      'avertissementVersion': '2026-11-24',
+    });
+    expect(session.ouverte, isTrue);
+    expect(session.compteParDefautAttendu, isFalse);
+    expect(d.compteParDefaut, isTrue);
+    expect(d.profil?.libelle, 'anonyme_042917');
+    expect(d.nomADemander, isTrue);
+    await d.nommerCompte('Marine', telephone: ' ');
+    expect(serveur.corps['PATCH /v1/compte'], {'nom': 'Marine'});
+    expect(d.nomADemander, isFalse);
+  });
+
+  test('premier lancement sans Internet : application ouverte, compte créé '
+      'au retour du réseau, file en attente avant (D-265)', () async {
+    final d = serveur.depot(session, BaseMemoire());
+    await d.ouvrir();
+    serveur.coupe = true;
+    await d.creerCompteParDefaut();
+    expect(d.etatSession, EtatSession.connecte);
+    expect(d.compteEnAttente, isTrue);
+    expect(d.compteParDefaut, isTrue);
+    expect(session.compteParDefautAttendu, isTrue);
+
+    // Rien ne part tant que le compte n'existe pas.
+    final bilan = await d.file.envoyer();
+    expect(bilan.joignable, isFalse);
+
+    serveur.coupe = false;
+    await d.actualiser();
+    expect(d.compteEnAttente, isFalse);
+    expect(session.ouverte, isTrue);
+    expect(serveur.appels, contains('POST /v1/comptes/par-defaut'));
+  });
+
+  test('« Protéger mon compte » : même compte, limites levées ; adresse '
+      'prise : erreur du lien de fusion (RG-CPT-21)', () async {
+    final d = serveur.depot(session, BaseMemoire());
+    await d.ouvrir();
+    await d.creerCompteParDefaut();
+    await expectLater(
+      d.protegerCompte(email: 'pris@example.org', motDePasse: 'secret123'),
+      throwsA(
+        predicate(
+          (e) => e.toString().contains('email_deja_utilise_lien_envoye'),
+        ),
+      ),
+    );
+    await d.protegerCompte(
+      email: ' Marin@Example.org ',
+      motDePasse: 'secret123',
+    );
+    expect(serveur.corps['POST /v1/compte/protection'], {
+      'email': 'Marin@Example.org',
+      'motDePasse': 'secret123',
+    });
+    expect(d.compteParDefaut, isFalse);
+  });
+
+  test('connexion à un autre compte : compte par défaut vide supprimé sans '
+      'question, sinon choix fusionner (RG-CPT-22, RG-CPT-23)', () async {
+    final d = serveur.depot(session, BaseMemoire());
+    await d.ouvrir();
+    await d.creerCompteParDefaut();
+    final jeton = session.jetonAcces;
+    serveur.parDefautVide = false;
+    await d.connexion('marin@example.org', 'secret123');
+    expect(serveur.absorptions.single, {'jetonCompteParDefaut': jeton});
+    expect(d.absorptionAChoisir, jeton);
+    await d.choisirAbsorption('fusionner');
+    expect(serveur.absorptions.last, {
+      'jetonCompteParDefaut': jeton,
+      'choix': 'fusionner',
+    });
+    expect(d.absorptionAChoisir, isNull);
+  });
+
+  test(
+    'suppression d\'un compte par défaut sans mot de passe (RG-CPT-24)',
+    () async {
+      final d = serveur.depot(session, BaseMemoire());
+      await d.ouvrir();
+      await d.creerCompteParDefaut();
+      await d.supprimerCompte();
+      expect(serveur.suppressions.single, isEmpty);
+      expect(d.etatSession, EtatSession.deconnecte);
+    },
+  );
+
+  test('trousseau de l\'iPhone : session retrouvée après une réinstallation '
+      '(RG-CPT-18)', () async {
+    final t = FauxTrousseau();
+    final avant = StockageSession(
+      await SharedPreferences.getInstance(),
+      trousseau: t,
+    );
+    await avant.enregistrer({'jetonAcces': 'A9', 'jetonRenouvellement': 'R9'});
+    await avant.retenirCompte('par-defaut:anonyme_042917');
+
+    SharedPreferences.setMockInitialValues({});
+    final apres = StockageSession(
+      await SharedPreferences.getInstance(),
+      trousseau: t,
+    );
+    expect(apres.ouverte, isFalse);
+    await apres.retrouverDuTrousseau();
+    expect(apres.ouverte, isTrue);
+    expect(apres.jetonAcces, 'A9');
+    expect(apres.compteEmail, 'par-defaut:anonyme_042917');
+  });
+
+  testWidgets('premier lancement : avertissement, compte créé d\'office, '
+      'bandeau « Protéger mon compte » (RG-CPT-17, RG-CPT-21)', (tester) async {
+    setPhone(tester);
+    final s = await tester.runAsync(StockageSession.ouvrir);
+    await tester.pumpWidget(
+      NautiLinkApp(depot: serveur.depot(s!, BaseMemoire())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('first-sign-in')), findsOneWidget);
+    expect(find.byKey(const Key('login-email')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('first-continue')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('first-accept')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('first-continue')));
+    await tester.pumpAndSettle();
+    expect(serveur.appels, contains('POST /v1/comptes/par-defaut'));
+    expect(find.byKey(const Key('default-account-banner')), findsOneWidget);
+    expect(
+      find.text(
+        'Compte sans mot de passe : perdu si vous changez de téléphone.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Protéger mon compte'), findsOneWidget);
+  });
+
+  testWidgets('SOS d\'un compte sans nom : champ « Votre nom » facultatif '
+      '(RG-CPT-19, D-265)', (tester) async {
+    String? nom;
+    String? probleme;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => probleme = await showDialog<String>(
+              context: context,
+              builder: (_) => SosDialog(surNom: (v) => nom = v),
+            ),
+            child: const Text('ouvrir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('ouvrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre nom (facultatif)'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('sos-name')), ' Marine ');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(nom, 'Marine');
+    expect(probleme, '');
+  });
+}

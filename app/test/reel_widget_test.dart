@@ -31,7 +31,10 @@ void main() {
   late FauxServeurNautiLink serveur;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+      'nautilink.compteEmail': 'ancien@exemple.fr',
+    });
     serveur = FauxServeurNautiLink();
   });
 

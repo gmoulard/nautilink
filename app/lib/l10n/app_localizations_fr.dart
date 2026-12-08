@@ -1937,4 +1937,85 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get boatPhoneAssociate => 'Associer ce téléphone';
+
+  @override
+  String get sosYourName => 'Votre nom (facultatif)';
+
+  @override
+  String get defaultAccountBanner =>
+      'Compte sans mot de passe : perdu si vous changez de téléphone.';
+
+  @override
+  String get protectAccount => 'Protéger mon compte';
+
+  @override
+  String get signInLink => 'Se connecter';
+
+  @override
+  String get firstLaunchTitle => 'Bienvenue sur NautiLink';
+
+  @override
+  String get protectText =>
+      'Ajoutez un e-mail et un mot de passe, ou votre compte Google ou Apple : c\'est le même compte, vos données restent.';
+
+  @override
+  String get protectDone =>
+      'Compte protégé. Confirmez votre adresse avec le lien reçu par e-mail.';
+
+  @override
+  String get protectDoneProvider => 'Compte protégé.';
+
+  @override
+  String get protectEmailTaken =>
+      'Cette adresse a déjà un compte : un lien lui a été envoyé pour choisir de fusionner les deux comptes.';
+
+  @override
+  String get defaultAccountLabel => 'Identifiant (à citer à l\'assistance)';
+
+  @override
+  String get nameRequiredTitle => 'Votre nom';
+
+  @override
+  String get nameRequiredText =>
+      'Vos amis verront ce nom dans les messages envoyés pour vous.';
+
+  @override
+  String get phoneOptional => 'Téléphone (facultatif)';
+
+  @override
+  String get limitFriends =>
+      'Un compte sans mot de passe a au plus 2 amis. Protégez votre compte pour en ajouter d\'autres.';
+
+  @override
+  String get limitReached =>
+      'Limite du compte sans mot de passe atteinte. Protégez votre compte pour la lever.';
+
+  @override
+  String get subscribeProtect =>
+      'Protégez d\'abord votre compte pour vous abonner.';
+
+  @override
+  String get addFriendOffline =>
+      'Ajout d\'un ami possible au retour de la connexion.';
+
+  @override
+  String get absorbTitle => 'Compte sans mot de passe de ce téléphone';
+
+  @override
+  String get absorbText =>
+      'Ce téléphone portait un compte sans mot de passe, avec des amis ou des navigations. Les ajouter au compte auquel vous venez de vous connecter ?';
+
+  @override
+  String get absorbMerge => 'Fusionner';
+
+  @override
+  String get absorbAbandon => 'Abandonner';
+
+  @override
+  String get absorbAbandonWarning =>
+      'Les données du compte sans mot de passe (amis, navigations, journaux) seront perdues. Abandonner quand même ?';
+
+  @override
+  String get deleteAccountDefault =>
+      'Compte sans mot de passe : la suppression se confirme sans mot de passe.';
 }

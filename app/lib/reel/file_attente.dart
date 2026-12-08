@@ -63,6 +63,7 @@ class FileAttente implements Envois {
     this.tailleLot = 200,
     Future<List<int>> Function(String chemin)? lireFichier,
     this.planifier,
+    this.pret,
   }) : _lireFichier = lireFichier ?? fichiers.lireFichier;
 
   final BaseLocale base;
@@ -342,10 +343,22 @@ class FileAttente implements Envois {
     return _traiter(e, r.statut, r.corps);
   }
 
+  /// Faux tant que le compte n'existe pas sur le serveur (premier lancement
+  /// sans Internet, RG-CPT-17) : rien ne part, la file attend.
+  bool Function()? pret;
+
   Future<BilanEnvoi> _unePasse() async {
     var envoyes = 0, deCote = 0;
     var joignable = true;
     final elements = await base.elementsAEnvoyer();
+    if (pret != null && !pret!()) {
+      return BilanEnvoi(
+        envoyes: 0,
+        misDeCote: 0,
+        restants: elements.length,
+        joignable: false,
+      );
+    }
     try {
       // 1. Alertes SOS, une par une, avant tout le reste.
       for (final e in elements.where((e) => e.priorite == Priorite.sos)) {

@@ -1926,4 +1926,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boatPhoneAssociate => 'Pair this phone';
+
+  @override
+  String get sosYourName => 'Your name (optional)';
+
+  @override
+  String get defaultAccountBanner =>
+      'Account without a password: lost if you change phones.';
+
+  @override
+  String get protectAccount => 'Protect my account';
+
+  @override
+  String get signInLink => 'Sign in';
+
+  @override
+  String get firstLaunchTitle => 'Welcome to NautiLink';
+
+  @override
+  String get protectText =>
+      'Add an e-mail and a password, or your Google or Apple account: it stays the same account, your data stays.';
+
+  @override
+  String get protectDone =>
+      'Account protected. Confirm your address with the link sent by e-mail.';
+
+  @override
+  String get protectDoneProvider => 'Account protected.';
+
+  @override
+  String get protectEmailTaken =>
+      'This address already has an account: a link was sent to it to choose whether to merge both accounts.';
+
+  @override
+  String get defaultAccountLabel => 'Identifier (to quote to support)';
+
+  @override
+  String get nameRequiredTitle => 'Your name';
+
+  @override
+  String get nameRequiredText =>
+      'Your friends will see this name in the messages sent for you.';
+
+  @override
+  String get phoneOptional => 'Phone (optional)';
+
+  @override
+  String get limitFriends =>
+      'An account without a password has at most 2 friends. Protect your account to add more.';
+
+  @override
+  String get limitReached =>
+      'Limit of the account without a password reached. Protect your account to lift it.';
+
+  @override
+  String get subscribeProtect => 'Protect your account first to subscribe.';
+
+  @override
+  String get addFriendOffline =>
+      'Adding a friend will be possible once back online.';
+
+  @override
+  String get absorbTitle => 'Account without a password on this phone';
+
+  @override
+  String get absorbText =>
+      'This phone had an account without a password, with friends or trips. Add them to the account you just signed in to?';
+
+  @override
+  String get absorbMerge => 'Merge';
+
+  @override
+  String get absorbAbandon => 'Abandon';
+
+  @override
+  String get absorbAbandonWarning =>
+      'The data of the account without a password (friends, trips, logbooks) will be lost. Abandon anyway?';
+
+  @override
+  String get deleteAccountDefault =>
+      'Account without a password: deletion is confirmed without a password.';
 }

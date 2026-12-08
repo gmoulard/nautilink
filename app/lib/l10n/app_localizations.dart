@@ -3338,6 +3338,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Associer ce téléphone'**
   String get boatPhoneAssociate;
+
+  /// No description provided for @sosYourName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nom (facultatif)'**
+  String get sosYourName;
+
+  /// No description provided for @defaultAccountBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte sans mot de passe : perdu si vous changez de téléphone.'**
+  String get defaultAccountBanner;
+
+  /// No description provided for @protectAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protéger mon compte'**
+  String get protectAccount;
+
+  /// No description provided for @signInLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get signInLink;
+
+  /// No description provided for @firstLaunchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue sur NautiLink'**
+  String get firstLaunchTitle;
+
+  /// No description provided for @protectText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un e-mail et un mot de passe, ou votre compte Google ou Apple : c\'est le même compte, vos données restent.'**
+  String get protectText;
+
+  /// No description provided for @protectDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte protégé. Confirmez votre adresse avec le lien reçu par e-mail.'**
+  String get protectDone;
+
+  /// No description provided for @protectDoneProvider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte protégé.'**
+  String get protectDoneProvider;
+
+  /// No description provided for @protectEmailTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse a déjà un compte : un lien lui a été envoyé pour choisir de fusionner les deux comptes.'**
+  String get protectEmailTaken;
+
+  /// No description provided for @defaultAccountLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant (à citer à l\'assistance)'**
+  String get defaultAccountLabel;
+
+  /// No description provided for @nameRequiredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nom'**
+  String get nameRequiredTitle;
+
+  /// No description provided for @nameRequiredText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos amis verront ce nom dans les messages envoyés pour vous.'**
+  String get nameRequiredText;
+
+  /// No description provided for @phoneOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (facultatif)'**
+  String get phoneOptional;
+
+  /// No description provided for @limitFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte sans mot de passe a au plus 2 amis. Protégez votre compte pour en ajouter d\'autres.'**
+  String get limitFriends;
+
+  /// No description provided for @limitReached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite du compte sans mot de passe atteinte. Protégez votre compte pour la lever.'**
+  String get limitReached;
+
+  /// No description provided for @subscribeProtect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protégez d\'abord votre compte pour vous abonner.'**
+  String get subscribeProtect;
+
+  /// No description provided for @addFriendOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout d\'un ami possible au retour de la connexion.'**
+  String get addFriendOffline;
+
+  /// No description provided for @absorbTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte sans mot de passe de ce téléphone'**
+  String get absorbTitle;
+
+  /// No description provided for @absorbText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce téléphone portait un compte sans mot de passe, avec des amis ou des navigations. Les ajouter au compte auquel vous venez de vous connecter ?'**
+  String get absorbText;
+
+  /// No description provided for @absorbMerge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionner'**
+  String get absorbMerge;
+
+  /// No description provided for @absorbAbandon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner'**
+  String get absorbAbandon;
+
+  /// No description provided for @absorbAbandonWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données du compte sans mot de passe (amis, navigations, journaux) seront perdues. Abandonner quand même ?'**
+  String get absorbAbandonWarning;
+
+  /// No description provided for @deleteAccountDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte sans mot de passe : la suppression se confirme sans mot de passe.'**
+  String get deleteAccountDefault;
 }
 
 class _AppLocalizationsDelegate

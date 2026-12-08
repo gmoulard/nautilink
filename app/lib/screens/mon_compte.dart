@@ -64,27 +64,43 @@ class _RubriqueCompteState extends State<RubriqueCompte> {
     // Champs changés, envoyés par « Enregistrer » ; téléphone vide : retiré.
     final champs = <String, Object?>{
       if (nom != profil.nom) 'nom': nom,
-      if (tel != (profil.telephone ?? '')) 'telephone': tel.isEmpty ? null : tel,
+      if (tel != (profil.telephone ?? ''))
+        'telephone': tel.isEmpty ? null : tel,
     };
     final change = champs.isNotEmpty && nom.isNotEmpty;
     final rouge = Theme.of(context).colorScheme.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text.rich(
-          key: const Key('account-email'),
-          TextSpan(
-            children: [
-              TextSpan(text: '${l.accountEmail} '),
-              TextSpan(
-                text: profil.email,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              if (!profil.emailVerifie)
-                TextSpan(text: ' ${l.accountEmailNotVerified}'),
-            ],
+        // RG-CPT-18 : libellé du compte par défaut, à citer à l'assistance.
+        if (profil.parDefaut && profil.libelle != null)
+          Text.rich(
+            key: const Key('account-label'),
+            TextSpan(
+              children: [
+                TextSpan(text: '${l.defaultAccountLabel} '),
+                TextSpan(
+                  text: profil.libelle,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          )
+        else
+          Text.rich(
+            key: const Key('account-email'),
+            TextSpan(
+              children: [
+                TextSpan(text: '${l.accountEmail} '),
+                TextSpan(
+                  text: profil.email,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                if (!profil.emailVerifie)
+                  TextSpan(text: ' ${l.accountEmailNotVerified}'),
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: 16),
         TextField(
           key: const Key('account-name'),
@@ -170,9 +186,8 @@ class RubriqueSuivi extends StatelessWidget {
               await depot.modifierCompte({'emailsDebut': v});
             } catch (e) {
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(messageErreur(l, e))),
-                );
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(messageErreur(l, e))));
               }
             }
           },

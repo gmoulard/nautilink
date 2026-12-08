@@ -590,8 +590,17 @@ class ProfilNl {
     this.lienPublic = true,
     this.recevoirSms = true,
     this.emailsDebut = true,
+    this.parDefaut = false,
+    this.libelle,
   });
   final String email;
+
+  /// Compte par défaut, sans mot de passe (RG-CPT-17).
+  final bool parDefaut;
+
+  /// Libellé `anonyme_<6 chiffres>` d'un compte par défaut, montré sous
+  /// « Mon compte » (RG-CPT-18).
+  final String? libelle;
   final String nom;
   final bool emailVerifie; // RG-CPT-09
 
@@ -635,6 +644,8 @@ class ProfilNl {
       lienPublic: j['lienPublic'] != false,
       recevoirSms: j['recevoirSms'] != false,
       emailsDebut: j['emailsDebut'] != false,
+      parDefaut: j['parDefaut'] == true,
+      libelle: j['libelle'] as String?,
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)
