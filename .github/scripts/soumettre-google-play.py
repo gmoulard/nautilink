@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Envoie l'AAB de l'application Android à Google Play (D-274, TODO-8.4).
+"""Envoie l'AAB de l'application Android à Google Play (D-274, D-277, TODO-8.4).
 
-Appelé par le workflow « GooglePlaySoumission », qui construit l'AAB signé
-avec la clé d'importation (clé fixe, D-145). Par l'API Google Play Developer
+Appelé par le workflow « GooglePlaySoumission », avec le dernier AAB généré :
+celui de l'exécution de « AppAndroidAPK » qui vient de finir, signé avec la clé
+d'importation (clé fixe, D-145) (D-277). Par l'API Google Play Developer
 (androidpublisher v3), avec un compte de service invité dans la Play Console :
 ouvre une modification (« edit »), envoie l'AAB (ou reprend celui de ce code de
 version s'il est déjà chez Google), crée sur la piste demandée la version de ce
@@ -18,7 +19,7 @@ Variables d'environnement :
   GOOGLE_PLAY_COMPTE  contenu JSON de la clé du compte de service (secret)
   PAQUET              nom du paquet (fr.nautilink.nautilink)
   AAB                 chemin de l'AAB à envoyer
-  VERSION             version de app/pubspec.yaml
+  VERSION             version de l'AAB (tirée de son nom)
   BUILD               code de version (versionCode) de l'AAB
   PISTE               internal, alpha (test fermé), beta (test ouvert), production
   SOUMETTRE           1 : version « completed » (déployée et envoyée à l'examen) ;

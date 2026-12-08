@@ -1,31 +1,32 @@
 name: GooglePlaySoumission
 
-# Envoie l'application Android à Google Play (D-274, TODO-8.4), sans passer
-# par la page de la Play Console : construit l'AAB du commit (mêmes définitions
-# et même clé que le workflow « AppAndroidAPK », build = nombre de commits,
-# D-217), l'envoie par l'API Google Play Developer, crée la version sur la
-# piste choisie avec ses notes de version (tirées de la ligne « Application
-# mobile » du tableau « Versions » du README.md, sans fichier à écrire, comme
-# D-273) et valide : la version part à l'examen de Google.
+# Envoie à Google Play le dernier AAB généré de l'application Android (D-274,
+# D-277, TODO-8.4), sans passer par la page de la Play Console. Ne construit
+# rien : reprend l'AAB (artefact « aab-google-play », nautilink<version>-<build>.aab)
+# construit et signé avec la clé fixe par le workflow « AppAndroidAPK », l'envoie
+# par l'API Google Play Developer, crée la version sur la piste avec ses notes
+# de version (tirées de la ligne « Application mobile » du tableau « Versions »
+# du README.md, sans fichier à écrire, comme D-273) et valide : la version part
+# à l'examen de Google.
 #
 # Déclenchement :
-#   - étiquette « app-v<version> » poussée sur un commit de main, la même que
-#     pour l'App Store (D-269), par exemple
-#       git tag app-v0.5.52 && git push origin app-v0.5.52
-#     la version de l'étiquette doit être celle de app/pubspec.yaml du commit ;
-#     piste : variable du dépôt GOOGLE_PLAY_PISTE, sinon « alpha » (test fermé) ;
-#   - lancement manuel (Actions → GooglePlaySoumission → Run workflow) : commit
-#     de la branche choisie, piste au choix, case « soumettre » décochée pour
-#     créer un brouillon à finir dans la Play Console.
+#   - automatique, à la fin de chaque exécution réussie de « AppAndroidAPK » sur
+#     main : AAB de cette exécution ; piste : variable du dépôt
+#     GOOGLE_PLAY_PISTE, sinon « alpha » (test fermé) ;
+#   - lancement manuel (Actions → GooglePlaySoumission → Run workflow) : AAB de
+#     la dernière exécution réussie de « AppAndroidAPK » sur main, piste au
+#     choix, case « soumettre » décochée pour créer un brouillon à finir dans la
+#     Play Console.
 #
-# Secrets : ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
-# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (clé d'importation, la clé fixe
-# de l'APK, D-145) ; GOOGLE_PLAY_COMPTE_SERVICE, fichier JSON de la clé d'un
-# compte de service invité dans la Play Console avec le droit de publier
-# (docs/etudes/app-store.md § 18.4).
+# Secret : GOOGLE_PLAY_COMPTE_SERVICE, fichier JSON de la clé d'un compte de
+# service invité dans la Play Console avec le droit de publier
+# (docs/etudes/app-store.md § 18.4). La clé de l'AAB est celle de
+# « AppAndroidAPK » (ANDROID_KEYSTORE_*, D-145).
 on:
-  push:
-    tags: ["app-v*"]
+  workflow_run:
+    workflows: ["AppAndroidAPK"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       piste:
@@ -40,96 +41,61 @@ on:
 
 permissions:
   contents: read
+  actions: read   # télécharger l'artefact de « AppAndroidAPK »
 
 concurrency:
   group: google-play-soumission
   cancel-in-progress: false
 
-env:
-  FLUTTER_VERSION: "3.47.9"
-  PAQUET: fr.nautilink.nautilink
-
 jobs:
   soumettre:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # build = nombre de commits (D-217)
-      - name: Version et build
-        id: v
+      - uses: actions/checkout@v4   # README.md, pour les notes de version
+      - name: Secret présent
         env:
-          EVENEMENT: ${{ github.event_name }}
-          ETIQUETTE: ${{ github.ref_name }}
-          PISTE_DONNEE: ${{ inputs.piste }}
-          PISTE_DEPOT: ${{ vars.GOOGLE_PLAY_PISTE }}
-          GOOGLE_SERVEUR: ${{ vars.NAUTILINK_GOOGLE_SERVEUR }}
-          GOOGLE_IOS: ${{ vars.NAUTILINK_GOOGLE_IOS }}
-          APPLE_SERVICE: ${{ vars.NAUTILINK_APPLE_SERVICE }}
-        run: |
-          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
-          if [ "$EVENEMENT" = push ]; then
-            if [ "$ETIQUETTE" != "app-v$version" ]; then
-              echo "::error title=Google Play::étiquette $ETIQUETTE, mais app/pubspec.yaml de ce commit porte la version $version (étiquette attendue : app-v$version)"
-              exit 1
-            fi
-            git fetch -q origin main
-            if ! git merge-base --is-ancestor HEAD origin/main; then
-              echo "::error title=Google Play::l'étiquette $ETIQUETTE ne désigne pas un commit de main"
-              exit 1
-            fi
-            piste="${PISTE_DEPOT:-alpha}"
-          else
-            piste="$PISTE_DONNEE"
-          fi
-          # Même calcul que AppAndroidAPK et AppIphoneIPA (D-217).
-          build=$(git rev-list --count HEAD)
-          {
-            echo "version=$version"; echo "build=$build"; echo "piste=$piste"
-            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
-            [ -n "$GOOGLE_SERVEUR" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_SERVEUR=$GOOGLE_SERVEUR"
-            [ -n "$GOOGLE_IOS" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_IOS=$GOOGLE_IOS"
-            [ -n "$APPLE_SERVICE" ] && defines="$defines --dart-define=NAUTILINK_APPLE_SERVICE=$APPLE_SERVICE"
-            echo "defines=$defines"
-          } >> "$GITHUB_OUTPUT"
-          echo "Application $version, build $build, piste $piste, commit ${GITHUB_SHA::7}"
-      - name: Secrets présents
-        env:
-          CLE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           COMPTE: ${{ secrets.GOOGLE_PLAY_COMPTE_SERVICE }}
         run: |
-          manque=""
-          [ -n "$CLE_BASE64" ] || manque="$manque ANDROID_KEYSTORE_BASE64"
-          [ -n "$COMPTE" ] || manque="$manque GOOGLE_PLAY_COMPTE_SERVICE"
-          if [ -n "$manque" ]; then
-            echo "::error title=Google Play::secrets absents :$manque (docs/etudes/app-store.md § 18.4)"
+          if [ -z "$COMPTE" ]; then
+            echo "::error title=Google Play::secret GOOGLE_PLAY_COMPTE_SERVICE absent (docs/etudes/app-store.md § 18.4)"
             exit 1
           fi
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - name: AAB (vraie application)
-        working-directory: app
+      - name: Dernier AAB généré
+        id: v
         env:
-          DEFINES: ${{ steps.v.outputs.defines }}
-          CLE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          NAUTILINK_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          NAUTILINK_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          NAUTILINK_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          EVENEMENT: ${{ github.event_name }}
+          RUN_APK: ${{ github.event.workflow_run.id }}
+          PISTE_DONNEE: ${{ inputs.piste }}
+          PISTE_DEPOT: ${{ vars.GOOGLE_PLAY_PISTE }}
         run: |
-          ./outils/copier-memo.sh   # mémo sécurité intégré (RG-SOS-22, D-192)
-          flutter pub get
-          echo "$CLE_BASE64" | base64 -d > "$RUNNER_TEMP/nautilink-production.jks"
-          export NAUTILINK_KEYSTORE="$RUNNER_TEMP/nautilink-production.jks"
-          flutter build appbundle --release $DEFINES --dart-define=NAUTILINK_MODE=reel
-          rm -f "$RUNNER_TEMP/nautilink-production.jks"
+          if [ "$EVENEMENT" = workflow_run ]; then
+            run="$RUN_APK"
+            piste="${PISTE_DEPOT:-alpha}"
+          else
+            run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow AppAndroidAPK.yml --branch main                     --status success -L 1 --json databaseId --jq '.[0].databaseId')
+            piste="$PISTE_DONNEE"
+          fi
+          if [ -z "$run" ]; then
+            echo "::error title=Google Play::aucune exécution réussie de AppAndroidAPK sur main"
+            exit 1
+          fi
+          if ! gh run download "$run" -R "$GITHUB_REPOSITORY" -n aab-google-play -D aab; then
+            echo "::error title=Google Play::pas d'artefact « aab-google-play » dans l'exécution $run de AppAndroidAPK (clé fixe absente, ou artefact de plus de 90 jours)"
+            exit 1
+          fi
+          aab=$(ls aab/*.aab | head -1)
+          nom=$(basename "$aab")
+          if [[ ! "$nom" =~ ^nautilink(.+)-([0-9]+)\.aab$ ]]; then
+            echo "::error title=Google Play::nom d'AAB inattendu : $nom (attendu nautilink<version>-<build>.aab)"
+            exit 1
+          fi
+          {
+            echo "aab=$aab"; echo "version=${BASH_REMATCH[1]}"; echo "build=${BASH_REMATCH[2]}"; echo "piste=$piste"
+          } >> "$GITHUB_OUTPUT"
+          echo "AAB $nom de l'exécution $run de AppAndroidAPK, piste $piste"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -138,9 +104,10 @@ jobs:
       - name: Envoyer à Google Play
         env:
           GOOGLE_PLAY_COMPTE: ${{ secrets.GOOGLE_PLAY_COMPTE_SERVICE }}
-          AAB: app/build/app/outputs/bundle/release/app-release.aab
+          AAB: ${{ steps.v.outputs.aab }}
+          PAQUET: fr.nautilink.nautilink
           VERSION: ${{ steps.v.outputs.version }}
           BUILD: ${{ steps.v.outputs.build }}
           PISTE: ${{ steps.v.outputs.piste }}
-          SOUMETTRE: ${{ (github.event_name == 'push' || inputs.soumettre) && '1' || '0' }}
+          SOUMETTRE: ${{ (github.event_name == 'workflow_run' || inputs.soumettre) && '1' || '0' }}
         run: python3 .github/scripts/soumettre-google-play.py
