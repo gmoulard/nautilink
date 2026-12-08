@@ -52,7 +52,7 @@ func (a *app) routesWebComptesParDefaut(mux *http.ServeMux, c string) {
 		if r.FormValue("site") != "" {
 			return errInterdit("interdit", "Requête refusée.")
 		}
-		id, _, err := a.creerCompteParDefaut(r.Context(), r, d.Langue, r.FormValue("avertissement"))
+		id, _, err := a.creerCompteParDefaut(r.Context(), r, d.Langue, r.FormValue("avertissement"), "")
 		if err != nil {
 			if d.Erreur, err = messageErreur(err); err != nil {
 				return err

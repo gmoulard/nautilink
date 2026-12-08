@@ -12,6 +12,7 @@ import (
 	"crypto/rand"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // Compte par défaut, sans e-mail ni mot de passe (RG-CPT-17 à RG-CPT-24,
@@ -81,8 +82,11 @@ func nouveauLibelle() string {
 }
 
 // creerCompteParDefaut : compte sans e-mail ni mot de passe, avec ses
-// paramètres et le bateau « Mon bateau » (RG-CPT-17, RG-CPT-19).
-func (a *app) creerCompteParDefaut(ctx context.Context, r *http.Request, langue, avertissement string) (id, libelle string, err error) {
+// paramètres et le bateau « Mon bateau » (RG-CPT-17, RG-CPT-19). bateauID,
+// tiré par le téléphone au premier lancement sans Internet, devient
+// l'identifiant de ce bateau ; déjà pris ou invalide : identifiant du
+// serveur (D-266).
+func (a *app) creerCompteParDefaut(ctx context.Context, r *http.Request, langue, avertissement, bateauID string) (id, libelle string, err error) {
 	if avertissement != versionAvertissement {
 		return "", "", &erreurAPI{http.StatusUnprocessableEntity, "avertissement_a_accepter",
 			"Lisez et acceptez l'avertissement bêta pour continuer.", 0}
@@ -105,7 +109,14 @@ func (a *app) creerCompteParDefaut(ctx context.Context, r *http.Request, langue,
 			continue
 		}
 		if err == nil {
-			_, err = tx.Exec(ctx, "INSERT INTO bateaux (proprietaire_id, nom, type) VALUES ($1, $2, 'voilier')", id, nomBateauParDefaut)
+			var t pgconn.CommandTag
+			if estUUID(bateauID) {
+				t, err = tx.Exec(ctx, "INSERT INTO bateaux (id, proprietaire_id, nom, type) VALUES ($3, $1, $2, 'voilier') ON CONFLICT (id) DO NOTHING",
+					id, nomBateauParDefaut, bateauID)
+			}
+			if err == nil && t.RowsAffected() == 0 {
+				_, err = tx.Exec(ctx, "INSERT INTO bateaux (proprietaire_id, nom, type) VALUES ($1, $2, 'voilier')", id, nomBateauParDefaut)
+			}
 		}
 		if err == nil {
 			err = tx.Commit(ctx)
@@ -520,11 +531,11 @@ type compteParDefautJSON struct {
 
 func (a *app) routesComptesParDefaut(mux *http.ServeMux, v string) {
 	mux.HandleFunc("POST "+v+"/comptes/par-defaut", a.api(false, func(w http.ResponseWriter, r *http.Request, _ *session) error {
-		var c struct{ Langue, AvertissementVersion string }
+		var c struct{ Langue, AvertissementVersion, BateauID string }
 		if err := lireJSON(r, &c); err != nil {
 			return err
 		}
-		id, libelle, err := a.creerCompteParDefaut(r.Context(), r, c.Langue, c.AvertissementVersion)
+		id, libelle, err := a.creerCompteParDefaut(r.Context(), r, c.Langue, c.AvertissementVersion, c.BateauID)
 		if err != nil {
 			return err
 		}

@@ -40,6 +40,7 @@ void main() {
     expect(d.etatSession, EtatSession.connecte);
     expect(serveur.corps['POST /v1/comptes/par-defaut'], {
       'avertissementVersion': '2026-11-24',
+      'bateauId': isA<String>(),
     });
     expect(session.ouverte, isTrue);
     expect(session.compteParDefautAttendu, isFalse);
@@ -62,15 +63,36 @@ void main() {
     expect(d.compteParDefaut, isTrue);
     expect(session.compteParDefautAttendu, isTrue);
 
+    // « Mon bateau » du téléphone : navigation démarrée sans compte (D-266).
+    final bateau = (await d.bateauxDuTelephone()).single;
+    expect(bateau.nom, 'Mon bateau');
+    expect(bateau.id, session.bateauParDefautId);
+    await d.demarrer(
+      bateau: bateau,
+      frequenceMinutes: 30,
+      personnesABord: 1,
+      personnesAlertees: const [],
+      parametres: d.parametres,
+    );
+
     // Rien ne part tant que le compte n'existe pas.
     final bilan = await d.file.envoyer();
     expect(bilan.joignable, isFalse);
+    expect(bilan.restants, greaterThan(0));
 
     serveur.coupe = false;
     await d.actualiser();
     expect(d.compteEnAttente, isFalse);
     expect(session.ouverte, isTrue);
-    expect(serveur.appels, contains('POST /v1/comptes/par-defaut'));
+    expect(
+      (serveur.corps['POST /v1/comptes/par-defaut'] as Map)['bateauId'],
+      bateau.id,
+    );
+    expect(session.bateauParDefautId, isNull);
+    // Le compte existe : la file part, démarrage compris.
+    final apres = await d.file.envoyer();
+    expect(apres.joignable, isTrue);
+    expect(apres.restants, 0);
   });
 
   test('« Protéger mon compte » : même compte, limites levées ; adresse '

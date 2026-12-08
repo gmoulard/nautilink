@@ -254,7 +254,15 @@ class DepotReel extends Depot {
   /// Heure de la dernière liste de navigations reçue (« hors connexion », RG-COM-06).
   DateTime? get navigationsRecuesLe => _navigationsRecuesLe;
   @override
-  List<BateauNl> get bateaux => _bateaux;
+  List<BateauNl> get bateaux {
+    // Premier lancement sans Internet : « Mon bateau » du téléphone, pour
+    // démarrer une navigation ou envoyer un SOS avant le compte (D-266).
+    final id = session.bateauParDefautId;
+    if (_bateaux.isEmpty && compteEnAttente && id != null) {
+      return [BateauNl(id: id, nom: 'Mon bateau', type: 'voilier')];
+    }
+    return _bateaux;
+  }
 
   /// Contacts reçus, avec les modifications du téléphone pas encore reçues
   /// par le serveur (RG-COM-06, D-136) : utilisables hors connexion pour le SOS.
@@ -829,8 +837,8 @@ class DepotReel extends Depot {
   /// ceux du compte (D-141).
   Future<List<BateauNl>> bateauxDuTelephone() async {
     final id = await session.appareilId();
-    final miens = _bateaux.where((b) => b.appareilAssocieId == id).toList();
-    return miens.isNotEmpty ? miens : _bateaux;
+    final miens = bateaux.where((b) => b.appareilAssocieId == id).toList();
+    return miens.isNotEmpty ? miens : bateaux;
   }
 
   /// Bateaux proposés par « Démarrer navigation » (RG-NAV-34, D-254) : tous
@@ -840,8 +848,8 @@ class DepotReel extends Depot {
   Future<List<BateauNl>> bateauxPourDemarrer() async {
     final id = await session.appareilId();
     return [
-      ..._bateaux.where((b) => b.appareilAssocieId == id),
-      ..._bateaux.where((b) => b.appareilAssocieId != id),
+      ...bateaux.where((b) => b.appareilAssocieId == id),
+      ...bateaux.where((b) => b.appareilAssocieId != id),
     ];
   }
 
@@ -863,7 +871,10 @@ class DepotReel extends Depot {
     final appareil = await session.appareilId();
     final q = quota;
     final refuse = q != null && q.epuise && !q.abonnementActif;
-    if (bateau.appareilAssocieId != appareil && !refuse && plateforme != null) {
+    if (bateau.appareilAssocieId != appareil &&
+        !refuse &&
+        plateforme != null &&
+        !compteEnAttente) {
       try {
         await api.appel(
           'PUT',
@@ -1024,6 +1035,7 @@ class DepotReel extends Depot {
   /// (`trop_de_comptes`, 429).
   Future<void> creerCompteParDefaut() async {
     await session.attendreCompteParDefaut(true);
+    await session.tirerBateauParDefaut();
     try {
       await _creerCompteParDefautAttendu();
     } on HorsConnexion {
@@ -1043,7 +1055,12 @@ class DepotReel extends Depot {
       'POST',
       '/v1/comptes/par-defaut',
       authentifie: false,
-      json: {'avertissementVersion': version, 'langue': ?session.langue},
+      json: {
+        'avertissementVersion': version,
+        'langue': ?session.langue,
+        // « Mon bateau » du téléphone, déjà utilisé par la file (D-266).
+        'bateauId': ?session.bateauParDefautId,
+      },
     );
     await session.attendreCompteParDefaut(false);
     final libelle = s['libelle'];
@@ -1093,8 +1110,12 @@ class DepotReel extends Depot {
   }
 
   /// Vrai si le nom doit être demandé avant un envoi aux amis (RG-CPT-19).
-  bool get nomADemander =>
-      compteParDefaut && (profil?.nom.trim().isEmpty ?? true);
+  /// Sans compte encore (premier lancement sans Internet), aucun ami ne
+  /// reçoit de message : rien à demander avant le retour du réseau (D-265).
+  bool get nomADemander => !compteEnAttente && sansNom;
+
+  /// Compte par défaut sans nom : « Votre nom » dans la boîte du SOS (RG-CPT-19).
+  bool get sansNom => compteParDefaut && (profil?.nom.trim().isEmpty ?? true);
 
   /// Jeton du compte par défaut quitté par une connexion à un autre compte,
   /// quand le navigateur doit choisir entre fusionner et abandonner

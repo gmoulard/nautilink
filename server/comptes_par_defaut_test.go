@@ -325,3 +325,21 @@ func TestAdminComptesParDefaut(t *testing.T) {
 		t.Fatalf("recherche par libellé : %v", l)
 	}
 }
+
+// Premier lancement sans Internet : « Mon bateau » reprend l'identifiant
+// tiré par le téléphone ; déjà pris, le serveur en donne un autre (D-266).
+func TestCompteParDefautBateauDuTelephone(t *testing.T) {
+	e := nouvelEssai(t)
+	const id = "6f1d2c3b-4a59-4e7d-8c6b-0123456789ab"
+	corps := map[string]string{"avertissementVersion": versionAvertissement, "bateauId": id}
+	for i, attendu := range []bool{true, false} {
+		code, s := e.appel("POST", "/comptes/par-defaut", "", corps)
+		if code != http.StatusCreated {
+			t.Fatalf("création %d : %d %v", i, code, s)
+		}
+		_, bateaux := e.liste("GET", "/bateaux", s["jetonAcces"].(string), nil)
+		if len(bateaux) != 1 || (bateaux[0]["id"] == id) != attendu {
+			t.Fatalf("création %d, bateaux : %v", i, bateaux)
+		}
+	}
+}

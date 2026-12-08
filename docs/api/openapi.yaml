@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.19
+  version: 0.2.20
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -159,6 +159,7 @@ paths:
               properties:
                 avertissementVersion: {type: string}
                 langue: {type: string, enum: [fr, en]}
+                bateauId: {type: string, format: uuid, description: 'Identifiant de « Mon bateau » tiré par le téléphone au premier lancement sans Internet ; déjà pris ou invalide : identifiant du serveur (D-266).'}
       responses:
         '201':
           description: 'Compte créé, session ouverte.'

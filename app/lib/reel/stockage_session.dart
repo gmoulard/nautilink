@@ -58,8 +58,26 @@ class StockageSession {
   /// accepté au premier lancement sans Internet (RG-CPT-17, D-265).
   static const _parDefautAttendu = 'nautilink.compteParDefautAttendu';
   bool get compteParDefautAttendu => _p.getBool(_parDefautAttendu) ?? false;
-  Future<void> attendreCompteParDefaut(bool v) =>
-      v ? _p.setBool(_parDefautAttendu, true) : _p.remove(_parDefautAttendu);
+  Future<void> attendreCompteParDefaut(bool v) async {
+    if (v) {
+      await _p.setBool(_parDefautAttendu, true);
+    } else {
+      await _p.remove(_parDefautAttendu);
+      await _p.remove(_bateauParDefaut);
+    }
+  }
+
+  /// Identifiant du bateau « Mon bateau » tiré par le téléphone au premier
+  /// lancement, repris par le serveur à la création du compte (D-266).
+  static const _bateauParDefaut = 'nautilink.bateauParDefautId';
+  String? get bateauParDefautId => _p.getString(_bateauParDefaut);
+  Future<String> tirerBateauParDefaut() async {
+    final id = bateauParDefautId;
+    if (id != null) return id;
+    final nouveau = const Uuid().v4();
+    await _p.setString(_bateauParDefaut, nouveau);
+    return nouveau;
+  }
 
   static const _acces = 'nautilink.jetonAcces';
   static const _renouvellement = 'nautilink.jetonRenouvellement';

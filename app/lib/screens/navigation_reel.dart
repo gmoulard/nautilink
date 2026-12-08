@@ -1832,7 +1832,7 @@ Future<void> confirmSosReel(BuildContext context) async {
     context: context,
     builder: (_) => SosDialog(
       bateau: nomBateau,
-      surNom: depot.nomADemander ? (v) => nom = v : null,
+      surNom: depot.sansNom ? (v) => nom = v : null,
     ),
   );
   if (probleme == null || !context.mounted) return;

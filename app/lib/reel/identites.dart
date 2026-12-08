@@ -55,7 +55,8 @@ class Identites {
         ],
         // Android : pas de connexion Apple dans le système ; page d'Apple
         // avec le Services ID, retour par le serveur (D-263).
-        webAuthenticationOptions: defaultTargetPlatform == TargetPlatform.android
+        webAuthenticationOptions:
+            defaultTargetPlatform == TargetPlatform.android
             ? WebAuthenticationOptions(
                 clientId: kAppleService,
                 redirectUri: kAppleRetourAndroid,
