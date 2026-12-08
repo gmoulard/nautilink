@@ -217,6 +217,18 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 		return nil
 	}
 	mux.HandleFunc("GET "+c+"/demarrer", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		// Compte sans bateau : directement « Ajouter un bateau », qui
+		// revient ensuite au démarrage (RG-NAV-34, D-262).
+		if d.EmailVerifie {
+			l, err := a.bateaux(r.Context(), s.utilisateur)
+			if err != nil {
+				return err
+			}
+			if len(l) == 0 {
+				http.Redirect(w, r, c+"/bateaux?suite=demarrer#ajouter-bateau", http.StatusSeeOther)
+				return nil
+			}
+		}
 		return page(w, r, s, d, nil)
 	}))
 	mux.HandleFunc("POST "+c+"/demarrer", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {

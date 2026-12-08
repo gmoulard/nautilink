@@ -224,12 +224,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                         ),
                         const SizedBox(height: 16),
                         if (depot.sessionExpiree) ...[
-                          Text(
-                            l.sessionExpired,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
+                          MessageErreur(l.sessionExpired),
                           const SizedBox(height: 12),
                         ],
                         TextField(
@@ -271,12 +266,9 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                         ),
                         if (_erreur != null) ...[
                           const SizedBox(height: 12),
-                          Text(
+                          MessageErreur(
                             _erreur!,
                             key: const Key('login-error'),
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
                           ),
                         ],
                         const SizedBox(height: 16),
@@ -479,12 +471,9 @@ class _CreationCompteScreenState extends State<CreationCompteScreen> {
                     ),
                     if (_erreur != null) ...[
                       const SizedBox(height: 8),
-                      Text(
+                      MessageErreur(
                         _erreur!,
                         key: const Key('account-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -613,10 +602,7 @@ class _MotDePasseOublieScreenState extends State<MotDePasseOublieScreen> {
           ),
           if (_erreur != null) ...[
             const SizedBox(height: 12),
-            Text(
-              _erreur!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            MessageErreur(_erreur!),
           ],
           if (_envoye) ...[
             const SizedBox(height: 12),

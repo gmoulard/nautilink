@@ -62,7 +62,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		// Protection contre les essais répétés : 5 mots de passe faux par
 		// compte ou 20 par adresse IP en 15 minutes ; 10 inscriptions par
 		// adresse IP par heure ; 5 e-mails de vérification par compte par heure.
-		limConnexionEmail: nouveauLimiteur(5, 15*time.Minute),
+		limConnexionEmail: nouveauLimiteurBlocage(3, 15*time.Minute, time.Minute),
 		limConnexionIP:    nouveauLimiteur(20, 15*time.Minute),
 		limInscription:    nouveauLimiteur(10, time.Hour),
 		limParDefaut:      nouveauLimiteur(maxCreationsParDefautParIP, 24*time.Hour),
@@ -133,8 +133,11 @@ func errNonAuthentifie() error {
 	return &erreurAPI{http.StatusUnauthorized, "non_authentifie", "Connectez-vous pour continuer.", 0}
 }
 func errTropDEssais(attente time.Duration) error {
-	return &erreurAPI{http.StatusTooManyRequests, "trop_d_essais",
-		fmt.Sprintf("Trop d'essais. Réessayez dans %d minutes.", int(attente.Minutes())+1), attente}
+	msg := "Trop d'essais. Réessayez dans 1 minute."
+	if n := int(attente.Minutes()) + 1; n > 1 {
+		msg = fmt.Sprintf("Trop d'essais. Réessayez dans %d minutes.", n)
+	}
+	return &erreurAPI{http.StatusTooManyRequests, "trop_d_essais", msg, attente}
 }
 
 var errIndisponible = &erreurAPI{http.StatusServiceUnavailable, "service_indisponible",

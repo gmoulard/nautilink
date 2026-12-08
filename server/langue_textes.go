@@ -645,6 +645,11 @@ var anglais = map[string]string{
 	"Note vocale illisible : fichier AAC (.m4a) attendu.":                                                                          "Unreadable voice note: AAC file (.m4a) expected.",
 	"Choisissez une photo JPEG ou une note vocale AAC (.m4a).":                                                                     "Choose a JPEG photo or an AAC voice note (.m4a).",
 	"Écrivez un texte ou choisissez une photo ou une note vocale.":                                                                 "Write a text or choose a photo or a voice note.",
+
+	// Démarrage sans bateau (D-262) et blocage après 3 mots de passe faux (D-264).
+	"Pour démarrer une navigation, créez d'abord la fiche de votre bateau.": "To start a voyage, first create your boat's details.",
+
+	"Trop d'essais. Réessayez dans 1 minute.": "Too many attempts. Try again in 1 minute.",
 }
 
 // anglaisComposes : textes composés par le serveur avec une valeur (nom,

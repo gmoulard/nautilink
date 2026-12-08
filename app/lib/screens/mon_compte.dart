@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../reel/depot_reel.dart';
+import '../theme.dart';
 import 'connexion.dart' show messageErreur;
 
 /// Rubrique « Mon compte » de « Paramètres » (vraie application, D-252, qui
@@ -68,7 +69,6 @@ class _RubriqueCompteState extends State<RubriqueCompte> {
         'telephone': tel.isEmpty ? null : tel,
     };
     final change = champs.isNotEmpty && nom.isNotEmpty;
-    final rouge = Theme.of(context).colorScheme.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -137,7 +137,7 @@ class _RubriqueCompteState extends State<RubriqueCompte> {
         ),
         if (_erreur != null) ...[
           const SizedBox(height: 8),
-          Text(_erreur!, style: TextStyle(color: rouge)),
+          MessageErreur(_erreur!),
         ],
         SwitchListTile(
           key: const Key('account-receive-sms'),
