@@ -182,16 +182,23 @@ func TestSupprimerMonCompteGoogle(t *testing.T) {
 	}
 	autre := e.compte("autre@exemple.org", "Autre")
 	_ = autre
-	for nom, corps := range map[string]map[string]any{
-		"sans confirmation": {},
-		"mot de passe":      {"motDePasse": ""},
-		"autre identité":    {"fournisseur": "google", "jetonIdentite": jeton("g-2", "autre@exemple.org")},
-		"jeton faux":        {"fournisseur": "google", "jetonIdentite": "faux"},
+	// Trois confirmations fausses, puis le compte est bloqué 1 minute (RG-CPT-17).
+	for _, c := range []struct {
+		nom   string
+		corps map[string]any
+		code  int
+	}{
+		{"sans confirmation", map[string]any{}, 403},
+		{"mot de passe", map[string]any{"motDePasse": ""}, 403},
+		{"autre identité", map[string]any{"fournisseur": "google", "jetonIdentite": jeton("g-2", "autre@exemple.org")}, 403},
+		{"jeton faux après 3 essais", map[string]any{"fournisseur": "google", "jetonIdentite": "faux"}, 429},
 	} {
-		if code, r := e.appel("POST", "/compte/suppression", j, corps); code != 403 {
-			t.Fatalf("%s : %d %v", nom, code, r)
+		if code, r := e.appel("POST", "/compte/suppression", j, c.corps); code != c.code {
+			t.Fatalf("%s : %d %v", c.nom, code, r)
 		}
 	}
+	// Une minute plus tard, le blocage est levé.
+	e.a.limConnexionEmail.maint = func() time.Time { return time.Now().Add(2 * time.Minute) }
 	if code, r := e.appel("POST", "/compte/suppression", j, map[string]any{"fournisseur": "google",
 		"jetonIdentite": jeton("g-1", "voile@exemple.org")}); code != 204 {
 		t.Fatalf("suppression : %d %v", code, r)
