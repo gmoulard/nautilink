@@ -592,7 +592,12 @@ class ProfilNl {
     this.emailsDebut = true,
     this.parDefaut = false,
     this.libelle,
+    this.emailsRestants,
   });
+
+  /// Compte par défaut : e-mails que le serveur peut encore envoyer
+  /// aujourd'hui pour lui (RG-CPT-20) ; 0 : limite atteinte.
+  final int? emailsRestants;
   final String email;
 
   /// Compte par défaut, sans mot de passe (RG-CPT-17).
@@ -646,6 +651,7 @@ class ProfilNl {
       emailsDebut: j['emailsDebut'] != false,
       parDefaut: j['parDefaut'] == true,
       libelle: j['libelle'] as String?,
+      emailsRestants: (j['emailsRestants'] as num?)?.toInt(),
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)

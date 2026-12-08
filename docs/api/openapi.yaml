@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.20
+  version: 0.2.21
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1835,6 +1835,7 @@ components:
             avecMotDePasse: {type: boolean, description: 'Le compte a un mot de passe ; faux pour un compte créé par Google ou par Apple, qui confirme « Supprimer mon compte » par une nouvelle connexion (RG-CPT-14).'}
             parDefaut: {type: boolean, description: 'Compte par défaut, sans mot de passe, pas encore protégé (RG-CPT-17, RG-CPT-21). Ajouté par l''API 0.2.19.'}
             libelle: {type: string, description: 'anonyme_<6 chiffres>, montré seulement dans « Paramètres » (RG-CPT-18).'}
+            emailsRestants: {type: integer, minimum: 0, description: 'Compte par défaut seulement : e-mails que le serveur peut encore envoyer aujourd''hui pour lui (20 par jour, heure de Paris) ; 0 : limite atteinte, signalée par l''application (RG-CPT-20).'}
             avertissementVersionAcceptee: {type: string}
             avertissementAccepteLe: {type: string, format: date-time}
 

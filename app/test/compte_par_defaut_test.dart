@@ -199,6 +199,22 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Protéger mon compte'), findsOneWidget);
+
+    // Limite des 20 e-mails du jour atteinte : signalée dans le bandeau
+    // (RG-CPT-20).
+    serveur.emailsRestants = 0;
+    await tester.runAsync(
+      DepotScope.of(
+        tester.element(find.byKey(const Key('default-account-banner'))),
+      ).actualiser,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('emails-limit-banner')), findsOneWidget);
+    expect(
+      find.textContaining('Limite de 20 e-mails par jour atteinte'),
+      findsOneWidget,
+    );
+    expect(find.text('Protéger mon compte'), findsOneWidget);
   });
 
   testWidgets('SOS d\'un compte sans nom : champ « Votre nom » facultatif '

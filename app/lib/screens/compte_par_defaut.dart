@@ -116,10 +116,12 @@ class BandeauCompteParDefaut extends StatelessWidget {
     final d = _reel(context);
     if (d == null || !d.compteParDefaut) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
+    // RG-CPT-20 : limite des e-mails du jour atteinte, signalée à la place.
+    final limite = d.profil?.emailsRestants == 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Material(
-        key: const Key('default-account-banner'),
+        key: Key(limite ? 'emails-limit-banner' : 'default-account-banner'),
         color: Theme.of(context).brightness == Brightness.dark
             ? NlColors.betaBgDark
             : NlColors.betaBg,
@@ -130,7 +132,11 @@ class BandeauCompteParDefaut extends StatelessWidget {
             children: [
               const Icon(Icons.lock_open, size: 20),
               const SizedBox(width: 8),
-              Expanded(child: Text(l.defaultAccountBanner)),
+              Expanded(
+                child: Text(
+                  limite ? l.limitEmails(20) : l.defaultAccountBanner,
+                ),
+              ),
               TextButton(
                 key: const Key('protect-account'),
                 onPressed: d.compteEnAttente

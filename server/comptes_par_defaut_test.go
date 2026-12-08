@@ -104,10 +104,17 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 	if n := e.a.reserverEmails(t.Context(), id, 1); n != 0 {
 		t.Fatalf("au-delà de 20 : %d", n)
 	}
+	// La limite atteinte se lit dans le profil, pour l'application.
+	if _, p := e.appel("GET", "/compte", j, nil); p["emailsRestants"] != float64(0) {
+		t.Fatalf("e-mails restants : %v", p["emailsRestants"])
+	}
 	// Un autre compte n'est pas limité.
 	autre := e.compte("marin@exemple.org", "Marin")
 	if n := e.a.reserverEmails(t.Context(), e.id(autre), 50); n != 50 {
 		t.Fatalf("compte ordinaire limité : %d", n)
+	}
+	if _, p := e.appel("GET", "/compte", autre, nil); p["emailsRestants"] != nil {
+		t.Fatalf("e-mails restants d'un compte ordinaire : %v", p["emailsRestants"])
 	}
 	// Aucun e-mail vers une adresse vide (copies au navigateur, RG-NOT-03).
 	for _, r := range e.courrier.recus {

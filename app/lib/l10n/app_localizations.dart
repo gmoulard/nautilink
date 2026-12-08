@@ -3476,6 +3476,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Compte sans mot de passe : la suppression se confirme sans mot de passe.'**
   String get deleteAccountDefault;
+
+  /// No description provided for @limitEmails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite de {n} e-mails par jour atteinte : vos amis ne reçoivent plus d\'e-mail de NautiLink pour vous aujourd\'hui. Les SMS partent toujours.'**
+  String limitEmails(int n);
 }
 
 class _AppLocalizationsDelegate

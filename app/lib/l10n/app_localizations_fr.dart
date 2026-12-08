@@ -2018,4 +2018,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountDefault =>
       'Compte sans mot de passe : la suppression se confirme sans mot de passe.';
+
+  @override
+  String limitEmails(int n) {
+    return 'Limite de $n e-mails par jour atteinte : vos amis ne reçoivent plus d\'e-mail de NautiLink pour vous aujourd\'hui. Les SMS partent toujours.';
+  }
 }

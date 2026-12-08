@@ -131,6 +131,15 @@ func (a *app) creerCompteParDefaut(ctx context.Context, r *http.Request, langue,
 	return "", "", errors.New("libellé de compte par défaut introuvable")
 }
 
+// emailsRestants : e-mails qu'un compte par défaut peut encore faire
+// envoyer aujourd'hui (RG-CPT-20), pour que l'application signale la limite.
+func (a *app) emailsRestants(ctx context.Context, utilisateur string) int {
+	var deja int
+	_ = a.b.pool.QueryRow(ctx, `SELECT coalesce(sum(emails), 0) FROM envois_par_defaut
+		WHERE utilisateur_id = $1 AND jour = (now() AT TIME ZONE 'Europe/Paris')::date`, utilisateur).Scan(&deja)
+	return max(0, maxEmailsParDefautParJour-deja)
+}
+
 // reserverEmails : nombre d'e-mails, parmi n, qu'un compte par défaut peut
 // encore faire envoyer aujourd'hui (RG-CPT-20) ; n pour un autre compte.
 func (a *app) reserverEmails(ctx context.Context, utilisateur string, n int) int {

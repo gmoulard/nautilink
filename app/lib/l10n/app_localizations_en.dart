@@ -2006,4 +2006,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountDefault =>
       'Account without a password: deletion is confirmed without a password.';
+
+  @override
+  String limitEmails(int n) {
+    return 'Limit of $n e-mails per day reached: your friends get no more NautiLink e-mails for you today. Text messages still go out.';
+  }
 }

@@ -385,8 +385,9 @@ type profilJSON struct {
 	Push                         pushJSON  `json:"push"`
 	AvertissementVersionAcceptee string    `json:"avertissementVersionAcceptee"`
 	AvertissementAccepteLe       time.Time `json:"avertissementAccepteLe"`
-	ParDefaut                    bool      `json:"parDefaut"`         // compte par défaut, sans mot de passe (RG-CPT-17)
-	Libelle                      string    `json:"libelle,omitempty"` // anonyme_<6 chiffres> (RG-CPT-18)
+	ParDefaut                    bool      `json:"parDefaut"`                // compte par défaut, sans mot de passe (RG-CPT-17)
+	Libelle                      string    `json:"libelle,omitempty"`        // anonyme_<6 chiffres> (RG-CPT-18)
+	EmailsRestants               *int      `json:"emailsRestants,omitempty"` // compte par défaut : e-mails encore permis aujourd'hui (RG-CPT-20)
 }
 
 func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
@@ -399,6 +400,10 @@ func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard,
 		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle)
 	p.EmailVerifie = verifie != nil
+	if err == nil && p.ParDefaut {
+		n := a.emailsRestants(ctx, id)
+		p.EmailsRestants = &n
+	}
 	return p, err
 }
 

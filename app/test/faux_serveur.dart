@@ -54,6 +54,7 @@ class FauxServeurNautiLink {
   /// Compte par défaut, sans mot de passe (RG-CPT-17) ; vide (RG-CPT-22).
   bool parDefaut = false;
   bool parDefautVide = true;
+  int emailsRestants = 20;
   final absorptions = <Map>[];
   final suppressions = <Map>[];
   bool compteSupprime = false;
@@ -620,6 +621,7 @@ class FauxServeurNautiLink {
           'nom': nomNavigateur,
           'parDefaut': parDefaut,
           if (parDefaut) 'libelle': 'anonyme_042917',
+          if (parDefaut) 'emailsRestants': emailsRestants,
           'emailVerifie': emailVerifie,
           'avecMotDePasse': avecMotDePasse,
           'telephone': ?telephoneNavigateur,
