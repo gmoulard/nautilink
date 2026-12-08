@@ -92,11 +92,17 @@ Le schéma est créé puis mis à jour au démarrage ([`migrations.go`](migratio
 
 ### Consulter la base sur le Pi (pgAdmin, psql)
 
-Par tunnel SSH seulement (D-270) : le service `base` de [`compose.yaml`](compose.yaml) publie le port 5432 sur `127.0.0.1` du Pi, jamais sur le réseau ni sur internet.
+Par tunnel SSH (D-270) ou par le VPN WireGuard de pi-appliance (D-271), jamais directement par internet : le service `base` de [`compose.yaml`](compose.yaml) publie le port 5432 sur `127.0.0.1` du Pi et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée dans `.env`, sur cette adresse du Pi dans le réseau de la maison.
 
 1. Une seule fois : remplacer le mot de passe par défaut. Poser `NAUTILINK_BASE_MOT_DE_PASSE` (lettres et chiffres) dans le `.env` du service, puis, le volume existant déjà, `docker compose exec base psql -U nautilink -c "ALTER USER nautilink PASSWORD '<nouveau>'"` et `docker compose up -d`.
 2. Accès SSH au Pi par clé, depuis la machine qui porte pgAdmin (sur internet : port SSH renvoyé par la box vers le Pi, mots de passe SSH désactivés).
 3. Dans pgAdmin, « Register > Server » : onglet « Connection », hôte `127.0.0.1`, port `5432`, base `nautilink`, utilisateur `nautilink` et le mot de passe de l'étape 1 ; onglet « SSH Tunnel », hôte `vdl.moulard.org`, port SSH, utilisateur SSH du Pi, « Identity file » (clé privée).
+
+Par le VPN (D-271), au lieu des étapes 2 et 3 :
+
+1. Sur le Pi de NautiLink, installer le service « VPN WireGuard » du Marketplace de pi-appliance (port 51820 en UDP renvoyé par la box), et y ajouter un appareil pour le Pi qui porte pgAdmin (fiche du service, « Appareils ») ; garder sa configuration.
+2. Poser dans le `.env` de NautiLink `NAUTILINK_BASE_ADRESSE_VPN=<adresse du Pi dans le réseau de la maison>` (par exemple `192.168.1.20` ; une adresse fixe, réservée dans la box), puis redémarrer le service.
+3. Dans pgAdmin, relié au VPN par cette configuration : hôte `<adresse du Pi>`, port `5432`, base `nautilink`, utilisateur `nautilink`, sans tunnel SSH.
 
 Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 <utilisateur>@vdl.moulard.org`, puis `psql -h 127.0.0.1 -U nautilink nautilink` sur la machine locale ; ou, sur le Pi, `docker compose exec base psql -U nautilink nautilink`.
 

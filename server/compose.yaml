@@ -18,7 +18,9 @@
 #     l'adresse affichée changerait.
 # Base : joignable par le serveur, sur le réseau interne « base-interne »
 # (sans accès à internet), et depuis le Pi lui-même sur 127.0.0.1:5432, pour
-# pgAdmin par tunnel SSH (D-270) ; aucun port ouvert sur le réseau. Mot de passe « nautilink » par
+# pgAdmin par tunnel SSH (D-270), et, si NAUTILINK_BASE_ADRESSE_VPN est posée
+# dans .env, sur cette adresse du Pi pour pgAdmin par le VPN WireGuard (D-271) ;
+# jamais sur internet. Mot de passe « nautilink » par
 # défaut, remplaçable par NAUTILINK_BASE_MOT_DE_PASSE dans .env (lettres et
 # chiffres seulement : il entre tel quel dans l'URL ; fixé à la création du
 # volume, le changer ensuite demande ALTER USER dans la base).
@@ -136,8 +138,11 @@ services:
 
   # PostgreSQL propre à NautiLink (D-130), sur le réseau interne partagé avec
   # le serveur. Sauvegarde du volume : Q-85.
-  # Administration à distance (pgAdmin, psql) par tunnel SSH seulement (D-270) :
-  # port 5432 publié sur 127.0.0.1 du Pi, jamais sur le réseau ni sur internet.
+  # Administration à distance (pgAdmin, psql) par tunnel SSH (D-270) : port
+  # 5432 publié sur 127.0.0.1 du Pi ; ou par le VPN WireGuard de pi-appliance
+  # (D-271) : port publié aussi sur NAUTILINK_BASE_ADRESSE_VPN, adresse du Pi
+  # dans le réseau de la maison. Jamais sur internet (port 5432 non renvoyé
+  # par la box).
   # Le réseau « base-admin », que la base est seule à rejoindre, porte ce port
   # (Docker ne publie pas de port par un réseau « internal »). Dans pgAdmin :
   # hôte 127.0.0.1, port 5432, base et utilisateur nautilink ; onglet
@@ -162,6 +167,10 @@ services:
       - base-admin
     ports:
       - "127.0.0.1:5432:5432"
+      # Accès par le VPN WireGuard de pi-appliance (D-271) : adresse du Pi dans
+      # le réseau de la maison (par exemple 192.168.1.20), posée dans .env.
+      # Vide : 127.0.0.2, une autre adresse locale du Pi, injoignable du réseau.
+      - "${NAUTILINK_BASE_ADRESSE_VPN:-127.0.0.2}:5432:5432"
     mem_limit: 256m
     security_opt:
       - no-new-privileges:true
