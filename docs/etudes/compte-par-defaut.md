@@ -1,6 +1,6 @@
 # Étude — Compte par défaut, sans mot de passe
 
-Statut : tranché le 2026-12-08 par [D-264](../07-decisions.md#d-264) (règles [RG-CPT-17](../02-regles-metier.md#rg-cpt-17) à [RG-CPT-24](../02-regles-metier.md#rg-cpt-24)) ; reste [Q-96](../06-questions-ouvertes.md#q-96). Les règles font foi sur cette étude.
+Statut : tranché le 2026-12-08 par [D-264](../07-decisions.md#d-264) (règles [RG-CPT-17](../02-regles-metier.md#rg-cpt-17) à [RG-CPT-24](../02-regles-metier.md#rg-cpt-24)) , puis [D-265](../07-decisions.md#d-265) (SOS sans nom, premier lancement sans Internet). Les règles font foi sur cette étude.
 
 Rédigée le 2026-12-08, à la demande du porteur du projet.
 

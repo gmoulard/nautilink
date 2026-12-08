@@ -104,9 +104,3 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Cas : les SMS ne partent que du téléphone Android ([RG-COM-01](02-regles-metier.md#rg-com-01)) ; un SOS déclenché depuis un iPhone ou l'Application web n'envoie donc pas de SMS aux amis (RG-IOS-02).
 - Prestataire choisi par le porteur du projet (2026-12-07) si le serveur envoie un jour des SMS : Octopush ([tarifs SMS France](https://www.octopush.com/tarifs/tarifs-sms-france/)). Étude et autres options : [sms-serveur.md](etudes/sms-serveur.md).
 - Proposition (non validée) : le serveur envoie un SMS aux amis pour un SOS seulement, quand le SMS n'est pas parti du téléphone (iPhone, Application web) ; jamais pour les positions, trop coûteuses.
-
-### <a id="q-96"></a>Q-96 — Compte par défaut : SOS sans nom, premier lancement sans Internet
-
-- Priorité : avant le développement du compte par défaut ([D-264](07-decisions.md#d-264)).
-- Cas : le nom n'est demandé qu'avant le premier envoi aux amis ([RG-CPT-19](02-regles-metier.md#rg-cpt-19)), mais un SOS n'est jamais bloqué ([RG-SOS-03](02-regles-metier.md#rg-sos-03)) : que disent les SMS et e-mails d'un SOS envoyé sans nom ? Et au premier lancement sans Internet, le serveur ne peut pas créer le compte ([RG-CPT-17](02-regles-metier.md#rg-cpt-17)).
-- Proposition (non validée) : SOS sans nom signé « Un utilisateur de NautiLink » suivi du téléphone s'il est connu ; sans Internet au premier lancement, l'application s'ouvre quand même (SOS par SMS possible sur Android, mais pas d'ami tant que le compte n'existe pas) et crée le compte au retour du réseau.
