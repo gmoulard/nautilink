@@ -269,7 +269,7 @@ void main() {
 
   testWidgets(
     'un seul bateau : nom modifiable sur « Démarrer navigation », sans '
-    'encadré d'avertissement (D-280)',
+    "encadré d'avertissement (D-280)",
     (tester) async {
       serveur.unSeulBateau = true;
       await connecter(tester);
