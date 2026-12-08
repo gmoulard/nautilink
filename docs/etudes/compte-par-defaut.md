@@ -117,6 +117,21 @@ L'identifiant `anonyme_<numéro aléatoire>` ne doit **jamais** servir de preuve
 
 Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porteur du projet ; B seulement si le prestataire SMS de [Q-94](../06-questions-ouvertes.md#q-94) est mis en place pour une autre raison.
 
+## 5 bis. Réponses du porteur du projet (2026-12-08)
+
+| Question | Réponse | Remarque |
+|---|---|---|
+| Garde-fou des envois (§5, questions 5 et 7) | Compte sans mot de passe : 2 amis au plus ; 20 e-mails par jour envoyés par le serveur (les SMS partis de la carte SIM d'Android ne sont pas limités) ; créations de comptes sans mot de passe limitées par adresse IP et par jour | Pas de limite stricte d'un compte par IP : une même adresse est souvent partagée (Wi-Fi d'un port, opérateurs mobiles). Nombre de créations par IP et par jour à fixer (proposition : 5). |
+| SOS (question 6) | Au plus 5 SOS envoyés par e-mail par jour | Compteur à part des 20 e-mails ; le SOS par SMS d'Android n'est pas limité. |
+| Mobile et Web (question 11) | Mot de passe obligatoire pour retrouver le compte sur un second support | Pas d'appairage par code. |
+| Adresse déjà prise (question 14) | Le navigateur choisit (fusion ou ancien compte seul), après validation par un lien envoyé à cette adresse | Le lien prouve qu'il possède le compte existant. |
+| Quota (question 17) | Même quota que les autres comptes | Contournement par réinstallation accepté. |
+| Application web (question 1) | Le compte par défaut existe aussi sur l'Application web | Proposition (non validée) : créé au premier geste utile (« Démarrer navigation », « Ajouter un ami », SOS), avec défi anti-robot ; avertissement sur l'effacement par le navigateur Internet. |
+| Bateau (question 3) | Bateau créé d'office | Nom proposé : « Mon bateau », renommable ; il devient le bateau du téléphone ([RG-BAT-05](../02-regles-metier.md#rg-bat-05)). |
+| Purge (question 19) | Compte sans mot de passe vide (sans ami ni navigation ; le bateau créé d'office ne compte pas) : supprimé après 30 jours ; les autres après 1 an sans activité | Prévenir avant ? Pas d'e-mail : par SMS au téléphone du profil, ou par notification push. |
+| Abonnement (question 18) | Mot de passe exigé avant « S'abonner » | |
+| Rappel (question 13) | Quand une limite est atteinte (3e ami, 21e e-mail du jour) et bandeau permanent sur l'accueil et dans « Paramètres » | Jamais imposé, sauf pour un second support, pour l'abonnement et au-delà des limites. |
+
 ## 6. Parcours proposé (non validé)
 
 ```mermaid
@@ -130,16 +145,13 @@ flowchart TD
     G -- non --> H[Saisie du nom et du téléphone]
     H --> I
     G -- oui --> I{Bateau ?}
-    I -- non --> J[Fiche bateau minimale : nom]
+    I -- non --> J[« Mon bateau » créé d'office]
     J --> K
     I -- oui --> K[Amis à alerter, démarrage]
-    K --> M[Fin de navigation]
-    M --> N[« Créer un compte pour garder vos navigations »]
-    N -- plus tard --> E
-    N -- oui --> O[E-mail et mot de passe, ou Google, ou Apple]
+    E -. bandeau permanent, limite atteinte,<br/>second support, abonnement .-> O[« Ajouter un mot de passe » :<br/>e-mail et mot de passe, ou Google, ou Apple]
     O --> P{Adresse déjà connue ?}
     P -- non --> Q[Compte complété, même identifiant, lien de confirmation]
-    P -- oui --> R[Fusion ou refus : à décider]
+    P -- oui --> R[Lien envoyé à l'adresse, puis choix :<br/>fusionner ou garder l'ancien compte seul]
 ```
 
 ## 7. Questions à trancher
@@ -148,15 +160,15 @@ Les questions sont reprises dans [Q-95](../06-questions-ouvertes.md#q-95).
 
 **Périmètre**
 
-1. Le compte par défaut est-il créé aussi sur l'Application web (où les robots et l'effacement du stockage sont les plus probables), et alors à la première visite ou au premier geste utile ?
+1. (répondu, §5 bis) Le compte par défaut est-il créé aussi sur l'Application web (où les robots et l'effacement du stockage sont les plus probables), et alors à la première visite ou au premier geste utile ?
 2. Que peut faire un compte par défaut : tout (navigations, journal, photos, notes vocales, export, amis, abonnement) ou une partie ?
-3. Pour démarrer une navigation, nom et téléphone obligatoires ; faut-il aussi une fiche bateau, ou un bateau créé d'office (« Mon bateau ») ?
+3. (répondu, §5 bis) Pour démarrer une navigation, nom et téléphone obligatoires ; faut-il aussi une fiche bateau, ou un bateau créé d'office (« Mon bateau ») ?
 4. Le téléphone du navigateur est-il obligatoire même sur iPhone et sur le Web, où il ne sert qu'à l'afficher aux amis ?
 
 **E-mails et SMS**
 
-5. Quel garde-fou pour les e-mails envoyés par le serveur (§5 : A, B, C, D, ou une combinaison) ?
-6. Le SOS par e-mail part-il toujours, quel que soit le garde-fou ?
+5. (répondu, §5 bis) Quel garde-fou pour les e-mails envoyés par le serveur (§5 : A, B, C, D, ou une combinaison) ?
+6. (répondu, §5 bis) Le SOS par e-mail part-il toujours, quel que soit le garde-fou ?
 7. Les invitations (« Ajouter un ami » qui envoie un e-mail ou un SMS) sont-elles permises au compte par défaut ?
 8. Faut-il vérifier le téléphone par un code SMS (prestataire payant, [Q-94](../06-questions-ouvertes.md#q-94)) ?
 9. Quel nom l'ami voit-il dans les SMS et les e-mails : le nom saisi seul, ou le nom suivi d'une mention « (compte non vérifié) » ?
@@ -164,21 +176,21 @@ Les questions sont reprises dans [Q-95](../06-questions-ouvertes.md#q-95).
 **Identifiant et supports**
 
 10. L'identifiant `anonyme_<numéro>` est-il montré au navigateur (et où), ou seulement interne ?
-11. Le même navigateur sur le téléphone et sur le Web : deux comptes séparés, ou appairage par un code ou un QR code ?
+11. (répondu, §5 bis) Le même navigateur sur le téléphone et sur le Web : deux comptes séparés, ou appairage par un code ou un QR code ?
 12. Sur iPhone, garder le compte par défaut dans le trousseau pour le retrouver après une réinstallation ?
 
 **Conversion**
 
-13. À quel moment proposer d'ajouter un mot de passe : jamais imposée, après la première navigation, après N navigations, au bout de N jours, à l'abonnement ?
-14. Si l'adresse choisie appartient déjà à un compte : fusion des deux comptes, refus (« Cette adresse a déjà un compte »), ou choix laissé au navigateur ?
+13. (répondu, §5 bis) À quel moment proposer d'ajouter un mot de passe : jamais imposée, après la première navigation, après N navigations, au bout de N jours, à l'abonnement ?
+14. (répondu, §5 bis) Si l'adresse choisie appartient déjà à un compte : fusion des deux comptes, refus (« Cette adresse a déjà un compte »), ou choix laissé au navigateur ?
 15. Se connecter à un compte complet sur un téléphone qui porte un compte par défaut : fusionner, ou perdre le compte par défaut après avertissement ?
 16. La conversion par Google ou Apple est-elle permise comme par e-mail ?
 
 **Quota, abonnement, données**
 
-17. Le quota gratuit (24 h sur 7 jours) s'applique-t-il tel quel, ou un quota plus petit pour le compte par défaut ?
-18. Un compte par défaut peut-il s'abonner (15 € pour 10 ans), au risque de perdre l'abonnement avec le téléphone ?
-19. Au bout de combien de temps sans activité un compte par défaut est-il supprimé, et le navigateur est-il prévenu (il n'a pas d'e-mail : SMS ? notification ?) ?
+17. (répondu, §5 bis) Le quota gratuit (24 h sur 7 jours) s'applique-t-il tel quel, ou un quota plus petit pour le compte par défaut ?
+18. (répondu, §5 bis) Un compte par défaut peut-il s'abonner (15 € pour 10 ans), au risque de perdre l'abonnement avec le téléphone ?
+19. (répondu, §5 bis) Au bout de combien de temps sans activité un compte par défaut est-il supprimé, et le navigateur est-il prévenu (il n'a pas d'e-mail : SMS ? notification ?) ?
 20. Le compte par défaut peut-il être ami d'un autre navigateur et suivre ses navigations dans l'application, ou seulement par le lien public ?
 
 **Parcours et textes**
