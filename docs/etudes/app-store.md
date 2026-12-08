@@ -267,7 +267,7 @@ En français, pour mémoire : NautiLink aide les plaisanciers à partager leurs 
 4. Choisir la publication : « Publier automatiquement cette version » ou « manuellement » après l'acceptation.
 5. Réponse d'Apple en général en 1 à 3 jours, dans « Centre de résolution » en cas de refus : y répondre ou corriger puis renvoyer un build (relancer le workflow).
 
-Les versions suivantes, par GitHub ([D-269](../07-decisions.md#d-269)) : changer la version dans `app/pubspec.yaml` et réécrire les nouveautés dans `docs/textes/app-store-nouveautes/fr.txt` et `en.txt`, pousser sur `main` (le workflow « AppIphoneIPA » envoie le build), puis poser l'étiquette de la version :
+Les versions suivantes, par GitHub ([D-269](../07-decisions.md#d-269)) : changer la version dans `app/pubspec.yaml` (avec la ligne « Application mobile » du tableau « Versions » du `README.md`, d'où le workflow tire les nouveautés, sans autre fichier à écrire, [D-273](../07-decisions.md#d-273)), pousser sur `main` (le workflow « AppIphoneIPA » envoie le build), puis poser l'étiquette de la version :
 
 ```bash
 git tag app-v0.5.52 && git push origin app-v0.5.52

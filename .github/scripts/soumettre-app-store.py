@@ -8,8 +8,10 @@ ou « Admin » : le rôle « Developer » ne peut ni créer ni soumettre une ver
 1. attend que le build voulu soit traité par Apple (état VALID) ;
 2. crée la version de l'App Store (numéro de app/pubspec.yaml), ou reprend
    celle en préparation ou refusée ;
-3. écrit « Nouveautés de cette version » dans chaque langue de la fiche, à
-   partir de docs/textes/app-store-nouveautes/<langue>.txt ;
+3. écrit « Nouveautés de cette version » dans chaque langue de la fiche, sans
+   fichier à écrire : tirées de la ligne « Application mobile » du tableau
+   « Versions » du README.md (une entrée par version sortie depuis la dernière
+   publiée, d'après docs/09-versions.md) ; en anglais, un texte court ;
 4. joint le build, choisit la publication automatique après acceptation ;
 5. soumet à la vérification (sauf SOUMETTRE=0 : tout est préparé, rien n'est
    soumis).
@@ -19,7 +21,7 @@ Variables d'environnement :
   BUNDLE_ID          identifiant de l'application (org.moulard.nautilink)
   VERSION            numéro de version (0.5.52)
   BUILD              numéro de build attendu ; vide : le dernier build de VERSION
-  NOUVEAUTES         dossier des textes « Nouveautés »
+  README, MATRICE    README.md et docs/09-versions.md (défaut : ces chemins)
   SOUMETTRE          1 (défaut) pour soumettre, 0 pour tout préparer sans soumettre
   ATTENTE_MINUTES    durée maximale d'attente du build (défaut 90)
 """
@@ -27,6 +29,7 @@ Variables d'environnement :
 import base64
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -193,6 +196,8 @@ def preparer_version(api, app_id, version):
         if v["attributes"]["versionString"] == version and etat(v) in PUBLIEES:
             note("App Store", f"version {version} déjà publiée sur l'App Store : rien à faire")
             sys.exit(0)
+    publiees = [v["attributes"]["versionString"] for v in versions if etat(v) in PUBLIEES]
+    publiee = max(publiees, key=lambda x: cle_version(x) or (0,), default=None)
     for v in versions:
         if etat(v) in EN_COURS:
             erreur(
@@ -208,7 +213,7 @@ def preparer_version(api, app_id, version):
             f"/v1/appStoreVersions/{modifiable['id']}",
             {"data": {"type": "appStoreVersions", "id": modifiable["id"], "attributes": attributs}},
         )
-        return modifiable["id"]
+        return modifiable["id"], publiee
     print(f"Création de la version {version}", flush=True)
     cree = api.post(
         "/v1/appStoreVersions",
@@ -220,42 +225,91 @@ def preparer_version(api, app_id, version):
             }
         },
     )
-    return cree["data"]["id"]
+    return cree["data"]["id"], publiee
 
 
-def texte_nouveautes(dossier, langue):
-    """Fichier <langue>.txt (fr-FR.txt), sinon <langue courte>.txt (fr.txt)."""
-    for nom in (langue, langue.split("-")[0]):
-        f = Path(dossier) / f"{nom}.txt"
-        if f.is_file():
-            texte = "\n".join(
-                l for l in f.read_text(encoding="utf-8").splitlines() if not l.startswith("#")
-            ).strip()
-            if len(texte) > 4000:
-                erreur(f"{f} : {len(texte)} caractères, 4000 au plus pour l'App Store")
-            return f, texte
-    return None, ""
+def cle_version(texte):
+    """« 0.5.48 (compte par défaut) » -> (0, 5, 48) ; None si ce n'est pas une version."""
+    m = re.match(r"\s*(\d+)\.(\d+)\.(\d+)", texte or "")
+    return tuple(int(x) for x in m.groups()) if m else None
 
 
-def ecrire_nouveautes(api, version_id, dossier):
+def versions_depuis(matrice, publiee, version):
+    """Nombre de versions de l'application de la matrice de docs/09-versions.md
+    après la version publiée sur l'App Store, jusqu'à VERSION comprise (1 au moins,
+    1 aussi quand aucune n'est encore publiée)."""
+    if not publiee:
+        return 1
+    haut = cle_version(version)
+    bas = cle_version(publiee)
+    vues = set()
+    if Path(matrice).is_file():
+        for ligne in Path(matrice).read_text(encoding="utf-8").splitlines():
+            cases = [c.strip() for c in ligne.strip().strip("|").split("|")]
+            if len(cases) < 6 or not re.match(r"\d{4}-\d{2}-\d{2}$", cases[0]):
+                continue
+            v = cle_version(cases[3])
+            if v and bas and bas < v <= haut:
+                vues.add(v)
+    return max(1, len(vues))
+
+
+def nettoyer(segment):
+    """Retire les renvois (D-262, RG-IOS-02, TODO-5.46), le code et les liens Markdown."""
+    s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", segment)
+    s = s.replace("`", "")
+    ref = r"(?:D-\d+|RG-[A-Z]+-\d+|TODO-[\d.]+|Q-\d+)"
+    s = re.sub(r"\s*\((?:[^()]*?\b" + ref + r"\b[^()]*?)\)", "", s)
+    s = re.sub(r"\b" + ref + r"\b", "", s)
+    s = re.sub(r"\s+([,;.])", r"\1", s)
+    s = re.sub(r"\s{2,}", " ", s).strip(" ;,")
+    return s[:1].upper() + s[1:] if s else s
+
+
+def textes_nouveautes(readme, matrice, version, publiee):
+    """« Nouveautés de cette version », tirées du dépôt, sans fichier à écrire :
+    colonne « Modifications majeures » de la ligne « Application mobile » du
+    tableau « Versions » du README (mise à jour à chaque version, CLAUDE.md),
+    un segment « avant : » par version sortie depuis la dernière publiée.
+    Renvoie {"fr": ..., "en": ...}."""
+    ligne = next(
+        (l for l in Path(readme).read_text(encoding="utf-8").splitlines()
+         if l.startswith("| Application mobile")),
+        None,
+    )
+    if not ligne:
+        erreur(f"{readme} : ligne « Application mobile » du tableau « Versions » introuvable")
+    cases = [c.strip() for c in ligne.strip().strip("|").split("|")]
+    segments = [nettoyer(x) for x in re.split(r"\s*;\s*avant\s*:\s*", cases[2])]
+    segments = [x for x in segments if x]
+    n = versions_depuis(matrice, publiee, version)
+    fr = ""
+    for seg in segments[:n]:
+        essai = (fr + "\n" if fr else "") + "- " + seg
+        if len(essai) > 3900:
+            break
+        fr = essai
+    if not fr:
+        fr = "- Corrections et améliorations."
+    fr = f"Version {version}\n" + fr
+    en = (
+        f"Version {version}: improvements and fixes.\n"
+        "Details (in French): https://github.com/gmoulard/nautilink#versions"
+    )
+    return {"fr": fr, "en": en}
+
+
+def ecrire_nouveautes(api, version_id, textes):
     locs = api.get(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations", limit=50)["data"]
-    manquantes = []
     for loc in locs:
         langue = loc["attributes"]["locale"]
-        fichier, texte = texte_nouveautes(dossier, langue)
-        if not texte:
-            manquantes.append(langue)
-            continue
+        # Le français pour le français, l'anglais pour toutes les autres langues.
+        texte = textes["fr"] if langue.split("-")[0] == "fr" else textes["en"]
         api.patch(
             f"/v1/appStoreVersionLocalizations/{loc['id']}",
             {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": texte}}},
         )
-        print(f"Nouveautés {langue} : {fichier}", flush=True)
-    if manquantes:
-        erreur(
-            "pas de texte « Nouveautés » pour : " + ", ".join(manquantes)
-            + f" (fichiers attendus dans {dossier}, par exemple {manquantes[0].split('-')[0]}.txt)"
-        )
+        print(f"Nouveautés {langue} :\n{texte}", flush=True)
 
 
 def joindre_build(api, version_id, build_id):
@@ -312,7 +366,7 @@ def soumettre(api, app_id, version_id):
 
 
 def main():
-    for nom in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "VERSION", "BUNDLE_ID", "NOUVEAUTES"):
+    for nom in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "VERSION", "BUNDLE_ID"):
         if not os.environ.get(nom):
             erreur(f"variable {nom} absente")
     version = os.environ["VERSION"]
@@ -323,8 +377,11 @@ def main():
     api = Api()
     app_id = trouver_app(api, os.environ["BUNDLE_ID"])
     build_id, numero_vu = attendre_build(api, app_id, version, numero, minutes)
-    version_id = preparer_version(api, app_id, version)
-    ecrire_nouveautes(api, version_id, os.environ["NOUVEAUTES"])
+    version_id, publiee = preparer_version(api, app_id, version)
+    textes = textes_nouveautes(
+        os.environ.get("README", "README.md"), os.environ.get("MATRICE", "docs/09-versions.md"), version, publiee
+    )
+    ecrire_nouveautes(api, version_id, textes)
     joindre_build(api, version_id, build_id)
     if not a_soumettre:
         note(

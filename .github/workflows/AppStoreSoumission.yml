@@ -5,9 +5,10 @@ name: AppStoreSoumission
 # et envoyé à App Store Connect par le workflow « AppIphoneIPA » à chaque push
 # sur main qui touche app/ (D-194) ; celui-ci ne construit rien : il attend que
 # le build soit traité par Apple, crée la version de l'App Store (ou reprend
-# celle en préparation ou refusée), écrit « Nouveautés de cette version » à
-# partir de docs/textes/app-store-nouveautes/<langue>.txt, joint le build,
-# choisit la publication automatique après acceptation et soumet.
+# celle en préparation ou refusée), écrit « Nouveautés de cette version » sans
+# fichier à écrire (tirées de la ligne « Application mobile » du tableau
+# « Versions » du README.md, D-273), joint le dernier build reçu, choisit la
+# publication automatique après acceptation et soumet.
 #
 # Déclenchement :
 #   - étiquette « app-v<version> » poussée sur un commit de main, par exemple
@@ -91,7 +92,6 @@ jobs:
           BUNDLE_ID: org.moulard.nautilink
           VERSION: ${{ steps.v.outputs.version }}
           BUILD: ${{ steps.v.outputs.build }}
-          NOUVEAUTES: docs/textes/app-store-nouveautes
           SOUMETTRE: ${{ (github.event_name == 'push' || inputs.soumettre) && '1' || '0' }}
           ATTENTE_MINUTES: "90"
         run: python3 .github/scripts/soumettre-app-store.py
