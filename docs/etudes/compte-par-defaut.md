@@ -1,6 +1,6 @@
 # Étude — Compte par défaut, sans mot de passe
 
-Statut : étude, rien de décidé ; question ouverte [Q-95](../06-questions-ouvertes.md#q-95).
+Statut : étude ; toutes les questions ont reçu une réponse du porteur du projet le 2026-12-08 (§5 bis), à traduire en décision et en règles ; question ouverte [Q-95](../06-questions-ouvertes.md#q-95).
 
 Rédigée le 2026-12-08, à la demande du porteur du projet.
 
@@ -126,11 +126,25 @@ Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porte
 | Mobile et Web (question 11) | Mot de passe obligatoire pour retrouver le compte sur un second support | Pas d'appairage par code. |
 | Adresse déjà prise (question 14) | Le navigateur choisit (fusion ou ancien compte seul), après validation par un lien envoyé à cette adresse | Le lien prouve qu'il possède le compte existant. |
 | Quota (question 17) | Même quota que les autres comptes | Contournement par réinstallation accepté. |
-| Application web (question 1) | Le compte par défaut existe aussi sur l'Application web | Proposition (non validée) : créé au premier geste utile (« Démarrer navigation », « Ajouter un ami », SOS), avec défi anti-robot ; avertissement sur l'effacement par le navigateur Internet. |
+| Application web (question 1) | Le compte par défaut existe aussi sur l'Application web | Avertissement sur l'effacement par le navigateur Internet. |
 | Bateau (question 3) | Bateau créé d'office | Nom proposé : « Mon bateau », renommable ; il devient le bateau du téléphone ([RG-BAT-05](../02-regles-metier.md#rg-bat-05)). |
 | Purge (question 19) | Compte sans mot de passe vide (sans ami ni navigation ; le bateau créé d'office ne compte pas) : supprimé après 30 jours ; les autres après 1 an sans activité | Prévenir avant ? Pas d'e-mail : par SMS au téléphone du profil, ou par notification push. |
 | Abonnement (question 18) | Mot de passe exigé avant « S'abonner » | |
-| Rappel (question 13) | Quand une limite est atteinte (3e ami, 21e e-mail du jour) et bandeau permanent sur l'accueil et dans « Paramètres » | Jamais imposé, sauf pour un second support, pour l'abonnement et au-delà des limites. |
+| Rappel (question 13) | Quand une limite est atteinte (3e ami, 21e e-mail du jour, 6e SOS par e-mail du jour) et bandeau permanent sur l'accueil et dans « Paramètres » | Jamais imposé, sauf pour un second support, pour l'abonnement et au-delà des limites. |
+| Fonctions (question 2) | Tout, dans les limites ci-dessus | Journal, photos, notes vocales, exports, log de nav, paramètres. |
+| Téléphone du navigateur (question 4) | Facultatif : seul le nom est obligatoire pour le premier envoi aux amis | Le téléphone est proposé (rappel par les amis, copie des SMS sur Android, [RG-SMS-08](../02-regles-metier.md#rg-sms-08)), sans être exigé. |
+| Invitations (question 7) | Permises, dans la limite des 2 amis ; l'e-mail d'invitation compte dans les 20 e-mails par jour | |
+| Code SMS (question 8) | Non | Pas de prestataire SMS pour cela ([Q-94](../06-questions-ouvertes.md#q-94)). |
+| Nom vu par l'ami (question 9) | Le nom saisi seul | Comme pour un compte avec mot de passe. |
+| Identifiant `anonyme_…` (question 10) | Montré dans « Paramètres » (« Mon compte ») seulement | Pour le citer à l'assistance ; jamais envoyé aux amis ; ne permet pas de se connecter. |
+| Trousseau de l'iPhone (question 12) | Oui | Réinstaller l'application sur le même iPhone retrouve le compte. |
+| Connexion à un compte existant sur un appareil qui a un compte par défaut (questions 15 et 23) | Compte par défaut vide : effacé sans question ; sinon, le navigateur choisit de le fusionner dans le compte existant ou de l'abandonner après avertissement | |
+| Google ou Apple (question 16) | Permis pour protéger le compte, comme à la connexion | |
+| Suivre et accepter une invitation (questions 20 et 24) | Oui aux deux : sans mot de passe, on peut suivre un ami dans l'application et accepter une invitation, le lien d'invitation servant de preuve | |
+| Prévenir avant la purge (question 19) | Notification push, 30 jours puis 7 jours avant | |
+| Libellés (question 21) | « Protéger mon compte » ; au premier lancement, lien « Se connecter » | |
+| Bandeau (question 22) | « Compte sans mot de passe : perdu si vous changez de téléphone. Protéger mon compte » | Sur l'accueil et dans « Paramètres ». |
+| Application web (question 1, suite) | Compte créé au premier geste utile (« Démarrer navigation », « Ajouter un ami », SOS), avec défi anti-robot | Les simples visiteurs ne créent rien. |
 
 ## 6. Parcours proposé (non validé)
 
@@ -138,11 +152,11 @@ Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porte
 flowchart TD
     A[Premier lancement] --> B[Avertissement bêta accepté]
     B --> D[Compte par défaut créé d'office par le serveur<br/>libellé anonyme_123456]
-    B -. « J'ai déjà un compte » .-> L[Connexion : parcours actuel]
+    B -. « Se connecter » .-> L[Connexion : parcours actuel]
     D --> E[Accueil : SOS disponible]
     E --> F[« Démarrer navigation »]
-    F --> G{Nom et téléphone connus ?}
-    G -- non --> H[Saisie du nom et du téléphone]
+    F --> G{Nom connu ?}
+    G -- non --> H[Saisie du nom, téléphone facultatif]
     H --> I
     G -- oui --> I{Bateau ?}
     I -- non --> J[« Mon bateau » créé d'office]
@@ -161,41 +175,41 @@ Les questions sont reprises dans [Q-95](../06-questions-ouvertes.md#q-95).
 **Périmètre**
 
 1. (répondu, §5 bis) Le compte par défaut est-il créé aussi sur l'Application web (où les robots et l'effacement du stockage sont les plus probables), et alors à la première visite ou au premier geste utile ?
-2. Que peut faire un compte par défaut : tout (navigations, journal, photos, notes vocales, export, amis, abonnement) ou une partie ?
+2. (répondu, §5 bis) Que peut faire un compte par défaut : tout (navigations, journal, photos, notes vocales, export, amis, abonnement) ou une partie ?
 3. (répondu, §5 bis) Pour démarrer une navigation, nom et téléphone obligatoires ; faut-il aussi une fiche bateau, ou un bateau créé d'office (« Mon bateau ») ?
-4. Le téléphone du navigateur est-il obligatoire même sur iPhone et sur le Web, où il ne sert qu'à l'afficher aux amis ?
+4. (répondu, §5 bis) Le téléphone du navigateur est-il obligatoire même sur iPhone et sur le Web, où il ne sert qu'à l'afficher aux amis ?
 
 **E-mails et SMS**
 
 5. (répondu, §5 bis) Quel garde-fou pour les e-mails envoyés par le serveur (§5 : A, B, C, D, ou une combinaison) ?
 6. (répondu, §5 bis) Le SOS par e-mail part-il toujours, quel que soit le garde-fou ?
-7. Les invitations (« Ajouter un ami » qui envoie un e-mail ou un SMS) sont-elles permises au compte par défaut ?
-8. Faut-il vérifier le téléphone par un code SMS (prestataire payant, [Q-94](../06-questions-ouvertes.md#q-94)) ?
-9. Quel nom l'ami voit-il dans les SMS et les e-mails : le nom saisi seul, ou le nom suivi d'une mention « (compte non vérifié) » ?
+7. (répondu, §5 bis) Les invitations (« Ajouter un ami » qui envoie un e-mail ou un SMS) sont-elles permises au compte par défaut ?
+8. (répondu, §5 bis) Faut-il vérifier le téléphone par un code SMS (prestataire payant, [Q-94](../06-questions-ouvertes.md#q-94)) ?
+9. (répondu, §5 bis) Quel nom l'ami voit-il dans les SMS et les e-mails : le nom saisi seul, ou le nom suivi d'une mention « (compte non vérifié) » ?
 
 **Identifiant et supports**
 
-10. L'identifiant `anonyme_<numéro>` est-il montré au navigateur (et où), ou seulement interne ?
+10. (répondu, §5 bis) L'identifiant `anonyme_<numéro>` est-il montré au navigateur (et où), ou seulement interne ?
 11. (répondu, §5 bis) Le même navigateur sur le téléphone et sur le Web : deux comptes séparés, ou appairage par un code ou un QR code ?
-12. Sur iPhone, garder le compte par défaut dans le trousseau pour le retrouver après une réinstallation ?
+12. (répondu, §5 bis) Sur iPhone, garder le compte par défaut dans le trousseau pour le retrouver après une réinstallation ?
 
 **Conversion**
 
 13. (répondu, §5 bis) À quel moment proposer d'ajouter un mot de passe : jamais imposée, après la première navigation, après N navigations, au bout de N jours, à l'abonnement ?
 14. (répondu, §5 bis) Si l'adresse choisie appartient déjà à un compte : fusion des deux comptes, refus (« Cette adresse a déjà un compte »), ou choix laissé au navigateur ?
-15. Se connecter à un compte complet sur un téléphone qui porte un compte par défaut : fusionner, ou perdre le compte par défaut après avertissement ?
-16. La conversion par Google ou Apple est-elle permise comme par e-mail ?
+15. (répondu, §5 bis) Se connecter à un compte complet sur un téléphone qui porte un compte par défaut : fusionner, ou perdre le compte par défaut après avertissement ?
+16. (répondu, §5 bis) La conversion par Google ou Apple est-elle permise comme par e-mail ?
 
 **Quota, abonnement, données**
 
 17. (répondu, §5 bis) Le quota gratuit (24 h sur 7 jours) s'applique-t-il tel quel, ou un quota plus petit pour le compte par défaut ?
 18. (répondu, §5 bis) Un compte par défaut peut-il s'abonner (15 € pour 10 ans), au risque de perdre l'abonnement avec le téléphone ?
 19. (répondu, §5 bis) Au bout de combien de temps sans activité un compte par défaut est-il supprimé, et le navigateur est-il prévenu (il n'a pas d'e-mail : SMS ? notification ?) ?
-20. Le compte par défaut peut-il être ami d'un autre navigateur et suivre ses navigations dans l'application, ou seulement par le lien public ?
+20. (répondu, §5 bis) Le compte par défaut peut-il être ami d'un autre navigateur et suivre ses navigations dans l'application, ou seulement par le lien public ?
 
 **Parcours et textes**
 
-21. Libellés : « Protéger mon compte », « Ajouter un mot de passe », « Créer mon accès » pour la conversion ; « J'ai déjà un compte » pour la connexion ?
-22. Quel avertissement afficher sur le risque de perte, et où (accueil, « Paramètres », pied de page) ?
-23. Un compte par défaut resté vide est-il effacé sans question quand on se connecte à un compte existant sur le même appareil ?
-24. L'ami qui installe l'application depuis une invitation accepte-t-il l'invitation avec son compte par défaut, sans mot de passe ?
+21. (répondu, §5 bis) Libellés : « Protéger mon compte », « Ajouter un mot de passe », « Créer mon accès » pour la conversion ; « J'ai déjà un compte » pour la connexion ?
+22. (répondu, §5 bis) Quel avertissement afficher sur le risque de perte, et où (accueil, « Paramètres », pied de page) ?
+23. (répondu, §5 bis) Un compte par défaut resté vide est-il effacé sans question quand on se connecte à un compte existant sur le même appareil ?
+24. (répondu, §5 bis) L'ami qui installe l'application depuis une invitation accepte-t-il l'invitation avec son compte par défaut, sans mot de passe ?
