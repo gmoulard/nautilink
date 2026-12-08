@@ -2,6 +2,8 @@
 
 *Your sea, your safety, your story.*
 
+Français · [English](README.en.md)
+
 - **Site : <https://nautilink.org/>**
 - **TechDoc : https://gmoulard.github.io/NautiLink-techDoc/**
 
@@ -31,11 +33,11 @@ Ce dépôt contient la **spécification fonctionnelle**, le **site de présentat
 
 Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192)) ; les anciennes adresses (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) restent valables et renvoient à leur section (`securite.html` à `memo.html`). Le site ne propose plus les fichiers de l'application ni la démonstration V0 ([D-228](docs/07-decisions.md#d-228)) : <https://nautilink.org/downloads/> et les anciennes adresses des fichiers renvoient vers les Releases GitHub.
 
-L'application iPhone est sur l'App Store ([D-259](docs/07-decisions.md#d-259)) ; l'application Android est en test fermé sur Google Play, testeurs sur demande ([D-268](docs/07-decisions.md#d-268), [guide](docs/etudes/app-store.md)) ; le workflow « AppIphoneIPA » envoie chaque IPA à App Store Connect, et « AppAndroidAPK » construit l'AAB pour Google Play. Quatre workflows ([D-214](docs/07-decisions.md#d-214)) : « AppAndroidAPK » (APK) et « AppIphoneIPA » (IPA) à chaque modification de `app/` sur `main`, « webSite » (image du serveur) à chaque modification de `server/`, « vitrine » (site GitHub Pages) à chaque modification de `site/` et à la fin de « webSite » ; « AppAndroidAPK » et « AppIphoneIPA » publient l'APK et l'IPA d'un même commit dans une même release GitHub ([D-228](docs/07-decisions.md#d-228)) ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions).
+L'application iPhone est sur l'App Store ([D-259](docs/07-decisions.md#d-259)) ; l'application Android est en test fermé sur Google Play, testeurs sur demande ([D-268](docs/07-decisions.md#d-268), [guide](docs/etudes/app-store.md)) ; le workflow « AppIphoneIPA » envoie chaque IPA à App Store Connect, et « AppAndroidAPK » construit l'AAB pour Google Play. Quatre workflows ([D-214](docs/07-decisions.md#d-214)) : « AppAndroidAPK » (APK) et « AppIphoneIPA » (IPA) à chaque modification de `app/` sur `main`, « webSite » (image du serveur) à chaque modification de `server/`, « vitrine » (site GitHub Pages) à chaque modification de `site/` et à la fin de « webSite » ; « AppAndroidAPK » et « AppIphoneIPA » publient l'APK et l'IPA d'un même commit dans une même release GitHub ([D-228](docs/07-decisions.md#d-228)) ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions). Le workflow « AppStoreSoumission » soumet une version à la vérification d'Apple ([D-269](docs/07-decisions.md#d-269), [D-273](docs/07-decisions.md#d-273)).
 
 ## Télécharger et installer l'application mobile
 
-L'application NautiLink pour iPhone est sur l'[App Store](https://apps.apple.com/app/nautilink/id6840381632) ([D-259](docs/07-decisions.md#d-259)) ; celle pour Android n'est pas encore sur Google Play. Chaque nouvelle version du code de la vraie application (branchée sur le serveur de production) est publiée dans les [Releases GitHub](https://github.com/gmoulard/nautilink/releases) du dépôt ([D-228](docs/07-decisions.md#d-228)) ; la plus récente est marquée « Latest ».
+L'application NautiLink pour iPhone est sur l'[App Store](https://apps.apple.com/app/nautilink/id6840381632) ([D-259](docs/07-decisions.md#d-259)) ; celle pour Android n'est pas encore ouverte à tous sur Google Play. Chaque nouvelle version du code de la vraie application (branchée sur le serveur de production) est publiée dans les [Releases GitHub](https://github.com/gmoulard/nautilink/releases) du dépôt ([D-228](docs/07-decisions.md#d-228)) ; la plus récente est marquée « Latest ».
 
 | Fichier | Adresse stable (dernière version) |
 |---|---|
@@ -56,7 +58,7 @@ NautiLink est signée avec une clé fixe ([D-145](docs/07-decisions.md#d-145)) :
 
 ### iPhone
 
-En attendant l'App Store, vous installez NautiLink vous-même depuis un ordinateur (Windows ou Mac), avec votre identifiant Apple habituel : pas besoin de compte payant. Le fichier n'est pas signé : un outil d'installation gratuit, sur l'ordinateur, le signe à votre nom avec votre identifiant Apple, comme Apple l'exige.
+Le plus simple est l'[App Store](https://apps.apple.com/app/nautilink/id6840381632). Sans l'App Store, vous installez NautiLink vous-même depuis un ordinateur (Windows ou Mac), avec votre identifiant Apple habituel : pas besoin de compte payant. Le fichier n'est pas signé : un outil d'installation gratuit, sur l'ordinateur, le signe à votre nom avec votre identifiant Apple, comme Apple l'exige.
 
 1. Sur l'ordinateur, installez [Sideloadly](https://sideloadly.io/) ou [AltStore](https://altstore.io/) en suivant leurs instructions. Sur Windows, ils peuvent demander d'installer aussi iTunes et iCloud.
 2. Sur l'ordinateur, téléchargez <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-ios-non-signe.ipa>.
@@ -83,12 +85,13 @@ Le fichier `SHA256SUMS.txt` de chaque release donne l'empreinte SHA-256 de chacu
 | Site de présentation | 0.0.28 | Cartes « iPhone » et « Android » séparées, liens Google Play du test fermé (D-272) ; avant : Appel aux testeurs Android du test fermé de Google Play, par e-mail (D-268) ; avant : Application iPhone sur l'App Store : bouton « Télécharger dans l'App Store », section « Installer » (D-259) ; avant : Fiches des bateaux et « Log de nav » dans la liste des fonctions (D-252, D-253) ; avant : Largeur dans la fiche bateau des fonctions (D-245) ; avant : Thème clair de l'atelier du look annulé (D-243) ; avant : Thème sombre de D-235 ; avant : Liste des fonctions : « Mes amis » et navigations des amis dans « Navigations enregistrées » (D-234) ; avant : Thème clair bleu de D-232 ; avant : `robots.txt` et `.well-known/security.txt` (contact `contact@nautilink.org`) ; avant : version anglaise sous `/en/`, accueil et mémo (RG-PRM-09, D-231) ; avant : contact de l'offre bêta `contact@nautilink.org` (D-230) de l'APK et de l'IPA ni de démonstration (Releases GitHub, D-228) ; avant : offre bêta : 20 abonnements de 10 ans offerts |
 | Démonstration V0 | 0.0.1 (figée, plus publiée, D-228) | Première démonstration, figée au commit `8ac9c1a` |
 
-Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md).
+Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md). [`README.en.md`](README.en.md) n'en reprend que la première entrée de chaque composant, traduite.
 
 ## Documents
 
 | Fichier | Contenu |
 |---------|---------|
+| [`README.en.md`](README.en.md) | Traduction anglaise de ce README ([D-274](docs/07-decisions.md#d-274)), à modifier en même temps ; le README français fait foi. |
 | [`docs/00-glossaire.md`](docs/00-glossaire.md) | Vocabulaire commun à tous les documents. |
 | [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | Périmètre, architecture, fonctionnalités écran par écran. |
 | [`docs/02-regles-metier.md`](docs/02-regles-metier.md) | Règles détaillées numérotées `RG-…`. **Fait foi en cas d'écart.** |
