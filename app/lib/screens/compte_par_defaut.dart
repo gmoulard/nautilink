@@ -134,7 +134,12 @@ class BandeauCompteParDefaut extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  limite ? l.limitEmails(20) : l.defaultAccountBanner,
+                  limite
+                      // Les SMS ne partent que du téléphone Android (RG-IOS-02).
+                      ? d.canalSms.disponible
+                            ? '${l.limitEmails(20)} ${l.limitEmailsSms}'
+                            : l.limitEmails(20)
+                      : l.defaultAccountBanner,
                 ),
               ),
               TextButton(

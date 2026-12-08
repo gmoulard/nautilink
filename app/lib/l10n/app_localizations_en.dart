@@ -2009,6 +2009,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String limitEmails(int n) {
-    return 'Limit of $n e-mails per day reached: your friends get no more NautiLink e-mails for you today. Text messages still go out.';
+    return 'Limit of $n e-mails per day reached: your friends get no more NautiLink e-mails for you today.';
   }
+
+  @override
+  String get limitEmailsSms => 'Text messages still go out.';
 }

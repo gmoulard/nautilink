@@ -659,6 +659,7 @@
   "absorbAbandon": "Abandonner",
   "absorbAbandonWarning": "Les données du compte sans mot de passe (amis, navigations, journaux) seront perdues. Abandonner quand même ?",
   "deleteAccountDefault": "Compte sans mot de passe : la suppression se confirme sans mot de passe.",
-  "limitEmails": "Limite de {n} e-mails par jour atteinte : vos amis ne reçoivent plus d'e-mail de NautiLink pour vous aujourd'hui. Les SMS partent toujours.",
-  "@limitEmails": {"placeholders": {"n": {"type": "int"}}}
+  "limitEmails": "Limite de {n} e-mails par jour atteinte : vos amis ne reçoivent plus d'e-mail de NautiLink pour vous aujourd'hui.",
+  "@limitEmails": {"placeholders": {"n": {"type": "int"}}},
+  "limitEmailsSms": "Les SMS partent toujours."
 }

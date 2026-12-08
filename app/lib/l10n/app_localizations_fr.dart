@@ -2021,6 +2021,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String limitEmails(int n) {
-    return 'Limite de $n e-mails par jour atteinte : vos amis ne reçoivent plus d\'e-mail de NautiLink pour vous aujourd\'hui. Les SMS partent toujours.';
+    return 'Limite de $n e-mails par jour atteinte : vos amis ne reçoivent plus d\'e-mail de NautiLink pour vous aujourd\'hui.';
   }
+
+  @override
+  String get limitEmailsSms => 'Les SMS partent toujours.';
 }

@@ -3480,8 +3480,14 @@ abstract class AppLocalizations {
   /// No description provided for @limitEmails.
   ///
   /// In fr, this message translates to:
-  /// **'Limite de {n} e-mails par jour atteinte : vos amis ne reçoivent plus d\'e-mail de NautiLink pour vous aujourd\'hui. Les SMS partent toujours.'**
+  /// **'Limite de {n} e-mails par jour atteinte : vos amis ne reçoivent plus d\'e-mail de NautiLink pour vous aujourd\'hui.'**
   String limitEmails(int n);
+
+  /// No description provided for @limitEmailsSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les SMS partent toujours.'**
+  String get limitEmailsSms;
 }
 
 class _AppLocalizationsDelegate

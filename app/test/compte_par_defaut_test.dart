@@ -214,6 +214,8 @@ void main() {
       find.textContaining('Limite de 20 e-mails par jour atteinte'),
       findsOneWidget,
     );
+    // Sans SMS sur ce téléphone (iPhone, RG-IOS-02) : pas de phrase sur les SMS.
+    expect(find.textContaining('SMS'), findsNothing);
     expect(find.text('Protéger mon compte'), findsOneWidget);
   });
 

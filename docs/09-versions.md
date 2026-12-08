@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-08 | 0.2.69 | 0.2.21 (proposition) | 0.5.50 | 0.0.26 | Limite des e-mails : sur iPhone, message sans la phrase sur les SMS (RG-IOS-02). |
 | 2026-12-08 | 0.2.69 | 0.2.21 (proposition) | 0.5.49 | 0.0.26 | Limite des 20 e-mails par jour d'un compte par défaut signalée par l'application : `emailsRestants` dans le profil (RG-CPT-20) ; l'application 0.5.48 reste compatible (elle ignore ce champ). |
 | 2026-12-08 | 0.2.68 | 0.2.20 (proposition) | 0.5.48 | 0.0.26 | Premier lancement sans Internet : « Mon bateau » créé sur le téléphone, son identifiant repris par le serveur à la création du compte (`bateauId`, D-266) ; l'application 0.5.47 reste compatible (sans `bateauId`, le serveur tire l'identifiant). |
 | 2026-12-08 | 0.2.67 | 0.2.19 (proposition) | 0.5.47 (compte par défaut) | 0.0.26 | Application mobile du compte par défaut, sans mot de passe (D-264, D-265) : création d'office au premier lancement, bandeau et « Protéger mon compte », nom demandé avant le premier envoi, « Votre nom » dans le SOS, fusion ou abandon à la connexion, session dans le trousseau de l'iPhone ; demande le serveur 0.2.67 (`POST /v1/comptes/par-defaut`). |
