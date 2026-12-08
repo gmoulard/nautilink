@@ -41,6 +41,7 @@ Deux modes d'emploi pour l'utilisateur : la partie 1 pour l'iPhone (App Store, e
     - [18.1 Test interne](#181-test-interne)
     - [18.2 Test fermé (compte personnel)](#182-test-fermé-compte-personnel)
     - [18.3 Production](#183-production)
+    - [18.4 Envoi par GitHub](#184-envoi-par-github)
   - [19. Une fois l'application acceptée](#19-une-fois-lapplication-acceptée)
   - [20. Risques et questions à trancher avant Google Play](#20-risques-et-questions-à-trancher-avant-google-play)
   - [21. Sources (Google Play)](#21-sources-google-play)
@@ -340,7 +341,7 @@ En place :
 
 Manque :
 
-- **Google Play n'accepte que le format Android App Bundle (`.aab`)** pour une nouvelle application. Le workflow « AppAndroidAPK » le construit avec la clé fixe et le publie dans l'artefact « aab-google-play » de l'exécution (`nautilink<version>-<build>.aab`, hors de la release GitHub) : le télécharger (onglet « Actions », exécution, « Artifacts ») et l'importer à la main dans la Play Console. Le § 13.2 donne la construction à la main ; l'envoi automatique à la Play Console reste à faire (§ 20, question 4) ;
+- **Google Play n'accepte que le format Android App Bundle (`.aab`)** pour une nouvelle application. Le workflow « AppAndroidAPK » le construit avec la clé fixe et le publie dans l'artefact « aab-google-play » de l'exécution (`nautilink<version>-<build>.aab`, hors de la release GitHub) : le télécharger (onglet « Actions », exécution, « Artifacts ») et l'importer à la main dans la Play Console. Le § 13.2 donne la construction à la main ; l'envoi à la Play Console se fait aussi par le workflow « GooglePlaySoumission » (§ 18.4, [D-274](../07-decisions.md#d-274)) ;
 - le compte développeur, l'application dans la Play Console, ses déclarations, l'achat intégré et le compte de service du serveur (§ 12 à § 17).
 
 Ordre à suivre : compte (§ 12), clé et AAB (§ 13), application (§ 14), déclarations (§ 15), fiche (§ 16), achat (§ 17), essais et production (§ 18). Compter une demi-journée pour la saisie, plus **au moins 14 jours d'essai fermé** pour un compte personnel (§ 18.2) et la relecture de Google (quelques heures à 7 jours, souvent plus pour un nouveau compte ou une déclaration SMS).
@@ -526,6 +527,26 @@ Obligatoire pour un compte personnel créé après le 13 novembre 2023 :
 
 Versions suivantes : changer la version dans `app/pubspec.yaml`, construire un AAB avec un code de version plus grand, l'envoyer en test interne, puis le promouvoir en production (« Promouvoir la version »).
 
+### 18.4 Envoi par GitHub
+
+Le workflow « GooglePlaySoumission » (`.github/workflows/GooglePlaySoumission.yml`, script `.github/scripts/soumettre-google-play.py`, [D-274](../07-decisions.md#d-274)) construit l'AAB du commit (mêmes définitions et même clé que « AppAndroidAPK », build = nombre de commits, [D-217](../07-decisions.md#d-217)), l'envoie par l'API Google Play Developer, crée la version sur la piste choisie avec ses notes de version et la valide : elle part à l'examen de Google.
+
+Mise en place, une fois :
+
+1. [Console Google Cloud](https://console.cloud.google.com/), projet `nautilink` (§ 17.2) : « IAM et administration », « Comptes de service », créer un compte (par exemple `github-play`), sans rôle Google Cloud ; « Clés », « Ajouter une clé », JSON : le fichier téléchargé est le secret. L'API **Google Play Android Developer API** doit être activée dans le projet (§ 17.2). Le compte de service du serveur peut servir s'il reçoit aussi le droit de publier, mais un compte à part limite ce qu'une fuite du secret permettrait.
+2. Play Console, « Utilisateurs et autorisations », « Inviter de nouveaux utilisateurs » : l'adresse du compte de service (`…@….iam.gserviceaccount.com`), application NautiLink, autorisations « Publier des versions dans des canaux de test » et, pour la production, « Publier des applications en production ». Le compte est actif tout de suite, sans e-mail à accepter ; les droits peuvent mettre jusqu'à 24 heures à s'appliquer.
+3. GitHub, « Settings », « Secrets and variables », « Actions » : secret **`GOOGLE_PLAY_COMPTE_SERVICE`**, tout le contenu du fichier JSON. Les secrets de la clé (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) sont déjà ceux de « AppAndroidAPK ». Variable facultative **`GOOGLE_PLAY_PISTE`** : piste des envois par étiquette (`alpha` par défaut, le test fermé ; `internal`, `beta`, `production`).
+
+À chaque version : changer la version dans `app/pubspec.yaml` et la ligne « Application mobile » du tableau « Versions » du `README.md`, pousser sur `main`, puis poser l'étiquette de la version, la même que pour l'App Store (§ 7) :
+
+```bash
+git tag app-v0.5.52 && git push origin app-v0.5.52
+```
+
+Les deux workflows « AppStoreSoumission » et « GooglePlaySoumission » partent alors ensemble. Notes de version, sans fichier à écrire : en français, la première entrée de la colonne « Modifications majeures » de la ligne « Application mobile » du `README.md`, renvois `D-nn`, `RG-…`, `TODO-…` retirés, 500 caractères au plus ; en anglais, si la fiche a l'anglais, « Version <version>: improvements and fixes. ». Lancement manuel (Actions → GooglePlaySoumission → Run workflow) : piste au choix, case « soumettre » décochée pour créer un brouillon à finir dans la Play Console. Un code de version déjà présent chez Google est repris sans nouvel envoi ; si la Play Console refuse l'envoi automatique à l'examen (publication gérée), les modifications sont enregistrées et le workflow le signale : les envoyer depuis « Vue d'ensemble de la publication ».
+
+Promouvoir ensuite une version d'une piste à l'autre (test fermé vers production) se fait dans la Play Console (« Promouvoir la version »), ou en relançant le workflow à la main sur la piste `production` depuis le même commit.
+
 Messages courants :
 
 | Message | Cause et remède |
@@ -561,7 +582,7 @@ Questions pour vous :
 1. ~~Compte développeur **personnel** (essai fermé de 14 jours avec 12 testeurs) ou **organisation** (D-U-N-S) ?~~ Personnel ([D-244](../07-decisions.md#d-244)).
 2. Clé de signature : **garder la clé fixe de l'APK des Releases GitHub** (mises à jour par-dessus cet APK) ou laisser Google en créer une (désinstallation de l'APK des Releases) ?
 3. `SEND_SMS` : soumettre la première version avec, au risque d'un refus, ou d'abord une version sans (Q-12, D-91) ?
-4. Envoi à Google Play : à la main (§ 13.2) ou par un job du workflow (AAB construit et envoyé avec un compte de service qui a le droit de publier, secret dans GitHub) ?
+4. ~~Envoi à Google Play : à la main (§ 13.2) ou par un job du workflow ?~~ Par le workflow « GooglePlaySoumission » (§ 18.4, [D-274](../07-decisions.md#d-274)) ; l'envoi à la main reste possible.
 5. Catégorie de la fiche (public cible et adresse de suppression du compte : [D-244](../07-decisions.md#d-244)).
 6. Garder l'APK des Releases GitHub après la publication (D-145, D-228) ?
 
