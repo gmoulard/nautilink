@@ -173,8 +173,43 @@ func TestRenduModifier(t *testing.T) {
 	// Navigation en cours : pas d'export (RG-WEB-09, D-260).
 	nav.EnCours = true
 	d.D = nav
-	if s := rendu(t, "navigation.html", d); strings.Contains(s, "Exporter en") {
+	nav.N.PrecedenteID = "22222222-0000-4000-8000-000000000002"
+	d.D = nav
+	enNav := rendu(t, "navigation.html", d)
+	if strings.Contains(enNav, "Exporter en") {
 		t.Error("navigation en cours : boutons d'export affichés")
+	}
+	// Navigation en cours, pour son navigateur (RG-WEB-12, D-261) :
+	// « Pendant la navigation », journal de bord, carte ; le reste sur la
+	// page « Modification » ; ni « Précédente » ni « Retour au log de nav ».
+	conduite, journal, carte := strings.Index(enNav, `id="titre-conduite"`), strings.Index(enNav, `id="titre-journal"`), strings.Index(enNav, `id="titre-carte"`)
+	if conduite < 0 || journal < conduite || carte < journal {
+		t.Errorf("navigation en cours : ordre %d, %d, %d", conduite, journal, carte)
+	}
+	if strings.Count(enNav, `id="direct"`) != 1 {
+		t.Error("navigation en cours : zone « direct » absente ou en double")
+	}
+	for _, interdit := range []string{`id="titre-infos"`, `id="titre-bateau"`, `id="titre-personnes"`, `id="lien-public"`, "Retour au log de nav", "Précédente"} {
+		if strings.Contains(enNav, interdit) {
+			t.Errorf("navigation en cours : %q affiché", interdit)
+		}
+	}
+	nav.Edition = true
+	d.D = nav
+	modif := rendu(t, "navigation.html", d)
+	for _, attendu := range []string{`id="titre-infos"`, `id="titre-bateau"`, `id="titre-personnes"`, `id="lien-public"`, `name="retour" value="modification"`} {
+		if !strings.Contains(modif, attendu) {
+			t.Errorf("« Modification » d'une navigation en cours : %q absent", attendu)
+		}
+	}
+	if strings.Contains(modif, "Retour au log de nav") || strings.Contains(modif, "Précédente") {
+		t.Error("« Modification » : « Retour au log de nav » ou « Précédente » affiché")
+	}
+	// Partie « en direct » : la carte seule dans la zone du haut.
+	nav.Edition = false
+	d.D = nav
+	if s := rendu(t, "navigation-direct", d); strings.Contains(s, `id="titre-infos"`) || !strings.Contains(s, `id="titre-carte"`) {
+		t.Error("partie en direct pendant la navigation : informations affichées ou carte absente")
 	}
 }
 

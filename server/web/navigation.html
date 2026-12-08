@@ -3,7 +3,7 @@
 {{if .Edition}}<h1>{{t "Modification de la navigation « %s »" .N.Nom}}</h1>
 <p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}<h1>{{.N.Nom}}</h1>
-{{if or .N.SuivanteID .N.PrecedenteID}}<nav class="voisines" aria-label="{{t "Autres navigations de %s" .N.Bateau.Nom}}">
+{{if and (not .EnNav) (or .N.SuivanteID .N.PrecedenteID)}}<nav class="voisines" aria-label="{{t "Autres navigations de %s" .N.Bateau.Nom}}">
   {{if .N.SuivanteID}}<a class="bouton fleche" href="{{$.Base}}/navigations/{{.N.SuivanteID}}" rel="next" title="{{t "Navigation suivante"}}"><span aria-hidden="true">←</span> {{t "Suivante"}}</a>{{end}}
   {{if .N.PrecedenteID}}<a class="bouton fleche precedente" href="{{$.Base}}/navigations/{{.N.PrecedenteID}}" rel="prev" title="{{t "Navigation précédente"}}">{{t "Précédente"}} <span aria-hidden="true">→</span></a>{{end}}
 </nav>{{end}}{{end}}
@@ -13,9 +13,9 @@
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
-<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
+{{if not .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
 {{template "navigation-haut" $}}
-</div>
+</div>{{end}}
 {{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">{{t "La page se met à jour toute seule pendant la navigation."}}</p>
 <noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
 
@@ -104,7 +104,7 @@
 {{end}}
 {{end}}{{end}}
 
-<section class="carte" aria-labelledby="titre-bateau">
+{{if not .EnNav}}<section class="carte" aria-labelledby="titre-bateau">
 <h2 id="titre-bateau">{{t "Bateau"}}</h2>
 {{with .N.Fiche}}
 <div class="deux">
@@ -120,25 +120,25 @@
 {{if .AUnePhoto}}<p><img class="photo-bateau" src="{{$.Base}}{{if $.D.Public}}{{$.D.Liens}}/bateau/photo{{else}}/api/v1/bateaux/{{.ID}}/photo{{end}}" alt="{{t "Photo du bateau %s" .Nom}}" loading="lazy"></p>{{end}}
 </div>
 {{end}}
-</section>
+</section>{{end}}
 
-{{if .LienPublic}}{{if not .Edition}}
+{{if .LienPublic}}{{if or (and (not .Edition) (not .EnCours)) (and .Edition .EnCours)}}
 <section class="carte" id="lien-public" aria-labelledby="titre-lien-public">
 <h2 id="titre-lien-public">{{t "Lien public"}}</h2>
 <p class="aide">{{t "Toute personne qui a ce lien voit cette page sans compte, en lecture seule, sans la liste des amis."}} {{if .LienPublicFin}}{{t "Il est valable jusqu'au %s." .LienPublicFin}}{{else}}{{t "Il est valable pendant la navigation et trois mois après sa fin."}}{{end}}</p>
 <p><input class="lien-public" type="text" readonly value="{{.LienPublic}}" aria-label="{{t "Lien public"}}"></p>
-<form class="enligne" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/lien-public"><input type="hidden" name="action" value="creer"><button class="secondaire" type="submit">{{t "Créer un nouveau lien"}}</button></form>
-<form class="enligne" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/lien-public"><input type="hidden" name="action" value="desactiver"><button class="secondaire" type="submit">{{t "Désactiver le lien public"}}</button></form>
+<form class="enligne" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/lien-public"><input type="hidden" name="action" value="creer">{{if .Edition}}<input type="hidden" name="retour" value="modification">{{end}}<button class="secondaire" type="submit">{{t "Créer un nouveau lien"}}</button></form>
+<form class="enligne" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/lien-public"><input type="hidden" name="action" value="desactiver">{{if .Edition}}<input type="hidden" name="retour" value="modification">{{end}}<button class="secondaire" type="submit">{{t "Désactiver le lien public"}}</button></form>
 </section>
-{{end}}{{else if .Navigateur}}{{if not .Corbeille}}{{if not .Edition}}
+{{end}}{{else if .Navigateur}}{{if not .Corbeille}}{{if or (and (not .Edition) (not .EnCours)) (and .Edition .EnCours)}}
 <section class="carte" id="lien-public" aria-labelledby="titre-lien-public">
 <h2 id="titre-lien-public">{{t "Lien public"}}</h2>
 <p class="aide">{{t "Cette navigation n'a pas de lien public : seuls vos amis la voient, après connexion."}}</p>
-<form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/lien-public"><input type="hidden" name="action" value="creer"><button class="secondaire" type="submit">{{t "Créer un lien public"}}</button></form>
+<form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/lien-public"><input type="hidden" name="action" value="creer">{{if .Edition}}<input type="hidden" name="retour" value="modification">{{end}}<button class="secondaire" type="submit">{{t "Créer un lien public"}}</button></form>
 </section>
 {{end}}{{end}}{{end}}
 
-{{if not .Public}}
+{{if not (or .Public .EnNav)}}
 <section class="carte" aria-labelledby="titre-personnes">
 <h2 id="titre-personnes">{{t "Amis"}}</h2>
 {{if .N.Amis}}<ul class="personnes">
@@ -151,6 +151,9 @@
 <div id="direct-journal">
 {{template "navigation-journal" $}}
 </div>
+{{if .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
+{{template "navigation-carte" $}}
+</div>{{end}}
 
 {{if .Edition}}{{if not .EnCours}}{{if not .Corbeille}}
 <section class="carte" aria-labelledby="titre-supprimer">
@@ -164,15 +167,16 @@
 {{end}}{{end}}{{end}}
 {{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
-{{if not .Public}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
+{{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
 {{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}<script src="{{$.Base}}/static/conduite.js"></script>{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 
 {{/* Partie « en direct » relue par static/navigation.js : le haut de la
    page (informations, carte, alertes SOS) et le journal de bord, qui vient
-   en dernier, après les amis (RG-WEB-12, D-215). */}}
-{{define "navigation-direct"}}<div data-partie="direct">{{template "navigation-haut" .}}</div>
+   en dernier, après les amis (RG-WEB-12, D-215) ; pendant la navigation,
+   pour son navigateur : journal de bord puis carte (D-261). */}}
+{{define "navigation-direct"}}<div data-partie="direct">{{if .D.EnNav}}{{template "navigation-carte" .}}{{else}}{{template "navigation-haut" .}}{{end}}</div>
 <div data-partie="direct-journal">{{template "navigation-journal" .}}</div>
 {{if .D.Parametres}}<div data-partie="direct-parametres">{{template "navigation-parametres" .}}</div>{{end}}{{end}}
 
@@ -226,7 +230,11 @@
   {{if .EnCours}}{{if .L.Derniere}}<dt>{{t "Dernière position"}}</dt><dd>{{.L.Derniere}}, {{.L.HeureD}}</dd>{{end}}{{end}}
 </dl>
 </section>
+{{end}}{{template "navigation-carte" .}}{{end}}
 
+{{/* Carte et alertes SOS : sous le journal de bord pendant la navigation
+   (D-261), sinon sous « Informations ». */}}
+{{define "navigation-carte"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-carte">
 <h2 id="titre-carte">{{t "Carte"}}</h2>
 {{if .Carte}}

@@ -72,14 +72,24 @@ jobs:
           fetch-depth: 0   # build = nombre de commits (D-217)
       - id: v
         name: Version et build
+        env:
+          # Connexion par Google (RG-CPT-02) : identifiants clients OAuth,
+          # variables du dépôt (Settings > Secrets and variables > Actions >
+          # Variables), publiques, pas des secrets. Vides : bouton désactivé.
+          GOOGLE_SERVEUR: ${{ vars.NAUTILINK_GOOGLE_SERVEUR }}
+          GOOGLE_IOS: ${{ vars.NAUTILINK_GOOGLE_IOS }}
         run: |
           # Version de l'application : partie avant « + » de app/pubspec.yaml.
           version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
           build=$(git rev-list --count HEAD)
           {
             echo "version=$version"; echo "build=$build"
-            echo "defines=--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            [ -n "$GOOGLE_SERVEUR" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_SERVEUR=$GOOGLE_SERVEUR"
+            [ -n "$GOOGLE_IOS" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_IOS=$GOOGLE_IOS"
+            echo "defines=$defines"
           } >> "$GITHUB_OUTPUT"
+          [ -n "$GOOGLE_SERVEUR" ] || echo "::notice title=Connexion Google::variable NAUTILINK_GOOGLE_SERVEUR absente : bouton Google désactivé"
           echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
           # Release seulement si app/ a changé depuis la dernière (D-228).
           echo "release=$(bash .github/scripts/release-necessaire.sh)" >> "$GITHUB_OUTPUT"
@@ -88,6 +98,26 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      # Connexion par Google sur iPhone : le retour de la page de Google se fait
+      # par un schéma d'URL, l'identifiant client iOS inversé
+      # (com.googleusercontent.apps.<…>), ajouté ici à Info.plist.
+      - name: Schéma d'URL de la connexion Google
+        working-directory: app
+        env:
+          GOOGLE_IOS: ${{ vars.NAUTILINK_GOOGLE_IOS }}
+        run: |
+          if [ -z "$GOOGLE_IOS" ]; then
+            echo "::notice title=Connexion Google::variable NAUTILINK_GOOGLE_IOS absente : pas de connexion Google sur iPhone"
+            exit 0
+          fi
+          schema="com.googleusercontent.apps.${GOOGLE_IOS%.apps.googleusercontent.com}"
+          pl=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$pl" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$pl"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleTypeRole string Editor" "$pl"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$pl"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $schema" "$pl"
+          echo "Schéma ajouté : $schema"
       - name: Application iPhone non signée (vraie application, D-191)
         working-directory: app
         env:
@@ -131,6 +161,7 @@ jobs:
           # Contenu du fichier AuthKey_<id>.p8 tel quel (texte « -----BEGIN
           # PRIVATE KEY----- … ») ; une version en base64 est aussi acceptée.
           ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          APPLE_CONNEXION: ${{ vars.NAUTILINK_APPLE }}
         run: |
           manquants=""
           [ -n "$APPLE_TEAM_ID" ] || manquants="$manquants APPLE_TEAM_ID"
@@ -164,6 +195,12 @@ jobs:
           # pubspec.yaml) sans construire : xcodebuild compile ensuite le code
           # Dart en mode release, avec les mêmes définitions que l'IPA non signée.
           # --no-codesign : Flutter ne cherche pas de certificat.
+          # Connexion par Apple (RG-CPT-02) : seulement dans cette version
+          # signée, qui porte le droit com.apple.developer.applesignin ; l'IPA
+          # non signée (Sideloadly, AltStore) ne peut pas l'utiliser.
+          # Variable du dépôt NAUTILINK_APPLE=1 une fois « Sign In with Apple »
+          # coché sur l'identifiant org.moulard.nautilink (docs/etudes/app-store.md).
+          [ "$APPLE_CONNEXION" = 1 ] && DEFINES="$DEFINES --dart-define=NAUTILINK_APPLE=1"
           flutter build ios --release --config-only --no-codesign $DEFINES --dart-define=NAUTILINK_MODE=reel
           archive="$RUNNER_TEMP/NautiLink.xcarchive"
           export_dir="$RUNNER_TEMP/app-store"

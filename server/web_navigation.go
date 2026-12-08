@@ -65,6 +65,12 @@ type donneesNavigation struct {
 	LienPublicFin      string           // fin de validité du lien public d'une navigation terminée
 }
 
+// EnNav : page d'une navigation en cours vue par son navigateur, hors
+// « Modification » : « Pendant la navigation », journal de bord puis carte ;
+// informations, bateau, lien public et amis sur la page « Modification »
+// (RG-WEB-12, D-261).
+func (d donneesNavigation) EnNav() bool { return d.Navigateur && d.EnCours && !d.Edition }
+
 // journalPresente : lignes du journal ; modifiables : notes, photos, notes
 // vocales et ajouts, par le navigateur, hors corbeille (RG-JRN-06, RG-JRN-07,
 // RG-NAV-30).

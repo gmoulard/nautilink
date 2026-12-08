@@ -512,6 +512,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-6.37**: Demande du 2026-12-07 (conversation, [D-260](../07-decisions.md#d-260), [RG-WEB-09](../02-regles-metier.md#rg-web-09)) : retirer « Exporter en PDF », « Exporter en CSV » et « Exporter en YAML » de la page d'une navigation en cours de l'Application web. Dépend de : aucune.
   - Critères d'acceptation : page d'une navigation en cours sans les trois boutons ; page d'une navigation terminée avec eux ([TS-WEB-21](../tests/scenarios-fonctionnels.md)).
   - Fait (2026-12-07) : condition `{{if not .EnCours}}` dans `server/web/navigation.html` ; essai `web_journal_test.go`. Reste : page regardée sur une navigation en cours.
+- [~] **TODO-6.38**: Demande du 2026-12-07 (conversation, [D-261](../07-decisions.md#d-261), [RG-WEB-12](../02-regles-metier.md#rg-web-12)) : page d'une navigation en cours de l'Application web : « Pendant la navigation », « Journal de bord », « Carte » ; informations, bateau, lien public et amis sur la page « Modification » ; sans « Précédente », « Suivante » ni « Retour au log de nav ». Dépend de : aucune.
+  - Critères d'acceptation : [TS-WEB-22](../tests/scenarios-fonctionnels.md) ; page d'une navigation terminée identique à la 0.2.65.
+  - Fait (2026-12-07) : `server/web/navigation.html` (gabarit `navigation-carte` séparé de `navigation-haut`, carte sous le journal, partie « en direct » adaptée), méthode `EnNav` (`server/web_navigation.go`), retour sur « Modification » après un changement du lien public (`server/public.go`) ; essais Go. Reste : page regardée sur une vraie navigation en cours.
 
 ## 7. Étape 4 — Administration
 

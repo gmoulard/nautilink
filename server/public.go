@@ -205,7 +205,13 @@ func (a *app) routesWebPublic(mux *http.ServeMux, c string) {
 		if actif {
 			ok = "lien_cree"
 		}
-		http.Redirect(w, r, c+"/navigations/"+r.PathValue("id")+"?ok="+ok+"#lien-public", http.StatusSeeOther)
+		// Depuis la page « Modification » (navigation en cours, D-261) : retour
+		// sur elle.
+		page := c + "/navigations/" + r.PathValue("id")
+		if r.FormValue("retour") == "modification" {
+			page += "/modification"
+		}
+		http.Redirect(w, r, page+"?ok="+ok+"#lien-public", http.StatusSeeOther)
 		return nil
 	}))
 }

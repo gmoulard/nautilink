@@ -295,13 +295,21 @@ func TestNavigateurChefDeBord(t *testing.T) {
 
 // TestOrdreSectionsNavigation : TS-WEB-12 : journal de bord en dernier,
 // après « Amis », puis les boutons « Modification » (navigateur seulement)
-// et « Retour au log de nav » (RG-WEB-12, D-215).
+// et « Retour au log de nav » (RG-WEB-12, D-215) ; navigation en cours,
+// pour son navigateur : journal de bord, carte, « Modification » (D-261).
 func TestOrdreSectionsNavigation(t *testing.T) {
 	for _, cas := range []struct{ navigateur, enCours bool }{{true, true}, {true, false}, {false, true}, {false, false}} {
 		s := rendu(t, "navigation.html", donneesNavEssai(cas.navigateur, cas.enCours))
 		amis, journal := strings.Index(s, `id="titre-personnes"`), strings.Index(s, `id="titre-journal"`)
 		retour := strings.Index(s, `<a class="bouton secondaire" href="/nautilink/">Retour au log de nav</a>`)
 		modif := strings.Index(s, `/modification">Modification</a>`)
+		if cas.navigateur && cas.enCours { // D-261 : ni amis ni retour, carte après le journal
+			carte := strings.Index(s, `id="titre-carte"`)
+			if amis >= 0 || retour >= 0 || journal < 0 || carte < journal || modif < carte {
+				t.Errorf("%+v : amis %d, journal %d, carte %d, modification %d, retour %d", cas, amis, journal, carte, modif, retour)
+			}
+			continue
+		}
 		if amis < 0 || journal < amis || retour < journal || strings.Count(s, `id="titre-journal"`) != 1 {
 			t.Errorf("%+v : ordre amis %d, journal %d, retour %d", cas, amis, journal, retour)
 		}

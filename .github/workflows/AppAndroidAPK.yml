@@ -52,14 +52,24 @@ jobs:
           fetch-depth: 0   # build = nombre de commits (D-217)
       - id: v
         name: Version et build
+        env:
+          # Connexion par Google (RG-CPT-02) : identifiants clients OAuth,
+          # variables du dépôt (Settings > Secrets and variables > Actions >
+          # Variables), publiques, pas des secrets. Vides : bouton désactivé.
+          GOOGLE_SERVEUR: ${{ vars.NAUTILINK_GOOGLE_SERVEUR }}
+          GOOGLE_IOS: ${{ vars.NAUTILINK_GOOGLE_IOS }}
         run: |
           # Version de l'application : partie avant « + » de app/pubspec.yaml.
           version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
           build=$(git rev-list --count HEAD)
           {
             echo "version=$version"; echo "build=$build"
-            echo "defines=--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            [ -n "$GOOGLE_SERVEUR" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_SERVEUR=$GOOGLE_SERVEUR"
+            [ -n "$GOOGLE_IOS" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_IOS=$GOOGLE_IOS"
+            echo "defines=$defines"
           } >> "$GITHUB_OUTPUT"
+          [ -n "$GOOGLE_SERVEUR" ] || echo "::notice title=Connexion Google::variable NAUTILINK_GOOGLE_SERVEUR absente : bouton Google désactivé"
           echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
           # Release seulement si app/ a changé depuis la dernière (D-228).
           echo "release=$(bash .github/scripts/release-necessaire.sh)" >> "$GITHUB_OUTPUT"
