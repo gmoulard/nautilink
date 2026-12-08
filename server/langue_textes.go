@@ -263,7 +263,6 @@ var anglais = map[string]string{
 	"Oui":                               "Yes",
 	"Aucun":                             "None",
 	"Vous n'avez pas encore de bateau.": "You do not have a boat yet.",
-	"Pour démarrer une navigation, créez d'abord la fiche de votre bateau.": "To start a voyage, first create your boat's details.",
 	"Ajouter un bateau":                 "Add a boat",
 	"Ajouter le bateau":                 "Add the boat",
 	"Fiche du bateau":                   "Boat details",
@@ -623,13 +622,17 @@ var anglais = map[string]string{
 	"Cette navigation est terminée.":                                                                                               "This trip is over.",
 	"Choisissez une photo au format JPEG (5 Mo au plus).":                                                                          "Choose a photo in JPEG format (5 MB at most).",
 	"Écrivez une note ou choisissez une photo ou une note vocale.":                                                                 "Write a note or choose a photo or a voice note.",
-	"Trop d'essais. Réessayez dans 1 minute.": "Too many attempts. Try again in 1 minute.",
 	"Formulaire illisible.":                                                                                                        "Unreadable form.",
 	"Choisissez la fréquence des positions automatiques.":                                                                          "Choose the frequency of automatic positions.",
 	"Heure illisible : jour et heure attendus.":                                                                                    "Unreadable time: day and time expected.",
 	"Note vocale illisible : fichier AAC (.m4a) attendu.":                                                                          "Unreadable voice note: AAC file (.m4a) expected.",
 	"Choisissez une photo JPEG ou une note vocale AAC (.m4a).":                                                                     "Choose a JPEG photo or an AAC voice note (.m4a).",
 	"Écrivez un texte ou choisissez une photo ou une note vocale.":                                                                 "Write a text or choose a photo or a voice note.",
+
+	// Démarrage sans bateau (D-262) et blocage après 3 mots de passe faux (D-264).
+	"Pour démarrer une navigation, créez d'abord la fiche de votre bateau.": "To start a voyage, first create your boat's details.",
+
+	"Trop d'essais. Réessayez dans 1 minute.": "Too many attempts. Try again in 1 minute.",
 }
 
 // anglaisComposes : textes composés par le serveur avec une valeur (nom,
