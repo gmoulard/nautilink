@@ -369,6 +369,6 @@ ul.log li.navigation.au-dessus .bulle { top: auto; bottom: 100%; }
 
 [hidden] { display: none !important; }
 
-/* Champ piège de « Continuer sans mot de passe » (RG-CPT-17) : invisible pour une personne. */
+/* Champ piège de « Continuer sans mot de passe » (RG-CPT-18) : invisible pour une personne. */
 .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .sans-compte { margin-top: 16px; }

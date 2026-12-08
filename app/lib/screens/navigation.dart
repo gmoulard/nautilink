@@ -849,7 +849,7 @@ class SosDialog extends StatefulWidget {
   const SosDialog({super.key, this.bateau, this.surNom});
 
   /// Compte par défaut sans nom : champ facultatif « Votre nom », remis à
-  /// la confirmation (RG-CPT-19, D-265) ; vide : pas de champ.
+  /// la confirmation (RG-CPT-20, D-266) ; vide : pas de champ.
   final ValueChanged<String>? surNom;
 
   /// Nom du bateau du texte modèle ; vide : pas de texte modèle.

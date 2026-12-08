@@ -10,7 +10,7 @@ package main
 
 // anglais : textes des pages et formats remplis par « t » ou traduire().
 var anglais = map[string]string{
-	// Compte par défaut, sans mot de passe (RG-CPT-17 à RG-CPT-21, D-264, D-265)
+	// Compte par défaut, sans mot de passe (RG-CPT-18 à RG-CPT-22, D-265, D-266)
 	"Compte sans mot de passe : perdu si vous changez de téléphone.": "Account without a password: lost if you change phones.",
 	"Protéger mon compte":   "Protect my account",
 	"Identifiant du compte": "Account identifier",

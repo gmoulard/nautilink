@@ -1158,7 +1158,7 @@ class ConduiteNavigation extends ChangeNotifier {
       },
       if (p != null && p.isNotEmpty) 'problemeRencontre': p,
       'personnesABord': ?(n?.personnesABord ?? personnesABord),
-      // Compte par défaut sans nom : « Votre nom » du SOS (RG-CPT-19, D-265).
+      // Compte par défaut sans nom : « Votre nom » du SOS (RG-CPT-20, D-266).
       if (nomNavigateur != null && nomNavigateur.trim().isNotEmpty)
         'nomNavigateur': nomNavigateur.trim(),
     };

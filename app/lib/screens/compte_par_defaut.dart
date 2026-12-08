@@ -10,15 +10,15 @@ import 'connexion.dart';
 import 'pied.dart';
 import 'warning.dart';
 
-/// Écrans et boîtes du compte par défaut, sans mot de passe (RG-CPT-17 à
-/// RG-CPT-24, D-264, D-265).
+/// Écrans et boîtes du compte par défaut, sans mot de passe (RG-CPT-18 à
+/// RG-CPT-25, D-265, D-266).
 
 DepotReel? _reel(BuildContext context) {
   final d = DepotScope.of(context);
   return d is DepotReel ? d : null;
 }
 
-/// Premier lancement (RG-CPT-17) : avertissement bêta à accepter, puis le
+/// Premier lancement (RG-CPT-18) : avertissement bêta à accepter, puis le
 /// compte est créé d'office, sans écran de choix ; « Se connecter » mène à
 /// la connexion pour qui a déjà un compte.
 class PremierLancementScreen extends StatefulWidget {
@@ -54,7 +54,7 @@ class _PremierLancementScreenState extends State<PremierLancementScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.firstLaunchTitle),
-        // « Se connecter » pour qui a déjà un compte (RG-CPT-17).
+        // « Se connecter » pour qui a déjà un compte (RG-CPT-18).
         actions: [
           TextButton(
             key: const Key('first-sign-in'),
@@ -107,7 +107,7 @@ class _PremierLancementScreenState extends State<PremierLancementScreen> {
 
 /// Bandeau « Compte sans mot de passe : perdu si vous changez de
 /// téléphone. Protéger mon compte » de l'accueil et de « Paramètres »
-/// (RG-CPT-21) ; rien pour un compte protégé.
+/// (RG-CPT-22) ; rien pour un compte protégé.
 class BandeauCompteParDefaut extends StatelessWidget {
   const BandeauCompteParDefaut({super.key});
 
@@ -116,7 +116,7 @@ class BandeauCompteParDefaut extends StatelessWidget {
     final d = _reel(context);
     if (d == null || !d.compteParDefaut) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    // RG-CPT-20 : limite des e-mails du jour atteinte, signalée à la place.
+    // RG-CPT-21 : limite des e-mails du jour atteinte, signalée à la place.
     final limite = d.profil?.emailsRestants == 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -161,7 +161,7 @@ Future<void> ouvrirProtection(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const ProtegerCompteScreen()));
 
-/// Limite du compte par défaut atteinte (RG-CPT-20) : explication avec
+/// Limite du compte par défaut atteinte (RG-CPT-21) : explication avec
 /// « Protéger mon compte ».
 Future<void> expliquerLimite(BuildContext context, String message) async {
   final l = AppLocalizations.of(context);
@@ -186,7 +186,7 @@ Future<void> expliquerLimite(BuildContext context, String message) async {
 }
 
 /// Avant le premier envoi aux amis d'un compte par défaut sans nom
-/// (RG-CPT-19) : nom obligatoire, téléphone facultatif. Rend vrai si l'envoi
+/// (RG-CPT-20) : nom obligatoire, téléphone facultatif. Rend vrai si l'envoi
 /// peut continuer.
 Future<bool> demanderNomSiBesoin(BuildContext context) async {
   final d = _reel(context);
@@ -289,7 +289,7 @@ class _DialogueNomState extends State<_DialogueNom> {
   }
 }
 
-/// « Protéger mon compte » (RG-CPT-21) : e-mail et mot de passe, ou Google
+/// « Protéger mon compte » (RG-CPT-22) : e-mail et mot de passe, ou Google
 /// ou Apple ; le compte reste le même.
 class ProtegerCompteScreen extends StatefulWidget {
   const ProtegerCompteScreen({super.key});
@@ -438,7 +438,7 @@ class _ProtegerCompteScreenState extends State<ProtegerCompteScreen> {
 }
 
 /// Connexion à un autre compte sur un téléphone qui portait un compte par
-/// défaut avec des données (RG-CPT-22) : fusionner ou abandonner, après un
+/// défaut avec des données (RG-CPT-23) : fusionner ou abandonner, après un
 /// avertissement.
 Future<void> choisirAbsorptionSiBesoin(BuildContext context) async {
   final d = _reel(context);

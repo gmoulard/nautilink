@@ -72,7 +72,7 @@ class _RubriqueCompteState extends State<RubriqueCompte> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // RG-CPT-18 : libellé du compte par défaut, à citer à l'assistance.
+        // RG-CPT-19 : libellé du compte par défaut, à citer à l'assistance.
         if (profil.parDefaut && profil.libelle != null)
           Text.rich(
             key: const Key('account-label'),

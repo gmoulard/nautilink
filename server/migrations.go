@@ -494,7 +494,7 @@ var migrations = []string{
 		ON CONFLICT DO NOTHING RETURNING contact_id)
 	UPDATE invitations i SET etat = 'acceptee', acceptee_le = now(), acceptee_par = c.utilisateur_id
 	FROM contacts c WHERE i.contact_id = c.id AND i.etat = 'envoyee' AND c.id IN (SELECT contact_id FROM donnes);`,
-	// 32 — RG-CPT-17 à RG-CPT-24, D-264 : compte par défaut, sans e-mail ni
+	// 32 — RG-CPT-18 à RG-CPT-25, D-265 : compte par défaut, sans e-mail ni
 	// mot de passe (adresse vide ''), libellé anonyme_<6 chiffres>, compteurs
 	// d'envois du jour, avis de purge déjà envoyés.
 	`ALTER TABLE utilisateurs DROP CONSTRAINT utilisateurs_email_key;

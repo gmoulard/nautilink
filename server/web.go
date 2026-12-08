@@ -15,7 +15,7 @@ import (
 // fonctionsPages : petites aides des gabarits.
 var fonctionsPages = template.FuncMap{
 	// geste : page de premier geste utile, où un compte par défaut peut
-	// être créé (RG-CPT-17).
+	// être créé (RG-CPT-18).
 	"geste": func(retour string) bool { return gesteUtile(retour) },
 	// nombre : 12.5 → « 12,5 » ; absent → vide ; remplacé par la version
 	// de la langue des pages (fonctionsLangue).
@@ -78,7 +78,7 @@ type donneesPage struct {
 	FondPerso              bool // fond d'écran personnel du compte (RG-PRM-08) : body.fond-perso
 	Nom                    string
 	Email                  string
-	ParDefaut              bool // compte par défaut : bandeau « Protéger mon compte » (RG-CPT-21)
+	ParDefaut              bool // compte par défaut : bandeau « Protéger mon compte » (RG-CPT-22)
 	Message, Erreur        string
 	Retour                 string
 	DemanderAvertissement  bool
@@ -171,7 +171,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				}
 				d.Connecte, d.Nom, d.Email, d.EmailVerifie, d.ParDefaut = true, p.Nom, p.Email, p.EmailVerifie, p.ParDefaut
 				if p.ParDefaut {
-					a.poserCookieParDefaut(w, jeton) // RG-CPT-18 : la session ne s'expire pas
+					a.poserCookieParDefaut(w, jeton) // RG-CPT-19 : la session ne s'expire pas
 				}
 				if p.Langue == "fr" || p.Langue == "en" {
 					d.Langue = p.Langue // langue du compte (RG-PRM-03, D-231)

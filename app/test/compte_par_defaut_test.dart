@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'faux_serveur.dart';
 import 'reel_widget_test.dart' show setPhone;
 
-/// Compte par défaut, sans mot de passe (RG-CPT-17 à RG-CPT-24, D-264, D-265).
+/// Compte par défaut, sans mot de passe (RG-CPT-18 à RG-CPT-25, D-265, D-266).
 class FauxTrousseau implements Trousseau {
   final valeurs = <String, String>{};
   @override
@@ -32,7 +32,7 @@ void main() {
   });
 
   test('création d\'office : session ouverte, compte par défaut, nom à '
-      'demander, libellé reçu (RG-CPT-17 à RG-CPT-19)', () async {
+      'demander, libellé reçu (RG-CPT-18 à RG-CPT-20)', () async {
     final d = serveur.depot(session, BaseMemoire());
     await d.ouvrir();
     expect(d.etatSession, EtatSession.deconnecte);
@@ -53,7 +53,7 @@ void main() {
   });
 
   test('premier lancement sans Internet : application ouverte, compte créé '
-      'au retour du réseau, file en attente avant (D-265)', () async {
+      'au retour du réseau, file en attente avant (D-266)', () async {
     final d = serveur.depot(session, BaseMemoire());
     await d.ouvrir();
     serveur.coupe = true;
@@ -63,7 +63,7 @@ void main() {
     expect(d.compteParDefaut, isTrue);
     expect(session.compteParDefautAttendu, isTrue);
 
-    // « Mon bateau » du téléphone : navigation démarrée sans compte (D-266).
+    // « Mon bateau » du téléphone : navigation démarrée sans compte (D-267).
     final bateau = (await d.bateauxDuTelephone()).single;
     expect(bateau.nom, 'Mon bateau');
     expect(bateau.id, session.bateauParDefautId);
@@ -96,7 +96,7 @@ void main() {
   });
 
   test('« Protéger mon compte » : même compte, limites levées ; adresse '
-      'prise : erreur du lien de fusion (RG-CPT-21)', () async {
+      'prise : erreur du lien de fusion (RG-CPT-22)', () async {
     final d = serveur.depot(session, BaseMemoire());
     await d.ouvrir();
     await d.creerCompteParDefaut();
@@ -120,7 +120,7 @@ void main() {
   });
 
   test('connexion à un autre compte : compte par défaut vide supprimé sans '
-      'question, sinon choix fusionner (RG-CPT-22, RG-CPT-23)', () async {
+      'question, sinon choix fusionner (RG-CPT-23, RG-CPT-24)', () async {
     final d = serveur.depot(session, BaseMemoire());
     await d.ouvrir();
     await d.creerCompteParDefaut();
@@ -138,7 +138,7 @@ void main() {
   });
 
   test(
-    'suppression d\'un compte par défaut sans mot de passe (RG-CPT-24)',
+    'suppression d\'un compte par défaut sans mot de passe (RG-CPT-25)',
     () async {
       final d = serveur.depot(session, BaseMemoire());
       await d.ouvrir();
@@ -150,7 +150,7 @@ void main() {
   );
 
   test('trousseau de l\'iPhone : session retrouvée après une réinstallation '
-      '(RG-CPT-18)', () async {
+      '(RG-CPT-19)', () async {
     final t = FauxTrousseau();
     final avant = StockageSession(
       await SharedPreferences.getInstance(),
@@ -172,7 +172,7 @@ void main() {
   });
 
   testWidgets('premier lancement : avertissement, compte créé d\'office, '
-      'bandeau « Protéger mon compte » (RG-CPT-17, RG-CPT-21)', (tester) async {
+      'bandeau « Protéger mon compte » (RG-CPT-18, RG-CPT-22)', (tester) async {
     setPhone(tester);
     final s = await tester.runAsync(StockageSession.ouvrir);
     await tester.pumpWidget(
@@ -201,7 +201,7 @@ void main() {
     expect(find.text('Protéger mon compte'), findsOneWidget);
 
     // Limite des 20 e-mails du jour atteinte : signalée dans le bandeau
-    // (RG-CPT-20).
+    // (RG-CPT-21).
     serveur.emailsRestants = 0;
     await tester.runAsync(
       DepotScope.of(
@@ -220,7 +220,7 @@ void main() {
   });
 
   testWidgets('SOS d\'un compte sans nom : champ « Votre nom » facultatif '
-      '(RG-CPT-19, D-265)', (tester) async {
+      '(RG-CPT-20, D-266)', (tester) async {
     String? nom;
     String? probleme;
     await tester.pumpWidget(

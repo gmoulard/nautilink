@@ -385,9 +385,9 @@ type profilJSON struct {
 	Push                         pushJSON  `json:"push"`
 	AvertissementVersionAcceptee string    `json:"avertissementVersionAcceptee"`
 	AvertissementAccepteLe       time.Time `json:"avertissementAccepteLe"`
-	ParDefaut                    bool      `json:"parDefaut"`                // compte par défaut, sans mot de passe (RG-CPT-17)
-	Libelle                      string    `json:"libelle,omitempty"`        // anonyme_<6 chiffres> (RG-CPT-18)
-	EmailsRestants               *int      `json:"emailsRestants,omitempty"` // compte par défaut : e-mails encore permis aujourd'hui (RG-CPT-20)
+	ParDefaut                    bool      `json:"parDefaut"`                // compte par défaut, sans mot de passe (RG-CPT-18)
+	Libelle                      string    `json:"libelle,omitempty"`        // anonyme_<6 chiffres> (RG-CPT-19)
+	EmailsRestants               *int      `json:"emailsRestants,omitempty"` // compte par défaut : e-mails encore permis aujourd'hui (RG-CPT-21)
 }
 
 func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {

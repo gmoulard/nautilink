@@ -8,7 +8,7 @@ import 'package:uuid/uuid.dart';
 ///
 /// Sur iPhone, les jetons sont aussi gardés dans le trousseau, qui survit à
 /// la désinstallation : réinstaller l'application retrouve le compte par
-/// défaut (RG-CPT-18).
+/// défaut (RG-CPT-19).
 class StockageSession {
   StockageSession(this._p, {this.trousseau});
 
@@ -55,7 +55,7 @@ class StockageSession {
   }
 
   /// Compte par défaut à créer au retour du réseau : l'avertissement a été
-  /// accepté au premier lancement sans Internet (RG-CPT-17, D-265).
+  /// accepté au premier lancement sans Internet (RG-CPT-18, D-266).
   static const _parDefautAttendu = 'nautilink.compteParDefautAttendu';
   bool get compteParDefautAttendu => _p.getBool(_parDefautAttendu) ?? false;
   Future<void> attendreCompteParDefaut(bool v) async {
@@ -68,7 +68,7 @@ class StockageSession {
   }
 
   /// Identifiant du bateau « Mon bateau » tiré par le téléphone au premier
-  /// lancement, repris par le serveur à la création du compte (D-266).
+  /// lancement, repris par le serveur à la création du compte (D-267).
   static const _bateauParDefaut = 'nautilink.bateauParDefautId';
   String? get bateauParDefautId => _p.getString(_bateauParDefaut);
   Future<String> tirerBateauParDefaut() async {

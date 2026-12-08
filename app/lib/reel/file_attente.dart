@@ -344,7 +344,7 @@ class FileAttente implements Envois {
   }
 
   /// Faux tant que le compte n'existe pas sur le serveur (premier lancement
-  /// sans Internet, RG-CPT-17) : rien ne part, la file attend.
+  /// sans Internet, RG-CPT-18) : rien ne part, la file attend.
   bool Function()? pret;
 
   Future<BilanEnvoi> _unePasse() async {

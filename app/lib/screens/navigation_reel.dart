@@ -404,7 +404,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
   Future<void> _demarrer() async {
     final depot = _depot(context);
     final l = AppLocalizations.of(context);
-    // RG-CPT-19 : compte par défaut sans nom, nom demandé avant le premier
+    // RG-CPT-20 : compte par défaut sans nom, nom demandé avant le premier
     // envoi aux amis.
     if (!await demanderNomSiBesoin(context)) return;
     if (!mounted) return;
@@ -1826,7 +1826,7 @@ Future<void> confirmSosReel(BuildContext context) async {
   // RG-SOS-02 : confirmation, « Problème rencontré » facultatif, prérempli
   // avec le texte modèle « Détresse sur <bateau> : » (D-211).
   final nomBateau = bateau?.nom ?? depot.conduite.enCours?.bateauNom;
-  // RG-CPT-19, D-265 : compte par défaut sans nom, « Votre nom » facultatif.
+  // RG-CPT-20, D-266 : compte par défaut sans nom, « Votre nom » facultatif.
   String? nom;
   final probleme = await showDialog<String>(
     context: context,
@@ -1859,7 +1859,7 @@ class SosReelScreen extends StatefulWidget {
     this.nomNavigateur,
   });
 
-  /// Nom saisi dans la boîte du SOS d'un compte sans nom (RG-CPT-19).
+  /// Nom saisi dans la boîte du SOS d'un compte sans nom (RG-CPT-20).
   final String? nomNavigateur;
 
   /// Bateau d'un SOS depuis l'accueil ; vide pendant la navigation.

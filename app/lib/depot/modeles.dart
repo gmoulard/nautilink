@@ -596,15 +596,15 @@ class ProfilNl {
   });
 
   /// Compte par défaut : e-mails que le serveur peut encore envoyer
-  /// aujourd'hui pour lui (RG-CPT-20) ; 0 : limite atteinte.
+  /// aujourd'hui pour lui (RG-CPT-21) ; 0 : limite atteinte.
   final int? emailsRestants;
   final String email;
 
-  /// Compte par défaut, sans mot de passe (RG-CPT-17).
+  /// Compte par défaut, sans mot de passe (RG-CPT-18).
   final bool parDefaut;
 
   /// Libellé `anonyme_<6 chiffres>` d'un compte par défaut, montré sous
-  /// « Mon compte » (RG-CPT-18).
+  /// « Mon compte » (RG-CPT-19).
   final String? libelle;
   final String nom;
   final bool emailVerifie; // RG-CPT-09

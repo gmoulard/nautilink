@@ -50,7 +50,7 @@ type alerteSosJSON struct {
 	Sms                []statutSmsJSON `json:"sms"`
 	EmailsEnvoyesA     []string        `json:"emailsEnvoyesA"`
 	// NomNavigateur : champ « Votre nom » de la boîte du SOS d'un compte par
-	// défaut sans nom ; devient le nom du compte (RG-CPT-19, D-265).
+	// défaut sans nom ; devient le nom du compte (RG-CPT-20, D-266).
 	NomNavigateur string `json:"nomNavigateur,omitempty"`
 }
 
@@ -476,13 +476,13 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 		alertees, d.nomNavigation, d.chef, d.debut = n.alertees, n.nom, chefDeBord(n, d.navigateur), &n.debut
 		d.lienPublic = a.lienPublicValable(n)
 	}
-	if strings.TrimSpace(d.navigateur) == "" { // compte par défaut sans nom (RG-CPT-19, D-265)
+	if strings.TrimSpace(d.navigateur) == "" { // compte par défaut sans nom (RG-CPT-20, D-266)
 		d.navigateur = signatureSansNom
 		if d.telNav != "" {
 			d.navigateur += " (" + d.telNav + ")"
 		}
 	}
-	if !a.sosEmailPermis(ctx, navigateur, id) { // RG-CPT-20
+	if !a.sosEmailPermis(ctx, navigateur, id) { // RG-CPT-21
 		return d, nil, nil
 	}
 	dests, err := a.destinatairesSos(ctx, navigateur, al.NavigationID, alertees)
@@ -777,7 +777,7 @@ func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sans
 	sujet := func(l string, copie bool) string {
 		return titreNavigation(l, copie, i.bateau.Nom, &n.debut, n.decalage, "")
 	}
-	a.limiterDestinataires(ctx, n.navigateur, &dests, &sansCompte) // RG-CPT-20
+	a.limiterDestinataires(ctx, n.navigateur, &dests, &sansCompte) // RG-CPT-21
 	for _, x := range dests {
 		l := a.langueCompte(ctx, x, i.l)
 		a.envoyerMessage(x, sujet(l, false), finir(fabriquer(l), true))

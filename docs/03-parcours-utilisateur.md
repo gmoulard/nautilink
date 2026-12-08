@@ -7,13 +7,13 @@ Ce document décrit les parcours pas à pas. Il applique les règles de [02-regl
 1. Le navigateur invite une personne par e-mail ou par téléphone et choisit le périmètre : cette navigation ou toutes ses navigations (RG-PAR-02, RG-PAR-03).
 2. La personne reçoit l'invitation par e-mail (envoyé par le serveur) ou par SMS (envoyé par le téléphone du navigateur). Une invitation par téléphone lancée depuis le Web affiche le lien, que le navigateur transmet lui-même (RG-PAR-04).
 3. Elle ouvre le lien et arrive sur l'Application web.
-4. Elle se connecte ou crée son compte (e-mail, Google ou Apple) (RG-CPT-02) ; dans l'application mobile, elle peut aussi accepter avec son compte par défaut, sans mot de passe (RG-CPT-20).
+4. Elle se connecte ou crée son compte (e-mail, Google ou Apple) (RG-CPT-02) ; dans l'application mobile, elle peut aussi accepter avec son compte par défaut, sans mot de passe (RG-CPT-21).
 5. Elle suit les navigations avec le périmètre choisi par le navigateur (RG-PAR-05).
 6. Elle voit la navigation partagée sur son tableau de bord.
 
 ## 2. Créer son compte et son bateau
 
-0. Sans rien saisir : au premier lancement de l'application mobile (ou au premier « Démarrer navigation », « Ajouter un ami » ou SOS sur l'Application web), après l'avertissement bêta, un compte par défaut et le bateau « Mon bateau » sont créés d'office ; le nom est demandé avant le premier envoi aux amis ; « Protéger mon compte » ajoute plus tard un mot de passe, Google ou Apple au même compte (RG-CPT-17 à RG-CPT-21). Un lien « Se connecter » mène au parcours ci-dessous.
+0. Sans rien saisir : au premier lancement de l'application mobile (ou au premier « Démarrer navigation », « Ajouter un ami » ou SOS sur l'Application web), après l'avertissement bêta, un compte par défaut et le bateau « Mon bateau » sont créés d'office ; le nom est demandé avant le premier envoi aux amis ; « Protéger mon compte » ajoute plus tard un mot de passe, Google ou Apple au même compte (RG-CPT-18 à RG-CPT-22). Un lien « Se connecter » mène au parcours ci-dessous.
 1. L'utilisateur crée son compte sur le Web ou sur l'application mobile.
 2. Il crée la fiche de son bateau (RG-BAT-01).
 3. Il se connecte sur son téléphone (Android ou iPhone), qui devient le téléphone associé au bateau (RG-BAT-02).

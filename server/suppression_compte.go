@@ -48,7 +48,7 @@ func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur 
 		return errTropDEssais(attente)
 	}
 	if a.estParDefaut(ctx, utilisateur) {
-		// Compte par défaut : confirmé sans mot de passe (RG-CPT-24).
+		// Compte par défaut : confirmé sans mot de passe (RG-CPT-25).
 	} else if hache != "" {
 		if !verifierMotDePasse(hache, c.MotDePasse) {
 			a.limConnexionEmail.noter(cle)

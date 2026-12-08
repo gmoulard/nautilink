@@ -662,7 +662,7 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	} else if !ok {
 		return 0, navigationJSON{}, errInterdit("pas_proprietaire", "Seul le propriétaire du bateau peut démarrer une navigation avec ce bateau.")
 	}
-	if err := a.peutEnvoyerAuxAmis(ctx, a.b.pool, utilisateur, errVerificationEmail); err != nil { // RG-CPT-09, RG-CPT-19
+	if err := a.peutEnvoyerAuxAmis(ctx, a.b.pool, utilisateur, errVerificationEmail); err != nil { // RG-CPT-09, RG-CPT-20
 		return 0, navigationJSON{}, err
 	}
 	var nomBateau string

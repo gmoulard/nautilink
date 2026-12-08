@@ -263,7 +263,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const BandeauHorsConnexion(),
-              // RG-CPT-21 : compte sans mot de passe.
+              // RG-CPT-22 : compte sans mot de passe.
               const BandeauCompteParDefaut(),
               // RG-ADM-06 : annonces de l'administrateur, jusqu'à leur fermeture.
               if (depot is DepotReel)
@@ -785,7 +785,7 @@ class _BoutonAbonnementState extends State<BoutonAbonnement> {
     void dire(String m) =>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
     if (depot.horsConnexion) return dire(l.subscribeOffline);
-    // RG-CPT-21 : un compte sans mot de passe se protège avant de s'abonner.
+    // RG-CPT-22 : un compte sans mot de passe se protège avant de s'abonner.
     if (depot is DepotReel && depot.compteParDefaut) {
       return expliquerLimite(context, l.subscribeProtect);
     }

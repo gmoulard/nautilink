@@ -203,7 +203,7 @@ type utilisateurAdminJSON struct {
 	// RG-ADM-12 : dernière ouverture de session, dernier hit.
 	DerniereConnexion *time.Time `json:"derniereConnexion"`
 	DerniereActivite  *time.Time `json:"derniereActivite"`
-	// Compte par défaut (TODO-7.9, RG-CPT-17, RG-CPT-20) : libellé et
+	// Compte par défaut (TODO-7.9, RG-CPT-18, RG-CPT-21) : libellé et
 	// e-mails envoyés aujourd'hui à cause de lui.
 	ParDefaut    bool   `json:"parDefaut"`
 	Libelle      string `json:"libelle,omitempty"`

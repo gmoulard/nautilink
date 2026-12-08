@@ -29,7 +29,7 @@ const essaiEnCours = 50 * time.Second
 // attendre la réponse, sauf dans les essais). Sans base prête, envoi direct
 // sans relance.
 func (a *app) mettreEnFile(dest, sujet, texte, html string, invitation *string) {
-	if strings.TrimSpace(dest) == "" { // compte par défaut, sans adresse (RG-CPT-17)
+	if strings.TrimSpace(dest) == "" { // compte par défaut, sans adresse (RG-CPT-18)
 		return
 	}
 	if a.b == nil || !a.b.prete() {

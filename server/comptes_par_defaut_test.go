@@ -8,7 +8,7 @@ import (
 )
 
 // compteParDefaut : crée un compte par défaut et rend son jeton d'accès,
-// son jeton de renouvellement et son libellé (RG-CPT-17, RG-CPT-18).
+// son jeton de renouvellement et son libellé (RG-CPT-18, RG-CPT-19).
 func (e *essai) compteParDefaut() (acces, renouv, libelle string) {
 	e.t.Helper()
 	code, s := e.appel("POST", "/comptes/par-defaut", "", map[string]string{"avertissementVersion": versionAvertissement})
@@ -36,30 +36,30 @@ func TestCompteParDefautCreation(t *testing.T) {
 	if c["parDefaut"] != true || c["libelle"] != libelle || c["vide"] != true {
 		t.Fatalf("état : %v", c)
 	}
-	// Bateau « Mon bateau » créé d'office (RG-CPT-19).
+	// Bateau « Mon bateau » créé d'office (RG-CPT-20).
 	_, bateaux := e.liste("GET", "/bateaux", j, nil)
 	if len(bateaux) != 1 || bateaux[0]["nom"] != nomBateauParDefaut {
 		t.Fatalf("bateaux : %v", bateaux)
 	}
-	// Au plus 5 créations par adresse IP et par jour (RG-CPT-17).
+	// Au plus 5 créations par adresse IP et par jour (RG-CPT-18).
 	for i := 0; i < 3; i++ {
 		e.compteParDefaut()
 	}
 	if code, _ := e.appel("POST", "/comptes/par-defaut", "", map[string]string{"avertissementVersion": versionAvertissement}); code != 429 {
 		t.Fatalf("sixième création : %d", code)
 	}
-	// La session ne s'expire pas (RG-CPT-18).
+	// La session ne s'expire pas (RG-CPT-19).
 	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sessions SET derniere_utilisation = now() - interval '400 days'"); err != nil {
 		t.Fatal(err)
 	}
 	if code, _ := e.appel("GET", "/compte", j, nil); code != 200 {
 		t.Fatalf("session d'un compte par défaut expirée : %d", code)
 	}
-	// Abonnement refusé (RG-ECO-07, RG-CPT-21).
+	// Abonnement refusé (RG-ECO-07, RG-CPT-22).
 	if err := e.a.ouvrirAbonnement(t.Context(), e.id(j), "web", "x"); err == nil {
 		t.Fatal("abonnement d'un compte par défaut accepté")
 	}
-	// Suppression sans mot de passe (RG-CPT-24).
+	// Suppression sans mot de passe (RG-CPT-25).
 	if code, _ := e.appel("POST", "/compte/suppression", j2, map[string]any{}); code != 204 {
 		t.Fatalf("suppression : %d", code)
 	}
@@ -74,14 +74,14 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
 	e.appel("PUT", "/bateaux/"+bateau+"/telephone", j, map[string]any{"appareilId": appareil})
 
-	// Sans nom : ni démarrage ni invitation (RG-CPT-19).
+	// Sans nom : ni démarrage ni invitation (RG-CPT-20).
 	if _, code, r := e.naviguer(j, bateau, appareil, time.Now(), nil); code != 422 || r["code"] != "nom_requis" {
 		t.Fatalf("démarrage sans nom : %d %v", code, r)
 	}
 	if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "perimetre": "navigateur"}); code != 422 || r["code"] != "nom_requis" {
 		t.Fatalf("invitation sans nom : %d %v", code, r)
 	}
-	// Avec un nom, sans adresse confirmée : invitation permise (RG-CPT-20).
+	// Avec un nom, sans adresse confirmée : invitation permise (RG-CPT-21).
 	e.appel("PATCH", "/compte", j, map[string]any{"nom": "Pierre"})
 	for i, ami := range []string{"lea", "tom"} {
 		if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": ami, "email": ami + "@exemple.org", "perimetre": "navigateur"}); code != 201 {
@@ -134,7 +134,7 @@ func TestCompteParDefautSos(t *testing.T) {
 	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE utilisateurs SET nom = '' WHERE id = $1", e.id(j)); err != nil {
 		t.Fatal(err)
 	}
-	// SOS sans nom : signé « Un utilisateur de NautiLink » (RG-CPT-19, D-265).
+	// SOS sans nom : signé « Un utilisateur de NautiLink » (RG-CPT-20, D-266).
 	depuis := e.courrier.nombre()
 	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), j, alerteSos(bateau, nil, time.Now(), true)); code != 201 {
 		t.Fatalf("SOS : %d %v", code, r)
@@ -150,7 +150,7 @@ func TestCompteParDefautSos(t *testing.T) {
 	if p["nom"] != "Pierre" {
 		t.Fatalf("nom du SOS : %v", p["nom"])
 	}
-	// Au plus 5 alertes SOS par e-mail par jour (RG-CPT-20).
+	// Au plus 5 alertes SOS par e-mail par jour (RG-CPT-21).
 	for i := 0; i < 3; i++ {
 		e.appel("PUT", "/alertes-sos/"+uuid(t), j, alerteSos(bateau, nil, time.Now(), true))
 	}
@@ -168,7 +168,7 @@ func TestCompteParDefautProtection(t *testing.T) {
 	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "motdepasse"}); code != 200 {
 		t.Fatalf("protection : %d %v", code, r)
 	}
-	// Même compte ; limites levées à la confirmation de l'adresse (RG-CPT-21).
+	// Même compte ; limites levées à la confirmation de l'adresse (RG-CPT-22).
 	if !e.a.estParDefaut(t.Context(), id) {
 		t.Fatal("limites levées avant la confirmation")
 	}
@@ -222,7 +222,7 @@ func TestCompteParDefautFusion(t *testing.T) {
 func TestCompteParDefautAbsorption(t *testing.T) {
 	e := nouvelEssai(t)
 	marin := e.compte("marin@exemple.org", "Marin")
-	// Compte par défaut vide : supprimé sans question (RG-CPT-22).
+	// Compte par défaut vide : supprimé sans question (RG-CPT-23).
 	vide, _, _ := e.compteParDefaut()
 	_, r := e.appel("POST", "/compte/absorption", marin, map[string]string{"jetonCompteParDefaut": vide})
 	if r["resultat"] != "supprime" {
@@ -275,7 +275,7 @@ func TestPagesWebCompteParDefaut(t *testing.T) {
 	e := nouvelEssai(t)
 	web := e.navigateur()
 	// Le visiteur qui veut démarrer arrive sur la connexion, qui propose de
-	// continuer sans mot de passe (RG-CPT-17) ; pas sur la connexion seule.
+	// continuer sans mot de passe (RG-CPT-18) ; pas sur la connexion seule.
 	if rec := web.envoyer("GET", "/nautilink/connexion?retour=/nautilink/demarrer", nil); !strings.Contains(rec.Body.String(), "Continuer sans mot de passe") {
 		t.Fatal("« Continuer sans mot de passe » absent au premier geste")
 	}
@@ -294,7 +294,7 @@ func TestPagesWebCompteParDefaut(t *testing.T) {
 	if c := web.cookies[nomCookie]; c == nil || c.MaxAge < 365*24*3600 {
 		t.Fatalf("cookie du compte par défaut : %+v", c)
 	}
-	// Bandeau et « Protéger mon compte » (RG-CPT-21).
+	// Bandeau et « Protéger mon compte » (RG-CPT-22).
 	page := web.envoyer("GET", "/nautilink/compte", nil).Body.String()
 	if !strings.Contains(page, "Compte sans mot de passe : perdu si vous changez de téléphone.") || !strings.Contains(page, `id="proteger"`) ||
 		!strings.Contains(page, "anonyme_") {
@@ -334,7 +334,7 @@ func TestAdminComptesParDefaut(t *testing.T) {
 }
 
 // Premier lancement sans Internet : « Mon bateau » reprend l'identifiant
-// tiré par le téléphone ; déjà pris, le serveur en donne un autre (D-266).
+// tiré par le téléphone ; déjà pris, le serveur en donne un autre (D-267).
 func TestCompteParDefautBateauDuTelephone(t *testing.T) {
 	e := nouvelEssai(t)
 	const id = "6f1d2c3b-4a59-4e7d-8c6b-0123456789ab"

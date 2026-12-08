@@ -1,6 +1,6 @@
 # Étude — Compte par défaut, sans mot de passe
 
-Statut : tranché le 2026-12-08 par [D-264](../07-decisions.md#d-264) (règles [RG-CPT-17](../02-regles-metier.md#rg-cpt-17) à [RG-CPT-24](../02-regles-metier.md#rg-cpt-24)) , puis [D-265](../07-decisions.md#d-265) (SOS sans nom, premier lancement sans Internet). Les règles font foi sur cette étude.
+Statut : tranché le 2026-12-08 par [D-265](../07-decisions.md#d-265) (règles [RG-CPT-18](../02-regles-metier.md#rg-cpt-18) à [RG-CPT-25](../02-regles-metier.md#rg-cpt-25)) , puis [D-266](../07-decisions.md#d-266) (SOS sans nom, premier lancement sans Internet). Les règles font foi sur cette étude.
 
 Rédigée le 2026-12-08, à la demande du porteur du projet.
 
@@ -170,7 +170,7 @@ flowchart TD
 
 ## 7. Questions à trancher
 
-Les réponses sont au §5 bis et dans [D-264](../07-decisions.md#d-264).
+Les réponses sont au §5 bis et dans [D-265](../07-decisions.md#d-265).
 
 **Périmètre**
 

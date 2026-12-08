@@ -208,7 +208,7 @@ func (a *achatsIntegres) verifierAppStore(ctx context.Context, transactionSignee
 // abonnement encore actif est gardé ; un achat déjà reconnu pour un autre
 // compte est refusé.
 func (a *app) ouvrirAbonnement(ctx context.Context, utilisateur, canal, reference string) error {
-	if a.estParDefaut(ctx, utilisateur) { // RG-ECO-07, RG-CPT-21
+	if a.estParDefaut(ctx, utilisateur) { // RG-ECO-07, RG-CPT-22
 		return errAbonnementParDefaut
 	}
 	tx, err := a.b.pool.Begin(ctx)

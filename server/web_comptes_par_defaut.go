@@ -6,14 +6,14 @@ import (
 	"time"
 )
 
-// Application web du compte par défaut (TODO-6.39, RG-CPT-17 à RG-CPT-21,
-// D-264, D-265) : créé au premier geste utile (« Démarrer navigation »,
+// Application web du compte par défaut (TODO-6.40, RG-CPT-18 à RG-CPT-22,
+// D-265, D-266) : créé au premier geste utile (« Démarrer navigation »,
 // « Ajouter un ami », « SOS - Mayday ») depuis la page de connexion où ces
 // pages renvoient un visiteur ; bandeau du cadre ; « Protéger mon compte »
 // dans « Mon compte » ; page du lien de fusion.
 
 // dureeCookieParDefaut : le compte par défaut n'existe que par son cookie
-// (RG-CPT-18).
+// (RG-CPT-19).
 const dureeCookieParDefaut = 10 * 365 * 24 * time.Hour
 
 func init() {
@@ -28,7 +28,7 @@ func (a *app) poserCookieParDefaut(w http.ResponseWriter, jeton string) {
 }
 
 // gesteUtile : pages où un visiteur sans compte peut recevoir un compte par
-// défaut (RG-CPT-17).
+// défaut (RG-CPT-18).
 func gesteUtile(retour string) bool {
 	for _, p := range []string{"/demarrer", "/contacts/nouveau", "/sos"} {
 		if strings.Contains(retour, p) {

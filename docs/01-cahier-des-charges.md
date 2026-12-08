@@ -68,7 +68,7 @@ Les §5.1 à §5.5 décrivent l'application Android ; l'application iPhone est i
 
 ### 5.1 Connexion
 
-Connexion par e-mail et mot de passe, Google ou Apple (RG-CPT-02, RG-CPT-11) ; sans rien saisir, compte par défaut sans mot de passe, avec ses limites et « Protéger mon compte » (RG-CPT-17 à RG-CPT-24) ; « Mot de passe oublié ? » (RG-CPT-10). À la création du compte, acceptation de l'avertissement bêta (RG-CPT-06) et confirmation de l'adresse e-mail, exigée pour démarrer une navigation et pour inviter (RG-CPT-09) ; lien « Version bêta » vers l'avertissement dans le pied de page tant que dure la bêta (RG-CPT-07) ; rappel avant le premier démarrage d'une navigation sur le téléphone (RG-NAV-23). Association du téléphone au bateau (RG-BAT-02) ; téléphone repris par un autre compte (RG-BAT-04).
+Connexion par e-mail et mot de passe, Google ou Apple (RG-CPT-02, RG-CPT-11) ; sans rien saisir, compte par défaut sans mot de passe, avec ses limites et « Protéger mon compte » (RG-CPT-18 à RG-CPT-25) ; « Mot de passe oublié ? » (RG-CPT-10). À la création du compte, acceptation de l'avertissement bêta (RG-CPT-06) et confirmation de l'adresse e-mail, exigée pour démarrer une navigation et pour inviter (RG-CPT-09) ; lien « Version bêta » vers l'avertissement dans le pied de page tant que dure la bêta (RG-CPT-07) ; rappel avant le premier démarrage d'une navigation sur le téléphone (RG-NAV-23). Association du téléphone au bateau (RG-BAT-02) ; téléphone repris par un autre compte (RG-BAT-04).
 
 ### 5.2 Écran d'accueil
 

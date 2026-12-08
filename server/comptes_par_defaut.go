@@ -15,19 +15,19 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// Compte par défaut, sans e-mail ni mot de passe (RG-CPT-17 à RG-CPT-24,
-// D-264, D-265). En base : adresse vide (''), par_defaut vrai jusqu'à ce que
+// Compte par défaut, sans e-mail ni mot de passe (RG-CPT-18 à RG-CPT-25,
+// D-265, D-266). En base : adresse vide (''), par_defaut vrai jusqu'à ce que
 // l'adresse ajoutée par « Protéger mon compte » soit confirmée ou garantie
 // par Google ou Apple.
 
 const (
-	maxCreationsParDefautParIP = 5  // RG-CPT-17 : par adresse IP et par jour
-	maxAmisParDefaut           = 2  // RG-CPT-20
-	maxEmailsParDefautParJour  = 20 // RG-CPT-20 : jour civil, heure de Paris
-	maxSosParDefautParJour     = 5  // RG-CPT-20 : alertes SOS envoyées par e-mail
+	maxCreationsParDefautParIP = 5  // RG-CPT-18 : par adresse IP et par jour
+	maxAmisParDefaut           = 2  // RG-CPT-21
+	maxEmailsParDefautParJour  = 20 // RG-CPT-21 : jour civil, heure de Paris
+	maxSosParDefautParJour     = 5  // RG-CPT-21 : alertes SOS envoyées par e-mail
 	nomBateauParDefaut         = "Mon bateau"
-	signatureSansNom           = "Un utilisateur de NautiLink" // RG-CPT-19, D-265
-	purgeCompteVide            = 30 * 24 * time.Hour           // RG-CPT-24
+	signatureSansNom           = "Un utilisateur de NautiLink" // RG-CPT-20, D-266
+	purgeCompteVide            = 30 * 24 * time.Hour           // RG-CPT-25
 	purgeCompteParDefaut       = 365 * 24 * time.Hour
 )
 
@@ -55,7 +55,7 @@ func (a *app) etatParDefaut(ctx context.Context, q interface {
 }
 
 // peutEnvoyerAuxAmis : démarrage d'une navigation et invitation (RG-CPT-09,
-// RG-CPT-19, RG-CPT-20) : adresse confirmée, ou compte par défaut qui a un
+// RG-CPT-20, RG-CPT-21) : adresse confirmée, ou compte par défaut qui a un
 // nom. refus : erreur rendue à un compte ordinaire non confirmé.
 func (a *app) peutEnvoyerAuxAmis(ctx context.Context, q interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
@@ -75,17 +75,17 @@ func (a *app) peutEnvoyerAuxAmis(ctx context.Context, q interface {
 	return refus
 }
 
-// nouveauLibelle : anonyme_<6 chiffres> (RG-CPT-18).
+// nouveauLibelle : anonyme_<6 chiffres> (RG-CPT-19).
 func nouveauLibelle() string {
 	n, _ := rand.Int(rand.Reader, big.NewInt(1_000_000))
 	return fmt.Sprintf("anonyme_%06d", n.Int64())
 }
 
 // creerCompteParDefaut : compte sans e-mail ni mot de passe, avec ses
-// paramètres et le bateau « Mon bateau » (RG-CPT-17, RG-CPT-19). bateauID,
+// paramètres et le bateau « Mon bateau » (RG-CPT-18, RG-CPT-20). bateauID,
 // tiré par le téléphone au premier lancement sans Internet, devient
 // l'identifiant de ce bateau ; déjà pris ou invalide : identifiant du
-// serveur (D-266).
+// serveur (D-267).
 func (a *app) creerCompteParDefaut(ctx context.Context, r *http.Request, langue, avertissement, bateauID string) (id, libelle string, err error) {
 	if avertissement != versionAvertissement {
 		return "", "", &erreurAPI{http.StatusUnprocessableEntity, "avertissement_a_accepter",
@@ -132,7 +132,7 @@ func (a *app) creerCompteParDefaut(ctx context.Context, r *http.Request, langue,
 }
 
 // emailsRestants : e-mails qu'un compte par défaut peut encore faire
-// envoyer aujourd'hui (RG-CPT-20), pour que l'application signale la limite.
+// envoyer aujourd'hui (RG-CPT-21), pour que l'application signale la limite.
 func (a *app) emailsRestants(ctx context.Context, utilisateur string) int {
 	var deja int
 	_ = a.b.pool.QueryRow(ctx, `SELECT coalesce(sum(emails), 0) FROM envois_par_defaut
@@ -141,7 +141,7 @@ func (a *app) emailsRestants(ctx context.Context, utilisateur string) int {
 }
 
 // reserverEmails : nombre d'e-mails, parmi n, qu'un compte par défaut peut
-// encore faire envoyer aujourd'hui (RG-CPT-20) ; n pour un autre compte.
+// encore faire envoyer aujourd'hui (RG-CPT-21) ; n pour un autre compte.
 func (a *app) reserverEmails(ctx context.Context, utilisateur string, n int) int {
 	if n <= 0 || !a.estParDefaut(ctx, utilisateur) {
 		return n
@@ -190,7 +190,7 @@ func (a *app) limiterDestinataires(ctx context.Context, utilisateur string, dest
 
 // sosEmailPermis : une alerte SOS d'un compte par défaut part par e-mail
 // s'il en a envoyé moins de 5 aujourd'hui ; décidé une fois par alerte
-// (relances et « Position du SOS » comprises) (RG-CPT-20).
+// (relances et « Position du SOS » comprises) (RG-CPT-21).
 func (a *app) sosEmailPermis(ctx context.Context, navigateur, alerte string) bool {
 	var decision string
 	if err := a.b.pool.QueryRow(ctx, "SELECT limite_par_defaut FROM alertes_sos WHERE id = $1", alerte).Scan(&decision); err != nil {
@@ -213,7 +213,7 @@ func (a *app) sosEmailPermis(ctx context.Context, navigateur, alerte string) boo
 	return decision == "ok"
 }
 
-// verifierLimiteAmis : un compte par défaut a au plus 2 amis (RG-CPT-20).
+// verifierLimiteAmis : un compte par défaut a au plus 2 amis (RG-CPT-21).
 func (a *app) verifierLimiteAmis(ctx context.Context, q interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 }, navigateur string) error {
@@ -229,7 +229,7 @@ func (a *app) verifierLimiteAmis(ctx context.Context, q interface {
 	return nil
 }
 
-// ------------------------------------------------------------------ protéger le compte (RG-CPT-21)
+// ------------------------------------------------------------------ protéger le compte (RG-CPT-22)
 
 var errAdresseDejaPrise = &erreurAPI{http.StatusConflict, "email_deja_utilise_lien_envoye",
 	"Cette adresse a déjà un compte : un lien vient d'y être envoyé. Ouvrez-le pour choisir de fusionner vos comptes ou de garder l'ancien seul.", 0}
@@ -273,7 +273,7 @@ func (a *app) protegerParEmail(ctx context.Context, r *http.Request, utilisateur
 }
 
 // protegerParFournisseur : identité Google ou Apple ajoutée au compte par
-// défaut ; l'adresse garantie vérifiée lève les limites (RG-CPT-21).
+// défaut ; l'adresse garantie vérifiée lève les limites (RG-CPT-22).
 func (a *app) protegerParFournisseur(ctx context.Context, r *http.Request, utilisateur, fournisseur, jeton string) error {
 	v, ok := a.verificateurs[fournisseur]
 	if !ok {
@@ -330,7 +330,7 @@ func (a *app) protegerParFournisseur(ctx context.Context, r *http.Request, utili
 }
 
 // envoyerLienFusion : lien envoyé à l'adresse du compte existant ; il porte
-// le compte par défaut à fusionner (RG-CPT-21).
+// le compte par défaut à fusionner (RG-CPT-22).
 func (a *app) envoyerLienFusion(ctx context.Context, r *http.Request, parDefaut, autre, email, l string) error {
 	cle := "fusion:" + parDefaut
 	if attente := a.limEnvoi.bloque(cle); attente > 0 {
@@ -366,7 +366,7 @@ func (a *app) lienFusion(ctx context.Context, jeton string) (autre, parDefaut st
 }
 
 // choisirFusion : « fusionner » ou « ancien » (garder l'ancien compte seul,
-// le compte par défaut étant supprimé) (RG-CPT-21, RG-CPT-23).
+// le compte par défaut étant supprimé) (RG-CPT-22, RG-CPT-24).
 func (a *app) choisirFusion(ctx context.Context, jeton, choix string) error {
 	autre, parDefaut, err := a.lienFusion(ctx, jeton)
 	if err != nil {
@@ -385,10 +385,10 @@ func (a *app) choisirFusion(ctx context.Context, jeton, choix string) error {
 	return err
 }
 
-// ------------------------------------------------------------------ fusion (RG-CPT-23)
+// ------------------------------------------------------------------ fusion (RG-CPT-24)
 
 // compteVide : sans ami ni navigation ; le bateau créé d'office ne compte
-// pas (RG-CPT-22).
+// pas (RG-CPT-23).
 func (a *app) compteVide(ctx context.Context, utilisateur string) (bool, error) {
 	var vide bool
 	err := a.b.pool.QueryRow(ctx, `SELECT NOT EXISTS (SELECT 1 FROM contacts WHERE navigateur_id = $1 AND supprime_le IS NULL)
@@ -461,7 +461,7 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string) error {
 }
 
 // absorber : connexion à un autre compte sur un appareil qui porte un compte
-// par défaut (RG-CPT-22) : vide, il est supprimé ; sinon selon le choix
+// par défaut (RG-CPT-23) : vide, il est supprimé ; sinon selon le choix
 // (« fusionner » ou « abandonner »). Le compte par défaut est désigné par
 // son jeton d'accès, que seul l'appareil connaît.
 func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix string) (string, error) {
@@ -490,7 +490,7 @@ func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix s
 	return "fusionne", a.fusionner(ctx, parDefaut, utilisateur)
 }
 
-// ------------------------------------------------------------------ purge (RG-CPT-24)
+// ------------------------------------------------------------------ purge (RG-CPT-25)
 
 // purgerComptesParDefaut : tâche de fond ; avis push 30 puis 7 jours avant.
 func (a *app) purgerComptesParDefaut(ctx context.Context) error {

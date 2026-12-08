@@ -197,7 +197,7 @@ class ContactsScreen extends StatelessWidget {
         for (final c in depot.contacts) _CarteContact(contact: c),
         if (!demo) ...[
           const SizedBox(height: 8),
-          // D-265 : compte par défaut pas encore créé, ajout au retour du réseau.
+          // D-266 : compte par défaut pas encore créé, ajout au retour du réseau.
           if (depot is DepotReel && depot.compteEnAttente)
             Text(l.addFriendOffline, key: const Key('contact-add-offline')),
           OutlinedButton.icon(
@@ -207,13 +207,13 @@ class ContactsScreen extends StatelessWidget {
             onPressed: depot is DepotReel && depot.compteEnAttente
                 ? null
                 : () async {
-                    // RG-CPT-20 : 2 amis au plus pour un compte par défaut.
+                    // RG-CPT-21 : 2 amis au plus pour un compte par défaut.
                     if (depot is DepotReel &&
                         depot.compteParDefaut &&
                         depot.contacts.length >= 2) {
                       return expliquerLimite(context, l.limitFriends);
                     }
-                    // RG-CPT-19 : nom demandé avant le premier envoi.
+                    // RG-CPT-20 : nom demandé avant le premier envoi.
                     if (!await demanderNomSiBesoin(context)) return;
                     if (!context.mounted) return;
                     await Navigator.of(context).push(
@@ -853,7 +853,7 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // RG-CPT-21 : compte sans mot de passe.
+          // RG-CPT-22 : compte sans mot de passe.
           const BandeauCompteParDefaut(),
           if (!demo) ...[
             Text(l.settingsSynced, style: theme.textTheme.bodySmall),
@@ -1311,7 +1311,7 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
             : await _identites.jetonApple();
         if (jeton == null) return; // abandon
       }
-      // RG-CPT-24 : un compte par défaut se supprime sans mot de passe.
+      // RG-CPT-25 : un compte par défaut se supprime sans mot de passe.
       final parDefaut = depot.profil?.parDefaut ?? false;
       await depot.supprimerCompte(
         motDePasse: fournisseur == null && !parDefaut ? _mdp.text : null,

@@ -242,7 +242,7 @@ func (a *app) emailsIncident(ctx context.Context, navigation string, e evenement
 		}
 		return messageNL{langue: l, rouge: true, gras: gras, champs: i.champs(l, pos, nomPos), suite: suite, lien: a.lienVersNavigation(i.n)}
 	}
-	a.limiterDestinataires(ctx, i.n.navigateur, &dests) // RG-CPT-20
+	a.limiterDestinataires(ctx, i.n.navigateur, &dests) // RG-CPT-21
 	for _, x := range dests {
 		l := a.langueCompte(ctx, x, i.langue)
 		a.envoyerMessage(x, i.titre(l, false, "PAN PAN PAN"), fabriquer(l))

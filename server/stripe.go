@@ -174,7 +174,7 @@ func signatureValide(entete string, corps []byte, secret string, maintenant time
 
 func (a *app) routesStripe(mux *http.ServeMux, v string) {
 	mux.HandleFunc("POST "+v+"/abonnement/stripe", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		if a.estParDefaut(r.Context(), s.utilisateur) { // RG-ECO-07, RG-CPT-21
+		if a.estParDefaut(r.Context(), s.utilisateur) { // RG-ECO-07, RG-CPT-22
 			return errAbonnementParDefaut
 		}
 		p, err := a.profil(r.Context(), s.utilisateur)

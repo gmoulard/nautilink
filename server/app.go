@@ -27,7 +27,7 @@ type app struct {
 	limConnexionEmail *limiteur
 	limConnexionIP    *limiteur
 	limInscription    *limiteur
-	limParDefaut      *limiteur // RG-CPT-17 : créations de comptes par défaut par IP
+	limParDefaut      *limiteur // RG-CPT-18 : créations de comptes par défaut par IP
 	limEnvoi          *limiteur
 
 	verificateurs map[string]*verificateurIdentite

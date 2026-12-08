@@ -94,7 +94,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
     super.dispose();
   }
 
-  /// Connecté : choix pour le compte par défaut quitté (RG-CPT-22), puis
+  /// Connecté : choix pour le compte par défaut quitté (RG-CPT-23), puis
   /// retour à l'accueil si l'écran a été ouvert par-dessus.
   Future<void> _apres() async {
     if (!mounted) return;

@@ -51,7 +51,7 @@ class FauxServeurNautiLink {
   /// « Lien public pour mes nouvelles navigations » (RG-PAR-15).
   bool lienPublic = true;
 
-  /// Compte par défaut, sans mot de passe (RG-CPT-17) ; vide (RG-CPT-22).
+  /// Compte par défaut, sans mot de passe (RG-CPT-18) ; vide (RG-CPT-23).
   bool parDefaut = false;
   bool parDefautVide = true;
   int emailsRestants = 20;

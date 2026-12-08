@@ -146,9 +146,9 @@ paths:
     post:
       tags: [Comptes]
       summary: 'Créer un compte par défaut, sans e-mail ni mot de passe.'
-      description: 'Compte créé d''office au premier lancement de l''application mobile (RG-CPT-17) : avertissement bêta accepté, bateau « Mon bateau » créé, libellé `anonyme_<6 chiffres>`. La session ne s''expire pas (RG-CPT-18). 5 créations par adresse IP et par jour au plus (429 `trop_de_comptes`). Limites tant que le compte n''est pas protégé (RG-CPT-20) : 2 amis (403 `limite_compte_par_defaut`), 20 e-mails par jour, 5 alertes SOS par e-mail par jour ; nom exigé avant le démarrage et l''invitation (422 `nom_requis`) ; abonnement refusé (403 `compte_a_proteger`).'
+      description: 'Compte créé d''office au premier lancement de l''application mobile (RG-CPT-18) : avertissement bêta accepté, bateau « Mon bateau » créé, libellé `anonyme_<6 chiffres>`. La session ne s''expire pas (RG-CPT-19). 5 créations par adresse IP et par jour au plus (429 `trop_de_comptes`). Limites tant que le compte n''est pas protégé (RG-CPT-21) : 2 amis (403 `limite_compte_par_defaut`), 20 e-mails par jour, 5 alertes SOS par e-mail par jour ; nom exigé avant le démarrage et l''invitation (422 `nom_requis`) ; abonnement refusé (403 `compte_a_proteger`).'
       security: []
-      x-regles: [RG-CPT-17, RG-CPT-18, RG-CPT-19, RG-CPT-20]
+      x-regles: [RG-CPT-18, RG-CPT-19, RG-CPT-20, RG-CPT-21]
       requestBody:
         required: true
         content:
@@ -159,7 +159,7 @@ paths:
               properties:
                 avertissementVersion: {type: string}
                 langue: {type: string, enum: [fr, en]}
-                bateauId: {type: string, format: uuid, description: 'Identifiant de « Mon bateau » tiré par le téléphone au premier lancement sans Internet ; déjà pris ou invalide : identifiant du serveur (D-266).'}
+                bateauId: {type: string, format: uuid, description: 'Identifiant de « Mon bateau » tiré par le téléphone au premier lancement sans Internet ; déjà pris ou invalide : identifiant du serveur (D-267).'}
       responses:
         '201':
           description: 'Compte créé, session ouverte.'
@@ -177,7 +177,7 @@ paths:
     get:
       tags: [Comptes]
       summary: 'État du compte par défaut : sans mot de passe, libellé, vide (sans ami ni navigation).'
-      x-regles: [RG-CPT-18, RG-CPT-22]
+      x-regles: [RG-CPT-19, RG-CPT-23]
       responses:
         '200':
           description: 'État.'
@@ -194,8 +194,8 @@ paths:
     post:
       tags: [Comptes]
       summary: '« Protéger mon compte » : e-mail et mot de passe, ou jeton d''identité Google ou Apple.'
-      description: 'Même compte, aucune donnée ne bouge. Les limites tombent à la confirmation de l''adresse (lien envoyé) ou tout de suite avec une adresse garantie par Google ou Apple (RG-CPT-21). Adresse déjà prise : un lien de fusion est envoyé à cette adresse (409 `email_deja_utilise_lien_envoye`).'
-      x-regles: [RG-CPT-21]
+      description: 'Même compte, aucune donnée ne bouge. Les limites tombent à la confirmation de l''adresse (lien envoyé) ou tout de suite avec une adresse garantie par Google ou Apple (RG-CPT-22). Adresse déjà prise : un lien de fusion est envoyé à cette adresse (409 `email_deja_utilise_lien_envoye`).'
+      x-regles: [RG-CPT-22]
       requestBody:
         required: true
         content:
@@ -219,9 +219,9 @@ paths:
     post:
       tags: [Comptes]
       summary: 'Choix du lien de fusion : fusionner le compte par défaut dans le compte de l''adresse, ou garder ce compte seul.'
-      description: 'Lien à usage unique, valable 7 jours ; « ancien » supprime le compte par défaut (RG-CPT-21, RG-CPT-23).'
+      description: 'Lien à usage unique, valable 7 jours ; « ancien » supprime le compte par défaut (RG-CPT-22, RG-CPT-24).'
       security: []
-      x-regles: [RG-CPT-21, RG-CPT-23]
+      x-regles: [RG-CPT-22, RG-CPT-24]
       requestBody:
         required: true
         content:
@@ -240,8 +240,8 @@ paths:
     post:
       tags: [Comptes]
       summary: 'Après une connexion à un autre compte sur un appareil qui porte un compte par défaut.'
-      description: 'Le compte par défaut est désigné par son jeton d''accès. Vide : supprimé. Sinon `choix` est demandé (409 `choix_requis`) : `fusionner` (RG-CPT-23) ou `abandonner` (RG-CPT-22).'
-      x-regles: [RG-CPT-22, RG-CPT-23]
+      description: 'Le compte par défaut est désigné par son jeton d''accès. Vide : supprimé. Sinon `choix` est demandé (409 `choix_requis`) : `fusionner` (RG-CPT-24) ou `abandonner` (RG-CPT-23).'
+      x-regles: [RG-CPT-23, RG-CPT-24]
       requestBody:
         required: true
         content:
@@ -1833,9 +1833,9 @@ components:
             email: {type: string, format: email}
             emailVerifie: {type: boolean, description: 'Adresse confirmée par le lien reçu ; exigée pour démarrer une navigation et pour inviter (RG-CPT-09).'}
             avecMotDePasse: {type: boolean, description: 'Le compte a un mot de passe ; faux pour un compte créé par Google ou par Apple, qui confirme « Supprimer mon compte » par une nouvelle connexion (RG-CPT-14).'}
-            parDefaut: {type: boolean, description: 'Compte par défaut, sans mot de passe, pas encore protégé (RG-CPT-17, RG-CPT-21). Ajouté par l''API 0.2.19.'}
-            libelle: {type: string, description: 'anonyme_<6 chiffres>, montré seulement dans « Paramètres » (RG-CPT-18).'}
-            emailsRestants: {type: integer, minimum: 0, description: 'Compte par défaut seulement : e-mails que le serveur peut encore envoyer aujourd''hui pour lui (20 par jour, heure de Paris) ; 0 : limite atteinte, signalée par l''application (RG-CPT-20).'}
+            parDefaut: {type: boolean, description: 'Compte par défaut, sans mot de passe, pas encore protégé (RG-CPT-18, RG-CPT-22). Ajouté par l''API 0.2.19.'}
+            libelle: {type: string, description: 'anonyme_<6 chiffres>, montré seulement dans « Paramètres » (RG-CPT-19).'}
+            emailsRestants: {type: integer, minimum: 0, description: 'Compte par défaut seulement : e-mails que le serveur peut encore envoyer aujourd''hui pour lui (20 par jour, heure de Paris) ; 0 : limite atteinte, signalée par l''application (RG-CPT-21).'}
             avertissementVersionAcceptee: {type: string}
             avertissementAccepteLe: {type: string, format: date-time}
 
@@ -2202,7 +2202,7 @@ components:
           enum: [actuelle, derniere_connue, aucune]
           description: 'RG-SOS-09 à RG-SOS-11.'
         problemeRencontre: {type: [string, 'null'], description: RG-SOS-02.}
-        nomNavigateur: {type: string, writeOnly: true, description: 'Champ « Votre nom » du SOS d''un compte par défaut sans nom : devient le nom du compte ; sans nom, le SOS est signé « Un utilisateur de NautiLink » (RG-CPT-19, D-265). API 0.2.19.'}
+        nomNavigateur: {type: string, writeOnly: true, description: 'Champ « Votre nom » du SOS d''un compte par défaut sans nom : devient le nom du compte ; sans nom, le SOS est signé « Un utilisateur de NautiLink » (RG-CPT-20, D-266). API 0.2.19.'}
         personnesABord: {type: integer}
         sms:
           type: array

@@ -14,7 +14,7 @@ import 'reel_widget_test.dart' show reveal, setPhone;
 void main() {
   Future<void> ouvrirQuota(WidgetTester tester, FauxAchats achats) async {
     SharedPreferences.setMockInitialValues({
-      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-17).
+      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
       'nautilink.compteEmail': 'ancien@exemple.fr',
     });
     final serveur = FauxServeurNautiLink()..navigationEnCours = false;

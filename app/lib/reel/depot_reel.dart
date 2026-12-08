@@ -51,7 +51,7 @@ class DepotReel extends Depot {
     this.file =
         file ??
         FileAttente(base: base, api: api, appareilId: session.appareilId);
-    // Premier lancement sans Internet : la file attend le compte (D-265).
+    // Premier lancement sans Internet : la file attend le compte (D-266).
     this.file.pret ??= () => session.ouverte;
     api.surSessionPerdue = _sessionPerdue;
     conduite = ConduiteNavigation(
@@ -256,7 +256,7 @@ class DepotReel extends Depot {
   @override
   List<BateauNl> get bateaux {
     // Premier lancement sans Internet : « Mon bateau » du téléphone, pour
-    // démarrer une navigation ou envoyer un SOS avant le compte (D-266).
+    // démarrer une navigation ou envoyer un SOS avant le compte (D-267).
     final id = session.bateauParDefautId;
     if (_bateaux.isEmpty && compteEnAttente && id != null) {
       return [BateauNl(id: id, nom: 'Mon bateau', type: 'voilier')];
@@ -367,7 +367,7 @@ class DepotReel extends Depot {
     if (_etat != EtatSession.connecte) return;
     if (!session.ouverte && session.compteParDefautAttendu) {
       // Premier lancement sans Internet : le compte est créé au retour du
-      // réseau, puis la file part (RG-CPT-17, D-265).
+      // réseau, puis la file part (RG-CPT-18, D-266).
       try {
         await _creerCompteParDefautAttendu();
       } on HorsConnexion {
@@ -971,7 +971,7 @@ class DepotReel extends Depot {
   }
 
   /// Jeton du compte par défaut de ce téléphone, gardé avant une connexion
-  /// à un autre compte (RG-CPT-22).
+  /// à un autre compte (RG-CPT-23).
   String? get _jetonParDefaut => session.ouverte && (profil?.parDefaut ?? false)
       ? session.jetonAcces
       : null;
@@ -1020,18 +1020,18 @@ class DepotReel extends Depot {
   // ------------------------------------------------------------ compte par défaut
 
   /// Compte par défaut pas encore créé sur le serveur (premier lancement
-  /// sans Internet) : « Ajouter un ami » attend le retour du réseau (D-265).
+  /// sans Internet) : « Ajouter un ami » attend le retour du réseau (D-266).
   bool get compteEnAttente =>
       !session.ouverte && session.compteParDefautAttendu;
 
-  /// Compte par défaut, sans mot de passe (RG-CPT-17) ; vrai aussi tant
+  /// Compte par défaut, sans mot de passe (RG-CPT-18) ; vrai aussi tant
   /// qu'il attend sa création.
   bool get compteParDefaut => compteEnAttente || (profil?.parDefaut ?? false);
 
   /// Premier lancement, avertissement accepté : le serveur crée d'office un
   /// compte sans e-mail ni mot de passe (`POST /v1/comptes/par-defaut`,
-  /// RG-CPT-17). Sans Internet, l'application s'ouvre quand même et le
-  /// compte est créé au retour du réseau (D-265). Lève [ErreurApi]
+  /// RG-CPT-18). Sans Internet, l'application s'ouvre quand même et le
+  /// compte est créé au retour du réseau (D-266). Lève [ErreurApi]
   /// (`trop_de_comptes`, 429).
   Future<void> creerCompteParDefaut() async {
     await session.attendreCompteParDefaut(true);
@@ -1058,7 +1058,7 @@ class DepotReel extends Depot {
       json: {
         'avertissementVersion': version,
         'langue': ?session.langue,
-        // « Mon bateau » du téléphone, déjà utilisé par la file (D-266).
+        // « Mon bateau » du téléphone, déjà utilisé par la file (D-267).
         'bateauId': ?session.bateauParDefautId,
       },
     );
@@ -1070,7 +1070,7 @@ class DepotReel extends Depot {
     );
   }
 
-  /// « Protéger mon compte » (RG-CPT-21) : e-mail et mot de passe, ou
+  /// « Protéger mon compte » (RG-CPT-22) : e-mail et mot de passe, ou
   /// identité Google ou Apple ; même compte, aucune donnée ne bouge. Lève
   /// [ErreurApi] (409 `email_deja_utilise_lien_envoye` : un lien de fusion
   /// est parti à cette adresse) ou [HorsConnexion].
@@ -1095,7 +1095,7 @@ class DepotReel extends Depot {
   }
 
   /// Nom (et téléphone, facultatif) demandés avant le premier envoi aux
-  /// amis d'un compte par défaut (RG-CPT-19).
+  /// amis d'un compte par défaut (RG-CPT-20).
   Future<void> nommerCompte(String nom, {String? telephone}) async {
     await api.appel(
       'PATCH',
@@ -1109,21 +1109,21 @@ class DepotReel extends Depot {
     await actualiser();
   }
 
-  /// Vrai si le nom doit être demandé avant un envoi aux amis (RG-CPT-19).
+  /// Vrai si le nom doit être demandé avant un envoi aux amis (RG-CPT-20).
   /// Sans compte encore (premier lancement sans Internet), aucun ami ne
-  /// reçoit de message : rien à demander avant le retour du réseau (D-265).
+  /// reçoit de message : rien à demander avant le retour du réseau (D-266).
   bool get nomADemander => !compteEnAttente && sansNom;
 
-  /// Compte par défaut sans nom : « Votre nom » dans la boîte du SOS (RG-CPT-19).
+  /// Compte par défaut sans nom : « Votre nom » dans la boîte du SOS (RG-CPT-20).
   bool get sansNom => compteParDefaut && (profil?.nom.trim().isEmpty ?? true);
 
   /// Jeton du compte par défaut quitté par une connexion à un autre compte,
   /// quand le navigateur doit choisir entre fusionner et abandonner
-  /// (RG-CPT-22).
+  /// (RG-CPT-23).
   String? absorptionAChoisir;
 
   /// Après la connexion à un autre compte sur un téléphone qui portait un
-  /// compte par défaut (RG-CPT-22) : vide, il est supprimé sans question ;
+  /// compte par défaut (RG-CPT-23) : vide, il est supprimé sans question ;
   /// sinon [absorptionAChoisir] attend le choix.
   Future<void> _absorber(String? jetonParDefaut) async {
     if (jetonParDefaut == null) return;
@@ -1145,7 +1145,7 @@ class DepotReel extends Depot {
     }
   }
 
-  /// Choix du navigateur : `fusionner` (RG-CPT-23) ou `abandonner`.
+  /// Choix du navigateur : `fusionner` (RG-CPT-24) ou `abandonner`.
   Future<void> choisirAbsorption(String choix) async {
     final jeton = absorptionAChoisir;
     if (jeton == null) return;

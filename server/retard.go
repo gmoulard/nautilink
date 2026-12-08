@@ -109,7 +109,7 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 		return err
 	}
 	d.debut = &n.debut
-	a.limiterDestinataires(ctx, n.navigateur, &dests) // RG-CPT-20
+	a.limiterDestinataires(ctx, n.navigateur, &dests) // RG-CPT-21
 	for _, x := range dests {                         // langue du compte de l'ami, sinon celle du navigateur (D-227)
 		sujet, m := mailRetard(d, n, derniere, pos, a.langueCompte(ctx, x, d.lng), a.cfg.AdressePublique)
 		a.envoyerMessage(x, sujet, m)

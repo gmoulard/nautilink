@@ -321,7 +321,7 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 }
 
 // notifierUtilisateur : notification sur chacun des téléphones d'un
-// utilisateur (avis de purge d'un compte par défaut, RG-CPT-24).
+// utilisateur (avis de purge d'un compte par défaut, RG-CPT-25).
 func (a *app) notifierUtilisateur(ctx context.Context, utilisateur, titre, corps string) {
 	if !a.push.actif() {
 		return
