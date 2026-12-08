@@ -185,7 +185,7 @@ class FauxServeurNautiLink {
         'largeurMetres': 3.2,
         'appareilAssocieId': associations['b1'],
       },
-      {
+      if (!unSeulBateau) {
         'id': 'b2',
         'nom': 'Petit Pingouin',
         'type': 'moteur',
@@ -210,6 +210,10 @@ class FauxServeurNautiLink {
   final photosBateaux = <String, List<int>>{};
 
   final associations = <String, String>{};
+
+  /// Compte d'un seul bateau, « Alizé » : son nom se modifie sur « Démarrer
+  /// navigation » (D-280).
+  bool unSeulBateau = false;
 
   Map<String, Object?> _resultat(Map e) {
     final op = e['operation'] as String;

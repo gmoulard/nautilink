@@ -126,34 +126,10 @@ Future<void> proposerBatterie(BuildContext context, DepotReel depot) async {
 
 // ---------------------------------------------------------------- démarrage
 
-/// « Démarrer navigation » de la vraie application : rappel avant la première
-/// navigation sur ce téléphone (RG-NAV-23), puis écran de démarrage.
+/// « Démarrer navigation » de la vraie application : écran de démarrage,
+/// sans rappel avant la première navigation (RG-NAV-23 abandonnée, D-280).
 Future<void> openStartReel(BuildContext context) async {
   final depot = _depot(context);
-  final l = AppLocalizations.of(context);
-  if (!depot.session.rappelPremiereNavigationVu) {
-    final ok = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.firstVoyageTitle),
-        content: Text(l.firstVoyageText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(120, 44)),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.understood),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await depot.session.voirRappelPremiereNavigation();
-  }
   var bateaux = await depot.bateauxPourDemarrer();
   if (!context.mounted) return;
   if (bateaux.isEmpty) {
@@ -220,24 +196,14 @@ class _StartReelScreenState extends State<StartReelScreen> {
   /// Destination choisie sur une carte (RG-NAV-04).
   PositionGps? destinationPoint;
 
-  /// Permission d'envoi de SMS (D-91 : sans elle, l'écran de démarrage dit
-  /// que les positions automatiques partent au serveur seulement).
-  bool? smsAutorise;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final canal = _depot(context).canalSms;
-      if (!canal.disponible) return;
-      final ok = await canal.autorise();
-      if (mounted) setState(() => smsAutorise = ok);
-    });
-  }
+  /// Nom du bateau, modifiable sur l'écran quand le compte n'a qu'un
+  /// bateau (D-280).
+  late final nomBateau = TextEditingController(text: widget.bateaux.first.nom);
 
   @override
   void dispose() {
     destination.dispose();
+    nomBateau.dispose();
     super.dispose();
   }
 
@@ -401,6 +367,26 @@ class _StartReelScreenState extends State<StartReelScreen> {
     }
   }
 
+  /// Bateau choisi, renommé d'abord si son nom a été changé sur l'écran
+  /// (D-280) ; sans réponse du serveur, la navigation part avec le nouveau
+  /// nom et la fiche garde l'ancien.
+  Future<BateauNl> _bateauRenomme(DepotReel depot) async {
+    final b = widget.bateaux[bateau];
+    final nom = nomBateau.text.trim();
+    if (widget.bateaux.length > 1 || nom.isEmpty || nom == b.nom) return b;
+    try {
+      return await depot.enregistrerBateau(b.id, {'nom': nom});
+    } catch (e) {
+      debugPrint('Nom du bateau : $e');
+      return BateauNl(
+        id: b.id,
+        nom: nom,
+        type: b.type,
+        appareilAssocieId: b.appareilAssocieId,
+      );
+    }
+  }
+
   Future<void> _demarrer() async {
     final depot = _depot(context);
     final l = AppLocalizations.of(context);
@@ -423,7 +409,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
       if (!mounted) return;
       await proposerBatterie(context, depot);
       final n = await depot.demarrer(
-        bateau: widget.bateaux[bateau],
+        bateau: await _bateauRenomme(depot),
         frequenceMinutes: frequence!,
         personnesABord: personnes!,
         personnesAlertees: alertees!.toList(),
@@ -538,14 +524,6 @@ class _StartReelScreenState extends State<StartReelScreen> {
         if (_smsPossible(c)) c.id,
     };
     seulement ??= {for (final c in alertables) c.id};
-    // RG-SOS-14, D-176 : aucun ami, ou aucun ami coché.
-    final aucunSos = alertables.isEmpty && nouvelles.isEmpty;
-    final sosCoche =
-        [...alertables.map((c) => c.id), ...nouvelles.map((x) => x.id)].any(
-          (id) =>
-              alertees!.contains(id) ||
-              (smsCircuit && alerteesSms!.contains(id)),
-        );
     // TODO-5.14, TODO-5.22 : personnes dans un tableau sans bordure, colonnes
     // nom, « Alerte seulement », « E-mail » et « SMS » (SMS sur Android
     // seulement, RG-IOS-02).
@@ -636,9 +614,15 @@ class _StartReelScreenState extends State<StartReelScreen> {
                   ),
                   const SizedBox(height: 16),
                 ] else ...[
-                  Text(
-                    '${l.boat} : ${widget.bateaux.first.nom}',
-                    style: Theme.of(context).textTheme.titleMedium,
+                  TextField(
+                    key: const Key('start-boat-name'),
+                    controller: nomBateau,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: l.boat,
+                      prefixIcon: const Icon(Icons.sailing),
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -841,34 +825,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
                     ),
                   ),
                 ],
-                // D-91 : sans permission d'envoi de SMS, positions au serveur seulement.
-                if (smsAutorise == false &&
-                    (_parametres(depot)?.smsActifs ?? true) &&
-                    _parametres(depot)?.smsParType['positionsAutomatiques'] !=
-                        false)
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.sms_failed_outlined),
-                      title: Text(
-                        l.smsAutoOffNotice,
-                        key: const Key('sms-auto-off'),
-                      ),
-                    ),
-                  ),
-                // RG-SOS-14, RG-NAV-25 : avertissement sans ami coché.
-                if (aucunSos || !sosCoche)
-                  Card(
-                    color: _fondAlerte(context),
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.warning_amber,
-                        color: NlColors.alert,
-                      ),
-                      title: Text(
-                        aucunSos ? l.noSosContact : l.noFriendChecked,
-                      ),
-                    ),
-                  ),
+                // Plus d'encadré « Sans autorisation d'envoi de SMS… » ni
+                // « Vous n'avez aucun ami… » / « aucun ami coché » (D-280).
                 const SizedBox(height: 16),
                 const PiedDePage(),
               ],

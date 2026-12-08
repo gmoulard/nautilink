@@ -1,6 +1,6 @@
 # NautiLink — Avertissement : version bêta et responsabilité
 
-Texte affiché aux utilisateurs selon RG-CPT-06, RG-CPT-07 et RG-NAV-23 ([D-56](../07-decisions.md#d-56)).
+Texte affiché aux utilisateurs selon RG-CPT-06 et RG-CPT-07 (RG-NAV-23 abandonnée, [D-280](../07-decisions.md#d-280) ; [D-56](../07-decisions.md#d-56)).
 
 **Statut : version 1 du 2026-11-24, à faire relire par un juriste avant la mise en ligne (RG-DON-03, TODO-8.3).** Rédigé pour rester valable en droit français : il ne supprime ni ne réduit le droit à réparation du consommateur (article R212-1 du Code de la consommation) et n'exclut pas la responsabilité pour les dommages corporels ni pour la faute lourde ou intentionnelle.
 

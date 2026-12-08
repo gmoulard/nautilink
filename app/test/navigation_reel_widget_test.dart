@@ -86,13 +86,12 @@ void main() {
   }
 
   testWidgets(
-    '« Démarrer navigation » : rappel, écran de démarrage, envoi, écran de navigation (TODO-5.2)',
+    '« Démarrer navigation » : écran de démarrage, envoi, écran de navigation (TODO-5.2)',
     (tester) async {
       await connecter(tester);
       await toucher(tester, 'Démarrer navigation');
-      // RG-NAV-23 : rappel avant la première navigation sur ce téléphone.
-      expect(find.text('Avant votre première navigation'), findsOneWidget);
-      await toucher(tester, 'J\'ai compris');
+      // Plus de rappel avant la première navigation (D-280).
+      expect(find.text('Avant votre première navigation'), findsNothing);
 
       // Deux bateaux dans le compte : menu déroulant, celui du téléphone
       // choisi d'office (D-254).
@@ -176,7 +175,6 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
       await attendre(tester);
       await toucher(tester, 'Démarrer navigation');
-      await toucher(tester, 'J\'ai compris');
       // Claire : numéro sans adresse : « SMS » coché, « E-mail » impossible.
       // TODO-5.14 : tableau sans bordure, cases « E-mail » et « SMS ».
       expect(find.byKey(const Key('alerted-table')), findsOneWidget);
@@ -270,12 +268,33 @@ void main() {
   );
 
   testWidgets(
+    'un seul bateau : nom modifiable sur « Démarrer navigation », sans '
+    'encadré d'avertissement (D-280)',
+    (tester) async {
+      serveur.unSeulBateau = true;
+      await connecter(tester);
+      await toucher(tester, 'Démarrer navigation');
+      expect(find.byKey(const Key('start-boat')), findsNothing);
+      final nom = find.byKey(const Key('start-boat-name'));
+      expect(nom, findsOneWidget);
+      expect(
+        find.descendant(of: nom, matching: find.text('Alizé')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Sans autorisation'), findsNothing);
+      expect(find.textContaining('aucun ami'), findsNothing);
+      await tester.enterText(nom, 'Alizé II');
+      await demarrer(tester);
+      expect(serveur.modifsBateaux['b1'], {'nom': 'Alizé II'});
+    },
+  );
+
+  testWidgets(
     'quota épuisé : démarrage refusé, heure du retour des minutes et abonnement (RG-ECO-04)',
     (tester) async {
       serveur.quotaEpuise = true;
       await connecter(tester);
       await toucher(tester, 'Démarrer navigation');
-      await toucher(tester, 'J\'ai compris');
       await demarrer(tester);
       expect(find.text('Démarrage refusé'), findsOneWidget);
       expect(
@@ -298,7 +317,6 @@ void main() {
     );
     await connecter(tester);
     await toucher(tester, 'Démarrer navigation');
-    await toucher(tester, 'J\'ai compris');
     await demarrer(tester);
     expect(
       find.text('Vérifiez d\'abord votre adresse e-mail.'),
@@ -309,7 +327,6 @@ void main() {
   Future<void> naviguer(WidgetTester tester, {String? destination}) async {
     await connecter(tester);
     await toucher(tester, 'Démarrer navigation');
-    await toucher(tester, 'J\'ai compris');
     if (destination != null) {
       await tester.enterText(
         find.byKey(const Key('start-destination')),
@@ -796,7 +813,6 @@ void main() {
     (tester) async {
       await connecter(tester, plateforme: 'ios');
       await toucher(tester, 'Démarrer navigation');
-      await toucher(tester, 'J\'ai compris');
       await reveal(tester, find.byKey(const Key('ios-start-warning')));
       expect(find.byKey(const Key('ios-start-warning')), findsOneWidget);
       // Claire est ami sans e-mail : elle ne sera pas prévenue.
@@ -836,7 +852,6 @@ void main() {
     (tester) async {
       await connecter(tester);
       await toucher(tester, 'Démarrer navigation');
-      await toucher(tester, 'J\'ai compris');
       await reveal(tester, find.byKey(const Key('start-add-person')));
       await tester.tap(find.byKey(const Key('start-add-person')));
       await attendre(tester);
@@ -886,7 +901,6 @@ void main() {
     SeaMap.tilesEnabled = false;
     await connecter(tester);
     await toucher(tester, 'Démarrer navigation');
-    await toucher(tester, 'J\'ai compris');
     await tester.tap(find.byKey(const Key('start-destination-map')));
     await attendre(tester);
     await tester.tap(find.byKey(const Key('destination-map')));
