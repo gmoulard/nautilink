@@ -540,7 +540,7 @@ Messages courants :
 ## 19. Une fois l'application acceptée
 
 1. Adresse de la fiche : `https://play.google.com/store/apps/details?id=fr.nautilink.nautilink`.
-2. Le site n'a pas encore d'emplacement pour ce lien (pas d'équivalent de `site/app-store.txt`) : à ajouter dans « Install Android » (`site/index.html`), avec le badge officiel « Disponible sur Google Play » pris sur la [page des badges de Google Play](https://play.google.com/intl/fr/badges/), sans le modifier.
+2. Le lien de la fiche est déjà sur le site, carte « Android » de la section « Installer » (`site/index.html` et `site/en/index.html`, [D-272](../07-decisions.md#d-272)), avec le lien d'inscription au test fermé `https://play.google.com/apps/testing/fr.nautilink.nautilink` ; à l'ouverture, retirer les étapes du test fermé et ajouter le badge officiel « Disponible sur Google Play » pris sur la [page des badges de Google Play](https://play.google.com/intl/fr/badges/), sans le modifier.
 3. À décider : garder ou retirer `nautilink.apk` des Releases GitHub ([D-145](../07-decisions.md#d-145), [D-228](../07-decisions.md#d-228)). À noter : Google étend en 2027 à tous les pays la vérification des développeurs pour les applications installées hors Google Play sur les téléphones Android certifiés ; un APK installé hors Google Play devra alors venir d'un développeur vérifié et d'un nom de paquet enregistré (à vérifier à ce moment-là).
 
 ## 20. Risques et questions à trancher avant Google Play

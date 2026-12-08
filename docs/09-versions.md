@@ -53,6 +53,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.27 | Site : appel aux testeurs Android du test fermé de Google Play, par e-mail à `contact@nautilink.org` ([D-268](07-decisions.md#d-268)). |
+| 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.28 | Site : cartes « iPhone » et « Android » séparées dans « Installer », liens Google Play du test fermé (inscription des testeurs, fiche) ([D-272](07-decisions.md#d-272)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.26 | Limite des e-mails : sur iPhone, message sans la phrase sur les SMS (RG-IOS-02). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.50 | 0.0.26 | Limite des 20 e-mails par jour d'un compte par défaut signalée par l'application : `emailsRestants` dans le profil (RG-CPT-21) ; l'application 0.5.49 reste compatible (elle ignore ce champ). |
 | 2026-12-08 | 0.2.69 | 0.2.20 (proposition) | 0.5.49 | 0.0.26 | Premier lancement sans Internet : « Mon bateau » créé sur le téléphone, son identifiant repris par le serveur à la création du compte (`bateauId`, D-267) ; l'application 0.5.48 reste compatible (sans `bateauId`, le serveur tire l'identifiant). |

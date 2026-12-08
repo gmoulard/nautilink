@@ -155,7 +155,7 @@
     <div class="wrap" id="application">
       <div class="head">
         <span class="kicker">Install</span>
-        <h2>In the web app and on your iPhone</h2>
+        <h2>On the web, on iPhone and on Android</h2>
         <p class="muted">The NautiLink mobile app is on the App Store for iPhone; the Android version is in closed testing on Google Play. NautiLink is in beta and keeps evolving: the web app is connected to the production server (your account, your boats, your trips).</p>
       </div>
       <!-- three steps to get started (D-207) -->
@@ -176,14 +176,24 @@
           <p class="muted commit">Production server V@VERSION_SERVEUR@, build @BUILD_SERVEUR@, built from commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT_SERVEUR@">@COMMIT_SERVEUR_COURT@</a>.</p>
         </div>
         <div class="feature">
-          <h3>Mobile app</h3>
-          <p>The iPhone app is on the App Store; the Android app is coming to Google Play.</p>
-          <!-- closed test on Google Play (D-268) -->
-          <p><b>Android: join the test.</b> NautiLink is in closed testing on Google Play. To take part, write to <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">contact@nautilink.org</a>, subject “Android test”, with the Gmail address of your phone: you will receive the link to become a tester, then install NautiLink from Google Play. Google requires 12 testers for 14 days before opening it to everyone.</p>
-          <p><a class="button" href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">Ask to test on Android</a></p>
+          <h3>iPhone</h3>
+          <p>The iPhone app is on the App Store.</p>
           <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
           <p hidden data-app-store><a class="button" href="@APP_STORE@">Download on the App Store</a></p>
           <!-- app-store:fin -->
+        </div>
+        <!-- Android: closed test on Google Play (D-268, D-272) -->
+        <div class="feature">
+          <h3>Android</h3>
+          <p>The Android app is in closed testing on Google Play. Google requires 12 testers for 14 days before opening it to everyone: join the test.</p>
+          <ol>
+            <li>Write to <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">contact@nautilink.org</a>, subject “Android test”, with the Gmail address of your phone: it is added to the list of testers.</li>
+            <li>On the phone, with that Gmail account, <a href="https://play.google.com/apps/testing/fr.nautilink.nautilink">become a tester</a>.</li>
+            <li>Install NautiLink from <a href="https://play.google.com/store/apps/details?id=fr.nautilink.nautilink">its Google Play page</a>.</li>
+          </ol>
+          <p><a class="button" href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">Ask to test on Android</a></p>
+          <p><a class="button" href="https://play.google.com/apps/testing/fr.nautilink.nautilink">Become a tester</a></p>
+          <p><a class="button" href="https://play.google.com/store/apps/details?id=fr.nautilink.nautilink">Install from Google Play</a></p>
         </div>
       </div>
 
