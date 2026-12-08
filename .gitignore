@@ -2,3 +2,4 @@ _site/
 
 # Dossiers de travail des agents Claude Code (jamais dans le dépôt)
 .claude/worktrees/
+__pycache__/

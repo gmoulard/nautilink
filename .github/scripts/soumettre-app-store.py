@@ -5,9 +5,11 @@ Appelé par le workflow « AppStoreSoumission ». Par l'API App Store Connect,
 avec la clé d'API déjà utilisée pour envoyer les builds (rôle « App Manager »
 ou « Admin » : le rôle « Developer » ne peut ni créer ni soumettre une version) :
 
-1. attend que le build voulu soit traité par Apple (état VALID) ;
-2. crée la version de l'App Store (numéro de app/pubspec.yaml), ou reprend
-   celle en préparation ou refusée ;
+1. attend que le build voulu (BUILD, sinon le dernier envoyé à App Store
+   Connect) soit traité par Apple (état VALID) ;
+2. crée la version de l'App Store (celle du build), ou reprend celle en
+   préparation ou refusée ; s'arrête sans erreur si une version est déjà en
+   vérification ou si celle du build est déjà publiée ;
 3. écrit « Nouveautés de cette version » dans chaque langue de la fiche, sans
    fichier à écrire : tirées de la ligne « Application mobile » du tableau
    « Versions » du README.md (une entrée par version sortie depuis la dernière
@@ -19,8 +21,7 @@ ou « Admin » : le rôle « Developer » ne peut ni créer ni soumettre une ver
 Variables d'environnement :
   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8  clé d'API (P8 en texte ou en base64)
   BUNDLE_ID          identifiant de l'application (org.moulard.nautilink)
-  VERSION            numéro de version (0.5.52)
-  BUILD              numéro de build attendu ; vide : le dernier build de VERSION
+  BUILD              numéro de build attendu ; vide : le dernier build envoyé
   README, MATRICE    README.md et docs/09-versions.md (défaut : ces chemins)
   SOUMETTRE          1 (défaut) pour soumettre, 0 pour tout préparer sans soumettre
   ATTENTE_MINUTES    durée maximale d'attente du build (défaut 90)
@@ -152,37 +153,45 @@ def trouver_app(api, bundle_id):
     return apps[0]["id"]
 
 
-def attendre_build(api, app_id, version, numero, minutes):
+def attendre_build(api, app_id, numero, minutes):
+    """Attend que le build voulu soit traité par Apple : le build NUMERO, ou le
+    dernier envoyé à App Store Connect. Renvoie (id, numéro, version)."""
     params = {
         "filter[app]": app_id,
-        "filter[preReleaseVersion.version]": version,
         "sort": "-uploadedDate",
-        "limit": 10,
+        "limit": 1,
+        "include": "preReleaseVersion",
     }
     if numero:
         params["filter[version]"] = numero
     fin = time.time() + minutes * 60
     while True:
-        builds = api.get("/v1/builds", **params)["data"]
+        reponse = api.get("/v1/builds", **params)
+        builds = reponse["data"]
         if builds:
             b = builds[0]
             a = b["attributes"]
             numero_vu = a.get("version")
+            pre = (b.get("relationships", {}).get("preReleaseVersion", {}).get("data") or {}).get("id")
+            version = next(
+                (x["attributes"]["version"] for x in reponse.get("included", []) if x["id"] == pre), None
+            )
+            if not version:
+                erreur(f"build {numero_vu} : version introuvable")
             traitement = a.get("processingState")
             if traitement == "VALID":
                 if a.get("expired"):
                     erreur(f"build {numero_vu} de la version {version} expiré")
                 print(f"Build {numero_vu} de la version {version} prêt", flush=True)
-                return b["id"], numero_vu
+                return b["id"], numero_vu, version
             if traitement in ("FAILED", "INVALID"):
                 erreur(f"build {numero_vu} de la version {version} refusé par Apple ({traitement})")
-            print(f"Build {numero_vu} : {traitement}, nouvel essai dans 1 minute", flush=True)
+            print(f"Build {numero_vu} ({version}) : {traitement}, nouvel essai dans 1 minute", flush=True)
         else:
-            quoi = f"build {numero}" if numero else "build"
-            print(f"{quoi} de la version {version} pas encore reçu, nouvel essai dans 1 minute", flush=True)
+            print(f"build {numero or ''} pas encore reçu, nouvel essai dans 1 minute", flush=True)
         if time.time() > fin:
             erreur(
-                f"build {numero or ''} de la version {version} pas prêt après {minutes} minutes "
+                f"build {numero or ''} pas prêt après {minutes} minutes "
                 "(vérifier le workflow AppIphoneIPA, puis relancer celui-ci)"
             )
         time.sleep(60)
@@ -200,10 +209,14 @@ def preparer_version(api, app_id, version):
     publiee = max(publiees, key=lambda x: cle_version(x) or (0,), default=None)
     for v in versions:
         if etat(v) in EN_COURS:
-            erreur(
+            # Pas une erreur : la prochaine construction réessaiera (D-275).
+            note(
+                "App Store",
                 f"version {v['attributes']['versionString']} en cours chez Apple ({etat(v)}) : "
-                "attendre la fin de la vérification, ou la retirer dans App Store Connect"
+                f"rien soumis ; la {version} le sera à la prochaine construction après la fin "
+                "de la vérification (ou relancer ce workflow)",
             )
+            sys.exit(0)
     modifiable = next((v for v in versions if etat(v) in MODIFIABLES), None)
     attributs = {"versionString": version, "releaseType": "AFTER_APPROVAL"}
     if modifiable:
@@ -366,17 +379,16 @@ def soumettre(api, app_id, version_id):
 
 
 def main():
-    for nom in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "VERSION", "BUNDLE_ID"):
+    for nom in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "BUNDLE_ID"):
         if not os.environ.get(nom):
             erreur(f"variable {nom} absente")
-    version = os.environ["VERSION"]
     numero = os.environ.get("BUILD", "").strip()
     a_soumettre = os.environ.get("SOUMETTRE", "1") != "0"
     minutes = int(os.environ.get("ATTENTE_MINUTES", "90"))
 
     api = Api()
     app_id = trouver_app(api, os.environ["BUNDLE_ID"])
-    build_id, numero_vu = attendre_build(api, app_id, version, numero, minutes)
+    build_id, numero_vu, version = attendre_build(api, app_id, numero, minutes)
     version_id, publiee = preparer_version(api, app_id, version)
     textes = textes_nouveautes(
         os.environ.get("README", "README.md"), os.environ.get("MATRICE", "docs/09-versions.md"), version, publiee

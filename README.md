@@ -91,7 +91,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 
 | Fichier | Contenu |
 |---------|---------|
-| [`README.en.md`](README.en.md) | Traduction anglaise de ce README ([D-274](docs/07-decisions.md#d-274)), à modifier en même temps ; le README français fait foi. |
+| [`README.en.md`](README.en.md) | Traduction anglaise de ce README ([D-276](docs/07-decisions.md#d-276)), à modifier en même temps ; le README français fait foi. |
 | [`docs/00-glossaire.md`](docs/00-glossaire.md) | Vocabulaire commun à tous les documents. |
 | [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | Périmètre, architecture, fonctionnalités écran par écran. |
 | [`docs/02-regles-metier.md`](docs/02-regles-metier.md) | Règles détaillées numérotées `RG-…`. **Fait foi en cas d'écart.** |
