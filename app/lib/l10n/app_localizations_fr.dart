@@ -1942,6 +1942,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosYourName => 'Votre nom (facultatif)';
 
   @override
+  String get continueWithoutPassword => 'Continuer sans mot de passe';
+
+  @override
+  String get continueWithoutPasswordText =>
+      'Avertissement bêta, puis compte gardé sur ce téléphone, sans e-mail ni mot de passe.';
+
+  @override
   String get defaultAccountBanner =>
       'Compte sans mot de passe : perdu si vous changez de téléphone.';
 

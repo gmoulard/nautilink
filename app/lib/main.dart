@@ -187,12 +187,10 @@ class _Root extends StatelessWidget {
           body: PageAvecPied(child: CircularProgressIndicator()),
         ),
         // Premier lancement : avertissement bêta, puis compte par défaut
-        // créé d'office (RG-CPT-18) ; un compte déjà ouvert sur ce
-        // téléphone revient à la connexion.
+        // créé d'office (RG-CPT-18) ; un compte protégé déjà ouvert sur ce
+        // téléphone revient à la connexion (D-279).
         EtatSession.deconnecte =>
-          depot is DepotReel &&
-                  depot.session.compteEmail == null &&
-                  !depot.sessionExpiree
+          depot is DepotReel && depot.premierLancement
               ? const PremierLancementScreen()
               : const ConnexionScreen(),
         EtatSession.connecte => const HomeScreen(),

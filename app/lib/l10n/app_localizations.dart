@@ -3345,6 +3345,18 @@ abstract class AppLocalizations {
   /// **'Votre nom (facultatif)'**
   String get sosYourName;
 
+  /// No description provided for @continueWithoutPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer sans mot de passe'**
+  String get continueWithoutPassword;
+
+  /// No description provided for @continueWithoutPasswordText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avertissement bêta, puis compte gardé sur ce téléphone, sans e-mail ni mot de passe.'**
+  String get continueWithoutPasswordText;
+
   /// No description provided for @defaultAccountBanner.
   ///
   /// In fr, this message translates to:

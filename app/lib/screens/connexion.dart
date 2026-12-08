@@ -339,6 +339,36 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                                 ),
                           child: Text(l.createAccount),
                         ),
+                        // Sans session : compte par défaut, après
+                        // l'avertissement bêta (RG-CPT-18, D-279), comme
+                        // « Continuer sans mot de passe » du Web.
+                        if (depot.etatSession != EtatSession.connecte) ...[
+                          const SizedBox(height: 8),
+                          TextButton(
+                            key: const Key('login-without-password'),
+                            onPressed: _occupe
+                                ? null
+                                : () {
+                                    final nav = Navigator.of(context);
+                                    if (nav.canPop()) {
+                                      nav.pop(); // ouvert depuis le premier lancement
+                                    } else {
+                                      nav.push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const PremierLancementScreen(),
+                                        ),
+                                      );
+                                    }
+                                  },
+                            child: Text(l.continueWithoutPassword),
+                          ),
+                          Text(
+                            l.continueWithoutPasswordText,
+                            style: Theme.of(context).textTheme.bodySmall,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                         // Sponsor intégré à la page, après les boutons (Q-102).
                         const SizedBox(height: 24),
                         const SponsorFooter(),

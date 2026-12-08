@@ -1024,6 +1024,16 @@ class DepotReel extends Depot {
   bool get compteEnAttente =>
       !session.ouverte && session.compteParDefautAttendu;
 
+  /// Sans session, premier lancement (RG-CPT-18, D-279) : aucun compte
+  /// protégé n'a été ouvert sur ce téléphone. Un compte par défaut perdu
+  /// (session refusée, compte supprimé) ne se reconnecte pas : on repart
+  /// de l'avertissement et d'un nouveau compte par défaut.
+  bool get premierLancement {
+    if (session.ouverte) return false;
+    final c = session.compteEmail;
+    return c == null || c.startsWith('par-defaut:');
+  }
+
   /// Compte par défaut, sans mot de passe (RG-CPT-18) ; vrai aussi tant
   /// qu'il attend sa création.
   bool get compteParDefaut => compteEnAttente || (profil?.parDefaut ?? false);

@@ -1931,6 +1931,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosYourName => 'Your name (optional)';
 
   @override
+  String get continueWithoutPassword => 'Continue without a password';
+
+  @override
+  String get continueWithoutPasswordText =>
+      'Beta warning, then an account kept on this phone, without e-mail or password.';
+
+  @override
   String get defaultAccountBanner =>
       'Account without a password: lost if you change phones.';
 

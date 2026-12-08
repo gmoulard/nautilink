@@ -219,6 +219,52 @@ void main() {
     expect(find.text('Protéger mon compte'), findsOneWidget);
   });
 
+  testWidgets('compte par défaut perdu : avertissement de nouveau, pas la '
+      'connexion (RG-CPT-18, D-279)', (tester) async {
+    setPhone(tester);
+    final s = await tester.runAsync(StockageSession.ouvrir);
+    await tester.runAsync(() => s!.retenirCompte('par-defaut:anonyme_042917'));
+    await tester.pumpWidget(
+      NautiLinkApp(depot: serveur.depot(s!, BaseMemoire())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('first-accept')), findsOneWidget);
+    expect(find.byKey(const Key('login-email')), findsNothing);
+  });
+
+  testWidgets('compte protégé déjà ouvert : connexion avec « Continuer sans '
+      'mot de passe », qui mène à l\'avertissement (D-279)', (tester) async {
+    setPhone(tester);
+    final s = await tester.runAsync(StockageSession.ouvrir);
+    await tester.runAsync(() => s!.retenirCompte('marin@example.org'));
+    await tester.pumpWidget(
+      NautiLinkApp(depot: serveur.depot(s!, BaseMemoire())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-email')), findsOneWidget);
+    final bouton = find.byKey(const Key('login-without-password'));
+    await tester.scrollUntilVisible(
+      bouton,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Continuer sans mot de passe'), findsOneWidget);
+    await tester.tap(bouton);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('first-continue')),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.byKey(const Key('first-accept')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('first-continue')));
+    await tester.pumpAndSettle();
+    expect(serveur.appels, contains('POST /v1/comptes/par-defaut'));
+    expect(find.byKey(const Key('default-account-banner')), findsOneWidget);
+    expect(find.byKey(const Key('first-accept')), findsNothing);
+  });
+
   testWidgets('SOS d\'un compte sans nom : champ « Votre nom » facultatif '
       '(RG-CPT-20, D-266)', (tester) async {
     String? nom;

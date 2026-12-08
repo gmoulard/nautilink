@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.52 | 0.0.28 | Application : un téléphone sans compte protégé (compte par défaut perdu ou jamais créé) repart de l'avertissement bêta ; « Continuer sans mot de passe » sur l'écran de connexion ([D-279](07-decisions.md#d-279)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.27 | Site : appel aux testeurs Android du test fermé de Google Play, par e-mail à `contact@nautilink.org` ([D-268](07-decisions.md#d-268)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.28 | Site : cartes « iPhone » et « Android » séparées dans « Installer », liens Google Play du test fermé (inscription des testeurs, fiche) ([D-272](07-decisions.md#d-272)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.26 | Limite des e-mails : sur iPhone, message sans la phrase sur les SMS (RG-IOS-02). |

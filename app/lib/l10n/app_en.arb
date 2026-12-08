@@ -554,6 +554,8 @@
   "boatPhoneAssociate": "Pair this phone",
 
   "sosYourName": "Your name (optional)",
+  "continueWithoutPassword": "Continue without a password",
+  "continueWithoutPasswordText": "Beta warning, then an account kept on this phone, without e-mail or password.",
   "defaultAccountBanner": "Account without a password: lost if you change phones.",
   "protectAccount": "Protect my account",
   "signInLink": "Sign in",

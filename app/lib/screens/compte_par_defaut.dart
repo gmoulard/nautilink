@@ -41,6 +41,10 @@ class _PremierLancementScreenState extends State<PremierLancementScreen> {
     });
     try {
       await _reel(context)!.creerCompteParDefaut();
+      // Ouvert depuis l'écran de connexion : retour à l'accueil (D-279).
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
