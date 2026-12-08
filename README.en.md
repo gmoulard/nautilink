@@ -83,7 +83,7 @@ Latest change of each component; the full history, in French, is in the "Version
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
 | Server (API, Web App, administrator area) | 0.2.70 (API 0.2.21) | Emails left for the day in the profile of a default account (RG-CPT-21) |
-| Mobile app (Android, iPhone) | 0.5.55 | “Continue without an account” button on the sign-in screen (D-282) |
+| Mobile app (Android, iPhone) | 0.5.56 | Built with the Google and Apple sign-in identifiers |
 | Presentation website | 0.0.28 | Separate "iPhone" and "Android" cards, Google Play closed-testing links (D-272) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 
