@@ -228,7 +228,8 @@ void main() {
       NautiLinkApp(depot: serveur.depot(s!, BaseMemoire())),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('first-accept')), findsOneWidget);
+    // Écran du premier lancement (case d'acceptation plus bas, hors écran).
+    expect(find.byKey(const Key('first-sign-in')), findsOneWidget);
     expect(find.byKey(const Key('login-email')), findsNothing);
   });
 
