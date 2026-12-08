@@ -267,6 +267,22 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/connexion/{fournisseur}/retour", retour)
 	mux.HandleFunc("POST "+c+"/connexion/{fournisseur}/retour", retour)
 
+	// Connexion par Apple depuis l'application Android (RG-CPT-02, D-263) : le
+	// paquet sign_in_with_apple ouvre la page d'Apple dans le navigateur avec
+	// le Services ID et cette adresse de retour ; Apple y envoie un formulaire
+	// (code, id_token, state, user), renvoyé tel quel à l'application par une
+	// adresse intent:// que son activité SignInWithAppleCallback reçoit.
+	// Le serveur ne garde rien : l'application envoie ensuite le jeton
+	// d'identité à POST /v1/sessions, qui le vérifie.
+	mux.HandleFunc("POST "+c+"/connexion/apple/android", func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "requête refusée", http.StatusBadRequest)
+			return
+		}
+		http.Redirect(w, r, adresseRetourAndroid(r.PostForm, a.cfg.GooglePlayPaquet), http.StatusTemporaryRedirect)
+	})
+
 	// Suite : avertissement à accepter pour un premier compte, ou erreur.
 	mux.HandleFunc("GET "+c+"/connexion/{fournisseur}/suite", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		f, ok := fournisseur(r)
@@ -335,4 +351,11 @@ func (a *app) ouvrirSessionWeb(ctx context.Context, w http.ResponseWriter, id st
 	}
 	a.poserCookie(w, jeton, true)
 	return nil
+}
+
+// adresseRetourAndroid : adresse intent:// qui rend à l'application Android
+// le formulaire envoyé par Apple (D-263) ; format attendu par le paquet
+// sign_in_with_apple (schéma « signinwithapple », chemin « callback »).
+func adresseRetourAndroid(formulaire url.Values, paquet string) string {
+	return "intent://callback?" + formulaire.Encode() + "#Intent;package=" + paquet + ";scheme=signinwithapple;end"
 }

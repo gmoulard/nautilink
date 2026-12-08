@@ -54,6 +54,17 @@ const String kGoogleClientIos = String.fromEnvironment('NAUTILINK_GOOGLE_IOS');
 /// fois la capacité « Sign in with Apple » ajoutée à l'application.
 const bool kAppleConnexion = bool.fromEnvironment('NAUTILINK_APPLE');
 
+/// Connexion par Apple sur Android (D-263) : « Services ID » d'Apple, le même
+/// que celui de l'Application web (`NAUTILINK_APPLE_WEB_CLIENT` du serveur).
+/// Vide : bouton désactivé sur Android.
+const String kAppleService = String.fromEnvironment('NAUTILINK_APPLE_SERVICE');
+
+/// Adresse de retour d'Apple vers l'application Android, déclarée sur le
+/// Services ID : le serveur la renvoie à l'application (D-263).
+final Uri kAppleRetourAndroid = Uri.parse(
+  '${kApiUrl.replaceFirst(RegExp(r'/api$'), '')}/connexion/apple/android',
+);
+
 /// Notifications push (RG-IOS-06, RG-AND-08) : application Firebase de la
 /// plateforme ; vides : pas de notifications. Sur iPhone, le jeton APNs est
 /// envoyé au serveur, qui passe par APNs (D-86).

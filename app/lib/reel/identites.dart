@@ -8,14 +8,21 @@ import '../config.dart';
 /// obtient un jeton d'identité, que le serveur vérifie (`POST /v1/sessions`
 /// avec `fournisseur` et `jetonIdentite`). Actives seulement avec leurs
 /// identifiants clients, donnés à la construction (`lib/config.dart`).
+/// Apple sur Android passe par la page d'Apple et le serveur (D-263).
 class Identites {
   const Identites();
 
   bool get google => kGoogleServeur.isNotEmpty && !kIsWeb;
 
-  /// Apple sur iPhone seulement.
+  /// Apple sur iPhone (connexion du système) et sur Android (page d'Apple
+  /// dans le navigateur, retour par le serveur, D-263).
   bool get apple =>
-      kAppleConnexion && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+      !kIsWeb &&
+      switch (defaultTargetPlatform) {
+        TargetPlatform.iOS => kAppleConnexion,
+        TargetPlatform.android => kAppleService.isNotEmpty,
+        _ => false,
+      };
 
   static bool _googlePret = false;
 
@@ -46,6 +53,14 @@ class Identites {
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
+        // Android : pas de connexion Apple dans le système ; page d'Apple
+        // avec le Services ID, retour par le serveur (D-263).
+        webAuthenticationOptions: defaultTargetPlatform == TargetPlatform.android
+            ? WebAuthenticationOptions(
+                clientId: kAppleService,
+                redirectUri: kAppleRetourAndroid,
+              )
+            : null,
       );
       return c.identityToken;
     } on SignInWithAppleAuthorizationException catch (e) {

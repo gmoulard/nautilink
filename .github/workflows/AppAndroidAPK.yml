@@ -58,6 +58,8 @@ jobs:
           # Variables), publiques, pas des secrets. Vides : bouton désactivé.
           GOOGLE_SERVEUR: ${{ vars.NAUTILINK_GOOGLE_SERVEUR }}
           GOOGLE_IOS: ${{ vars.NAUTILINK_GOOGLE_IOS }}
+          # Connexion par Apple sur Android (D-263) : Services ID d'Apple.
+          APPLE_SERVICE: ${{ vars.NAUTILINK_APPLE_SERVICE }}
         run: |
           # Version de l'application : partie avant « + » de app/pubspec.yaml.
           version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
@@ -67,6 +69,7 @@ jobs:
             defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
             [ -n "$GOOGLE_SERVEUR" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_SERVEUR=$GOOGLE_SERVEUR"
             [ -n "$GOOGLE_IOS" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_IOS=$GOOGLE_IOS"
+            [ -n "$APPLE_SERVICE" ] && defines="$defines --dart-define=NAUTILINK_APPLE_SERVICE=$APPLE_SERVICE"
             echo "defines=$defines"
           } >> "$GITHUB_OUTPUT"
           [ -n "$GOOGLE_SERVEUR" ] || echo "::notice title=Connexion Google::variable NAUTILINK_GOOGLE_SERVEUR absente : bouton Google désactivé"

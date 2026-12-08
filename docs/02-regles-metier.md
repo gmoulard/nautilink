@@ -7,7 +7,7 @@ Les sujets encore ouverts renvoient à une question `Q-nn` de [06-questions-ouve
 ## 1. Comptes et bateaux
 
 - <a id="rg-cpt-01"></a>**RG-CPT-01** — Il existe un seul type de compte utilisateur. Un utilisateur est navigateur quand il conduit ses propres navigations et ami quand il consulte celles d'un autre qui l'a invité ([D-01](07-decisions.md#d-01), [D-176](07-decisions.md#d-176)).
-- <a id="rg-cpt-02"></a>**RG-CPT-02** — Connexion par e-mail (ou nom du compte, [RG-CPT-16](#rg-cpt-16)) et mot de passe, par Google ou par Apple, sur le Web et sur les applications mobiles ([D-18](07-decisions.md#d-18)).
+- <a id="rg-cpt-02"></a>**RG-CPT-02** — Connexion par e-mail (ou nom du compte, [RG-CPT-16](#rg-cpt-16)) et mot de passe, par Google ou par Apple, sur le Web et sur les applications mobiles, Android comme iPhone ([D-18](07-decisions.md#d-18), [D-263](07-decisions.md#d-263)).
 - <a id="rg-cpt-03"></a>**RG-CPT-03** — ~~Les interfaces sont en français au lancement.~~ Remplacé par [RG-PRM-03](#rg-prm-03) ([D-90](07-decisions.md#d-90)). La signature de marque reste en anglais.
 - <a id="rg-cpt-04"></a>**RG-CPT-04** — Un compte peut posséder plusieurs bateaux. Un bateau a un seul propriétaire.
 - <a id="rg-cpt-05"></a>**RG-CPT-05** — Seul le propriétaire d'un bateau peut démarrer une navigation avec ce bateau ([D-11](07-decisions.md#d-11)).

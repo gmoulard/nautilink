@@ -159,3 +159,26 @@ func TestConnexionWebFournisseurs(t *testing.T) {
 		t.Fatalf("Apple non configuré : %d", rec.Code)
 	}
 }
+
+// TestRetourAppleAndroid : le formulaire d'Apple est renvoyé à l'application
+// Android par une adresse intent:// (RG-CPT-02, D-263), sans base de données.
+func TestRetourAppleAndroid(t *testing.T) {
+	a := &app{cfg: config{GooglePlayPaquet: "fr.nautilink.nautilink"}}
+	mux := http.NewServeMux()
+	a.routesWebIdentites(mux, "/nautilink")
+	corps := url.Values{"code": {"c1"}, "id_token": {"a.b.c"}, "state": {"e&1"}}
+	req := httptest.NewRequest(http.MethodPost, "/nautilink/connexion/apple/android", strings.NewReader(corps.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	attendu := "intent://callback?code=c1&id_token=a.b.c&state=e%261#Intent;package=fr.nautilink.nautilink;scheme=signinwithapple;end"
+	if rec.Code != http.StatusTemporaryRedirect || rec.Header().Get("Location") != attendu {
+		t.Fatalf("retour : %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	req = httptest.NewRequest(http.MethodGet, "/nautilink/connexion/apple/android", nil)
+	rec = httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code == http.StatusTemporaryRedirect {
+		t.Error("GET accepté")
+	}
+}

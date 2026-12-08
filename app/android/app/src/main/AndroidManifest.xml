@@ -57,6 +57,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Connexion par Apple (RG-CPT-02, D-263) : retour de la page d'Apple,
+             renvoyé par le serveur (intent://callback, schéma signinwithapple). -->
+        <activity
+            android:name="com.aboutyou.dart_packages.sign_in_with_apple.SignInWithAppleCallback"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="signinwithapple"/>
+                <data android:path="callback"/>
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".RedemarrageRecepteur"
             android:exported="false">
