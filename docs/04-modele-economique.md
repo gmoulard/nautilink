@@ -12,7 +12,7 @@ Les règles opposables sont RG-ECO-01 à RG-ECO-09 dans [02-regles-metier.md](02
 
 ## 2. Offre gratuite
 
-Chaque compte dispose de **24 heures de navigation cumulées sur les 7 derniers jours glissants**, tous bateaux confondus (RG-ECO-01).
+Chaque compte dispose de **24 heures de navigation cumulées sur les 7 derniers jours glissants**, tous bateaux confondus (RG-ECO-01), compte par défaut compris (RG-CPT-20).
 
 Le quota est glissant : chaque minute consommée redevient disponible 7 jours plus tard. Il n'y a pas de remise à zéro hebdomadaire (RG-ECO-02).
 
@@ -26,7 +26,7 @@ Exemple : un navigateur navigue 10 h le lundi à partir de 9 h et 14 h le mercre
 
 ## 4. Abonnement
 
-L'abonnement lève la limite pour le compte (RG-ECO-06). Il se souscrit sur Google Play, sur l'App Store ou sur le Web ; le serveur tient un seul état d'abonnement par compte (RG-ECO-07).
+L'abonnement lève la limite pour le compte (RG-ECO-06). Il se souscrit sur Google Play, sur l'App Store ou sur le Web ; le serveur tient un seul état d'abonnement par compte (RG-ECO-07) ; un compte par défaut doit d'abord être protégé (RG-CPT-21).
 
 Une seule formule, sans autre contenu que la navigation sans limite : 15 € payés une fois, pour 10 ans, sans renouvellement automatique ; pas de période d'essai, le quota gratuit en tient lieu (RG-ECO-06). Paiement par carte bancaire avec Stripe sur le Web, achat unique intégré sur Google Play et l'App Store ; un paiement échoué laisse le compte en version gratuite (RG-ECO-11).
 

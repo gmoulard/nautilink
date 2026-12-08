@@ -1,6 +1,6 @@
 # Étude — Compte par défaut, sans mot de passe
 
-Statut : étude ; toutes les questions ont reçu une réponse du porteur du projet le 2026-12-08 (§5 bis), à traduire en décision et en règles ; question ouverte [Q-95](../06-questions-ouvertes.md#q-95).
+Statut : tranché le 2026-12-08 par [D-264](../07-decisions.md#d-264) (règles [RG-CPT-17](../02-regles-metier.md#rg-cpt-17) à [RG-CPT-24](../02-regles-metier.md#rg-cpt-24)) ; reste [Q-96](../06-questions-ouvertes.md#q-96). Les règles font foi sur cette étude.
 
 Rédigée le 2026-12-08, à la demande du porteur du projet.
 
@@ -170,7 +170,7 @@ flowchart TD
 
 ## 7. Questions à trancher
 
-Les questions sont reprises dans [Q-95](../06-questions-ouvertes.md#q-95).
+Les réponses sont au §5 bis et dans [D-264](../07-decisions.md#d-264).
 
 **Périmètre**
 
