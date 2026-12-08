@@ -151,12 +151,13 @@ paths:
         ou Apple crée le compte, avec la même acceptation de l'avertissement que `POST /v1/comptes` ;
         l''adresse d''un compte NautiLink existant est rattachée à ce compte si le fournisseur la garantit
         vérifiée, sinon refusée (409 `email_deja_utilise`, RG-CPT-11).
-        Fournisseur sans identifiant client configuré : 501 `fournisseur_indisponible`. Après 5 mots
-        de passe faux pour un compte, ou 20 pour une adresse IP, en 15 minutes : 429.
+        Fournisseur sans identifiant client configuré : 501 `fournisseur_indisponible`. Après 3 mots
+        de passe faux pour un compte en 15 minutes, le compte est bloqué 1 minute (429 `trop_d_essais`,
+        RG-CPT-17) ; 20 mots de passe faux pour une adresse IP en 15 minutes : 429.
         Une session mobile expire après 90 jours sans usage, jamais sur le téléphone associé pendant
         une navigation en cours (RG-CPT-08).
       security: []
-      x-regles: [RG-CPT-02, RG-CPT-06, RG-CPT-08, RG-CPT-11, RG-CPT-12, RG-CPT-16, RG-DON-03]
+      x-regles: [RG-CPT-02, RG-CPT-06, RG-CPT-08, RG-CPT-11, RG-CPT-12, RG-CPT-16, RG-CPT-17, RG-DON-03]
       requestBody:
         required: true
         content:
@@ -340,8 +341,8 @@ paths:
         identité rattachée au compte. Supprime le compte, ses bateaux, navigations, journaux, fichiers
         (photos, notes vocales), alertes SOS, amis, invitations, accès donnés et reçus, appareils et
         jetons push, sessions, paramètres et abonnement (perdu, sans remboursement), puis envoie un
-        e-mail court à l'adresse du compte. 5 confirmations fausses en 15 minutes au plus, comme la
-        connexion. Sur l'Application web, le cookie de session est effacé.
+        e-mail court à l'adresse du compte. 3 confirmations fausses bloquent 1 minute, comme la
+        connexion (RG-CPT-17). Sur l'Application web, le cookie de session est effacé.
       x-regles: [RG-CPT-14, RG-DON-02]
       requestBody:
         required: true

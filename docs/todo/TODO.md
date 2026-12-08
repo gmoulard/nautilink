@@ -194,6 +194,10 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : à la confirmation de l'adresse d'un compte créé, les amis rattachés invités (ni invitation annulée ni accès retirés) donnent l'accès de leur fiche, e-mails « nouvel accès » ; pas d'accès en retour ; amis déjà rattachés réparés par une migration ; essais Go avec PostgreSQL ; Guillaume Moulard voit les navigations de nav4 sur le serveur déployé.
   - Fait (2026-12-07) : `partagerAvecLesAmis` et `annoncerAcces` (`server/contacts.go`), appelés par `accepterInvitationsDeLAdresse` ; migration 31 ; essais `TestCompteRecreeRetrouveSesAmis`, `TestInvitationsAccepteesALaCreation` ; TS-CTC-09. Reste : constater l'accès de Guillaume Moulard aux navigations de nav4 après le déploiement.
 
+- [~] **TODO-4.36**: Demande du 2026-12-08 (conversation, [D-264](../07-decisions.md#d-264), [RG-CPT-17](../02-regles-metier.md#rg-cpt-17)) : « quand il y a 3 d'essais de mot de passe infructueux bloquer le compte 1 minute ».
+  - Critères d'acceptation : 3 mots de passe faux pour un compte le bloquent 1 minute (429 `trop_d_essais`, « Trop d'essais. Réessayez dans 1 minute. », « Too many attempts. Try again in 1 minute. » en anglais) ; après la minute, les essais repartent de zéro ; Application web et application mobile affichent le message ; TS-CPT-16.
+  - Fait (2026-12-08) : `nouveauLimiteurBlocage` (`server/securite.go`), `limConnexionEmail` à 3 essais et 1 minute (`server/app.go`), message au singulier (`errTropDEssais`, `server/langue_textes.go`) ; essais `TestLimiteurBlocage`, `TestEssaisRepetes`. Reste : passer `gofmt`, `go vet` et `go test` (Go absent du poste), constater sur l'Application web et le téléphone.
+
 ## 5. Étape 2 — Android
 
 - [~] **TODO-5.1**: Connexion (RG-CPT-02, RG-CPT-08, RG-CPT-12), association du téléphone, écran d'accueil avec les trois boutons et le SOS (cahier des charges 5.1, 5.2, RG-SOS-15), mémo sécurité en mer intégré (RG-SOS-22). Dépend de : TODO-4.2, TODO-3.3.
@@ -516,6 +520,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-6.38**: Demande du 2026-12-07 (conversation, [D-261](../07-decisions.md#d-261), [RG-WEB-12](../02-regles-metier.md#rg-web-12)) : page d'une navigation en cours de l'Application web : « Pendant la navigation », « Journal de bord », « Carte » ; informations, bateau, lien public et amis sur la page « Modification » ; sans « Précédente », « Suivante » ni « Retour au log de nav ». Dépend de : aucune.
   - Critères d'acceptation : [TS-WEB-22](../tests/scenarios-fonctionnels.md) ; page d'une navigation terminée identique à la 0.2.65.
   - Fait (2026-12-07) : `server/web/navigation.html` (gabarit `navigation-carte` séparé de `navigation-haut`, carte sous le journal, partie « en direct » adaptée), méthode `EnNav` (`server/web_navigation.go`), retour sur « Modification » après un changement du lien public (`server/public.go`) ; essais Go. Reste : page regardée sur une vraie navigation en cours.
+- [~] **TODO-6.39**: Demande du 2026-12-08 (conversation, [D-262](../07-decisions.md#d-262), [RG-NAV-34](../02-regles-metier.md#rg-nav-34)) : compte sans bateau : « Démarrer navigation » passe directement à la création du bateau (application mobile et Application web), puis à l'écran de démarrage. Dépend de : aucune.
+  - Critères d'acceptation : [TS-NAV-48](../tests/scenarios-fonctionnels.md).
+  - Fait (2026-12-08) : Application web : `GET /demarrer` sans bateau renvoie vers `/bateaux?suite=demarrer#ajouter-bateau`, l'ajout revient à `/demarrer` (`server/web_demarrage.go`, `server/web_bateaux.go`, `server/web/bateaux.html`, texte anglais) ; application : `openStartReel` ouvre `FicheBateauScreen(fermerApresCreation: true)` puis l'écran de démarrage (`app/lib/screens/navigation_reel.dart`, `app/lib/screens/bateaux.dart`) ; essai Go. Reste : `go test`, `flutter analyze`, `flutter test` (Go et Flutter absents du poste), essai sur téléphone.
 
 ## 7. Étape 4 — Administration
 

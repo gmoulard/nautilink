@@ -629,10 +629,7 @@ class _ContactScreenState extends State<ContactScreen> {
           if (_erreur != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _erreur!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              child: MessageErreur(_erreur!),
             ),
           const SizedBox(height: 12),
           FilledButton(
@@ -693,10 +690,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 '${l.scopeTitle} : ${c.perimetre == 'navigation' ? '${l.scopeVoyage}${navigation == null ? '' : ' (${navigation.nom})'}' : l.scopeNavigator}',
               ),
             if (_erreurEnLigne != null)
-              Text(
-                _erreurEnLigne!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              MessageErreur(_erreurEnLigne!),
             if (_occupe) const LinearProgressIndicator(),
             const SizedBox(height: 8),
             if (c.etatInvitation != 'acceptee') ...[
@@ -993,11 +987,7 @@ class _FondEcranReglageState extends State<FondEcranReglage> {
           if (_erreur != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _erreur!,
-                key: const Key('fond-erreur'),
-                style: const TextStyle(color: NlColors.alert),
-              ),
+              child: MessageErreur(_erreur!, key: const Key('fond-erreur')),
             ),
           const SizedBox(height: 8),
           Wrap(
@@ -1380,7 +1370,7 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
           ],
           if (_erreur != null) ...[
             const SizedBox(height: 12),
-            Text(_erreur!, style: TextStyle(color: rouge)),
+            MessageErreur(_erreur!),
           ],
           const PiedDePage(),
         ],

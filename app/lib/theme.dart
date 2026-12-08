@@ -642,6 +642,47 @@ class _BoutonRouge extends StatelessWidget {
   }
 }
 
+/// Message d'erreur : texte noir sur fond blanc, liseré rouge, quel que soit
+/// le thème (comme l'Application web).
+class MessageErreur extends StatelessWidget {
+  const MessageErreur(this.texte, {super.key});
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: NlColors.white,
+      border: Border.all(color: NlColors.alert, width: 2),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(texte, style: const TextStyle(color: Color(0xFF000000))),
+  );
+}
+
+/// Carte d'erreur (refus, échec d'envoi) : noir sur fond blanc, liseré rouge.
+class CarteErreur extends StatelessWidget {
+  const CarteErreur({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: NlColors.white,
+    shape: RoundedRectangleBorder(
+      side: const BorderSide(color: NlColors.alert, width: 2),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: ListTileTheme.merge(
+      textColor: const Color(0xFF000000),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: Color(0xFF000000)),
+        child: child,
+      ),
+    ),
+  );
+}
+
 /// Version, build et commit de l'application (D-128, docs/09-versions.md),
 /// fournis par le workflows « AppAndroidAPK » et « AppIphoneIPA » (`--dart-define=NAUTILINK_VERSION=…`,
 /// `NAUTILINK_BUILD`, `NAUTILINK_COMMIT`) ; vides en construction locale.

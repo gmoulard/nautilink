@@ -47,6 +47,40 @@ func TestLimiteur(t *testing.T) {
 	}
 }
 
+// TestLimiteurBlocage : 3 mots de passe faux bloquent 1 minute, puis les
+// essais repartent de zéro (RG-CPT-17).
+func TestLimiteurBlocage(t *testing.T) {
+	maint := time.Date(2026, 12, 8, 10, 0, 0, 0, time.UTC)
+	l := nouveauLimiteurBlocage(3, 15*time.Minute, time.Minute)
+	l.maint = func() time.Time { return maint }
+	for i := 0; i < 3; i++ {
+		if l.bloque("a") > 0 {
+			t.Fatalf("bloqué après %d essais", i)
+		}
+		l.noter("a")
+		maint = maint.Add(2 * time.Minute)
+	}
+	maint = maint.Add(-2 * time.Minute)
+	if d := l.bloque("a"); d != time.Minute {
+		t.Fatalf("blocage %v, attendu 1 minute", d)
+	}
+	maint = maint.Add(30 * time.Second)
+	if d := l.bloque("a"); d != 30*time.Second {
+		t.Fatalf("reste %v, attendu 30 s", d)
+	}
+	maint = maint.Add(31 * time.Second)
+	if l.bloque("a") > 0 {
+		t.Fatal("toujours bloqué après 1 minute")
+	}
+	l.noter("a")
+	if l.bloque("a") > 0 {
+		t.Fatal("un essai faux après le blocage bloque de nouveau")
+	}
+	if e := errTropDEssais(40 * time.Second).Error(); !strings.Contains(e, "1 minute.") {
+		t.Errorf("message : %q", e)
+	}
+}
+
 func TestNormaliser(t *testing.T) {
 	for entree, attendu := range map[string]string{"06 12 34 56 78": "+33612345678", "+44 20 7946 0958": "+442079460958", "0033612345678": "+33612345678"} {
 		if got, err := normaliserTelephone(entree); err != nil || got != attendu {
@@ -191,12 +225,15 @@ func TestConnexionParNom(t *testing.T) {
 func TestEssaisRepetes(t *testing.T) {
 	e := nouvelEssai(t)
 	e.compte("marin@exemple.org", "Marin")
-	for i := 0; i < 5; i++ {
+	for i := 0; i < 2; i++ {
 		e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "faux"})
 	}
+	if code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "faux"}); code != 401 {
+		t.Fatalf("3e essai faux : %d %v", code, r)
+	}
 	code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "motdepasse"})
-	if code != 429 || r["code"] != "trop_d_essais" {
-		t.Fatalf("après 5 essais : %d %v", code, r)
+	if code != 429 || r["code"] != "trop_d_essais" || r["message"] != "Trop d'essais. Réessayez dans 1 minute." {
+		t.Fatalf("après 3 essais faux (RG-CPT-17) : %d %v", code, r)
 	}
 }
 

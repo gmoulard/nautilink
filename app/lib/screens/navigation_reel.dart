@@ -18,6 +18,7 @@ import '../reel/sms.dart';
 import '../reel/sms_navigation.dart';
 import '../reel/telephone.dart';
 import '../theme.dart';
+import 'bateaux.dart' show FicheBateauScreen;
 import 'pied.dart';
 import 'recapitulatif_reel.dart';
 import 'connexion.dart';
@@ -152,21 +153,20 @@ Future<void> openStartReel(BuildContext context) async {
     if (ok != true) return;
     await depot.session.voirRappelPremiereNavigation();
   }
-  final bateaux = await depot.bateauxPourDemarrer();
+  var bateaux = await depot.bateauxPourDemarrer();
   if (!context.mounted) return;
   if (bateaux.isEmpty) {
-    // Compte sans bateau : la fiche se crée dans « Paramètres » ou sur le Web
-    // (D-132, D-141, D-252).
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(l.noBoatYet),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
-        ],
+    // Compte sans bateau : directement la création de la fiche du bateau,
+    // puis l'écran de démarrage une fois le bateau créé (RG-NAV-34, D-262).
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            FicheBateauScreen(depot: depot, fermerApresCreation: true),
       ),
     );
-    return;
+    if (!context.mounted) return;
+    bateaux = await depot.bateauxPourDemarrer();
+    if (!context.mounted || bateaux.isEmpty) return;
   }
   await Navigator.of(
     context,
@@ -1480,8 +1480,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                       ),
                       const SizedBox(height: 8),
                       if (refus != null)
-                        Card(
-                          color: _fondAlerte(context),
+                        CarteErreur(
                           child: ListTile(
                             leading: const Icon(
                               Icons.error_outline,
@@ -1519,8 +1518,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                         builder: (context, _) => Column(
                           children: [
                             for (final s in depot.envoisSms.echecsPosition)
-                              Card(
-                                color: _fondAlerte(context),
+                              CarteErreur(
                                 child: ListTile(
                                   leading: const Icon(
                                     Icons.sms_failed_outlined,

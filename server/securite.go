@@ -87,16 +87,27 @@ func empreinte(jeton string) []byte {
 
 // limiteur : protection contre les essais répétés (connexion, inscription,
 // renvoi d'e-mails), en mémoire : au plus max essais par clé sur la fenêtre.
+// Avec un blocage (limiteur de blocage), le max-ième essai bloque la clé
+// pendant ce blocage, après quoi le compte des essais repart de zéro.
 type limiteur struct {
 	mu      sync.Mutex
 	max     int
 	fenetre time.Duration
+	blocage time.Duration
 	essais  map[string][]time.Time
 	maint   func() time.Time
 }
 
 func nouveauLimiteur(max int, fenetre time.Duration) *limiteur {
 	return &limiteur{max: max, fenetre: fenetre, essais: map[string][]time.Time{}, maint: time.Now}
+}
+
+// nouveauLimiteurBlocage : max essais faux sur la fenêtre bloquent la clé
+// pendant blocage, compté depuis le dernier essai (RG-CPT-17).
+func nouveauLimiteurBlocage(max int, fenetre, blocage time.Duration) *limiteur {
+	l := nouveauLimiteur(max, fenetre)
+	l.blocage = blocage
+	return l
 }
 
 func (l *limiteur) recents(cle string) []time.Time {
@@ -121,6 +132,13 @@ func (l *limiteur) bloque(cle string) time.Duration {
 	defer l.mu.Unlock()
 	r := l.recents(cle)
 	if len(r) < l.max {
+		return 0
+	}
+	if l.blocage > 0 {
+		if reste := r[len(r)-1].Add(l.blocage).Sub(l.maint()); reste > 0 {
+			return reste
+		}
+		delete(l.essais, cle) // blocage fini : les essais repartent de zéro
 		return 0
 	}
 	return r[len(r)-l.max].Add(l.fenetre).Sub(l.maint())
