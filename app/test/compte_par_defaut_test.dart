@@ -233,7 +233,7 @@ void main() {
   });
 
   testWidgets('compte protégé déjà ouvert : connexion avec « Continuer sans '
-      'mot de passe », qui mène à l\'avertissement (D-279)', (tester) async {
+      'compte », qui mène à l\'avertissement (D-279)', (tester) async {
     setPhone(tester);
     final s = await tester.runAsync(StockageSession.ouvrir);
     await tester.runAsync(() => s!.retenirCompte('marin@example.org'));
@@ -248,7 +248,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Continuer sans mot de passe'), findsOneWidget);
+    expect(find.text('Continuer sans compte'), findsOneWidget);
     await tester.tap(bouton);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(

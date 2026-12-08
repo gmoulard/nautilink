@@ -340,11 +340,12 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                           child: Text(l.createAccount),
                         ),
                         // Sans session : compte par défaut, après
-                        // l'avertissement bêta (RG-CPT-18, D-279), comme
-                        // « Continuer sans mot de passe » du Web.
+                        // l'avertissement bêta (RG-CPT-18, D-279) ; bouton
+                        // « Continuer sans compte » (D-282).
                         if (depot.etatSession != EtatSession.connecte) ...[
                           const SizedBox(height: 8),
-                          TextButton(
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.arrow_forward),
                             key: const Key('login-without-password'),
                             onPressed: _occupe
                                 ? null
@@ -361,8 +362,9 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                                       );
                                     }
                                   },
-                            child: Text(l.continueWithoutPassword),
+                            label: Text(l.continueWithoutPassword),
                           ),
+                          const SizedBox(height: 4),
                           Text(
                             l.continueWithoutPasswordText,
                             style: Theme.of(context).textTheme.bodySmall,

@@ -1931,7 +1931,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosYourName => 'Your name (optional)';
 
   @override
-  String get continueWithoutPassword => 'Continue without a password';
+  String get continueWithoutPassword => 'Continue without an account';
 
   @override
   String get continueWithoutPasswordText =>

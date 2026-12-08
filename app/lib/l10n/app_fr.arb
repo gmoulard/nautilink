@@ -637,7 +637,7 @@
   "boatPhoneAssociate": "Associer ce téléphone",
 
   "sosYourName": "Votre nom (facultatif)",
-  "continueWithoutPassword": "Continuer sans mot de passe",
+  "continueWithoutPassword": "Continuer sans compte",
   "continueWithoutPasswordText": "Avertissement bêta, puis compte gardé sur ce téléphone, sans e-mail ni mot de passe.",
   "defaultAccountBanner": "Compte sans mot de passe : perdu si vous changez de téléphone.",
   "protectAccount": "Protéger mon compte",

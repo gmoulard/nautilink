@@ -1942,7 +1942,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosYourName => 'Votre nom (facultatif)';
 
   @override
-  String get continueWithoutPassword => 'Continuer sans mot de passe';
+  String get continueWithoutPassword => 'Continuer sans compte';
 
   @override
   String get continueWithoutPasswordText =>

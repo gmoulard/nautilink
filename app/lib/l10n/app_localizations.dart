@@ -3348,7 +3348,7 @@ abstract class AppLocalizations {
   /// No description provided for @continueWithoutPassword.
   ///
   /// In fr, this message translates to:
-  /// **'Continuer sans mot de passe'**
+  /// **'Continuer sans compte'**
   String get continueWithoutPassword;
 
   /// No description provided for @continueWithoutPasswordText.
