@@ -265,6 +265,28 @@ void main() {
     expect(find.byKey(const Key('first-accept')), findsNothing);
   });
 
+  testWidgets('compte sans mot de passe : « Créer un compte » à la place de '
+      '« Se déconnecter », avec « Se connecter » (RG-CPT-22, D-281)', (
+    tester,
+  ) async {
+    setPhone(tester);
+    final s = await tester.runAsync(StockageSession.ouvrir);
+    final d = serveur.depot(s!, BaseMemoire());
+    await tester.runAsync(() async {
+      await d.ouvrir();
+      await d.creerCompteParDefaut();
+    });
+    await tester.pumpWidget(NautiLinkApp(depot: d));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('Se déconnecter'), findsNothing);
+    await tester.tap(find.text('Créer un compte'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('protect-email')), findsOneWidget);
+    expect(find.byKey(const Key('protect-sign-in')), findsOneWidget);
+  });
+
   testWidgets('SOS d\'un compte sans nom : champ « Votre nom » facultatif '
       '(RG-CPT-20, D-266)', (tester) async {
     String? nom;

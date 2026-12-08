@@ -194,6 +194,10 @@ class HomeScreen extends StatelessWidget {
           depot.deconnecter();
           return;
         }
+        if (v == 'create') {
+          ouvrirProtection(context);
+          return;
+        }
         final page = switch (v) {
           'contacts' => const ContactsScreen(),
           'params' => const SettingsScreen(),
@@ -218,7 +222,12 @@ class HomeScreen extends StatelessWidget {
           entree('sos', Icons.warning_amber_rounded, l.menuSosHistory),
           // « Mon compte » est une rubrique de « Paramètres » (D-252).
           entree('assistance', Icons.help_outline, l.menuAssistance),
-          entree('logout', Icons.logout, l.logout),
+          // Compte sans mot de passe : pas de déconnexion, qui le perdrait ;
+          // « Créer un compte » le protège, même compte (RG-CPT-22, D-281).
+          if (depot is DepotReel && depot.compteParDefaut)
+            entree('create', Icons.person_add_alt, l.createAccount)
+          else
+            entree('logout', Icons.logout, l.logout),
         ],
       ],
     );

@@ -406,6 +406,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.57**: Demande du 2026-12-08 (conversation, [D-280](../07-decisions.md#d-280), [RG-NAV-02](../02-regles-metier.md#rg-nav-02), [RG-NAV-23](../02-regles-metier.md#rg-nav-23), [RG-SOS-14](../02-regles-metier.md#rg-sos-14)) : « Démarrer navigation » allégé.
   - Critères d'acceptation : plus de fenêtre « Avant votre première navigation » ; avec un seul bateau, nom modifiable sur l'écran, le bateau renommé au démarrage ; plus d'encadrés « Sans autorisation d'envoi de SMS… », « Vous n'avez aucun ami… » ni « aucun ami coché » ; `flutter analyze` et `flutter test` sans erreur.
   - Fait (2026-12-08) : application 0.5.53, `app/lib/screens/navigation_reel.dart` ; essai `un seul bateau : nom modifiable…` dans `app/test/navigation_reel_widget_test.dart` (vérifié par la CI : Flutter absent du poste).
+- [~] **TODO-5.58**: Demande du 2026-12-08 (conversation, [D-281](../07-decisions.md#d-281), [RG-CPT-22](../02-regles-metier.md#rg-cpt-22)) : compte sans mot de passe, pas de déconnexion.
+  - Critères d'acceptation : menu d'un compte par défaut sans « Se déconnecter », avec « Créer un compte » vers « Protéger mon compte » ; lien « Se connecter » sur cet écran ; compte protégé : « Se déconnecter » inchangé ; `flutter analyze` et `flutter test` sans erreur.
+  - Fait (2026-12-08) : application 0.5.54, `app/lib/screens/home.dart`, `app/lib/screens/compte_par_defaut.dart` ; essai dans `app/test/compte_par_defaut_test.dart` (vérifié par la CI).
 
 ## 6. Étape 3 — Application web
 

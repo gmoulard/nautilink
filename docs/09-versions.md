@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.54 | 0.0.28 | Application : compte sans mot de passe, « Créer un compte » à la place de « Se déconnecter » ([D-281](07-decisions.md#d-281)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.53 | 0.0.28 | Application : « Démarrer navigation » sans rappel de la première navigation ni encadrés d'avertissement, nom du bateau modifiable avec un seul bateau ([D-280](07-decisions.md#d-280)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.52 | 0.0.28 | Application : un téléphone sans compte protégé (compte par défaut perdu ou jamais créé) repart de l'avertissement bêta ; « Continuer sans mot de passe » sur l'écran de connexion ([D-279](07-decisions.md#d-279)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.51 | 0.0.27 | Site : appel aux testeurs Android du test fermé de Google Play, par e-mail à `contact@nautilink.org` ([D-268](07-decisions.md#d-268)). |

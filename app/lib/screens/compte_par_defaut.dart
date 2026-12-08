@@ -378,7 +378,23 @@ class _ProtegerCompteScreenState extends State<ProtegerCompteScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(l.protectText),
-              const SizedBox(height: 16),
+              // Déjà un compte : connexion, puis fusion ou abandon du compte
+              // sans mot de passe (RG-CPT-23, D-281).
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const Key('protect-sign-in'),
+                  onPressed: _occupe
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const ConnexionScreen(),
+                          ),
+                        ),
+                  child: Text(l.signInLink),
+                ),
+              ),
+              const SizedBox(height: 8),
               TextField(
                 key: const Key('protect-email'),
                 controller: _email,
