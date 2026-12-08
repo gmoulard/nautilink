@@ -213,8 +213,7 @@ def preparer_version(api, app_id, version):
             note(
                 "App Store",
                 f"version {v['attributes']['versionString']} en cours chez Apple ({etat(v)}) : "
-                f"rien soumis ; la {version} le sera à la prochaine construction après la fin "
-                "de la vérification (ou relancer ce workflow)",
+                f"rien soumis ; relancer ce workflow pour la {version} après la fin de la vérification",
             )
             sys.exit(0)
     modifiable = next((v for v in versions if etat(v) in MODIFIABLES), None)

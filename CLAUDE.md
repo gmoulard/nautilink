@@ -40,7 +40,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Plusieurs versions de l'Application web : déploiement, compatibilité | `docs/etudes/versions-web.md` |
 | Étude du look de l'application mobile de décembre 2026 : diagnostic de la 0.5.23, 10 propositions, atelier interactif | `docs/etudes/etudeLook2dec/` (`index.html`, `atelier.html`, `evolution-0.5.23.md`, `atelier.md`), D-232 (thème clair annulé, D-243) |
 | Compte créé par défaut, sans mot de passe : impacts, garde-fous, questions | `docs/etudes/compte-par-defaut.md`, D-265, D-266 |
-| Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture, soumission automatique du dernier build après chaque « AppIphoneIPA » : `AppStoreSoumission.yml`, D-269, D-275) et sur Google Play (Android, envoi automatique du dernier AAB après chaque « AppAndroidAPK » : `GooglePlaySoumission.yml`, D-274, D-277 ; compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |
+| Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture, soumission du dernier build par un lancement manuel : `AppStoreSoumission.yml`, D-269, D-275, D-278) et sur Google Play (Android, envoi du dernier AAB par un lancement manuel : `GooglePlaySoumission.yml`, D-274, D-277, D-278 ; compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |
 
 ## Ordre de priorité en cas d'écart
 

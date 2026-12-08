@@ -2,8 +2,8 @@
 """Envoie l'AAB de l'application Android à Google Play (D-274, D-277, TODO-8.4).
 
 Appelé par le workflow « GooglePlaySoumission », avec le dernier AAB généré :
-celui de l'exécution de « AppAndroidAPK » qui vient de finir, signé avec la clé
-d'importation (clé fixe, D-145) (D-277). Par l'API Google Play Developer
+celui de la dernière exécution réussie de « AppAndroidAPK » sur main, signé
+avec la clé d'importation (clé fixe, D-145) (D-277, D-278 : lancement manuel). Par l'API Google Play Developer
 (androidpublisher v3), avec un compte de service invité dans la Play Console :
 ouvre une modification (« edit »), envoie l'AAB (ou reprend celui de ce code de
 version s'il est déjà chez Google), crée sur la piste demandée la version de ce
