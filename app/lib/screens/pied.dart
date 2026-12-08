@@ -21,6 +21,7 @@ class PiedDePage extends StatelessWidget {
     if (!DepotScope.reel(context)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final id = DepotScope.of(context).profil?.id;
     return SafeArea(
       top: false,
       child: Padding(
@@ -60,6 +61,14 @@ class PiedDePage extends StatelessWidget {
                 ),
               ),
             ),
+            // Identifiant du compte, à donner à l'assistance (D-284).
+            if (id != null && id.isNotEmpty)
+              SelectableText(
+                l.footerAccountId(id),
+                key: const Key('footer-account-id'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
+              ),
           ],
         ),
       ),

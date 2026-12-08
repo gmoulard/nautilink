@@ -409,6 +409,12 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.58**: Demande du 2026-12-08 (conversation, [D-281](../07-decisions.md#d-281), [RG-CPT-22](../02-regles-metier.md#rg-cpt-22)) : compte sans mot de passe, pas de déconnexion.
   - Critères d'acceptation : menu d'un compte par défaut sans « Se déconnecter », avec « Créer un compte » vers « Protéger mon compte » ; lien « Se connecter » sur cet écran ; compte protégé : « Se déconnecter » inchangé ; `flutter analyze` et `flutter test` sans erreur.
   - Fait (2026-12-08) : application 0.5.54, `app/lib/screens/home.dart`, `app/lib/screens/compte_par_defaut.dart` ; essai dans `app/test/compte_par_defaut_test.dart` (vérifié par la CI).
+- [~] **TODO-5.59**: Demande du 2026-12-08 (conversation, [D-283](../07-decisions.md#d-283), [RG-CPT-22](../02-regles-metier.md#rg-cpt-22)) : accueil sans avertissements de compte.
+  - Critères d'acceptation : compte par défaut : ni bandeau « Compte sans mot de passe… » ni « Confirmez votre adresse e-mail () » sur l'accueil ; bandeau toujours dans « Paramètres » ; `flutter analyze` et `flutter test` sans erreur.
+  - Fait (2026-12-08) : application 0.5.57, `app/lib/screens/home.dart` ; essai `premier lancement…` de `app/test/compte_par_defaut_test.dart`, faux serveur rendu fidèle (compte par défaut non confirmé).
+- [~] **TODO-5.60**: Demande du 2026-12-08 (conversation, [D-284](../07-decisions.md#d-284), [RG-CPT-26](../02-regles-metier.md#rg-cpt-26)) : identifiant du compte dans le pied de page.
+  - Critères d'acceptation : « Compte : <identifiant> » sélectionnable en bas du pied de page de l'application mobile, en français et en anglais ; `flutter analyze` et `flutter test` sans erreur.
+  - Fait (2026-12-08) : application 0.5.57, `app/lib/screens/pied.dart`, texte `footerAccountId` ; essai dans `app/test/compte_par_defaut_test.dart`.
 
 ## 6. Étape 3 — Application web
 

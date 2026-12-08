@@ -2883,6 +2883,12 @@ abstract class AppLocalizations {
   /// **'Confidentialité'**
   String get footerPrivacy;
 
+  /// No description provided for @footerAccountId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte : {id}'**
+  String footerAccountId(String id);
+
   /// No description provided for @logOfBoat.
   ///
   /// In fr, this message translates to:

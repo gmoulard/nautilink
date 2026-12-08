@@ -53,7 +53,11 @@ class HomeScreen extends StatelessWidget {
             label: Text(label),
           );
     final contenu = <Widget>[
-      if (!demo && profil != null && !profil.emailVerifie) ...[
+      // RG-CPT-09 ne vaut pas pour un compte par défaut (RG-CPT-21, D-283).
+      if (!demo &&
+          profil != null &&
+          !profil.emailVerifie &&
+          !profil.parDefaut) ...[
         _EmailNonVerifie(email: profil.email),
         const SizedBox(height: 12),
       ],
@@ -272,8 +276,8 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const BandeauHorsConnexion(),
-              // RG-CPT-22 : compte sans mot de passe.
-              const BandeauCompteParDefaut(),
+              // Plus de bandeau du compte sans mot de passe sur l'accueil
+              // (D-283) : il reste dans « Paramètres » (RG-CPT-22).
               // RG-ADM-06 : annonces de l'administrateur, jusqu'à leur fermeture.
               if (depot is DepotReel)
                 for (final a in depot.annonces)

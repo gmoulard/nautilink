@@ -344,6 +344,8 @@ class FauxServeurNautiLink {
         return session();
       case ('POST', '/v1/comptes/par-defaut'):
         parDefaut = true;
+        // Comme le serveur : pas d'adresse, donc pas confirmée.
+        emailVerifie = false;
         nomNavigateur = '';
         avecMotDePasse = false;
         jetons++;

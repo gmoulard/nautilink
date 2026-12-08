@@ -550,6 +550,8 @@
   "deleteAccountApple": "Confirmer avec Apple",
   "deleteAccountDone": "Votre compte et toutes ses données sont supprimés.",
   "footerPrivacy": "Confidentialité",
+  "footerAccountId": "Compte : {id}",
+  "@footerAccountId": {"placeholders": {"id": {"type": "String"}}},
   "logOfBoat": "Log de nav de {boat}",
   "@logOfBoat": {"placeholders": {"boat": {"type": "String"}}},
   "logOfSkipperBoat": "Log de nav de {skipper} sur {boat}",

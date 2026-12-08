@@ -5,6 +5,7 @@ import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/compte.dart' show SettingsScreen;
 import 'package:nautilink/screens/navigation.dart' show SosDialog;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -191,6 +192,23 @@ void main() {
     await tester.tap(find.byKey(const Key('first-continue')));
     await tester.pumpAndSettle();
     expect(serveur.appels, contains('POST /v1/comptes/par-defaut'));
+    // Accueil : ni bandeau du compte sans mot de passe, ni demande de
+    // confirmer l'adresse (D-283).
+    expect(find.byKey(const Key('default-account-banner')), findsNothing);
+    expect(find.textContaining('Confirmez votre adresse e-mail'), findsNothing);
+    expect(find.text('Recevoir un nouveau lien'), findsNothing);
+    // Identifiant du compte dans le pied de page (D-284).
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('footer-account-id')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Compte : u1'), findsOneWidget);
+    // Le bandeau reste dans « Paramètres » (RG-CPT-22).
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('default-account-banner')), findsOneWidget);
     expect(
       find.text(
@@ -215,7 +233,13 @@ void main() {
       findsOneWidget,
     );
     // Sans SMS sur ce téléphone (iPhone, RG-IOS-02) : pas de phrase sur les SMS.
-    expect(find.textContaining('SMS'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('emails-limit-banner')),
+        matching: find.textContaining('SMS'),
+      ),
+      findsNothing,
+    );
     expect(find.text('Protéger mon compte'), findsOneWidget);
   });
 
@@ -262,7 +286,7 @@ void main() {
     await tester.tap(find.byKey(const Key('first-continue')));
     await tester.pumpAndSettle();
     expect(serveur.appels, contains('POST /v1/comptes/par-defaut'));
-    expect(find.byKey(const Key('default-account-banner')), findsOneWidget);
+    expect(find.byKey(const Key('home-memo')), findsOneWidget);
     expect(find.byKey(const Key('first-accept')), findsNothing);
   });
 

@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.57 | 0.0.28 | Application : accueil sans bandeau du compte sans mot de passe ni demande de confirmer l'adresse pour un compte par défaut ([D-283](07-decisions.md#d-283)) ; identifiant du compte dans le pied de page ([D-284](07-decisions.md#d-284)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.56 | 0.0.28 | Application : construite avec les identifiants de connexion par Google et par Apple (variables du dépôt `NAUTILINK_GOOGLE_SERVEUR`, `NAUTILINK_GOOGLE_IOS`, `NAUTILINK_APPLE`, `NAUTILINK_APPLE_SERVICE`) ; boutons actifs une fois `NAUTILINK_GOOGLE_CLIENTS` et `NAUTILINK_APPLE_CLIENTS` posés sur le serveur. |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.55 | 0.0.28 | Application : bouton « Continuer sans compte » sur l'écran de connexion ([D-282](07-decisions.md#d-282)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.54 | 0.0.28 | Application : compte sans mot de passe, « Créer un compte » à la place de « Se déconnecter » ([D-281](07-decisions.md#d-281)). |

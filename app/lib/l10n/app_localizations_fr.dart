@@ -1684,6 +1684,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get footerPrivacy => 'Confidentialité';
 
   @override
+  String footerAccountId(String id) {
+    return 'Compte : $id';
+  }
+
+  @override
   String logOfBoat(String boat) {
     return 'Log de nav de $boat';
   }

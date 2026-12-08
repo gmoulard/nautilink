@@ -110,8 +110,8 @@ class _PremierLancementScreenState extends State<PremierLancementScreen> {
 }
 
 /// Bandeau « Compte sans mot de passe : perdu si vous changez de
-/// téléphone. Protéger mon compte » de l'accueil et de « Paramètres »
-/// (RG-CPT-22) ; rien pour un compte protégé.
+/// téléphone. Protéger mon compte » de « Paramètres » (plus sur l'accueil,
+/// D-283) (RG-CPT-22) ; rien pour un compte protégé.
 class BandeauCompteParDefaut extends StatelessWidget {
   const BandeauCompteParDefaut({super.key});
 

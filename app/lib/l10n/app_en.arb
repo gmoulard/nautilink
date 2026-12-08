@@ -476,6 +476,7 @@
   "deleteAccountApple": "Confirm with Apple",
   "deleteAccountDone": "Your account and all its data are deleted.",
   "footerPrivacy": "Privacy",
+  "footerAccountId": "Account: {id}",
   "logOfBoat": "Log of {boat}",
   "logOfSkipperBoat": "Log of {skipper} on {boat}",
   "logNumber": "No. {number} · ",
