@@ -37,6 +37,7 @@
 <script src="{{.Base}}/static/menu.js"></script>
 </header>
 <main>
+{{if .ParDefaut}}<div class="message bandeau-par-defaut" role="note">{{t "Compte sans mot de passe : perdu si vous changez de téléphone."}} <a class="lien" href="{{.Base}}/compte#proteger">{{t "Protéger mon compte"}}</a></div>{{end}}
 {{if .Message}}<div class="message" role="status">{{.Message}}</div>{{end}}
 {{if .Erreur}}<div class="erreur" role="alert">{{.Erreur}}</div>{{end}}
 {{end}}

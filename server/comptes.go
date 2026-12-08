@@ -164,7 +164,7 @@ func (a *app) verifierEmail(ctx context.Context, jeton string) (string, error) {
 			UPDATE jetons_email SET utilise_le = now()
 			WHERE jeton = $1 AND objet = 'verification' AND utilise_le IS NULL AND expire_le > now()
 			RETURNING utilisateur_id, email)
-		UPDATE utilisateurs u SET email_verifie_le = coalesce(u.email_verifie_le, now())
+		UPDATE utilisateurs u SET email_verifie_le = coalesce(u.email_verifie_le, now()), par_defaut = false
 		FROM j WHERE u.id = j.utilisateur_id AND u.email = j.email RETURNING u.id`, empreinte(jeton)).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", &erreurAPI{http.StatusNotFound, "introuvable",
@@ -385,6 +385,8 @@ type profilJSON struct {
 	Push                         pushJSON  `json:"push"`
 	AvertissementVersionAcceptee string    `json:"avertissementVersionAcceptee"`
 	AvertissementAccepteLe       time.Time `json:"avertissementAccepteLe"`
+	ParDefaut                    bool      `json:"parDefaut"`         // compte par défaut, sans mot de passe (RG-CPT-17)
+	Libelle                      string    `json:"libelle,omitempty"` // anonyme_<6 chiffres> (RG-CPT-18)
 }
 
 func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
@@ -392,10 +394,10 @@ func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 	var verifie *time.Time
 	err := a.b.pool.QueryRow(ctx, `SELECT id, email, email_verifie_le, mot_de_passe <> '', nom, telephone, recevoir_sms, langue,
 		emails_debut, push_debut, push_fin, push_photo, push_position_en_retard,
-		avertissement_version, avertissement_accepte_le, lien_public FROM utilisateurs WHERE id = $1`, id).Scan(
+		avertissement_version, avertissement_accepte_le, lien_public, par_defaut, coalesce(libelle, '') FROM utilisateurs WHERE id = $1`, id).Scan(
 		&p.ID, &p.Email, &verifie, &p.AvecMotDePasse, &p.Nom, &p.Telephone, &p.RecevoirSms, &p.Langue, &p.EmailsDebut,
 		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard,
-		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic)
+		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle)
 	p.EmailVerifie = verifie != nil
 	return p, err
 }
@@ -548,15 +550,17 @@ func (a *app) routesComptes(mux *http.ServeMux, v string) {
 		var derniere time.Time
 		var appareil *string
 		var id string
-		err := a.b.pool.QueryRow(r.Context(), `SELECT id, derniere_utilisation, appareil_id FROM sessions
-			WHERE jeton_renouvellement = $1`, empreinte(c.JetonRenouvellement)).Scan(&id, &derniere, &appareil)
+		var parDefaut bool
+		err := a.b.pool.QueryRow(r.Context(), `SELECT s.id, s.derniere_utilisation, s.appareil_id, u.par_defaut FROM sessions s
+			JOIN utilisateurs u ON u.id = s.utilisateur_id
+			WHERE s.jeton_renouvellement = $1`, empreinte(c.JetonRenouvellement)).Scan(&id, &derniere, &appareil, &parDefaut)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return errNonAuthentifie()
 		}
 		if err != nil {
 			return err
 		}
-		if time.Since(derniere) > dureeSansUsage && !(appareil != nil && a.navigationEnCoursSurAppareil(r.Context(), *appareil)) {
+		if !parDefaut && time.Since(derniere) > dureeSansUsage && !(appareil != nil && a.navigationEnCoursSurAppareil(r.Context(), *appareil)) {
 			_, _ = a.b.pool.Exec(r.Context(), "DELETE FROM sessions WHERE id = $1", id)
 			return errNonAuthentifie()
 		}

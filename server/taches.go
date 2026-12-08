@@ -50,7 +50,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme, a.enregistrerHits, a.purgerActivite}
+	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut}
 }
 
 // ------------------------------------------------------------------ lieux

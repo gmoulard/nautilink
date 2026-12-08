@@ -11,6 +11,8 @@
   {{else}}{{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>{{t "Bateau"}}{{t " :"}} <strong>{{.Nom}}</strong></p>{{end}}
   {{else}}<label for="bateau">{{t "Bateau"}}</label>
   <select id="bateau" name="bateauId" required data-modele-pour="probleme">{{range .Bateaux}}<option value="{{.ID}}" data-nom="{{.Nom}}">{{.Nom}}</option>{{end}}</select>{{end}}{{end}}
+  {{if not $.Nom}}<label for="nom-sos">{{t "Votre nom (facultatif)"}}</label>
+  <input id="nom-sos" name="nom" type="text" autocomplete="name" maxlength="100">{{end}}
   <label for="probleme">{{t "Problème rencontré (facultatif)"}}</label>
   <textarea id="probleme" name="probleme" rows="3" maxlength="1000" data-modele="{{t "Détresse sur {bateau} : "}}">{{if .Navigation}}{{t (modeleDetresse .Navigation.Bateau.Nom)}}{{else}}{{with index .Bateaux 0}}{{t (modeleDetresse .Nom)}}{{end}}{{end}}</textarea>
   <p class="aide">{{t "Laissé tel quel, le texte proposé ne part pas : l'alerte part sans problème rencontré."}}</p>

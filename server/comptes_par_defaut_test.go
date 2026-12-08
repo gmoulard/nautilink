@@ -1,0 +1,327 @@
+package main
+
+import (
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+)
+
+// compteParDefaut : crée un compte par défaut et rend son jeton d'accès,
+// son jeton de renouvellement et son libellé (RG-CPT-17, RG-CPT-18).
+func (e *essai) compteParDefaut() (acces, renouv, libelle string) {
+	e.t.Helper()
+	code, s := e.appel("POST", "/comptes/par-defaut", "", map[string]string{"avertissementVersion": versionAvertissement})
+	if code != http.StatusCreated {
+		e.t.Fatalf("compte par défaut : %d %v", code, s)
+	}
+	return s["jetonAcces"].(string), s["jetonRenouvellement"].(string), s["libelle"].(string)
+}
+
+func TestCompteParDefautCreation(t *testing.T) {
+	e := nouvelEssai(t)
+	if code, _ := e.appel("POST", "/comptes/par-defaut", "", map[string]string{}); code != 422 {
+		t.Fatalf("sans avertissement : %d", code)
+	}
+	j, _, libelle := e.compteParDefaut()
+	if !strings.HasPrefix(libelle, "anonyme_") || len(libelle) != len("anonyme_")+6 {
+		t.Fatalf("libellé %q", libelle)
+	}
+	// Deux comptes par défaut coexistent sans adresse (index d'unicité partiel).
+	j2, _, libelle2 := e.compteParDefaut()
+	if libelle2 == libelle || e.id(j2) == e.id(j) {
+		t.Fatal("deux comptes par défaut identiques")
+	}
+	_, c := e.appel("GET", "/compte/par-defaut", j, nil)
+	if c["parDefaut"] != true || c["libelle"] != libelle || c["vide"] != true {
+		t.Fatalf("état : %v", c)
+	}
+	// Bateau « Mon bateau » créé d'office (RG-CPT-19).
+	_, bateaux := e.liste("GET", "/bateaux", j, nil)
+	if len(bateaux) != 1 || bateaux[0]["nom"] != nomBateauParDefaut {
+		t.Fatalf("bateaux : %v", bateaux)
+	}
+	// Au plus 5 créations par adresse IP et par jour (RG-CPT-17).
+	for i := 0; i < 3; i++ {
+		e.compteParDefaut()
+	}
+	if code, _ := e.appel("POST", "/comptes/par-defaut", "", map[string]string{"avertissementVersion": versionAvertissement}); code != 429 {
+		t.Fatalf("sixième création : %d", code)
+	}
+	// La session ne s'expire pas (RG-CPT-18).
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sessions SET derniere_utilisation = now() - interval '400 days'"); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := e.appel("GET", "/compte", j, nil); code != 200 {
+		t.Fatalf("session d'un compte par défaut expirée : %d", code)
+	}
+	// Abonnement refusé (RG-ECO-07, RG-CPT-21).
+	if err := e.a.ouvrirAbonnement(t.Context(), e.id(j), "web", "x"); err == nil {
+		t.Fatal("abonnement d'un compte par défaut accepté")
+	}
+	// Suppression sans mot de passe (RG-CPT-24).
+	if code, _ := e.appel("POST", "/compte/suppression", j2, map[string]any{}); code != 204 {
+		t.Fatalf("suppression : %d", code)
+	}
+}
+
+func TestCompteParDefautNomEtLimites(t *testing.T) {
+	e := nouvelEssai(t)
+	j, _, _ := e.compteParDefaut()
+	_, bateaux := e.liste("GET", "/bateaux", j, nil)
+	bateau := bateaux[0]["id"].(string)
+	appareil := uuid(t)
+	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
+	e.appel("PUT", "/bateaux/"+bateau+"/telephone", j, map[string]any{"appareilId": appareil})
+
+	// Sans nom : ni démarrage ni invitation (RG-CPT-19).
+	if _, code, r := e.naviguer(j, bateau, appareil, time.Now(), nil); code != 422 || r["code"] != "nom_requis" {
+		t.Fatalf("démarrage sans nom : %d %v", code, r)
+	}
+	if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "perimetre": "navigateur"}); code != 422 || r["code"] != "nom_requis" {
+		t.Fatalf("invitation sans nom : %d %v", code, r)
+	}
+	// Avec un nom, sans adresse confirmée : invitation permise (RG-CPT-20).
+	e.appel("PATCH", "/compte", j, map[string]any{"nom": "Pierre"})
+	for i, ami := range []string{"lea", "tom"} {
+		if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": ami, "email": ami + "@exemple.org", "perimetre": "navigateur"}); code != 201 {
+			t.Fatalf("ami %d : %d %v", i, code, r)
+		}
+	}
+	e.courrier.dernier(t, "lea@exemple.org")
+	// Au plus 2 amis.
+	if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": "Zoé", "telephone": "06 11 22 33 44", "inviter": false}); code != 403 || r["code"] != "limite_compte_par_defaut" {
+		t.Fatalf("troisième ami : %d %v", code, r)
+	}
+	// Démarrage permis ; e-mails limités à 20 par jour.
+	if _, code, r := e.naviguer(j, bateau, appareil, time.Now(), nil); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	id := e.id(j)
+	if n := e.a.reserverEmails(t.Context(), id, 100); n < 1 || n > maxEmailsParDefautParJour-2 {
+		t.Fatalf("e-mails réservés : %d", n)
+	}
+	if n := e.a.reserverEmails(t.Context(), id, 1); n != 0 {
+		t.Fatalf("au-delà de 20 : %d", n)
+	}
+	// Un autre compte n'est pas limité.
+	autre := e.compte("marin@exemple.org", "Marin")
+	if n := e.a.reserverEmails(t.Context(), e.id(autre), 50); n != 50 {
+		t.Fatalf("compte ordinaire limité : %d", n)
+	}
+	// Aucun e-mail vers une adresse vide (copies au navigateur, RG-NOT-03).
+	for _, r := range e.courrier.recus {
+		if r.A == "" {
+			t.Fatal("e-mail envoyé à une adresse vide")
+		}
+	}
+}
+
+func TestCompteParDefautSos(t *testing.T) {
+	e := nouvelEssai(t)
+	j, _, _ := e.compteParDefaut()
+	_, bateaux := e.liste("GET", "/bateaux", j, nil)
+	bateau := bateaux[0]["id"].(string)
+	e.appel("PATCH", "/compte", j, map[string]any{"nom": "X"})
+	e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE utilisateurs SET nom = '' WHERE id = $1", e.id(j)); err != nil {
+		t.Fatal(err)
+	}
+	// SOS sans nom : signé « Un utilisateur de NautiLink » (RG-CPT-19, D-265).
+	depuis := e.courrier.nombre()
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), j, alerteSos(bateau, nil, time.Now(), true)); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	if txt := e.courrier.texte(depuis, "lea@exemple.org", "SOS"); !strings.Contains(txt, signatureSansNom) {
+		t.Fatalf("signature sans nom absente : %q", txt)
+	}
+	// « Votre nom » rempli : devient le nom du compte.
+	al := alerteSos(bateau, nil, time.Now(), true)
+	al["nomNavigateur"] = "Pierre"
+	e.appel("PUT", "/alertes-sos/"+uuid(t), j, al)
+	_, p := e.appel("GET", "/compte", j, nil)
+	if p["nom"] != "Pierre" {
+		t.Fatalf("nom du SOS : %v", p["nom"])
+	}
+	// Au plus 5 alertes SOS par e-mail par jour (RG-CPT-20).
+	for i := 0; i < 3; i++ {
+		e.appel("PUT", "/alertes-sos/"+uuid(t), j, alerteSos(bateau, nil, time.Now(), true))
+	}
+	depuis = e.courrier.nombre()
+	e.appel("PUT", "/alertes-sos/"+uuid(t), j, alerteSos(bateau, nil, time.Now(), true))
+	if l := e.courrier.recusPar(depuis, "SOS"); len(l) != 0 {
+		t.Fatalf("sixième SOS envoyé par e-mail : %v", l)
+	}
+}
+
+func TestCompteParDefautProtection(t *testing.T) {
+	e := nouvelEssai(t)
+	j, _, _ := e.compteParDefaut()
+	id := e.id(j)
+	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "motdepasse"}); code != 200 {
+		t.Fatalf("protection : %d %v", code, r)
+	}
+	// Même compte ; limites levées à la confirmation de l'adresse (RG-CPT-21).
+	if !e.a.estParDefaut(t.Context(), id) {
+		t.Fatal("limites levées avant la confirmation")
+	}
+	jeton := jetonDuTexte(t, e.courrier.dernier(t, "pierre@exemple.org"))
+	if _, err := e.a.verifierEmail(t.Context(), jeton); err != nil {
+		t.Fatal(err)
+	}
+	if e.a.estParDefaut(t.Context(), id) || e.id(j) != id {
+		t.Fatal("compte non protégé après confirmation")
+	}
+	// Connexion par mot de passe.
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "pierre@exemple.org", "motDePasse": "motdepasse"}); code != 200 {
+		t.Fatalf("connexion : %d", code)
+	}
+}
+
+func TestCompteParDefautFusion(t *testing.T) {
+	e := nouvelEssai(t)
+	ancien := e.compte("pierre@exemple.org", "Pierre")
+	e.verifier("pierre@exemple.org")
+	j, _, _ := e.compteParDefaut()
+	e.appel("PATCH", "/compte", j, map[string]any{"nom": "Pierre"})
+	e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
+	// Adresse déjà prise : lien envoyé à cette adresse, puis fusion.
+	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "autremotdepasse"}); code != 409 || r["code"] != "email_deja_utilise_lien_envoye" {
+		t.Fatalf("adresse prise : %d %v", code, r)
+	}
+	jeton := jetonDuTexte(t, e.courrier.dernier(t, "pierre@exemple.org"))
+	if code, _ := e.appel("POST", "/compte/fusion", "", map[string]string{"jeton": jeton, "choix": "fusionner"}); code != 204 {
+		t.Fatalf("fusion : %d", code)
+	}
+	if code, _ := e.appel("GET", "/compte", j, nil); code != 401 {
+		t.Fatalf("compte par défaut encore ouvert : %d", code)
+	}
+	_, l := e.appel("GET", "/contacts", ancien, nil)
+	amis := l["contacts"].([]any)
+	if len(amis) != 1 || amis[0].(map[string]any)["nom"] != "Léa" {
+		t.Fatalf("amis après fusion : %v", amis)
+	}
+	// « Mon bateau » vide ne passe pas.
+	_, bateaux := e.liste("GET", "/bateaux", ancien, nil)
+	if len(bateaux) != 0 {
+		t.Fatalf("bateaux après fusion : %v", bateaux)
+	}
+	// Lien à usage unique.
+	if code, _ := e.appel("POST", "/compte/fusion", "", map[string]string{"jeton": jeton, "choix": "ancien"}); code != 404 {
+		t.Fatalf("lien réutilisé : %d", code)
+	}
+}
+
+func TestCompteParDefautAbsorption(t *testing.T) {
+	e := nouvelEssai(t)
+	marin := e.compte("marin@exemple.org", "Marin")
+	// Compte par défaut vide : supprimé sans question (RG-CPT-22).
+	vide, _, _ := e.compteParDefaut()
+	_, r := e.appel("POST", "/compte/absorption", marin, map[string]string{"jetonCompteParDefaut": vide})
+	if r["resultat"] != "supprime" {
+		t.Fatalf("compte vide : %v", r)
+	}
+	// Compte avec un ami : choix requis, puis fusion.
+	plein, _, _ := e.compteParDefaut()
+	e.appel("POST", "/contacts", plein, map[string]any{"nom": "Léa", "telephone": "06 11 22 33 44", "inviter": false})
+	if code, _ := e.appel("POST", "/compte/absorption", marin, map[string]string{"jetonCompteParDefaut": plein}); code != 409 {
+		t.Fatalf("sans choix : %d", code)
+	}
+	if _, r := e.appel("POST", "/compte/absorption", marin, map[string]string{"jetonCompteParDefaut": plein, "choix": "fusionner"}); r["resultat"] != "fusionne" {
+		t.Fatalf("fusion : %v", r)
+	}
+	_, l := e.appel("GET", "/contacts", marin, nil)
+	if amis := l["contacts"].([]any); len(amis) != 1 {
+		t.Fatalf("amis : %v", l)
+	}
+	// Un compte ordinaire ne peut pas être absorbé.
+	autre := e.compte("autre@exemple.org", "Autre")
+	if code, _ := e.appel("POST", "/compte/absorption", marin, map[string]string{"jetonCompteParDefaut": autre, "choix": "fusionner"}); code != 404 {
+		t.Fatalf("absorption d'un compte ordinaire : %d", code)
+	}
+}
+
+func TestCompteParDefautPurge(t *testing.T) {
+	e := nouvelEssai(t)
+	vide, _, _ := e.compteParDefaut()
+	actif, _, _ := e.compteParDefaut()
+	e.appel("POST", "/contacts", actif, map[string]any{"nom": "Léa", "telephone": "06 11 22 33 44", "inviter": false})
+	idVide, idActif := e.id(vide), e.id(actif)
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sessions SET derniere_utilisation = now() - interval '31 days'"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE utilisateurs SET cree_le = now() - interval '31 days'"); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.purgerComptesParDefaut(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if e.compter("SELECT count(*) FROM utilisateurs WHERE id = $1", idVide) != 0 {
+		t.Fatal("compte vide inactif depuis 31 jours non supprimé")
+	}
+	if e.compter("SELECT count(*) FROM utilisateurs WHERE id = $1", idActif) != 1 {
+		t.Fatal("compte avec un ami supprimé avant un an")
+	}
+}
+
+func TestPagesWebCompteParDefaut(t *testing.T) {
+	e := nouvelEssai(t)
+	web := e.navigateur()
+	// Le visiteur qui veut démarrer arrive sur la connexion, qui propose de
+	// continuer sans mot de passe (RG-CPT-17) ; pas sur la connexion seule.
+	if rec := web.envoyer("GET", "/nautilink/connexion?retour=/nautilink/demarrer", nil); !strings.Contains(rec.Body.String(), "Continuer sans mot de passe") {
+		t.Fatal("« Continuer sans mot de passe » absent au premier geste")
+	}
+	if rec := web.envoyer("GET", "/nautilink/connexion", nil); strings.Contains(rec.Body.String(), "Continuer sans mot de passe") {
+		t.Fatal("« Continuer sans mot de passe » proposé hors geste utile")
+	}
+	// Robot (champ piège rempli) : refusé.
+	if rec := web.envoyer("POST", "/nautilink/par-defaut", map[string]string{"retour": "/nautilink/demarrer",
+		"avertissement": versionAvertissement, "site": "x"}); rec.Code != 403 {
+		t.Fatalf("robot : %d", rec.Code)
+	}
+	rec := web.envoyer("POST", "/nautilink/par-defaut", map[string]string{"retour": "/nautilink/demarrer", "avertissement": versionAvertissement})
+	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/demarrer" {
+		t.Fatalf("création : %d %s", rec.Code, rec.Header().Get("Location"))
+	}
+	if c := web.cookies[nomCookie]; c == nil || c.MaxAge < 365*24*3600 {
+		t.Fatalf("cookie du compte par défaut : %+v", c)
+	}
+	// Bandeau et « Protéger mon compte » (RG-CPT-21).
+	page := web.envoyer("GET", "/nautilink/compte", nil).Body.String()
+	if !strings.Contains(page, "Compte sans mot de passe : perdu si vous changez de téléphone.") || !strings.Contains(page, `id="proteger"`) ||
+		!strings.Contains(page, "anonyme_") {
+		t.Fatal("bandeau, identifiant ou « Protéger mon compte » absents")
+	}
+	if rec := web.envoyer("POST", "/nautilink/compte/protection", map[string]string{"email": "web@exemple.org", "motdepasse": "motdepasse"}); rec.Code != 303 {
+		t.Fatalf("protection : %d", rec.Code)
+	}
+	// Lien de fusion : page de choix.
+	ancien := e.compte("ancien@exemple.org", "Ancien")
+	_ = ancien
+	j, _, _ := e.compteParDefaut()
+	e.appel("POST", "/compte/protection", j, map[string]string{"email": "ancien@exemple.org", "motDePasse": "motdepasse"})
+	jeton := jetonDuTexte(t, e.courrier.dernier(t, "ancien@exemple.org"))
+	if page := web.envoyer("GET", "/nautilink/fusion?jeton="+jeton, nil).Body.String(); !strings.Contains(page, "Fusionner dans mon compte") {
+		t.Fatal("page de fusion")
+	}
+	if rec := web.envoyer("POST", "/nautilink/fusion", map[string]string{"jeton": jeton, "choix": "ancien"}); rec.Code != 303 {
+		t.Fatalf("choix : %d", rec.Code)
+	}
+	if code, _ := e.appel("GET", "/compte", j, nil); code != 401 {
+		t.Fatalf("compte par défaut gardé : %d", code)
+	}
+}
+
+func TestAdminComptesParDefaut(t *testing.T) {
+	e := nouvelEssai(t)
+	e.compte("marin@exemple.org", "Marin")
+	_, _, libelle := e.compteParDefaut()
+	l, err := e.a.utilisateursAdmin(t.Context(), "", "sans_mot_de_passe", 0)
+	if err != nil || len(l) != 1 || l[0].Libelle != libelle || !l[0].ParDefaut {
+		t.Fatalf("filtre « sans mot de passe » : %v %v", l, err)
+	}
+	if l, _ := e.a.utilisateursAdmin(t.Context(), libelle, "", 0); len(l) != 1 {
+		t.Fatalf("recherche par libellé : %v", l)
+	}
+}

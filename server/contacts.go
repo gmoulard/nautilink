@@ -97,7 +97,7 @@ const colonnesContact = `c.id, c.navigateur_id, c.nom, c.telephone, c.email, c.i
 // quand il a accepté une invitation (RG-CTC-04) ; un compte créé ensuite à
 // cette adresse les suit dès sa confirmation (partagerAvecLesAmis, D-256).
 func compteDeLAdresse(parametre string) string {
-	return "(SELECT u.id FROM utilisateurs u WHERE lower(u.email) = lower(" + parametre + "::text))"
+	return "(SELECT u.id FROM utilisateurs u WHERE u.email <> '' AND lower(u.email) = lower(" + parametre + "::text))"
 }
 
 func lireContact(l pgx.Row) (contactJSON, error) {
@@ -263,6 +263,9 @@ func (a *app) creerContact(ctx context.Context, r *http.Request, navigateur stri
 			return k, false, err
 		}
 	}
+	if err := a.verifierLimiteAmis(ctx, a.b.pool, navigateur); err != nil { // RG-CPT-20
+		return k, false, err
+	}
 	tx, err := a.b.pool.Begin(ctx)
 	if err != nil {
 		return k, false, err
@@ -412,12 +415,11 @@ var errInvitationEmail = &erreurAPI{http.StatusForbidden, "email_non_verifie",
 	"Confirmez d'abord votre adresse e-mail : ouvrez le lien que NautiLink vous a envoyé, puis invitez vos amis.", 0}
 
 func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateur string, k contactJSON, canal string) (invitationJSON, func(), error) {
-	var confirmee bool
-	if err := tx.QueryRow(ctx, "SELECT email_verifie_le IS NOT NULL FROM utilisateurs WHERE id = $1", navigateur).Scan(&confirmee); err != nil {
+	if err := a.peutEnvoyerAuxAmis(ctx, tx, navigateur, errInvitationEmail); err != nil { // RG-CPT-09, RG-CPT-19
 		return invitationJSON{}, nil, err
 	}
-	if !confirmee {
-		return invitationJSON{}, nil, errInvitationEmail
+	if canal == "email" && a.reserverEmails(ctx, navigateur, 1) == 0 { // RG-CPT-20
+		return invitationJSON{}, nil, errLimiteParDefaut(fmt.Sprintf("Un compte sans mot de passe fait envoyer au plus %d e-mails par jour.", maxEmailsParDefautParJour))
 	}
 	if err := a.perimetreValide(ctx, navigateur, k.Perimetre, k.NavigationID); err != nil {
 		return invitationJSON{}, nil, err

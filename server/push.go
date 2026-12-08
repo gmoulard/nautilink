@@ -319,3 +319,29 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 		return "SOS — " + bateau, t
 	})
 }
+
+// notifierUtilisateur : notification sur chacun des téléphones d'un
+// utilisateur (avis de purge d'un compte par défaut, RG-CPT-24).
+func (a *app) notifierUtilisateur(ctx context.Context, utilisateur, titre, corps string) {
+	if !a.push.actif() {
+		return
+	}
+	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, jeton_push FROM appareils
+		WHERE utilisateur_id = $1 AND coalesce(jeton_push, '') <> ''`, utilisateur)
+	if err != nil {
+		return
+	}
+	type dest struct{ id, plateforme, jeton string }
+	dests, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (dest, error) {
+		var d dest
+		return d, l.Scan(&d.id, &d.plateforme, &d.jeton)
+	})
+	if err != nil {
+		return
+	}
+	for _, d := range dests {
+		if err := a.push.envoyer(ctx, d.plateforme, d.jeton, messagePush{titre, corps, "compte", ""}); err == errJetonPerime {
+			_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", d.id, d.jeton)
+		}
+	}
+}

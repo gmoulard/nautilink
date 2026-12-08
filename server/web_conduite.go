@@ -301,6 +301,9 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		} else {
 			al.BateauID = r.FormValue("bateauId")
 		}
+		if nom := strings.TrimSpace(r.FormValue("nom")); nom != "" && len([]rune(nom)) <= 100 { // RG-CPT-19, D-265
+			_, _ = a.b.pool.Exec(r.Context(), "UPDATE utilisateurs SET nom = $2 WHERE id = $1 AND nom = ''", s.utilisateur, nom)
+		}
 		_, res, err := a.envoyerAlerte(r.Context(), r, s.utilisateur, nouvelUUID(), al)
 		if err != nil {
 			if d.Erreur, err = messageErreur(err); err != nil {

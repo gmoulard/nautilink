@@ -1,0 +1,15 @@
+{{template "haut" .}}
+<h1>{{t "Réunir vos comptes"}}</h1>
+{{with .D}}
+<div class="carte">
+<p>{{t "Un compte NautiLink sans mot de passe veut se protéger avec votre adresse e-mail, qui a déjà un compte."}}</p>
+<form method="post" action="{{$.Base}}/fusion">
+  <input type="hidden" name="jeton" value="{{.Jeton}}">
+  <button class="pleine" type="submit" name="choix" value="fusionner">{{t "Fusionner dans mon compte"}}</button>
+  <p class="aide">{{t "Ses bateaux, navigations, journaux, alertes SOS et amis passent dans votre compte."}}</p>
+  <button class="secondaire" type="submit" name="choix" value="ancien">{{t "Garder mon compte seul"}}</button>
+  <p class="aide">{{t "Le compte sans mot de passe et ses données sont supprimés."}}</p>
+</form>
+</div>
+{{end}}
+{{template "bas" .}}

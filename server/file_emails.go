@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -28,6 +29,9 @@ const essaiEnCours = 50 * time.Second
 // attendre la réponse, sauf dans les essais). Sans base prête, envoi direct
 // sans relance.
 func (a *app) mettreEnFile(dest, sujet, texte, html string, invitation *string) {
+	if strings.TrimSpace(dest) == "" { // compte par défaut, sans adresse (RG-CPT-17)
+		return
+	}
 	if a.b == nil || !a.b.prete() {
 		a.essaiDirect(dest, sujet, texte, html)
 		return

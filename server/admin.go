@@ -203,24 +203,32 @@ type utilisateurAdminJSON struct {
 	// RG-ADM-12 : dernière ouverture de session, dernier hit.
 	DerniereConnexion *time.Time `json:"derniereConnexion"`
 	DerniereActivite  *time.Time `json:"derniereActivite"`
+	// Compte par défaut (TODO-7.9, RG-CPT-17, RG-CPT-20) : libellé et
+	// e-mails envoyés aujourd'hui à cause de lui.
+	ParDefaut    bool   `json:"parDefaut"`
+	Libelle      string `json:"libelle,omitempty"`
+	EmailsDuJour int    `json:"emailsDuJour"`
 }
 
 // utilisateursAdmin : comptes, avec l'état de leur abonnement (RG-ADM-09) ;
 // filtre « abonnes » (abonnement actif) ou « gratuits » (sans abonnement
 // actif), vide : tous.
 func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, decalage int) ([]utilisateurAdminJSON, error) {
-	if filtre != "" && filtre != "abonnes" && filtre != "gratuits" {
-		return nil, errInvalide("Filtre « abonnement » : « abonnes » ou « gratuits ».")
+	if filtre != "" && filtre != "abonnes" && filtre != "gratuits" && filtre != "sans_mot_de_passe" {
+		return nil, errInvalide("Filtre « abonnement » : « abonnes », « gratuits » ou « sans_mot_de_passe ».")
 	}
 	t := a.maintenant()
 	rows, err := a.b.pool.Query(ctx, `SELECT u.id, u.email, u.email_verifie_le IS NOT NULL, u.nom, u.telephone, u.cree_le,
 		(SELECT count(*) FROM bateaux b WHERE b.proprietaire_id = u.id),
 		(SELECT count(*) FROM contacts c WHERE c.navigateur_id = u.id AND c.supprime_le IS NULL),
-		ab.canal, ab.debut, ab.fin, coalesce(ab.debut <= $5 AND ab.fin > $5, false), u.derniere_connexion, u.derniere_activite
+		ab.canal, ab.debut, ab.fin, coalesce(ab.debut <= $5 AND ab.fin > $5, false), u.derniere_connexion, u.derniere_activite,
+		u.par_defaut, coalesce(u.libelle, ''), coalesce((SELECT e.emails FROM envois_par_defaut e WHERE e.utilisateur_id = u.id
+			AND e.jour = (now() AT TIME ZONE 'Europe/Paris')::date), 0)
 		FROM utilisateurs u LEFT JOIN abonnements ab ON ab.utilisateur_id = u.id
 		WHERE ($1 = '' OR u.email ILIKE '%'||$1||'%' OR u.nom ILIKE '%'||$1||'%'
-		OR coalesce(u.telephone, '') LIKE '%'||$1||'%')
-		AND ($4 = '' OR ($4 = 'abonnes') = coalesce(ab.debut <= $5 AND ab.fin > $5, false))
+		OR coalesce(u.telephone, '') LIKE '%'||$1||'%' OR coalesce(u.libelle, '') ILIKE '%'||$1||'%')
+		AND ($4 = '' OR ($4 = 'sans_mot_de_passe' AND u.par_defaut)
+			OR ($4 IN ('abonnes', 'gratuits') AND ($4 = 'abonnes') = coalesce(ab.debut <= $5 AND ab.fin > $5, false)))
 		ORDER BY u.cree_le DESC, u.id LIMIT $2 OFFSET $3`, strings.TrimSpace(recherche), tailleAdminPage, decalage, filtre, t)
 	if err != nil {
 		return nil, err
@@ -228,7 +236,8 @@ func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, d
 	return pgx.CollectRows(rows, func(l pgx.CollectableRow) (utilisateurAdminJSON, error) {
 		var u utilisateurAdminJSON
 		err := l.Scan(&u.ID, &u.Email, &u.EmailVerifie, &u.Nom, &u.Telephone, &u.CreeLe, &u.Bateaux, &u.Contacts,
-			&u.Abonnement.Canal, &u.Abonnement.Debut, &u.Abonnement.Fin, &u.Abonnement.Actif, &u.DerniereConnexion, &u.DerniereActivite)
+			&u.Abonnement.Canal, &u.Abonnement.Debut, &u.Abonnement.Fin, &u.Abonnement.Actif, &u.DerniereConnexion, &u.DerniereActivite,
+			&u.ParDefaut, &u.Libelle, &u.EmailsDuJour)
 		return u, err
 	})
 }

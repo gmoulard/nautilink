@@ -662,12 +662,8 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	} else if !ok {
 		return 0, navigationJSON{}, errInterdit("pas_proprietaire", "Seul le propriétaire du bateau peut démarrer une navigation avec ce bateau.")
 	}
-	var verifie bool
-	if err := a.b.pool.QueryRow(ctx, "SELECT email_verifie_le IS NOT NULL FROM utilisateurs WHERE id = $1", utilisateur).Scan(&verifie); err != nil {
+	if err := a.peutEnvoyerAuxAmis(ctx, a.b.pool, utilisateur, errVerificationEmail); err != nil { // RG-CPT-09, RG-CPT-19
 		return 0, navigationJSON{}, err
-	}
-	if !verifie {
-		return 0, navigationJSON{}, errVerificationEmail
 	}
 	var nomBateau string
 	var associe *string

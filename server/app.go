@@ -27,6 +27,7 @@ type app struct {
 	limConnexionEmail *limiteur
 	limConnexionIP    *limiteur
 	limInscription    *limiteur
+	limParDefaut      *limiteur // RG-CPT-17 : créations de comptes par défaut par IP
 	limEnvoi          *limiteur
 
 	verificateurs map[string]*verificateurIdentite
@@ -64,6 +65,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		limConnexionEmail: nouveauLimiteur(5, 15*time.Minute),
 		limConnexionIP:    nouveauLimiteur(20, 15*time.Minute),
 		limInscription:    nouveauLimiteur(10, time.Hour),
+		limParDefaut:      nouveauLimiteur(maxCreationsParDefautParIP, 24*time.Hour),
 		limEnvoi:          nouveauLimiteur(5, time.Hour),
 		verificateurs:     nouveauxVerificateurs(cfg),
 		fournisseursWeb:   fournisseursWebDe(cfg),
@@ -239,8 +241,9 @@ func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) 
 	s := &session{parCookie: parCookie}
 	var derniere time.Time
 	var appareil *string
-	err := a.b.pool.QueryRow(ctx, `SELECT id, utilisateur_id, support, persistante, appareil_id, derniere_utilisation
-		FROM sessions WHERE jeton_acces = $1`, empreinte(jeton)).Scan(&s.id, &s.utilisateur, &s.support, &s.persistante, &appareil, &derniere)
+	var parDefaut bool
+	err := a.b.pool.QueryRow(ctx, `SELECT s.id, s.utilisateur_id, s.support, s.persistante, s.appareil_id, s.derniere_utilisation, u.par_defaut
+		FROM sessions s JOIN utilisateurs u ON u.id = s.utilisateur_id WHERE s.jeton_acces = $1`, empreinte(jeton)).Scan(&s.id, &s.utilisateur, &s.support, &s.persistante, &appareil, &derniere, &parDefaut)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -251,7 +254,7 @@ func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) 
 	if s.support != "mobile" {
 		duree = dureeSansUsageWeb
 	}
-	if time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) {
+	if !parDefaut && time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) {
 		_, err := a.b.pool.Exec(ctx, "DELETE FROM sessions WHERE id = $1", s.id)
 		a.noterActionServeur(ctx, s.utilisateur, "Session expirée") // RG-ADM-12, D-222
 		return nil, err

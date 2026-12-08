@@ -3,7 +3,8 @@
 {{with .D}}
 <div class="carte">
 <form method="post" action="{{$.Base}}/compte">
-  <p>{{t "Adresse e-mail"}}{{t " :"}} <strong>{{.Email}}</strong>{{if not .EmailVerifie}} {{t "(pas encore confirmée)"}}{{end}}</p>
+  {{if .Email}}<p>{{t "Adresse e-mail"}}{{t " :"}} <strong>{{.Email}}</strong>{{if not .EmailVerifie}} {{t "(pas encore confirmée)"}}{{end}}</p>{{end}}
+  {{if .Libelle}}<p>{{t "Identifiant du compte"}}{{t " :"}} <strong>{{.Libelle}}</strong></p>{{end}}
   <label for="nom">{{t "Nom"}}</label>
   <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="100" value="{{.Nom}}">
   <label for="telephone">{{t "Téléphone"}}</label>
@@ -24,6 +25,19 @@
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
+{{if .ParDefaut}}
+<div class="carte" id="proteger">
+<h2>{{t "Protéger mon compte"}}</h2>
+<p>{{t "Votre compte n'a pas de mot de passe : il n'existe que sur ce navigateur Internet. Ajoutez une adresse e-mail et un mot de passe pour le retrouver ailleurs et lever ses limites (2 amis, 20 e-mails par jour)."}}</p>
+<form method="post" action="{{$.Base}}/compte/protection">
+  <label for="email-proteger">{{t "Adresse e-mail"}}</label>
+  <input id="email-proteger" name="email" type="email" autocomplete="email" required value="{{index $.F "email"}}">
+  <label for="mdp-proteger">{{t "Mot de passe"}}</label>
+  <input id="mdp-proteger" name="motdepasse" type="password" autocomplete="new-password" required minlength="8">
+  <button type="submit">{{t "Protéger mon compte"}}</button>
+</form>
+</div>
+{{end}}
 <div class="carte" id="suppression">
 <h2>{{t "Supprimer mon compte"}}</h2>
 <p>{{t "Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré."}}</p>

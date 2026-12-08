@@ -8,6 +8,7 @@
     <option value=""{{if eq (index .F "abonnement") ""}} selected{{end}}>Tous</option>
     <option value="abonnes"{{if eq (index .F "abonnement") "abonnes"}} selected{{end}}>Abonnés</option>
     <option value="gratuits"{{if eq (index .F "abonnement") "gratuits"}} selected{{end}}>Version gratuite</option>
+    <option value="sans_mot_de_passe"{{if eq (index .F "abonnement") "sans_mot_de_passe"}} selected{{end}}>Sans mot de passe</option>
   </select>
   <button type="submit">Rechercher</button>
 </form>
@@ -18,7 +19,7 @@
   <tbody>
   {{range .D}}
   <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ID}}">{{.Nom}}</a></td>
-      <td data-label="Adresse e-mail">{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}</td>
+      <td data-label="Adresse e-mail">{{if .ParDefaut}}{{if .Email}}{{.Email}} (non confirmée) · {{end}}{{.Libelle}} · sans mot de passe, {{.EmailsDuJour}} e-mail(s) aujourd'hui{{else}}{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}{{end}}</td>
       <td data-label="Téléphone">{{deref .Telephone}}</td>
       <td data-label="Créé le">{{.CreeLe.Format "02/01/2006"}}</td>
       <td data-label="Dernière connexion">{{heureParis .DerniereConnexion}}</td>

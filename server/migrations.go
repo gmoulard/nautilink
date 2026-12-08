@@ -494,6 +494,22 @@ var migrations = []string{
 		ON CONFLICT DO NOTHING RETURNING contact_id)
 	UPDATE invitations i SET etat = 'acceptee', acceptee_le = now(), acceptee_par = c.utilisateur_id
 	FROM contacts c WHERE i.contact_id = c.id AND i.etat = 'envoyee' AND c.id IN (SELECT contact_id FROM donnes);`,
+	// 32 — RG-CPT-17 à RG-CPT-24, D-264 : compte par défaut, sans e-mail ni
+	// mot de passe (adresse vide ''), libellé anonyme_<6 chiffres>, compteurs
+	// d'envois du jour, avis de purge déjà envoyés.
+	`ALTER TABLE utilisateurs DROP CONSTRAINT utilisateurs_email_key;
+	DROP INDEX utilisateurs_email_minuscules;
+	CREATE UNIQUE INDEX utilisateurs_email_minuscules ON utilisateurs (lower(email)) WHERE email <> '';
+	ALTER TABLE utilisateurs ADD COLUMN par_defaut boolean NOT NULL DEFAULT false,
+		ADD COLUMN libelle text UNIQUE, ADD COLUMN avis_purge integer NOT NULL DEFAULT 0;
+	CREATE TABLE envois_par_defaut (
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		jour date NOT NULL,
+		emails integer NOT NULL DEFAULT 0,
+		sos integer NOT NULL DEFAULT 0,
+		PRIMARY KEY (utilisateur_id, jour)
+	);
+	ALTER TABLE alertes_sos ADD COLUMN limite_par_defaut text NOT NULL DEFAULT '';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

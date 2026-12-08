@@ -10,6 +10,23 @@ package main
 
 // anglais : textes des pages et formats remplis par « t » ou traduire().
 var anglais = map[string]string{
+	// Compte par défaut, sans mot de passe (RG-CPT-17 à RG-CPT-21, D-264, D-265)
+	"Compte sans mot de passe : perdu si vous changez de téléphone.": "Account without a password: lost if you change phones.",
+	"Protéger mon compte":   "Protect my account",
+	"Identifiant du compte": "Account identifier",
+	"Votre compte n'a pas de mot de passe : il n'existe que sur ce navigateur Internet. Ajoutez une adresse e-mail et un mot de passe pour le retrouver ailleurs et lever ses limites (2 amis, 20 e-mails par jour).": "Your account has no password: it only exists in this web browser. Add an e-mail address and a password to find it elsewhere and lift its limits (2 friends, 20 e-mails a day).",
+	"Pas de compte ? Continuez sans mot de passe : un compte est créé sur ce navigateur Internet. Vous pourrez le protéger plus tard.":                                                                                "No account? Continue without a password: an account is created in this web browser. You can protect it later.",
+	"Continuer sans mot de passe": "Continue without a password",
+	"Réunir vos comptes":          "Merge your accounts",
+	"Un compte NautiLink sans mot de passe veut se protéger avec votre adresse e-mail, qui a déjà un compte.": "A NautiLink account without a password wants to protect itself with your e-mail address, which already has an account.",
+	"Fusionner dans mon compte": "Merge into my account",
+	"Ses bateaux, navigations, journaux, alertes SOS et amis passent dans votre compte.": "Its boats, trips, logbooks, SOS alerts and friends move to your account.",
+	"Garder mon compte seul": "Keep my account alone",
+	"Le compte sans mot de passe et ses données sont supprimés.": "The account without a password and its data are deleted.",
+	"Votre nom (facultatif)": "Your name (optional)",
+	"Un e-mail vous a été envoyé : ouvrez le lien pour confirmer votre adresse et protéger votre compte.": "An e-mail has been sent to you: open the link to confirm your address and protect your account.",
+	"Comptes réunis.": "Accounts merged.",
+	"Votre compte est gardé seul ; l'autre compte a été supprimé.": "Your account is kept alone; the other account has been deleted.",
 	// Cadre, menu, pied de page
 	"Menu":                 "Menu",
 	"Menu principal":       "Main menu",
