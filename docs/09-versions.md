@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-09 | 0.2.71 | 0.2.21 (proposition) | 0.5.60 | 0.0.28 | Application : « Se connecter » à la place de « Créer un compte » dans le menu d'un compte sans mot de passe ([D-288](07-decisions.md#d-288)). |
 | 2026-12-09 | 0.2.71 | 0.2.21 (proposition) | 0.5.59 | 0.0.28 | Application : nom du navigateur à la place de l'identifiant du compte dans le pied de page ([D-287](07-decisions.md#d-287)). |
 | 2026-12-09 | 0.2.71 | 0.2.21 (proposition) | 0.5.58 | 0.0.28 | Application : autorisation d'envoi de SMS donnée dans les paramètres d'Android, plus de demande à l'écran ([D-286](07-decisions.md#d-286)). |
 | 2026-12-08 | 0.2.71 | 0.2.21 (proposition) | 0.5.57 | 0.0.28 | Adresse confirmée : « Adresse e-mail confirmée. » sur l'accueil de l'application ; page du Web après le lien sans « Créer un compte » ([D-285](07-decisions.md#d-285)).

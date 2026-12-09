@@ -292,8 +292,8 @@ void main() {
     expect(find.byKey(const Key('first-accept')), findsNothing);
   });
 
-  testWidgets('compte sans mot de passe : « Créer un compte » à la place de '
-      '« Se déconnecter », avec « Se connecter » (RG-CPT-22, D-281)', (
+  testWidgets('compte sans mot de passe : « Se connecter » à la place de '
+      '« Se déconnecter », vers « Protéger mon compte » (RG-CPT-22, D-288)', (
     tester,
   ) async {
     setPhone(tester);
@@ -308,7 +308,8 @@ void main() {
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     expect(find.text('Se déconnecter'), findsNothing);
-    await tester.tap(find.text('Créer un compte'));
+    expect(find.text('Créer un compte'), findsNothing);
+    await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('protect-email')), findsOneWidget);
     expect(find.byKey(const Key('protect-sign-in')), findsOneWidget);

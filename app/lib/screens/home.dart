@@ -243,9 +243,10 @@ class HomeScreen extends StatelessWidget {
           // « Mon compte » est une rubrique de « Paramètres » (D-252).
           entree('assistance', Icons.help_outline, l.menuAssistance),
           // Compte sans mot de passe : pas de déconnexion, qui le perdrait ;
-          // « Créer un compte » le protège, même compte (RG-CPT-22, D-281).
+          // « Se connecter » le protège, même compte (RG-CPT-22, D-281,
+          // libellé D-288).
           if (depot is DepotReel && depot.compteParDefaut)
-            entree('create', Icons.person_add_alt, l.createAccount)
+            entree('create', Icons.login, l.loginButton)
           else
             entree('logout', Icons.logout, l.logout),
         ],
