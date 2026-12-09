@@ -8,8 +8,17 @@ import (
 // Pages « Amis » (TODO-4.3, D-176) : amis, invitations, accès, page
 // d'invitation.
 
+// ligneContact : un ami de la liste, avec les actions que la liste lui offre,
+// comme la liste de l'application mobile (RG-CTC-04, RG-PAR-05, RG-PAR-06).
+type ligneContact struct {
+	contactJSON
+	AccesID string // accès donné à cet ami : « Retirer l'accès »
+	Renvoi  bool   // « Renvoyer l'invitation » : ami sans compte, invitation en attente ou expirée
+	Donner  bool   // « Donner l'accès » : ni accès ni invitation en attente
+}
+
 type donneesContacts struct {
-	Contacts      []contactJSON
+	Contacts      []ligneContact
 	Saisie        contactJSON
 	Invitations   []invitationJSON
 	Donnes, Recus []accesJSON
@@ -29,6 +38,22 @@ func champsContact(r *http.Request) champs {
 	return c
 }
 
+func init() {
+	messages["ami_supprime"] = "Ami supprimé : il n'a plus accès à vos navigations."
+	messages["acces_retire"] = "Cet ami n'a plus accès à vos navigations."
+	messages["acces_donne"] = "Invitation envoyée : votre ami voit vos navigations dès qu'il l'accepte."
+}
+
+// retourInvitation : par e-mail, retour à la liste ; par téléphone, la fiche
+// de l'ami, qui affiche le lien à lui transmettre (RG-PAR-04).
+func retourInvitation(w http.ResponseWriter, r *http.Request, c, id string, i invitationJSON, ok string) {
+	if i.Canal == "email" && r.FormValue("retour") == "liste" {
+		http.Redirect(w, r, c+"/contacts?ok="+ok, http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, c+"/contacts/"+id+"?ok="+ok, http.StatusSeeOther)
+}
+
 func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 	liste := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, saisie contactJSON) error {
 		l, _, _, err := a.contacts(r.Context(), s.utilisateur, 0)
@@ -43,7 +68,21 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = "Mes amis", donneesContacts{Contacts: l, Saisie: saisie, Donnes: donnes, Recus: recus}
+		lignes := make([]ligneContact, 0, len(l))
+		for _, k := range l {
+			g := ligneContact{contactJSON: k}
+			for _, ac := range donnes {
+				if k.UtilisateurID != nil && ac.Ami.ID == *k.UtilisateurID {
+					g.AccesID = ac.ID
+					break
+				}
+			}
+			attente := k.Invite && k.EtatInvitation == "envoyee"
+			g.Renvoi = k.Invite && k.UtilisateurID == nil && (attente || k.EtatInvitation == "expiree")
+			g.Donner = g.AccesID == "" && !g.Renvoi && !attente
+			lignes = append(lignes, g)
+		}
+		d.Titre, d.D = "Mes amis", donneesContacts{Contacts: lignes, Saisie: saisie, Donnes: donnes, Recus: recus}
 		a.rendre(w, "contacts.html", d)
 		return nil
 	}
@@ -112,7 +151,7 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 		if err := a.supprimerContact(r.Context(), s.utilisateur, r.PathValue("id")); err != nil {
 			return err
 		}
-		http.Redirect(w, r, c+"/contacts?ok=supprime", http.StatusSeeOther)
+		http.Redirect(w, r, c+"/contacts?ok=ami_supprime", http.StatusSeeOther)
 		return nil
 	}))
 	mux.HandleFunc("POST "+c+"/invitations/{id}/annulation", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
@@ -132,17 +171,42 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 	// « Renvoyer l'invitation », tant que l'ami n'a pas de compte (RG-PAR-05,
 	// D-197) : par téléphone, la fiche affiche le nouveau lien.
 	mux.HandleFunc("POST "+c+"/contacts/{id}/renvoi", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		if _, err := a.renvoyerInvitation(r.Context(), r, s.utilisateur, r.PathValue("id")); err != nil {
+		i, err := a.renvoyerInvitation(r.Context(), r, s.utilisateur, r.PathValue("id"))
+		if err != nil {
+			if r.FormValue("retour") == "liste" {
+				return echec(w, d, err, func() error { return liste(w, r, s, d, contactJSON{}) })
+			}
 			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })
 		}
-		http.Redirect(w, r, c+"/contacts/"+r.PathValue("id")+"?ok=renvoyee", http.StatusSeeOther)
+		retourInvitation(w, r, c, r.PathValue("id"), i, "renvoyee")
+		return nil
+	}))
+	// « Donner l'accès » : nouvelle invitation, périmètre navigateur, par
+	// e-mail si l'ami en a un, sinon par téléphone (RG-PAR-02, RG-PAR-03) ;
+	// l'ami la reçoit puis l'accepte, comme depuis la liste de l'application.
+	mux.HandleFunc("POST "+c+"/contacts/{id}/acces", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		k, err := a.contact(r.Context(), a.b.pool, s.utilisateur, id)
+		if err != nil {
+			return err
+		}
+		canal := "telephone"
+		if k.Email != nil {
+			canal = "email"
+		}
+		i, err := a.nouvelleInvitation(r.Context(), r, s.utilisateur, champs{"contactId": enJSON(id),
+			"canal": enJSON(canal), "perimetre": enJSON("navigateur")})
+		if err != nil {
+			return echec(w, d, err, func() error { return liste(w, r, s, d, contactJSON{}) })
+		}
+		retourInvitation(w, r, c, id, i, "acces_donne")
 		return nil
 	}))
 	mux.HandleFunc("POST "+c+"/acces/{id}/retrait", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		if err := a.retirerAcces(r.Context(), s.utilisateur, r.PathValue("id")); err != nil {
 			return err
 		}
-		http.Redirect(w, r, c+"/contacts?ok=retire", http.StatusSeeOther)
+		http.Redirect(w, r, c+"/contacts?ok=acces_retire", http.StatusSeeOther)
 		return nil
 	}))
 

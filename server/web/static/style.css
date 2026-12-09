@@ -372,3 +372,15 @@ ul.log li.navigation.au-dessus .bulle { top: auto; bottom: 100%; }
 /* Champ piège de « Continuer sans mot de passe » (RG-CPT-18) : invisible pour une personne. */
 .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .sans-compte { margin-top: 16px; }
+
+/* Actions d'un ami dans la liste « Mes amis » : mêmes gestes que sur mobile
+   (modifier, renvoyer, donner ou retirer l'accès, supprimer) ; les gestes qui
+   détruisent demandent une confirmation dépliée sur place, sans script. */
+td.actions-ami { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; border-bottom: 1px solid var(--filet); }
+td.actions-ami .bouton, td.actions-ami button { margin-top: 0; min-height: 40px; padding: 8px 14px; font-size: .95rem; }
+td.actions-ami details.confirmation { flex-basis: auto; }
+td.actions-ami details.confirmation[open] { flex-basis: 100%; }
+td.actions-ami summary.bouton { list-style: none; }
+td.actions-ami summary.bouton::-webkit-details-marker { display: none; }
+summary.bouton.danger { background: transparent; color: var(--sos); border: 2px solid var(--sos); box-shadow: none; }
+details.confirmation form { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--filet); border-radius: 12px; }

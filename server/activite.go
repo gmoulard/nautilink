@@ -171,6 +171,7 @@ var actionsRoutes = map[string]string{
 	"POST /invitations/{id}/annulation":                       "Invitation annulée",
 	"POST /contacts/{contactId}/renvoi-invitation":            "Invitation renvoyée",
 	"POST /contacts/{id}/renvoi":                              "Invitation renvoyée",
+	"POST /contacts/{id}/acces":                               "Invitation envoyée",
 	"POST /invitations/acceptation":                           "Invitation acceptée",
 	"POST /invitation":                                        "Invitation acceptée",
 	"PATCH /acces/{accesId}":                                  "Accès modifié",
