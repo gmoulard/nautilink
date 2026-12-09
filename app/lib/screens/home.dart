@@ -214,8 +214,12 @@ class HomeScreen extends StatelessWidget {
           depot.deconnecter();
           return;
         }
-        if (v == 'create') {
-          ouvrirProtection(context);
+        if (v == 'connexion') {
+          // Connexion à un compte existant, puis fusion ou mise de côté du
+          // compte sans mot de passe (RG-CPT-22, RG-CPT-23, D-293).
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const ConnexionScreen()),
+          );
           return;
         }
         final page = switch (v) {
@@ -243,10 +247,9 @@ class HomeScreen extends StatelessWidget {
           // « Mon compte » est une rubrique de « Paramètres » (D-252).
           entree('assistance', Icons.help_outline, l.menuAssistance),
           // Compte sans mot de passe : pas de déconnexion, qui le perdrait ;
-          // « Se connecter » le protège, même compte (RG-CPT-22, D-281,
-          // libellé D-288).
+          // « Se connecter » ouvre la connexion (RG-CPT-22, D-281, D-293).
           if (depot is DepotReel && depot.compteParDefaut)
-            entree('create', Icons.login, l.loginButton)
+            entree('connexion', Icons.login, l.loginButton)
           else
             entree('logout', Icons.logout, l.logout),
         ],

@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-09 | 0.2.73 | 0.2.22 (proposition) | 0.5.64 | 0.0.31 | Application : « Se connecter » du menu d'un compte par défaut ouvre la connexion, plus « Protéger mon compte » ([D-293](07-decisions.md#d-293)). |
 | 2026-12-09 | 0.2.73 | 0.2.22 (proposition) | 0.5.63 | 0.0.31 | Serveur : mise à jour automatique sur le Pi par le service « mise-a-jour » de `server/compose.yaml` (Watchtower), demandée par le serveur toutes les 5 minutes ; sélecteur « Mise à jour automatique » dans « Réglages » de l'espace administrateur, activé par défaut ([RG-ADM-13](02-regles-metier.md#rg-adm-13), [D-292](07-decisions.md#d-292)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.63 | 0.0.31 | Site : « Version de développement » sous les boutons des cartes « iPhone » et « Android » au lieu d'une carte à part ([D-291](07-decisions.md#d-291)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.63 | 0.0.30 | Site : carte « Version de développement » dans « Installer », liens vers `nautilink-android.apk` et `nautilink-iphone.ipa` de la dernière release GitHub ([D-291](07-decisions.md#d-291)) ; application 0.5.63 sans changement de code, pour publier une release aux nouveaux noms ([D-290](07-decisions.md#d-290)). |

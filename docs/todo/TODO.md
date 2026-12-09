@@ -430,6 +430,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.65**: Demande du 2026-12-09 (conversation, [D-289](../07-decisions.md#d-289), [RG-CPT-23](../02-regles-metier.md#rg-cpt-23)) : un seul compte par défaut par téléphone, repris à la déconnexion.
   - Critères d'acceptation : TS-CPT-17 ; connexion à un compte avec mot de passe puis « Se déconnecter » : même compte par défaut (même libellé dans « Mon compte »), aucun nouveau compte créé sur le serveur ; « Fusionner » : nouveau compte par défaut à la déconnexion ; `flutter analyze`, `flutter test`, `gofmt`, `go vet`, `go test` (avec PostgreSQL) sans erreur.
   - Fait (2026-12-09) : application 0.5.61 (`app/lib/reel/stockage_session.dart`, `app/lib/reel/depot_reel.dart`, `app/lib/screens/compte_par_defaut.dart`, essais dans `app/test/compte_par_defaut_test.dart`) ; serveur 0.2.72, API 0.2.22 (`server/comptes_par_defaut.go`, essai dans `server/comptes_par_defaut_test.go`).
+- [~] **TODO-5.66**: Demande du 2026-12-09 (conversation, [D-293](../07-decisions.md#d-293), [RG-CPT-22](../02-regles-metier.md#rg-cpt-22)) : « Se connecter » du menu d'un compte sans mot de passe mène à la connexion, plus à « Protéger mon compte ».
+  - Critères d'acceptation : menu ⋮ d'un compte par défaut, « Se connecter » ouvre l'écran de connexion ; « Protéger mon compte » toujours ouvert par le bandeau de « Paramètres » ; `flutter analyze`, `flutter test` sans erreur.
+  - Fait (2026-12-09) : application 0.5.64 (`app/lib/screens/home.dart`, essai dans `app/test/compte_par_defaut_test.dart`).
 
 ## 6. Étape 3 — Application web
 

@@ -6,6 +6,7 @@ import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:nautilink/screens/compte.dart' show SettingsScreen;
+import 'package:nautilink/screens/connexion.dart' show ConnexionScreen;
 import 'package:nautilink/screens/navigation.dart' show SosDialog;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -337,7 +338,7 @@ void main() {
   });
 
   testWidgets('compte sans mot de passe : « Se connecter » à la place de '
-      '« Se déconnecter », vers « Protéger mon compte » (RG-CPT-22, D-288)', (
+      '« Se déconnecter », vers la connexion (RG-CPT-22, D-293)', (
     tester,
   ) async {
     setPhone(tester);
@@ -355,8 +356,8 @@ void main() {
     expect(find.text('Créer un compte'), findsNothing);
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('protect-email')), findsOneWidget);
-    expect(find.byKey(const Key('protect-sign-in')), findsOneWidget);
+    expect(find.byType(ConnexionScreen), findsOneWidget);
+    expect(find.byKey(const Key('protect-email')), findsNothing);
   });
 
   testWidgets('SOS d\'un compte sans nom : champ « Votre nom » facultatif '
