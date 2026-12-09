@@ -16,7 +16,10 @@
   var m = location.pathname.match(/\/downloads\/([^\/]+)$/);
   if (!m) return;
   var fichier = decodeURIComponent(m[1]);
-  var stables = ["nautilink.apk", "nautilink-ios-non-signe.ipa", "SHA256SUMS.txt"];
+  // Anciens noms stables vers les nouveaux (D-290).
+  var anciens = {"nautilink.apk": "nautilink-android.apk", "nautilink-ios-non-signe.ipa": "nautilink-iphone.ipa"};
+  if (anciens[fichier]) fichier = anciens[fichier];
+  var stables = ["nautilink-android.apk", "nautilink-iphone.ipa", "SHA256SUMS.txt"];
   location.replace(stables.indexOf(fichier) >= 0 ? releases + "/latest/download/" + fichier
     : fichier === "COMMITS.txt" ? releases + "/latest" : releases);
 })();

@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.62 | 0.0.29 | Fichiers de l'application renommés : `nautilink-android.apk`, `nautilink-android-<version>-<commit court>.apk`, `nautilink-iphone.ipa`, `nautilink-iphone-<version>-<commit court>.ipa` ; site : la page 404 renvoie les anciens noms vers les nouveaux ([D-290](07-decisions.md#d-290)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.62 | 0.0.28 | Application : « Paramètres » en blocs distincts (une carte par rubrique) ; bandeau « Compte sans mot de passe » sur toute la largeur, « Protéger mon compte » dessous ([RG-CPT-22](02-regles-metier.md#rg-cpt-22)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.61 | 0.0.28 | Un seul compte par défaut par téléphone : gardé de côté à la connexion à un autre compte, repris à la déconnexion ([D-289](07-decisions.md#d-289)). L'application 0.5.61 demande le serveur 0.2.72 pour garder un compte par défaut vide ; avec un serveur plus ancien, il est supprimé comme avant et un nouveau est créé à la déconnexion. |
 | 2026-12-09 | 0.2.71 | 0.2.21 (proposition) | 0.5.60 | 0.0.28 | Application : « Se connecter » à la place de « Créer un compte » dans le menu d'un compte sans mot de passe ([D-288](07-decisions.md#d-288)). |

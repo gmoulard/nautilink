@@ -1,11 +1,11 @@
 name: AppIphoneIPA
 
 # Construit l'application iPhone de l'application Flutter (app/) (D-214) :
-#   nautilink-ios-non-signe.ipa  vraie application (NAUTILINK_MODE=reel), non signée
+#   nautilink-iphone.ipa         vraie application (NAUTILINK_MODE=reel), non signée
 #                                (pas de signature, D-191) : installée avec
 #                                AltStore ou Sideloadly et un identifiant Apple ;
 #                                plus d'IPA de démonstration (D-191)
-#   nautilink<version>-<commit court>.ipa  la même, au nom qui porte sa version (D-214)
+#   nautilink-iphone-<version>-<commit court>.ipa  la même, au nom qui porte sa version (D-214, D-290)
 #   COMMITS.txt                  « fichier commit version build » de l'IPA (artefact seulement)
 # L'IPA est publiée en artefact « ipa » et, sur main, dans la release GitHub de
 # la construction (D-228), créée par le premier des workflows « AppAndroidAPK »
@@ -38,7 +38,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.47.9"
-  IPA_PROD: nautilink-ios-non-signe.ipa
+  IPA_PROD: nautilink-iphone.ipa
 
 jobs:
   tests:
@@ -133,7 +133,7 @@ jobs:
           cp -R build/ios/iphoneos/Runner.app ipa/Payload/
           (cd ipa && zip -qr "../../livrables/$IPA_PROD" Payload)
           # Même fichier au nom qui porte la version et le commit court (D-214).
-          nom="nautilink$VERSION-${GITHUB_SHA::7}.ipa"
+          nom="nautilink-iphone-$VERSION-${GITHUB_SHA::7}.ipa"
           cp "../livrables/$IPA_PROD" "../livrables/$nom"
           { echo "$IPA_PROD $GITHUB_SHA $VERSION $BUILD"; echo "$nom $GITHUB_SHA $VERSION $BUILD"; } > ../livrables/COMMITS.txt
           cat ../livrables/COMMITS.txt

@@ -1,9 +1,9 @@
 name: AppAndroidAPK
 
 # Construit l'APK Android de l'application Flutter (app/) (D-214) :
-#   nautilink.apk       vraie application (NAUTILINK_MODE=reel, serveur vdl.moulard.org, D-129)
-#   nautilink<version>-<commit court>.apk  la même, au nom qui porte sa version (D-214,
-#                       exemple nautilink0.5.19-1dd70b7.apk)
+#   nautilink-android.apk  vraie application (NAUTILINK_MODE=reel, serveur vdl.moulard.org, D-129)
+#   nautilink-android-<version>-<commit court>.apk  la même, au nom qui porte sa
+#                       version (D-214, D-290, exemple nautilink-android-0.5.62-4365f91.apk)
 #   COMMITS.txt         « fichier commit version build » de chaque APK (artefact seulement)
 # Plus d'APK de démonstration (D-228). Les APK sont publiés en artefact « apk »
 # et, sur main, dans la release GitHub de la construction (D-228) :
@@ -37,7 +37,7 @@ concurrency:
 env:
   FLUTTER_VERSION: "3.47.9"
   # Vraie application (NAUTILINK_MODE=reel, D-129).
-  APK_PROD: nautilink.apk
+  APK_PROD: nautilink-android.apk
 
 jobs:
   apk:
@@ -126,8 +126,8 @@ jobs:
           unset NAUTILINK_KEYSTORE
           mkdir -p ../livrables
           cp build/app/outputs/flutter-apk/app-release.apk "../livrables/$APK_PROD"
-          # Même fichier au nom qui porte la version et le commit court (D-214).
-          nom="nautilink$VERSION-${GITHUB_SHA::7}.apk"
+          # Même fichier au nom qui porte la version et le commit court (D-214, D-290).
+          nom="nautilink-android-$VERSION-${GITHUB_SHA::7}.apk"
           cp "../livrables/$APK_PROD" "../livrables/$nom"
           {
             echo "$APK_PROD $GITHUB_SHA $VERSION $BUILD"

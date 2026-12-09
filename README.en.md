@@ -41,15 +41,15 @@ The NautiLink iPhone app is on the [App Store](https://apps.apple.com/app/nautil
 
 | File | Stable address (latest version) |
 |---|---|
-| Android (APK) | <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink.apk> |
-| iPhone (unsigned IPA) | <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-ios-non-signe.ipa> |
+| Android (APK) | <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-android.apk> |
+| iPhone (unsigned IPA) | <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-iphone.ipa> |
 | SHA-256 checksums | <https://github.com/gmoulard/nautilink/releases/latest/download/SHA256SUMS.txt> |
 
-**Version**: the release title gives the version and the build ("Application 0.5.22 (build 470)"), its notes the built commit. Each release also carries the same files under a name that includes the version and the short commit (`nautilink<version>-<short commit>.apk` and `.ipa`, [D-214](docs/07-decisions.md#d-214)); older versions remain in the [list of releases](https://github.com/gmoulard/nautilink/releases). The app shows its version in the footer of every screen.
+**Version**: the release title gives the version and the build ("Application 0.5.22 (build 470)"), its notes the built commit. Each release also carries the same files under a name that includes the version and the short commit (`nautilink-android-<version>-<short commit>.apk` and `nautilink-iphone-<version>-<short commit>.ipa`, [D-214](docs/07-decisions.md#d-214), [D-290](docs/07-decisions.md#d-290)); older versions remain in the [list of releases](https://github.com/gmoulard/nautilink/releases). The app shows its version in the footer of every screen.
 
 ### Android
 
-1. On the Android phone, open <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink.apk>: the file downloads.
+1. On the Android phone, open <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-android.apk>: the file downloads.
 2. Open the downloaded file. Android asks you to allow your browser to install apps: tap "Settings", turn on "Allow from this source", then go back.
 3. Tap "Install". Google Play Protect may warn that the app is unknown, because it is not published on Google Play: choose to install anyway if you trust this repository.
 4. Open NautiLink and accept the warning.
@@ -61,7 +61,7 @@ NautiLink is signed with a fixed key ([D-145](docs/07-decisions.md#d-145)): a ne
 The simplest way is the [App Store](https://apps.apple.com/app/nautilink/id6840381632). Without the App Store, you install NautiLink yourself from a computer (Windows or Mac), with your usual Apple Account: no paid account needed. The file is unsigned: a free installation tool on the computer signs it in your name with your Apple Account, as Apple requires.
 
 1. On the computer, install [Sideloadly](https://sideloadly.io/) or [AltStore](https://altstore.io/) following their instructions. On Windows, they may also ask you to install iTunes and iCloud.
-2. On the computer, download <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-ios-non-signe.ipa>.
+2. On the computer, download <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-iphone.ipa>.
 3. Connect the iPhone to the computer with its cable, unlock it and tap "Trust" if the iPhone asks.
 4. In the tool, choose the downloaded file, enter your Apple Account and its password, then start the installation.
 5. On the iPhone, trust the developer: Settings, General, VPN & Device Management, tap your Apple Account, then "Trust".
@@ -74,7 +74,7 @@ A new version installs the same way, over the previous one. On iPhone, NautiLink
 
 ### Verify a file
 
-The `SHA256SUMS.txt` file of each release gives the SHA-256 checksum of each of its files. It lets you check that the downloaded file is indeed the one built by the repository's workflows (`app/` folder), for example with `sha256sum nautilink.apk` (Linux), `shasum -a 256 nautilink.apk` (Mac) or `certutil -hashfile nautilink.apk SHA256` (Windows).
+The `SHA256SUMS.txt` file of each release gives the SHA-256 checksum of each of its files. It lets you check that the downloaded file is indeed the one built by the repository's workflows (`app/` folder), for example with `sha256sum nautilink-android.apk` (Linux), `shasum -a 256 nautilink-android.apk` (Mac) or `certutil -hashfile nautilink-android.apk SHA256` (Windows).
 
 ## Versions
 
@@ -84,7 +84,7 @@ Latest change of each component; the full history, in French, is in the "Version
 |-----------|---------|---------------------|
 | Server (API, Web App, administrator area) | 0.2.72 (API 0.2.22) | Default account kept by the phone when signing in to another account |
 | Mobile app (Android, iPhone) | 0.5.62 | “Settings” laid out in separate blocks; passwordless account banner readable on narrow screens |
-| Presentation website | 0.0.28 | Separate "iPhone" and "Android" cards, Google Play closed-testing links (D-272) |
+| Presentation website | 0.0.29 | 404 page sends the old app file names to `nautilink-android.apk` and `nautilink-iphone.ipa` (D-290) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 
 Compatibility between these versions and history: [docs/09-versions.md](docs/09-versions.md).
