@@ -1340,7 +1340,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsPermissionExplain =>
-      'NautiLink itself sends SOS and automatic position text messages to your friends, even with the screen off. Allow sending text messages on the next screen. Without this permission, the SOS message will open prefilled and automatic positions will go to the server only.';
+      'NautiLink itself sends SOS and automatic position text messages to your friends, even with the screen off. In Android settings, open \"Permissions\", then \"SMS\", and choose \"Allow\". If SMS is greyed out, first tap ⋮ at the top right, then \"Allow restricted settings\". Without this permission, the SOS message will open prefilled and automatic positions will go to the server only.';
+
+  @override
+  String get smsPermissionOpen => 'Open settings';
 
   @override
   String get smsAutoOffNotice =>

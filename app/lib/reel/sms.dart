@@ -37,8 +37,10 @@ abstract class CanalSms {
   /// Vrai quand la permission d'envoi de SMS est accordée (`SEND_SMS`).
   Future<bool> autorise();
 
-  /// Demande la permission d'envoi de SMS (RG-AND-02) ; rend la réponse.
-  Future<bool> demander();
+  /// Ouvre la page de l'application dans les paramètres d'Android, où le
+  /// navigateur autorise l'envoi de SMS (RG-AND-02, D-286) ; rend faux si
+  /// rien ne s'est ouvert.
+  Future<bool> ouvrirParametres();
 
   /// Envoie un SMS automatiquement, sans passer par l'application SMS ;
   /// les états arrivent par [statuts] avec le même [id]. Lève une erreur si
@@ -67,7 +69,7 @@ class SmsIndisponible implements CanalSms {
   @override
   Future<bool> autorise() async => false;
   @override
-  Future<bool> demander() async => false;
+  Future<bool> ouvrirParametres() async => false;
   @override
   Future<void> envoyer(String id, String numero, String texte) async =>
       throw UnsupportedError('SMS indisponibles');
@@ -111,8 +113,8 @@ class SmsAndroid implements CanalSms {
       await _canal.invokeMethod<bool>('autorise') ?? false;
 
   @override
-  Future<bool> demander() async =>
-      await _canal.invokeMethod<bool>('demander') ?? false;
+  Future<bool> ouvrirParametres() async =>
+      await _canal.invokeMethod<bool>('ouvrirParametres') ?? false;
 
   @override
   Future<void> envoyer(String id, String numero, String texte) =>

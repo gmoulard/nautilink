@@ -97,7 +97,7 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { appel, resultat ->
                 when (appel.method) {
                     "autorise" -> resultat.success(accordee(Manifest.permission.SEND_SMS))
-                    "demander" -> demander(Manifest.permission.SEND_SMS, resultat)
+                    "ouvrirParametres" -> resultat.success(ouvrirParametres())
                     "envoyer" -> try {
                         envoyer(
                             appel.argument<String>("id")!!,
@@ -215,6 +215,22 @@ class MainActivity : FlutterActivity() {
     private fun batterieExclue(): Boolean {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /**
+     * Page de l'application dans les paramètres d'Android, où le navigateur
+     * autorise l'envoi de SMS (RG-AND-02, D-286) : la demande à l'écran est
+     * bloquée par Android pour une application installée hors Google Play
+     * (« paramètre restreint »).
+     */
+    private fun ouvrirParametres(): Boolean = try {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:$packageName")),
+        )
+        true
+    } catch (_: Exception) {
+        false
     }
 
     /** Demande d'exclusion de l'optimisation de la batterie (RG-GPS-05). */

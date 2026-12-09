@@ -50,10 +50,12 @@ List<String> lignesResultat(
   if (sms != null) ?ligneSms(l, sms.$1, nombre: sms.$2),
 ];
 
-/// Explication puis demande de l'autorisation d'envoi de SMS, au démarrage
-/// d'une navigation et non au premier SOS (RG-AND-02, étude des
-/// autorisations § 4), quand un ami a un numéro ou que des SMS de
-/// positions automatiques sont prévus.
+/// Explication de l'autorisation d'envoi de SMS, au démarrage d'une
+/// navigation et non au premier SOS (RG-AND-02, étude des autorisations
+/// § 4), quand un ami a un numéro ou que des SMS de positions automatiques
+/// sont prévus ; « Ouvrir les paramètres » mène à la page de l'application
+/// dans les paramètres d'Android, sans demande à l'écran, qu'Android bloque
+/// pour une application installée hors Google Play (D-286).
 Future<void> demanderSms(
   BuildContext context,
   DepotReel depot, {
@@ -66,18 +68,25 @@ Future<void> demanderSms(
       depot.contacts.any((c) => c.telephone?.isNotEmpty ?? false);
   if (!utile || !context.mounted) return;
   final l = AppLocalizations.of(context);
-  await showDialog<void>(
+  final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: const Icon(Icons.sms_outlined, color: NlColors.teal, size: 36),
       title: Text(l.smsPermissionTitle),
       content: Text(l.smsPermissionExplain),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.later),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l.smsPermissionOpen),
+        ),
       ],
     ),
   );
-  await canal.demander();
+  if (ok == true) await canal.ouvrirParametres();
 }
 
 /// Au premier démarrage d'une navigation sur Android : explication, réglages

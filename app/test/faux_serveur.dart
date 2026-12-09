@@ -930,9 +930,9 @@ class FauxSms implements CanalSms {
   @override
   Future<bool> autorise() async => autorisee;
   @override
-  Future<bool> demander() async {
+  Future<bool> ouvrirParametres() async {
     demandes++;
-    return autorisee;
+    return true;
   }
 
   @override

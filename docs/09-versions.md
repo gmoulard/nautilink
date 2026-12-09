@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-09 | 0.2.71 | 0.2.21 (proposition) | 0.5.58 | 0.0.28 | Application : autorisation d'envoi de SMS donnée dans les paramètres d'Android, plus de demande à l'écran ([D-286](07-decisions.md#d-286)). |
 | 2026-12-08 | 0.2.71 | 0.2.21 (proposition) | 0.5.57 | 0.0.28 | Adresse confirmée : « Adresse e-mail confirmée. » sur l'accueil de l'application ; page du Web après le lien sans « Créer un compte » ([D-285](07-decisions.md#d-285)).
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.57 | 0.0.28 | Application : accueil sans bandeau du compte sans mot de passe ni demande de confirmer l'adresse pour un compte par défaut ([D-283](07-decisions.md#d-283)) ; identifiant du compte dans le pied de page ([D-284](07-decisions.md#d-284)). |
 | 2026-12-08 | 0.2.70 | 0.2.21 (proposition) | 0.5.56 | 0.0.28 | Application : construite avec les identifiants de connexion par Google et par Apple (variables du dépôt `NAUTILINK_GOOGLE_SERVEUR`, `NAUTILINK_GOOGLE_IOS`, `NAUTILINK_APPLE`, `NAUTILINK_APPLE_SERVICE`) ; boutons actifs une fois `NAUTILINK_GOOGLE_CLIENTS` et `NAUTILINK_APPLE_CLIENTS` posés sur le serveur. |

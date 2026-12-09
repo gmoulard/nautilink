@@ -418,6 +418,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.61**: Demande du 2026-12-08 (conversation, [D-285](../07-decisions.md#d-285), [RG-CPT-09](../02-regles-metier.md#rg-cpt-09)) : adresse confirmée annoncée sur l'accueil de l'application mobile.
   - Critères d'acceptation : après le lien, retour dans l'application : « Adresse e-mail confirmée. » en tête de l'accueil, fermable ; page du Web hors session sans « Créer un compte », avec « Se connecter » ; `flutter analyze`, `flutter test`, `go vet`, `go test` sans erreur.
   - Fait (2026-12-08) : application 0.5.57 (`app/lib/reel/depot_reel.dart`, `app/lib/screens/home.dart`, essai dans `app/test/compte_test.dart`) ; serveur 0.2.71 (`server/web.go`, `server/web/accueil.html`).
+- [~] **TODO-5.62**: Demande du 2026-12-09 (captures, [D-286](../07-decisions.md#d-286), [RG-AND-02](../02-regles-metier.md#rg-and-02)) : plus de « L'appli s'est vu refuser l'accès à SMS » ; autorisation d'envoi de SMS donnée dans les paramètres d'Android.
+  - Critères d'acceptation : sur Android, au démarrage d'une navigation sans autorisation d'envoi de SMS, « Envoi de SMS » avec « Plus tard » et « Ouvrir les paramètres » ; ce bouton ouvre la page de NautiLink dans les paramètres d'Android, sans fenêtre d'Android de refus ; une fois l'autorisation donnée, plus de fenêtre ; `flutter analyze`, `flutter test` sans erreur.
+  - Fait (2026-12-09) : application 0.5.58 (`app/lib/screens/navigation_reel.dart`, `app/lib/reel/sms.dart`, `MainActivity.kt`, textes, essai dans `app/test/navigation_reel_widget_test.dart`).
 
 ## 6. Étape 3 — Application web
 

@@ -45,11 +45,12 @@ void main() {
   }
 
   /// « Début de navigation », avec l'explication de
-  /// l'autorisation d'envoi de SMS, redemandée tant qu'elle manque (RG-AND-02).
+  /// l'autorisation d'envoi de SMS, redemandée tant qu'elle manque (RG-AND-02),
+  /// laissée pour plus tard.
   Future<void> demarrer(WidgetTester tester) async {
     await toucher(tester, 'Début de navigation');
     if (find.text('Envoi de SMS').evaluate().isNotEmpty) {
-      await toucher(tester, 'OK');
+      await toucher(tester, 'Plus tard');
     }
   }
 
@@ -161,6 +162,25 @@ void main() {
       expect(cases.first['contactId'], 'c1');
       expect(cases.first['alerteSeulement'], isTrue);
       expect(cases.first['sms'], isTrue);
+    },
+  );
+
+  testWidgets(
+    'autorisation d\'envoi de SMS : paramètres d\'Android ouverts (D-286)',
+    (tester) async {
+      await connecter(tester);
+      await toucher(tester, 'Démarrer navigation');
+      await toucher(tester, 'Début de navigation');
+      expect(find.text('Envoi de SMS'), findsOneWidget);
+      expect(
+        find.textContaining('Autoriser les paramètres restreints'),
+        findsOneWidget,
+      );
+      await toucher(tester, 'Ouvrir les paramètres');
+      expect(
+        sms.demandes,
+        1,
+      ); // page de l'application, pas de demande à l'écran
     },
   );
 

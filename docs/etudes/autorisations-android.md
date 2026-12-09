@@ -77,6 +77,7 @@ flowchart TD
 Remarques :
 
 - La demande de `SEND_SMS` est placée au démarrage d'une navigation, et non au premier SOS, pour ne pas faire répondre à une boîte de dialogue pendant une urgence. Variante : à l'enregistrement du premier contact SOS.
+- `SEND_SMS` n'est plus demandée à l'écran ([D-286](../07-decisions.md#d-286)) : Android 13 et plus la bloque (« paramètre restreint ») pour une application installée hors Google Play ; l'explication ouvre la page de l'application dans les paramètres d'Android.
 - Une autorisation refusée deux fois n'est plus proposée par Android : pour la redemander (RG-AND-02), l'application envoie alors l'utilisateur dans ses paramètres [A7].
 - `ACCESS_BACKGROUND_LOCATION` n'apparaît pas dans le parcours (n° 2 du § 2).
 
