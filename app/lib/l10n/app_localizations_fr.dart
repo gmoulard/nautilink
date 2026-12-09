@@ -1690,8 +1690,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get footerPrivacy => 'Confidentialité';
 
   @override
-  String footerAccountId(String id) {
-    return 'Compte : $id';
+  String footerNavigator(String name) {
+    return 'Navigateur : $name';
   }
 
   @override

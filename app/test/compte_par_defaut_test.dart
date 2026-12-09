@@ -197,13 +197,15 @@ void main() {
     expect(find.byKey(const Key('default-account-banner')), findsNothing);
     expect(find.textContaining('Confirmez votre adresse e-mail'), findsNothing);
     expect(find.text('Recevoir un nouveau lien'), findsNothing);
-    // Identifiant du compte dans le pied de page (D-284).
+    // Compte par défaut encore sans nom : ni nom du navigateur ni
+    // identifiant du compte dans le pied de page (D-287).
     await tester.scrollUntilVisible(
-      find.byKey(const Key('footer-account-id')),
+      find.byKey(const Key('footer-memo')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Compte : u1'), findsOneWidget);
+    expect(find.byKey(const Key('footer-navigator')), findsNothing);
+    expect(find.textContaining('Compte :'), findsNothing);
     // Le bandeau reste dans « Paramètres » (RG-CPT-22).
     tester
         .state<NavigatorState>(find.byType(Navigator).first)

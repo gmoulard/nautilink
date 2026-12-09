@@ -192,6 +192,8 @@ void main() {
       expect(find.byKey(const Key('home-memo')), findsOneWidget);
       await reveal(tester, find.byKey(const Key('footer-memo')));
       expect(find.byKey(const Key('footer-memo')), findsOneWidget);
+      // Nom du navigateur dans le pied de page (D-287).
+      expect(find.text('Navigateur : Marin'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
       await attendre(tester);
       await toucher(tester, 'Démarrer navigation');

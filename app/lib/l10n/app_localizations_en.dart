@@ -1679,8 +1679,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get footerPrivacy => 'Privacy';
 
   @override
-  String footerAccountId(String id) {
-    return 'Account: $id';
+  String footerNavigator(String name) {
+    return 'Navigator: $name';
   }
 
   @override
