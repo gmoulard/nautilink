@@ -104,7 +104,8 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	if err != nil {
 		return err
 	}
-	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, n.alertees)
+	// Comme le SOS : à tous les amis, cochés « E-mail » ou non (D-301).
+	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, nil)
 	if err != nil {
 		return err
 	}

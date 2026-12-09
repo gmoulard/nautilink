@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-09 | 0.2.79 | 0.2.24 (proposition) | 0.5.66 | 0.0.31 | Alerte de retard à tous les amis, cochés « E-mail » ou non, par e-mail et notification push ([RG-NOT-09](02-regles-metier.md#rg-not-09), [D-301](07-decisions.md#d-301)). |
 | 2026-12-09 | 0.2.77 | 0.2.24 (proposition) | 0.5.66 | 0.0.31 | Application, Application web et API : « Amis alertés », plus de case « Alerte seulement » (`alerteSeulement` ignorée, toujours vraie) ; aucune position automatique envoyée aux amis ; SOS à tous les amis par tous les canaux, cochés ou non ([RG-NAV-25](02-regles-metier.md#rg-nav-25), [D-298](07-decisions.md#d-298)). |
 | 2026-12-09 | 0.2.74 | 0.2.22 (proposition) | 0.5.65 | 0.0.31 | Application et Application web : compte sans bateau, « Démarrer navigation » crée d'office « Mon bateau » (voilier) et ouvre l'écran de démarrage, plus de passage par la fiche du bateau ([D-294](07-decisions.md#d-294)). |
 | 2026-12-09 | 0.2.75 | 0.2.22 (proposition) | 0.5.65 | 0.0.31 | Application web : la liste « Mes amis » offre pour chaque ami Modifier, Supprimer, Donner l'accès, Retirer l'accès et Renvoyer l'invitation, comme la liste de l'application mobile ([D-295](07-decisions.md#d-295)).

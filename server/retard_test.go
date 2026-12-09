@@ -19,9 +19,9 @@ func (c *courrierEssai) retards() (n int, dernier string) {
 	return n, dernier
 }
 
-// TestAlerteDeRetard : RG-NOT-09, D-210, D-217 (TS-NOT-07) : horloge
+// TestAlerteDeRetard : RG-NOT-09, D-210, D-217, D-301 (TS-NOT-07) : horloge
 // simulée ; rien avant l'échéance plus 10 minutes ; après, une seule alerte
-// (ami et copie au navigateur) jusqu'à la position suivante ; une position
+// (ami, même décoché « E-mail », et copie au navigateur) jusqu'à la position suivante ; une position
 // reçue repousse l'échéance ; la fin arrête l'alerte.
 func TestAlerteDeRetard(t *testing.T) {
 	e := nouvelEssai(t)
@@ -45,6 +45,10 @@ func TestAlerteDeRetard(t *testing.T) {
 	}
 	if n := jouer(39 * time.Minute); n != 0 {
 		t.Fatalf("alerte avant l'échéance plus 10 minutes : %d", n)
+	}
+	// Léa décochée « E-mail » : elle reçoit quand même l'alerte (D-301).
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET personnes_alertees = '{}' WHERE id = $1", id); err != nil {
+		t.Fatal(err)
 	}
 	if n := jouer(41 * time.Minute); n != 2 {
 		t.Fatalf("alerte : %d e-mails, 2 attendus (ami et copie)", n)
