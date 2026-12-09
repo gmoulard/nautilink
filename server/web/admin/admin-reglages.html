@@ -25,6 +25,30 @@
   <button type="submit">Enregistrer</button>
 </form>
 </div>
+{{with .MiseAJour}}
+<div class="carte">
+<h2>Mise à jour automatique</h2>
+<p class="aide">À chaque nouvelle version du serveur (Application web, API) publiée sur GitHub, le serveur de vdl.moulard.org se met à jour seul dans les 5 minutes : le service redémarre, quelques secondes d'interruption. Désactivée, une nouvelle version n'est prise qu'au redémarrage du service sur le Pi (« Reconstruire »).</p>
+<form method="post" action="{{$.Base}}/admin/reglages/mise-a-jour">
+  <label for="auto">Mise à jour automatique</label>
+  <select id="auto" name="auto">
+    <option value="oui"{{if .Actif}} selected{{end}}>Activée</option>
+    <option value="non"{{if not .Actif}} selected{{end}}>Désactivée</option>
+  </select>
+  <button type="submit">Enregistrer</button>
+</form>
+<dl>
+  <dt>Réglage</dt>
+  <dd>{{if .Le.IsZero}}Activée par défaut.{{else}}{{if .Actif}}Activée{{else}}Désactivée{{end}} le {{.Le.UTC.Format "02/01/2006 à 15:04"}} UTC par {{.Par}}.{{end}}</dd>
+  <dt>Service de mise à jour</dt>
+  <dd>{{if not .Service}}Absent (variable NAUTILINK_MISE_A_JOUR vide) : ce réglage est sans effet.
+      {{else if .EnCours}}Vérification en cours.
+      {{else if .Demande.IsZero}}Pas encore interrogé depuis le dernier démarrage du serveur.
+      {{else if .Erreur}}Dernière vérification le {{.Demande.UTC.Format "02/01/2006 à 15:04"}} UTC : échec ({{.Erreur}}).
+      {{else}}Dernière vérification le {{.Demande.UTC.Format "02/01/2006 à 15:04"}} UTC : le serveur est à jour.{{end}}</dd>
+</dl>
+</div>
+{{end}}
 {{with .SMTP}}
 <div class="carte">
 <h2>Envoi des e-mails</h2>

@@ -49,8 +49,10 @@ type app struct {
 	achats *achatsIntegres
 	stripe *stripe
 	push   *envoiPush
-	meteo  *meteoFrance       // météo des navigations (meteo.go)
-	dalles *fournisseurDalles // fond de carte du PDF (dalles.go)
+	meteo  *meteoFrance // météo des navigations (meteo.go)
+	// Dernière demande au service de mise à jour (mise_a_jour.go, D-292).
+	miseAJour etatMiseAJour
+	dalles    *fournisseurDalles // fond de carte du PDF (dalles.go)
 
 	// Consommation du système (systeme.go) : sources remplacées dans les essais.
 	systeme *mesureurSysteme

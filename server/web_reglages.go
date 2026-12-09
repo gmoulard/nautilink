@@ -100,13 +100,14 @@ func (a *app) verifierCodeMeteo(ctx context.Context, code string) (string, error
 }
 
 type donneesAdminReglages struct {
-	Ecran    bool // code posé sur cet écran
-	Le       time.Time
-	Par      string
-	Variable bool        // NAUTILINK_METEOFRANCE posée
-	Cle      bool        // code en service : clé d'API (sinon identifiant d'application)
-	FinCle   time.Time   // date de fin de la clé d'API ; zéro sans date
-	SMTP     donneesSMTP // serveur d'envoi des e-mails (RG-ADM-11)
+	Ecran     bool // code posé sur cet écran
+	Le        time.Time
+	Par       string
+	Variable  bool             // NAUTILINK_METEOFRANCE posée
+	Cle       bool             // code en service : clé d'API (sinon identifiant d'application)
+	FinCle    time.Time        // date de fin de la clé d'API ; zéro sans date
+	SMTP      donneesSMTP      // serveur d'envoi des e-mails (RG-ADM-11)
+	MiseAJour donneesMiseAJour // mise à jour automatique (RG-ADM-13)
 }
 
 // FinProche : clé d'API qui expire dans moins de 30 jours.
@@ -144,6 +145,9 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		if reg.SMTP, err = a.donneesReglageSMTP(r.Context()); err != nil {
 			return err
 		}
+		if reg.MiseAJour, err = a.donneesMiseAJour(r.Context()); err != nil {
+			return err
+		}
 		d.Titre, d.D = "Réglages", reg
 		a.rendreAdmin(w, "admin-reglages.html", d)
 		return nil
@@ -156,6 +160,7 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		return page(w, r, d)
 	}
 	a.routesReglagesMail(mux, ca, tracer, vers, refus)
+	a.routesMiseAJourAdmin(mux, ca, tracer, vers)
 	mux.HandleFunc("GET "+ca+"/reglages", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		if err := tracer(r, s, "consultation", "reglages", "", nil); err != nil {
 			return err

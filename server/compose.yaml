@@ -75,6 +75,11 @@ services:
       # Météo des navigations (RG-NAV-38, D-172) : identifiant d'application
       # OAuth2 de Météo-France, dans .env seulement ; vide : pas de météo.
       NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
+      # Mise à jour automatique (RG-ADM-13, D-292) : API du service
+      # « mise-a-jour » ci-dessous, appelée toutes les 5 minutes si
+      # l'administrateur ne l'a pas désactivée.
+      NAUTILINK_MISE_A_JOUR: "http://mise-a-jour:8080/v1/update"
+      NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
     # app.nautilink.org servi directement, sans quitter le domaine (D-204).
     # pi-appliance ajoute ses propres labels (service Traefik « pi-nautilink »,
     # réseau, adresse vdl.moulard.org/nautilink/) ; ceux-ci s'y ajoutent.
@@ -83,6 +88,9 @@ services:
     # renvoyée vers app.nautilink.org/nautilink/…, sur le même domaine.
     # Priorités au-dessus de celle d'un « domaine renvoyé » de pi-appliance (20).
     labels:
+      # Mis à jour par le service « mise-a-jour » ci-dessous (D-292).
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.scope: "nautilink"
       traefik.http.routers.nautilink-app.rule: "Host(`app.nautilink.org`) && (Path(`/nautilink`) || PathPrefix(`/nautilink/`))"
       traefik.http.routers.nautilink-app.entrypoints: "websecure"
       traefik.http.routers.nautilink-app.tls.certresolver: "letsencrypt"
@@ -135,6 +143,40 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+  # Mise à jour automatique (RG-ADM-13, D-292) : sur demande du serveur,
+  # toutes les 5 minutes tant que l'administrateur ne l'a pas désactivée
+  # (« Réglages » de l'espace administrateur, activée par défaut), regarde si
+  # une nouvelle image :latest du serveur (Application web, API) est publiée
+  # par le workflow « webSite » ; si oui, la télécharge et recrée le seul
+  # service « nautilink » avec la même configuration (labels, réseaux,
+  # variables), puis efface l'ancienne image. La base n'est jamais touchée
+  # (sans label). API sur le port 8080, joignable par le seul réseau des
+  # conteneurs (aucun port publié, pas de route Traefik), avec un jeton :
+  # NAUTILINK_MISE_A_JOUR_JETON dans .env, sinon une valeur par défaut.
+  # Watchtower, version maintenue (nickfedor/watchtower ; containrrr/watchtower
+  # n'est plus mise à jour et ne parle plus aux Docker récents), version fixée.
+  # « scope » : n'agit que sur les conteneurs de NautiLink, même si un autre
+  # Watchtower tourne sur le Pi. Accès à Docker par son socket : nécessaire
+  # pour recréer le conteneur.
+  mise-a-jour:
+    image: nickfedor/watchtower:1.24.3
+    restart: unless-stopped
+    environment:
+      WATCHTOWER_HTTP_API_UPDATE: "true"
+      WATCHTOWER_HTTP_API_TOKEN: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCOPE: "nautilink"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_NO_STARTUP_MESSAGE: "true"
+    labels:
+      com.centurylinklabs.watchtower.scope: "nautilink"
+      traefik.enable: "false"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 64m
+    security_opt:
+      - no-new-privileges:true
 
   # PostgreSQL propre à NautiLink (D-130), sur le réseau interne partagé avec
   # le serveur. Sauvegarde du volume : Q-85.

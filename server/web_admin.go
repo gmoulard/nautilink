@@ -36,6 +36,9 @@ var messagesAdmin = map[string]string{
 	"email-accepte": "Serveur d'envoi enregistré : la connexion et le mot de passe ont été acceptés. Les e-mails partent désormais par ce serveur.",
 	"email-retire":  "Serveur d'envoi de cet écran retiré : les e-mails partent par celui des variables du serveur.",
 	"email-essai":   "E-mail d'essai envoyé à votre adresse : vérifiez qu'il est arrivé (et pas dans les indésirables).",
+	// Mise à jour automatique (mise_a_jour.go, RG-ADM-13).
+	"mise-a-jour-active":     "Mise à jour automatique activée : le serveur prend chaque nouvelle version dans les 5 minutes.",
+	"mise-a-jour-desactivee": "Mise à jour automatique désactivée : une nouvelle version n'est prise qu'au redémarrage du service sur le Pi.",
 }
 
 // rubriqueAdminDe : entrée du menu de l'administration marquée comme page

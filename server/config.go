@@ -49,6 +49,12 @@ type config struct {
 	// de Météo-France encodé pour « Authorization: Basic » (RG-NAV-38,
 	// D-172), jamais écrit dans le dépôt ; vide : pas de météo relevée.
 	MeteoFrance string
+	// MiseAJour : NAUTILINK_MISE_A_JOUR, adresse de l'API du service de mise
+	// à jour (Watchtower, D-292), ex. http://mise-a-jour:8080/v1/update ;
+	// vide : pas de mise à jour automatique. MiseAJourJeton :
+	// NAUTILINK_MISE_A_JOUR_JETON, son jeton.
+	MiseAJour      string
+	MiseAJourJeton string
 
 	// Achats intégrés (RG-ECO-11, TODO-5.8, TODO-10.6) ; vides : achat refusé
 	// avec le code achat_non_configure.
@@ -97,6 +103,8 @@ func configDepuisEnv() config {
 		Admins:          liste(strings.ToLower(os.Getenv("NAUTILINK_ADMINS"))),
 		Nominatim:       strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_NOMINATIM")), "/"),
 		MeteoFrance:     strings.TrimSpace(os.Getenv("NAUTILINK_METEOFRANCE")),
+		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),
+		MiseAJourJeton:  os.Getenv("NAUTILINK_MISE_A_JOUR_JETON"),
 
 		Produit:            env("NAUTILINK_PRODUIT", "nautilink_abonnement_10_ans"),
 		GooglePlayCompte:   os.Getenv("NAUTILINK_GOOGLE_PLAY_COMPTE"),
