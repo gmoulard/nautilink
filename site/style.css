@@ -152,6 +152,7 @@ main section { padding-top: 3rem; }
 .head { display: grid; gap: .5rem; margin-bottom: 1.6rem; max-width: 70ch; }
 .head h2 { font-size: clamp(1.5rem, 3.3vw, 2.05rem); }
 .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+#dev { grid-column: 1 / -1; }
 .feature { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.4rem; display: grid; gap: .5rem; align-content: start; min-width: 0; }
 .feature h3 { font-size: 1.1rem; }
 .feature.sos { border-top: 4px solid var(--alert); }
