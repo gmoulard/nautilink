@@ -400,7 +400,9 @@ func (d donneesSos) lienDe(adresse, navigation string) string {
 
 // destinatairesSos : amis qui suivent la navigation, ou de périmètre
 // navigateur hors navigation (RG-SOS-06, RG-SOS-15), et tous les amis dont
-// l'e-mail est connu (D-176), sans les personnes décochées au démarrage (RG-NAV-25) ; un
+// l'e-mail est connu (D-176), sans les personnes décochées « E-mail » au
+// démarrage (RG-NAV-25) quand [alertees] n'est pas nul (le SOS passe nil :
+// il part à tous les amis, D-298) ; un
 // ami dont l'accès a été accordé après le démarrage n'a pas pu être
 // décoché, de même qu'un ami créé après le démarrage : ils sont
 // prévenus (RG-SOS-21, D-122). Une adresse ne reçoit qu'un e-mail. La copie
@@ -467,13 +469,12 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 	if d.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", al.BateauID)); err != nil {
 		return d, nil, err
 	}
-	var alertees []string
 	if al.NavigationID != nil {
 		n, err := a.navigation(ctx, a.b.pool, *al.NavigationID)
 		if err != nil {
 			return d, nil, err
 		}
-		alertees, d.nomNavigation, d.chef, d.debut = n.alertees, n.nom, chefDeBord(n, d.navigateur), &n.debut
+		d.nomNavigation, d.chef, d.debut = n.nom, chefDeBord(n, d.navigateur), &n.debut
 		d.lienPublic = a.lienPublicValable(n)
 	}
 	if strings.TrimSpace(d.navigateur) == "" { // compte par défaut sans nom (RG-CPT-20, D-266)
@@ -485,7 +486,8 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 	if !a.sosEmailPermis(ctx, navigateur, id) { // RG-CPT-21
 		return d, nil, nil
 	}
-	dests, err := a.destinatairesSos(ctx, navigateur, al.NavigationID, alertees)
+	// Le SOS part à tous les amis, cochés ou non au démarrage (D-298).
+	dests, err := a.destinatairesSos(ctx, navigateur, al.NavigationID, nil)
 	return d, dests, err
 }
 

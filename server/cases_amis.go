@@ -2,16 +2,17 @@ package main
 
 import "slices"
 
-// caseAmiJSON : cases d'un ami à l'écran de démarrage (RG-NAV-25, D-210,
-// TODO-4.26), gardées par le serveur avec la navigation. « Alerte
-// seulement », cochée par défaut : l'ami ne reçoit ni les e-mails ni les SMS
-// des positions automatiques ; il reçoit tous les autres messages selon ses
-// cases « E-mail » et « SMS ». Le serveur n'envoie aucun e-mail de position
-// automatique aux amis (seulement au navigateur, RG-NOT-06) ; les SMS
-// partent du téléphone Android, qui lit ces cases.
+// caseAmiJSON : cases d'un ami à l'écran de démarrage (RG-NAV-25, D-298),
+// gardées par le serveur avec la navigation : « E-mail » et « SMS »
+// choisissent le canal des messages de la navigation ; le SOS part à tous
+// les amis par tous les canaux connus, et aucun ami ne reçoit les positions
+// automatiques (le serveur n'en envoie l'e-mail qu'au navigateur,
+// RG-NOT-06 ; les SMS partent du téléphone Android, qui lit ces cases).
 type caseAmiJSON struct {
 	ContactID string `json:"contactId"`
-	// AlerteSeulement : absente, cochée.
+	// AlerteSeulement : ancienne case « Alerte seulement » (D-210),
+	// supprimée par D-298 ; toujours vraie, quelle que soit la valeur reçue,
+	// pour les applications d'avant D-298 qui la lisent encore.
 	AlerteSeulement *bool `json:"alerteSeulement"`
 	// Email : absente, celle de personnesAlertees (cochée sans liste).
 	Email *bool `json:"email"`
@@ -20,8 +21,8 @@ type caseAmiJSON struct {
 	Sms *bool `json:"sms"`
 }
 
-// normaliserCases : cases complétées (« Alerte seulement » et « E-mail »
-// cochées par défaut) ; sans liste personnesAlertees, celle des amis cochés
+// normaliserCases : cases complétées (« E-mail » cochée par défaut,
+// « alerteSeulement » toujours vraie, D-298) ; sans liste personnesAlertees, celle des amis cochés
 // « E-mail ».
 func (d *demarrageJSON) normaliserCases() error {
 	if d.CasesAmis == nil {
@@ -38,9 +39,7 @@ func (d *demarrageJSON) normaliserCases() error {
 			continue
 		}
 		vus[c.ContactID] = true
-		if c.AlerteSeulement == nil {
-			c.AlerteSeulement = &vrai
-		}
+		c.AlerteSeulement = &vrai
 		if c.Email == nil {
 			e := d.PersonnesAlertees == nil || slices.Contains(*d.PersonnesAlertees, c.ContactID)
 			c.Email = &e

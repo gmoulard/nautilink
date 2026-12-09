@@ -194,8 +194,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 
 // emailsIncident : e-mail d'un incident ou d'une avarie (RG-JRN-11,
 // RG-NOT-10, D-224, D-227) aux amis de la navigation selon leur case
-// « E-mail » (RG-NAV-25), comme le SOS : « Alerte seulement » ne le coupe
-// pas, la préférence « Incidents - avaries » ne vaut que pour les SMS ;
+// « E-mail » (RG-NAV-25, D-298) ; la préférence « Incidents - avaries » ne vaut que pour les SMS ;
 // chacun dans la langue de son compte, sinon celle du navigateur. Titre
 // « PAN PAN PAN », fond rouge ; texte, tableau du bateau, lien vers la
 // navigation où se voient la photo ou la note vocale (pas de pièce jointe),

@@ -115,7 +115,8 @@ func TestAlerteSos(t *testing.T) {
 	}
 	// Paul suit cette navigation seulement, après le démarrage, et le contact
 	// SOS « Tardif » est créé après le démarrage : prévenus (RG-SOS-21,
-	// D-122). « Décoché », créé avant, reste non prévenu.
+	// D-122). « Décoché » et Marc, décochés au démarrage, reçoivent aussi le
+	// SOS : il part à tous les amis (D-298).
 	paul := e.compte("paul@exemple.org", "Paul")
 	e.suivre(nav, paul, "paul@exemple.org", "navigation", id)
 	contact("Tardif", "06 44 44 44 44", "tardif@exemple.org")
@@ -130,7 +131,7 @@ func TestAlerteSos(t *testing.T) {
 	if code != 201 || r["navigationId"] != id || r["naturePosition"] != "actuelle" || r["personnesABord"] != 2.0 {
 		t.Fatalf("SOS : %d %v", code, r)
 	}
-	tous := []string{"lea@exemple.org", "zoe@exemple.org", "paul@exemple.org", "secours@exemple.org", "tardif@exemple.org"}
+	tous := []string{"decoche@exemple.org", "lea@exemple.org", "marc@exemple.org", "zoe@exemple.org", "paul@exemple.org", "secours@exemple.org", "tardif@exemple.org"}
 	memes(t, "e-mails SOS", e.courrier.recusPar(n0, "SOS SOS SOS"), append(tous, "nav@exemple.org")...)
 	envoyes := []string{}
 	for _, x := range r["emailsEnvoyesA"].([]any) {

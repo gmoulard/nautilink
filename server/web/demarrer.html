@@ -32,10 +32,9 @@
 <section class="carte" aria-labelledby="titre-alertees">
 <h2 id="titre-alertees">{{t "Amis alertés"}}</h2>
 {{if .Personnes}}
-<p class="aide">{{t "« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web."}}</p>
+<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, incidents, alerte de retard). Le SOS part toujours à tous les amis, cochés ou non ; les positions automatiques ne sont jamais envoyées aux amis. Aucun SMS ne part de l'Application web."}}</p>
 <ul class="personnes alertees">
 {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
-  <label class="case"><input type="checkbox" name="alerteSeulement" value="{{.ID}}" {{if .AlerteSeulement}}checked{{end}}><span>{{t "Alerte seulement"}}</span></label>
   <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}} {{if .Sos}}data-sos{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
 {{end}}</ul>
 {{else}}<p class="aide">{{t "Aucun ami dans votre liste."}}</p>{{end}}

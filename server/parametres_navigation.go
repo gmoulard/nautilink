@@ -71,9 +71,6 @@ func (a *app) texteAlertees(ctx context.Context, q interface {
 	if cases != nil {
 		for _, c := range cases {
 			var coches []string
-			if c.AlerteSeulement != nil && *c.AlerteSeulement {
-				coches = append(coches, enLangue(l, "Alerte seulement", "Alert only"))
-			}
 			if c.Email != nil && *c.Email {
 				coches = append(coches, "E-mail")
 			}
@@ -81,7 +78,7 @@ func (a *app) texteAlertees(ctx context.Context, q interface {
 				coches = append(coches, "SMS")
 			}
 			if len(coches) == 0 {
-				coches = append(coches, enLangue(l, "aucune case", "no box"))
+				coches = append(coches, enLangue(l, "SOS seulement", "SOS only")) // D-298
 			}
 			parties = append(parties, nomDe(c.ContactID)+" ("+strings.Join(coches, ", ")+")")
 		}
@@ -126,7 +123,7 @@ func (a *app) insererParametresInitiaux(ctx context.Context, tx pgx.Tx, id, navi
 		enLangue(l, " ; destination : ", "; destination: ") + texteDestination(l, d.Destination) +
 		enLangue(l, " ; personnes à bord : ", "; people on board: ") + fmt.Sprint(d.PersonnesABord) +
 		enLangue(l, " ; positions automatiques : ", "; automatic positions: ") + libelleFrequenceLangue(l, d.FrequenceMinutes) +
-		enLangue(l, " ; personnes alertées : ", "; alerted people: ") + pers + "."
+		enLangue(l, " ; amis alertés : ", "; alerted friends: ") + pers + "."
 	return insererEvenement(ctx, tx, id, evenementParametres(d.Debut.HeureAcquisition, texte))
 }
 
@@ -247,7 +244,7 @@ func (a *app) changerParametres(ctx context.Context, utilisateur, id string, c c
 			return navigationJSON{}, err
 		}
 		if ancien != nouveau {
-			changements = append(changements, enLangue(l, "Personnes alertées : ", "Alerted people: ")+ancien+fleche+nouveau)
+			changements = append(changements, enLangue(l, "Amis alertés : ", "Alerted friends: ")+ancien+fleche+nouveau)
 			alerteesChangees = true
 		}
 	}

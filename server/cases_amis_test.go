@@ -7,35 +7,35 @@ import (
 	"time"
 )
 
-// TestCasesAmisWeb : écran de démarrage de l'Application web : « Alerte
-// seulement » et « E-mail » de chaque ami listé, sans case SMS (RG-NAV-25,
-// RG-WEB-01, D-210).
+// TestCasesAmisWeb : écran de démarrage de l'Application web : case
+// « E-mail » de chaque ami listé, sans case « Alerte seulement » ni SMS
+// (RG-NAV-25, RG-WEB-01, D-298).
 func TestCasesAmisWeb(t *testing.T) {
 	h := time.Date(2026, 12, 2, 10, 0, 0, 0, time.UTC)
 	a, b := "11111111-0000-4000-8000-000000000001", "11111111-0000-4000-8000-000000000002"
-	d := demarrageWeb(formulaireEssai(url.Values{"ami": {a, b}, "alerteSeulement": {a}, "email": {b}}), "Paul", h)
+	d := demarrageWeb(formulaireEssai(url.Values{"ami": {a, b}, "email": {b}}), "Paul", h)
 	if d.CasesAmis == nil || len(*d.CasesAmis) != 2 {
 		t.Fatalf("cases : %+v", d.CasesAmis)
 	}
 	ca, cb := (*d.CasesAmis)[0], (*d.CasesAmis)[1]
-	if !*ca.AlerteSeulement || *ca.Email || ca.Sms != nil || *cb.AlerteSeulement || !*cb.Email {
+	if *ca.Email || ca.Sms != nil || !*cb.Email {
 		t.Fatalf("cases : %+v %+v", ca, cb)
 	}
-	dd := donneesDemarrage{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}}, Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true, AlerteSeulement: true}, {ID: "c2", Nom: "Marc", Cochee: true}}}
+	dd := donneesDemarrage{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}}, Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Cochee: true}}}
 	page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd})
-	for _, attendu := range []string{`name="ami" value="c1"`, `name="alerteSeulement" value="c1" checked`, "Alerte seulement"} {
+	for _, attendu := range []string{`name="ami" value="c1"`, `name="email" value="c1" checked`, "Amis alertés"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("démarrage : %q absent", attendu)
 		}
 	}
-	if strings.Contains(page, `name="alerteSeulement" value="c2" checked`) || strings.Contains(page, `name="sms"`) {
-		t.Error("démarrage : case de Marc cochée ou case SMS")
+	if strings.Contains(page, `name="alerteSeulement"`) || strings.Contains(page, "Alerte seulement") || strings.Contains(page, `name="sms"`) {
+		t.Error("démarrage : case « Alerte seulement » ou case SMS")
 	}
 }
 
 // TestCasesAmis : cases gardées par le serveur et rendues au navigateur
-// (RG-NAV-25, D-210, TS-NAV-27) : « Alerte seulement » et « E-mail »
-// absentes : cochées ; sans personnesAlertees, les amis cochés « E-mail » ;
+// (RG-NAV-25, D-298, TS-NAV-27) : « E-mail » absente : cochée ;
+// « alerteSeulement » toujours vraie, quelle que soit la valeur reçue ; sans personnesAlertees, les amis cochés « E-mail » ;
 // navigation démarrée sans cases : aucune case rendue (toutes cochées).
 func TestCasesAmis(t *testing.T) {
 	e := nouvelEssai(t)
@@ -57,7 +57,7 @@ func TestCasesAmis(t *testing.T) {
 	}
 	x1, x2 := cases[0].(map[string]any), cases[1].(map[string]any)
 	if x1["alerteSeulement"] != true || x1["email"] != true || x1["sms"] != true ||
-		x2["alerteSeulement"] != false || x2["email"] != false || x2["sms"] != false {
+		x2["alerteSeulement"] != true || x2["email"] != false || x2["sms"] != false {
 		t.Fatalf("cases : %v %v", x1, x2)
 	}
 	if n := e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND personnes_alertees = ARRAY[$2::uuid]", id, c1); n != 1 {

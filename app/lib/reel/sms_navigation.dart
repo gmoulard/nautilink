@@ -204,41 +204,34 @@ class SmsNavigation {
 
   /// Amis avec un numéro, qui reçoivent les SMS de la navigation
   /// (RG-SMS-01, D-176), sans ceux dont « SMS » est décoché au démarrage
-  /// (RG-NAV-25, Q-102) ; pour une position automatique ([automatique]),
-  /// sans ceux cochés « Alerte seulement » (RG-NAV-25, D-210).
-  List<DestinataireSms> amisSms(
-    NavigationLocale n, {
-    bool automatique = false,
-  }) => [
+  /// (RG-NAV-25, Q-102).
+  List<DestinataireSms> amisSms(NavigationLocale n) => [
     for (final c in contacts())
       if (c.recevoirSms &&
           (c.telephone?.trim().isNotEmpty ?? false) &&
-          n.recoitSms(c.id) &&
-          !(automatique && n.alerteSeule(c.id)))
+          n.recoitSms(c.id))
         DestinataireSms(c.telephone!.trim(), contactId: c.id),
   ];
 
   /// Destinataires d'un SMS de navigation : les amis si les paramètres
-  /// le prévoient (RG-SMS-01, RG-SMS-02), et toujours le navigateur, pour la
-  /// trace, même sans ami et même si ce type de SMS est désactivé
-  /// (RG-SMS-08, D-159).
+  /// le prévoient (RG-SMS-01, RG-SMS-02), jamais pour une position
+  /// automatique (D-298), et toujours le navigateur, pour la trace, même
+  /// sans ami et même si ce type de SMS est désactivé (RG-SMS-08, D-159).
   List<DestinataireSms> destinataires(
     NavigationLocale n,
     String type,
     ParametresGeneraux? defaut,
   ) => [
-    if (prevu(n, type, defaut))
-      ...amisSms(n, automatique: type == 'position_automatique'),
+    if (type != 'position_automatique' && prevu(n, type, defaut)) ...amisSms(n),
     ?_copie,
   ];
 
-  /// Amis prévenus par SMS SOS : ceux cochés « SMS » au démarrage
-  /// (RG-NAV-25, Q-102), tous hors navigation ; seulement avec un numéro
-  /// (RG-SOS-05, RG-CTC-05, D-176).
+  /// Amis prévenus par SMS SOS : tous les amis qui ont un numéro, cochés
+  /// ou non au démarrage (RG-SOS-05, RG-CTC-05, D-176, D-298). [n] : la
+  /// navigation en cours, sans effet sur la liste.
   List<DestinataireSms> amisSos(NavigationLocale? n) => [
     for (final c in contacts())
-      if ((c.telephone?.trim().isNotEmpty ?? false) &&
-          (n == null || n.recoitSms(c.id)))
+      if (c.telephone?.trim().isNotEmpty ?? false)
         DestinataireSms(c.telephone!.trim(), contactId: c.id),
   ];
 

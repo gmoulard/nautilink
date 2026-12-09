@@ -108,10 +108,7 @@ void main() {
       // TODO-5.13, TODO-5.14 : « Début de navigation » au-dessus des
       // personnes alertées et de leur titre.
       final bouton = tester.getTopLeft(find.byKey(const Key('start-send'))).dy;
-      expect(
-        bouton,
-        lessThan(tester.getTopLeft(find.text('Personnes alertées')).dy),
-      );
+      expect(bouton, lessThan(tester.getTopLeft(find.text('Amis alertés')).dy));
       expect(bouton, lessThan(tester.getTopLeft(find.text('Claire')).dy));
       expect(
         find.text('1 heure'),
@@ -156,8 +153,8 @@ void main() {
       final c = serveur.elements.single.$3 as Map;
       expect(c['personnesABord'], 2);
       expect(c['destination'], {'texte': 'Houat'});
-      // RG-NAV-25 : cases de chaque ami envoyées avec le démarrage,
-      // « Alerte seulement » cochée par défaut.
+      // RG-NAV-25 : cases de chaque ami envoyées avec le démarrage ;
+      // « alerteSeulement » toujours vraie (D-298).
       final cases = (c['casesAmis'] as List).cast<Map>();
       expect(cases.first['contactId'], 'c1');
       expect(cases.first['alerteSeulement'], isTrue);
@@ -208,13 +205,10 @@ void main() {
       );
       expect(email.value, isFalse);
       expect(email.onChanged, isNull);
-      // RG-NAV-25 : « Alerte seulement » cochée par défaut, modifiable.
-      final seule = tester.widget<Checkbox>(
-        find.byKey(const Key('alert-only-c1')),
-      );
-      expect(seule.value, isTrue);
-      expect(seule.onChanged, isNotNull);
-      expect(find.text('Alerte seulement'), findsOneWidget);
+      // D-298 : plus de case « Alerte seulement ».
+      expect(find.byKey(const Key('alert-only-c1')), findsNothing);
+      expect(find.text('Alerte seulement'), findsNothing);
+      expect(find.text('Amis alertés'), findsOneWidget);
       expect(smsChoix.value, isTrue);
       // « Début de navigation », puis « Paramètres de cette navigation »,
       // au-dessus de la liste.
@@ -396,8 +390,8 @@ void main() {
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
-      // Claire décochée « Alerte seulement », fréquence de 2 heures.
-      await tester.tap(find.byKey(const Key('params-only-c1')));
+      // Fréquence de 2 heures ; plus de case « Alerte seulement » (D-298).
+      expect(find.byKey(const Key('params-only-c1')), findsNothing);
       await tester.tap(find.byKey(const Key('params-frequency')));
       await attendre(tester);
       await tester.tap(find.text('2 heures').last);
@@ -415,7 +409,7 @@ void main() {
       expect(c['frequenceMinutes'], 120);
       expect(c.containsKey('personnesABord'), isFalse); // inchangé
       final cases = (c['casesAmis'] as List).cast<Map>();
-      expect(cases.single['alerteSeulement'], isFalse);
+      expect(cases.single['alerteSeulement'], isTrue);
     },
   );
 

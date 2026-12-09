@@ -198,8 +198,8 @@ var colonnePush = map[string]string{
 
 // notifier : notification [typ] aux amis d'une navigation (ou, hors
 // navigation, aux amis de périmètre navigateur, RG-SOS-15), sur chacun
-// de leurs téléphones, sans les personnes décochées au démarrage
-// (RG-NAV-25). Lancé sans faire attendre l'appelant.
+// de leurs téléphones, sans les personnes décochées « E-mail » au démarrage
+// (RG-NAV-25), sauf pour le SOS, qui part à tous les amis (D-298). Lancé sans faire attendre l'appelant.
 func (a *app) notifier(navigateur string, navigation *string, typ string, texte func(langue string) (string, string)) {
 	if !a.push.actif() {
 		return
@@ -229,9 +229,9 @@ func (a *app) notifierMaintenant(ctx context.Context, navigateur string, navigat
 		WHERE ac.navigateur_id = $1 AND u.id <> $1 AND coalesce(ap.jeton_push, '') <> '' AND `+col+`
 		AND (ac.perimetre = 'navigateur' OR ($2::uuid IS NOT NULL AND ac.navigation_id = $2::uuid))
 		AND NOT EXISTS (SELECT 1 FROM retraits_navigation r WHERE r.navigation_id = $2::uuid AND r.ami_id = u.id)
-		AND ($2::uuid IS NULL OR ac.contact_id IS NULL OR NOT EXISTS (SELECT 1 FROM navigations n
+		AND ($2::uuid IS NULL OR $3 = 'sos' OR ac.contact_id IS NULL OR NOT EXISTS (SELECT 1 FROM navigations n
 			WHERE n.id = $2::uuid AND n.personnes_alertees IS NOT NULL AND NOT ac.contact_id = ANY(n.personnes_alertees)
-			AND ac.accorde_le <= n.creee_le))`, navigateur, navigation)
+			AND ac.accorde_le <= n.creee_le))`, navigateur, navigation, typ)
 	if err != nil {
 		return err
 	}

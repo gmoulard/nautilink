@@ -50,7 +50,7 @@ func TestParametresNavigation(t *testing.T) {
 		return l
 	}
 	if l := journal(); len(l) != 1 || l[0]["texte"] != "Paramètres initiaux : bateau Alizé ; destination : Glénan ; personnes à bord : 2 ; "+
-		"positions automatiques : 30 minutes ; personnes alertées : Léa (Alerte seulement, E-mail, SMS), Marc (Alerte seulement)." {
+		"positions automatiques : 30 minutes ; amis alertés : Léa (E-mail, SMS), Marc (SOS seulement)." {
 		t.Fatalf("paramètres initiaux : %v", l)
 	}
 	// Plus de 100 personnes à bord : refusé, au démarrage comme en cours.
@@ -79,7 +79,7 @@ func TestParametresNavigation(t *testing.T) {
 	l := journal()
 	attendus := []string{"Bateau : Alizé → Mistral", "Destination : Glénan → Belle-Île", "Personnes à bord : 2 → 3",
 		"Positions automatiques : 30 minutes → 1 heure",
-		"Personnes alertées : Léa (Alerte seulement, E-mail, SMS), Marc (Alerte seulement) → Léa (Alerte seulement, E-mail, SMS), Marc (E-mail)"}
+		"Amis alertés : Léa (E-mail, SMS), Marc (SOS seulement) → Léa (E-mail, SMS), Marc (E-mail)"}
 	if len(l) != 1+len(attendus) {
 		t.Fatalf("journal : %v", l)
 	}
@@ -152,7 +152,7 @@ func TestParametresNavigationWeb(t *testing.T) {
 	base := "/nautilink/navigations/" + id
 	page := web.envoyer("GET", base, nil).Body.String()
 	for _, m := range []string{"<summary>Paramètres navigation</summary>", `action="` + base + `/parametres"`, `<option value="100"`,
-		`name="alerteSeulement" value="` + lea + `" checked`, `name="email" value="` + lea + `" >`} {
+		`name="email" value="` + lea + `" >`} {
 		if !strings.Contains(page, m) {
 			t.Fatalf("formulaire « Paramètres navigation » sans %q", m)
 		}
@@ -170,7 +170,7 @@ func TestParametresNavigationWeb(t *testing.T) {
 		t.Fatalf("navigation : %v", n)
 	}
 	cases, _ := n["casesAmis"].([]any)
-	if len(cases) != 1 || cases[0].(map[string]any)["email"] != true || cases[0].(map[string]any)["alerteSeulement"] != false ||
+	if len(cases) != 1 || cases[0].(map[string]any)["email"] != true || cases[0].(map[string]any)["alerteSeulement"] != true ||
 		cases[0].(map[string]any)["sms"] != true {
 		t.Fatalf("cases : %v", n["casesAmis"])
 	}

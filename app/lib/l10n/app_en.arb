@@ -442,7 +442,7 @@
   "pushSosAlways": "SOS alerts are always notified.",
   "inviteSmsSent": "Invitation sent by text message, with a copy to your number.",
   "timeWithUtc": "{local} ({utc} UTC)",
-  "alertOnly": "Alerts only",
+  "alertedFriends": "Friends alerted",
   "alertByEmail": "E-mail",
   "alertBySms": "SMS",
   "weatherLink": "Marine weather",

@@ -493,16 +493,14 @@ func init() {
 }
 
 // casesActuelles : cases de chaque ami pour cette navigation (RG-NAV-25) ;
-// sans cases gardées, « Alerte seulement » réputée cochée et « E-mail »
-// d'après les personnes alertées.
-func casesActuelles(n navLigne, ami string) (seulement, email bool, sms *bool) {
+// sans cases gardées, « E-mail » d'après les personnes alertées.
+func casesActuelles(n navLigne, ami string) (email bool, sms *bool) {
 	for _, c := range n.casesAmis {
 		if c.ContactID == ami {
-			return c.AlerteSeulement == nil || *c.AlerteSeulement,
-				c.Email == nil && (n.alertees == nil || slices.Contains(n.alertees, ami)) || c.Email != nil && *c.Email, c.Sms
+			return c.Email == nil && (n.alertees == nil || slices.Contains(n.alertees, ami)) || c.Email != nil && *c.Email, c.Sms
 		}
 	}
-	return true, n.alertees == nil || slices.Contains(n.alertees, ami), nil
+	return n.alertees == nil || slices.Contains(n.alertees, ami), nil
 }
 
 // parametresNavDe : valeurs du formulaire « Paramètres navigation ».
@@ -534,9 +532,9 @@ func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLign
 		return nil, err
 	}
 	for _, c := range contacts {
-		seulement, email, _ := casesActuelles(n, c.ID)
+		email, _ := casesActuelles(n, c.ID)
 		p.Personnes = append(p.Personnes, personneAlertee{ID: c.ID, Nom: c.Nom, Sos: true, Cochee: email,
-			AlerteSeulement: seulement, SansEmail: c.Email == nil && c.UtilisateurID == nil})
+			SansEmail: c.Email == nil && c.UtilisateurID == nil})
 	}
 	return p, nil
 }
@@ -582,9 +580,9 @@ func champsParametresWeb(r *http.Request, n navLigne) (champs, error) {
 			if !estUUID(id) || slices.ContainsFunc(cases, func(c caseAmiJSON) bool { return c.ContactID == id }) {
 				continue
 			}
-			seulement, email := slices.Contains(r.Form["alerteSeulement"], id), slices.Contains(r.Form["email"], id)
-			_, _, sms := casesActuelles(n, id)
-			cases = append(cases, caseAmiJSON{ContactID: id, AlerteSeulement: &seulement, Email: &email, Sms: sms})
+			email := slices.Contains(r.Form["email"], id)
+			_, sms := casesActuelles(n, id)
+			cases = append(cases, caseAmiJSON{ContactID: id, Email: &email, Sms: sms})
 			if email {
 				alertees = append(alertees, id)
 			}

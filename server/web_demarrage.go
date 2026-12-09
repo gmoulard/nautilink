@@ -14,7 +14,7 @@ import (
 // Démarrage d'une navigation depuis l'Application web (TODO-6.8, RG-WEB-06,
 // D-163) : bateau parmi ceux du compte (RG-CPT-05), destination, fréquence
 // (RG-NAV-05), personnes à bord (RG-NAV-27), chef de bord (RG-NAV-35),
-// personnes alertées avec les cases « Alerte seulement » et « E-mail »
+// amis alertés avec la case « E-mail »
 // (RG-NAV-25 : aucun SMS depuis le Web, RG-WEB-01), quota (RG-NAV-07, RG-ECO-04), avertissement
 // sans ami coché (RG-SOS-14). Position du début par la géolocalisation du
 // navigateur Internet si la personne l'accepte (RG-WEB-05), heures dans son
@@ -23,10 +23,9 @@ import (
 // reprend (RG-NAV-33) et lui est rattaché à son premier envoi.
 
 type personneAlertee struct {
-	ID, Nom         string
-	Sos, Cochee     bool
-	AlerteSeulement bool // case « Alerte seulement » (RG-NAV-25, D-210)
-	SansEmail       bool // ni e-mail ni compte : aucun e-mail possible
+	ID, Nom     string
+	Sos, Cochee bool
+	SansEmail   bool // ni e-mail ni compte : aucun e-mail possible
 }
 
 type donneesDemarrage struct {
@@ -110,15 +109,15 @@ func demarrageWeb(r *http.Request, nomNavigateur string, h time.Time) demarrageJ
 		}
 	}
 	d.PersonnesAlertees = &alertees
-	// Cases de chaque ami listé (champ caché « ami ») : « Alerte seulement »
-	// et « E-mail » ; pas de case SMS sur le Web (RG-NAV-25, RG-WEB-01).
+	// Cases de chaque ami listé (champ caché « ami ») : « E-mail » ; pas de
+	// case SMS sur le Web (RG-NAV-25, RG-WEB-01, D-298).
 	cases := []caseAmiJSON{}
 	for _, id := range r.Form["ami"] {
 		if !estUUID(id) || slices.ContainsFunc(cases, func(c caseAmiJSON) bool { return c.ContactID == id }) {
 			continue
 		}
-		seulement, email := slices.Contains(r.Form["alerteSeulement"], id), slices.Contains(alertees, id)
-		cases = append(cases, caseAmiJSON{ContactID: id, AlerteSeulement: &seulement, Email: &email})
+		email := slices.Contains(alertees, id)
+		cases = append(cases, caseAmiJSON{ContactID: id, Email: &email})
 	}
 	if len(r.Form["ami"]) > 0 {
 		d.CasesAmis = &cases
@@ -161,17 +160,6 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 			d.PositionChoisie = p
 		}
 	}
-	seulement := func(id string) bool { // cochée par défaut (RG-NAV-25)
-		if saisie == nil || saisie.CasesAmis == nil {
-			return true
-		}
-		for _, c := range *saisie.CasesAmis {
-			if c.ContactID == id {
-				return c.AlerteSeulement == nil || *c.AlerteSeulement
-			}
-		}
-		return true
-	}
 	for _, m := range frequences {
 		d.Frequences = append(d.Frequences, optionFrequence{Minutes: m, Libelle: frequenceDans(l, m), Choisie: m == frequence})
 	}
@@ -183,7 +171,7 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 	d.SansAmiAlerte = true
 	for _, c := range contacts {
 		pa := personneAlertee{ID: c.ID, Nom: c.Nom, Sos: true, Cochee: saisie == nil || slices.Contains(cochees, c.ID),
-			AlerteSeulement: seulement(c.ID), SansEmail: c.Email == nil && c.UtilisateurID == nil}
+			SansEmail: c.Email == nil && c.UtilisateurID == nil}
 		if pa.Sos && pa.Cochee {
 			d.SansAmiAlerte = false
 		}

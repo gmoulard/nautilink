@@ -2679,11 +2679,11 @@ abstract class AppLocalizations {
   /// **'{local} ({utc} UTC)'**
   String timeWithUtc(String local, String utc);
 
-  /// No description provided for @alertOnly.
+  /// Titre de la liste des amis alertés au démarrage et dans « Paramètres navigation » (RG-NAV-25, D-298).
   ///
   /// In fr, this message translates to:
-  /// **'Alerte seulement'**
-  String get alertOnly;
+  /// **'Amis alertés'**
+  String get alertedFriends;
 
   /// No description provided for @alertByEmail.
   ///

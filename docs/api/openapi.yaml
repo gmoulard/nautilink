@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.23
+  version: 0.2.24
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2054,10 +2054,10 @@ components:
     CaseAmi:
       type: object
       required: [contactId]
-      description: 'Cases d''un ami à l''écran de démarrage (RG-NAV-25, D-210). « Alerte seulement » cochée : l''ami ne reçoit ni les e-mails ni les SMS des positions automatiques, il reçoit tous les autres messages selon ses cases « E-mail » et « SMS ».'
+      description: 'Cases d''un ami à l''écran de démarrage (RG-NAV-25, D-298) : « E-mail » et « SMS » choisissent le canal des messages de la navigation ; aucun ami ne reçoit les positions automatiques ; le SOS part à tous les amis, quelles que soient leurs cases.'
       properties:
         contactId: {type: string, format: uuid}
-        alerteSeulement: {type: [boolean, 'null'], description: 'Absente ou nulle à l''envoi : cochée.'}
+        alerteSeulement: {type: [boolean, 'null'], deprecated: true, description: 'Ancienne case « Alerte seulement » (D-210), supprimée par D-298 (API 0.2.24) : valeur reçue ignorée, toujours rendue vraie.'}
         email: {type: [boolean, 'null'], description: 'Absente ou nulle à l''envoi : celle de `personnesAlertees` (cochée sans cette liste).'}
         sms: {type: [boolean, 'null'], description: 'Nulle quand le support ne l''affiche pas (Application web, RG-WEB-01).'}
 
@@ -2155,7 +2155,7 @@ components:
               items: {type: string, format: uuid}
             casesAmis:
               type: array
-              description: 'Pour son navigateur : cases de l''écran de démarrage (RG-NAV-25) ; absentes pour une navigation démarrée sans elles (toutes réputées cochées, « Alerte seulement » comprise).'
+              description: 'Pour son navigateur : cases de l''écran de démarrage (RG-NAV-25) ; absentes pour une navigation démarrée sans elles (toutes réputées cochées).'
               items: {$ref: '#/components/schemas/CaseAmi'}
             amis:
               type: array

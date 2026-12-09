@@ -82,8 +82,8 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.76 (API 0.2.23) | Delete a boat in the Web app and the API, with confirmation and deletion of its trips (RG-BAT-07, D-297); before: Web “Mes amis” list: edit, delete, give or remove access, resend the invitation, as on mobile (D-295); before: account without a boat: “Démarrer navigation” (Start voyage) creates “Mon bateau” (My boat) and opens the start screen (D-294) |
-| Mobile app (Android, iPhone) | 0.5.65 | Account without a boat: “Démarrer navigation” (Start voyage) creates “Mon bateau” (My boat) and opens the start screen (D-294) |
+| Server (API, Web App, administrator area) | 0.2.77 (API 0.2.24) | “Amis alertés” (Friends alerted) on the Web, no more “Alert only” box; SOS (e-mail, notification) to every friend, ticked or not (RG-NAV-25, D-298); before: Delete a boat in the Web app and the API, with confirmation and deletion of its trips (RG-BAT-07, D-297); before: Web “Mes amis” list: edit, delete, give or remove access, resend the invitation, as on mobile (D-295); before: account without a boat: “Démarrer navigation” (Start voyage) creates “Mon bateau” (My boat) and opens the start screen (D-294) |
+| Mobile app (Android, iPhone) | 0.5.66 | “Amis alertés” (Friends alerted) on the start screen, no more “Alert only” box; automatic positions never sent to friends; SOS text messages to every friend (D-298) |
 | Presentation website | 0.0.31 | “Development version” under the buttons of the iPhone and Android cards: latest IPA and APK from GitHub Releases, not yet in the stores (D-291) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

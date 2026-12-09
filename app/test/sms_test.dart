@@ -17,22 +17,19 @@ void main() {
   var n = 0;
   String id() => 'id${n++}';
 
-  NavigationLocale navigation({
-    ParametresGeneraux? parametres,
-    List<String>? alerteSeulement = const [],
-  }) => NavigationLocale(
-    id: 'nav1',
-    nom: 'Alizé — Houat',
-    bateauId: 'b1',
-    bateauNom: 'Alizé',
-    debut: DateTime(2026, 11, 26, 9),
-    frequenceMinutes: 60,
-    personnesABord: 2,
-    destination: 'Houat',
-    personnesAlertees: const ['c1', 'c2', 'c3'],
-    alerteSeulement: alerteSeulement,
-    parametres: parametres,
-  );
+  NavigationLocale navigation({ParametresGeneraux? parametres}) =>
+      NavigationLocale(
+        id: 'nav1',
+        nom: 'Alizé — Houat',
+        bateauId: 'b1',
+        bateauNom: 'Alizé',
+        debut: DateTime(2026, 11, 26, 9),
+        frequenceMinutes: 60,
+        personnesABord: 2,
+        destination: 'Houat',
+        personnesAlertees: const ['c1', 'c2', 'c3'],
+        parametres: parametres,
+      );
 
   const contacts = [
     ContactNl(id: 'c1', nom: 'Claire', telephone: '+33611111111'),
@@ -78,8 +75,13 @@ void main() {
 
   test('amis de la navigation : numéro, « Recevoir les SMS », cochés (RG-SMS-01, RG-NAV-25, D-176)', () {
     expect(sms.amisSms(navigation()).map((d) => d.contactId), ['c1']);
-    expect(sms.amisSos(navigation()).map((d) => d.contactId), ['c1', 'c2']);
-    // Hors navigation : tous les amis avec un numéro.
+    // SOS : tous les amis avec un numéro, cochés ou non (D-298), en
+    // navigation comme hors navigation.
+    expect(sms.amisSos(navigation()).map((d) => d.contactId), [
+      'c1',
+      'c2',
+      'c4',
+    ]);
     expect(sms.amisSos(null).length, 3);
     // D-176 : les anciens rôles ne comptent plus, chaque contact est un ami.
     final ancien = SmsNavigation(
@@ -287,35 +289,23 @@ void main() {
       await sms.positionAutomatique(navigation(), e),
       IssueSms.automatique,
     );
-    expect(canal.envoyes.map((s) => s.$2), ['+33611111111', '+33600000000']);
+    // D-298 : aucun ami ne reçoit les positions automatiques ; copie au
+    // navigateur seule (RG-SMS-08).
+    expect(canal.envoyes.map((s) => s.$2), ['+33600000000']);
     expect(canal.envoyes.first.$3, contains('GPS NON DISPONIBLE'));
   });
 
-  test('« Alerte seulement » : pas de SMS de position automatique, les autres SMS inchangés (RG-NAV-25, D-210)', () async {
+  test('positions automatiques jamais envoyées aux amis, les autres SMS selon « SMS » (RG-NAV-25, D-298)', () async {
     canal.autorisee = true;
-    final e = EvenementLocal(
-      id: 'e2',
-      type: 'position_automatique',
-      heure: DateTime(2026, 11, 26, 10),
-    );
-    final seule = navigation(alerteSeulement: const ['c1']);
-    expect(await sms.positionAutomatique(seule, e), IssueSms.automatique);
-    // Copie au navigateur seule (RG-SMS-08).
-    expect(canal.envoyes.map((s) => s.$2), ['+33600000000']);
-    // Note, SOS : Claire les reçoit.
-    expect(sms.destinataires(seule, 'note', null).length, 2);
-    expect(sms.amisSos(seule).map((d) => d.contactId), contains('c1'));
-    // Navigation sans cases : toutes réputées cochées (schéma CaseAmi).
+    final n = navigation();
     expect(
       sms
-          .destinataires(
-            navigation(alerteSeulement: null),
-            'position_automatique',
-            null,
-          )
+          .destinataires(n, 'position_automatique', null)
           .map((d) => d.contactId),
       [null],
     );
+    // Note : Claire la reçoit (cochée « SMS »), avec la copie.
+    expect(sms.destinataires(n, 'note', null).length, 2);
   });
 
   test('cases envoyées au serveur et relues (RG-NAV-25, casesAmis)', () {
@@ -323,7 +313,6 @@ void main() {
       ['c1', 'c4'],
       email: {'c1'},
       sms: {'c4'},
-      seulement: {'c1', 'c4'},
     );
     expect(cases.first, {
       'contactId': 'c1',
@@ -332,12 +321,7 @@ void main() {
       'sms': false,
     });
     expect(
-      NavigationLocale.cases(
-        ['c1'],
-        email: {},
-        sms: null,
-        seulement: {},
-      ).single['sms'],
+      NavigationLocale.cases(['c1'], email: {}, sms: null).single['sms'],
       isNull,
     );
     final lu = lireCasesAmis([
@@ -346,7 +330,6 @@ void main() {
     ])!;
     expect(lu.email, ['c1', 'c5']);
     expect(lu.sms, ['c4', 'c5']);
-    expect(lu.seulement, ['c1', 'c4']);
     expect(lireCasesAmis(null), isNull);
   });
 
@@ -394,12 +377,13 @@ void main() {
         second: 'SOS 2',
       );
       f.flushMicrotasks();
-      // 2 amis cochés + copie au navigateur, deux SMS chacun.
-      expect(canal.envoyes.length, 6);
+      // Les 3 amis avec un numéro, cochés ou non (D-298), et la copie au
+      // navigateur, deux SMS chacun.
+      expect(canal.envoyes.length, 8);
       expect(envois.sosRetentes('sos:a1'), isTrue);
       final dernier = statuts.last;
       expect(dernier.$1, 'a1');
-      expect(dernier.$2.where((s) => s['rang'] == 2).length, 3);
+      expect(dernier.$2.where((s) => s['rang'] == 2).length, 4);
       expect(
         dernier.$2.firstWhere((s) => s['contactId'] == null)['telephone'],
         '+33600000000',
@@ -407,14 +391,14 @@ void main() {
       expect(dernier.$2.every((s) => s['statut'] == 'echec'), isTrue);
       f.elapse(const Duration(minutes: 1));
       f.flushMicrotasks();
-      expect(canal.envoyes.length, 12);
+      expect(canal.envoyes.length, 16);
       f.elapse(const Duration(minutes: 1));
       f.flushMicrotasks();
-      expect(canal.envoyes.length, 18); // jusqu'à la réussite ou l'arrêt
+      expect(canal.envoyes.length, 24); // jusqu'à la réussite ou l'arrêt
       envois.arreterSos('sos:a1');
       f.elapse(const Duration(minutes: 3));
       f.flushMicrotasks();
-      expect(canal.envoyes.length, 18);
+      expect(canal.envoyes.length, 24);
     });
   });
 
@@ -444,7 +428,7 @@ void main() {
       second: 'SOS 2',
     );
     expect(i, IssueSms.prerempli);
-    expect(nombre, 3);
+    expect(nombre, 4); // 3 amis (D-298) et la copie
     expect(canal.preremplis.single.$2, 'SOS 1\nSOS 2');
   });
 

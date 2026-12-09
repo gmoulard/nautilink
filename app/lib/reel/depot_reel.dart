@@ -660,7 +660,6 @@ class DepotReel extends Depot {
         // (RG-NAV-33, D-176).
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],
         personnesSms: cases?.sms,
-        alerteSeulement: cases?.seulement,
         derniereAutomatique: conduite.maintenant,
         rejointe: !automatiques,
       ),
@@ -885,7 +884,6 @@ class DepotReel extends Depot {
     required int personnesABord,
     required List<String> personnesAlertees,
     List<String>? personnesSms,
-    List<String>? alerteSeulement,
     List<Map<String, Object?>>? casesAmis,
     String? destination,
     PositionGps? destinationPosition,
@@ -914,7 +912,6 @@ class DepotReel extends Depot {
       personnesABord: personnesABord,
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
-      alerteSeulement: alerteSeulement,
       casesAmis: casesAmis,
       destination: destination,
       destinationPosition: destinationPosition,

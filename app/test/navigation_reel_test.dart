@@ -370,7 +370,7 @@ void main() {
       final m = d2.conduite.enCours!;
       expect(m.personnesABord, 6);
       expect(m.frequenceMinutes, 120);
-      expect(m.alerteSeule('c1'), isFalse);
+      expect(m.recoitSms('c1'), isTrue);
       expect(gps.frequenceSuivie, const Duration(minutes: 120));
     });
 

@@ -30,7 +30,7 @@ Le parcours est décrit pour Android. Sur iPhone, il est identique sans aucun SM
 2. Si le quota est épuisé sans abonnement : message, proposition d'abonnement ou heure de disponibilité ; fin du parcours (RG-ECO-04).
 3. Choix du bateau, si le téléphone en sert plusieurs (RG-NAV-02).
 4. Destination facultative, en texte ou sur une carte (RG-NAV-04).
-5. Fréquence préremplie, modifiable (RG-NAV-05) ; chef de bord prérempli (RG-NAV-35) ; personnes alertées avec leurs cases « Alerte seulement », « E-mail » et « SMS » (RG-NAV-25).
+5. Fréquence préremplie, modifiable (RG-NAV-05) ; chef de bord prérempli (RG-NAV-35) ; « Amis alertés » avec leurs cases « E-mail » et « SMS » (RG-NAV-25).
 6. Facultatif : « Paramètres » pour adapter les réglages à cette navigation (RG-NAV-06).
 7. « Début de navigation » (RG-NAV-08) : position, envoi au serveur, SMS de début si prévu, positions automatiques activées.
 8. L'écran de navigation en cours s'affiche.
