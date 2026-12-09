@@ -20,9 +20,7 @@
 </div>
 <div class="carte" id="ajouter-bateau">
 <h2>{{t "Ajouter un bateau"}}</h2>
-{{if .SuiteDemarrer}}<p>{{t "Pour démarrer une navigation, créez d'abord la fiche de votre bateau."}}</p>{{end}}
 <form method="post" action="{{$.Base}}/bateaux">
-  {{if .SuiteDemarrer}}<input type="hidden" name="suite" value="demarrer">{{end}}
   {{template "fiche-bateau" .Fiche}}
   <button type="submit">{{t "Ajouter le bateau"}}</button>
 </form>

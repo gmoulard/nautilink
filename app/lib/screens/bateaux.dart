@@ -102,18 +102,9 @@ String _texteNombre(double? n) {
 /// carburant, vitesse, tirant d'eau ; une fois créée, photo et « Associer ce
 /// téléphone » (RG-BAT-02).
 class FicheBateauScreen extends StatefulWidget {
-  const FicheBateauScreen({
-    super.key,
-    required this.depot,
-    this.bateau,
-    this.fermerApresCreation = false,
-  });
+  const FicheBateauScreen({super.key, required this.depot, this.bateau});
   final DepotReel depot;
   final BateauNl? bateau;
-
-  /// Ouverte depuis « Démarrer navigation » sans bateau : le bateau créé,
-  /// l'écran se ferme pour passer au démarrage (RG-NAV-34, D-262).
-  final bool fermerApresCreation;
 
   @override
   State<FicheBateauScreen> createState() => _FicheBateauScreenState();
@@ -216,17 +207,11 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
       _erreur = null;
     });
     try {
-      final cree = _bateau == null;
       final b = await widget.depot.enregistrerBateau(_bateau?.id, champs);
       if (!mounted) return;
-      if (cree && widget.fermerApresCreation) {
-        Navigator.of(context).pop();
-        return;
-      }
       setState(() => _bateau = b);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.boatSaved)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.boatSaved)));
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {

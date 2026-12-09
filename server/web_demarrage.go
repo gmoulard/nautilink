@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"slices"
@@ -217,16 +218,18 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 		return nil
 	}
 	mux.HandleFunc("GET "+c+"/demarrer", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		// Compte sans bateau : directement « Ajouter un bateau », qui
-		// revient ensuite au démarrage (RG-NAV-34, D-262).
+		// Compte sans bateau : « Mon bateau » (voilier) créé d'office, puis
+		// l'écran de démarrage (RG-NAV-34, D-294).
 		if d.EmailVerifie {
 			l, err := a.bateaux(r.Context(), s.utilisateur)
 			if err != nil {
 				return err
 			}
 			if len(l) == 0 {
-				http.Redirect(w, r, c+"/bateaux?suite=demarrer#ajouter-bateau", http.StatusSeeOther)
-				return nil
+				if _, err := a.creerBateau(r.Context(), s.utilisateur, champs{
+					"nom": json.RawMessage(`"` + nomBateauParDefaut + `"`), "type": json.RawMessage(`"voilier"`)}); err != nil {
+					return err
+				}
 			}
 		}
 		return page(w, r, s, d, nil)

@@ -289,6 +289,23 @@ void main() {
     },
   );
 
+  testWidgets('compte sans bateau : « Mon bateau » créé d\'office au démarrage '
+      '(RG-NAV-34, D-294)', (tester) async {
+    serveur.aucunBateau = true;
+    await connecter(tester);
+    await toucher(tester, 'Démarrer navigation');
+    expect(serveur.bateauxAjoutes, hasLength(1));
+    expect(serveur.bateauxAjoutes.single['nom'], 'Mon bateau');
+    expect(serveur.bateauxAjoutes.single['type'], 'voilier');
+    expect(find.text('Nouveau bateau'), findsNothing);
+    final nom = find.byKey(const Key('start-boat-name'));
+    expect(
+      find.descendant(of: nom, matching: find.text('Mon bateau')),
+      findsOneWidget,
+    );
+    expect(find.text('Début de navigation'), findsWidgets);
+  });
+
   testWidgets(
     'un seul bateau : nom modifiable sur « Démarrer navigation », sans '
     "encadré d'avertissement (D-280)",

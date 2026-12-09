@@ -10,9 +10,6 @@ type donneesBateaux struct {
 	Bateaux   []bateauJSON
 	Fiche     bateauJSON
 	Appareils []appareilJSON
-	// SuiteDemarrer : arrivée depuis « Démarrer navigation » sans bateau ;
-	// le bateau ajouté, retour au démarrage (RG-NAV-34, D-262).
-	SuiteDemarrer bool
 }
 
 var formulaireFiche = map[string]string{"nom": "texte", "type": "texte", "immatriculation": "texte",
@@ -31,7 +28,7 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = "Bateaux", donneesBateaux{Bateaux: l, Fiche: saisie, SuiteDemarrer: r.FormValue("suite") == "demarrer"}
+		d.Titre, d.D = "Bateaux", donneesBateaux{Bateaux: l, Fiche: saisie}
 		a.rendre(w, "bateaux.html", d)
 		return nil
 	}
@@ -67,10 +64,6 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 		b, err := a.creerBateau(r.Context(), s.utilisateur, formulaireEnChamps(r, formulaireFiche))
 		if err != nil {
 			return echec(w, d, err, func() error { return liste(w, r, s, d, ficheSaisie(r, bateauJSON{})) })
-		}
-		if r.FormValue("suite") == "demarrer" {
-			http.Redirect(w, r, c+"/demarrer", http.StatusSeeOther)
-			return nil
 		}
 		http.Redirect(w, r, c+"/bateaux/"+b.ID+"?ok=ajoute", http.StatusSeeOther)
 		return nil

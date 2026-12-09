@@ -82,8 +82,8 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.73 (API 0.2.22) | Automatic update on the Pi, with a selector in the administrator area “Settings”, on by default |
-| Mobile app (Android, iPhone) | 0.5.64 | “Se connecter” (Sign in) in the menu of an account without a password opens the sign-in screen (D-293) |
+| Server (API, Web App, administrator area) | 0.2.74 (API 0.2.22) | Account without a boat: “Démarrer navigation” (Start voyage) creates “Mon bateau” (My boat) and opens the start screen (D-294) |
+| Mobile app (Android, iPhone) | 0.5.65 | Account without a boat: “Démarrer navigation” (Start voyage) creates “Mon bateau” (My boat) and opens the start screen (D-294) |
 | Presentation website | 0.0.31 | “Development version” under the buttons of the iPhone and Android cards: latest IPA and APK from GitHub Releases, not yet in the stores (D-291) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

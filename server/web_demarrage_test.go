@@ -134,23 +134,16 @@ func TestDemarrageWeb(t *testing.T) {
 	e.suivre(nav, lea, "lea@exemple.org", "navigateur", "")
 	web := e.webConnecte("nav@exemple.org")
 
-	// Compte sans bateau : directement « Ajouter un bateau », puis retour au
-	// démarrage (RG-NAV-34, D-262).
+	// Compte sans bateau : « Mon bateau » (voilier) créé d'office, puis
+	// l'écran de démarrage (RG-NAV-34, D-294).
 	e.confirmerEmail("lea@exemple.org")
 	webLea := e.webConnecte("lea@exemple.org")
-	if rec := webLea.envoyer("GET", "/nautilink/demarrer", nil); rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/bateaux?suite=demarrer#ajouter-bateau" {
-		t.Fatalf("démarrage sans bateau : %d %q", rec.Code, rec.Header().Get("Location"))
+	if page := webLea.envoyer("GET", "/nautilink/demarrer", nil).Body.String(); !strings.Contains(page, "Mon bateau") || !strings.Contains(page, "Début de navigation") {
+		t.Fatalf("démarrage sans bateau : %s", page)
 	}
-	if page := webLea.envoyer("GET", "/nautilink/bateaux?suite=demarrer", nil).Body.String(); !strings.Contains(page, `name="suite" value="demarrer"`) ||
-		!strings.Contains(page, `id="ajouter-bateau"`) {
-		t.Fatalf("ajout du bateau depuis le démarrage : %s", page)
-	}
-	if rec := webLea.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Brise", "type": "voilier", "suite": "demarrer"}); rec.Code != 303 ||
-		rec.Header().Get("Location") != "/nautilink/demarrer" {
-		t.Fatalf("bateau ajouté depuis le démarrage : %d %q %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
-	}
-	if page := webLea.envoyer("GET", "/nautilink/demarrer", nil).Body.String(); !strings.Contains(page, "Brise") || !strings.Contains(page, "Début de navigation") {
-		t.Fatalf("démarrage après l'ajout du bateau : %s", page)
+	webLea.envoyer("GET", "/nautilink/demarrer", nil)
+	if n := e.compter("SELECT count(*) FROM bateaux b JOIN utilisateurs u ON u.id = b.proprietaire_id WHERE u.email = 'lea@exemple.org' AND b.nom = 'Mon bateau' AND b.type = 'voilier'"); n != 1 {
+		t.Fatalf("bateau par défaut : %d", n)
 	}
 
 	page := web.envoyer("GET", "/nautilink/demarrer", nil).Body.String()

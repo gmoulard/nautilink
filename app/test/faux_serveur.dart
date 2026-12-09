@@ -177,21 +177,23 @@ class FauxServeurNautiLink {
   /// Téléphone associé à chaque bateau (RG-BAT-02).
   List<Map<String, Object?>> _bateauxDuCompte() => [
     for (final b in <Map<String, Object?>>[
-      {
-        'id': 'b1',
-        'nom': 'Alizé',
-        'type': 'voilier',
-        'longueurPieds': 31,
-        'largeurMetres': 3.2,
-        'appareilAssocieId': associations['b1'],
-      },
-      if (!unSeulBateau) {
-        'id': 'b2',
-        'nom': 'Petit Pingouin',
-        'type': 'moteur',
-        'appareilAssocieId':
-            associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
-      },
+      if (!aucunBateau)
+        {
+          'id': 'b1',
+          'nom': 'Alizé',
+          'type': 'voilier',
+          'longueurPieds': 31,
+          'largeurMetres': 3.2,
+          'appareilAssocieId': associations['b1'],
+        },
+      if (!unSeulBateau && !aucunBateau)
+        {
+          'id': 'b2',
+          'nom': 'Petit Pingouin',
+          'type': 'moteur',
+          'appareilAssocieId':
+              associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
+        },
       ...bateauxAjoutes,
     ])
       {
@@ -214,6 +216,9 @@ class FauxServeurNautiLink {
   /// Compte d'un seul bateau, « Alizé » : son nom se modifie sur « Démarrer
   /// navigation » (D-280).
   bool unSeulBateau = false;
+
+  /// Compte sans bateau (RG-NAV-34, D-294).
+  bool aucunBateau = false;
 
   Map<String, Object?> _resultat(Map e) {
     final op = e['operation'] as String;

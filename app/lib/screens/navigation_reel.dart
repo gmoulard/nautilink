@@ -18,7 +18,6 @@ import '../reel/sms.dart';
 import '../reel/sms_navigation.dart';
 import '../reel/telephone.dart';
 import '../theme.dart';
-import 'bateaux.dart' show FicheBateauScreen;
 import 'pied.dart';
 import 'recapitulatif_reel.dart';
 import 'compte_par_defaut.dart';
@@ -142,14 +141,20 @@ Future<void> openStartReel(BuildContext context) async {
   var bateaux = await depot.bateauxPourDemarrer();
   if (!context.mounted) return;
   if (bateaux.isEmpty) {
-    // Compte sans bateau : directement la création de la fiche du bateau,
-    // puis l'écran de démarrage une fois le bateau créé (RG-NAV-34, D-262).
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            FicheBateauScreen(depot: depot, fermerApresCreation: true),
-      ),
-    );
+    // Compte sans bateau : « Mon bateau » (voilier) créé d'office, puis
+    // l'écran de démarrage (RG-NAV-34, D-294).
+    try {
+      await depot.enregistrerBateau(null, {
+        'nom': 'Mon bateau',
+        'type': 'voilier',
+      });
+    } catch (e) {
+      if (!context.mounted) return;
+      final l = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(messageErreur(l, e))));
+      return;
+    }
     if (!context.mounted) return;
     bateaux = await depot.bateauxPourDemarrer();
     if (!context.mounted || bateaux.isEmpty) return;
