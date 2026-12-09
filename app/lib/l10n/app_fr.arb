@@ -639,6 +639,13 @@
   "boatPhoneOther": "un autre téléphone",
   "boatPhoneNone": "aucun",
   "boatPhoneAssociate": "Associer ce téléphone",
+  "boatDelete": "Supprimer le bateau",
+  "boatDeleteTitle": "Supprimer ce bateau ?",
+  "boatDeleteBody": "Le bateau « {nom} » sera supprimé définitivement.",
+  "@boatDeleteBody": {"placeholders": {"nom": {"type": "String"}}},
+  "boatDeleteTripsTitle": "Supprimer aussi ses navigations ?",
+  "boatDeleteConfirm": "Supprimer",
+  "boatDeleted": "Bateau supprimé.",
 
   "sosYourName": "Votre nom (facultatif)",
   "continueWithoutPassword": "Continuer sans compte",

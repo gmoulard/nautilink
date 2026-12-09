@@ -262,6 +262,56 @@ void main() {
     expect(find.byKey(const Key('boat-associate')), findsNothing);
   });
 
+  testWidgets('« Supprimer le bateau » : confirmation, puis seconde '
+      'confirmation s'il a des navigations (RG-BAT-07, D-297)', (tester) async {
+    final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));
+    serveur.navigationsDuBateau.add('b1');
+    await parametres(tester);
+
+    Future<void> ouvrirFiche(String id) async {
+      await voir(tester, 'boat-$id');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('boat-$id')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('boat-delete')),
+        200,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // Sans navigation : une confirmation, annulable.
+    await ouvrirFiche('b2');
+    await tester.tap(find.byKey(const Key('boat-delete')));
+    await tester.pumpAndSettle();
+    expect(find.text('Supprimer ce bateau ?'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(serveur.bateauxSupprimes, isEmpty);
+    await tester.tap(find.byKey(const Key('boat-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('boat-delete-confirm')));
+    await tester.pumpAndSettle();
+    expect(serveur.bateauxSupprimes, {'b2'});
+    expect(find.text('Bateau supprimé.'), findsOneWidget);
+    expect(find.byKey(const Key('boat-b2')), findsNothing);
+
+    // Avec navigations : le serveur demande une seconde confirmation.
+    await ouvrirFiche('b1');
+    await tester.tap(find.byKey(const Key('boat-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('boat-delete-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Supprimer aussi ses navigations ?'), findsOneWidget);
+    expect(find.textContaining('2 navigation(s)'), findsOneWidget);
+    expect(serveur.bateauxSupprimes, {'b2'});
+    await tester.tap(find.byKey(const Key('boat-delete-confirm')));
+    await tester.pumpAndSettle();
+    expect(serveur.bateauxSupprimes, {'b1', 'b2'});
+    expect(serveur.appels, contains('DELETE /v1/bateaux/b1'));
+  });
+
   testWidgets('menu ⋮ en anglais : plus de « My account » (D-252)', (
     tester,
   ) async {

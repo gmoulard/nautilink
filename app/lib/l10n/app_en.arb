@@ -555,6 +555,13 @@
   "boatPhoneOther": "another phone",
   "boatPhoneNone": "none",
   "boatPhoneAssociate": "Pair this phone",
+  "boatDelete": "Delete the boat",
+  "boatDeleteTitle": "Delete this boat?",
+  "boatDeleteBody": "The boat “{nom}” will be permanently deleted.",
+  "@boatDeleteBody": {"placeholders": {"nom": {"type": "String"}}},
+  "boatDeleteTripsTitle": "Delete its trips too?",
+  "boatDeleteConfirm": "Delete",
+  "boatDeleted": "Boat deleted.",
 
   "sosYourName": "Your name (optional)",
   "continueWithoutPassword": "Continue without an account",

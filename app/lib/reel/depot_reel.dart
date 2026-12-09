@@ -1380,6 +1380,22 @@ class DepotReel extends Depot {
     return BateauNl.depuisJson(r) ?? _bateaux.firstWhere((b) => b.id == id);
   }
 
+  /// « Supprimer le bateau » (`DELETE /v1/bateaux/{id}`, RG-BAT-07) : sans
+  /// [avecNavigations], le serveur refuse un bateau qui a des navigations
+  /// (`confirmation_requise`, message à montrer) ; avec, elles sont
+  /// supprimées avec lui. Lève [ErreurApi] ou [HorsConnexion].
+  Future<void> supprimerBateau(
+    String id, {
+    bool avecNavigations = false,
+  }) async {
+    await api.appel(
+      'DELETE',
+      '/v1/bateaux/$id',
+      parametres: avecNavigations ? {'avecNavigations': 'true'} : null,
+    );
+    await actualiser();
+  }
+
   /// Photo du bateau lue sur le serveur ; vide sans photo ou hors connexion.
   Future<Uint8List?> photoBateau(String id) async {
     try {

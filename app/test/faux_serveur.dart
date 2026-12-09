@@ -195,7 +195,7 @@ class FauxServeurNautiLink {
               associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
         },
       ...bateauxAjoutes,
-    ])
+    ].where((b) => !bateauxSupprimes.contains(b['id'])))
       {
         ...b,
         ...?modifsBateaux[b['id']],
@@ -208,6 +208,11 @@ class FauxServeurNautiLink {
   /// Bateaux créés (`POST /v1/bateaux`) et champs modifiés
   /// (`PATCH /v1/bateaux/{id}`) depuis « Paramètres » (RG-BAT-06).
   final bateauxAjoutes = <Map<String, Object?>>[];
+
+  /// Bateaux supprimés (`DELETE /v1/bateaux/{id}`, RG-BAT-07) et ceux qui
+  /// ont des navigations (suppression refusée sans confirmation).
+  final bateauxSupprimes = <String>{};
+  final navigationsDuBateau = <String>{};
   final modifsBateaux = <String, Map<String, Object?>>{};
   final photosBateaux = <String, List<int>>{};
 
@@ -607,6 +612,19 @@ class FauxServeurNautiLink {
               200,
               headers: {'content-type': 'image/jpeg'},
             );
+    }
+    if (r.method == 'DELETE' && chemin.startsWith('/v1/bateaux/')) {
+      final id = chemin.split('/')[3];
+      if (navigationsDuBateau.contains(id) &&
+          r.url.queryParameters['avecNavigations'] != 'true') {
+        return erreur(
+          409,
+          'confirmation_requise',
+          'Ce bateau a 2 navigation(s) : confirmez pour les supprimer avec lui.',
+        );
+      }
+      bateauxSupprimes.add(id);
+      return http.Response('', 204);
     }
     if (r.method == 'PATCH' && chemin.startsWith('/v1/bateaux/')) {
       final id = chemin.split('/')[3];

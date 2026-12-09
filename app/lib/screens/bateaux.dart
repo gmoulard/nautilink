@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../depot/modeles.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/api.dart' show ErreurApi;
 import '../reel/depot_reel.dart';
 import '../theme.dart';
 import 'connexion.dart' show messageErreur;
@@ -250,6 +251,61 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
     }
   }
 
+  Future<bool> _confirmer(String titre, String corps) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(titre),
+        content: Text(corps),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            key: const Key('boat-delete-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.boatDeleteConfirm),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
+  /// « Supprimer le bateau » (RG-BAT-07) : confirmation, puis, si le bateau
+  /// a des navigations (`confirmation_requise`), seconde confirmation qui
+  /// annonce leur suppression.
+  Future<void> _supprimer() async {
+    final l = AppLocalizations.of(context);
+    final b = _bateau;
+    if (b == null) return;
+    if (!await _confirmer(l.boatDeleteTitle, l.boatDeleteBody(b.nom))) return;
+    setState(() {
+      _occupe = true;
+      _erreur = null;
+    });
+    try {
+      try {
+        await widget.depot.supprimerBateau(b.id);
+      } on ErreurApi catch (e) {
+        if (e.code != 'confirmation_requise') rethrow;
+        if (!mounted) return;
+        if (!await _confirmer(l.boatDeleteTripsTitle, e.message)) return;
+        await widget.depot.supprimerBateau(b.id, avecNavigations: true);
+      }
+      if (!mounted) return;
+      final messager = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messager.showSnackBar(SnackBar(content: Text(l.boatDeleted)));
+    } catch (e) {
+      if (mounted) setState(() => _erreur = messageErreur(l, e));
+    } finally {
+      if (mounted) setState(() => _occupe = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -384,6 +440,16 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
                   onPressed: _occupe ? null : _associer,
                 ),
               ),
+            const Divider(height: 32),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('boat-delete'),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l.boatDelete),
+                onPressed: _occupe ? null : _supprimer,
+              ),
+            ),
           ],
           const PiedDePage(),
         ],
