@@ -91,7 +91,7 @@ func TestTextesModeles(t *testing.T) {
 	if page := web.envoyer("GET", base+"/incident", nil).Body.String(); !strings.Contains(page, `data-modele="Avarie sur {bateau} : ">Avarie sur Alizé : </textarea>`) {
 		t.Fatal("page « PAN - Incident » : modèle de l'avarie absent")
 	}
-	if page := web.envoyer("GET", base, nil).Body.String(); strings.Contains(page, `value="incident"`) || !strings.Contains(page, base+`/incident">PAN - Incident</a>`) {
+	if page := web.envoyer("GET", base, nil).Body.String(); strings.Contains(page, `value="incident"`) || !strings.Contains(page, base+`/incident"><svg`) || !strings.Contains(page, `</svg>PAN - Incident</a>`) {
 		t.Fatal("formulaire de note : choix « Incident - avarie » encore présent, ou bouton « PAN - Incident » absent")
 	}
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, map[string]any{"type": "incident", "texte": "Avarie sur Alizé : ",
