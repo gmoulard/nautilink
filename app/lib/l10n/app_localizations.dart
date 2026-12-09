@@ -1121,7 +1121,7 @@ abstract class AppLocalizations {
   /// No description provided for @incidentHint.
   ///
   /// In fr, this message translates to:
-  /// **'Décrivez l\'incident ou l\'avarie'**
+  /// **'Décrivez l\'incident ou l\'avarie (facultatif)'**
   String get incidentHint;
 
   /// No description provided for @incidentAttachment.

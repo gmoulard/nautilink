@@ -212,6 +212,10 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .conduite form { margin: 8px 0; }
 .conduite .ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .conduite form.note-conduite.replie { display: none; }
+.conduite .media-saisie { margin: 8px 0; }
+.conduite .media-saisie[hidden] { display: none; }
+.conduite .media-saisie video { width: 100%; max-height: 60vh; border-radius: var(--rayon); background: #000; }
+.conduite .media-saisie video[hidden] { display: none; }
 #direct-parametres { margin: 0 0 16px; }
 
 /* Page d'une navigation (TODO-6.2). */

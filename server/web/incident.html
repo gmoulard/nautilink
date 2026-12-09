@@ -7,9 +7,9 @@
   {{template "champs-position"}}
   <input type="hidden" name="type" value="incident">
   <p>{{t "Navigation"}}{{t " :"}} <strong>{{.Nom}}</strong></p>
-  <label for="incident-texte">{{t "Texte (obligatoire)"}}</label>
-  <textarea id="incident-texte" name="texte" rows="4" maxlength="4000" required data-modele="{{t "Avarie sur {bateau} : "}}">{{if $.F.texte}}{{$.F.texte}}{{else}}{{t (modeleAvarie .Bateau.Nom)}}{{end}}</textarea>
-  <p class="aide">{{t "Laissé tel quel, le texte proposé compte comme vide : décrivez l'incident ou l'avarie."}}</p>
+  <label for="incident-texte">{{t "Texte (facultatif)"}}</label>
+  <textarea id="incident-texte" name="texte" rows="4" maxlength="4000" data-modele="{{t "Avarie sur {bateau} : "}}">{{if $.F.texte}}{{$.F.texte}}{{else}}{{t (modeleAvarie .Bateau.Nom)}}{{end}}</textarea>
+  <p class="aide">{{t "Laissé tel quel, le texte proposé compte comme vide : l'incident part sans description."}}</p>
   <label for="incident-fichier">{{t "Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative"}}</label>
   <input id="incident-fichier" name="fichier" type="file" accept="image/jpeg,audio/mp4,audio/x-m4a,.m4a">
   <button class="sos" type="submit">{{t "Envoyer l'incident"}}</button>

@@ -149,11 +149,8 @@ func validerEvenement(e *evenementJSON, types ...string) error {
 			return errInvalide("Fichier image/jpeg ou audio/mp4.")
 		}
 	case "incident":
-		// Incident ou avarie (RG-JRN-11, D-154) : texte obligatoire, une
+		// Incident ou avarie (RG-JRN-11, D-154) : texte facultatif, une
 		// photo ou une note vocale facultative (une pièce jointe, D-165).
-		if e.Texte == nil {
-			return errInvalide("Décrivez l'incident ou l'avarie.")
-		}
 		if e.Fichier != nil && e.Fichier.TypeMedia != "image/jpeg" && e.Fichier.TypeMedia != "audio/mp4" {
 			return errInvalide("Fichier image/jpeg ou audio/mp4.")
 		}
@@ -925,14 +922,12 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	if err != nil {
 		return 0, e, err
 	}
-	if e.Type == "incident" { // RG-JRN-11, D-211 : le texte modèle seul compte comme vide
+	if e.Type == "incident" { // RG-JRN-11, D-211 : le texte modèle seul compte comme vide, texte facultatif
 		nom, err := a.nomBateau(ctx, n.bateau)
 		if err != nil {
 			return 0, e, err
 		}
-		if e.Texte = sansModele(e.Texte, modeleAvarie(nom)); e.Texte == nil {
-			return 0, e, errInvalide("Décrivez l'incident ou l'avarie.")
-		}
+		e.Texte = sansModele(e.Texte, modeleAvarie(nom))
 	}
 	var emp []byte
 	var nav string
@@ -1501,14 +1496,12 @@ func (a *app) modifierTexteEvenement(ctx context.Context, utilisateur, navID, id
 	if err != nil {
 		return evenementJSON{}, err
 	}
-	if typ == "incident" { // texte obligatoire, modèle seul compté comme vide (RG-JRN-11, D-211)
+	if typ == "incident" { // texte facultatif, modèle seul compté comme vide (RG-JRN-11, D-211)
 		nom, err := a.nomBateau(ctx, n.bateau)
 		if err != nil {
 			return evenementJSON{}, err
 		}
-		if sansModele(texte, modeleAvarie(nom)) == nil {
-			return evenementJSON{}, errInvalide("Décrivez l'incident ou l'avarie.")
-		}
+		texte = sansModele(texte, modeleAvarie(nom))
 	}
 	if _, err := a.b.pool.Exec(ctx, `UPDATE evenements SET texte = $2, modification = nextval('modifications')
 		WHERE id = $1`, id, texteOuNul(texte)); err != nil {

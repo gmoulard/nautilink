@@ -463,7 +463,7 @@ void main() {
   );
 
   testWidgets(
-    '« PAN - Incident » à côté de « SOS - Mayday » : texte obligatoire, photo facultative, SMS (TODO-5.11, TODO-5.32, RG-JRN-11, D-165, D-225)',
+    '« PAN - Incident » à côté de « SOS - Mayday » : texte et photo facultatifs, SMS (TODO-5.11, TODO-5.32, RG-JRN-11, D-165, D-225)',
     (tester) async {
       await naviguer(tester);
       // D-225 : plus de choix « Incident - avarie » dans la fenêtre de NOTE.
@@ -473,7 +473,8 @@ void main() {
       await toucher(tester, 'Annuler');
       await toucher(tester, 'PAN - Incident');
       // RG-JRN-11, D-211 : texte modèle, curseur à la fin ; laissé seul, il
-      // compte comme vide : pas d'envoi, la fenêtre reste ouverte.
+      // compte comme vide, et le texte est facultatif : l'incident part sans
+      // texte (RG-JRN-11).
       final note = tester.widget<TextField>(find.byKey(const Key('note-text')));
       expect(note.controller!.text, 'Avarie sur Alizé : ');
       expect(
@@ -481,8 +482,10 @@ void main() {
         'Avarie sur Alizé : '.length,
       );
       await toucher(tester, 'Valider l\'envoi');
-      expect(find.byKey(const Key('note-text')), findsOneWidget);
-      expect(evenements(), isEmpty);
+      expect(find.text('Incident - avarie envoyé'), findsOneWidget);
+      await toucher(tester, 'OK');
+      expect(evenements().single['texte'], isNull);
+      await toucher(tester, 'PAN - Incident');
       await tester.enterText(
         find.byKey(const Key('note-text')),
         'Voie d\'eau au presse-étoupe',
@@ -511,10 +514,11 @@ void main() {
       await toucher(tester, 'OK');
 
       final evts = evenements();
-      expect(evts.map((e) => e['type']), ['incident', 'incident']);
-      expect(evts[0]['texte'], 'Voie d\'eau au presse-étoupe');
-      expect(evts[0]['fichier'], isNull);
-      expect((evts[1]['fichier'] as Map)['typeMedia'], 'image/jpeg');
+      expect(evts.map((e) => e['type']), ['incident', 'incident', 'incident']);
+      expect(evts[0]['texte'], isNull);
+      expect(evts[1]['texte'], 'Voie d\'eau au presse-étoupe');
+      expect(evts[1]['fichier'], isNull);
+      expect((evts[2]['fichier'] as Map)['typeMedia'], 'image/jpeg');
       expect(serveur.fichiers.length, 1);
     },
   );

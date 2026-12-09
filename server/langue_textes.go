@@ -346,6 +346,22 @@ var anglais = map[string]string{
 	"Démarrer sans position":       "Start without a position",
 	"Annuler":                      "Cancel",
 
+	// Photo à la caméra et note vocale au micro (Application web)
+
+	"Prendre la photo": "Take the photo",
+
+	"Démarrer l'enregistrement": "Start recording",
+
+	"Arrêter et envoyer": "Stop and send",
+
+	"Caméra inaccessible : autorisez-la dans votre navigateur Internet.": "Camera unavailable: allow it in your web browser.",
+
+	"Micro inaccessible : autorisez-le dans votre navigateur Internet.": "Microphone unavailable: allow it in your web browser.",
+
+	"Votre navigateur Internet n'enregistre pas en AAC (.m4a) : essayez Safari ou Chrome récent.": "Your web browser cannot record in AAC (.m4a): try Safari or a recent Chrome.",
+
+	"Enregistrement en cours (1 minute au plus)": "Recording (1 minute at most)",
+
 	// SOS, incident, conduite après un SOS
 	"Envoyer un SOS - Mayday ?": "Send an SOS - Mayday?",
 	"Vos amis dont l'e-mail est connu recevront un e-mail avec votre position, si votre navigateur Internet la donne,":      "Your friends whose e-mail is known will receive an e-mail with your position, if your web browser gives it,",
@@ -357,9 +373,9 @@ var anglais = map[string]string{
 	"Confirmer le SOS": "Confirm the SOS",
 	"PAN - Incident":   "PAN - Incident",
 	"L'incident ou l'avarie entre au journal de bord, mis en évidence, et part par e-mail à vos amis cochés « E-mail » de la navigation, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web.": "The incident or damage goes into the logbook, highlighted, and is sent by e-mail to the trip's friends ticked “E-mail”, with your position if your web browser gives it. No text message is sent from the web app.",
-	"Texte (obligatoire)":    "Text (required)",
+	"Texte (facultatif)":     "Text (optional)",
 	"Avarie sur {bateau} : ": "Damage on {bateau}: ",
-	"Laissé tel quel, le texte proposé compte comme vide : décrivez l'incident ou l'avarie.": "Left as is, the suggested text counts as empty: describe the incident or damage.",
+	"Laissé tel quel, le texte proposé compte comme vide : l'incident part sans description.": "Left as is, the suggested text counts as empty: the incident is sent without a description.",
 	"Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative":                  "Photo (JPEG) or voice note (AAC .m4a, 1 minute at most), optional",
 	"Envoyer l'incident": "Send the incident",
 	"Position du SOS":    "SOS position",
@@ -610,7 +626,6 @@ var anglais = map[string]string{
 	"Une photo est un fichier image/jpeg.":                                                 "A photo is an image/jpeg file.",
 	"Une note vocale est un fichier audio/mp4.":                                            "A voice note is an audio/mp4 file.",
 	"Fichier image/jpeg ou audio/mp4.":                                                     "image/jpeg or audio/mp4 file.",
-	"Décrivez l'incident ou l'avarie.":                                                     "Describe the incident or damage.",
 	"Cette navigation n'est pas l'une des vôtres.":                                         "This trip is not one of yours.",
 	"Chef de bord : 200 caractères au plus.":                                               "Skipper in charge: 200 characters at most.",
 	"Identifiant de navigation invalide.":                                                  "Invalid trip identifier.",

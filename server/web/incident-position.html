@@ -1,0 +1,17 @@
+{{template "haut" .}}
+<h1>{{t "Position de l'incident"}}</h1>
+{{with .D}}
+<div class="carte alertes">
+<p>{{t "Votre incident est parti sans la position de votre navigateur Internet, avec la dernière position connue de la navigation s'il y en a une. Choisissez votre position sur la carte : elle part comme une position manuelle, marquée « choisie sur la carte » dans le journal de bord et les e-mails."}}</p>
+{{if .Cause}}<p class="erreur">{{t .Cause}}</p>{{end}}
+<form method="post" action="{{$.Base}}/navigations/{{.ID}}/position">
+  <input type="hidden" name="decalage">
+  <p>{{t "Bateau"}}{{t " :"}} <strong>{{.Bateau}}</strong></p>
+  {{template "choix-carte" .Choix}}
+  <button class="sos" type="submit">{{t "Envoyer cette position"}}</button>
+</form>
+<p><a class="lien" href="{{$.Base}}/navigations/{{.ID}}">{{t "Plus tard"}}</a></p>
+</div>
+{{end}}
+<script src="{{$.Base}}/static/conduite.js"></script>
+{{template "bas" .}}

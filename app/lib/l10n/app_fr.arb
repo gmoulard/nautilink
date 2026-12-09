@@ -194,7 +194,7 @@
   "noteTitle": "Note",
   "noteHint": "Votre note",
   "noteSent": "Note envoyée",
-  "incidentHint": "Décrivez l'incident ou l'avarie",
+  "incidentHint": "Décrivez l'incident ou l'avarie (facultatif)",
   "incidentAttachment": "Pièce jointe (facultative)",
   "attachmentNone": "Aucune",
   "attachmentPhoto": "Photo",

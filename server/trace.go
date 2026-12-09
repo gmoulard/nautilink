@@ -226,6 +226,9 @@ func (a *app) emailsIncident(ctx context.Context, navigation string, e evenement
 		gras := []string{enLangue(l, "INCIDENT - AVARIE signalé par ", "INCIDENT OR DAMAGE reported by ") + i.navigateur +
 			enLangue(l, " sur le bateau ", " on the boat ") + i.bateau + enLangue(l, ", le ", ", on ") +
 			heureEnvoyee(e.HeureAcquisition, i.decalage, true) + enLangue(l, " :\n", ":\n") + texte}
+		if texte == "" { // texte facultatif (RG-JRN-11)
+			gras[0] = strings.TrimRight(gras[0], " :\n") + "."
+		}
 		var suite []string
 		if e.Fichier != nil {
 			switch e.Fichier.TypeMedia {

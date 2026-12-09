@@ -1124,8 +1124,8 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
   }
 
   /// Fenêtre de « NOTE » (note) ou de « PAN - Incident » (incident ou avarie,
-  /// D-225) ; pour un incident, texte obligatoire et une pièce jointe
-  /// facultative, photo ou note vocale (RG-JRN-11, D-165).
+  /// D-225) ; pour un incident, texte et pièce jointe facultatifs,
+  /// photo ou note vocale, photo ou note vocale (RG-JRN-11, D-165).
   Future<({bool incident, String texte, String piece})?> _saisieNote(
     bool avecMedias, {
     bool incident = false,
@@ -1191,11 +1191,11 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
               child: Text(l.cancel),
             ),
             TextButton(
-              // RG-JRN-11 : texte obligatoire, pour une note comme pour un
-              // incident : sans texte, la fenêtre reste ouverte.
+              // RG-JRN-11 : texte obligatoire pour une note, facultatif pour
+              // un incident ; sans texte, la fenêtre d'une note reste ouverte.
               onPressed: () {
                 final texte = sansModele(c.text, modele);
-                if (texte.isEmpty) return;
+                if (texte.isEmpty && !incident) return;
                 Navigator.pop(ctx, (
                   incident: incident,
                   texte: texte,

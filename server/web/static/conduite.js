@@ -354,17 +354,138 @@
     rangeeSaisie.hidden = false;
     formSaisie.classList.add("replie");
     var accepte = fichier.getAttribute("accept");
+    var etiquetteFichier = formSaisie.querySelector('label[for="conduite-fichier"]');
+    var panneau = document.getElementById("media-saisie");
+    var video = document.getElementById("media-video");
+    var etat = document.getElementById("media-etat");
+    var action = document.getElementById("media-action");
+    var annuler = document.getElementById("media-annuler");
+    var flux = null, enregistreur = null, minuteur = null, auDeclic = null;
+
+    // « Note » : texte seul, aucun fichier à choisir.
+    function modeNote(oui) {
+      if (etiquetteFichier) { etiquetteFichier.hidden = oui; }
+      fichier.hidden = oui;
+      if (oui) { fichier.value = ""; }
+    }
+    function fermer() {
+      if (minuteur) { window.clearInterval(minuteur); minuteur = null; }
+      if (enregistreur && enregistreur.state !== "inactive") { enregistreur.onstop = null; try { enregistreur.stop(); } catch (e) {} }
+      enregistreur = null;
+      if (flux) { flux.getTracks().forEach(function (t) { t.stop(); }); flux = null; }
+      video.srcObject = null;
+      panneau.hidden = true;
+      auDeclic = null;
+    }
+    function envoyer(f) {
+      var dt = new DataTransfer();
+      dt.items.add(f);
+      fichier.files = dt.files;
+      fermer();
+      if (formSaisie.requestSubmit) { formSaisie.requestSubmit(); } else { formSaisie.dispatchEvent(new Event("submit", { cancelable: true })); }
+    }
+    function ouvrir(libelle) {
+      panneau.hidden = false;
+      etat.textContent = "";
+      action.textContent = libelle;
+      action.disabled = false;
+    }
+    function selecteurSecours(genre) {
+      fichier.setAttribute("accept", genre === "photo" ? "image/jpeg" : "audio/mp4,audio/x-m4a,.m4a");
+      if (genre === "photo") { fichier.setAttribute("capture", "environment"); } else { fichier.setAttribute("capture", ""); }
+      fichier.click();
+    }
+
+    function photo() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { selecteurSecours("photo"); return; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (f) {
+        flux = f;
+        video.hidden = false;
+        video.srcObject = f;
+        ouvrir(panneau.getAttribute("data-photo"));
+        auDeclic = function () {
+          var l = video.videoWidth, h = video.videoHeight;
+          if (!l || !h) { return; }
+          var e = Math.min(1, 1600 / Math.max(l, h));
+          var c = document.createElement("canvas");
+          c.width = Math.round(l * e);
+          c.height = Math.round(h * e);
+          c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+          c.toBlob(function (b) {
+            if (b) { envoyer(new File([b], "photo.jpg", { type: "image/jpeg" })); }
+          }, "image/jpeg", 0.85);
+        };
+      }).catch(function () {
+        if (/Android|iPhone|iPad/.test(navigator.userAgent)) { selecteurSecours("photo"); return; }
+        ouvrir(panneau.getAttribute("data-photo"));
+        action.disabled = true;
+        etat.textContent = panneau.getAttribute("data-erreur-camera");
+      });
+    }
+
+    function vocal() {
+      var types = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4"];
+      var type = "";
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+        for (var i = 0; i < types.length; i++) { if (MediaRecorder.isTypeSupported(types[i])) { type = types[i]; break; } }
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !type) {
+        video.hidden = true;
+        ouvrir(panneau.getAttribute("data-enregistrer"));
+        action.disabled = true;
+        etat.textContent = panneau.getAttribute("data-erreur-format");
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (f) {
+        flux = f;
+        video.hidden = true;
+        ouvrir(panneau.getAttribute("data-enregistrer"));
+        auDeclic = function () {
+          if (enregistreur) { enregistreur.stop(); return; }
+          var morceaux = [];
+          enregistreur = new MediaRecorder(f, { mimeType: type });
+          enregistreur.ondataavailable = function (e) { if (e.data && e.data.size > 0) { morceaux.push(e.data); } };
+          enregistreur.onstop = function () {
+            envoyer(new File([new Blob(morceaux, { type: "audio/mp4" })], "vocal.m4a", { type: "audio/mp4" }));
+          };
+          enregistreur.start();
+          action.textContent = panneau.getAttribute("data-arreter");
+          var debut = Date.now();
+          function maj() {
+            var s = Math.floor((Date.now() - debut) / 1000);
+            etat.textContent = panneau.getAttribute("data-enregistrement") + " : " + s + " s";
+            if (s >= 60 && enregistreur) { enregistreur.stop(); }
+          }
+          maj();
+          minuteur = window.setInterval(maj, 500);
+        };
+      }).catch(function () {
+        ouvrir(panneau.getAttribute("data-enregistrer"));
+        action.disabled = true;
+        etat.textContent = panneau.getAttribute("data-erreur-micro");
+      });
+    }
+
+    if (panneau) {
+      action.addEventListener("click", function () { if (auDeclic) { auDeclic(); } });
+      annuler.addEventListener("click", fermer);
+    }
     Array.prototype.forEach.call(rangeeSaisie.querySelectorAll("button[data-saisie]"), function (b) {
       b.addEventListener("click", function () {
         var genre = b.getAttribute("data-saisie");
+        if (panneau) { fermer(); }
+        fichier.setAttribute("accept", accepte);
+        fichier.removeAttribute("capture");
         if (genre === "note") {
+          modeNote(true);
           formSaisie.classList.remove("replie");
-          fichier.setAttribute("accept", accepte);
           texteSaisie.focus();
           return;
         }
-        fichier.setAttribute("accept", genre === "photo" ? "image/jpeg" : "audio/mp4,audio/x-m4a,.m4a");
-        fichier.click();
+        modeNote(false);
+        if (!panneau) { selecteurSecours(genre); return; }
+        formSaisie.classList.add("replie");
+        if (genre === "photo") { photo(); } else { vocal(); }
       });
     });
     fichier.addEventListener("change", function () {

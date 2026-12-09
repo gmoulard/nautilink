@@ -57,6 +57,19 @@
   <button type="button" class="compact" data-saisie="photo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>{{t "Photo"}}</button>
   <button type="button" class="compact" data-saisie="vocal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>{{t "Vocal"}}</button>
 </div>
+<div class="media-saisie" id="media-saisie" hidden
+  data-photo="{{t "Prendre la photo"}}" data-enregistrer="{{t "Démarrer l'enregistrement"}}" data-arreter="{{t "Arrêter et envoyer"}}"
+  data-erreur-camera="{{t "Caméra inaccessible : autorisez-la dans votre navigateur Internet."}}"
+  data-erreur-micro="{{t "Micro inaccessible : autorisez-le dans votre navigateur Internet."}}"
+  data-erreur-format="{{t "Votre navigateur Internet n'enregistre pas en AAC (.m4a) : essayez Safari ou Chrome récent."}}"
+  data-enregistrement="{{t "Enregistrement en cours (1 minute au plus)"}}">
+  <video id="media-video" autoplay playsinline muted></video>
+  <p class="aide" id="media-etat" role="status" aria-live="polite"></p>
+  <div class="rangee">
+    <button type="button" id="media-action"></button>
+    <button type="button" id="media-annuler" class="secondaire">{{t "Annuler"}}</button>
+  </div>
+</div>
 <form class="avec-position note-conduite" id="conduite" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/conduite" enctype="multipart/form-data">
   {{template "champs-position"}}
   <label for="conduite-texte">{{t "Note"}}</label>

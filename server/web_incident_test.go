@@ -45,7 +45,7 @@ func TestIncidentAPI(t *testing.T) {
 	id, _, _ := e.naviguer(nav, bateau, tel, t0, nil)
 	sans := uuid(t)
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+sans, nav, map[string]any{"type": "incident",
-		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 422 {
+		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 201 { // texte facultatif
 		t.Fatalf("incident sans texte : %d", code)
 	}
 	inc := uuid(t)
@@ -58,7 +58,7 @@ func TestIncidentAPI(t *testing.T) {
 	if code := e.fichier("PUT", inc, nav, "image/jpeg", jpegEssai); code != 204 && code != 201 && code != 200 {
 		t.Fatalf("photo de l'incident : %d", code)
 	}
-	if code, _ := e.appel("PATCH", "/navigations/"+id+"/evenements/"+inc, nav, map[string]any{"texte": ""}); code != 422 {
+	if code, _ := e.appel("PATCH", "/navigations/"+id+"/evenements/"+inc, nav, map[string]any{"texte": ""}); code != 200 {
 		t.Fatalf("incident vidé de son texte : %d", code)
 	}
 	web := e.webConnecte("nav@exemple.org")
@@ -94,12 +94,11 @@ func TestTextesModeles(t *testing.T) {
 	if page := web.envoyer("GET", base, nil).Body.String(); strings.Contains(page, `value="incident"`) || !strings.Contains(page, base+`/incident"><svg`) || !strings.Contains(page, `</svg>PAN - Incident</a>`) {
 		t.Fatal("formulaire de note : choix « Incident - avarie » encore présent, ou bouton « PAN - Incident » absent")
 	}
-	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, map[string]any{"type": "incident", "texte": "Avarie sur Alizé : ",
-		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 422 {
-		t.Fatalf("incident avec le modèle seul (API) : %d", code)
+	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, map[string]any{"type": "incident", "texte": "Avarie sur Alizé : ",
+		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 201 || r["texte"] != nil { // texte facultatif
+		t.Fatalf("incident avec le modèle seul (API) : %d %v", code, r)
 	}
-	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident", "texte": "Avarie sur Alizé :"}, nil); rec.Code != 422 ||
-		!strings.Contains(rec.Body.String(), "Décrivez l&#39;incident ou l&#39;avarie.") {
+	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident", "texte": "Avarie sur Alizé :"}, nil); rec.Code != 303 {
 		t.Fatalf("incident avec le modèle seul (Web) : %d", rec.Code)
 	}
 	inc := uuid(t)
@@ -107,7 +106,7 @@ func TestTextesModeles(t *testing.T) {
 		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 201 || r["texte"] != "Avarie sur Alizé : safran" {
 		t.Fatalf("incident complété : %d %v", code, r)
 	}
-	if code, _ := e.appel("PATCH", "/navigations/"+id+"/evenements/"+inc, nav, map[string]any{"texte": "Avarie sur Alizé : "}); code != 422 {
+	if code, _ := e.appel("PATCH", "/navigations/"+id+"/evenements/"+inc, nav, map[string]any{"texte": "Avarie sur Alizé : "}); code != 200 {
 		t.Fatalf("incident ramené au modèle : %d", code)
 	}
 

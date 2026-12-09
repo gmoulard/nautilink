@@ -200,8 +200,7 @@ func TestDemarrageWeb(t *testing.T) {
 		!strings.Contains(page, `name="type" value="incident"`) || !strings.Contains(page, ">Avarie sur ") || !strings.Contains(page, "Envoyer l'incident") {
 		t.Fatalf("page « PAN - Incident » : %s", page)
 	}
-	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident"}, nil); rec.Code != 422 ||
-		!strings.Contains(rec.Body.String(), "<h1>PAN - Incident</h1>") || !strings.Contains(rec.Body.String(), "Décrivez l&#39;incident") {
+	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident"}, nil); rec.Code != 303 { // texte facultatif (RG-JRN-11)
 		t.Fatalf("incident sans texte : %d", rec.Code)
 	}
 	for typ, nombre := range map[string]int{"position_automatique": 1, "position_manuelle": 1, "incident": 1} {

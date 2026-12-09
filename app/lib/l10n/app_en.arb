@@ -181,7 +181,7 @@
   "noteTitle": "Note",
   "noteHint": "Your note",
   "noteSent": "Note sent",
-  "incidentHint": "Describe the incident or damage",
+  "incidentHint": "Describe the incident or damage (optional)",
   "incidentAttachment": "Attachment (optional)",
   "attachmentNone": "None",
   "attachmentPhoto": "Photo",

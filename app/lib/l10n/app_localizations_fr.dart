@@ -585,7 +585,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteSent => 'Note envoyée';
 
   @override
-  String get incidentHint => 'Décrivez l\'incident ou l\'avarie';
+  String get incidentHint => 'Décrivez l\'incident ou l\'avarie (facultatif)';
 
   @override
   String get incidentAttachment => 'Pièce jointe (facultative)';

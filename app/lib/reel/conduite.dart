@@ -972,7 +972,7 @@ class ConduiteNavigation extends ChangeNotifier {
   );
 
   /// Incident ou avarie, bouton « PAN - Incident » (RG-JRN-11, D-154, D-225,
-  /// D-165) : texte obligatoire, une photo ou une note vocale facultative.
+  /// D-165) : texte facultatif, une photo ou une note vocale facultative.
   Future<EtatEnvoi> incident(
     String texte, {
     String? id,

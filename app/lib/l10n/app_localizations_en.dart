@@ -580,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteSent => 'Note sent';
 
   @override
-  String get incidentHint => 'Describe the incident or damage';
+  String get incidentHint => 'Describe the incident or damage (optional)';
 
   @override
   String get incidentAttachment => 'Attachment (optional)';
