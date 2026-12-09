@@ -10,6 +10,7 @@ type donneesBateaux struct {
 	Bateaux   []bateauJSON
 	Fiche     bateauJSON
 	Appareils []appareilJSON
+	NbNav     int // navigations du bateau, supprimées avec lui (RG-BAT-05)
 }
 
 var formulaireFiche = map[string]string{"nom": "texte", "type": "texte", "immatriculation": "texte",
@@ -44,7 +45,11 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 		if saisie != nil {
 			b = *saisie
 		}
-		d.Titre, d.D = b.Nom, donneesBateaux{Fiche: b, Appareils: ap}
+		nb, _, err := a.nombreNavigations(r.Context(), b.ID)
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = b.Nom, donneesBateaux{Fiche: b, Appareils: ap, NbNav: nb}
 		a.rendre(w, "bateau.html", d)
 		return nil
 	}
@@ -104,6 +109,17 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })
 		}
 		http.Redirect(w, r, c+"/bateaux/"+r.PathValue("id")+"?ok=associe", http.StatusSeeOther)
+		return nil
+	}))
+	mux.HandleFunc("POST "+c+"/bateaux/{id}/suppression", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		err := errInvalide("Cochez la case pour confirmer la suppression du bateau.")
+		if r.FormValue("confirmation") != "" {
+			err = a.supprimerBateau(r.Context(), s.utilisateur, r.PathValue("id"), true)
+		}
+		if err != nil {
+			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })
+		}
+		http.Redirect(w, r, c+"/bateaux?ok=bateau_supprime", http.StatusSeeOther)
 		return nil
 	}))
 }

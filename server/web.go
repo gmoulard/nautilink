@@ -99,6 +99,7 @@ var messages = map[string]string{
 	"deconnecte":      "Vous êtes déconnecté.",
 	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
 	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",
+	"bateau_supprime": "Bateau supprimé.",
 	"renvoyee":        "Nouvelle invitation envoyée, valable un mois.",
 }
 

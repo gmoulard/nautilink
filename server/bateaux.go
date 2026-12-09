@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -243,6 +244,38 @@ func (a *app) bateauDuProprietaire(ctx context.Context, utilisateur, id string) 
 	return b, err
 }
 
+// nombreNavigations : navigations du bateau, en cours ou terminées (corbeille
+// comprise), et nombre de celles en cours.
+func (a *app) nombreNavigations(ctx context.Context, bateau string) (total, enCours int, err error) {
+	err = a.b.pool.QueryRow(ctx, "SELECT count(*), count(*) FILTER (WHERE fin_enregistree IS NULL) FROM navigations WHERE bateau_id = $1",
+		bateau).Scan(&total, &enCours)
+	return
+}
+
+// supprimerBateau : suppression définitive d'un bateau par son propriétaire
+// (RG-BAT-05, D-295). Si le bateau a des navigations, elles sont supprimées
+// avec lui (journaux, positions, fichiers, alertes SOS : ON DELETE CASCADE),
+// mais seulement avec la confirmation avecNavigations ; sans elle, le serveur
+// répond confirmation_requise. Une navigation en cours bloque la suppression.
+func (a *app) supprimerBateau(ctx context.Context, utilisateur, id string, avecNavigations bool) error {
+	if _, err := a.bateauDuProprietaire(ctx, utilisateur, id); err != nil {
+		return err
+	}
+	total, enCours, err := a.nombreNavigations(ctx, id)
+	if err != nil {
+		return err
+	}
+	if enCours > 0 {
+		return &erreurAPI{http.StatusConflict, "navigation_en_cours", "Une navigation est en cours sur ce bateau : terminez-la avant de le supprimer.", 0}
+	}
+	if total > 0 && !avecNavigations {
+		return &erreurAPI{http.StatusConflict, "confirmation_requise",
+			fmt.Sprintf("Ce bateau a %d navigation(s) : confirmez pour les supprimer avec lui.", total), 0}
+	}
+	_, err = a.b.pool.Exec(ctx, "DELETE FROM bateaux WHERE id = $1 AND proprietaire_id = $2", id, utilisateur)
+	return err
+}
+
 // peutDemarrer : seul le propriétaire d'un bateau démarre une navigation avec
 // ce bateau (RG-CPT-05) ; servira au démarrage des navigations (TODO-4.5).
 func (a *app) peutDemarrer(ctx context.Context, utilisateur, bateau string) (bool, error) {
@@ -441,6 +474,13 @@ func (a *app) routesBateaux(mux *http.ServeMux, v string) {
 			return err
 		}
 		ecrireJSON(w, http.StatusOK, b)
+		return nil
+	}))
+	mux.HandleFunc("DELETE "+v+"/bateaux/{bateauId}", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		if err := a.supprimerBateau(r.Context(), s.utilisateur, r.PathValue("bateauId"), r.URL.Query().Get("avecNavigations") == "true"); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
 	mux.HandleFunc("PUT "+v+"/bateaux/{bateauId}/photo", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {

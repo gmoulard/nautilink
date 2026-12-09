@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 const (
@@ -203,5 +204,72 @@ func TestPagesWebBateaux(t *testing.T) {
 		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
 	if rec := n2.envoyer("GET", fiche, nil); rec.Code != 404 {
 		t.Fatalf("fiche d'un autre compte : %d", rec.Code)
+	}
+}
+
+// RG-BAT-07, D-297 : suppression d'un bateau, confirmée s'il a des navigations.
+func TestSupprimerBateau(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("marin@exemple.org", "Marin", "Alizé")
+	autre := e.compte("autre@exemple.org", "Autre")
+	_, vide := e.appel("POST", "/bateaux", nav, map[string]any{"nom": "Vide", "type": "voilier"})
+	idVide := vide["id"].(string)
+
+	// Un autre compte ne voit pas le bateau.
+	if code, _ := e.appel("DELETE", "/bateaux/"+bateau, autre, nil); code != 404 {
+		t.Fatalf("autre compte : %d", code)
+	}
+	// Sans navigation : supprimé sans autre confirmation côté serveur.
+	if code, _ := e.appel("DELETE", "/bateaux/"+idVide, nav, nil); code != 204 {
+		t.Fatalf("bateau sans navigation : %d", code)
+	}
+	if code, _ := e.appel("GET", "/bateaux/"+idVide, nav, nil); code != 404 {
+		t.Fatalf("bateau encore là : %d", code)
+	}
+	// Navigation en cours : refus, même confirmé.
+	d := demarrage(bateau, tel, time.Now().Add(-time.Hour), 47.7, -3.3)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	idNav := uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+idNav, nav, d); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	if code, r := e.appel("DELETE", "/bateaux/"+bateau+"?avecNavigations=true", nav, nil); code != 409 || r["code"] != "navigation_en_cours" {
+		t.Fatalf("navigation en cours : %d %v", code, r)
+	}
+	// Navigation terminée : confirmation exigée, puis tout part avec le bateau.
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET fin_enregistree = now() WHERE id = $1", idNav); err != nil {
+		t.Fatal(err)
+	}
+	if code, r := e.appel("DELETE", "/bateaux/"+bateau, nav, nil); code != 409 || r["code"] != "confirmation_requise" {
+		t.Fatalf("sans confirmation : %d %v", code, r)
+	}
+	if code, _ := e.appel("DELETE", "/bateaux/"+bateau+"?avecNavigations=true", nav, nil); code != 204 {
+		t.Fatalf("avec confirmation : %d", code)
+	}
+	var n int
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT count(*) FROM navigations WHERE id = $1", idNav).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("navigation restante : %d %v", n, err)
+	}
+}
+
+func TestPageWebSupprimerBateau(t *testing.T) {
+	e := nouvelEssai(t)
+	n := e.navigateur()
+	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
+		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+	rec := n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier"})
+	fiche := strings.Split(rec.Header().Get("Location"), "?")[0]
+	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), "Je confirme la suppression du bateau") {
+		t.Fatalf("fiche sans suppression : %s", rec.Body.String())
+	}
+	if rec := n.envoyer("POST", fiche+"/suppression", nil); rec.Code != 422 {
+		t.Fatalf("sans case cochée : %d", rec.Code)
+	}
+	rec = n.envoyer("POST", fiche+"/suppression", map[string]string{"confirmation": "1"})
+	if rec.Code != 303 || !strings.Contains(rec.Header().Get("Location"), "ok=bateau_supprime") {
+		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
+	}
+	if rec := n.envoyer("GET", fiche, nil); rec.Code != 404 {
+		t.Fatalf("fiche après suppression : %d", rec.Code)
 	}
 }

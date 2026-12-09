@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.22
+  version: 0.2.23
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -564,6 +564,18 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Bateau'}
         '403': {$ref: '#/components/responses/Interdit'}
+    delete:
+      tags: [Appareils et bateaux]
+      summary: 'Supprimer le bateau (propriétaire seulement).'
+      description: 'Suppression définitive. Si le bateau a des navigations, elles sont supprimées avec lui (journaux, positions, fichiers, alertes SOS), à condition que `avecNavigations=true` soit envoyé ; sinon 409 `confirmation_requise`. Une navigation en cours : 409 `navigation_en_cours`.'
+      x-regles: [RG-BAT-07, RG-CPT-04]
+      parameters:
+        - {name: avecNavigations, in: query, required: false, schema: {type: boolean, default: false}, description: 'Confirme la suppression des navigations du bateau.'}
+      responses:
+        '204': {description: 'Bateau supprimé.'}
+        '403': {$ref: '#/components/responses/Interdit'}
+        '404': {$ref: '#/components/responses/Introuvable'}
+        '409': {description: 'confirmation_requise (le bateau a des navigations) ou navigation_en_cours.'}
   /v1/bateaux/{bateauId}/photo:
     parameters:
       - {$ref: '#/components/parameters/BateauId'}
