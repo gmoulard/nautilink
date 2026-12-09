@@ -1950,6 +1950,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boatPhoneAssociate => 'Associer ce téléphone';
 
   @override
+  String get boatDelete => 'Supprimer le bateau';
+
+  @override
+  String get boatDeleteTitle => 'Supprimer ce bateau ?';
+
+  @override
+  String boatDeleteBody(String nom) {
+    return 'Le bateau « $nom » sera supprimé définitivement.';
+  }
+
+  @override
+  String get boatDeleteTripsTitle => 'Supprimer aussi ses navigations ?';
+
+  @override
+  String get boatDeleteConfirm => 'Supprimer';
+
+  @override
+  String get boatDeleted => 'Bateau supprimé.';
+
+  @override
   String get sosYourName => 'Votre nom (facultatif)';
 
   @override

@@ -3357,6 +3357,42 @@ abstract class AppLocalizations {
   /// **'Associer ce téléphone'**
   String get boatPhoneAssociate;
 
+  /// No description provided for @boatDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le bateau'**
+  String get boatDelete;
+
+  /// No description provided for @boatDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce bateau ?'**
+  String get boatDeleteTitle;
+
+  /// No description provided for @boatDeleteBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le bateau « {nom} » sera supprimé définitivement.'**
+  String boatDeleteBody(String nom);
+
+  /// No description provided for @boatDeleteTripsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer aussi ses navigations ?'**
+  String get boatDeleteTripsTitle;
+
+  /// No description provided for @boatDeleteConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get boatDeleteConfirm;
+
+  /// No description provided for @boatDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bateau supprimé.'**
+  String get boatDeleted;
+
   /// No description provided for @sosYourName.
   ///
   /// In fr, this message translates to:

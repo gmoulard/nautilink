@@ -263,7 +263,7 @@ void main() {
   });
 
   testWidgets('« Supprimer le bateau » : confirmation, puis seconde '
-      'confirmation s'il a des navigations (RG-BAT-07, D-297)', (tester) async {
+      'confirmation avec des navigations (RG-BAT-07, D-297)', (tester) async {
     final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));
     serveur.navigationsDuBateau.add('b1');
     await parametres(tester);

@@ -1939,6 +1939,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boatPhoneAssociate => 'Pair this phone';
 
   @override
+  String get boatDelete => 'Delete the boat';
+
+  @override
+  String get boatDeleteTitle => 'Delete this boat?';
+
+  @override
+  String boatDeleteBody(String nom) {
+    return 'The boat “$nom” will be permanently deleted.';
+  }
+
+  @override
+  String get boatDeleteTripsTitle => 'Delete its trips too?';
+
+  @override
+  String get boatDeleteConfirm => 'Delete';
+
+  @override
+  String get boatDeleted => 'Boat deleted.';
+
+  @override
   String get sosYourName => 'Your name (optional)';
 
   @override
