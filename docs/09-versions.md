@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.63 | 0.0.31 | Site : « Version de développement » sous les boutons des cartes « iPhone » et « Android » au lieu d'une carte à part ([D-291](07-decisions.md#d-291)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.63 | 0.0.30 | Site : carte « Version de développement » dans « Installer », liens vers `nautilink-android.apk` et `nautilink-iphone.ipa` de la dernière release GitHub ([D-291](07-decisions.md#d-291)) ; application 0.5.63 sans changement de code, pour publier une release aux nouveaux noms ([D-290](07-decisions.md#d-290)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.62 | 0.0.29 | Fichiers de l'application renommés : `nautilink-android.apk`, `nautilink-android-<version>-<commit court>.apk`, `nautilink-iphone.ipa`, `nautilink-iphone-<version>-<commit court>.ipa` ; site : la page 404 renvoie les anciens noms vers les nouveaux ([D-290](07-decisions.md#d-290)). |
 | 2026-12-09 | 0.2.72 | 0.2.22 (proposition) | 0.5.62 | 0.0.28 | Application : « Paramètres » en blocs distincts (une carte par rubrique) ; bandeau « Compte sans mot de passe » sur toute la largeur, « Protéger mon compte » dessous ([RG-CPT-22](02-regles-metier.md#rg-cpt-22)). |
