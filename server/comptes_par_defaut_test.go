@@ -241,6 +241,22 @@ func TestCompteParDefautAbsorption(t *testing.T) {
 	if amis := l["contacts"].([]any); len(amis) != 1 {
 		t.Fatalf("amis : %v", l)
 	}
+	// Application mobile (D-289) : le téléphone garde le compte par défaut,
+	// vide ou au choix « garder » ; il reste utilisable.
+	garde, _, _ := e.compteParDefaut()
+	if _, r := e.appel("POST", "/compte/absorption", marin, map[string]any{"jetonCompteParDefaut": garde, "garder": true}); r["resultat"] != "garde" {
+		t.Fatalf("compte vide gardé : %v", r)
+	}
+	e.appel("POST", "/contacts", garde, map[string]any{"nom": "Paul", "telephone": "06 22 33 44 55", "inviter": false})
+	if code, _ := e.appel("POST", "/compte/absorption", marin, map[string]any{"jetonCompteParDefaut": garde, "garder": true}); code != 409 {
+		t.Fatalf("garder, sans choix : %d", code)
+	}
+	if _, r := e.appel("POST", "/compte/absorption", marin, map[string]any{"jetonCompteParDefaut": garde, "choix": "garder", "garder": true}); r["resultat"] != "garde" {
+		t.Fatalf("choix garder : %v", r)
+	}
+	if code, _ := e.appel("GET", "/compte", garde, nil); code != 200 {
+		t.Fatalf("compte gardé inutilisable : %d", code)
+	}
 	// Un compte ordinaire ne peut pas être absorbé.
 	autre := e.compte("autre@exemple.org", "Autre")
 	if code, _ := e.appel("POST", "/compte/absorption", marin, map[string]string{"jetonCompteParDefaut": autre, "choix": "fusionner"}); code != 404 {

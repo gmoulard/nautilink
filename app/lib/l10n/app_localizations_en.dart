@@ -2009,17 +2009,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get absorbText =>
-      'This phone had an account without a password, with friends or trips. Add them to the account you just signed in to?';
+      'This phone had an account without a password, with friends or trips. Add them to the account you just signed in to? Otherwise, it stays on this phone and you will find it again when you sign out.';
 
   @override
   String get absorbMerge => 'Merge';
 
   @override
-  String get absorbAbandon => 'Abandon';
-
-  @override
-  String get absorbAbandonWarning =>
-      'The data of the account without a password (friends, trips, logbooks) will be lost. Abandon anyway?';
+  String get absorbKeep => 'Keep on this phone';
 
   @override
   String get deleteAccountDefault =>

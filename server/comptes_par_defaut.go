@@ -464,7 +464,9 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string) error {
 // par défaut (RG-CPT-23) : vide, il est supprimé ; sinon selon le choix
 // (« fusionner » ou « abandonner »). Le compte par défaut est désigné par
 // son jeton d'accès, que seul l'appareil connaît.
-func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix string) (string, error) {
+// Avec garder (application mobile, D-289), le téléphone garde le compte par
+// défaut de côté : vide ou choix « garder », il n'est pas supprimé.
+func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix string, garder bool) (string, error) {
 	var parDefaut string
 	var estDefaut bool
 	err := a.b.pool.QueryRow(ctx, `SELECT u.id, u.par_defaut FROM sessions s JOIN utilisateurs u ON u.id = s.utilisateur_id
@@ -478,6 +480,9 @@ func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix s
 	vide, err := a.compteVide(ctx, parDefaut)
 	if err != nil {
 		return "", err
+	}
+	if garder && (vide || choix == "garder") {
+		return "garde", nil
 	}
 	if vide || choix == "abandonner" {
 		_, err = a.b.pool.Exec(ctx, "DELETE FROM utilisateurs WHERE id = $1 AND par_defaut", parDefaut)
@@ -608,11 +613,14 @@ func (a *app) routesComptesParDefaut(mux *http.ServeMux, v string) {
 		return nil
 	}))
 	mux.HandleFunc("POST "+v+"/compte/absorption", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		var c struct{ JetonCompteParDefaut, Choix string }
+		var c struct {
+			JetonCompteParDefaut, Choix string
+			Garder                      bool
+		}
 		if err := lireJSON(r, &c); err != nil {
 			return err
 		}
-		res, err := a.absorber(r.Context(), s.utilisateur, c.JetonCompteParDefaut, c.Choix)
+		res, err := a.absorber(r.Context(), s.utilisateur, c.JetonCompteParDefaut, c.Choix, c.Garder)
 		if err != nil {
 			return err
 		}

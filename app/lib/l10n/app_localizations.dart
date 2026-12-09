@@ -3480,7 +3480,7 @@ abstract class AppLocalizations {
   /// No description provided for @absorbText.
   ///
   /// In fr, this message translates to:
-  /// **'Ce téléphone portait un compte sans mot de passe, avec des amis ou des navigations. Les ajouter au compte auquel vous venez de vous connecter ?'**
+  /// **'Ce téléphone portait un compte sans mot de passe, avec des amis ou des navigations. Les ajouter au compte auquel vous venez de vous connecter ? Sinon, il reste sur ce téléphone et vous le retrouverez en vous déconnectant.'**
   String get absorbText;
 
   /// No description provided for @absorbMerge.
@@ -3489,17 +3489,11 @@ abstract class AppLocalizations {
   /// **'Fusionner'**
   String get absorbMerge;
 
-  /// No description provided for @absorbAbandon.
+  /// No description provided for @absorbKeep.
   ///
   /// In fr, this message translates to:
-  /// **'Abandonner'**
-  String get absorbAbandon;
-
-  /// No description provided for @absorbAbandonWarning.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les données du compte sans mot de passe (amis, navigations, journaux) seront perdues. Abandonner quand même ?'**
-  String get absorbAbandonWarning;
+  /// **'Garder sur ce téléphone'**
+  String get absorbKeep;
 
   /// No description provided for @deleteAccountDefault.
   ///

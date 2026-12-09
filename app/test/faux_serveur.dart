@@ -780,6 +780,9 @@ class FauxServeurNautiLink {
         if (!parDefautVide && m['choix'] == null) {
           return erreur(409, 'choix_requis', 'Choisissez.');
         }
+        if (m['garder'] == true && (parDefautVide || m['choix'] == 'garder')) {
+          return reponse(200, {'resultat': 'garde'}); // D-289
+        }
         return reponse(200, {
           'resultat': m['choix'] == 'fusionner' ? 'fusionne' : 'supprime',
         });

@@ -120,22 +120,66 @@ void main() {
     expect(d.compteParDefaut, isFalse);
   });
 
-  test('connexion à un autre compte : compte par défaut vide supprimé sans '
-      'question, sinon choix fusionner (RG-CPT-23, RG-CPT-24)', () async {
+  test('connexion à un autre compte : choix fusionner, le compte par défaut '
+      'n\'est plus gardé (RG-CPT-23, RG-CPT-24)', () async {
     final d = serveur.depot(session, BaseMemoire());
     await d.ouvrir();
     await d.creerCompteParDefaut();
     final jeton = session.jetonAcces;
     serveur.parDefautVide = false;
     await d.connexion('marin@example.org', 'secret123');
-    expect(serveur.absorptions.single, {'jetonCompteParDefaut': jeton});
+    expect(serveur.absorptions.single, {
+      'jetonCompteParDefaut': jeton,
+      'garder': true,
+    });
     expect(d.absorptionAChoisir, jeton);
+    expect(session.parDefautGarde, isTrue);
     await d.choisirAbsorption('fusionner');
     expect(serveur.absorptions.last, {
       'jetonCompteParDefaut': jeton,
       'choix': 'fusionner',
     });
     expect(d.absorptionAChoisir, isNull);
+    expect(session.parDefautGarde, isFalse);
+  });
+
+  test('un seul compte par défaut par téléphone : gardé de côté à la '
+      'connexion, repris à la déconnexion (RG-CPT-23, D-289)', () async {
+    final d = serveur.depot(session, BaseMemoire());
+    await d.ouvrir();
+    await d.creerCompteParDefaut();
+    final acces = session.jetonAcces,
+        renouvellement = session.jetonRenouvellement;
+    // Vide : gardé sans question.
+    await d.connexion('marin@example.org', 'secret123');
+    expect(serveur.absorptions.single['garder'], isTrue);
+    expect(d.absorptionAChoisir, isNull);
+    expect(session.parDefautGarde, isTrue);
+    expect(session.jetonAcces, isNot(acces));
+    await d.deconnecter();
+    expect(d.etatSession, EtatSession.connecte);
+    expect(session.jetonAcces, acces);
+    expect(session.jetonRenouvellement, renouvellement);
+    expect(session.parDefautGarde, isFalse);
+    expect(
+      serveur.appels.where((a) => a == 'POST /v1/comptes/par-defaut'),
+      hasLength(1),
+    );
+    // Avec des données : « Garder sur ce téléphone », rien n'est supprimé.
+    serveur.parDefautVide = false;
+    await d.connexion('marin@example.org', 'secret123');
+    expect(d.absorptionAChoisir, acces);
+    final avant = serveur.absorptions.length;
+    await d.choisirAbsorption('garder');
+    expect(serveur.absorptions, hasLength(avant));
+    expect(session.parDefautGarde, isTrue);
+    // « Continuer sans compte » reprend aussi ce compte.
+    await d.creerCompteParDefaut();
+    expect(session.jetonAcces, acces);
+    expect(
+      serveur.appels.where((a) => a == 'POST /v1/comptes/par-defaut'),
+      hasLength(1),
+    );
   });
 
   test(

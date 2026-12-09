@@ -31,14 +31,32 @@ class StockageSession {
   /// Jetons du trousseau remis dans les préférences, après une réinstallation.
   Future<void> retrouverDuTrousseau() async {
     final t = trousseau;
-    if (t == null || ouverte) return;
+    if (t == null) return;
+    if (!ouverte) {
+      try {
+        final a = await t.lire(_acces), r = await t.lire(_renouvellement);
+        if (a != null && r != null) {
+          await _p.setString(_acces, a);
+          await _p.setString(_renouvellement, r);
+          final c = await t.lire(_compte);
+          if (c != null) await _p.setString(_compte, c);
+        }
+      } catch (e) {
+        debugPrint('Trousseau : $e');
+      }
+    }
+    await _retrouverParDefautDuTrousseau(t);
+  }
+
+  Future<void> _retrouverParDefautDuTrousseau(Trousseau t) async {
+    if (parDefautGarde) return;
     try {
-      final a = await t.lire(_acces), r = await t.lire(_renouvellement);
-      if (a == null || r == null) return;
-      await _p.setString(_acces, a);
-      await _p.setString(_renouvellement, r);
-      final c = await t.lire(_compte);
-      if (c != null) await _p.setString(_compte, c);
+      final a = await t.lire(_pdAcces), r = await t.lire(_pdRenouvellement);
+      final c = await t.lire(_pdCompte);
+      if (a == null || r == null || c == null) return;
+      await _p.setString(_pdAcces, a);
+      await _p.setString(_pdRenouvellement, r);
+      await _p.setString(_pdCompte, c);
     } catch (e) {
       debugPrint('Trousseau : $e');
     }
@@ -122,6 +140,57 @@ class StockageSession {
     await _p.remove(_expire);
     await _versTrousseau(_acces, null);
     await _versTrousseau(_renouvellement, null);
+  }
+
+  // Compte par défaut gardé de côté (RG-CPT-23, D-289) : un seul par
+  // téléphone, repris à la déconnexion de l'autre compte.
+  static const _pdAcces = 'nautilink.parDefaut.jetonAcces';
+  static const _pdRenouvellement = 'nautilink.parDefaut.jetonRenouvellement';
+  static const _pdCompte = 'nautilink.parDefaut.compte';
+
+  /// Vrai quand un compte par défaut est gardé de côté sur ce téléphone.
+  bool get parDefautGarde =>
+      _p.getString(_pdAcces) != null &&
+      _p.getString(_pdRenouvellement) != null &&
+      _p.getString(_pdCompte) != null;
+
+  /// Jeton d'accès du compte par défaut gardé de côté.
+  String? get jetonParDefautGarde => _p.getString(_pdAcces);
+
+  /// Garde de côté la session ouverte, celle du compte par défaut, avant la
+  /// connexion à un autre compte.
+  Future<void> garderParDefaut() async {
+    final a = jetonAcces, r = jetonRenouvellement, c = compteEmail;
+    if (a == null || r == null || c == null) return;
+    for (final (cle, v) in [
+      (_pdAcces, a),
+      (_pdRenouvellement, r),
+      (_pdCompte, c),
+    ]) {
+      await _p.setString(cle, v);
+      await _versTrousseau(cle, v);
+    }
+  }
+
+  /// Reprend le compte par défaut gardé de côté comme session ouverte ;
+  /// rend son compte (`par-defaut:<libellé>`), ou null s'il n'y en a pas.
+  /// Il cesse d'être gardé de côté : il est la session.
+  Future<String?> reprendreParDefaut() async {
+    final a = _p.getString(_pdAcces), r = _p.getString(_pdRenouvellement);
+    final c = _p.getString(_pdCompte);
+    if (a == null || r == null || c == null) return null;
+    await enregistrer({'jetonAcces': a, 'jetonRenouvellement': r});
+    await _p.remove(_expire);
+    await oublierParDefaut();
+    return c;
+  }
+
+  /// Oublie le compte par défaut gardé de côté (fusionné, ou disparu).
+  Future<void> oublierParDefaut() async {
+    for (final cle in [_pdAcces, _pdRenouvellement, _pdCompte]) {
+      await _p.remove(cle);
+      await _versTrousseau(cle, null);
+    }
   }
 
   static const _rappel = 'nautilink.rappelPremiereNavigationVu';

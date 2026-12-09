@@ -82,8 +82,8 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.71 (API 0.2.21) | Web page after the confirmation link without « Create an account » |
-| Mobile app (Android, iPhone) | 0.5.60 | "Sign in" instead of "Create an account" in the menu of an account without password |
+| Server (API, Web App, administrator area) | 0.2.72 (API 0.2.22) | Default account kept by the phone when signing in to another account |
+| Mobile app (Android, iPhone) | 0.5.61 | Only one default account per phone, resumed on sign-out |
 | Presentation website | 0.0.28 | Separate "iPhone" and "Android" cards, Google Play closed-testing links (D-272) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

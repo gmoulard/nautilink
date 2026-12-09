@@ -458,8 +458,8 @@ class _ProtegerCompteScreenState extends State<ProtegerCompteScreen> {
 }
 
 /// Connexion à un autre compte sur un téléphone qui portait un compte par
-/// défaut avec des données (RG-CPT-23) : fusionner ou abandonner, après un
-/// avertissement.
+/// défaut avec des données (RG-CPT-23) : fusionner, ou le garder sur le
+/// téléphone, repris à la déconnexion (D-289).
 Future<void> choisirAbsorptionSiBesoin(BuildContext context) async {
   final d = _reel(context);
   if (d == null || d.absorptionAChoisir == null) return;
@@ -474,9 +474,9 @@ Future<void> choisirAbsorptionSiBesoin(BuildContext context) async {
         content: Text(l.absorbText),
         actions: [
           TextButton(
-            key: const Key('absorb-abandon'),
-            onPressed: () => Navigator.pop(ctx, 'abandonner'),
-            child: Text(l.absorbAbandon),
+            key: const Key('absorb-keep'),
+            onPressed: () => Navigator.pop(ctx, 'garder'),
+            child: Text(l.absorbKeep),
           ),
           FilledButton(
             key: const Key('absorb-merge'),
@@ -487,27 +487,6 @@ Future<void> choisirAbsorptionSiBesoin(BuildContext context) async {
       ),
     );
     if (choix == null || !context.mounted) return;
-    if (choix == 'abandonner') {
-      final sur = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          content: Text(l.absorbAbandonWarning),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.cancel),
-            ),
-            FilledButton(
-              key: const Key('absorb-abandon-confirm'),
-              style: FilledButton.styleFrom(backgroundColor: NlColors.alert),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l.absorbAbandon),
-            ),
-          ],
-        ),
-      );
-      if (sur != true) continue;
-    }
     try {
       await d.choisirAbsorption(choix);
     } catch (e) {

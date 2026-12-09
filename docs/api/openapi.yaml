@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.21
+  version: 0.2.22
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -240,7 +240,7 @@ paths:
     post:
       tags: [Comptes]
       summary: 'Après une connexion à un autre compte sur un appareil qui porte un compte par défaut.'
-      description: 'Le compte par défaut est désigné par son jeton d''accès. Vide : supprimé. Sinon `choix` est demandé (409 `choix_requis`) : `fusionner` (RG-CPT-24) ou `abandonner` (RG-CPT-23).'
+      description: 'Le compte par défaut est désigné par son jeton d''accès. Vide : supprimé. Sinon `choix` est demandé (409 `choix_requis`) : `fusionner` (RG-CPT-24) ou `abandonner` (RG-CPT-23). Avec `garder` (application mobile, D-289), le téléphone garde le compte par défaut : vide ou `choix` `garder`, rien n''est supprimé (résultat `garde`).'
       x-regles: [RG-CPT-23, RG-CPT-24]
       requestBody:
         required: true
@@ -251,7 +251,8 @@ paths:
               required: [jetonCompteParDefaut]
               properties:
                 jetonCompteParDefaut: {type: string}
-                choix: {type: string, enum: [fusionner, abandonner]}
+                choix: {type: string, enum: [fusionner, abandonner, garder]}
+                garder: {type: boolean, default: false}
       responses:
         '200':
           description: 'Résultat.'
@@ -260,7 +261,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  resultat: {type: string, enum: [supprime, fusionne]}
+                  resultat: {type: string, enum: [supprime, fusionne, garde]}
         '404': {$ref: '#/components/responses/Introuvable'}
         '409': {$ref: '#/components/responses/Conflit'}
   /v1/sessions:

@@ -302,6 +302,11 @@ class DepotReel extends Depot {
   }
 
   void _sessionPerdue() {
+    // Compte par défaut gardé de côté : repris à la place (D-289).
+    if (session.parDefautGarde) {
+      unawaited(_reprendreParDefaut());
+      return;
+    }
     _etat = EtatSession.deconnecte;
     sessionExpiree = true;
     _notifier();
@@ -983,7 +988,7 @@ class DepotReel extends Depot {
     // Connexion par le nom (RG-CPT-16) : le compte se reconnaît à l'adresse
     // rendue par le serveur (RG-CPT-13) ; ancien serveur : l'identifiant saisi.
     final adresse = s['email'];
-    final parDefaut = _jetonParDefaut;
+    final parDefaut = await _garderParDefaut();
     await _ouvrirSession(s, adresse is String ? adresse : email);
     await _absorber(parDefaut);
   }
@@ -993,6 +998,28 @@ class DepotReel extends Depot {
   String? get _jetonParDefaut => session.ouverte && (profil?.parDefaut ?? false)
       ? session.jetonAcces
       : null;
+
+  /// Avant la connexion à un autre compte : la session du compte par défaut
+  /// est gardée de côté sur le téléphone, pour être reprise à la
+  /// déconnexion (RG-CPT-23, D-289) ; rend son jeton d'accès.
+  Future<String?> _garderParDefaut() async {
+    final jeton = _jetonParDefaut;
+    if (jeton != null) await session.garderParDefaut();
+    return jeton;
+  }
+
+  /// Reprend le compte par défaut gardé de côté, s'il y en a un : un seul
+  /// compte par défaut par téléphone (RG-CPT-23, D-289). Disparu du serveur
+  /// (session refusée), il fait repartir de l'avertissement et d'un nouveau
+  /// compte par défaut (RG-CPT-18). Rend vrai si une session est rouverte.
+  Future<bool> _reprendreParDefaut() async {
+    final compte = await session.reprendreParDefaut();
+    if (compte == null) return false;
+    final a = session.jetonAcces, r = session.jetonRenouvellement;
+    if (a == null || r == null) return false;
+    await _ouvrirSession({'jetonAcces': a, 'jetonRenouvellement': r}, compte);
+    return true;
+  }
 
   /// Connexion par Google ou par Apple (RG-CPT-02, RG-CPT-11) : la première
   /// crée le compte, avec l'avertissement accepté (428 sinon, comme
@@ -1012,7 +1039,7 @@ class DepotReel extends Depot {
         'avertissementVersion': ?avertissementVersion,
       },
     );
-    final parDefaut = _jetonParDefaut;
+    final parDefaut = await _garderParDefaut();
     await _ouvrirSession(
       s,
       _emailDuJeton(jetonIdentite) ?? '$fournisseur:compte',
@@ -1062,6 +1089,9 @@ class DepotReel extends Depot {
   /// compte est créé au retour du réseau (D-266). Lève [ErreurApi]
   /// (`trop_de_comptes`, 429).
   Future<void> creerCompteParDefaut() async {
+    // Un seul compte par défaut par téléphone : celui gardé de côté est
+    // repris (D-289).
+    if (await _reprendreParDefaut()) return;
     await session.attendreCompteParDefaut(true);
     await session.tirerBateauParDefaut();
     try {
@@ -1146,26 +1176,30 @@ class DepotReel extends Depot {
   bool get sansNom => compteParDefaut && (profil?.nom.trim().isEmpty ?? true);
 
   /// Jeton du compte par défaut quitté par une connexion à un autre compte,
-  /// quand le navigateur doit choisir entre fusionner et abandonner
-  /// (RG-CPT-23).
+  /// quand le navigateur doit choisir entre fusionner et le garder sur le
+  /// téléphone (RG-CPT-23).
   String? absorptionAChoisir;
 
   /// Après la connexion à un autre compte sur un téléphone qui portait un
-  /// compte par défaut (RG-CPT-23) : vide, il est supprimé sans question ;
-  /// sinon [absorptionAChoisir] attend le choix.
+  /// compte par défaut (RG-CPT-23, D-289) : vide, il reste gardé de côté
+  /// sans question ; sinon [absorptionAChoisir] attend le choix. Disparu du
+  /// serveur (404) : oublié.
   Future<void> _absorber(String? jetonParDefaut) async {
     if (jetonParDefaut == null) return;
     try {
-      await api.appel(
+      final r = await api.appelObjet(
         'POST',
         '/v1/compte/absorption',
-        json: {'jetonCompteParDefaut': jetonParDefaut},
+        json: {'jetonCompteParDefaut': jetonParDefaut, 'garder': true},
       );
+      // Serveur qui ne garde pas (avant D-289) : supprimé, donc oublié.
+      if (r['resultat'] == 'supprime') await session.oublierParDefaut();
     } on ErreurApi catch (e) {
       if (e.statut == 409) {
         absorptionAChoisir = jetonParDefaut;
         _notifier();
       } else {
+        if (e.statut == 404) await session.oublierParDefaut();
         debugPrint('Compte par défaut : $e');
       }
     } catch (e) {
@@ -1173,15 +1207,20 @@ class DepotReel extends Depot {
     }
   }
 
-  /// Choix du navigateur : `fusionner` (RG-CPT-24) ou `abandonner`.
+  /// Choix du navigateur : `fusionner` (RG-CPT-24, le compte par défaut
+  /// disparaît) ou `garder` (gardé de côté, repris à la déconnexion, D-289).
   Future<void> choisirAbsorption(String choix) async {
     final jeton = absorptionAChoisir;
     if (jeton == null) return;
-    await api.appel(
-      'POST',
-      '/v1/compte/absorption',
-      json: {'jetonCompteParDefaut': jeton, 'choix': choix},
-    );
+    if (choix == 'fusionner') {
+      await api.appel(
+        'POST',
+        '/v1/compte/absorption',
+        json: {'jetonCompteParDefaut': jeton, 'choix': choix},
+      );
+      await session.oublierParDefaut();
+    }
+    // `garder` : rien à demander au serveur, il reste gardé de côté.
     absorptionAChoisir = null;
     await actualiser();
   }
@@ -1207,7 +1246,7 @@ class DepotReel extends Depot {
         'avertissementVersion': avertissementVersion,
       },
     );
-    final parDefaut = _jetonParDefaut;
+    final parDefaut = await _garderParDefaut();
     await _ouvrirSession(s, email);
     await _absorber(parDefaut);
   }
@@ -1434,6 +1473,8 @@ class DepotReel extends Depot {
     fondEcran.value = null;
     _versionFond = null;
     sessionExpiree = false;
+    // Compte par défaut gardé de côté : repris aussitôt (D-289).
+    if (await _reprendreParDefaut()) return;
     _etat = EtatSession.deconnecte;
     _notifier();
   }
@@ -1478,6 +1519,7 @@ class DepotReel extends Depot {
     await session.effacer();
     await session.oublierCompte();
     sessionExpiree = false;
+    if (await _reprendreParDefaut()) return; // D-289
     _etat = EtatSession.deconnecte;
     _notifier();
   }

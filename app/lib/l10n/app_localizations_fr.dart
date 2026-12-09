@@ -2021,17 +2021,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get absorbText =>
-      'Ce téléphone portait un compte sans mot de passe, avec des amis ou des navigations. Les ajouter au compte auquel vous venez de vous connecter ?';
+      'Ce téléphone portait un compte sans mot de passe, avec des amis ou des navigations. Les ajouter au compte auquel vous venez de vous connecter ? Sinon, il reste sur ce téléphone et vous le retrouverez en vous déconnectant.';
 
   @override
   String get absorbMerge => 'Fusionner';
 
   @override
-  String get absorbAbandon => 'Abandonner';
-
-  @override
-  String get absorbAbandonWarning =>
-      'Les données du compte sans mot de passe (amis, navigations, journaux) seront perdues. Abandonner quand même ?';
+  String get absorbKeep => 'Garder sur ce téléphone';
 
   @override
   String get deleteAccountDefault =>
