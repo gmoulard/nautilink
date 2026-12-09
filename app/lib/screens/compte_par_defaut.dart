@@ -122,39 +122,50 @@ class BandeauCompteParDefaut extends StatelessWidget {
     final l = AppLocalizations.of(context);
     // RG-CPT-21 : limite des e-mails du jour atteinte, signalée à la place.
     final limite = d.profil?.emailsRestants == 0;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Material(
-        key: Key(limite ? 'emails-limit-banner' : 'default-account-banner'),
-        color: Theme.of(context).brightness == Brightness.dark
-            ? NlColors.betaBgDark
-            : NlColors.betaBg,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-          child: Row(
-            children: [
-              const Icon(Icons.lock_open, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  limite
-                      // Les SMS ne partent que du téléphone Android (RG-IOS-02).
-                      ? d.canalSms.disponible
-                            ? '${l.limitEmails(20)} ${l.limitEmailsSms}'
-                            : l.limitEmails(20)
-                      : l.defaultAccountBanner,
+    // Texte sur toute la largeur, bouton dessous : le bandeau tient dans
+    // un écran étroit sans couper les mots.
+    return Material(
+      key: Key(limite ? 'emails-limit-banner' : 'default-account-banner'),
+      color: Theme.of(context).brightness == Brightness.dark
+          ? NlColors.betaBgDark
+          : NlColors.betaBg,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Icon(Icons.lock_open, size: 20),
                 ),
-              ),
-              TextButton(
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    limite
+                        // Les SMS ne partent que du téléphone Android (RG-IOS-02).
+                        ? d.canalSms.disponible
+                              ? '${l.limitEmails(20)} ${l.limitEmailsSms}'
+                              : l.limitEmails(20)
+                        : l.defaultAccountBanner,
+                  ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
                 key: const Key('protect-account'),
                 onPressed: d.compteEnAttente
                     ? null
                     : () => ouvrirProtection(context),
                 child: Text(l.protectAccount),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -707,8 +707,7 @@ class _ContactScreenState extends State<ContactScreen> {
               Text(
                 '${l.scopeTitle} : ${c.perimetre == 'navigation' ? '${l.scopeVoyage}${navigation == null ? '' : ' (${navigation.nom})'}' : l.scopeNavigator}',
               ),
-            if (_erreurEnLigne != null)
-              MessageErreur(_erreurEnLigne!),
+            if (_erreurEnLigne != null) MessageErreur(_erreurEnLigne!),
             if (_occupe) const LinearProgressIndicator(),
             const SizedBox(height: 8),
             if (c.etatInvitation != 'acceptee') ...[
@@ -840,96 +839,116 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(texte, key: Key(cle), style: theme.textTheme.titleMedium),
     );
-    const separation = Divider(height: 32);
+    // Chaque rubrique dans son bloc, bien séparé des autres.
+    Widget bloc(List<Widget> enfants) => Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: enfants,
+        ),
+      ),
+    );
     final rouge = theme.colorScheme.error;
+    final navigationSms = <Widget>[
+      if (reel != null) titre(l.settingsVoyageSms, 'settings-voyage-sms'),
+      DropdownButtonFormField<int>(
+        key: ValueKey('frequence-$frequence'),
+        isExpanded: true,
+        initialValue: frequence,
+        decoration: InputDecoration(
+          labelText: l.defaultFrequency,
+          border: const OutlineInputBorder(),
+        ),
+        items: [
+          for (final f in frequencies)
+            DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
+        ],
+        onChanged: (v) {
+          if (v == null) return;
+          depot.modifierParametres({'frequenceParDefaut': v});
+        },
+      ),
+      const SizedBox(height: 16),
+      // iPhone : réglages gardés pour les navigations menées depuis un
+      // téléphone Android, sans effet sur l'iPhone (RG-IOS-02, D-137).
+      if (!demo && _plateforme(depot) == 'ios')
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(l.settingsIphone, key: const Key('settings-iphone')),
+        ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          l.smsEnabled,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        value: p.smsActifs,
+        onChanged: (v) => depot.modifierParametres({'smsActifs': v}),
+      ),
+      for (final (type, cle) in typesSms)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(smsTypeLabel(l, type)),
+          value: p.smsParType[cle] ?? true,
+          onChanged: p.smsActifs
+              ? (v) => depot.modifierParametres({
+                  'smsParType': {cle: v},
+                })
+              : null,
+        ),
+      if (!demo)
+        SwitchListTile(
+          key: const Key('photo-mms'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.photoAsMms),
+          value: p.photoEnMms,
+          onChanged: p.smsActifs
+              ? (v) => depot.modifierParametres({'photoEnMms': v})
+              : null,
+        ),
+      const SizedBox(height: 8),
+      Text(l.sosAlwaysSent),
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(l.menuSettings)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // RG-CPT-22 : compte sans mot de passe.
-          const BandeauCompteParDefaut(),
-          if (!demo) ...[
-            Text(l.settingsSynced, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-          ],
-          if (reel != null) ...[
-            if (reel.profil != null) ...[
-              titre(l.menuAccount, 'settings-account'),
-              RubriqueCompte(depot: reel),
-            ],
-            separation,
-            titre(l.settingsBoats, 'settings-boats'),
-            RubriqueBateaux(depot: reel),
-            separation,
-            titre(l.settingsVoyageSms, 'settings-voyage-sms'),
-          ],
-          DropdownButtonFormField<int>(
-            key: ValueKey('frequence-$frequence'),
-            isExpanded: true,
-            initialValue: frequence,
-            decoration: InputDecoration(
-              labelText: l.defaultFrequency,
-              border: const OutlineInputBorder(),
-            ),
-            items: [
-              for (final f in frequencies)
-                DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
-            ],
-            onChanged: (v) {
-              if (v == null) return;
-              depot.modifierParametres({'frequenceParDefaut': v});
-            },
-          ),
-          const SizedBox(height: 16),
-          // iPhone : réglages gardés pour les navigations menées depuis un
-          // téléphone Android, sans effet sur l'iPhone (RG-IOS-02, D-137).
-          if (!demo && _plateforme(depot) == 'ios')
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(l.settingsIphone, key: const Key('settings-iphone')),
-            ),
-          SwitchListTile(
-            title: Text(
-              l.smsEnabled,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            value: p.smsActifs,
-            onChanged: (v) => depot.modifierParametres({'smsActifs': v}),
-          ),
-          for (final (type, cle) in typesSms)
-            SwitchListTile(
-              title: Text(smsTypeLabel(l, type)),
-              value: p.smsParType[cle] ?? true,
-              onChanged: p.smsActifs
-                  ? (v) => depot.modifierParametres({
-                      'smsParType': {cle: v},
-                    })
-                  : null,
+          // RG-CPT-22 : compte sans mot de passe, bloc à part en tête.
+          if (reel != null && reel.compteParDefaut)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 16),
+              child: BandeauCompteParDefaut(),
             ),
           if (!demo)
-            SwitchListTile(
-              key: const Key('photo-mms'),
-              title: Text(l.photoAsMms),
-              value: p.photoEnMms,
-              onChanged: p.smsActifs
-                  ? (v) => depot.modifierParametres({'photoEnMms': v})
-                  : null,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+              child: Text(l.settingsSynced, style: theme.textTheme.bodySmall),
             ),
-          const SizedBox(height: 8),
-          Text(l.sosAlwaysSent),
+          if (reel != null && reel.profil != null)
+            bloc([
+              titre(l.menuAccount, 'settings-account'),
+              RubriqueCompte(depot: reel),
+            ]),
+          if (reel != null)
+            bloc([
+              titre(l.settingsBoats, 'settings-boats'),
+              RubriqueBateaux(depot: reel),
+            ]),
+          bloc(navigationSms),
           if (reel != null) ...[
             // « Quand je suis une navigation » : e-mail du début et
             // notifications push (D-241, RG-IOS-06, RG-AND-08).
-            if (reel.profil != null) ...[
-              separation,
-              titre(l.accountFollowTitle, 'settings-follow'),
-              RubriqueSuivi(depot: reel),
-            ],
-            separation,
-            FondEcranReglage(depot: reel),
-            separation,
+            if (reel.profil != null)
+              bloc([
+                titre(l.accountFollowTitle, 'settings-follow'),
+                RubriqueSuivi(depot: reel),
+              ]),
+            bloc([FondEcranReglage(depot: reel)]),
             Card(
+              margin: const EdgeInsets.only(bottom: 16),
               child: ListTile(
                 key: const Key('account-delete'),
                 leading: Icon(Icons.delete_forever_outlined, color: rouge),
@@ -944,8 +963,9 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             // RG-PRM-03 : « Langue » en dernier, deux drapeaux (D-255).
-            separation,
-            ChoixLangue(key: const Key('settings-language'), depot: reel),
+            bloc([
+              ChoixLangue(key: const Key('settings-language'), depot: reel),
+            ]),
           ],
           const PiedDePage(),
         ],
