@@ -20,16 +20,26 @@
 <noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
 
 {{if .Navigateur}}{{if .EnCours}}{{if not .Edition}}
-<section class="carte" aria-labelledby="titre-conduite">
-<h2 id="titre-conduite">{{t "Pendant la navigation"}}</h2>
-<p><a class="bouton sos" href="{{$.Base}}/sos?navigation={{.N.ID}}">{{t "SOS - Mayday"}}</a> <a class="bouton sos" href="{{$.Base}}/navigations/{{.N.ID}}/incident">{{t "PAN - Incident"}}</a></p>
-<p><a class="bouton" href="{{or .N.MeteoMarine meteoMarine}}">{{t "Météo marine"}}</a> <span class="aide">{{t "(prévision marine de Météo-France)"}}</span></p>
-<p><a class="bouton" href="{{previsionArome .N.DernierePosition}}">{{t "Prévision AROME"}}</a> <span class="aide">{{t "(modèle AROME de Météo-France, sur Windy)"}}</span></p>
+{{/* Écran de navigation : même disposition que celui de l'application
+   mobile (chronomètre, météo, position, note, photo, vocal, PAN et SOS,
+   fin), RG-NAV-10, D-229, D-248. */}}
+<section class="conduite" aria-labelledby="titre-conduite">
+<h2 id="titre-conduite" class="cache">{{t "Pendant la navigation"}}</h2>
+<div class="chrono" id="chrono" data-debut="{{.N.Debut.Unix}}">
+  <span class="aide">{{t "Depuis le début"}}</span>
+  <strong id="chrono-valeur" aria-live="off">00:00:00</strong>
+</div>
+<p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceMinutes}}">{{t "Dernier envoi"}} <span data-dernier-heure>{{.L.HeureD}}</span><span data-prochain hidden>, {{t "prochain prévu"}} <span data-prochain-heure></span></span></p>
+<p class="infos-nav">{{t "Distance parcourue"}} : {{.L.Distance}}</p>
+<div class="rangee">
+  <a class="bouton compact" href="{{or .N.MeteoMarine meteoMarine}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo-France"}}</a>
+  <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
+</div>
 {{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>
 {{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">{{t "Positions automatiques à la fréquence de la navigation (%s) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille." .Frequence}}</p>{{end}}
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
-  <button type="submit">{{t "Envoyer position"}}</button>
+  <button class="pleine" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>{{t "Envoyer position"}}</button>
   <p class="aide" data-etat-position aria-live="polite"></p>
 </form>
 <details class="choix-position" id="choix-position">
@@ -42,7 +52,12 @@
   <button type="submit">{{t "Envoyer cette position"}}</button>
 </form>
 </details>
-<form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/conduite" enctype="multipart/form-data">
+<div class="rangee trois" id="note-photo-vocal" hidden>
+  <button type="button" class="compact" data-saisie="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5M15 18l1-4 6-6 3 3-6 6z"/></svg>{{t "Note"}}</button>
+  <button type="button" class="compact" data-saisie="photo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>{{t "Photo"}}</button>
+  <button type="button" class="compact" data-saisie="vocal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>{{t "Vocal"}}</button>
+</div>
+<form class="avec-position note-conduite" id="conduite" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/conduite" enctype="multipart/form-data">
   {{template "champs-position"}}
   <label for="conduite-texte">{{t "Note"}}</label>
   <textarea id="conduite-texte" name="texte" rows="3" maxlength="4000"></textarea>
@@ -51,9 +66,12 @@
   <p class="aide">{{t "L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web."}}</p>
   <button type="submit">{{t "Envoyer"}}</button>
 </form>
-<div id="direct-parametres">{{template "navigation-parametres" $}}</div>
+<div class="rangee pan-sos">
+  <a class="bouton compact sos" href="{{$.Base}}/navigations/{{.N.ID}}/incident"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z M12 10v4M12 17v.5"/></svg>{{t "PAN - Incident"}}</a>
+  <a class="bouton compact sos" href="{{$.Base}}/sos?navigation={{.N.ID}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>{{t "SOS - Mayday"}}</a>
+</div>
 <form id="terminer" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/fin">
-  <button type="submit" aria-haspopup="dialog">{{t "Terminer la navigation"}}</button>
+  <button class="pleine" type="submit" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>{{t "Terminer la navigation"}}</button>
 </form>
 <dialog id="confirmer-fin" aria-labelledby="titre-confirmer-fin">{{template "confirmer-fin" $}}</dialog>
 </section>
@@ -151,6 +169,7 @@
 <div id="direct-journal">
 {{template "navigation-journal" $}}
 </div>
+{{if .EnNav}}<div id="direct-parametres">{{template "navigation-parametres" $}}</div>{{end}}
 {{if .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
 {{template "navigation-carte" $}}
 </div>{{end}}

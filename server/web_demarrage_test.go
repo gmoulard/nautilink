@@ -95,7 +95,7 @@ func TestRenduDemarrage(t *testing.T) {
 
 	enCours := donneesNavEssai(true, true)
 	page = rendu(t, "navigation.html", enCours)
-	for _, attendu := range []string{">Envoyer position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident">PAN - Incident</a>`,
+	for _, attendu := range []string{">Envoyer position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident"><svg`, `</svg>PAN - Incident</a>`,
 		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("conduite : %q absent", attendu)
@@ -256,17 +256,17 @@ func TestLiensRelectureWeb(t *testing.T) {
 			t.Errorf("%s : mémo absent du pied de page", chemin)
 		}
 	}
-	if page := rendu(t, "navigation.html", donneesNavEssai(true, true)); !strings.Contains(page, `<a class="bouton" href="https://meteofrance.com/meteo-marine">Météo marine</a>`) {
-		t.Error("navigation en cours : lien « Météo marine » absent")
+	if page := rendu(t, "navigation.html", donneesNavEssai(true, true)); !strings.Contains(page, `<a class="bouton compact" href="https://meteofrance.com/meteo-marine">`) || !strings.Contains(page, `</svg>Météo-France</a>`) {
+		t.Error("navigation en cours : lien « Météo-France » absent")
 	}
-	if page := rendu(t, "navigation.html", donneesNavEssai(true, false)); strings.Contains(page, "Météo marine") {
+	if page := rendu(t, "navigation.html", donneesNavEssai(true, false)); strings.Contains(page, "meteofrance.com/meteo-marine") {
 		t.Error("navigation terminée : lien « Météo marine » affiché")
 	}
 	d := donneesNavEssai(true, true)
 	nd := d.D.(donneesNavigation)
 	nd.N.MeteoMarine = lienMeteoMarine(&lieuJSON{Nom: ptr("Lorient")})
 	d.D = nd
-	if page := rendu(t, "navigation.html", d); !strings.Contains(page, `<a class="bouton" href="https://meteofrance.com/recherche/Lorient">Météo marine</a>`) {
+	if page := rendu(t, "navigation.html", d); !strings.Contains(page, `<a class="bouton compact" href="https://meteofrance.com/recherche/Lorient">`) {
 		t.Error("navigation en cours : lien « Météo marine » sans la commune de la dernière position")
 	}
 }
@@ -286,11 +286,11 @@ func TestPrevisionArome(t *testing.T) {
 	nd := d.D.(donneesNavigation)
 	nd.N.DernierePosition = p
 	d.D = nd
-	if page := rendu(t, "navigation.html", d); !strings.Contains(page, `href="https://www.windy.com/?arome,47.701,-3.360,9">Prévision AROME</a> <span class="aide">(modèle AROME de Météo-France, sur Windy)</span>`) {
-		t.Errorf("bouton « Prévision AROME » absent : %s", page)
+	if page := rendu(t, "navigation.html", d); !strings.Contains(page, `href="https://www.windy.com/?arome,47.701,-3.360,9"><svg`) || !strings.Contains(page, `</svg>Windy</a>`) {
+		t.Errorf("bouton « Windy » absent : %s", page)
 	}
-	if strings.Contains(rendu(t, "navigation.html", donneesNavEssai(true, false)), "Prévision AROME") {
-		t.Error("navigation terminée : « Prévision AROME » affiché")
+	if strings.Contains(rendu(t, "navigation.html", donneesNavEssai(true, false)), "windy.com") {
+		t.Error("navigation terminée : « Windy » affiché")
 	}
 }
 

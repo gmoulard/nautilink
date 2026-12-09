@@ -107,7 +107,7 @@ func TestConduiteWeb(t *testing.T) {
 	// Fin : boutons turquoise, fenêtre de confirmation (D-178) ; sans
 	// confirmation (pas de JavaScript), la question sur une page.
 	page := web.envoyer("GET", base, nil).Body.String()
-	for _, m := range []string{`class="bouton" href="https://`, `<form id="terminer"`, `<dialog id="confirmer-fin"`, `name="confirmation" value="oui"`} {
+	for _, m := range []string{`class="bouton compact" href="https://`, `<form id="terminer"`, `<dialog id="confirmer-fin"`, `name="confirmation" value="oui"`} {
 		if !strings.Contains(page, m) {
 			t.Fatalf("page de la navigation sans %q", m)
 		}

@@ -68,7 +68,7 @@
 {{template "choix-carte" (choixCartePosee .PositionChoisie)}}
 <p class="choix"><button type="button" data-avec-carte>{{t "Démarrer avec cette position"}}</button> <button type="button" class="secondaire" data-sans-position>{{t "Démarrer sans position"}}</button></p>
 </div>
-<button type="submit">{{t "Début de navigation"}}</button>
+<button type="submit" data-bouton-debut {{if .PositionChoisie}}hidden{{end}}>{{t "Début de navigation"}}</button>
 </section>
 </form>
 {{end}}

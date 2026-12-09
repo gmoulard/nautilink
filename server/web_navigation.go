@@ -71,6 +71,17 @@ type donneesNavigation struct {
 // (RG-WEB-12, D-261).
 func (d donneesNavigation) EnNav() bool { return d.Navigateur && d.EnCours && !d.Edition }
 
+// DernierEnvoi : heure (secondes Unix) de la dernière position reçue par
+// le serveur, sinon du début ; static/conduite.js en tire « Dernier envoi »
+// et « prochain prévu » comme l'écran de l'application mobile (RG-NAV-10,
+// D-229).
+func (d donneesNavigation) DernierEnvoi() int64 {
+	if p := d.N.DernierePosition; p != nil && p.Position != nil && !p.Position.HeureAcquisition.IsZero() {
+		return p.Position.HeureAcquisition.Unix()
+	}
+	return d.N.Debut.Unix()
+}
+
 // journalPresente : lignes du journal ; modifiables : notes, photos, notes
 // vocales et ajouts, par le navigateur, hors corbeille (RG-JRN-06, RG-JRN-07,
 // RG-NAV-30).

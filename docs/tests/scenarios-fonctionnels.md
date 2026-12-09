@@ -215,6 +215,7 @@ Les domaines prioritaires (SOS, modèle économique, partage) viennent en premie
 - **TS-CTC-03** ([RG-CTC-05](../02-regles-metier.md#rg-ctc-05)) — Étant donné un ami avec e-mail et sans numéro, quand le navigateur déclenche un SOS, alors l'ami reçoit l'e-mail SOS et aucun SMS ne lui est adressé.
 - **TS-CTC-04** ([RG-CTC-02](../02-regles-metier.md#rg-ctc-02)) — Étant donné la liste de contacts, quand le navigateur ajoute, modifie, supprime un contact depuis le Web puis depuis l'application mobile, alors chaque opération est acceptée.
 - **TS-CTC-05** ([RG-CTC-03](../02-regles-metier.md#rg-ctc-03)) — Étant donné un contact ajouté sur le Web, quand l'application mobile est lancée avec Internet, alors le contact figure dans sa copie locale, consultable ensuite hors connexion.
+- **TS-CTC-10** ([RG-CTC-02](../02-regles-metier.md#rg-ctc-02), [RG-CTC-04](../02-regles-metier.md#rg-ctc-04), [RG-PAR-05](../02-regles-metier.md#rg-par-05), [RG-PAR-06](../02-regles-metier.md#rg-par-06)) — Étant donné, dans la liste « Mes amis » du Web, un ami qui suit les navigations, un ami sans compte invité, et un ami dont l'accès a été retiré, quand le navigateur regarde la liste, alors le premier offre « Retirer l'accès », le deuxième « Renvoyer l'invitation », le troisième « Donner l'accès », tous « Modifier » et « Supprimer » ; « Retirer l'accès » et « Supprimer » demandent une case « Je confirme » ; « Donner l'accès » envoie une invitation qui lui rend l'accès dès qu'il l'accepte ([D-295](../07-decisions.md#d-295)).
 
 ## 12. Paramètres (RG-PRM)
 

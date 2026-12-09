@@ -192,6 +192,9 @@
       c.hidden = false;
     }
     zone.hidden = false;
+    // Le choix de la position propose déjà de démarrer : pas de second bouton.
+    var envoi = zone.id === "choix-debut" && zone.closest("form").querySelector("[data-bouton-debut]");
+    if (envoi) { envoi.hidden = true; }
     if (zone.tagName === "DETAILS") { zone.open = true; }
     preparerCarte(zone.querySelector(".choix-carte"));
     zone.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -307,6 +310,70 @@
     });
   }
 
+  // Chronomètre « Depuis le début », « Dernier envoi » et « prochain prévu »
+  // (RG-NAV-10, D-229), comme l'écran de l'application mobile.
+  var chrono = document.getElementById("chrono");
+  var infos = document.getElementById("infos-nav");
+  function deuxChiffres(n) { return ("0" + n).slice(-2); }
+  function hhmm(ms) {
+    var d = new Date(ms);
+    return deuxChiffres(d.getHours()) + ":" + deuxChiffres(d.getMinutes());
+  }
+  function majInfos() {
+    var debutS = chrono ? parseInt(chrono.getAttribute("data-debut"), 10) : 0;
+    if (debutS > 0) {
+      var s = Math.max(0, Math.floor(Date.now() / 1000) - debutS);
+      document.getElementById("chrono-valeur").textContent =
+        deuxChiffres(Math.floor(s / 3600)) + ":" + deuxChiffres(Math.floor(s / 60) % 60) + ":" + deuxChiffres(s % 60);
+    }
+    if (infos) {
+      var dernier = parseInt(infos.getAttribute("data-dernier"), 10);
+      var f = parseInt(infos.getAttribute("data-frequence"), 10);
+      if (dernier > 0) {
+        infos.querySelector("[data-dernier-heure]").textContent = hhmm(dernier * 1000);
+        if (f > 0) {
+          var prochain = dernier * 1000 + f * 60000;
+          infos.querySelector("[data-prochain-heure]").textContent = hhmm(prochain);
+          infos.querySelector("[data-prochain]").hidden = false;
+        }
+      }
+    }
+  }
+  if (chrono) {
+    majInfos();
+    window.setInterval(majInfos, 1000);
+  }
+
+  // « Note », « Photo » et « Vocal » : trois boutons compacts ; « Note » ouvre
+  // la saisie, « Photo » et « Vocal » choisissent le fichier et l'envoient.
+  var rangeeSaisie = document.getElementById("note-photo-vocal");
+  var formSaisie = document.getElementById("conduite");
+  if (rangeeSaisie && formSaisie) {
+    var fichier = document.getElementById("conduite-fichier");
+    var texteSaisie = document.getElementById("conduite-texte");
+    rangeeSaisie.hidden = false;
+    formSaisie.classList.add("replie");
+    var accepte = fichier.getAttribute("accept");
+    Array.prototype.forEach.call(rangeeSaisie.querySelectorAll("button[data-saisie]"), function (b) {
+      b.addEventListener("click", function () {
+        var genre = b.getAttribute("data-saisie");
+        if (genre === "note") {
+          formSaisie.classList.remove("replie");
+          fichier.setAttribute("accept", accepte);
+          texteSaisie.focus();
+          return;
+        }
+        fichier.setAttribute("accept", genre === "photo" ? "image/jpeg" : "audio/mp4,audio/x-m4a,.m4a");
+        fichier.click();
+      });
+    });
+    fichier.addEventListener("change", function () {
+      if (fichier.files && fichier.files.length > 0) {
+        if (formSaisie.requestSubmit) { formSaisie.requestSubmit(); } else { formSaisie.dispatchEvent(new Event("submit", { cancelable: true })); }
+      }
+    });
+  }
+
   // Textes modèles (RG-SOS-02, RG-JRN-11, D-211) : curseur à la fin ; le
   // choix du bateau (SOS) ou d'« Incident - avarie » (note) pose le modèle
   // tant que le texte est vide ou encore un modèle.
@@ -366,6 +433,7 @@
       Object.keys(v).forEach(function (nom) { corps.set(nom, v[nom]); });
       window.fetch(auto.getAttribute("data-adresse"), { method: "POST", credentials: "same-origin", body: corps }).then(function (r) {
         if (r.status === 204) {
+          if (infos) { infos.setAttribute("data-dernier", String(Math.floor(Date.now() / 1000))); majInfos(); }
           annoncer(tr("Dernière position automatique envoyée à ", "Last automatic position sent at ") + heure() + ".");
         } else if (r.status === 409 || r.status === 403 || r.status === 404) {
           window.clearInterval(minuterie);

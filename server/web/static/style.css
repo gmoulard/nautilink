@@ -191,6 +191,29 @@ svg.carte .point.incident { fill: #E8833A; }
 details.choix-position, details.parametres { margin: 8px 0 16px; }
 details.choix-position summary, details.parametres summary { color: var(--action); font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
 
+/* Écran de navigation, comme celui de l'application mobile : chronomètre,
+   boutons compacts à icône, PAN et SOS côte à côte, « Terminer » en pleine
+   largeur (RG-NAV-10, D-229, D-248). */
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.conduite { max-width: 560px; margin: 0 0 16px; }
+.conduite .chrono { background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon); box-shadow: var(--ombre);
+  padding: 12px; margin-bottom: 8px; text-align: center; display: flex; flex-direction: column; }
+.conduite .chrono strong { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 2.1rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--texte); }
+.conduite .infos-nav { margin: 4px 0; }
+.conduite .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.conduite .rangee.trois { grid-template-columns: repeat(3, 1fr); }
+.conduite .rangee.pan-sos { margin: 24px 0 12px; gap: 12px; }
+.conduite .rangee[hidden] { display: none; }
+.conduite .bouton.compact, .conduite button.compact { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; min-height: 64px; margin: 0; padding: 8px 6px; border-radius: 22px; font-size: .95rem; white-space: nowrap; }
+.conduite .rangee.pan-sos .bouton.compact { min-height: 56px; flex-direction: row; gap: 8px; }
+.conduite button.pleine { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; border-radius: 999px; }
+.conduite form { margin: 8px 0; }
+.conduite .ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.conduite form.note-conduite.replie { display: none; }
+#direct-parametres { margin: 0 0 16px; }
+
 /* Page d'une navigation (TODO-6.2). */
 .etat { font-weight: 600; margin: 0 0 8px; }
 .etat.en_cours { color: var(--ok); }
