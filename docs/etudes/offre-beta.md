@@ -2,7 +2,7 @@
 
 Action : [TODO-8.8](../todo/TODO.md) · Décision : [D-206](../07-decisions.md#d-206) · Annonce sur le site : section [`#offre-beta`](https://nautilink.org/#offre-beta) de `site/index.html` (site 0.0.15).
 
-**Statut : offre décidée et annoncée sur le site le 2026-12-01 ; messages prêts, non encore publiés ; boîte `contact@nautilink.org` qui reçoit les demandes ([D-230](../07-decisions.md#d-230)), à essayer avant toute publication.** Les éléments marqués « proposition (non validée) » restent à confirmer par l'utilisateur.
+**Statut : offre décidée et annoncée sur le site le 2026-12-01 ; messages prêts, non encore publiés ; boîte `contact@nautilink.org` qui reçoit les demandes ([D-230](../07-decisions.md#d-230)), essayée et constatée en état de marche par l'utilisateur le 2026-12-10 : les messages peuvent être publiés.** Les éléments marqués « proposition (non validée) » restent à confirmer par l'utilisateur.
 
 ## 1. Objectif
 

@@ -1,6 +1,6 @@
 # Notice : adresses e-mail de `nautilink.org`
 
-**Statut : boîtes `info@`, `admin@`, `guillaume@` et `contact@` créées chez OVH ; `nautilink@` à créer ([domaine-nautilink.md](domaine-nautilink.md) § 6, TODO-7.6) ; rôles de `contact@` et `nautilink@` décidés ([D-230](../07-decisions.md#d-230)) ; rôles de `admin@`, `guillaume@` et `info@` : proposition (non validée).**
+**Statut : boîtes `info@`, `admin@`, `guillaume@` et `contact@` créées chez OVH ; `contact@` essayée par l'utilisateur le 2026-12-10, en état de marche ; `nautilink@` à créer ([domaine-nautilink.md](domaine-nautilink.md) § 6, TODO-7.6) ; rôles de `contact@` et `nautilink@` décidés ([D-230](../07-decisions.md#d-230)) ; rôles de `admin@`, `guillaume@` et `info@` : proposition (non validée).**
 
 ## 1. Quelle adresse pour quoi
 
