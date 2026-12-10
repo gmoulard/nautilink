@@ -1,6 +1,6 @@
 # Publier NautiLink sur l'App Store et sur Google Play
 
-Deux modes d'emploi pour l'utilisateur : la partie 1 pour l'iPhone (App Store, en cours), la partie 2 pour Android (Google Play, préparée, pas encore décidée).
+Deux modes d'emploi pour l'utilisateur : la partie 1 pour l'iPhone (App Store : application acceptée par Apple le 2026-12-07, [D-259](../07-decisions.md#d-259)), la partie 2 pour Android (Google Play : test fermé « Alpha » ouvert depuis le 2026-12-07, appel aux testeurs sur le site, [D-268](../07-decisions.md#d-268) ; production à demander après 12 testeurs inscrits pendant 14 jours, § 18.2 ; avancement dans [TODO-8.4](../todo/TODO.md)).
 
 ## Sommaire
 
