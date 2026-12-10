@@ -117,6 +117,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/etudes/offre-beta.md`](docs/etudes/offre-beta.md) | Étude : offre bêta, 20 abonnements de 10 ans offerts (offre, parcours, annonce sur le site, canaux, traitement des demandes, suivi des places, messages d'annonce et réponses types, fermeture, risques). |
 | [`docs/etudes/domaine-nautilink.md`](docs/etudes/domaine-nautilink.md) | Guide : enregistrements DNS de `nautilink.org`, réglages GitHub Pages et pi-appliance, vérification (workflow « Vérifier le domaine », `outils/verifier-domaine.sh`). |
 | [`docs/etudes/adresses-email.md`](docs/etudes/adresses-email.md) | Notice : adresses e-mail de `nautilink.org` (`contact@`, `nautilink@`, `admin@`, `guillaume@`, `info@`), rôle de chacune, réglages OVH. |
+| [`docs/etudes/smartscreen-microsoft.md`](docs/etudes/smartscreen-microsoft.md) | Étude : faire réanalyser `nautilink.org` et `app.nautilink.org` par Microsoft Defender SmartScreen (causes probables, formulaire de contestation à utiliser, démarche du 2026-12-10, suite). |
 | [`docs/etudes/nom-nautilink.md`](docs/etudes/nom-nautilink.md) | Étude : disponibilité du nom NautiLink, antériorité, domaines, réseaux sociaux. |
 | [`docs/etudes/shom-cartes.md`](docs/etudes/shom-cartes.md) | Étude : données du SHOM sur la carte de l'Application web, licences, service WMTS. |
 | [`docs/etudes/versions-web.md`](docs/etudes/versions-web.md) | Étude : plusieurs versions de l'Application web, déploiement et compatibilité. |

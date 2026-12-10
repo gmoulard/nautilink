@@ -120,6 +120,7 @@ All documents are in French.
 | [`docs/etudes/offre-beta.md`](docs/etudes/offre-beta.md) | Study: beta offer, 20 free 10-year subscriptions (offer, flow, announcement on the website, channels, handling requests, tracking places, announcement messages and template replies, closing, risks). |
 | [`docs/etudes/domaine-nautilink.md`](docs/etudes/domaine-nautilink.md) | Guide: DNS records of `nautilink.org`, GitHub Pages and pi-appliance settings, verification ("Vérifier le domaine" workflow, `outils/verifier-domaine.sh`). |
 | [`docs/etudes/adresses-email.md`](docs/etudes/adresses-email.md) | Notice: email addresses of `nautilink.org` (`contact@`, `nautilink@`, `admin@`, `guillaume@`, `info@`), role of each, OVH settings. |
+| [`docs/etudes/smartscreen-microsoft.md`](docs/etudes/smartscreen-microsoft.md) | Study: getting `nautilink.org` and `app.nautilink.org` re-evaluated by Microsoft Defender SmartScreen (likely causes, which dispute form to use, steps taken on 2026-12-10, next steps). |
 | [`docs/etudes/nom-nautilink.md`](docs/etudes/nom-nautilink.md) | Study: availability of the NautiLink name, prior rights, domains, social networks. |
 | [`docs/etudes/shom-cartes.md`](docs/etudes/shom-cartes.md) | Study: SHOM data on the Web App map, licences, WMTS service. |
 | [`docs/etudes/versions-web.md`](docs/etudes/versions-web.md) | Study: several versions of the Web App, deployment and compatibility. |

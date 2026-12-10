@@ -36,6 +36,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Offre bêta (20 abonnements offerts) : parcours, messages d'annonce, traitement des demandes | `docs/etudes/offre-beta.md` |
 | Domaine `nautilink.org` : enregistrements DNS, réglages, vérification | `docs/etudes/domaine-nautilink.md`, `outils/verifier-domaine.sh`, workflow `.github/workflows/domaine.yml` |
 | Adresses e-mail de `nautilink.org` : rôle de chacune (`contact@` public, `nautilink@` expéditeur du serveur), réglages OVH | `docs/etudes/adresses-email.md` |
+| Blocage par Microsoft Defender SmartScreen de `nautilink.org` ou `app.nautilink.org` : formulaire de contestation, démarche du 2026-12-10 | `docs/etudes/smartscreen-microsoft.md` |
 | Cartes et données du SHOM sur la carte du Web : licences, WMTS | `docs/etudes/shom-cartes.md` |
 | Plusieurs versions de l'Application web : déploiement, compatibilité | `docs/etudes/versions-web.md` |
 | Étude du look de l'application mobile de décembre 2026 : diagnostic de la 0.5.23, 10 propositions, atelier interactif | `docs/etudes/etudeLook2dec/` (`index.html`, `atelier.html`, `evolution-0.5.23.md`, `atelier.md`), D-232 (thème clair annulé, D-243) |
