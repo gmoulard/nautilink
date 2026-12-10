@@ -290,6 +290,8 @@ dialog::backdrop { background: rgba(11,42,85,.45); }
 .acces-corps { padding: 4px 20px 12px; }
 .acces h1 { text-align: center; margin: 0 0 4px; }
 .acces-sous-titre { text-align: center; color: var(--texte2); margin: 0 0 16px; }
+/* « Démarrer navigation » et « SOS - Mayday » sur l'accueil hors session (D-306). */
+.acces-gestes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 20px; }
 .acces-lien, .acces-pied { text-align: center; margin: 12px 0 0; }
 .acces-pied { border-top: 1px solid var(--filet); padding-top: 12px; color: var(--texte2); }
 .acces-vagues { display: block; width: 100%; height: 40px; }

@@ -11,7 +11,7 @@ NautiLink est une solution connectée pour les plaisanciers et leurs proches. El
 Elle comprend :
 
 - **NautiLink Android** : l'application du navigateur à bord (démarrage et fin de navigation, positions, journal de bord, SOS par SMS et par Internet) ;
-- **NautiLink iPhone** : les mêmes fonctions sans aucun SMS, plus le suivi des navigations avec notifications push (§5.6) ;
+- **NautiLink iPhone** : les mêmes fonctions, avec des SMS préremplis envoyés par l'utilisateur (RG-IOS-02), plus le suivi des navigations avec notifications push (§5.6) ;
 - **NautiLink Application web** : l'application de consultation, de suivi et de gestion, ouverte dans un navigateur Internet (navigations, journaux, bateaux, amis, paramètres, abonnement) ([D-147](07-decisions.md#d-147)) ;
 - **le serveur NautiLink** : API HTTPS, stockage, calcul du quota, envoi des e-mails ;
 - **l'espace administrateur** : application Web distincte réservée à l'équipe NautiLink.
@@ -33,7 +33,7 @@ Elle comprend :
 **Exclus au lancement** :
 
 - carte affichée sur l'écran de navigation de l'application mobile (RG-NAV-09) ;
-- envoi de SMS depuis un iPhone (RG-IOS-02) ;
+- envoi automatique de SMS depuis un iPhone (RG-IOS-02) ;
 - prestataire d'envoi de SMS : les SMS partent de la carte SIM du téléphone (RG-COM-01) ;
 - accès anonyme aux navigations, hors du lien public d'une navigation (RG-PAR-01, RG-PAR-15) ;
 - gestion de plusieurs versions de l'application Web (RG-ADM-05) ;
@@ -128,6 +128,8 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 - Abonnement par achat intégré de l'App Store (RG-IOS-07).
 
 ## 6. Application web
+
+Hors session, la page d'accueil est l'écran « Se connecter » (connexion par e-mail, Google ou Apple, RG-CPT-02), précédé de la présentation, de « Démarrer navigation » et de « SOS - Mayday » ([D-306](07-decisions.md#d-306)).
 
 ### 6.1 Log de nav
 

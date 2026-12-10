@@ -233,7 +233,27 @@ func (e *essai) suivre(nav, ami, email, perimetre, navigation string) {
 	if code, r := e.appel("POST", "/invitations", nav, corps); code != 201 {
 		e.t.Fatalf("invitation : %d %v", code, r)
 	}
-	jeton := jetonDuTexte(e.t, e.courrier.dernier(e.t, email))
+	texte := e.courrier.dernier(e.t, email)
+	if !reJeton.MatchString(texte) {
+		return // ami qui a déjà un compte, à l'adresse confirmée : il suit d'office (D-305)
+	}
+	jeton := jetonDuTexte(e.t, texte)
+	if code, r := e.appel("POST", "/invitations/acceptation", ami, map[string]any{"jetonInvitation": jeton}); code != 200 && code != 201 {
+		e.t.Fatalf("acceptation : %d %v", code, r)
+	}
+}
+
+// suivreParLeLien : invitation par téléphone, acceptée par son lien : l'ami
+// suit les navigations de nav, qui devient son ami avec l'accès en retour
+// de RG-PAR-14 (un ami qui a déjà un compte, invité par e-mail, suit
+// d'office, sans accès en retour, D-305).
+func (e *essai) suivreParLeLien(nav, ami, perimetre string) {
+	e.t.Helper()
+	code, r := e.appel("POST", "/invitations", nav, map[string]any{"canal": "telephone", "telephone": "06 99 88 77 66", "perimetre": perimetre})
+	if code != 201 {
+		e.t.Fatalf("invitation par téléphone : %d %v", code, r)
+	}
+	jeton := jetonDuTexte(e.t, r["lien"].(string))
 	if code, r := e.appel("POST", "/invitations/acceptation", ami, map[string]any{"jetonInvitation": jeton}); code != 200 && code != 201 {
 		e.t.Fatalf("acceptation : %d %v", code, r)
 	}

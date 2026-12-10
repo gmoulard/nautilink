@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -152,11 +153,19 @@ func (f *fournisseurWeb) echangerCode(ctx context.Context, code, retour string) 
 		return "", fmt.Errorf("échange du code %s : %w", f.nom, err)
 	}
 	defer resp.Body.Close()
+	// Réponse du fournisseur, avec son motif de refus (« invalid_client » :
+	// secret faux ; « redirect_uri_mismatch » : adresse de retour non
+	// déclarée ; « invalid_grant » : code déjà utilisé ou expiré) pour le
+	// journal du serveur.
 	var r struct {
-		IDToken string `json:"id_token"`
+		IDToken     string `json:"id_token"`
+		Erreur      string `json:"error"`
+		Description string `json:"error_description"`
 	}
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&r) != nil || r.IDToken == "" {
-		return "", fmt.Errorf("échange du code %s : réponse %d", f.nom, resp.StatusCode)
+	lu := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&r)
+	if resp.StatusCode != http.StatusOK || lu != nil || r.IDToken == "" {
+		return "", fmt.Errorf("échange du code %s : réponse %d %s %s (client %s, retour %s)",
+			f.nom, resp.StatusCode, r.Erreur, r.Description, f.client, retour)
 	}
 	return r.IDToken, nil
 }
@@ -334,10 +343,19 @@ func (a *app) verifierNonce(ctx context.Context, fournisseur, jeton, nonce strin
 	}
 	idt, err := v.verifier(ctx, jeton)
 	if err != nil {
-		return err
+		// Pour le journal : destinataire et émetteur annoncés par le jeton
+		// (lus sans vérification), comparés aux identifiants clients attendus.
+		var r struct {
+			Iss string          `json:"iss"`
+			Aud json.RawMessage `json:"aud"`
+		}
+		if p := strings.Split(jeton, "."); len(p) == 3 {
+			_ = decoderPartie(p[1], &r)
+		}
+		return fmt.Errorf("jeton %s (émetteur %s, destinataire %s, clients attendus %v) : %w", fournisseur, r.Iss, r.Aud, v.clients, err)
 	}
 	if subtle.ConstantTimeCompare([]byte(idt.Nonce), []byte(nonce)) != 1 {
-		return errJetonIdentite
+		return fmt.Errorf("jeton %s : nonce différent : %w", fournisseur, errJetonIdentite)
 	}
 	return nil
 }

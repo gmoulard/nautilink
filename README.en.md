@@ -7,7 +7,7 @@
 - **Website: <https://nautilink.org/en/>**
 - **TechDoc: https://gmoulard.github.io/NautiLink-techDoc/**
 
-NautiLink is a connected solution for recreational sailors: an Android app for the skipper on board (positions, logbook, SOS by text message), an equivalent iPhone app without text messages, and a Web App to follow, review and manage voyages with family and friends.
+NautiLink is a connected solution for recreational sailors: an Android app for the skipper on board (positions, logbook, SOS by text message), an equivalent iPhone app (prefilled text messages that you send yourself), and a Web App to follow, review and manage voyages with family and friends.
 
 NautiLink is sponsored by the SRT ([srtoulon.fr](https://srtoulon.fr/)).
 
@@ -70,7 +70,7 @@ The simplest way is the [App Store](https://apps.apple.com/app/nautilink/id68403
 
 **Redo every 7 days.** With a free Apple Account, Apple limits the installation to 7 days: after that, NautiLink no longer opens. Reconnect the iPhone and redo the installation with the tool (AltStore can renew it by itself when the computer and the iPhone are on the same Wi-Fi). Remember to do it before going to sea.
 
-A new version installs the same way, over the previous one. On iPhone, NautiLink sends no text messages: the SOS and the messages go through the Internet. The number of apps installed this way is limited by Apple; these rules are Apple's and may change.
+A new version installs the same way, over the previous one. On iPhone, text messages open prefilled and you send them yourself. The number of apps installed this way is limited by Apple; these rules are Apple's and may change.
 
 ### Verify a file
 
@@ -82,8 +82,8 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.79 (API 0.2.24) | Overdue alert to every friend, ticked or not (RG-NOT-09, D-301); before: Web app: “Note” without a file, “Photo” with the camera, “Vocal” (voice) with the microphone (RG-WEB-16, D-299); before: “Amis alertés” (Friends alerted) on the Web, no more “Alert only” box; SOS (e-mail, notification) to every friend, ticked or not (RG-NAV-25, D-298); before: Delete a boat in the Web app and the API, with confirmation and deletion of its trips (RG-BAT-07, D-297); before: Web “Mes amis” list: edit, delete, give or remove access, resend the invitation, as on mobile (D-295); before: account without a boat: “Démarrer navigation” (Start voyage) creates “Mon bateau” (My boat) and opens the start screen (D-294) |
-| Mobile app (Android, iPhone) | 0.5.66 | “Amis alertés” (Friends alerted) on the start screen, no more “Alert only” box; automatic positions never sent to friends; SOS text messages to every friend (D-298) |
+| Server (API, Web App, administrator area) | 0.2.82 (API 0.2.24) | Signed out, the Web App home page is the sign-in page, with Google and Apple (D-306) |
+| Mobile app (Android, iPhone) | 0.5.67 | Prefilled text messages on iPhone: SOS, start, end, incident and invitation (D-303); text messages for manual positions, notes, photos and voice notes off by default (D-304) |
 | Presentation website | 0.0.31 | “Development version” under the buttons of the iPhone and Android cards: latest IPA and APK from GitHub Releases, not yet in the stores (D-291) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

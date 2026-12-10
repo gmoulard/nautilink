@@ -42,6 +42,7 @@ func init() {
 	messages["ami_supprime"] = "Ami supprimé : il n'a plus accès à vos navigations."
 	messages["acces_retire"] = "Cet ami n'a plus accès à vos navigations."
 	messages["acces_donne"] = "Invitation envoyée : votre ami voit vos navigations dès qu'il l'accepte."
+	messages["acces_partage"] = "Votre ami a déjà un compte NautiLink : il voit vos navigations dès maintenant."
 }
 
 // retourInvitation : par e-mail, retour à la liste ; par téléphone, la fiche
@@ -199,7 +200,11 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 		if err != nil {
 			return echec(w, d, err, func() error { return liste(w, r, s, d, contactJSON{}) })
 		}
-		retourInvitation(w, r, c, id, i, "acces_donne")
+		ok := "acces_donne"
+		if i.Etat == "acceptee" { // ami qui a déjà un compte (RG-CTC-06, D-305)
+			ok = "acces_partage"
+		}
+		retourInvitation(w, r, c, id, i, ok)
 		return nil
 	}))
 	mux.HandleFunc("POST "+c+"/acces/{id}/retrait", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {

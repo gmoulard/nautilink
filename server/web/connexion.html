@@ -1,7 +1,20 @@
 {{template "haut" .}}
 {{template "acces-haut" .}}
+{{/* Page d'accueil hors session et « Se connecter » ne font qu'une (D-306) :
+   .D vaut « accueil » (présentation, « Démarrer navigation », « SOS - Mayday »)
+   ou « verifie » (lien de confirmation ouvert hors session, D-285). */}}
+{{- if eq (printf "%v" .D) "accueil"}}
+<h1 id="titre-acces">{{t "Bienvenue sur NautiLink"}}</h1>
+<p class="acces-sous-titre">{{t "Suivez vos navigations, tenez votre journal de bord et prévenez vos proches en cas de besoin."}}</p>
+<p class="acces-gestes"><a class="bouton secondaire" href="{{.Base}}/demarrer">{{t "Démarrer navigation"}}</a>
+   <a class="bouton sos" href="{{.Base}}/sos">{{t "SOS - Mayday"}}</a></p>
+{{- else if eq (printf "%v" .D) "verifie"}}
+<h1 id="titre-acces">{{t "Bienvenue sur NautiLink"}}</h1>
+<p class="acces-sous-titre">{{t "Revenez dans l'application NautiLink pour continuer, ou connectez-vous ici."}}</p>
+{{- else}}
 <h1 id="titre-acces">{{t "Se connecter"}}</h1>
 <p class="acces-sous-titre">{{t "Accédez à votre compte NautiLink"}}</p>
+{{- end}}
 {{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/connexion">
   <input type="hidden" name="retour" value="{{.Retour}}">
@@ -26,7 +39,7 @@
 </form>
 {{end}}
 <p class="acces-lien"><a class="lien" href="{{.Base}}/mot-de-passe-oublie">{{t "Mot de passe oublié ?"}}</a></p>
-<p class="acces-pied">{{t "Pas encore de compte ?"}} <a class="lien" href="{{.Base}}/inscription{{if .Retour}}?retour={{.Retour}}{{end}}">{{t "Créer un compte"}}</a></p>
+{{if ne (printf "%v" .D) "verifie"}}<p class="acces-pied">{{t "Pas encore de compte ?"}} <a class="lien" href="{{.Base}}/inscription{{if .Retour}}?retour={{.Retour}}{{end}}">{{t "Créer un compte"}}</a></p>{{end}}
 <p class="acces-lien"><a class="lien" href="{{.Version.AppStore}}">{{t "NautiLink pour iPhone sur l'App Store"}}</a></p>
 {{template "acces-bas" .}}
 {{template "bas" .}}

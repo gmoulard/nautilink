@@ -28,7 +28,20 @@ void main() {
         personnesABord: 2,
         destination: 'Houat',
         personnesAlertees: const ['c1', 'c2', 'c3'],
-        parametres: parametres,
+        // Par défaut ici : le navigateur a activé tous les types (D-304).
+        parametres:
+            parametres ??
+            const ParametresGeneraux(
+              smsActifs: true,
+              smsParType: {
+                'positionsManuelles': true,
+                'notes': true,
+                'photos': true,
+                'notesVocales': true,
+              },
+              photoEnMms: false,
+              frequenceParDefaut: 60,
+            ),
       );
 
   const contacts = [
@@ -207,14 +220,14 @@ void main() {
     final off = navigation(
       parametres: const ParametresGeneraux(
         smsActifs: true,
-        smsParType: {'notes': false},
+        smsParType: {'incidents': false},
         photoEnMms: false,
         frequenceParDefaut: 60,
       ),
     );
     // Type désactivé pour les amis : le navigateur reçoit quand même le
     // SMS, pour la trace (RG-SMS-08, D-159).
-    final r = await sms.ordinaire(off, 'note', note: 'x');
+    final r = await sms.ordinaire(off, 'incident', note: 'x');
     expect(r.$1, IssueSms.prerempli);
     expect(canal.preremplis.last.$1, ['+33600000000']);
   });
@@ -250,7 +263,7 @@ void main() {
     final mms = navigation(
       parametres: const ParametresGeneraux(
         smsActifs: true,
-        smsParType: {},
+        smsParType: {'photos': true},
         photoEnMms: true,
         frequenceParDefaut: 60,
       ),
@@ -271,6 +284,31 @@ void main() {
       photo: '/tmp/p.jpg',
     );
     expect(r.$1, IssueSms.echec);
+  });
+
+  test('position à la main, note, photo, note vocale : aucun SMS tant que le navigateur ne les active pas (D-304)', () async {
+    final reglagesParDefaut = navigation(
+      parametres: const ParametresGeneraux(
+        smsActifs: true,
+        smsParType: {},
+        photoEnMms: true,
+        frequenceParDefaut: 60,
+      ),
+    );
+    for (final autorisee in [false, true]) {
+      canal.autorisee = autorisee;
+      for (final t in ['position_manuelle', 'note', 'photo', 'note_vocale']) {
+        final r = await sms.ordinaire(
+          reglagesParDefaut,
+          t,
+          evenementId: 'e1',
+          photo: '/tmp/p.jpg',
+        );
+        expect(r, (IssueSms.aucun, 0), reason: t);
+      }
+    }
+    expect(canal.preremplis, isEmpty);
+    expect(canal.envoyes, isEmpty);
   });
 
   test('position automatique : sans permission, rien (D-91) ; avec, envoi automatique (RG-SMS-03)', () async {
@@ -491,7 +529,7 @@ void main() {
     final mms = navigation(
       parametres: const ParametresGeneraux(
         smsActifs: true,
-        smsParType: {},
+        smsParType: {'photos': true},
         photoEnMms: true,
         frequenceParDefaut: 60,
       ),

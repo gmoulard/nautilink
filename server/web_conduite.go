@@ -118,6 +118,27 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 	}
 	mux.HandleFunc("GET "+c+"/navigations/{id}/incident", a.web(true, pageIncident))
 
+	// Position de l'incident choisie sur la carte, comme celle du SOS
+	// (RG-WEB-05, RG-JRN-11) : l'incident est parti sans la position du
+	// navigateur Internet ; la position choisie part comme une position
+	// manuelle.
+	mux.HandleFunc("GET "+c+"/navigations/{id}/incident/position", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		n, err := a.navigationConduite(r.Context(), s.utilisateur, r.PathValue("id"))
+		if err != nil {
+			return err
+		}
+		res, err := a.resumer(r.Context(), n, "navigateur")
+		if err != nil {
+			return err
+		}
+		p := donneesPositionIncident{ID: r.PathValue("id"), Bateau: res.Bateau.Nom, Cause: messageCause(r.FormValue("cause")),
+			Choix: choixCarteDe(res.DernierePosition, true)}
+		d.Titre, d.D = "Position de l'incident", p
+		origineSeulement(w)
+		a.rendre(w, "incident-position.html", d)
+		return nil
+	}))
+
 	// Note, photo ou note vocale pendant la navigation, et l'incident de
 	// la page « PAN - Incident » (type « incident »).
 	mux.HandleFunc("POST "+c+"/navigations/{id}/conduite", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
@@ -165,6 +186,10 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			if err := a.deposerFichier(r.Context(), s.utilisateur, e.ID, e.Fichier.TypeMedia, donnees); err != nil {
 				return err
 			}
+		}
+		if e.Type == "incident" && e.Position == nil { // RG-WEB-05 : la position choisie sur la carte peut suivre
+			http.Redirect(w, r, c+"/navigations/"+id+"/incident/position?cause="+url.QueryEscape(r.FormValue("cause")), http.StatusSeeOther)
+			return nil
 		}
 		http.Redirect(w, r, page(id, "envoye")+"#evenement-"+e.ID, http.StatusSeeOther)
 		return nil
@@ -409,6 +434,13 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 // donneesQueFaire : page « Que faire maintenant » (que-faire.html).
 type donneesQueFaire struct {
 	Bateau, Retour string
+}
+
+// donneesPositionIncident : page « Position de l'incident »
+// (incident-position.html).
+type donneesPositionIncident struct {
+	ID, Bateau, Cause string
+	Choix             choixCarte
 }
 
 // donneesPositionSos : page « Position du SOS » (position-sos.html).

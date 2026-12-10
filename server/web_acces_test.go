@@ -37,3 +37,25 @@ func TestRenduAcces(t *testing.T) {
 		t.Error("mot de passe oublié : écran d'accès absent")
 	}
 }
+
+// TestAccueilEstConnexion : hors session, l'accueil est la page « Se
+// connecter », avec la présentation, « Démarrer navigation », « SOS - Mayday »
+// et les boutons Google et Apple configurés (D-306) ; après le lien de
+// confirmation, sans « Créer un compte » (D-285).
+func TestAccueilEstConnexion(t *testing.T) {
+	d := &donneesPage{Base: "/nautilink", F: map[string]string{"rester": "oui"}, D: "accueil", ConnexionGoogle: true, ConnexionApple: true}
+	page := rendu(t, "connexion.html", d)
+	for _, attendu := range []string{`<h1 id="titre-acces">Bienvenue sur NautiLink</h1>`, "Suivez vos navigations",
+		`href="/nautilink/demarrer">Démarrer navigation</a>`, `href="/nautilink/sos">SOS - Mayday</a>`,
+		`href="/nautilink/connexion/google"`, `href="/nautilink/connexion/apple"`, `action="/nautilink/connexion"`,
+		`autocomplete="current-password"`, "Pas encore de compte ?"} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("accueil : %q absent", attendu)
+		}
+	}
+	d.D = "verifie"
+	page = rendu(t, "connexion.html", d)
+	if !strings.Contains(page, "Revenez dans l'application NautiLink") || strings.Contains(page, "Pas encore de compte ?") || strings.Contains(page, "SOS - Mayday</a>") {
+		t.Error("accueil après le lien de confirmation : message absent ou « Créer un compte » présent")
+	}
+}

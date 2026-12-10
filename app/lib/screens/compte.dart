@@ -80,9 +80,9 @@ String texteSmsInvitation(String nom, String lien) =>
     '$nom vous invite à suivre ses navigations sur NautiLink : $lien';
 
 /// Renvoie l'invitation de l'ami : par e-mail, le serveur l'envoie ; par
-/// téléphone, SMS sur Android (automatique avec la permission, sinon
-/// prérempli, copie au navigateur : RG-PAR-11, RG-SMS-08), lien à copier sur
-/// iPhone (RG-PAR-04, RG-IOS-02).
+/// téléphone, SMS (automatique sur Android avec la permission, sinon
+/// prérempli, copie au navigateur : RG-PAR-11, RG-SMS-08, RG-IOS-02) ; lien à
+/// copier sans SMS possible (RG-PAR-04).
 Future<void> renvoyerInvitation(
   BuildContext context,
   DepotReel depot,
@@ -107,7 +107,7 @@ Future<void> renvoyerInvitation(
     return;
   }
   final numero = i.telephone ?? c.telephone;
-  if (depot.plateforme == 'android' && numero != null) {
+  if (depot.canalSms.disponible && numero != null) {
     final (issue, _) = await depot.sms.invitation(
       i.id,
       numero,
@@ -129,7 +129,7 @@ Future<void> renvoyerInvitation(
         children: [
           SelectableText(i.lien, key: const Key('invitation-link')),
           const SizedBox(height: 8),
-          Text(l.iphoneNoSmsInvite),
+          Text(l.invitationLinkHint),
         ],
       ),
       actions: [
@@ -575,9 +575,8 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   /// Invitation par téléphone : SMS envoyé automatiquement sur Android avec
-  /// la permission d'envoi de SMS, sinon prérempli (D-158), avec la copie au
-  /// navigateur (RG-SMS-08) ; lien affiché sur iPhone (RG-PAR-04, RG-IOS-02,
-  /// D-137).
+  /// la permission d'envoi de SMS, sinon prérempli (D-158), et prérempli sur
+  /// iPhone (D-303), avec la copie au navigateur (RG-SMS-08).
   Future<void> _envoyerSms(ContactNl c, InvitationNl i) async {
     final l = AppLocalizations.of(context);
     final texte = texteSmsInvitation(_depot.profil?.nom ?? '', i.lien);
@@ -688,7 +687,7 @@ class _ContactScreenState extends State<ContactScreen> {
       }
     }
     final acces = _accesDe(c);
-    final ios = _plateforme(_depot) != 'android';
+    final avecSms = _plateforme(_depot) != null;
     final navigation = c.navigationId == null
         ? null
         : _depot.navigations.where((n) => n.id == c.navigationId).firstOrNull;
@@ -732,13 +731,13 @@ class _ContactScreenState extends State<ContactScreen> {
               ),
               SelectableText(_lien!.lien, key: const Key('invitation-link')),
               Text(
-                ios ? l.iphoneNoSmsInvite : l.invitationLinkHint,
+                l.invitationLinkHint,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               Wrap(
                 spacing: 8,
                 children: [
-                  if (!ios)
+                  if (avecSms)
                     FilledButton.icon(
                       key: const Key('invitation-sms'),
                       icon: const Icon(Icons.sms_outlined),
@@ -871,8 +870,8 @@ class SettingsScreen extends StatelessWidget {
         },
       ),
       const SizedBox(height: 16),
-      // iPhone : réglages gardés pour les navigations menées depuis un
-      // téléphone Android, sans effet sur l'iPhone (RG-IOS-02, D-137).
+      // iPhone : SMS préremplis, sans positions automatiques ni MMS
+      // (RG-IOS-10, D-303).
       if (!demo && _plateforme(depot) == 'ios')
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -891,7 +890,7 @@ class SettingsScreen extends StatelessWidget {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(smsTypeLabel(l, type)),
-          value: p.smsParType[cle] ?? true,
+          value: p.smsParType[cle] ?? smsParDefaut(cle),
           onChanged: p.smsActifs
               ? (v) => depot.modifierParametres({
                   'smsParType': {cle: v},

@@ -576,6 +576,10 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Fait (2026-12-08) : Application web : `GET /demarrer` sans bateau renvoie vers `/bateaux?suite=demarrer#ajouter-bateau`, l'ajout revient à `/demarrer` (`server/web_demarrage.go`, `server/web_bateaux.go`, `server/web/bateaux.html`, texte anglais) ; application : `openStartReel` ouvre `FicheBateauScreen(fermerApresCreation: true)` puis l'écran de démarrage (`app/lib/screens/navigation_reel.dart`, `app/lib/screens/bateaux.dart`) ; essai Go. Reste : `go test`, `flutter analyze`, `flutter test` (Go et Flutter absents du poste), essai sur téléphone.
 
   - Fait (2026-12-08) : `server/web_comptes_par_defaut.go`, `web/fusion.html` : « Continuer sans mot de passe » sur la connexion où mènent « Démarrer navigation », « Ajouter un ami » et le SOS ; cookie de 10 ans ; bandeau du cadre ; identifiant et « Protéger mon compte » dans « Mon compte » ; page du lien de fusion ; « Votre nom (facultatif) » sur `/sos` ; textes anglais ; essai `TestPagesWebCompteParDefaut`. Libellé « Continuer sans mot de passe » choisi à la rédaction (non tranché par D-265).
+- [~] **TODO-6.42**: Demande du 2026-12-10 (conversation, [D-306](../07-decisions.md#d-306)) : accueil hors session et « Se connecter » sur une seule page ; « Continuer avec Google » du Web en échec (« La connexion par Google n'a pas abouti »).
+  - Critères d'acceptation : `<chemin>/` hors session montre la présentation, « Démarrer navigation », « SOS - Mayday », les boutons Google et Apple configurés et le formulaire de connexion ; la connexion Google du Web aboutit sur pi-appliance.
+  - Fait (2026-12-10) : serveur 0.2.82 (`server/web.go`, `server/web/connexion.html`, `accueil.html` supprimé, essai `TestAccueilEstConnexion`) ; motif de l'échec Google ou Apple écrit dans le journal (`server/web_identites.go`). Reste : lire ce motif sur le Pi et corriger la configuration du client OAuth Web.
+
 ## 7. Étape 4 — Administration
 
 - [~] **TODO-7.1**: Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09). Dépend de : TODO-4.1, TODO-1.15.

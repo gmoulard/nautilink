@@ -14,7 +14,8 @@ import 'sms.dart';
 /// Résultat du circuit SMS d'un envoi, affiché dans la fenêtre « OK »
 /// (RG-COM-03).
 enum IssueSms {
-  /// Pas de circuit SMS : iPhone (RG-IOS-02), Web.
+  /// Pas de SMS : Web, type que l'iPhone n'envoie pas (RG-IOS-02), ou type
+  /// que le navigateur n'a pas activé (D-304).
   aucun,
 
   /// Réglages de la navigation : ce type de SMS ne part pas (RG-SMS-02).
@@ -135,6 +136,18 @@ String etatMerAnglais(String fr) =>
     }[fr] ??
     fr;
 
+/// Types de SMS (clés de `smsParType`) désactivés tant que le navigateur ne
+/// les active pas (RG-PRM-06, D-304).
+const smsDesactivesParDefaut = {
+  'positionsManuelles',
+  'notes',
+  'photos',
+  'notesVocales',
+};
+
+/// Valeur d'un type de SMS que les paramètres ne précisent pas.
+bool smsParDefaut(String? cle) => !smsDesactivesParDefaut.contains(cle);
+
 /// SMS d'une navigation, sur Android (RG-SMS-01 à RG-SMS-09, RG-SOS-05 à
 /// RG-SOS-08, RG-SOS-12, RG-SOS-16).
 ///
@@ -196,8 +209,10 @@ class SmsNavigation {
 
   bool get disponible => canal.disponible;
 
-  /// Copie au navigateur, au numéro de son profil (RG-SMS-08).
+  /// Copie au navigateur, au numéro de son profil (RG-SMS-08). Pas sur
+  /// iPhone : aucune fenêtre de message ne s'ouvre pour lui seul (D-303).
   DestinataireSms? get _copie {
+    if (!canal.automatique) return null;
     final t = profil()?.telephone;
     return t == null || t.trim().isEmpty ? null : DestinataireSms(t.trim());
   }
@@ -255,10 +270,10 @@ class SmsNavigation {
     ParametresGeneraux? defaut,
   ) {
     final p = n.parametres ?? defaut;
-    if (p == null) return true;
-    if (!p.smsActifs) return false;
     final k = cleType(type);
-    return k == null || p.smsParType[k] != false;
+    if (p == null) return smsParDefaut(k);
+    if (!p.smsActifs) return false;
+    return k == null || (p.smsParType[k] ?? smsParDefaut(k));
   }
 
   /// Texte d'un SMS ordinaire (Q-93) : en-tête, puis position ou
@@ -328,7 +343,12 @@ class SmsNavigation {
     String? photo,
     Set<String>? pour,
   }) async {
-    if (!disponible) return (IssueSms.aucun, 0);
+    if (!disponible || !canal.propose(type)) return (IssueSms.aucun, 0);
+    // Position à la main, note, photo et note vocale non activées : aucun
+    // SMS, pas même la copie au navigateur (D-304).
+    if (!smsParDefaut(cleType(type)) && !prevu(n, type, defaut)) {
+      return (IssueSms.aucun, 0);
+    }
     // [pour] : ces amis seulement, et la copie au navigateur (SMS de début
     // d'un ami ajouté en cours de navigation, RG-NAV-42).
     final dests = [
@@ -439,7 +459,7 @@ class SmsNavigation {
     List<DestinataireSms> dests,
     Map<String, Object?> meteo,
   ) async {
-    if (!disponible) return IssueSms.aucun;
+    if (!disponible || !canal.propose('meteo')) return IssueSms.aucun;
     final t = texteMeteo(bateauNom, meteo);
     if (t == null) return IssueSms.desactive;
     if (dests.isEmpty) return IssueSms.sansDestinataire;
@@ -482,7 +502,9 @@ class SmsNavigation {
     EvenementLocal e, {
     ParametresGeneraux? defaut,
   }) async {
-    if (!disponible) return IssueSms.aucun;
+    if (!disponible || !canal.propose('position_automatique')) {
+      return IssueSms.aucun;
+    }
     final dests = destinataires(n, 'position_automatique', defaut);
     if (dests.isEmpty) {
       return prevu(n, 'position_automatique', defaut)

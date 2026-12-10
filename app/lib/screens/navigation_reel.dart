@@ -61,7 +61,8 @@ Future<void> demanderSms(
   required bool positionsAutomatiques,
 }) async {
   final canal = depot.canalSms;
-  if (!canal.disponible || await canal.autorise()) return;
+  // iPhone : aucune permission à demander (D-303).
+  if (!canal.automatique || await canal.autorise()) return;
   final utile =
       positionsAutomatiques ||
       depot.contacts.any((c) => c.telephone?.isNotEmpty ?? false);
@@ -282,7 +283,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
                   for (final e in _typesSms.entries)
                     SwitchListTile(
                       title: Text(smsTypeLabel(l, e.value)),
-                      value: p?.smsParType[e.key] ?? true,
+                      value: p?.smsParType[e.key] ?? smsParDefaut(e.key),
                       onChanged: actifs
                           ? (v) => changer(() => (smsParType ??= {})[e.key] = v)
                           : null,
@@ -532,7 +533,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
         if (_smsPossible(c)) c.id,
     };
     // TODO-5.14, D-298 : amis dans un tableau sans bordure, colonnes nom,
-    // « E-mail » et « SMS » (SMS sur Android seulement, RG-IOS-02).
+    // « E-mail » et « SMS » (RG-IOS-02).
     final petit = Theme.of(context).textTheme.bodySmall;
     TableRow choix(
       String id,
@@ -785,8 +786,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
                     onPressed: _ajouterPersonne,
                   ),
                 ),
-                // RG-IOS-02, RG-IOS-04 : sur iPhone, SOS par Internet seulement ;
-                // amis sans e-mail, qui ne seront pas prévenus.
+                // RG-IOS-02, RG-IOS-04 : sur iPhone, SMS préremplis à envoyer
+                // soi-même ; amis sans e-mail.
                 if (depot.plateforme == 'ios') ...[
                   Card(
                     color: _fondAlerte(context),
@@ -1316,7 +1317,8 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                         // Copie pour le MMS : la photo du téléphone est
                         // effacée après son dépôt sur le serveur.
                         final p = c.enCours?.parametres ?? depot.parametres;
-                        if (depot.canalSms.disponible &&
+                        // Pas de MMS sur iPhone : SMS avec le lien (D-303).
+                        if (depot.canalSms.automatique &&
                             p?.photoEnMms == true) {
                           chemin = await depot.sms.copierPhoto(f.chemin);
                         }

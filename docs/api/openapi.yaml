@@ -725,8 +725,10 @@ paths:
         et l'iPhone le lien est affiché pour que le navigateur le transmette. L'invité est ajouté à
         la liste des amis (D-176). Une
         nouvelle invitation du même contact annule celle en attente. Adresse e-mail du navigateur
-        non confirmée : 403 `email_non_verifie` (RG-CPT-09).
-      x-regles: [RG-CPT-09, RG-PAR-02, RG-PAR-03, RG-PAR-04, RG-CTC-04, RG-NOT-02, RG-NOT-03, RG-SMS-08]
+        non confirmée : 403 `email_non_verifie` (RG-CPT-09). Ami rattaché à un compte existant dont
+        l'adresse est confirmée : l'invitation est rendue `acceptee`, l'ami suit d'office les
+        navigations et les e-mails « nouvel accès » partent au lieu de l'invitation (RG-CTC-06, D-305).
+      x-regles: [RG-CPT-09, RG-PAR-02, RG-PAR-03, RG-PAR-04, RG-CTC-04, RG-CTC-06, RG-NOT-02, RG-NOT-03, RG-SMS-08]
       requestBody:
         required: true
         content:

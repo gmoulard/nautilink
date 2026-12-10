@@ -22,7 +22,7 @@ Ce document décrit les parcours pas à pas. Il applique les règles de [02-regl
 
 ## 3. Navigateur sur l'application mobile
 
-Le parcours est décrit pour Android. Sur iPhone, il est identique sans aucun SMS (§3.8).
+Le parcours est décrit pour Android. Sur iPhone, il est identique, avec des SMS préremplis que l'utilisateur envoie lui-même (§3.8).
 
 ### 3.1 Démarrer une navigation
 

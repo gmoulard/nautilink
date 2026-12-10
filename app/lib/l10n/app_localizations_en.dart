@@ -384,7 +384,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsIphone =>
-      'On iPhone, no SMS is sent: these settings apply to voyages run from an Android phone.';
+      'On iPhone, text messages open prefilled and you tap “Send”. The automatic position and MMS settings apply to voyages run from an Android phone.';
 
   @override
   String get sosHistoryEmpty => 'No SOS alert.';
@@ -1396,7 +1396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iosStartWarning =>
-      'On iPhone, SOS goes through the Internet only, without SMS: alert to the server, emails and notifications. No text message is sent from the iPhone; SMS settings have no effect for this voyage.';
+      'On iPhone, text messages are not sent on their own: the message opens prefilled and you tap “Send”, including for an SOS. Automatic positions are not sent by SMS.';
 
   @override
   String iosStartNoEmail(String names) {
@@ -1405,7 +1405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iosSosOffline =>
-      'Without Internet, the SOS alert cannot leave the iPhone. It will be sent automatically as soon as the connection returns. Alert the rescue services now: VHF channel 16 or 196.';
+      'Without Internet, the alert to the server cannot leave the iPhone. It will be sent automatically as soon as the connection returns. Send the prefilled text message and alert the rescue services now: VHF channel 16 or 196.';
 
   @override
   String get followNoVoyage => 'No voyage to follow for now.';

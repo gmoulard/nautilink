@@ -388,7 +388,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsIphone =>
-      'Sur iPhone, aucun SMS n\'est envoyé : ces réglages servent aux navigations menées depuis un téléphone Android.';
+      'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ». Les réglages des positions automatiques et du MMS servent aux navigations menées depuis un téléphone Android.';
 
   @override
   String get sosHistoryEmpty => 'Aucune alerte SOS.';
@@ -1405,7 +1405,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get iosStartWarning =>
-      'Sur iPhone, le SOS passe uniquement par Internet, sans SMS : alerte au serveur, e-mails et notifications. Aucun SMS ne part de l\'iPhone ; les réglages SMS sont sans effet pour cette navigation.';
+      'Sur iPhone, les SMS ne partent pas tout seuls : le message s\'ouvre prérempli et vous appuyez sur « Envoyer », y compris pour un SOS. Les positions automatiques ne partent pas par SMS.';
 
   @override
   String iosStartNoEmail(String names) {
@@ -1414,7 +1414,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get iosSosOffline =>
-      'Sans Internet, l\'alerte SOS ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Alertez les secours maintenant : canal 16 de la VHF ou 196.';
+      'Sans Internet, l\'alerte au serveur ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Envoyez le SMS prérempli et alertez les secours maintenant : canal 16 de la VHF ou 196.';
 
   @override
   String get followNoVoyage => 'Aucune navigation à suivre pour le moment.';

@@ -93,7 +93,7 @@ func TestSupprimerMonCompte(t *testing.T) {
 		t.Fatalf("Léa suit la navigation : %d", code)
 	}
 	tom, _, _ := e.marin("tom@exemple.org", "Tom", "Mistral")
-	e.suivre(tom, nav, "nav@exemple.org", "navigateur", "")
+	e.suivreParLeLien(tom, nav, "navigateur")
 	e.appel("POST", "/contacts", nav, map[string]any{"nom": "Paul", "telephone": "06 11 22 33 44"})
 	// Une alerte SOS.
 	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, alerteSos(bateau, navigation, t0.Add(time.Hour), true)); code != 201 {

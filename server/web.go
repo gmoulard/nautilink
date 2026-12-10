@@ -250,12 +250,16 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 			// Connecté : tableau de bord (TODO-6.1, web_navigations.go).
 			return a.pageTableau(w, r, s, d)
 		}
+		// Hors session, l'accueil est la page « Se connecter », avec la
+		// présentation, « Démarrer navigation » et « SOS - Mayday » (D-306).
 		// Lien de confirmation ouvert hors session (souvent sur le téléphone,
 		// depuis l'application mobile) : pas de « Créer un compte » (D-285).
+		d.Titre, d.D = "Se connecter", "accueil"
 		if r.URL.Query().Get("ok") == "verifie" {
-			d.D = true
+			d.D = "verifie"
 		}
-		a.rendre(w, "accueil.html", d)
+		d.F["rester"] = "oui" // « Rester connecté » coché par défaut (D-160)
+		a.rendre(w, "connexion.html", d)
 		return nil
 	}))
 

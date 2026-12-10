@@ -510,6 +510,25 @@ var migrations = []string{
 		PRIMARY KEY (utilisateur_id, jour)
 	);
 	ALTER TABLE alertes_sos ADD COLUMN limite_par_defaut text NOT NULL DEFAULT '';`,
+	// 33 — RG-PRM-06, D-304 : SMS de position à la main, de note, de photo et
+	// de note vocale décochés aussi pour les comptes existants, à la demande
+	// de l'utilisateur ; chacun peut les recocher.
+	`UPDATE parametres SET sms_positions_manuelles = false, sms_notes = false, sms_photos = false,
+		sms_notes_vocales = false, version = version + 1, modifie_le = now();`,
+	// 34 — D-305 : un ami invité, rattaché à un compte existant, suit
+	// d'office les navigations. Amis invités depuis la migration 31 qui
+	// attendaient l'acceptation : même requête, recopiée pour rester figée.
+	`WITH donnes AS (
+		INSERT INTO acces (navigateur_id, ami_id, perimetre, navigation_id, contact_id)
+		SELECT c.navigateur_id, c.utilisateur_id, coalesce(c.perimetre, 'navigateur'),
+			CASE WHEN c.perimetre = 'navigation' THEN c.navigation_id END, c.id FROM contacts c
+		WHERE c.utilisateur_id IS NOT NULL AND c.utilisateur_id <> c.navigateur_id AND c.invite AND NOT c.acces_retire
+			AND c.supprime_le IS NULL AND (c.perimetre IS DISTINCT FROM 'navigation' OR c.navigation_id IS NOT NULL)
+			AND EXISTS (SELECT 1 FROM utilisateurs u WHERE u.id = c.utilisateur_id AND u.email_verifie_le IS NOT NULL)
+			AND coalesce((SELECT i.etat FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), '') <> 'annulee'
+		ON CONFLICT DO NOTHING RETURNING contact_id)
+	UPDATE invitations i SET etat = 'acceptee', acceptee_le = now(), acceptee_par = c.utilisateur_id
+	FROM contacts c WHERE i.contact_id = c.id AND i.etat = 'envoyee' AND c.id IN (SELECT contact_id FROM donnes);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

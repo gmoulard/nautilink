@@ -10,7 +10,8 @@ import '../depot/modeles.dart';
 /// automatiquement par la carte SIM (SMS SOS et SMS de positions
 /// automatiques, RG-SOS-16, RG-SMS-03) et SMS préremplis ouverts dans
 /// l'application SMS du téléphone (autres SMS ordinaires et invitations,
-/// RG-SMS-03). Aucun SMS sur iPhone (RG-IOS-02).
+/// RG-SMS-03). Sur iPhone, SMS préremplis seulement, sans les positions
+/// automatiques ni la météo (RG-IOS-02, D-303).
 
 /// État d'un SMS envoyé automatiquement (schéma `StatutSms`, RG-SOS-12).
 enum EtatSms { enAttente, acceptePourEnvoi, livraisonConfirmee, echec }
@@ -31,8 +32,15 @@ class StatutRecu {
 
 /// Envoi des SMS par la carte SIM du téléphone.
 abstract class CanalSms {
-  /// Vrai sur un téléphone qui envoie des SMS (Android).
+  /// Vrai sur un téléphone qui envoie des SMS (Android, iPhone).
   bool get disponible;
+
+  /// Vrai quand l'application peut envoyer un SMS sans geste du navigateur,
+  /// avec la permission d'Android ; faux sur iPhone (D-303).
+  bool get automatique;
+
+  /// Vrai quand ce téléphone envoie ce type de SMS de navigation.
+  bool propose(String type);
 
   /// Vrai quand la permission d'envoi de SMS est accordée (`SEND_SMS`).
   Future<bool> autorise();
@@ -61,11 +69,15 @@ abstract class CanalSms {
   });
 }
 
-/// Pas de SMS : iPhone (RG-IOS-02), Web, démonstration.
+/// Pas de SMS : Web, démonstration.
 class SmsIndisponible implements CanalSms {
   const SmsIndisponible();
   @override
   bool get disponible => false;
+  @override
+  bool get automatique => false;
+  @override
+  bool propose(String type) => false;
   @override
   Future<bool> autorise() async => false;
   @override
@@ -109,6 +121,12 @@ class SmsAndroid implements CanalSms {
   bool get disponible => true;
 
   @override
+  bool get automatique => true;
+
+  @override
+  bool propose(String type) => true;
+
+  @override
   Future<bool> autorise() async =>
       await _canal.invokeMethod<bool>('autorise') ?? false;
 
@@ -148,6 +166,52 @@ class SmsAndroid implements CanalSms {
     }
     return ouvrirSmsPrerempli(numeros, texte);
   }
+}
+
+/// SMS de l'iPhone (RG-IOS-02, D-303) : iOS n'envoie rien sans un geste du
+/// navigateur. Le canal natif `fr.nautilink/sms` (`AppDelegate.swift`) ouvre
+/// la fenêtre de message préremplie.
+class SmsIPhone implements CanalSms {
+  static const _canal = MethodChannel('fr.nautilink/sms');
+
+  /// Types de SMS de navigation de l'iPhone ; l'invitation et le SOS sont
+  /// toujours proposés.
+  static const types = {
+    'debut',
+    'position_manuelle',
+    'note',
+    'photo',
+    'note_vocale',
+    'incident',
+    'fin',
+  };
+
+  @override
+  bool get disponible => true;
+  @override
+  bool get automatique => false;
+  @override
+  bool propose(String type) => types.contains(type);
+  @override
+  Future<bool> autorise() async => false;
+  @override
+  Future<bool> ouvrirParametres() async => false;
+  @override
+  Future<void> envoyer(String id, String numero, String texte) async =>
+      throw UnsupportedError('Pas de SMS automatique sur iPhone');
+  @override
+  Stream<StatutRecu> get statuts => const Stream.empty();
+  @override
+  Future<bool> ouvrirPrerempli(
+    List<String> numeros,
+    String texte, {
+    String? image,
+  }) async =>
+      await _canal.invokeMethod<bool>('ouvrirPrerempli', {
+        'numeros': numeros,
+        'texte': texte,
+      }) ??
+      false;
 }
 
 /// Ouverture de l'application SMS préremplie par un lien `sms:` ;

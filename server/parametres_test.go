@@ -16,15 +16,17 @@ func TestLibelleFrequence(t *testing.T) {
 func TestParametres(t *testing.T) {
 	e := nouvelEssai(t)
 	j := e.compte("nav@exemple.org", "Navigateur")
-	// Nouveau compte : SMS activés, tous les types cochés, photo en MMS,
-	// 1 heure (RG-PRM-06, D-148, TS-PRM-06).
+	// Nouveau compte : SMS activés, types cochés sauf position à la main,
+	// note, photo et note vocale, photo en MMS, 1 heure (RG-PRM-06, D-148,
+	// D-304, TS-PRM-06).
 	_, p0 := e.appel("GET", "/parametres", j, nil)
 	if p0["smsActifs"] != true || p0["photoEnMms"] != true || p0["frequenceParDefaut"] != float64(60) || p0["version"].(float64) != 0 {
 		t.Fatalf("paramètres initiaux : %v", p0)
 	}
 	for nom, v := range p0["smsParType"].(map[string]any) {
-		if v != true {
-			t.Fatalf("type %s non coché pour un nouveau compte : %v", nom, p0)
+		aActiver := nom == "positionsManuelles" || nom == "notes" || nom == "photos" || nom == "notesVocales"
+		if v != !aActiver {
+			t.Fatalf("type %s pour un nouveau compte : %v", nom, p0)
 		}
 	}
 	if code, _ := e.appel("PATCH", "/parametres", j, map[string]any{"frequenceParDefaut": 45}); code != 422 {

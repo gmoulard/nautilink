@@ -12,7 +12,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Bateau** | Navire décrit par une fiche bateau, rattaché à un seul propriétaire. |
 | **Fiche bateau** | Description du bateau : nom, type, longueur (en pieds), largeur (en mètres), immatriculation, port d'attache, photo, caractéristiques techniques ([RG-BAT-01](02-regles-metier.md#rg-bat-01)). |
 | **Fond d'écran** | Image derrière toutes les pages de l'Application web et les écrans de l'application mobile : `canette-mer.jpg` par défaut, ou l'image posée par l'utilisateur dans « Paramètres » ([RG-PRM-08](02-regles-metier.md#rg-prm-08)). |
-| **Application mobile** | L'application Android ou l'application iPhone. Elles ont les mêmes fonctions, sauf le circuit SMS qui n'existe que sur Android ([RG-IOS-02](02-regles-metier.md#rg-ios-02)). |
+| **Application mobile** | L'application Android ou l'application iPhone. Elles ont les mêmes fonctions, sauf les SMS : automatiques sur Android, préremplis et envoyés par l'utilisateur sur iPhone ([RG-IOS-02](02-regles-metier.md#rg-ios-02)). |
 | **Application web** | L'application NautiLink ouverte dans un navigateur Internet : tableau de bord, pages des navigations, gestion du compte et toutes les fonctions de l'application mobile, sans SMS ([RG-WEB-01](02-regles-metier.md#rg-web-01)). Anciennement « plateforme Web » ([D-147](07-decisions.md#d-147)). |
 | **Téléphone associé** | Téléphone Android ou iPhone enregistré pour un bateau. Un bateau a au plus un téléphone associé ; un téléphone peut être associé à plusieurs bateaux du même compte. |
 | **Navigation** | Période entre le démarrage et la fin d'une sortie en mer, effectuée avec un bateau et un téléphone associé, que d'autres téléphones du compte peuvent rejoindre ([RG-NAV-39](02-regles-metier.md#rg-nav-39)). États : *en cours*, *terminée*, *dans la corbeille*. |
@@ -44,7 +44,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Avertissement bêta** | Texte sur la version bêta et la responsabilité, accepté à la création du compte ([RG-CPT-06](02-regles-metier.md#rg-cpt-06), [texte](textes/avertissement-beta.md)). |
 | **Circuit Internet** | Échanges entre les applications et le serveur par API HTTPS. |
 | **File d'attente** | Envois vers le serveur enregistrés sur le téléphone et pas encore reçus (démarrage, positions, notes, photos, notes vocales, fin, alertes SOS), envoyés dès que la connexion le permet ([RG-GPS-04](02-regles-metier.md#rg-gps-04)). |
-| **Circuit SMS** | Envoi de SMS et MMS par la carte SIM du téléphone Android, sans prestataire externe. N'existe pas sur iPhone. |
+| **Circuit SMS** | Envoi de SMS et MMS par la carte SIM du téléphone Android, sans prestataire externe. Sur iPhone, les SMS sont seulement préremplis. |
 | **Quota gratuit** | 24 heures de navigation cumulées sur les 7 derniers jours glissants, par compte. |
 | **Abonnement** | Offre payante qui lève la limite du quota gratuit, par compte : 15 € payés une fois, pour 10 ans (RG-ECO-06). |
 | **Corbeille** | État d'une navigation supprimée, restaurable pendant 30 jours. |

@@ -249,6 +249,7 @@ var anglais = map[string]string{
 	"Ami supprimé : il n'a plus accès à vos navigations.":                                               "Friend deleted: they no longer have access to your trips.",
 	"Cet ami n'a plus accès à vos navigations.":                                                         "This friend no longer has access to your trips.",
 	"Invitation envoyée : votre ami voit vos navigations dès qu'il l'accepte.":                          "Invitation sent: your friend sees your trips as soon as they accept it.",
+	"Votre ami a déjà un compte NautiLink : il voit vos navigations dès maintenant.":                    "Your friend already has a NautiLink account: they see your trips straight away.",
 	"Aucun contact pour l'instant.":                                                                     "No contacts yet.",
 	"Ajouter un contact":                                                                                "Add a contact",
 	"Ajouter le contact":                                                                                "Add the contact",

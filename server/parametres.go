@@ -16,11 +16,12 @@ import (
 // garde les siennes, null pour un paramètre jamais réglé.
 
 // parametresNouveauCompte : paramètres d'un nouveau compte (RG-PRM-06,
-// D-148, D-154) : SMS activés, tous les types cochés, photo jointe en MMS,
+// D-148, D-154, D-304) : SMS activés, types cochés sauf position à la main,
+// note, photo et note vocale, photo jointe en MMS,
 // fréquence de 1 heure ; insérés avec le compte (CTE « u »).
 const parametresNouveauCompte = `INSERT INTO parametres (utilisateur_id, sms_actifs, sms_debut, sms_positions_automatiques,
 	sms_positions_manuelles, sms_notes, sms_photos, sms_notes_vocales, sms_fin, sms_incidents, photo_en_mms, frequence_par_defaut)
-	SELECT id, true, true, true, true, true, true, true, true, true, true, 60 FROM u`
+	SELECT id, true, true, true, false, false, false, false, true, true, true, 60 FROM u`
 
 var frequences = []int{1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400} // RG-NAV-05, D-197 pour 1 minute
 

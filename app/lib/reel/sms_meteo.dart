@@ -117,7 +117,12 @@ class SmsMeteoDebut {
     NavigationLocale n,
     List<DestinataireSms> destinataires,
   ) async {
-    if (!sms.disponible || n.rejointe || destinataires.isEmpty) return;
+    if (!sms.disponible ||
+        !sms.canal.propose('meteo') ||
+        n.rejointe ||
+        destinataires.isEmpty) {
+      return;
+    }
     final l = await _lire();
     l.removeWhere((a) => a.navigationId == n.id);
     l.add(

@@ -761,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsIphone.
   ///
   /// In fr, this message translates to:
-  /// **'Sur iPhone, aucun SMS n\'est envoyé : ces réglages servent aux navigations menées depuis un téléphone Android.'**
+  /// **'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ». Les réglages des positions automatiques et du MMS servent aux navigations menées depuis un téléphone Android.'**
   String get settingsIphone;
 
   /// No description provided for @sosHistoryEmpty.
@@ -2394,7 +2394,7 @@ abstract class AppLocalizations {
   /// No description provided for @iosStartWarning.
   ///
   /// In fr, this message translates to:
-  /// **'Sur iPhone, le SOS passe uniquement par Internet, sans SMS : alerte au serveur, e-mails et notifications. Aucun SMS ne part de l\'iPhone ; les réglages SMS sont sans effet pour cette navigation.'**
+  /// **'Sur iPhone, les SMS ne partent pas tout seuls : le message s\'ouvre prérempli et vous appuyez sur « Envoyer », y compris pour un SOS. Les positions automatiques ne partent pas par SMS.'**
   String get iosStartWarning;
 
   /// No description provided for @iosStartNoEmail.
@@ -2406,7 +2406,7 @@ abstract class AppLocalizations {
   /// No description provided for @iosSosOffline.
   ///
   /// In fr, this message translates to:
-  /// **'Sans Internet, l\'alerte SOS ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Alertez les secours maintenant : canal 16 de la VHF ou 196.'**
+  /// **'Sans Internet, l\'alerte au serveur ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Envoyez le SMS prérempli et alertez les secours maintenant : canal 16 de la VHF ou 196.'**
   String get iosSosOffline;
 
   /// No description provided for @followNoVoyage.

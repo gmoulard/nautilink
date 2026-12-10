@@ -128,7 +128,11 @@ class DepotReel extends Depot {
       plateforme: plateformeDuTelephone(),
       positions: kIsWeb ? null : GpsTelephone(),
       medias: kIsWeb ? null : MediasTelephone(),
-      canalSms: plateformeDuTelephone() == 'android' ? SmsAndroid() : null,
+      canalSms: switch (p) {
+        'android' => SmsAndroid(),
+        'ios' => SmsIPhone(),
+        _ => null,
+      },
       telephone: plateformeDuTelephone() == 'android'
           ? const TelephoneAndroid()
           : null,

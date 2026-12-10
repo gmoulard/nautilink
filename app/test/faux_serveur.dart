@@ -26,6 +26,9 @@ http.Response erreur(int statut, String code, String message) =>
 /// deux bateaux (le second déjà associé à un autre téléphone), une navigation
 /// en cours et une terminée.
 class FauxServeurNautiLink {
+  /// Types de SMS réglés dans le compte (RG-SMS-02).
+  Map<String, bool> smsParType = {'debut': true};
+
   final appels = <String>[];
   final adresses = <Uri>[];
   final corps = <String, Object?>{};
@@ -766,7 +769,7 @@ class FauxServeurNautiLink {
         return reponse(200, {
           if (fond != null) 'fondEcranVersion': '$versionFond',
           'smsActifs': true,
-          'smsParType': {'debut': true},
+          'smsParType': smsParType,
           'photoEnMms': false,
           'frequenceParDefaut': 60,
         });
@@ -942,6 +945,10 @@ class FauxMedias implements Medias {
 /// sont gardés dans [envoyes] et reçoivent l'état [reponse] ; les SMS
 /// préremplis dans [preremplis].
 class FauxSms implements CanalSms {
+  @override
+  bool get automatique => true;
+  @override
+  bool propose(String type) => true;
   FauxSms({this.autorisee = false});
   bool autorisee;
   int demandes = 0;

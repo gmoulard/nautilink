@@ -68,7 +68,7 @@ func TestInvitantDevientAmi(t *testing.T) {
 		t.Fatalf("navigation de Léa vue avant l'invitation : %d", code)
 	}
 	n0 := e.courrier.nombre()
-	e.suivre(anne, lea, "lea@exemple.org", "navigateur", "")
+	e.suivreParLeLien(anne, lea, "navigateur")
 	verifierAmi("acceptation par l'API", lea)
 	if code, _ := e.appel("GET", "/navigations/"+navLea, anne, nil); code != 200 {
 		t.Fatalf("navigation de Léa vue par Anne : %d", code)
@@ -86,8 +86,8 @@ func TestInvitantDevientAmi(t *testing.T) {
 	if code, _ := e.appel("POST", "/contacts", bob, map[string]any{"nom": "Anne M.", "email": "ANNE@exemple.org", "inviter": false}); code != 201 {
 		t.Fatalf("ami de Bob : %d", code)
 	}
-	e.appel("POST", "/invitations", anne, map[string]any{"canal": "email", "email": "bob@exemple.org", "perimetre": "navigateur"})
-	jeton := jetonDuTexte(t, e.courrier.dernier(t, "bob@exemple.org"))
+	_, inv := e.appel("POST", "/invitations", anne, map[string]any{"canal": "telephone", "telephone": "06 55 44 33 22", "perimetre": "navigateur"})
+	jeton := jetonDuTexte(t, inv["lien"].(string))
 	if rec := e.webConnecte("bob@exemple.org").envoyer("POST", "/nautilink/invitation", map[string]string{"jeton": jeton}); rec.Code != 303 {
 		t.Fatalf("acceptation par le lien : %d", rec.Code)
 	}
@@ -116,7 +116,7 @@ func TestInvitantDevientAmi(t *testing.T) {
 	// a invité Anne, puis lui a retiré ses accès ; Anne invite Dana.
 	dana := e.compte("dana@exemple.org", "Dana")
 	e.verifier("dana@exemple.org")
-	e.suivre(dana, anne, "anne@exemple.org", "navigateur", "")
+	e.suivreParLeLien(dana, anne, "navigateur")
 	ac := accesRecuDe(e, anne, e.id(dana))
 	if len(ac) != 1 {
 		t.Fatalf("accès de Dana à Anne : %v", ac)
@@ -124,7 +124,7 @@ func TestInvitantDevientAmi(t *testing.T) {
 	if code, _ := e.appel("DELETE", "/acces/"+ac[0]["id"].(string), dana, nil); code != 204 {
 		t.Fatalf("retrait : %d", code)
 	}
-	e.suivre(anne, dana, "dana@exemple.org", "navigateur", "")
+	e.suivreParLeLien(anne, dana, "navigateur")
 	if ac := accesRecuDe(e, anne, e.id(dana)); len(ac) != 0 {
 		t.Fatalf("accès retiré redonné : %v", ac)
 	}
@@ -132,7 +132,7 @@ func TestInvitantDevientAmi(t *testing.T) {
 		t.Fatalf("amis de Dana : %v", k)
 	}
 	// Dana invite de nouveau Anne : l'accès revient par cette invitation.
-	e.suivre(dana, anne, "anne@exemple.org", "navigateur", "")
+	e.suivreParLeLien(dana, anne, "navigateur")
 	if ac := accesRecuDe(e, anne, e.id(dana)); len(ac) != 1 {
 		t.Fatalf("nouvelle invitation de Dana : %v", ac)
 	}

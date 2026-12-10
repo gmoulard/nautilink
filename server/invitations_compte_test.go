@@ -118,8 +118,8 @@ func TestCompteRecreeRetrouveSesAmis(t *testing.T) {
 	e.verifier("tom@exemple.org")
 	// Anne invite Léa et Tom, qui acceptent : Anne devient leur amie, avec
 	// accès à leurs navigations (RG-PAR-14). Tom lui retire ensuite ses accès.
-	e.suivre(anne, lea, "lea@exemple.org", "navigateur", "")
-	e.suivre(anne, tom, "tom@exemple.org", "navigateur", "")
+	e.suivreParLeLien(anne, lea, "navigateur")
+	e.suivreParLeLien(anne, tom, "navigateur")
 	idTom := e.id(tom)
 	if _, d := e.liste("GET", "/acces?role=navigateur", tom, nil); len(d) != 1 {
 		t.Fatalf("accès de Tom à Anne : %v", d)

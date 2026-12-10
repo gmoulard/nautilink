@@ -416,6 +416,14 @@ void main() {
   testWidgets(
     'position, NOTE, Photo, Vocal : envoi et résultat de chaque circuit (TODO-5.4, RG-COM-03)',
     (tester) async {
+      // Types activés par le navigateur, désactivés par défaut (D-304).
+      serveur.smsParType = {
+        'debut': true,
+        'positionsManuelles': true,
+        'notes': true,
+        'photos': true,
+        'notesVocales': true,
+      };
       await naviguer(tester);
       await toucher(tester, 'Envoyer position');
       expect(find.text('Position envoyée'), findsWidgets);
@@ -876,7 +884,7 @@ void main() {
       await toucher(tester, 'Confirmer le SOS');
       await attendre(tester);
       expect(
-        find.textContaining('Sans Internet, l\'alerte SOS ne peut pas partir'),
+        find.textContaining('Sans Internet, l\'alerte au serveur ne peut pas'),
         findsOneWidget,
       );
       expect(sms.preremplis, isEmpty);
@@ -982,6 +990,7 @@ void main() {
     'autorisation SMS accordée : SMS de début et de position envoyés automatiquement (D-158)',
     (tester) async {
       sms.autorisee = true;
+      serveur.smsParType = {'debut': true, 'positionsManuelles': true};
       await naviguer(tester);
       // SMS de début parti tout seul, sans application SMS, puis le SMS
       // météo dès la météo du départ lue sur le serveur (RG-SMS-10).

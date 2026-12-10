@@ -92,10 +92,10 @@ const colonnesContact = `c.id, c.navigateur_id, c.nom, c.telephone, c.email, c.i
 
 // compteDeLAdresse : une adresse e-mail désigne une seule personne : un ami
 // ajouté avec l'adresse d'un compte existant est rattaché à ce compte
-// (RG-CTC-06, D-197) ; nul sans adresse ou sans compte. Le rattachement
-// d'un compte existant ne donne aucun accès : l'ami suit les navigations
-// quand il a accepté une invitation (RG-CTC-04) ; un compte créé ensuite à
-// cette adresse les suit dès sa confirmation (partagerAvecLesAmis, D-256).
+// (RG-CTC-06, D-197) ; nul sans adresse ou sans compte. Un ami invité
+// rattaché à un compte existant suit d'office les navigations (D-305) ; un
+// compte créé ensuite à cette adresse les suit dès sa confirmation
+// (partagerAvecLesAmis, D-256).
 func compteDeLAdresse(parametre string) string {
 	return "(SELECT u.id FROM utilisateurs u WHERE u.email <> '' AND lower(u.email) = lower(" + parametre + "::text))"
 }
@@ -327,8 +327,17 @@ func (a *app) modifierContact(ctx context.Context, r *http.Request, navigateur, 
 		k.Perimetre, texteOuNul(k.NavigationID)); err != nil {
 		return k, err
 	}
+	// Adresse d'un compte existant saisie après l'invitation : l'ami suit
+	// d'office les navigations (RG-CTC-06, D-305).
+	nouveaux, err := partagerAvecLesAmis(ctx, tx, "c.id = $1", id)
+	if err != nil {
+		return k, err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return k, err
+	}
+	if envoi := a.annoncerLesAcces(nouveaux); envoi != nil {
+		envoi()
 	}
 	return a.contact(ctx, a.b.pool, navigateur, id)
 }
@@ -446,6 +455,18 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 	if _, err := tx.Exec(ctx, "UPDATE contacts SET modification = nextval('modifications') WHERE id = $1", k.ID); err != nil {
 		return i, nil, err
 	}
+	// Ami rattaché à un compte existant, à l'adresse confirmée : il suit
+	// d'office les navigations, sans invitation à accepter ni accès en
+	// retour ; e-mails « nouvel accès » au lieu de l'invitation (RG-CTC-06,
+	// D-305).
+	nouveaux, err := partagerAvecLesAmis(ctx, tx, "c.id = $1", k.ID)
+	if err != nil {
+		return i, nil, err
+	}
+	if len(nouveaux) > 0 {
+		i, err = a.lireInvitation(r, tx.QueryRow(ctx, "SELECT "+colonnesInvitation+" FROM invitations WHERE id = $1", i.ID))
+		return i, a.annoncerLesAcces(nouveaux), err
+	}
 	if canal != "email" {
 		return i, nil, nil
 	}
@@ -505,8 +526,9 @@ const sqlPartageDesAmis = `INSERT INTO acces (navigateur_id, ami_id, perimetre, 
 // (D-256) : à la création d'un compte (adresse confirmée), les amis
 // rattachés à ce compte (RG-CTC-06) suivent les navigations de leur
 // navigateur, même sans invitation valable (compte supprimé puis recréé,
-// invitation expirée…). Leurs invitations en attente sont acceptées. Pas
-// d'accès en retour (RG-PAR-14) : le nouveau compte n'a rien accepté.
+// invitation expirée…) ; de même quand le navigateur invite l'adresse d'un
+// compte existant (D-305). Leurs invitations en attente sont acceptées. Pas
+// d'accès en retour (RG-PAR-14) : l'ami n'a rien accepté.
 func partagerAvecLesAmis(ctx context.Context, tx pgx.Tx, condition string, args ...any) ([]accesNouveau, error) {
 	lignes, err := tx.Query(ctx, fmt.Sprintf(sqlPartageDesAmis, condition), args...)
 	if err != nil {
@@ -537,6 +559,19 @@ func partagerAvecLesAmis(ctx context.Context, tx pgx.Tx, condition string, args 
 	_, err = tx.Exec(ctx, `UPDATE contacts SET modification = nextval('modifications'), modifie_le = now()
 		WHERE id = ANY($1::uuid[])`, contacts)
 	return nouveaux, err
+}
+
+// annoncerLesAcces : envoi, après la validation de la transaction, des
+// e-mails « nouvel accès » d'accès donnés d'office (D-256, D-305).
+func (a *app) annoncerLesAcces(nouveaux []accesNouveau) func() {
+	if len(nouveaux) == 0 {
+		return nil
+	}
+	return func() {
+		for _, n := range nouveaux {
+			a.annoncerAcces(context.Background(), n, false)
+		}
+	}
 }
 
 // annoncerAcces : e-mails « nouvel accès » à l'ami et copie au navigateur
