@@ -182,3 +182,26 @@ func TestRetourAppleAndroid(t *testing.T) {
 		t.Error("GET accepté")
 	}
 }
+
+// TestDepartFournisseurAdressePublique : parti d'une autre adresse du serveur,
+// le départ vers Google repasse par l'adresse publique, où le fournisseur
+// reviendra avec le cookie d'état (D-306) ; sur l'adresse publique, départ
+// direct vers Google.
+func TestDepartFournisseurAdressePublique(t *testing.T) {
+	h := nouveauRouteur(config{Chemin: "/nautilink", AdressePublique: "https://app.exemple.org/nautilink",
+		GoogleWebClient: "web-google", GoogleWebSecret: "secret"}, &base{})
+	req := httptest.NewRequest("GET", "/nautilink/connexion/google?retour=/nautilink/bateaux", nil)
+	req.Host = "nautilink.autre.exemple"
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if loc := rec.Header().Get("Location"); rec.Code != 303 || loc != "https://app.exemple.org/nautilink/connexion/google?retour=%2Fnautilink%2Fbateaux" {
+		t.Fatalf("autre adresse : %d %q", rec.Code, loc)
+	}
+	req = httptest.NewRequest("GET", "/nautilink/connexion/google?retour=/nautilink/bateaux", nil)
+	req.Host = "app.exemple.org"
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if loc := rec.Header().Get("Location"); rec.Code != 303 || !strings.HasPrefix(loc, "https://accounts.google.com/") || len(rec.Result().Cookies()) == 0 {
+		t.Fatalf("adresse publique : %d %q", rec.Code, loc)
+	}
+}

@@ -173,6 +173,10 @@ func (n *navigateurWeb) envoyer(methode, chemin string, formulaire map[string]st
 		corps = strings.NewReader(v.Encode())
 	}
 	req := httptest.NewRequest(methode, chemin, corps)
+	// Navigateur sur l'adresse publique du serveur, comme en production.
+	if h := hotePublic(n.e.a.cfg.AdressePublique); h != "" {
+		req.Host = h
+	}
 	if formulaire != nil {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}

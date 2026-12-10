@@ -130,6 +130,15 @@ func (a *app) adresseRetourOIDC(f *fournisseurWeb) string {
 	return a.cfg.AdressePublique + "/connexion/" + f.nom + "/retour"
 }
 
+// hotePublic : hôte de l'adresse publique (vide si elle n'est pas posée).
+func hotePublic(adresse string) string {
+	u, err := url.Parse(adresse)
+	if err != nil {
+		return ""
+	}
+	return u.Host
+}
+
 // echangerCode : code d'autorisation contre le jeton d'identité.
 func (f *fournisseurWeb) echangerCode(ctx context.Context, code, retour string) (string, error) {
 	secret, err := f.secret()
@@ -200,8 +209,16 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			http.NotFound(w, r)
 			return
 		}
-		etat, nonce := nouveauJeton(), nouveauJeton()
 		retour := a.retourSur(r.URL.Query().Get("retour"))
+		// Le fournisseur revient sur l'adresse publique (adresseRetourOIDC) :
+		// parti d'une autre adresse du même serveur (nautilink.vdl… au lieu
+		// de app.nautilink.org), le cookie d'état ne reviendrait pas. Le
+		// départ repasse donc d'abord par l'adresse publique (D-306).
+		if hote := hotePublic(a.cfg.AdressePublique); hote != "" && !strings.EqualFold(r.Host, hote) {
+			http.Redirect(w, r, a.cfg.AdressePublique+"/connexion/"+f.nom+"?"+url.Values{"retour": {retour}}.Encode(), http.StatusSeeOther)
+			return
+		}
+		etat, nonce := nouveauJeton(), nouveauJeton()
 		http.SetCookie(w, &http.Cookie{Name: nomCookieOIDC, Value: etat + "." + nonce + "." + url.QueryEscape(retour),
 			Path: c + "/connexion/", MaxAge: int(dureeOIDC.Seconds()), HttpOnly: true, Secure: true, SameSite: http.SameSiteNoneMode})
 		q := url.Values{"response_type": {"code"}, "client_id": {f.client}, "redirect_uri": {a.adresseRetourOIDC(f)},
@@ -235,6 +252,7 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			parties = strings.SplitN(ck.Value, ".", 3)
 		}
 		if len(parties) != 3 || subtle.ConstantTimeCompare([]byte(parties[0]), []byte(r.FormValue("state"))) != 1 {
+			log.Printf("connexion %s depuis le Web : état absent ou différent (cookie reçu : %t, hôte %s)", f.nom, err == nil, r.Host)
 			suite(connexionEnAttente{erreur: "La connexion par " + f.libelle + " a expiré ou n'a pas abouti : recommencez."})
 			return
 		}
