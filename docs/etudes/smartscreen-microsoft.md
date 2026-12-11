@@ -1,6 +1,6 @@
 # Étude : faire réanalyser nautilink.org et app.nautilink.org par Microsoft Defender SmartScreen
 
-**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403) par le filtrage web d'une entreprise : voir §7.**
+**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403, puis `SSL_ERROR_NO_CYPHER_OVERLAP`) sur un poste d'entreprise, très probablement par McAfee Web Control : voir §7.**
 
 ## 1. Le problème
 
@@ -52,35 +52,39 @@ Le même formulaire de contestation s'ouvre depuis Edge : sur la page rouge, « 
 - **Autres listes à vérifier** : Google Safe Browsing (`https://transparencyreport.google.com/safe-browsing/search`) et VirusTotal.
 - **Nouveau blocage** (nouvelle adresse, nouvelle page de connexion) : refaire le §4 pour l'adresse concernée.
 
-## 7. Blocage par le filtrage d'une entreprise (constat du 2026-12-11)
+## 7. Blocage par le filtrage web d'une entreprise (constat du 2026-12-11)
 
-**Constat.** Sur un poste Orange, Firefox affiche « Looks like there's a problem with this site » avec l'erreur « 403 Forbidden » pour `http://nautilink.org`, comme Edge avec SmartScreen.
+**Constat.** Sur un poste Orange, Firefox (153.4) ne peut pas ouvrir `nautilink.org`. Deux erreurs ont été vues :
 
-**Le site n'est pas en cause.** Le même jour, depuis le même poste, sans passer par le proxy :
+1. « Looks like there's a problem with this site » avec « 403 Forbidden » pour `http://nautilink.org` ;
+2. « Warning: Security Risk » pour `https://nautilink.org`, avec dans les outils de développement (onglet « Réseau », « Sécurité ») `SSL_ERROR_NO_CYPHER_OVERLAP` et un transfert `NS_ERROR_GENERATE_…`.
 
-| Adresse | Réponse |
-|---------|---------|
+**Le site n'est pas en cause.** Le même jour, depuis le même poste, hors du navigateur :
+
+| Vérification | Résultat |
+|--------------|----------|
 | `http://nautilink.org/`, `http://www.nautilink.org/`, `https://www.nautilink.org/` | 301 vers `https://nautilink.org/` (serveur GitHub.com) |
 | `https://nautilink.org/` | 200, page servie par GitHub Pages |
 | `https://app.nautilink.org/` | 307 vers `/nautilink/` |
+| Poignée de main TLS 1.3 | Réussie (`TLS_AES_128_GCM_SHA256`) |
+| Poignée de main TLS 1.2 | Réussie (`ECDHE-RSA-CHACHA20-POLY1305`) |
+| Certificat | Let's Encrypt `YR2`, du 2026-12-01 au 2027-03-01, pour `nautilink.org` et `www.nautilink.org`, chaîne jusqu'à `ISRG Root X1` |
 
-Le DNS pointe bien sur GitHub Pages (`185.199.108-111.153`).
+**Firefox n'est pas en cause non plus.** Aucune suite de chiffrement n'est retirée, ni dans le profil ni par les politiques de l'entreprise, qui imposent seulement TLS 1.2 au minimum.
 
-**Cause probable.** Le filtrage web de l'entreprise :
+**Le proxy de l'entreprise est écarté.** `about:networking#dns` montre que Firefox résout lui-même `nautilink.org` vers les adresses de GitHub Pages (`185.199.108-111.153`) : la connexion part directement, sans proxy.
 
-- Firefox suit le proxy de Windows, réglé par un fichier PAC d'entreprise. Une page d'erreur 403 sans contenu correspond à un **proxy qui refuse la connexion**, pas à une réponse du site.
-- Les politiques Firefox de l'entreprise installent d'office **McAfee (Trellix) Endpoint Security Web Control**. Ce module bloque les domaines sans catégorie ou trop récents.
+**Cause probable : McAfee (Trellix) Endpoint Security.** Les politiques Firefox de l'entreprise installent d'office son module **Web Control**. Il ne filtre que les navigateurs. Il bloque les domaines récents ou sans catégorie, tantôt par une réponse 403, tantôt en coupant la poignée de main TLS (d'où `SSL_ERROR_NO_CYPHER_OVERLAP`). Cela explique les deux erreurs et le blocage d'Edge. La cause de fond est la même qu'au §2 : le domaine est récent et n'a encore ni réputation ni catégorie.
 
-La cause de fond est la même qu'au §2 : le domaine est récent et n'a pas encore de réputation ni de catégorie.
+**Vérifier.**
 
-**Vérifier.** Ouvrir `https://nautilink.org/` depuis un réseau hors entreprise, par exemple un téléphone en 4G sans wifi. Si la page s'affiche, le blocage vient du poste ou du réseau de l'entreprise.
+- Sur le poste : console McAfee/Trellix (icône de la barre des tâches), journal des événements de Web Control, rechercher `nautilink.org`.
+- Hors de l'entreprise : ouvrir `https://nautilink.org/` depuis un téléphone en 4G, sans wifi.
 
 **Faire lever le blocage.**
 
-| Filtre | Démarche |
-|--------|----------|
-| McAfee / Trellix (Web Control, Web Gateway) | Demander une catégorie pour `nautilink.org` et `app.nautilink.org` sur `https://trustedsource.org/` (« Check Single URL »), par exemple « Travel » ou « Recreation/Hobbies » |
-| Symantec / Blue Coat (proxy d'entreprise courant) | Même demande sur `https://sitereview.bluecoat.com/` |
-| Proxy de l'entreprise, quel qu'il soit | Demander au support informatique de l'entreprise de mettre les deux adresses en liste blanche |
-
-Une demande de catégorie profite aussi aux autres visiteurs derrière ces filtres, par exemple dans d'autres entreprises.
+| Démarche | Où | Effet |
+|----------|----|-------|
+| Demander une catégorie (« Travel » ou « Recreation/Hobbies ») pour `nautilink.org` et `app.nautilink.org` | `https://trustedsource.org/` (« Check Single URL ») | Débloque tous les postes équipés de McAfee/Trellix, dans toutes les entreprises |
+| Même demande, au cas où un filtre Symantec/Blue Coat serait aussi en place | `https://sitereview.bluecoat.com/` | Débloque les postes derrière ces filtres |
+| Exception pour les deux adresses | Support informatique de l'entreprise | Débloque le poste tout de suite |
