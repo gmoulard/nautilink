@@ -466,7 +466,9 @@ func texteSmsRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereC
 
 // ------------------------------------------------------------------ envoi par Octopush
 
-func (a *app) octopushConfigure() bool { return a.cfg.OctopushLogin != "" && a.cfg.OctopushCle != "" }
+// octopushConfigure : identifiants Octopush en service (écran « Réglages »
+// de l'espace administrateur, sinon variables du serveur, D-314).
+func (a *app) octopushConfigure() bool { return a.reglageOctopushEnService().configure() }
 
 type smsAEnvoyer struct {
 	id, navigation, typ, telephone, texte string
@@ -489,8 +491,9 @@ func (a *app) envoyerFileSms(ctx context.Context) error {
 		return err
 	}
 	client := &http.Client{Timeout: 20 * time.Second}
+	o := a.reglageOctopushEnService()
 	for _, s := range l {
-		if !a.octopushConfigure() {
+		if !o.configure() {
 			if _, err := a.b.pool.Exec(ctx, "UPDATE sms_serveur SET statut = 'non_configure' WHERE id = $1", s.id); err != nil {
 				return err
 			}
@@ -509,7 +512,7 @@ func (a *app) envoyerFileSms(ctx context.Context) error {
 				continue
 			}
 		}
-		r, err := a.envoyerOctopush(ctx, client, s)
+		r, err := a.envoyerOctopush(ctx, client, o, s.id, s.telephone, s.texte)
 		if err != nil {
 			max := essaisSmsServeur
 			if s.typ == "sos" {
@@ -545,16 +548,18 @@ type reponseOctopush struct {
 // envoyerOctopush : POST /sms-campaign/send ; request_id (l'identifiant du
 // SMS) évite un double envoi si la réponse se perd (Octopush refuse un
 // request_id déjà vu pendant 24 heures, code 182).
-func (a *app) envoyerOctopush(ctx context.Context, client *http.Client, s smsAEnvoyer) (reponseOctopush, error) {
+func (a *app) envoyerOctopush(ctx context.Context, client *http.Client, o reglageOctopush, id, telephone, texte string) (reponseOctopush, error) {
 	corps := map[string]any{
-		"recipients": []map[string]string{{"phone_number": s.telephone}},
-		"text":       s.texte,
+		"recipients": []map[string]string{{"phone_number": telephone}},
+		"text":       texte,
 		"type":       "sms_premium",
 		"purpose":    "alert",
-		"sender":     a.cfg.OctopushExpediteur,
-		"request_id": s.id,
+		"sender":     o.Expediteur,
 	}
-	if a.cfg.OctopushSimulation {
+	if id != "" {
+		corps["request_id"] = id
+	}
+	if o.Simulation {
 		corps["simulation_mode"] = true
 	}
 	b, _ := json.Marshal(corps)
@@ -563,8 +568,8 @@ func (a *app) envoyerOctopush(ctx context.Context, client *http.Client, s smsAEn
 		return reponseOctopush{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("api-login", a.cfg.OctopushLogin)
-	req.Header.Set("api-key", a.cfg.OctopushCle)
+	req.Header.Set("api-login", o.Login)
+	req.Header.Set("api-key", o.Cle)
 	rep, err := client.Do(req)
 	if err != nil {
 		return reponseOctopush{}, err
@@ -592,7 +597,7 @@ func (a *app) envoyerOctopush(ctx context.Context, client *http.Client, s smsAEn
 // « Callbacks ») ; réponse vide et rapide, comme Octopush le demande.
 func (a *app) accuseOctopush(w http.ResponseWriter, r *http.Request) {
 	jeton := r.PathValue("jeton")
-	if a.cfg.OctopushJetonRappel == "" || jeton != a.cfg.OctopushJetonRappel {
+	if j := a.reglageOctopushEnService().Jeton; j == "" || jeton != j {
 		http.NotFound(w, r)
 		return
 	}

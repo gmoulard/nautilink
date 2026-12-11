@@ -108,6 +108,7 @@ type donneesAdminReglages struct {
 	FinCle    time.Time        // date de fin de la clé d'API ; zéro sans date
 	SMTP      donneesSMTP      // serveur d'envoi des e-mails (RG-ADM-11)
 	MiseAJour donneesMiseAJour // mise à jour automatique (RG-ADM-13)
+	SMS       donneesOctopush  // SMS envoyés par le serveur (RG-ADM-14, D-314)
 }
 
 // FinProche : clé d'API qui expire dans moins de 30 jours.
@@ -148,6 +149,9 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		if reg.MiseAJour, err = a.donneesMiseAJour(r.Context()); err != nil {
 			return err
 		}
+		if reg.SMS, err = a.donneesReglageOctopush(r.Context()); err != nil {
+			return err
+		}
 		d.Titre, d.D = "Réglages", reg
 		a.rendreAdmin(w, "admin-reglages.html", d)
 		return nil
@@ -160,6 +164,7 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		return page(w, r, d)
 	}
 	a.routesReglagesMail(mux, ca, tracer, vers, refus)
+	a.routesReglagesSms(mux, ca, tracer, vers, refus)
 	a.routesMiseAJourAdmin(mux, ca, tracer, vers)
 	mux.HandleFunc("GET "+ca+"/reglages", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		if err := tracer(r, s, "consultation", "reglages", "", nil); err != nil {

@@ -37,6 +37,10 @@ var messagesAdmin = map[string]string{
 	"email-accepte": "Serveur d'envoi enregistré : la connexion et le mot de passe ont été acceptés. Les e-mails partent désormais par ce serveur.",
 	"email-retire":  "Serveur d'envoi de cet écran retiré : les e-mails partent par celui des variables du serveur.",
 	"email-essai":   "E-mail d'essai envoyé à votre adresse : vérifiez qu'il est arrivé (et pas dans les indésirables).",
+	// SMS envoyés par le serveur (web_reglages_sms.go, D-314).
+	"sms-accepte": "Identifiants Octopush enregistrés : Octopush les a acceptés. Les SMS du serveur partent désormais avec eux.",
+	"sms-retire":  "Identifiants Octopush de cet écran retirés : ceux des variables du serveur servent, s'il y en a.",
+	"sms-essai":   "SMS d'essai accepté par Octopush : vérifiez qu'il est arrivé sur le téléphone.",
 	// Mise à jour automatique (mise_a_jour.go, RG-ADM-13).
 	"mise-a-jour-active":     "Mise à jour automatique activée : le serveur prend chaque nouvelle version dans les 5 minutes.",
 	"mise-a-jour-desactivee": "Mise à jour automatique désactivée : une nouvelle version n'est prise qu'au redémarrage du service sur le Pi.",
@@ -478,7 +482,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 			Cout                  float64
 			Nombre, Plafond       int
 			Liste                 []ligne
-		}{a.octopushConfigure(), a.cfg.OctopushSimulation, cout, nombre, plafondSmsServeur, nil}
+		}{a.octopushConfigure(), a.reglageOctopushEnService().Simulation, cout, nombre, plafondSmsServeur, nil}
 		for _, x := range l {
 			p.Liste = append(p.Liste, ligne{x, libelleTypeSms("fr", x.Type), libelleStatutSms("fr", x.Statut, x.Livraison)})
 		}

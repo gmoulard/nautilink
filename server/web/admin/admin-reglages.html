@@ -83,5 +83,45 @@
 </form>
 </div>
 {{end}}
+{{with .SMS}}
+<div class="carte">
+<h2>SMS envoyés par le serveur (Octopush)</h2>
+<p class="aide">Identifiants du compte Octopush par lequel le serveur envoie le SOS, l'alerte de retard, le début et la fin quand le téléphone ne l'a pas fait. La clé de l'API n'est jamais réaffichée. Suivi des envois : page <a class="lien" href="{{$.BaseAdmin}}/sms">SMS</a>.</p>
+<dl>
+  <dt>Identifiants en service</dt>
+  <dd>{{if .Ecran}}Posés sur cet écran le {{.Le.UTC.Format "02/01/2006 à 15:04"}} UTC par {{.Par}}{{if .Variables}} ; ils remplacent ceux des variables NAUTILINK_OCTOPUSH_… du serveur{{end}}.
+      {{else if .Actif}}Ceux des variables NAUTILINK_OCTOPUSH_… du serveur.
+      {{else}}Aucun : aucun SMS ne part du serveur.{{end}}</dd>
+  {{if .Actif}}<dt>Compte</dt><dd>{{.Login}}, clé {{if .Cle}}enregistrée{{else}}absente{{end}}</dd>
+  <dt>Expéditeur</dt><dd>{{.Expediteur}}</dd>
+  <dt>Mode</dt><dd>{{if .Simulation}}Simulation : Octopush accepte les SMS sans les envoyer ni les facturer.{{else}}Réel : les SMS partent et sont facturés.{{end}}</dd>
+  <dt>Accusés de réception</dt><dd>{{if .AdresseAccuses}}Dans l'interface d'Octopush, menu « Callbacks », accusés de réception vers : <code>{{.AdresseAccuses}}</code>{{else}}Aucune adresse : enregistrez les identifiants sur cet écran pour en obtenir une.{{end}}</dd>{{end}}
+</dl>
+{{if .Actif}}<form method="post" action="{{$.BaseAdmin}}/reglages/sms/essai">
+  <label for="telephone-essai">Numéro pour un SMS d'essai{{if not .Simulation}} (facturé){{end}}</label>
+  <input id="telephone-essai" name="telephone" type="tel" required maxlength="30" value="{{index $.F "telephone"}}">
+  <button class="secondaire" type="submit">Envoyer un SMS d'essai</button>
+</form>{{end}}
+{{if .Ecran}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/reglages/sms/suppression"><button class="danger" type="submit">{{if .Variables}}Revenir aux identifiants des variables{{else}}Retirer les identifiants{{end}}</button></form>{{end}}
+</div>
+<div class="carte">
+<h2>{{if .Ecran}}Changer les identifiants Octopush{{else}}Poser les identifiants Octopush{{end}}</h2>
+<p class="aide">Dans l'interface d'Octopush, menu « API & intégrations » : identifiant (adresse e-mail du compte, « api-login ») et clé de l'API (« api-key »). Ils sont vérifiés auprès d'Octopush par un envoi en simulation, gratuit, avant l'enregistrement ; refusés, rien n'est enregistré. Clé vide : celle déjà enregistrée est gardée. Expéditeur : 3 à 11 lettres ou chiffres, à faire accepter par Octopush.</p>
+<form method="post" action="{{$.BaseAdmin}}/reglages/sms" autocomplete="off">
+  <label for="login">Identifiant (api-login)</label>
+  <input id="login" name="login" required maxlength="254" spellcheck="false" autocomplete="off" value="{{if index $.F "login"}}{{index $.F "login"}}{{else}}{{.Login}}{{end}}">
+  <label for="cle-octopush">Clé de l'API (api-key)</label>
+  <input id="cle-octopush" name="cle" type="password" maxlength="500" autocomplete="new-password" spellcheck="false">
+  <label for="expediteur-sms">Expéditeur</label>
+  <input id="expediteur-sms" name="expediteur" maxlength="11" spellcheck="false" value="{{if index $.F "expediteur"}}{{index $.F "expediteur"}}{{else if .Expediteur}}{{.Expediteur}}{{else}}NautiLink{{end}}">
+  <label for="simulation">Mode</label>
+  <select id="simulation" name="simulation">
+    <option value="non"{{if not .Simulation}} selected{{end}}>Réel</option>
+    <option value="oui"{{if .Simulation}} selected{{end}}>Simulation (rien n'est envoyé ni facturé)</option>
+  </select>
+  <button type="submit">Vérifier et enregistrer</button>
+</form>
+</div>
+{{end}}
 {{end}}
 {{template "admin-bas" .}}{{end}}
