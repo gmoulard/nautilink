@@ -1,6 +1,6 @@
 # Étude : faire réanalyser nautilink.org et app.nautilink.org par Microsoft Defender SmartScreen
 
-**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue.**
+**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403) par le filtrage web d'une entreprise : voir §7.**
 
 ## 1. Le problème
 
@@ -51,3 +51,36 @@ Le même formulaire de contestation s'ouvre depuis Edge : sur la page rouge, « 
 - **APK bloqué au téléchargement** : envoyer l'APK au portail « Submit a file for malware analysis » (profil « Software developer », option « Incorrectly detected as malware/malicious ») avec le texte du §5 ; le suivi se fait sur `https://www.microsoft.com/en-us/wdsi/submissionhistory`.
 - **Autres listes à vérifier** : Google Safe Browsing (`https://transparencyreport.google.com/safe-browsing/search`) et VirusTotal.
 - **Nouveau blocage** (nouvelle adresse, nouvelle page de connexion) : refaire le §4 pour l'adresse concernée.
+
+## 7. Blocage par le filtrage d'une entreprise (constat du 2026-12-11)
+
+**Constat.** Sur un poste Orange, Firefox affiche « Looks like there's a problem with this site » avec l'erreur « 403 Forbidden » pour `http://nautilink.org`, comme Edge avec SmartScreen.
+
+**Le site n'est pas en cause.** Le même jour, depuis le même poste, sans passer par le proxy :
+
+| Adresse | Réponse |
+|---------|---------|
+| `http://nautilink.org/`, `http://www.nautilink.org/`, `https://www.nautilink.org/` | 301 vers `https://nautilink.org/` (serveur GitHub.com) |
+| `https://nautilink.org/` | 200, page servie par GitHub Pages |
+| `https://app.nautilink.org/` | 307 vers `/nautilink/` |
+
+Le DNS pointe bien sur GitHub Pages (`185.199.108-111.153`).
+
+**Cause probable.** Le filtrage web de l'entreprise :
+
+- Firefox suit le proxy de Windows, réglé par un fichier PAC d'entreprise. Une page d'erreur 403 sans contenu correspond à un **proxy qui refuse la connexion**, pas à une réponse du site.
+- Les politiques Firefox de l'entreprise installent d'office **McAfee (Trellix) Endpoint Security Web Control**. Ce module bloque les domaines sans catégorie ou trop récents.
+
+La cause de fond est la même qu'au §2 : le domaine est récent et n'a pas encore de réputation ni de catégorie.
+
+**Vérifier.** Ouvrir `https://nautilink.org/` depuis un réseau hors entreprise, par exemple un téléphone en 4G sans wifi. Si la page s'affiche, le blocage vient du poste ou du réseau de l'entreprise.
+
+**Faire lever le blocage.**
+
+| Filtre | Démarche |
+|--------|----------|
+| McAfee / Trellix (Web Control, Web Gateway) | Demander une catégorie pour `nautilink.org` et `app.nautilink.org` sur `https://trustedsource.org/` (« Check Single URL »), par exemple « Travel » ou « Recreation/Hobbies » |
+| Symantec / Blue Coat (proxy d'entreprise courant) | Même demande sur `https://sitereview.bluecoat.com/` |
+| Proxy de l'entreprise, quel qu'il soit | Demander au support informatique de l'entreprise de mettre les deux adresses en liste blanche |
+
+Une demande de catégorie profite aussi aux autres visiteurs derrière ces filtres, par exemple dans d'autres entreprises.
