@@ -85,6 +85,6 @@ Le même formulaire de contestation s'ouvre depuis Edge : sur la page rouge, « 
 
 | Démarche | Où | Effet |
 |----------|----|-------|
-| Demander une catégorie (« Travel » ou « Recreation/Hobbies ») pour `nautilink.org` et `app.nautilink.org` | `https://trustedsource.org/` (« Check Single URL ») | Débloque tous les postes équipés de McAfee/Trellix, dans toutes les entreprises |
-| Même demande, au cas où un filtre Symantec/Blue Coat serait aussi en place | `https://sitereview.bluecoat.com/` | Débloque les postes derrière ces filtres |
+| Demander une catégorie (« Travel » ou « Recreation/Hobbies ») pour `nautilink.org` et `app.nautilink.org` | E-mail à `sites@trellix.com`. L'ancien portail `trustedsource.org` ne prend plus de demandes depuis le 2026-11-17 ; son remplaçant, `https://urlfeedback.skyhigh.cloud/`, est réservé aux clients Trellix et Skyhigh, avec connexion. Le support informatique d'une entreprise cliente peut aussi y déposer la demande | Débloque tous les postes équipés de McAfee/Trellix, dans toutes les entreprises |
+| Même demande, au cas où un filtre Symantec/Blue Coat serait aussi en place | `https://sitereview.bluecoat.com/` (vérification humaine Cloudflare à faire soi-même) | Débloque les postes derrière ces filtres |
 | Exception pour les deux adresses | Support informatique de l'entreprise | Débloque le poste tout de suite |
