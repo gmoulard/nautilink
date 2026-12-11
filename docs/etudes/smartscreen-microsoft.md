@@ -1,6 +1,6 @@
 # Étude : faire réanalyser nautilink.org et app.nautilink.org par Microsoft Defender SmartScreen
 
-**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403, puis `SSL_ERROR_NO_CYPHER_OVERLAP`) sur un poste d'entreprise, très probablement par McAfee Web Control : voir §7.**
+**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403, puis `SSL_ERROR_NO_CYPHER_OVERLAP`) sur un poste d'entreprise, par la protection du réseau de Microsoft Defender (événement 1126) : voir §7.**
 
 ## 1. Le problème
 
@@ -74,17 +74,28 @@ Le même formulaire de contestation s'ouvre depuis Edge : sur la page rouge, « 
 
 **Le proxy de l'entreprise est écarté.** `about:networking#dns` montre que Firefox résout lui-même `nautilink.org` vers les adresses de GitHub Pages (`185.199.108-111.153`) : la connexion part directement, sans proxy.
 
-**Cause probable : McAfee (Trellix) Endpoint Security.** Les politiques Firefox de l'entreprise installent d'office son module **Web Control**. Il ne filtre que les navigateurs. Il bloque les domaines récents ou sans catégorie, tantôt par une réponse 403, tantôt en coupant la poignée de main TLS (d'où `SSL_ERROR_NO_CYPHER_OVERLAP`). Cela explique les deux erreurs et le blocage d'Edge. La cause de fond est la même qu'au §2 : le domaine est récent et n'a encore ni réputation ni catégorie.
+**Cause constatée : Microsoft Defender, protection du réseau (« Network Protection »).** Sur le poste, Microsoft Defender for Endpoint est actif (service « Sense ») avec la protection du réseau en mode blocage (`EnableNetworkProtection = 1`). McAfee n'est pas installé. Le journal `Microsoft-Windows-Windows Defender/Operational` contient, pour chaque essai, l'événement **1126** :
 
-**Vérifier.**
+> Votre administrateur informatique a fait en sorte que Microsoft Defender exploit Guard bloque une connexion réseau potentiellement dangereuse. Destination : `https://nautilink.org`, nom du processus : `firefox.exe`.
 
-- Sur le poste : console McAfee/Trellix (icône de la barre des tâches), journal des événements de Web Control, rechercher `nautilink.org`.
-- Hors de l'entreprise : ouvrir `https://nautilink.org/` depuis un téléphone en 4G, sans wifi.
+La protection du réseau applique à tous les navigateurs, Firefox compris, le blocage qu'Edge applique avec SmartScreen. Elle répond 403 à une adresse `http://` et coupe la poignée de main TLS d'une adresse `https://` (d'où `SSL_ERROR_NO_CYPHER_OVERLAP`). Elle se fonde sur :
+
+- la **réputation SmartScreen** de l'adresse : c'est le blocage traité aux §1 à §6 ;
+- et, selon les réglages de l'entreprise, sur ses **indicateurs** (listes d'adresses bloquées) ou son **filtrage par catégorie** de Defender for Endpoint, qui peut bloquer les domaines sans catégorie.
+
+**Vérifier sur un poste Windows.**
+
+```powershell
+Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 3000 | Where-Object { $_.Id -in 1125,1126 -and $_.Message -match 'nautilink' } | Select-Object -First 5 TimeCreated,Id,Message | Format-List
+```
+
+L'événement 1126 signale un blocage, le 1125 un simple audit.
 
 **Faire lever le blocage.**
 
 | Démarche | Où | Effet |
 |----------|----|-------|
-| Demander une catégorie (« Travel » ou « Recreation/Hobbies ») pour `nautilink.org` et `app.nautilink.org` | E-mail à `sites@trellix.com`. L'ancien portail `trustedsource.org` ne prend plus de demandes depuis le 2026-11-17 ; son remplaçant, `https://urlfeedback.skyhigh.cloud/`, est réservé aux clients Trellix et Skyhigh, avec connexion. Le support informatique d'une entreprise cliente peut aussi y déposer la demande | Débloque tous les postes équipés de McAfee/Trellix, dans toutes les entreprises |
-| Même demande, au cas où un filtre Symantec/Blue Coat serait aussi en place | `https://sitereview.bluecoat.com/` (vérification humaine Cloudflare à faire soi-même) | Débloque les postes derrière ces filtres |
-| Exception pour les deux adresses | Support informatique de l'entreprise | Débloque le poste tout de suite |
+| Contestation SmartScreen (`t=1`) pour `nautilink.org` et `app.nautilink.org` | §4 | Débloque Edge et la protection du réseau de Defender, sur tous les postes Windows |
+| Exception (indicateur « Autoriser ») pour les deux adresses dans Defender for Endpoint | Support informatique de l'entreprise, en citant l'événement 1126 | Débloque les postes de l'entreprise tout de suite, même si le blocage vient de ses propres règles |
+| Demande de catégorie Symantec/Blue Coat, faite le 2026-12-11 pour `app.nautilink.org` | `https://sitereview.bluecoat.com/` (vérification humaine Cloudflare à faire soi-même) | Débloque les postes derrière les filtres Symantec, dans d'autres entreprises ; sans effet sur Defender |
+| Demande de catégorie Trellix/McAfee, si un visiteur est bloqué par McAfee | E-mail à `sites@trellix.com` (`trustedsource.org` ne prend plus de demandes depuis le 2026-11-17) | Débloque les postes équipés de McAfee/Trellix ; sans effet sur Defender |
