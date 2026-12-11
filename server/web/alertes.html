@@ -12,7 +12,7 @@
     <dt>{{t "Position transmise"}}</dt><dd>{{if .Position}}{{.Position}} · {{end}}{{t .Nature}}</dd>
     {{if .A.ProblemeRencontre}}<dt>{{t "Problème rencontré"}}</dt><dd>{{deref .A.ProblemeRencontre}}</dd>{{end}}
     {{if .A.PersonnesABord}}<dt>{{t "Personnes à bord"}}</dt><dd>{{.A.PersonnesABord}}</dd>{{end}}
-    <dt>SMS</dt><dd>{{if .Sms}}<ul>{{range .Sms}}<li>{{.Telephone}}{{if .Second}} {{t "(second SMS)"}}{{end}}{{t " :"}} {{t .Statut}}</li>{{end}}</ul>{{else}}{{t "aucun SMS envoyé par le téléphone"}}{{end}}</dd>
+    <dt>SMS</dt><dd>{{if .Sms}}<ul>{{range .Sms}}<li>{{tel .Telephone}}{{if .Second}} {{t "(second SMS)"}}{{end}}{{t " :"}} {{t .Statut}}</li>{{end}}</ul>{{else}}{{t "aucun SMS envoyé par le téléphone"}}{{end}}</dd>
     <dt>{{t "E-mails envoyés"}}</dt><dd>{{if .A.EmailsEnvoyesA}}{{range $i, $e := .A.EmailsEnvoyesA}}{{if $i}}, {{end}}{{$e}}{{end}}{{else}}{{t "aucun"}}{{end}}</dd>
   </dl>
 </li>

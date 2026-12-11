@@ -20,7 +20,7 @@ func TestRenduAlertesAssistance(t *testing.T) {
 	}
 	page := rendu(t, "alertes.html", &donneesPage{Base: "/nautilink", Connecte: true, D: l})
 	for _, attendu := range []string{"2026-11-20 10:15 · Alizé", `href="/nautilink/navigations/` + nav + `"`, "Voie d&#39;eau",
-		"33612345678 : livraison confirmée", "(second SMS) : échec", "lea@exemple.org", "alerte de Paul", "hors navigation",
+		"33 6 12 34 56 78 : livraison confirmée", "(second SMS) : échec", "lea@exemple.org", "alerte de Paul", "hors navigation",
 		"GPS indisponible, aucune position connue", `href="/nautilink/alertes-sos">Alertes SOS</a>`, `href="/nautilink/assistance">Assistance</a>`} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("alertes : %q absent", attendu)

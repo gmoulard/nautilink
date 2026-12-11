@@ -26,7 +26,7 @@ func TestPiedDePage(t *testing.T) {
 	h := nouveauRouteur(config{Chemin: "/nautilink"}, &base{})
 	for chemin, lien := range map[string]string{
 		"/nautilink/":       `<p><a href="https://nautilink.org">NautiLink</a> · <a href=`,
-		"/nautilink/admin/": `<a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a>`,
+		"/nautilink-admin/": `<a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a>`,
 	} {
 		corps := requete(t, h, chemin).Body.String()
 		for _, attendu := range []string{

@@ -241,14 +241,14 @@ void main() {
       expect(c.enCours, isNotNull);
     });
 
-    test('fréquence de 1 minute : une position par minute, pas plus, envoyées dans l\'ordre (RG-NAV-05, D-197)', () async {
+    test('fréquence de 15 minutes : une position par quart d\'heure, pas plus, envoyées dans l\'ordre (RG-NAV-05, D-310)', () async {
       final d = await connecte();
-      await demarrer(d, frequenceMinutes: 1);
-      expect(gps.frequenceSuivie, const Duration(minutes: 1));
+      await demarrer(d, frequenceMinutes: 15);
+      expect(gps.frequenceSuivie, const Duration(minutes: 15));
       final c = d.conduite;
-      // Vérifications toutes les 20 secondes pendant 5 minutes : 5 positions.
+      // Vérifications toutes les 5 minutes pendant 75 minutes : 5 positions.
       for (var i = 0; i < 15; i++) {
-        heure = heure.add(const Duration(seconds: 20));
+        heure = heure.add(const Duration(minutes: 5));
         gps.position = positionEssai(heure);
         await c.verifierPositionAutomatique();
       }

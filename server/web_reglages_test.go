@@ -70,32 +70,32 @@ func TestReglagesMeteoAdmin(t *testing.T) {
 	e.compte("admin@exemple.org", "Admin")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
-	if rec := n.envoyer("GET", "/nautilink/admin/reglages", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "la météo n'est pas relevée") {
+	if rec := n.envoyer("GET", "/nautilink-admin/reglages", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "la météo n'est pas relevée") {
 		t.Fatalf("page sans code : %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := n.envoyer("GET", "/nautilink/admin/", nil); !strings.Contains(rec.Body.String(), `href="/nautilink/admin/reglages">Réglages</a>`) {
+	if rec := n.envoyer("GET", "/nautilink-admin/", nil); !strings.Contains(rec.Body.String(), `href="/nautilink-admin/reglages">Réglages</a>`) {
 		t.Fatal("menu sans « Réglages »")
 	}
 
 	// code refusé par Météo-France : rien d'enregistré
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/meteofrance", map[string]string{"code": "faux:code"}); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "refuse ce code") {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/meteofrance", map[string]string{"code": "faux:code"}); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "refuse ce code") {
 		t.Fatalf("code refusé : %d", rec.Code)
 	}
 	if e.compter("SELECT count(*) FROM reglages") != 0 || e.a.meteo.actif() {
 		t.Fatal("code refusé enregistré")
 	}
 	// code accepté
-	rec := n.envoyer("POST", "/nautilink/admin/reglages/meteofrance", map[string]string{"code": "Basic aWQ6c2VjcmV0"})
+	rec := n.envoyer("POST", "/nautilink-admin/reglages/meteofrance", map[string]string{"code": "Basic aWQ6c2VjcmV0"})
 	if rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=meteo-accepte") {
 		t.Fatalf("code accepté : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 	if !e.a.meteo.actif() || e.a.meteo.identifiant() != "aWQ6c2VjcmV0" {
 		t.Fatal("code non mis en service")
 	}
-	page := n.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String()
+	page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String()
 	if !strings.Contains(page, "Posé sur cet écran") || !strings.Contains(page, "admin@exemple.org") || strings.Contains(page, "aWQ6c2VjcmV0") {
 		t.Fatalf("page avec code : %s", page)
 	}
@@ -109,28 +109,28 @@ func TestReglagesMeteoAdmin(t *testing.T) {
 		t.Fatalf("code relu : %v", err)
 	}
 	// vérification
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/meteofrance/verification", nil); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=meteo-verifie") {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/meteofrance/verification", nil); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=meteo-verifie") {
 		t.Fatalf("vérification : %d", rec.Code)
 	}
 	// Météo-France injoignable : enregistré sans vérification
 	f.refuser = true
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/meteofrance", map[string]string{"code": "id:secret"}); !strings.Contains(rec.Header().Get("Location"), "ok=meteo-non-verifie") {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/meteofrance", map[string]string{"code": "id:secret"}); !strings.Contains(rec.Header().Get("Location"), "ok=meteo-non-verifie") {
 		t.Fatalf("sans réponse : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 	f.refuser = false
 	// retrait : retour à la variable
 	e.a.cfg.MeteoFrance, e.a.meteo.variable = "dmFyOmlhYmxl", "dmFyOmlhYmxl"
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/meteofrance/suppression", nil); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/meteofrance/suppression", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("retrait : %d", rec.Code)
 	}
 	if e.compter("SELECT count(*) FROM reglages") != 0 || e.a.meteo.identifiant() != "dmFyOmlhYmxl" {
 		t.Fatal("retrait : code gardé")
 	}
-	if page := n.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String(); !strings.Contains(page, "Celui de la variable NAUTILINK_METEOFRANCE") {
+	if page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String(); !strings.Contains(page, "Celui de la variable NAUTILINK_METEOFRANCE") {
 		t.Fatalf("page après retrait : %s", page)
 	}
 	// réservé à l'espace administrateur
-	if rec := e.navigateur().envoyer("POST", "/nautilink/admin/reglages/meteofrance", map[string]string{"code": "id:secret"}); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/nautilink/admin/connexion" {
+	if rec := e.navigateur().envoyer("POST", "/nautilink-admin/reglages/meteofrance", map[string]string{"code": "id:secret"}); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/nautilink-admin/connexion" {
 		t.Fatalf("sans session : %d", rec.Code)
 	}
 }
@@ -206,10 +206,10 @@ func TestReglagesEmailAdmin(t *testing.T) {
 	e.compte("admin@exemple.org", "Admin")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
-	if page := n.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String(); !strings.Contains(page, "Envoi des e-mails") || !strings.Contains(page, "relais d'e-mails de pi-appliance") {
+	if page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String(); !strings.Contains(page, "Envoi des e-mails") || !strings.Contains(page, "relais d'e-mails de pi-appliance") {
 		t.Fatalf("page sans réglage : %s", page)
 	}
 	if r := e.a.reglageSMTPEnService(); r.Hote != "pi-appliance-mail" || r.Expediteur != "nautilink@moulard.org" {
@@ -217,7 +217,7 @@ func TestReglagesEmailAdmin(t *testing.T) {
 	}
 	formulaire := map[string]string{"hote": "ssl0.ovh.net", "port": "465", "utilisateur": "nautilink@nautilink.org", "motdepasse": "mauvais"}
 	// mot de passe refusé : rien d'enregistré
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "refuse l&#39;utilisateur ou le mot de passe") {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/email", formulaire); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "refuse l&#39;utilisateur ou le mot de passe") {
 		t.Fatalf("refusé : %d %s", rec.Code, rec.Body.String())
 	}
 	if e.compter("SELECT count(*) FROM reglages") != 0 {
@@ -225,13 +225,13 @@ func TestReglagesEmailAdmin(t *testing.T) {
 	}
 	// accepté
 	formulaire["motdepasse"] = "bon"
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=email-accepte") {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=email-accepte") {
 		t.Fatalf("accepté : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 	if r := e.a.reglageSMTPEnService(); r.Hote != "ssl0.ovh.net" || r.Port != "465" || r.MotDePasse != "bon" || r.Expediteur != "nautilink@nautilink.org" {
 		t.Fatalf("en service : %+v", r)
 	}
-	page := n.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String()
+	page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String()
 	if !strings.Contains(page, "Posé sur cet écran") || !strings.Contains(page, "ssl0.ovh.net, port 465") || !strings.Contains(page, "mot de passe enregistré") || strings.Contains(page, ">bon<") || strings.Contains(page, `value="bon"`) {
 		t.Fatalf("page avec réglage : %s", page)
 	}
@@ -241,28 +241,28 @@ func TestReglagesEmailAdmin(t *testing.T) {
 	}
 	// mot de passe laissé vide : gardé
 	formulaire["motdepasse"], formulaire["port"] = "", "587"
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther {
 		t.Fatalf("sans mot de passe : %d", rec.Code)
 	}
 	if r := e.a.reglageSMTPEnService(); r.Port != "587" || r.MotDePasse != "bon" {
 		t.Fatalf("mot de passe gardé : %+v", r)
 	}
 	// e-mail d'essai à l'administrateur
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email/essai", nil); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=email-essai") {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/email/essai", nil); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=email-essai") {
 		t.Fatalf("essai : %d", rec.Code)
 	}
 	if !strings.Contains(e.courrier.dernier(t, "admin@exemple.org"), "e-mail d'essai") {
 		t.Fatal("e-mail d'essai non envoyé")
 	}
 	// retour aux variables
-	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email/suppression", nil); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/email/suppression", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("retrait : %d", rec.Code)
 	}
 	if r := e.a.reglageSMTPEnService(); r.Hote != "pi-appliance-mail" {
 		t.Fatalf("retour aux variables : %+v", r)
 	}
 	// réservé à l'espace administrateur
-	if rec := e.navigateur().envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/nautilink/admin/connexion" {
+	if rec := e.navigateur().envoyer("POST", "/nautilink-admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/nautilink-admin/connexion" {
 		t.Fatalf("sans session : %d", rec.Code)
 	}
 }

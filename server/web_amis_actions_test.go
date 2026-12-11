@@ -61,9 +61,10 @@ func TestRenduListeAmis(t *testing.T) {
 				t.Errorf("ami %q avec %q : %s", nom, i, l)
 			}
 		}
-		// Les gestes qui détruisent demandent une confirmation (cases obligatoires).
-		if strings.Count(l, `name="confirmation" value="oui" required`) != strings.Count(l, "<details") {
-			t.Errorf("ami %q : confirmation manquante : %s", nom, l)
+		// Les gestes qui détruisent se confirment sur place, avec « Annuler »
+		// et sans case à cocher (D-308).
+		if strings.Count(l, `name="confirmation"`) != 0 || strings.Count(l, ">Annuler</a>") != strings.Count(l, "<details") {
+			t.Errorf("ami %q : confirmation sans « Annuler » ou avec case : %s", nom, l)
 		}
 	}
 }

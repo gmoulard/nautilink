@@ -284,6 +284,16 @@
 </section>
 {{end}}
 
+{{if .SmsServeur}}
+<section class="carte" aria-labelledby="titre-sms-serveur">
+<h2 id="titre-sms-serveur">{{t "SMS envoyés par NautiLink"}}</h2>
+<p class="aide">{{t "SMS que votre téléphone n'a pas envoyés : NautiLink les a envoyés à sa place."}}</p>
+<ul>
+{{range .SmsServeur}}<li><strong>{{.Type}}</strong> · {{.Heure}} · {{.Ami}} · {{.Statut}}</li>
+{{end}}</ul>
+</section>
+{{end}}
+
 {{end}}{{end}}
 
 {{define "navigation-journal"}}{{with .D}}

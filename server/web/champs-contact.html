@@ -3,7 +3,7 @@
   <div><label for="nom">{{t "Nom"}}</label>
   <input id="nom" name="nom" type="text" maxlength="100" value="{{.Nom}}"></div>
   <div><label for="telephone">{{t "Téléphone"}}</label>
-  <input id="telephone" name="telephone" type="tel" value="{{deref .Telephone}}"></div>
+  <input id="telephone" name="telephone" type="tel" value="{{tel .Telephone}}"></div>
   <div><label for="email">{{t "Adresse e-mail"}}</label>
   <input id="email" name="email" type="email" value="{{deref .Email}}"></div>
   </div>

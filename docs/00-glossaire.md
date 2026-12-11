@@ -21,7 +21,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Position automatique** | Position acquise et transmise à la fréquence de la navigation. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |
 | **Position choisie sur la carte** | Position choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position (« Envoyer position », début, SOS) ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
-| **Fréquence** | Intervalle entre deux positions automatiques : 1 minute, 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
+| **Fréquence** | Intervalle entre deux positions automatiques : 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, ajout complémentaire. |
 | **Incident - avarie** | Événement du journal de bord qui consigne un incident ou une avarie : texte, avec photo et note vocale facultatives ; il se crée par le bouton « PAN - Incident » ([RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |

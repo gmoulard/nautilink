@@ -82,9 +82,9 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.83 (API 0.2.24) | Google and Apple sign-in on the Web App from every address of the server (D-306) |
-| Mobile app (Android, iPhone) | 0.5.67 | Prefilled text messages on iPhone: SOS, start, end, incident and invitation (D-303); text messages for manual positions, notes, photos and voice notes off by default (D-304) |
-| Presentation website | 0.0.31 | “Development version” under the buttons of the iPhone and Android cards: latest IPA and APK from GitHub Releases, not yet in the stores (D-291) |
+| Server (API, Web App, administrator area) | 0.2.85 (API 0.2.26) | Text messages sent by the server (Octopush) when the phone did not send them: SOS, overdue alert, voyage start and end, shown on the voyage page and in the administration (D-313); Administration under `/nautilink-admin/` (D-312); 1-minute interval removed (D-310); trip buttons use the full page width (D-311); “Before you start” entry without an account from “Start trip” and “SOS - Mayday” (D-307); deleting a friend without a checkbox (D-308); readable phone numbers (D-309) |
+| Mobile app (Android, iPhone) | 0.5.68 | 1-minute interval removed (D-310) |
+| Presentation website | 0.0.32 | Home icon strip centred; section intro texts and the three-steps block span the full content width |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 
 Compatibility between these versions and history: [docs/09-versions.md](docs/09-versions.md).
@@ -111,7 +111,7 @@ All documents are in French.
 | [`docs/todo/Todo-ithem-for-todo.md`](docs/todo/Todo-ithem-for-todo.md) | Requests noted in bulk, to be moved into the TODO. |
 | [`docs/tests/scenarios-fonctionnels.md`](docs/tests/scenarios-fonctionnels.md) | Functional test scenarios `TS-…`, at least one per `RG-…` rule. |
 | [`docs/etudes/sms-mms-android.md`](docs/etudes/sms-mms-android.md) | Study: sending SMS and MMS on Android, Google Play rules, possible approaches. |
-| [`docs/etudes/sms-serveur.md`](docs/etudes/sms-serveur.md) | Study: text messages sent by the server, chosen provider (Octopush), other options (AWS, Twilio, Gammu, gateway phone), cost ([Q-94](docs/06-questions-ouvertes.md#q-94)). |
+| [`docs/etudes/sms-serveur.md`](docs/etudes/sms-serveur.md) | Study: text messages sent by the server, chosen provider (Octopush), other options (AWS, Twilio, Gammu, gateway phone), cost, server settings ([D-313](docs/07-decisions.md#d-313)). |
 | [`docs/etudes/gps-arriere-plan-android.md`](docs/etudes/gps-arriere-plan-android.md) | Study: background GPS on Android, battery, manufacturers, resuming after a restart. |
 | [`docs/etudes/autorisations-android.md`](docs/etudes/autorisations-android.md) | Study: Android permissions, versions concerned, Google Play rules, request flow. |
 | [`docs/etudes/localisation-arriere-plan-iphone.md`](docs/etudes/localisation-arriere-plan-iphone.md) | Study: background location on iPhone, battery, App Store rules. |

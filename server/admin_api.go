@@ -37,7 +37,9 @@ func (a *app) apiAdmin(g gestionnaireAdmin) http.HandlerFunc {
 	}
 }
 
-func (a *app) routesAdmin(mux *http.ServeMux, v string) {
+// routesAdmin : v, API des applications (annonces vues par l'utilisateur) ;
+// va, API d'administration, sous le chemin de l'espace administrateur (D-312).
+func (a *app) routesAdmin(mux *http.ServeMux, v, va string) {
 	// Annonces vues par l'utilisateur connecté (RG-ADM-06).
 	mux.HandleFunc("GET "+v+"/annonces", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 		l, err := a.annonces(r.Context(), s.utilisateur)
@@ -55,7 +57,7 @@ func (a *app) routesAdmin(mux *http.ServeMux, v string) {
 		return nil
 	}))
 
-	mux.HandleFunc("GET "+v+"/admin/{ressource}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
+	mux.HandleFunc("GET "+va+"/admin/{ressource}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
 		ctx, q := r.Context(), r.URL.Query()
 		res, recherche, dec := r.PathValue("ressource"), q.Get("recherche"), decalageDe(q.Get("curseur"))
 		var v any
@@ -92,7 +94,7 @@ func (a *app) routesAdmin(mux *http.ServeMux, v string) {
 		return nil
 	}))
 
-	mux.HandleFunc("POST "+v+"/admin/{ressource}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
+	mux.HandleFunc("POST "+va+"/admin/{ressource}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
 		if r.PathValue("ressource") != "annonces" {
 			return errPasDisponible
 		}
@@ -111,7 +113,7 @@ func (a *app) routesAdmin(mux *http.ServeMux, v string) {
 		return nil
 	}))
 
-	mux.HandleFunc("PATCH "+v+"/admin/{ressource}/{id}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
+	mux.HandleFunc("PATCH "+va+"/admin/{ressource}/{id}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
 		ctx, res, id := r.Context(), r.PathValue("ressource"), r.PathValue("id")
 		var c champs
 		if err := lireJSON(r, &c); err != nil {
@@ -146,7 +148,7 @@ func (a *app) routesAdmin(mux *http.ServeMux, v string) {
 		return nil
 	}))
 
-	mux.HandleFunc("DELETE "+v+"/admin/{ressource}/{id}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
+	mux.HandleFunc("DELETE "+va+"/admin/{ressource}/{id}", a.apiAdmin(func(w http.ResponseWriter, r *http.Request, s *sessionAdmin) error {
 		ctx, res, id := r.Context(), r.PathValue("ressource"), r.PathValue("id")
 		if err := a.supprimerParAdmin(ctx, res, id); err != nil {
 			return err

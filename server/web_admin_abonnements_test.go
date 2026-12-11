@@ -16,11 +16,11 @@ func TestAbonnementsAdmin(t *testing.T) {
 	jAutre := e.compte("autre@exemple.org", "Autre")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	marin, autre := e.id(jMarin), e.id(jAutre)
-	fiche := "/nautilink/admin/utilisateurs/" + marin
+	fiche := "/nautilink-admin/utilisateurs/" + marin
 	actif := func(j string) bool {
 		_, q := e.appel("GET", "/quota", j, nil)
 		return q["abonnement"].(map[string]any)["actif"] == true
@@ -46,11 +46,11 @@ func TestAbonnementsAdmin(t *testing.T) {
 	}
 
 	// Liste : colonne et filtre.
-	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs?abonnement=abonnes", nil); !strings.Contains(rec.Body.String(), "marin@exemple.org") ||
+	if rec := n.envoyer("GET", "/nautilink-admin/utilisateurs?abonnement=abonnes", nil); !strings.Contains(rec.Body.String(), "marin@exemple.org") ||
 		strings.Contains(rec.Body.String(), "autre@exemple.org") || !strings.Contains(rec.Body.String(), "Jusqu'au") {
 		t.Fatal("filtre abonnés")
 	}
-	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs?abonnement=gratuits", nil); strings.Contains(rec.Body.String(), "marin@exemple.org") ||
+	if rec := n.envoyer("GET", "/nautilink-admin/utilisateurs?abonnement=gratuits", nil); strings.Contains(rec.Body.String(), "marin@exemple.org") ||
 		!strings.Contains(rec.Body.String(), "autre@exemple.org") {
 		t.Fatal("filtre version gratuite")
 	}
@@ -75,7 +75,7 @@ func TestAbonnementsAdmin(t *testing.T) {
 	} {
 		cible := fiche
 		if mauvais["_autre"] != "" {
-			cible = "/nautilink/admin/utilisateurs/" + autre
+			cible = "/nautilink-admin/utilisateurs/" + autre
 		}
 		if rec := n.envoyer("POST", cible+"/abonnement", mauvais); rec.Code != http.StatusUnprocessableEntity {
 			t.Fatalf("refus attendu %v : %d", mauvais, rec.Code)

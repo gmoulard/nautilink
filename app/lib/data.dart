@@ -179,8 +179,8 @@ String fmtTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
 /// Fréquences possibles, en minutes (RG-NAV-05).
-/// Fréquences d'envoi automatique (RG-NAV-05 ; 1 minute : D-197).
-const frequencies = [1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400];
+/// Fréquences d'envoi automatique (RG-NAV-05 ; 1 minute retirée : D-310).
+const frequencies = [15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400];
 
 String frequencyLabel(AppLocalizations l, int minutes) => minutes % 1440 == 0
     ? l.frequencyDays(minutes ~/ 1440)

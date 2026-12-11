@@ -339,7 +339,7 @@ func TestPagesWebComptes(t *testing.T) {
 	if rec.Code != 303 {
 		t.Fatalf("compte : %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := n.envoyer("GET", "/nautilink/compte", nil); !strings.Contains(rec.Body.String(), "33612345678") {
+	if rec := n.envoyer("GET", "/nautilink/compte", nil); !strings.Contains(rec.Body.String(), "33 6 12 34 56 78") {
 		t.Fatalf("téléphone non enregistré : %s", rec.Body.String())
 	}
 	// Lien de vérification ouvert dans le navigateur.
@@ -465,5 +465,18 @@ func TestConnexionGoogle(t *testing.T) {
 	// Seconde connexion : par l'identité rattachée.
 	if code, s2 := e.appel("POST", "/sessions", "", corps); code != 200 || e.id(s2["jetonAcces"].(string)) != e.id(jetonPris) {
 		t.Fatalf("seconde connexion après rattachement : %d", code)
+	}
+}
+
+func TestTelephoneLisible(t *testing.T) {
+	for entree, attendu := range map[string]string{
+		"+33610992356":  "+33 6 10 99 23 56",
+		"+3361099235":   "+3361099235",
+		"+447700900123": "+447700900123",
+		"":              "",
+	} {
+		if r := telephoneLisible(entree); r != attendu {
+			t.Errorf("telephoneLisible(%q) = %q, attendu %q", entree, r, attendu)
+		}
 	}
 }

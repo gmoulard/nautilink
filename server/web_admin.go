@@ -6,12 +6,13 @@ import (
 	"time"
 )
 
-// Pages de l'espace administrateur (TODO-7.1), sous <chemin>/admin/, servies
+// Pages de l'espace administrateur (TODO-7.1), sous <chemin>-admin/ (D-312), servies
 // par le serveur sans JavaScript, comme l'Application web ; elles appellent
 // les mêmes fonctions que l'API d'administration et tracent chaque action.
 
 type donneesAdmin struct {
 	Titre, Base     string
+	BaseAdmin       string // chemin de l'espace administrateur (D-312)
 	Version         construction
 	Connecte        bool
 	Email           string
@@ -58,9 +59,9 @@ type pageAdmin func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *
 // d'un autre site, cookie prolongé.
 func (a *app) webAdmin(connecte bool, p pageAdmin) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesAdmin{Base: a.cfg.Chemin, Version: constructionServeur(), Message: messagesAdmin[r.URL.Query().Get("ok")],
+		d := &donneesAdmin{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Version: constructionServeur(), Message: messagesAdmin[r.URL.Query().Get("ok")],
 			Recherche: r.URL.Query().Get("recherche"), F: map[string]string{},
-			Rubrique: rubriqueAdminDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin+"/admin"))}
+			Rubrique: rubriqueAdminDe(strings.TrimPrefix(r.URL.Path, a.cfg.cheminAdmin()))}
 		w.Header().Set("X-Robots-Tag", "noindex")
 		if !a.b.prete() {
 			w.WriteHeader(http.StatusServiceUnavailable)
@@ -88,7 +89,7 @@ func (a *app) webAdmin(connecte bool, p pageAdmin) http.HandlerFunc {
 			d.Connecte, d.Email = true, s.email
 		}
 		if connecte && s == nil {
-			http.Redirect(w, r, a.cfg.Chemin+"/admin/connexion", http.StatusSeeOther)
+			http.Redirect(w, r, a.cfg.cheminAdmin()+"/connexion", http.StatusSeeOther)
 			return
 		}
 		if err := p(w, r, s, d); err != nil {
@@ -142,7 +143,7 @@ func dateFin(v string) (any, error) {
 }
 
 func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
-	ca := c + "/admin"
+	ca := c // chemin de l'espace administrateur (D-312)
 	tracer := func(r *http.Request, s *sessionAdmin, action, res, cible string, details any) error {
 		return a.journaliser(r.Context(), s, action, res, cible, details)
 	}
@@ -456,6 +457,33 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		}
 		d.Titre, d.D = "Journal des actions", l
 		a.rendreAdmin(w, "admin-journal.html", d)
+		return nil
+	}))
+
+	// SMS envoyés par le serveur (RG-SMS-14, D-313).
+	mux.HandleFunc("GET "+ca+"/sms", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		if err := tracer(r, s, "consultation", "sms", "", nil); err != nil {
+			return err
+		}
+		l, cout, nombre, err := a.derniersSmsServeur(r.Context())
+		if err != nil {
+			return err
+		}
+		type ligne struct {
+			smsServeurJSON
+			TypeLibelle, StatutLibelle string
+		}
+		p := struct {
+			Configure, Simulation bool
+			Cout                  float64
+			Nombre, Plafond       int
+			Liste                 []ligne
+		}{a.octopushConfigure(), a.cfg.OctopushSimulation, cout, nombre, plafondSmsServeur, nil}
+		for _, x := range l {
+			p.Liste = append(p.Liste, ligne{x, libelleTypeSms("fr", x.Type), libelleStatutSms("fr", x.Statut, x.Livraison)})
+		}
+		d.Titre, d.D = "SMS", p
+		a.rendreAdmin(w, "admin-sms.html", d)
 		return nil
 	}))
 

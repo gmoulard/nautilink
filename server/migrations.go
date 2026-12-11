@@ -529,6 +529,53 @@ var migrations = []string{
 		ON CONFLICT DO NOTHING RETURNING contact_id)
 	UPDATE invitations i SET etat = 'acceptee', acceptee_le = now(), acceptee_par = c.utilisateur_id
 	FROM contacts c WHERE i.contact_id = c.id AND i.etat = 'envoyee' AND c.id IN (SELECT contact_id FROM donnes);`,
+	// 35 — RG-NAV-05, D-310 : 1 minute retirée des fréquences ; réglages et
+	// navigations en cours à 1 minute passent à 15 minutes.
+	`UPDATE parametres SET frequence_par_defaut = 15, version = version + 1, modifie_le = now() WHERE frequence_par_defaut = 1;
+	UPDATE navigations SET frequence_minutes = 15, version = version + 1, modifiee_le = now()
+		WHERE frequence_minutes = 1 AND fin_enregistree IS NULL;`,
+	// 36 — RG-SMS-11 à RG-SMS-14, D-313 : SMS envoyés par le serveur
+	// (Octopush) quand le téléphone ne les a pas envoyés. Navigations et
+	// alertes déjà reçues : traitées, rien n'est envoyé pour elles.
+	`ALTER TABLE navigations ADD COLUMN declare_sms boolean NOT NULL DEFAULT false,
+		ADD COLUMN fin_recue_le timestamptz,
+		ADD COLUMN sms_debut_traite_le timestamptz, ADD COLUMN sms_fin_traite_le timestamptz;
+	UPDATE navigations SET sms_debut_traite_le = now(), sms_fin_traite_le = now();
+	ALTER TABLE alertes_sos ADD COLUMN declare_sms boolean NOT NULL DEFAULT false,
+		ADD COLUMN sms_serveur_traite_le timestamptz;
+	UPDATE alertes_sos SET sms_serveur_traite_le = now();
+	CREATE TABLE sms_declares (
+		navigation_id uuid NOT NULL REFERENCES navigations ON DELETE CASCADE,
+		type text NOT NULL,
+		telephone text NOT NULL,
+		statut text NOT NULL,
+		mis_a_jour_le timestamptz NOT NULL DEFAULT now(),
+		PRIMARY KEY (navigation_id, type, telephone)
+	);
+	CREATE TABLE sms_serveur (
+		id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+		cle text NOT NULL UNIQUE,
+		navigateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		navigation_id uuid REFERENCES navigations ON DELETE SET NULL,
+		alerte_id uuid REFERENCES alertes_sos ON DELETE SET NULL,
+		type text NOT NULL,
+		telephone text NOT NULL,
+		contact_id uuid,
+		nom text NOT NULL DEFAULT '',
+		texte text NOT NULL,
+		statut text NOT NULL DEFAULT 'a_envoyer',
+		essais integer NOT NULL DEFAULT 0,
+		ticket text,
+		cout double precision,
+		erreur text NOT NULL DEFAULT '',
+		livraison text NOT NULL DEFAULT '',
+		livre_le timestamptz,
+		cree_le timestamptz NOT NULL DEFAULT now(),
+		envoye_le timestamptz
+	);
+	CREATE INDEX sms_serveur_a_envoyer ON sms_serveur (cree_le) WHERE statut = 'a_envoyer';
+	CREATE INDEX sms_serveur_navigation ON sms_serveur (navigation_id);
+	CREATE INDEX sms_serveur_date ON sms_serveur (cree_le DESC);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

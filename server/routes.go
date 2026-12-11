@@ -71,8 +71,18 @@ func (a *app) routeur() http.Handler {
 	a.routesWebQuota(mux, c)
 	a.routesSos(mux, c+"/api/v1")
 
-	a.routesAdmin(mux, c+"/api/v1")
-	a.routesWebAdmin(mux, c)
+	ca := cfg.cheminAdmin() // espace administrateur à part (D-312)
+	a.routesAdmin(mux, c+"/api/v1", ca+"/api/v1")
+	a.routesWebAdmin(mux, ca)
+	if ca != c+"/admin" {
+		// Anciennes adresses <chemin>/admin/… : vers le nouveau chemin.
+		mux.HandleFunc("GET "+c+"/admin/{reste...}", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, ca+"/"+r.PathValue("reste"), http.StatusMovedPermanently)
+		})
+		mux.HandleFunc("GET "+c+"/admin", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, ca+"/", http.StatusMovedPermanently)
+		})
+	}
 
 	// Fichiers attendus à la racine du domaine (app.nautilink.org), hors du
 	// chemin du service : robots.txt et security.txt (RFC 9116), contact

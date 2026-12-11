@@ -34,7 +34,7 @@ func TestPagesSousChemin(t *testing.T) {
 		t.Fatalf("accueil : %d %q", rec.Code, rec.Body.String())
 	}
 	// Sans base, l'espace administrateur dit qu'il est indisponible.
-	if rec := requete(t, h, "/nautilink/admin/"); rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "Administration") {
+	if rec := requete(t, h, "/nautilink-admin/"); rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "Administration") {
 		t.Fatalf("admin : %d", rec.Code)
 	}
 	if rec := requete(t, h, "/nautilink/static/style.css"); rec.Code != 200 {

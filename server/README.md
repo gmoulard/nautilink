@@ -9,7 +9,7 @@ Réalisé :
 - contacts, invitations et accès des amis (TODO-4.3) ;
 - paramètres généraux synchronisés (TODO-4.4) ;
 - Application web (pages servies par le serveur, en français et en anglais : langue du navigateur Internet, puis celle du compte, catalogue `langue_textes.go`, `langue.go`, D-231 ; sans JavaScript sauf la mise à jour en direct de la page d'une navigation) : inscription, connexion (case « Rester connecté », 1 heure sans usage, RG-CPT-08), déconnexion, tableau de bord (TODO-6.1), « Mon compte », « Bateaux », « Contacts », « Paramètres », « Quota et abonnement » avec paiement Stripe (TODO-6.7), « Alertes SOS », « Corbeille », « Assistance » (TODO-6.5), page d'invitation, menu « Administration » pour les administrateurs (TODO-6.9, RG-WEB-03), conduite d'une navigation en cours (note, photo, note vocale, fin) et « Envoyer un SOS » par Internet (TODO-6.8, RG-WEB-01, RG-WEB-02) ;
-- espace administrateur (TODO-7.1, en cours) : `<chemin>/admin/`, session distincte (1 heure sans usage, case « Rester connecté »), utilisateurs, contacts, bateaux et rattachement, annonces en bandeau, statistiques, supervision, journal de chaque action gardé une semaine ; administrateurs désignés par `NAUTILINK_ADMINS` (RG-ADM-07).
+- espace administrateur (TODO-7.1, en cours) : `<chemin>-admin/` (`/nautilink-admin/`, D-312), session distincte (1 heure sans usage, case « Rester connecté »), utilisateurs, contacts, bateaux et rattachement, annonces en bandeau, statistiques, supervision, journal de chaque action gardé une semaine ; administrateurs désignés par `NAUTILINK_ADMINS` (RG-ADM-07).
 
 ## Lancer en local
 
@@ -62,6 +62,7 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 |----------|------|------------|
 | `NAUTILINK_ADRESSE` | Adresse d'écoute | `:8080` |
 | `NAUTILINK_CHEMIN` | Chemin sous lequel tout est servi (`/nautilink` sur pi-appliance) | racine |
+| `NAUTILINK_CHEMIN_ADMIN` | Chemin de l'espace administrateur (D-312) | `<chemin>-admin`, `/admin` à la racine |
 | `NAUTILINK_ADRESSE_PUBLIQUE` | Adresse vue des utilisateurs, chemin compris, pour les liens des e-mails et les retours de Google, d'Apple et du paiement (`https://app.nautilink.org/nautilink`, D-204) | déduite de la requête |
 | `NAUTILINK_BASE` | URL PostgreSQL (`postgres://…`) ; vide : pas de base. Sur le Pi : service `base` de `compose.yaml` (D-130) | vide |
 | `NAUTILINK_SMTP_HOTE`, `NAUTILINK_SMTP_PORT` | Serveur d'envoi des e-mails. Sur le Pi : `${PI_SMTP_HOST}`, `${PI_SMTP_PORT}`, par défaut le relais de pi-appliance (`pi-appliance-mail`, 2525, sans mot de passe). Le serveur d'envoi réglé dans l'espace administrateur (« Réglages », RG-ADM-11, D-205) l'emporte sur ces variables | vide, `25` |
@@ -82,6 +83,11 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_APP_STORE_SANDBOX` | `1` : achats d'essai (environnement « sandbox ») | vide |
 | `NAUTILINK_STRIPE_CLE` | Clé secrète de l'API Stripe (`sk_test_…` en essai, `sk_live_…` en production), dans `.env` du Pi, jamais dans le dépôt ; vide : paiement Web refusé (`achat_non_configure`) | vide |
 | `NAUTILINK_STRIPE_SECRET_RAPPEL` | Secret de signature des avis Stripe (`whsec_…`), pour `POST <chemin>/api/v1/rappels/stripe` (événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`) ; vide : avis refusés, l'abonnement s'ouvre alors au retour de la page de paiement | vide |
+| `NAUTILINK_OCTOPUSH_LOGIN`, `NAUTILINK_OCTOPUSH_CLE` | Identifiant (adresse e-mail) et clé de l'API d'Octopush, dans `.env` ; vides : aucun SMS du serveur (RG-SMS-11, D-313, [étude](../docs/etudes/sms-serveur.md)) | vides |
+| `NAUTILINK_OCTOPUSH_EXPEDITEUR` | Expéditeur des SMS du serveur, 3 à 11 lettres ou chiffres | `NautiLink` |
+| `NAUTILINK_OCTOPUSH_SIMULATION` | `1` : mode simulation d'Octopush, rien n'est envoyé ni facturé | vide |
+| `NAUTILINK_OCTOPUSH_JETON` | Secret de l'adresse des accusés de réception (`<chemin>/api/v1/octopush/livraison/<jeton>`, à régler dans « Callbacks » d'Octopush) ; vide : accusés refusés | vide |
+| `NAUTILINK_OCTOPUSH_ADRESSE` | Adresse de l'API d'Octopush (essais) | `https://api.octopush.com/v1/public` |
 | `NAUTILINK_FCM_COMPTE` | Fichier JSON du compte de service Firebase (notifications push Android, RG-AND-08) ; vide : pas de push Android | vide |
 | `NAUTILINK_APNS_CLE`, `NAUTILINK_APNS_CLE_ID`, `NAUTILINK_APNS_EQUIPE` | Clé `.p8` d'APNs, identifiant de la clé, « Team ID » (notifications push iPhone, RG-IOS-06) ; vides : pas de push iPhone | vides |
 | `NAUTILINK_APNS_SANDBOX` | `1` : applications d'essai (APNs « sandbox ») | vide |
@@ -125,7 +131,7 @@ Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 <utilisateur>@vdl.moulard.org`, puis 
 | `<chemin>/navigations/<id>/csv`, `<chemin>/navigations/<id>/yaml` | Exports CSV (une ligne par événement) et YAML (fiche et journal), mêmes droits que le PDF (TODO-6.15) |
 | `<chemin>/corbeille` | Corbeille : navigations supprimées, « Restaurer » (TODO-4.8) |
 | `<chemin>/api/v1/…` | API ([`openapi.yaml`](../docs/api/openapi.yaml)) |
-| `<chemin>/admin/` | Espace administrateur : `connexion`, `utilisateurs`, `bateaux`, `annonces`, `journal` (TODO-7.1) |
+| `<chemin>-admin/` | Espace administrateur (D-312 ; `<chemin>/admin/…` y renvoie ; API d'administration sous `<chemin>-admin/api/v1/admin/`) : `connexion`, `utilisateurs`, `bateaux`, `annonces`, `journal` (TODO-7.1) |
 | `<chemin>/api/sante` | État en JSON : `etat`, `version`, `build`, `commit`, `base` (`ok`, `absente`, `erreur`) ; lisible depuis une autre page (`Access-Control-Allow-Origin: *`), pour l'onglet « Versions » de la documentation technique |
 | `/` | Renvoi vers `<chemin>/` |
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.24
+  version: 0.2.26
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1472,6 +1472,84 @@ paths:
       responses:
         '204': {description: Statuts enregistrés.}
 
+  # --------------------------------------------------- SMS envoyés par le serveur (D-313)
+  /v1/navigations/{navigationId}/sms:
+    parameters:
+      - name: navigationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      tags: [Alertes SOS]
+      summary: 'SMS de début et de fin envoyés par le téléphone (déclaration), pour que le serveur ne les envoie pas une seconde fois.'
+      description: 'Android : SMS accepté par le réseau ; iPhone : « Envoyer » touché dans la fenêtre de message. Aussi élément `sms_navigation` de la file d''attente (`POST /v1/synchronisation`). Navigateur de la navigation seulement.'
+      x-regles: [RG-SMS-11, RG-SMS-12]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                required: [type, telephone, statut]
+                properties:
+                  type: {type: string, enum: [debut, fin]}
+                  telephone: {type: string, description: Numéro de l'ami, format international de préférence.}
+                  statut: {type: string, enum: [en_attente, accepte_pour_envoi, livraison_confirmee, echec]}
+      responses:
+        '204': {description: Déclarations enregistrées.}
+        '404': {description: Navigation inconnue ou d'un autre navigateur.}
+        '422': {description: Type, numéro ou statut invalide.}
+  /v1/navigations/{navigationId}/sms-serveur:
+    parameters:
+      - name: navigationId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      tags: [Alertes SOS]
+      summary: 'SMS envoyés par le serveur pour cette navigation (SOS compris), pour son navigateur.'
+      x-regles: [RG-SMS-14]
+      responses:
+        '200':
+          description: 'SMS, du plus ancien au plus récent.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: string, format: uuid}
+                    navigationId: {type: [string, 'null'], format: uuid}
+                    alerteSosId: {type: [string, 'null'], format: uuid}
+                    type: {type: string, enum: [sos, retard, debut, fin]}
+                    telephone: {type: string}
+                    nom: {type: string, description: Nom de l'ami.}
+                    statut: {type: string, enum: [a_envoyer, envoye, echec, plafond, non_configure]}
+                    essais: {type: integer}
+                    erreur: {type: string}
+                    livraison: {type: string, description: 'Accusé de réception d''Octopush (DELIVERED, NOT_DELIVERED…).'}
+                    cout: {type: number, description: Coût facturé par Octopush (euros HT).}
+                    creeLe: {type: string, format: date-time}
+                    envoyeLe: {type: string, format: date-time}
+  /v1/octopush/livraison/{jeton}:
+    parameters:
+      - name: jeton
+        in: path
+        required: true
+        schema: {type: string}
+    post:
+      tags: [Alertes SOS]
+      security: []
+      summary: 'Accusé de réception envoyé par Octopush (« Callbacks »), sans session.'
+      description: 'Champs `message_id` (ticket), `number`, `status`, `delivery_date`, en JSON ou en formulaire. Jeton faux ou non réglé (`NAUTILINK_OCTOPUSH_JETON`) : 404. Réponse vide.'
+      x-regles: [RG-SMS-14]
+      responses:
+        '200': {description: Accusé enregistré (réponse vide).}
+        '404': {description: Jeton inconnu.}
+
   # --------------------------------------------------- Quota et abonnement
   /v1/quota:
     get:
@@ -1622,7 +1700,7 @@ paths:
     get:
       tags: [Administration]
       summary: 'Consulter (espace administrateur, profil unique d''administrateur).'
-      description: 'Appelée par l''espace administrateur (`/admin/`), distinct de l''espace utilisateur. Chaque appel est tracé et gardé une semaine. Les annonces s''affichent aux utilisateurs par `GET /v1/annonces` (RG-ADM-06). Administrateurs : adresses e-mail confirmées listées dans `NAUTILINK_ADMINS` (RG-ADM-07). `contacts` et `bateaux` acceptent `utilisateur` (identifiant du compte) ; une fonction pas encore réalisée rend 404 `non_disponible`.'
+      description: 'Appelée par l''espace administrateur (`/nautilink-admin/`), distinct de l''espace utilisateur ; depuis l''API 0.2.25, servie sous `/nautilink-admin/api/v1/admin/…` et non plus sous `/nautilink/api/v1/admin/…` (D-312). Chaque appel est tracé et gardé une semaine. Les annonces s''affichent aux utilisateurs par `GET /v1/annonces` (RG-ADM-06). Administrateurs : adresses e-mail confirmées listées dans `NAUTILINK_ADMINS` (RG-ADM-07). `contacts` et `bateaux` acceptent `utilisateur` (identifiant du compte) ; une fonction pas encore réalisée rend 404 `non_disponible`.'
       x-regles: [RG-ADM-01, RG-ADM-02, RG-ADM-03, RG-ADM-07, RG-ADM-09, RG-ADM-12, RG-DON-02]
       security:
         - cookieAdmin: []
@@ -1993,7 +2071,7 @@ components:
     FrequenceMinutes:
       type: integer
       enum: [1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400]
-      description: 'RG-NAV-05 ; 1 minute depuis l''API 0.2.3 (D-197).'
+      description: 'RG-NAV-05. 1 minute (API 0.2.3, D-197) est retirée depuis l''API 0.2.25 (D-310) : encore acceptée des anciennes versions de l''application, elle est enregistrée et rendue comme 15 minutes.'
 
     Parametres:
       type: object
@@ -2069,6 +2147,7 @@ components:
       properties:
         bateauId: {type: string, format: uuid}
         appareilId: {type: string, format: uuid, description: 'Téléphone associé au bateau (RG-BAT-02) ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}
+        declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS de début et de fin (`PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie. Faux (ancienne application) : le serveur n''envoie ni le début ni la fin (RG-SMS-12, D-313).'}
         destination:
           type: [object, 'null']
           properties:
@@ -2208,6 +2287,7 @@ components:
         bateauId: {type: string, format: uuid}
         navigationId: {type: [string, 'null'], format: uuid, description: Absent pour un SOS depuis l'accueil (RG-SOS-15).}
         appareilId: {type: string, format: uuid}
+        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) ; sans déclaration 2 minutes après, le serveur envoie le SOS aux numéros non déclarés. Sans appareilId (Application web), le serveur envoie sans attendre (RG-SMS-12, D-313).'}
         heureDeclenchement:
           type: string
           format: date-time

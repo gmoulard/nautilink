@@ -48,7 +48,7 @@ func TestIconeOnglet(t *testing.T) {
 	if err := pages.ExecuteTemplate(&web, "message.html", &donneesPage{Base: "/nautilink", Connecte: true}); err != nil {
 		t.Fatal(err)
 	}
-	if err := pages.ExecuteTemplate(&admin, "admin-message.html", &donneesAdmin{Base: "/nautilink", Connecte: true}); err != nil {
+	if err := pages.ExecuteTemplate(&admin, "admin-message.html", &donneesAdmin{Base: "/nautilink", BaseAdmin: "/nautilink-admin", Connecte: true}); err != nil {
 		t.Fatal(err)
 	}
 	for nom, s := range map[string]string{"Application web": web.String(), "espace administrateur": admin.String()} {
@@ -68,10 +68,10 @@ func TestMenuAdmin(t *testing.T) {
 		}
 	}
 	var b strings.Builder
-	if err := pages.ExecuteTemplate(&b, "admin-message.html", &donneesAdmin{Base: "/nautilink", Connecte: true, Rubrique: "bateaux"}); err != nil {
+	if err := pages.ExecuteTemplate(&b, "admin-message.html", &donneesAdmin{Base: "/nautilink", BaseAdmin: "/nautilink-admin", Connecte: true, Rubrique: "bateaux"}); err != nil {
 		t.Fatal(err)
 	}
-	if s := b.String(); !strings.Contains(s, `<a href="/nautilink/admin/bateaux" aria-current="page">Bateaux</a>`) || strings.Count(s, `aria-current="page"`) != 1 {
+	if s := b.String(); !strings.Contains(s, `<a href="/nautilink-admin/bateaux" aria-current="page">Bateaux</a>`) || strings.Count(s, `aria-current="page"`) != 1 {
 		t.Fatalf("menu de l'administration : %s", s)
 	}
 }

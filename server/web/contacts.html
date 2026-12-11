@@ -9,7 +9,7 @@
   <tbody>
   {{range .Contacts}}
   <tr><td data-label="{{t "Nom"}}"><a class="lien" href="{{$.Base}}/contacts/{{.ID}}">{{.Nom}}</a></td>
-      <td data-label="{{t "Téléphone"}}">{{deref .Telephone}}</td><td data-label="{{t "E-mail"}}">{{deref .Email}}</td>
+      <td data-label="{{t "Téléphone"}}">{{tel .Telephone}}</td><td data-label="{{t "E-mail"}}">{{deref .Email}}</td>
       <td data-label="{{t "Suivi"}}">{{if .Invite}}{{if eq .EtatInvitation "envoyee"}}{{if .InvitationNonEnvoyee}}{{t "Invitation non envoyée"}}{{else}}{{t "Invitation envoyée"}}{{end}}{{else if eq .EtatInvitation "expiree"}}{{t "Invitation expirée"}}{{else}}{{t "Suit vos navigations"}}{{end}}{{else}}{{t "Accès retiré"}}{{end}}</td>
       <td class="actions-ami">
         <a class="bouton secondaire" href="{{$.Base}}/contacts/{{.ID}}">{{t "Modifier"}}</a>
@@ -17,12 +17,10 @@
         {{if .Donner}}<form class="enligne" method="post" action="{{$.Base}}/contacts/{{.ID}}/acces"><input type="hidden" name="retour" value="liste"><button class="secondaire" type="submit">{{t "Donner l'accès"}}</button></form>{{end}}
         {{if .AccesID}}<details class="confirmation"><summary class="bouton danger">{{t "Retirer l'accès"}}</summary>
           <form method="post" action="{{$.Base}}/acces/{{.AccesID}}/retrait"><p class="aide">{{t "Retirer l'accès de cet ami à toutes vos navigations, présentes et futures ? L'effet est immédiat."}}</p>
-          <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>{{t "Je confirme"}}</span></label>
-          <button class="danger" type="submit">{{t "Retirer l'accès"}}</button></form></details>{{end}}
+          <button class="danger" type="submit">{{t "Retirer l'accès"}}</button> <a class="bouton secondaire" href="{{$.Base}}/contacts">{{t "Annuler"}}</a></form></details>{{end}}
         <details class="confirmation"><summary class="bouton danger">{{t "Supprimer"}}</summary>
           <form method="post" action="{{$.Base}}/contacts/{{.ID}}/suppression"><p class="aide">{{t "Supprimer ce contact lui retire aussi l'accès à vos navigations."}}</p>
-          <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>{{t "Je confirme"}}</span></label>
-          <button class="danger" type="submit">{{t "Supprimer le contact"}}</button></form></details>
+          <button class="danger" type="submit">{{t "Supprimer le contact"}}</button> <a class="bouton secondaire" href="{{$.Base}}/contacts">{{t "Annuler"}}</a></form></details>
       </td></tr>
   {{end}}
   </tbody>

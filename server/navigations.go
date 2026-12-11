@@ -575,7 +575,12 @@ type demarrageJSON struct {
 	CasesAmis         *[]caseAmiJSON   `json:"casesAmis"`
 	ChefDeBord        *string          `json:"chefDeBord"`
 	Debut             evenementJSON    `json:"debut"`
-	web               bool             // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
+	// DeclareSms : le téléphone déclarera les SMS de début et de fin qu'il
+	// envoie (PUT /v1/navigations/{id}/sms) ; sans déclaration 10 minutes
+	// après, le serveur les envoie (RG-SMS-12, D-313). Faux pour une
+	// ancienne application : le serveur n'envoie rien pour elle.
+	DeclareSms bool `json:"declareSms"`
+	web        bool // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
 }
 
 func (d *demarrageJSON) empreinte() []byte {
@@ -614,8 +619,9 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	if err := validerEvenement(&d.Debut, "debut"); err != nil {
 		return 0, navigationJSON{}, err
 	}
+	d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
 	if !slices.Contains(frequences, d.FrequenceMinutes) {
-		return 0, navigationJSON{}, errInvalide("Fréquence invalide : 1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
+		return 0, navigationJSON{}, errInvalide("Fréquence invalide : 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
 	}
 	if d.PersonnesABord < 1 || d.PersonnesABord > personnesABordMax { // RG-NAV-27
 		return 0, navigationJSON{}, errPersonnesABord()
@@ -737,6 +743,11 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	if err := a.insererParametresInitiaux(ctx, tx, id, utilisateur, nomBateau, d); err != nil { // RG-NAV-42
 		return 0, navigationJSON{}, err
 	}
+	if d.DeclareSms { // RG-SMS-12, D-313 : le téléphone déclare ses SMS de début et de fin
+		if _, err := tx.Exec(ctx, "UPDATE navigations SET declare_sms = true WHERE id = $1", id); err != nil {
+			return 0, navigationJSON{}, err
+		}
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, navigationJSON{}, err
 	}
@@ -835,7 +846,8 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 		return navigationJSON{}, err
 	}
 	if _, err := tx.Exec(ctx, `UPDATE navigations SET fin_enregistree = $2, fin = CASE WHEN fin IS NULL OR fin = fin_enregistree
-		THEN $2 ELSE fin END, epuise_le = NULL, cloture_automatique_le = NULL, version = version + 1, modifiee_le = now()
+		THEN $2 ELSE fin END, epuise_le = NULL, cloture_automatique_le = NULL, version = version + 1, modifiee_le = now(),
+		fin_recue_le = coalesce(fin_recue_le, now())
 		WHERE id = $1`, id, e.HeureAcquisition); err != nil {
 		return navigationJSON{}, err
 	}

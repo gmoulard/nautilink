@@ -298,6 +298,26 @@ func TestPagesWebCompteParDefaut(t *testing.T) {
 	if rec := web.envoyer("GET", "/nautilink/connexion", nil); strings.Contains(rec.Body.String(), "Continuer sans mot de passe") {
 		t.Fatal("« Continuer sans mot de passe » proposé hors geste utile")
 	}
+	// « Démarrer navigation » et « SOS - Mayday » hors session mènent à
+	// l'entrée sans compte, pas à la connexion (D-307).
+	for _, p := range []string{"/nautilink/demarrer", "/nautilink/sos"} {
+		rec := web.envoyer("GET", p, nil)
+		if rec.Code != 303 || !strings.HasPrefix(rec.Header().Get("Location"), "/nautilink/sans-compte?retour=") {
+			t.Fatalf("%s hors session : %d %s", p, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+	if rec := web.envoyer("GET", "/nautilink/sans-compte?retour=/nautilink/demarrer", nil); rec.Code != 200 ||
+		!strings.Contains(rec.Body.String(), "Continuer sans compte") || !strings.Contains(rec.Body.String(), `name="avertissement"`) {
+		t.Fatalf("page sans compte : %d", rec.Code)
+	}
+	if rec := web.envoyer("GET", "/nautilink/sans-compte?retour=/nautilink/compte", nil); rec.Code != 303 {
+		t.Fatalf("page sans compte hors geste utile : %d", rec.Code)
+	}
+	// Avertissement non coché : la page revient, sans compte créé.
+	if rec := web.envoyer("POST", "/nautilink/par-defaut", map[string]string{"retour": "/nautilink/demarrer"}); rec.Code != 422 ||
+		!strings.Contains(rec.Body.String(), "Continuer sans compte") {
+		t.Fatalf("sans avertissement : %d", rec.Code)
+	}
 	// Robot (champ piège rempli) : refusé.
 	if rec := web.envoyer("POST", "/nautilink/par-defaut", map[string]string{"retour": "/nautilink/demarrer",
 		"avertissement": versionAvertissement, "site": "x"}); rec.Code != 403 {

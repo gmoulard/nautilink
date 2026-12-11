@@ -13,7 +13,7 @@
 {{range .Invitations}}{{if eq .Etat "envoyee"}}
   {{if eq .Canal "email"}}{{if .NonEnvoyee}}<p>{{t "Invitation non envoyée : l'e-mail à %s n'est pas encore parti, nouvel essai chaque minute pendant 24 heures." (deref .Email)}}</p>
   {{else}}<p>{{t "Invitation envoyée par e-mail à %s le %s, pas encore acceptée, valable jusqu'au %s." (deref .Email) (dateCourte .CreeeLe) (dateCourte .ExpireLe)}}</p>{{end}}
-  {{else}}<p>{{t "Transmettez ce lien d'invitation à %s, par SMS ou autrement :" (deref .Telephone)}}</p>
+  {{else}}<p>{{t "Transmettez ce lien d'invitation à %s, par SMS ou autrement :" (tel .Telephone)}}</p>
   <p><code class="lien-invitation">{{.Lien}}</code></p>
   <p>{{t "Lien valable jusqu'au %s." (dateCourte .ExpireLe)}}</p>{{end}}
   <form class="enligne" method="post" action="{{$.Base}}/invitations/{{.ID}}/annulation"><button class="secondaire" type="submit">{{t "Annuler l'invitation"}}</button></form>

@@ -199,8 +199,9 @@ func (a *app) changerParametres(ctx context.Context, utilisateur, id string, c c
 		if err := c.lire("frequenceMinutes", &f); err != nil {
 			return navigationJSON{}, err
 		}
+		f = frequenceAdmise(f)
 		if !slices.Contains(frequences, f) {
-			return navigationJSON{}, errInvalide("Fréquence invalide : 1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
+			return navigationJSON{}, errInvalide("Fréquence invalide : 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
 		}
 		if f != n.frequence {
 			changements = append(changements, enLangue(l, "Positions automatiques : ", "Automatic positions: ")+

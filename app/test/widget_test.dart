@@ -54,10 +54,9 @@ void main() {
     () => SeaMap.tilesEnabled = false,
   ); // pas de réseau pendant les tests
 
-  test('fréquences de 1 minute à 10 jours (RG-NAV-05, D-197)', () {
+  test('fréquences de 15 minutes à 10 jours (RG-NAV-05, D-310)', () {
     final l = lookupAppLocalizations(const Locale('fr'));
     expect(frequencies.map((f) => frequencyLabel(l, f)).toList(), [
-      '1 minute',
       '15 minutes',
       '30 minutes',
       '1 heure',

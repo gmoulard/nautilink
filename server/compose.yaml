@@ -72,6 +72,13 @@ services:
       # dans .env seulement ; vides : achat fermé.
       NAUTILINK_STRIPE_CLE: "${NAUTILINK_STRIPE_CLE:-}"
       NAUTILINK_STRIPE_SECRET_RAPPEL: "${NAUTILINK_STRIPE_SECRET_RAPPEL:-}"
+      # SMS envoyés par le serveur (Octopush, RG-SMS-11, D-313), dans .env
+      # seulement ; identifiant ou clé vides : aucun SMS du serveur.
+      NAUTILINK_OCTOPUSH_LOGIN: "${NAUTILINK_OCTOPUSH_LOGIN:-}"
+      NAUTILINK_OCTOPUSH_CLE: "${NAUTILINK_OCTOPUSH_CLE:-}"
+      NAUTILINK_OCTOPUSH_EXPEDITEUR: "${NAUTILINK_OCTOPUSH_EXPEDITEUR:-NautiLink}"
+      NAUTILINK_OCTOPUSH_SIMULATION: "${NAUTILINK_OCTOPUSH_SIMULATION:-}"
+      NAUTILINK_OCTOPUSH_JETON: "${NAUTILINK_OCTOPUSH_JETON:-}"
       # Météo des navigations (RG-NAV-38, D-172) : identifiant d'application
       # OAuth2 de Météo-France, dans .env seulement ; vide : pas de météo.
       NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
@@ -107,6 +114,20 @@ services:
       traefik.http.routers.nautilink-pi.priority: "40"
       traefik.http.routers.nautilink-pi.middlewares: "nautilink-barre,pi-appliance-errors@file"
       traefik.http.routers.nautilink-pi.service: "pi-nautilink"
+      # Routeurs 5 et 6 : espace administrateur, à son propre chemin
+      # /nautilink-admin/ (D-312), sur les deux domaines.
+      traefik.http.routers.nautilink-admin-app.rule: "Host(`app.nautilink.org`) && (Path(`/nautilink-admin`) || PathPrefix(`/nautilink-admin/`))"
+      traefik.http.routers.nautilink-admin-app.entrypoints: "websecure"
+      traefik.http.routers.nautilink-admin-app.tls.certresolver: "letsencrypt"
+      traefik.http.routers.nautilink-admin-app.priority: "40"
+      traefik.http.routers.nautilink-admin-app.middlewares: "nautilink-barre,pi-appliance-errors@file"
+      traefik.http.routers.nautilink-admin-app.service: "pi-nautilink"
+      traefik.http.routers.nautilink-admin-pi.rule: "Host(`vdl.moulard.org`) && (Path(`/nautilink-admin`) || PathPrefix(`/nautilink-admin/`))"
+      traefik.http.routers.nautilink-admin-pi.entrypoints: "websecure"
+      traefik.http.routers.nautilink-admin-pi.tls.certresolver: "letsencrypt"
+      traefik.http.routers.nautilink-admin-pi.priority: "40"
+      traefik.http.routers.nautilink-admin-pi.middlewares: "nautilink-barre,pi-appliance-errors@file"
+      traefik.http.routers.nautilink-admin-pi.service: "pi-nautilink"
       # Routeur 4 : robots.txt et .well-known/security.txt de app.nautilink.org,
       # servis par le serveur à la racine du domaine, sans renvoi.
       traefik.http.routers.nautilink-app-fichiers.rule: "Host(`app.nautilink.org`) && (Path(`/robots.txt`) || Path(`/.well-known/security.txt`))"
@@ -123,9 +144,10 @@ services:
       # Deux dollars : un seul pour Traefik (sinon Docker Compose le remplace).
       traefik.http.middlewares.nautilink-app-chemin.redirectregex.regex: "^https?://[^/]+/(.*)$$"
       traefik.http.middlewares.nautilink-app-chemin.redirectregex.replacement: "https://app.nautilink.org/nautilink/$${1}"
-      # /nautilink sans barre finale : renvoyé vers /nautilink/ (requête gardée).
-      traefik.http.middlewares.nautilink-barre.redirectregex.regex: "^(https?://[^/]+/nautilink)(\\?.*)?$$"
-      traefik.http.middlewares.nautilink-barre.redirectregex.replacement: "$${1}/$${2}"
+      # /nautilink et /nautilink-admin sans barre finale : renvoyés vers
+      # /nautilink/ et /nautilink-admin/ (requête gardée).
+      traefik.http.middlewares.nautilink-barre.redirectregex.regex: "^(https?://[^/]+/nautilink(-admin)?)(\\?.*)?$$"
+      traefik.http.middlewares.nautilink-barre.redirectregex.replacement: "$${1}/$${3}"
     # Le serveur réessaie toutes les 5 secondes tant que la base n'est pas prête
     # (premier démarrage plus long sur le Pi) : pas d'attente de « healthy ».
     depends_on:

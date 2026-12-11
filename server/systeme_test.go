@@ -113,10 +113,10 @@ func TestMesuresSysteme(t *testing.T) {
 	e.compte("admin@exemple.org", "Admin")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
-	page := n.envoyer("GET", "/nautilink/admin/", nil).Body.String()
+	page := n.envoyer("GET", "/nautilink-admin/", nil).Body.String()
 	for _, attendu := range []string{"Consommation du système sur 30 jours", `aria-label="Processeur sur 30 jours, de 0 à 100 %"`,
 		`<polyline class="courbe" points="`, "dernière mesure : <b>42 %</b>", "Tableau par jour", `<td data-label="Disque (maximum)">42 %</td>`} {
 		if !strings.Contains(page, attendu) {

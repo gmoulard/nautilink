@@ -8,7 +8,7 @@
   <label for="nom">{{t "Nom"}}</label>
   <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="100" value="{{.Nom}}">
   <label for="telephone">{{t "Téléphone"}}</label>
-  <input id="telephone" name="telephone" type="tel" autocomplete="tel" value="{{if .Telephone}}{{.Telephone}}{{end}}">
+  <input id="telephone" name="telephone" type="tel" autocomplete="tel" value="{{tel .Telephone}}">
   <p class="aide">{{t "Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS."}}</p>
   <label class="case"><input type="checkbox" name="recevoirSms" {{if .RecevoirSms}}checked{{end}}>
     <span>{{t "Recevoir les SMS des navigations que je suis"}}</span></label>

@@ -73,19 +73,19 @@ func TestActiviteDesComptes(t *testing.T) {
 	e.compte("admin@exemple.org", "Admin")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs/"+id+"/activite", nil); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("GET", "/nautilink-admin/utilisateurs/"+id+"/activite", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("détail sans session : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion admin : %d", rec.Code)
 	}
-	rec := n.envoyer("GET", "/nautilink/admin/utilisateurs", nil)
-	for _, m := range []string{"Dernière connexion", "Dernière activité", "/admin/utilisateurs/" + id + "/activite"} {
+	rec := n.envoyer("GET", "/nautilink-admin/utilisateurs", nil)
+	for _, m := range []string{"Dernière connexion", "Dernière activité", "-admin/utilisateurs/" + id + "/activite"} {
 		if !strings.Contains(rec.Body.String(), m) {
 			t.Fatalf("liste sans %q", m)
 		}
 	}
-	rec = n.envoyer("GET", "/nautilink/admin/utilisateurs/"+id+"/activite", nil)
+	rec = n.envoyer("GET", "/nautilink-admin/utilisateurs/"+id+"/activite", nil)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("détail : %d %s", rec.Code, rec.Body.String())
 	}
@@ -100,7 +100,7 @@ func TestActiviteDesComptes(t *testing.T) {
 		t.Fatalf("consultation tracée : %d", n)
 	}
 	// Les requêtes de l'espace administrateur ne sont pas des hits du compte.
-	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs/pas-un-uuid/activite", nil); rec.Code != http.StatusNotFound {
+	if rec := n.envoyer("GET", "/nautilink-admin/utilisateurs/pas-un-uuid/activite", nil); rec.Code != http.StatusNotFound {
 		t.Fatalf("identifiant illisible : %d", rec.Code)
 	}
 

@@ -13,19 +13,20 @@
 <body class="admin">
 <header>
   <div class="ligne">
-    <a class="marque" href="{{.Base}}/admin/"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="" width="36" height="36">NautiLink · Administration</a>
+    <a class="marque" href="{{.BaseAdmin}}/"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="" width="36" height="36">NautiLink · Administration</a>
     {{if .Connecte}}<span class="signature">{{.Email}}</span>{{end}}
     <button class="menu-bouton secondaire" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
     <nav id="menu" aria-label="Menu de l'administration">
     {{if .Connecte}}
-      <a href="{{.Base}}/admin/"{{if eq .Rubrique "tableau"}} aria-current="page"{{end}}>Tableau de bord</a>
-      <a href="{{.Base}}/admin/utilisateurs"{{if eq .Rubrique "utilisateurs"}} aria-current="page"{{end}}>Utilisateurs</a>
-      <a href="{{.Base}}/admin/bateaux"{{if eq .Rubrique "bateaux"}} aria-current="page"{{end}}>Bateaux</a>
-      <a href="{{.Base}}/admin/annonces"{{if eq .Rubrique "annonces"}} aria-current="page"{{end}}>Annonces</a>
-      <a href="{{.Base}}/admin/journal"{{if eq .Rubrique "journal"}} aria-current="page"{{end}}>Journal</a>
-      <a href="{{.Base}}/admin/reglages"{{if eq .Rubrique "reglages"}} aria-current="page"{{end}}>Réglages</a>
+      <a href="{{.BaseAdmin}}/"{{if eq .Rubrique "tableau"}} aria-current="page"{{end}}>Tableau de bord</a>
+      <a href="{{.BaseAdmin}}/utilisateurs"{{if eq .Rubrique "utilisateurs"}} aria-current="page"{{end}}>Utilisateurs</a>
+      <a href="{{.BaseAdmin}}/bateaux"{{if eq .Rubrique "bateaux"}} aria-current="page"{{end}}>Bateaux</a>
+      <a href="{{.BaseAdmin}}/annonces"{{if eq .Rubrique "annonces"}} aria-current="page"{{end}}>Annonces</a>
+      <a href="{{.BaseAdmin}}/journal"{{if eq .Rubrique "journal"}} aria-current="page"{{end}}>Journal</a>
+      <a href="{{.BaseAdmin}}/sms"{{if eq .Rubrique "sms"}} aria-current="page"{{end}}>SMS</a>
+      <a href="{{.BaseAdmin}}/reglages"{{if eq .Rubrique "reglages"}} aria-current="page"{{end}}>Réglages</a>
       <a class="vers-log" href="{{.Base}}/">Log de nav</a>
-      <form class="enligne" method="post" action="{{.Base}}/admin/deconnexion"><button class="secondaire" type="submit">Se déconnecter</button></form>
+      <form class="enligne" method="post" action="{{.BaseAdmin}}/deconnexion"><button class="secondaire" type="submit">Se déconnecter</button></form>
     {{end}}
     </nav>
   </div>
@@ -56,14 +57,14 @@
 
 {{define "admin-message.html"}}{{template "admin-haut" .}}
 <h1>{{.Titre}}</h1>
-<div class="carte"><p><a class="lien" href="{{.Base}}/admin/">Retour au tableau de bord</a></p></div>
+<div class="carte"><p><a class="lien" href="{{.BaseAdmin}}/">Retour au tableau de bord</a></p></div>
 {{template "admin-bas" .}}{{end}}
 
 {{define "admin-connexion.html"}}{{template "admin-haut" .}}
 <h1>Espace administrateur</h1>
 <div class="carte">
 <p>Réservé à l'équipe NautiLink. Connectez-vous avec votre compte NautiLink : son adresse e-mail doit être confirmée et autorisée comme administrateur.</p>
-<form method="post" action="{{.Base}}/admin/connexion">
+<form method="post" action="{{.BaseAdmin}}/connexion">
   <label for="email">Adresse e-mail</label>
   <input id="email" name="email" type="email" required autocomplete="username" value="{{index .F "email"}}">
   <label for="motdepasse">Mot de passe</label>

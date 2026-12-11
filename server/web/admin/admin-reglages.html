@@ -13,13 +13,13 @@
   <dd>{{if .Cle}}Clé d'API, envoyée telle quelle à chaque appel{{if not .FinCle.IsZero}} ; valable jusqu'au {{.FinCle.Format "02/01/2006"}}{{if .FinProche}} : <strong>à renouveler bientôt</strong> sur le portail de Météo-France{{end}}{{else}}, sans date de fin{{end}}.
       {{else}}Identifiant d'application : le serveur demande lui-même un jeton d'une heure, sans date de fin.{{end}}</dd>{{end}}
 </dl>
-{{if .Actif}}<form class="enligne" method="post" action="{{$.Base}}/admin/reglages/meteofrance/verification"><button class="secondaire" type="submit">Vérifier auprès de Météo-France</button></form>{{end}}
-{{if .Ecran}}<form class="enligne" method="post" action="{{$.Base}}/admin/reglages/meteofrance/suppression"><button class="danger" type="submit">{{if .Variable}}Revenir au code de la variable{{else}}Retirer le code{{end}}</button></form>{{end}}
+{{if .Actif}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/reglages/meteofrance/verification"><button class="secondaire" type="submit">Vérifier auprès de Météo-France</button></form>{{end}}
+{{if .Ecran}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/reglages/meteofrance/suppression"><button class="danger" type="submit">{{if .Variable}}Revenir au code de la variable{{else}}Retirer le code{{end}}</button></form>{{end}}
 </div>
 <div class="carte">
 <h2>{{if .Actif}}Changer le code{{else}}Poser le code{{end}}</h2>
 <p class="aide">Collez, tel que le portail de Météo-France le donne, sans rien ajouter devant : la clé d'API (« API Key », qui commence par « eyJ »), ou la chaîne de l'identifiant d'application (pour « Authorization: Basic »), ou « identifiant:secret ». Le serveur ajoute lui-même l'en-tête. Un jeton d'une heure n'est pas accepté : il cesserait de marcher aussitôt. Le code est vérifié auprès de Météo-France avant d'être enregistré ; un code refusé n'est pas enregistré.</p>
-<form method="post" action="{{$.Base}}/admin/reglages/meteofrance" autocomplete="off">
+<form method="post" action="{{$.BaseAdmin}}/reglages/meteofrance" autocomplete="off">
   <label for="code">Nouveau code d'accès</label>
   <input id="code" name="code" type="password" required maxlength="4000" autocomplete="off" spellcheck="false">
   <button type="submit">Enregistrer</button>
@@ -29,7 +29,7 @@
 <div class="carte">
 <h2>Mise à jour automatique</h2>
 <p class="aide">À chaque nouvelle version du serveur (Application web, API) publiée sur GitHub, le serveur de vdl.moulard.org se met à jour seul dans les 5 minutes : le service redémarre, quelques secondes d'interruption. Désactivée, une nouvelle version n'est prise qu'au redémarrage du service sur le Pi (« Reconstruire »).</p>
-<form method="post" action="{{$.Base}}/admin/reglages/mise-a-jour">
+<form method="post" action="{{$.BaseAdmin}}/reglages/mise-a-jour">
   <label for="auto">Mise à jour automatique</label>
   <select id="auto" name="auto">
     <option value="oui"{{if .Actif}} selected{{end}}>Activée</option>
@@ -62,13 +62,13 @@
   <dt>Identification</dt><dd>{{if .Utilisateur}}{{.Utilisateur}}, mot de passe {{if .MotDePasse}}enregistré{{else}}absent{{end}}{{else}}aucune (relais sans mot de passe){{end}}</dd>
   <dt>Expéditeur</dt><dd>{{.Expediteur}}</dd>{{end}}
 </dl>
-{{if .Hote}}<form class="enligne" method="post" action="{{$.Base}}/admin/reglages/email/essai"><button class="secondaire" type="submit">M'envoyer un e-mail d'essai</button></form>{{end}}
-{{if .Ecran}}<form class="enligne" method="post" action="{{$.Base}}/admin/reglages/email/suppression"><button class="danger" type="submit">Revenir au serveur des variables{{if .VariableHote}} ({{.VariableHote}}){{end}}</button></form>{{end}}
+{{if .Hote}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/reglages/email/essai"><button class="secondaire" type="submit">M'envoyer un e-mail d'essai</button></form>{{end}}
+{{if .Ecran}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/reglages/email/suppression"><button class="danger" type="submit">Revenir au serveur des variables{{if .VariableHote}} ({{.VariableHote}}){{end}}</button></form>{{end}}
 </div>
 <div class="carte">
 <h2>{{if .Ecran}}Changer le serveur d'envoi{{else}}Poser un serveur d'envoi{{end}}</h2>
 <p class="aide">Pour une boîte e-mail OVH (par exemple nautilink@nautilink.org) : serveur « ssl0.ovh.net », port 465, utilisateur = adresse complète de la boîte, mot de passe de la boîte. La connexion et le mot de passe sont vérifiés avant l'enregistrement ; refusés, rien n'est enregistré. Mot de passe vide : celui déjà enregistré est gardé. Expéditeur vide : l'adresse de l'utilisateur.</p>
-<form method="post" action="{{$.Base}}/admin/reglages/email" autocomplete="off">
+<form method="post" action="{{$.BaseAdmin}}/reglages/email" autocomplete="off">
   <label for="hote">Serveur d'envoi (SMTP)</label>
   <input id="hote" name="hote" required maxlength="253" spellcheck="false" value="{{if $.F}}{{index $.F "hote"}}{{else if .Ecran}}{{.Hote}}{{else}}ssl0.ovh.net{{end}}">
   <label for="port">Port</label>

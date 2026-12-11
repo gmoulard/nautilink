@@ -120,6 +120,10 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 		m = avecListe(m, enLangue(d.lng, "Copie de l'alerte de retard, envoyée par e-mail à : ", "Copy of the overdue alert, sent by e-mail to: "), dests)
 		a.envoyerMessage(d.emailNav, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, "PAN PAN PAN"), m)
 	}
+	// Par SMS aussi, le téléphone ne l'envoyant jamais (RG-SMS-11, D-313).
+	if err := a.smsRetard(ctx, n, d, derniere, pos); err != nil {
+		log.Printf("navigation %s : SMS de retard : %v", n.id, err)
+	}
 	if a.push.actif() {
 		h := heureEnvoyee(derniere, n.decalage, false)
 		bateau, qui := d.bateau.Nom, d.navigateur

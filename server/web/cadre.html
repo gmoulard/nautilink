@@ -26,7 +26,7 @@
       <a href="{{.Base}}/corbeille"{{if eq .Rubrique "corbeille"}} aria-current="page"{{end}}>{{t "Corbeille"}}</a>
       <a href="{{.Base}}/compte"{{if eq .Rubrique "compte"}} aria-current="page"{{end}}>{{t "Mon compte"}}</a>
       <a href="{{.Base}}/assistance"{{if eq .Rubrique "assistance"}} aria-current="page"{{end}}>{{t "Assistance"}}</a>
-      {{if .Admin}}<a href="{{.Base}}/admin/">{{t "Administration"}}</a>{{end}}
+      {{if .Admin}}<a href="{{.BaseAdmin}}/">{{t "Administration"}}</a>{{end}}
       <form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>
     {{else}}
       <a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>{{t "Se connecter"}}</a>

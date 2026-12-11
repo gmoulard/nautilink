@@ -1,0 +1,307 @@
+package main
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// octopushEssai : faux service Octopush ; garde chaque SMS reçu.
+type octopushEssai struct {
+	mu    sync.Mutex
+	recus []map[string]any
+	refus bool
+}
+
+func (o *octopushEssai) nombre() int {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return len(o.recus)
+}
+
+// pour : SMS reçus par ce numéro.
+func (o *octopushEssai) pour(numero string) []string {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	var l []string
+	for _, r := range o.recus {
+		dests, _ := r["recipients"].([]any)
+		for _, d := range dests {
+			if m, _ := d.(map[string]any); m["phone_number"] == numero {
+				l = append(l, r["text"].(string))
+			}
+		}
+	}
+	return l
+}
+
+func avecOctopush(t *testing.T, e *essai) *octopushEssai {
+	o := &octopushEssai{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/sms-campaign/send" || r.Header.Get("api-login") != "nav@octopush.test" || r.Header.Get("api-key") != "cle" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		b, _ := io.ReadAll(r.Body)
+		var m map[string]any
+		_ = json.Unmarshal(b, &m)
+		o.mu.Lock()
+		refus := o.refus
+		if !refus {
+			o.recus = append(o.recus, m)
+		}
+		o.mu.Unlock()
+		if refus {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"code":104,"message":"Not enough credit"}`))
+			return
+		}
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"sms_ticket":"sms_essai","number_of_contacts":1,"total_cost":0.05}`))
+	}))
+	t.Cleanup(srv.Close)
+	e.a.cfg.OctopushLogin, e.a.cfg.OctopushCle, e.a.cfg.OctopushExpediteur = "nav@octopush.test", "cle", "NautiLink"
+	e.a.cfg.OctopushAdresse, e.a.cfg.OctopushJetonRappel = srv.URL, "jeton-essai"
+	return o
+}
+
+// TestSmsDuServeur : RG-SMS-11 à RG-SMS-14, D-313 : le serveur envoie par
+// Octopush les SMS que le téléphone n'a pas déclarés, après 10 minutes
+// (début, fin) ou 2 minutes (SOS) ; rien pour une ancienne application ;
+// alerte de retard par SMS ; plafond de 20 par navigation hors SOS ;
+// accusé de réception.
+func TestSmsDuServeur(t *testing.T) {
+	e := nouvelEssai(t)
+	o := avecOctopush(t, e)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	for _, c := range []map[string]any{
+		{"nom": "Léa", "telephone": "+33 6 11 11 11 11", "inviter": false},
+		{"nom": "Paul", "telephone": "06 22 22 22 22", "inviter": false},
+		{"nom": "Zoé", "email": "zoe@exemple.org", "inviter": false},
+	} {
+		if code, r := e.appel("POST", "/contacts", nav, c); code != 201 {
+			t.Fatalf("ami : %d %v", code, r)
+		}
+	}
+	t0 := time.Now()
+	jouer := func(apres time.Duration) {
+		t.Helper()
+		horloge(e, t0.Add(apres))
+		if err := e.a.smsDuServeur(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Ancienne application (sans declareSms) : rien, même après 10 minutes.
+	ancienne := uuid(t)
+	d := demarrage(bateau, tel, t0, 47, -3)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+ancienne, nav, d); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	jouer(11 * time.Minute)
+	if n := o.nombre(); n != 0 {
+		t.Fatalf("ancienne application : %d SMS du serveur", n)
+	}
+	if code, r := e.appel("PUT", "/navigations/"+ancienne+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin",
+		"heureAcquisition": heure(t0.Add(11 * time.Minute))}); code != 200 {
+		t.Fatalf("fin : %d %v", code, r)
+	}
+
+	// Nouvelle application : Léa déclarée, Paul non.
+	id := uuid(t)
+	d = demarrage(bateau, tel, t0, 47, -3)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	d["declareSms"] = true
+	horloge(e, t0)
+	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	if code, _ := e.appelBrut("PUT", "/navigations/"+id+"/sms", nav, []map[string]any{
+		{"type": "debut", "telephone": "+33611111111", "statut": "accepte_pour_envoi"}}); code != 204 {
+		t.Fatalf("déclaration : %d", code)
+	}
+	if code, _ := e.appelBrut("PUT", "/navigations/"+id+"/sms", nav, []map[string]any{
+		{"type": "milieu", "telephone": "+33611111111", "statut": "accepte_pour_envoi"}}); code != 422 {
+		t.Fatalf("type invalide : %d", code)
+	}
+	jouer(5 * time.Minute)
+	if n := o.nombre(); n != 0 {
+		t.Fatalf("avant 10 minutes : %d SMS", n)
+	}
+	jouer(11 * time.Minute)
+	if l := o.pour("+33611111111"); len(l) != 0 {
+		t.Fatalf("Léa, déclarée : %v", l)
+	}
+	l := o.pour("+33622222222")
+	if len(l) != 1 {
+		t.Fatalf("Paul : %d SMS de début", len(l))
+	}
+	for _, attendu := range []string{"NautiLink Alizé — début de navigation à", "Destination : Glénan.", "https://www.google.com/maps?q=47.00000,-3.00000", e.lienPublicDe(id)} {
+		if !strings.Contains(l[0], attendu) {
+			t.Errorf("SMS de début : %q absent de %q", attendu, l[0])
+		}
+	}
+	jouer(12 * time.Minute)
+	if n := o.nombre(); n != 1 {
+		t.Fatalf("second passage : %d SMS (doublon)", n)
+	}
+
+	// SOS d'un téléphone qui déclare : Léa déclarée, Paul après 2 minutes.
+	sos := uuid(t)
+	al := alerteSos(bateau, id, t0.Add(20*time.Minute), true)
+	al["appareilId"], al["declareSms"] = tel, true
+	horloge(e, t0.Add(20*time.Minute))
+	if code, r := e.appel("PUT", "/alertes-sos/"+sos, nav, al); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	if code, _ := e.appelBrut("PUT", "/alertes-sos/"+sos+"/sms", nav, []map[string]any{
+		{"telephone": "+33 6 11 11 11 11", "rang": 1, "statut": "accepte_pour_envoi", "essais": 1}}); code != 204 {
+		t.Fatalf("statuts SOS : %d", code)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE alertes_sos SET recue_le = $2 WHERE id = $1", sos, t0.Add(20*time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	jouer(21 * time.Minute)
+	if n := len(o.pour("+33622222222")); n != 1 {
+		t.Fatalf("SOS avant 2 minutes : %d SMS à Paul", n)
+	}
+	jouer(23 * time.Minute)
+	l = o.pour("+33622222222")
+	if len(l) != 2 || len(o.pour("+33611111111")) != 0 {
+		t.Fatalf("SOS : Paul %d, Léa %d", len(l), len(o.pour("+33611111111")))
+	}
+	for _, attendu := range []string{"SOS Alizé", "Problème : Voie d'eau.", "Appelez d'abord Navigateur", "(suite). Port d'attache"} {
+		if !strings.Contains(l[1], attendu) {
+			t.Errorf("SMS SOS : %q absent de %q", attendu, l[1])
+		}
+	}
+
+	// Alerte de retard : aux deux amis qui ont un numéro.
+	n0 := o.nombre()
+	horloge(e, t0.Add(45*time.Minute))
+	if err := e.a.alertesDeRetard(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	jouer(45 * time.Minute)
+	if n := o.nombre() - n0; n != 2 {
+		t.Fatalf("retard : %d SMS, 2 attendus", n)
+	}
+	if l := o.pour("+33611111111"); len(l) != 1 || !strings.HasPrefix(l[0], "PAN PAN PAN NautiLink Alizé : aucune position de Navigateur depuis") {
+		t.Fatalf("SMS de retard : %v", l)
+	}
+
+	// Plafond : 20 SMS hors SOS déjà envoyés pour la navigation.
+	if _, err := e.a.b.pool.Exec(t.Context(), `INSERT INTO sms_serveur (cle, navigateur_id, navigation_id, type, telephone, texte, statut)
+		SELECT 'x' || g, navigateur_id, id, 'debut', '+33600000000', 'x', 'envoye' FROM navigations, generate_series(1, 20) g WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+	n0 = o.nombre()
+	if code, r := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin",
+		"heureAcquisition": heure(t0.Add(50 * time.Minute))}); code != 200 {
+		t.Fatalf("fin : %d %v", code, r)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET fin_recue_le = $2 WHERE id = $1", id, t0.Add(50*time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	jouer(61 * time.Minute)
+	if n := o.nombre() - n0; n != 0 {
+		t.Fatalf("plafond : %d SMS", n)
+	}
+	var plafond int
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT count(*) FROM sms_serveur WHERE navigation_id = $1 AND type = 'fin' AND statut = 'plafond'", id).Scan(&plafond); err != nil || plafond != 2 {
+		t.Fatalf("fin au plafond : %d %v", plafond, err)
+	}
+
+	// Suivi : liste du navigateur ; un ami ne la voit pas.
+	if code, l := e.liste("GET", "/navigations/"+id+"/sms-serveur", nav, nil); code != 200 || len(l) < 5 {
+		t.Fatalf("suivi : %d %d", code, len(l))
+	}
+
+	// Accusé de réception d'Octopush.
+	rec := httptest.NewRecorder()
+	e.h.ServeHTTP(rec, httptest.NewRequest("POST", "/nautilink/api/v1/octopush/livraison/jeton-essai",
+		strings.NewReader(`{"message_id":"sms_essai","number":"+33622222222","status":"DELIVERED","delivery_date":"2026-12-11 10:00:00"}`)))
+	if rec.Code != 200 || rec.Body.Len() != 0 {
+		t.Fatalf("accusé : %d %q", rec.Code, rec.Body.String())
+	}
+	var livres int
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT count(*) FROM sms_serveur WHERE livraison = 'DELIVERED' AND telephone = '+33622222222'").Scan(&livres); err != nil || livres == 0 {
+		t.Fatalf("accusé non enregistré : %d %v", livres, err)
+	}
+	rec = httptest.NewRecorder()
+	e.h.ServeHTTP(rec, httptest.NewRequest("POST", "/nautilink/api/v1/octopush/livraison/faux", strings.NewReader(`{}`)))
+	if rec.Code != 404 {
+		t.Fatalf("mauvais jeton : %d", rec.Code)
+	}
+}
+
+// TestSmsServeurWebEtEchecs : navigation de l'Application web (sans
+// téléphone) : SMS de début sans attendre ; refus d'Octopush : nouvel essai
+// puis échec ; Octopush non réglé : « non_configure ».
+func TestSmsServeurWebEtEchecs(t *testing.T) {
+	e := nouvelEssai(t)
+	o := avecOctopush(t, e)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	if code, r := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Paul", "telephone": "+33622222222", "inviter": false}); code != 201 {
+		t.Fatalf("ami : %d %v", code, r)
+	}
+	t0 := time.Now()
+	horloge(e, t0)
+	// Navigation de l'Application web : sans téléphone (appareil nul, RG-WEB-06).
+	id, code, r := e.naviguer(nav, bateau, tel, t0, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET appareil_id = NULL WHERE id = $1", id); err != nil {
+		t.Fatal(err)
+	}
+	o.refus = true
+	for i := 0; i < essaisSmsServeur; i++ {
+		if err := e.a.smsDuServeur(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var statut, erreur string
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT statut, erreur FROM sms_serveur WHERE navigation_id = $1", id).Scan(&statut, &erreur); err != nil {
+		t.Fatal(err)
+	}
+	if statut != "echec" || !strings.Contains(erreur, "Not enough credit") {
+		t.Fatalf("échec : %s %q", statut, erreur)
+	}
+	e.a.cfg.OctopushCle = ""
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sms_serveur SET statut = 'a_envoyer' WHERE navigation_id = $1", id); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.smsDuServeur(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT statut FROM sms_serveur WHERE navigation_id = $1", id).Scan(&statut); err != nil || statut != "non_configure" {
+		t.Fatalf("non réglé : %s %v", statut, err)
+	}
+}
+
+// TestTexteSmsSos : les deux SMS SOS en un message, en anglais aussi.
+func TestTexteSmsSos(t *testing.T) {
+	lp, lm, p := 30.0, 3.2, 2
+	pb := "Voie d'eau"
+	d := donneesSos{lng: "fr", navigateur: "Marc", telNav: "+33600000000", chef: "Anne",
+		bateau: bateauJSON{Nom: "Alizé", Type: "Voilier", LongueurPieds: &lp, LargeurMetres: &lm, Immatriculation: "AB123"},
+		al:     alerteSosJSON{PersonnesABord: &p, ProblemeRencontre: &pb, Position: &positionJSON{Latitude: 47.5, Longitude: -3.25, HeureAcquisition: time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)}}}
+	s := texteSmsSos(d)
+	for _, attendu := range []string{"SOS Alizé, Voilier, longueur 30 pieds, largeur 3.2 m, AB123.", "2 personnes à bord.", "Chef de bord : Anne.",
+		"Problème : Voie d'eau.", "https://www.google.com/maps?q=47.50000,-3.25000", "Appelez d'abord Marc au +33600000000", "SOS Alizé (suite). Port d'attache : —."} {
+		if !strings.Contains(s, attendu) {
+			t.Errorf("%q absent de %q", attendu, s)
+		}
+	}
+	d.lng = "en"
+	if s := texteSmsSos(d); !strings.Contains(s, "2 people on board.") || !strings.Contains(s, "First call Marc on") {
+		t.Errorf("anglais : %q", s)
+	}
+}

@@ -52,6 +52,20 @@ var fonctionsPages = template.FuncMap{
 		}
 		return *n
 	},
+	// tel : numéro lisible, « +33 6 10 99 23 56 » pour un numéro français ;
+	// les autres restent tels qu'enregistrés (D-309).
+	"tel": func(v any) string {
+		switch t := v.(type) {
+		case *string:
+			if t == nil {
+				return ""
+			}
+			return telephoneLisible(*t)
+		case string:
+			return telephoneLisible(t)
+		}
+		return ""
+	},
 	"deref": func(s *string) string {
 		if s == nil {
 			return ""
@@ -69,6 +83,7 @@ var fonctionsPages = template.FuncMap{
 // donneesPage : données communes à toutes les pages.
 type donneesPage struct {
 	Titre, Base            string
+	BaseAdmin              string // chemin de l'espace administrateur (D-312)
 	Langue                 string // « fr » ou « en » : langue des pages (langue.go, RG-PRM-03)
 	Version                construction
 	Avertissement          string
@@ -139,7 +154,7 @@ func rubriqueDe(chemin string) string {
 // cookie de session prolongé.
 func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesPage{Base: a.cfg.Chemin, Langue: langueNavigateur(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
+		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueNavigateur(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
 		d.ConnexionGoogle, d.ConnexionApple = a.fournisseursWeb["google"] != nil, a.fournisseursWeb["apple"] != nil
@@ -186,7 +201,13 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 			}
 		}
 		if connecte && s == nil {
-			http.Redirect(w, r, a.cfg.Chemin+"/connexion?retour="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
+			// Geste utile hors session (« Démarrer navigation », « SOS -
+			// Mayday ») : entrée sans compte, l'avertissement à cocher (D-307).
+			page := "/connexion"
+			if gesteUtile(r.URL.Path) {
+				page = "/sans-compte"
+			}
+			http.Redirect(w, r, a.cfg.Chemin+page+"?retour="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 			return
 		}
 		w, r, fin := a.suivreAction(w, r, s, true)

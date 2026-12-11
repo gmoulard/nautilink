@@ -52,6 +52,12 @@ type alerteSosJSON struct {
 	// NomNavigateur : champ « Votre nom » de la boîte du SOS d'un compte par
 	// défaut sans nom ; devient le nom du compte (RG-CPT-20, D-266).
 	NomNavigateur string `json:"nomNavigateur,omitempty"`
+	// DeclareSms : le téléphone déclare chaque SMS SOS envoyé (PUT
+	// /v1/alertes-sos/{id}/sms, statut « accepte_pour_envoi » ou mieux) ;
+	// sans déclaration 2 minutes après, le serveur l'envoie (RG-SMS-12,
+	// D-313). Une alerte de l'Application web n'a pas de téléphone : le
+	// serveur envoie sans attendre.
+	DeclareSms bool `json:"declareSms,omitempty"`
 }
 
 // normaliser : contrôles de l'alerte reçue. Un SOS n'est refusé que pour un
@@ -176,6 +182,11 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	}
 	if err != nil {
 		return 0, al, err
+	}
+	if al.DeclareSms { // RG-SMS-12, D-313
+		if _, err := tx.Exec(ctx, "UPDATE alertes_sos SET declare_sms = true WHERE id = $1", id); err != nil {
+			return 0, al, err
+		}
 	}
 	// Enregistrement dans le journal de la navigation (RG-SOS-04, RG-JRN-02) ;
 	// hors navigation, seulement dans l'historique du bateau (RG-SOS-15).
@@ -895,6 +906,14 @@ func (a *app) operationsSos() map[string]operation {
 			}
 			return http.StatusNoContent, nil, a.statutsSms(ctx, s.utilisateur, id, l)
 		},
+		// RG-SMS-12, D-313 : SMS de début et de fin envoyés par le téléphone.
+		"sms_navigation": func(ctx context.Context, r *http.Request, s *session, id, _ string, contenu json.RawMessage) (int, any, error) {
+			var l []smsDeclareJSON
+			if err := json.Unmarshal(contenu, &l); err != nil {
+				return 0, nil, errInvalide("SMS illisibles.")
+			}
+			return http.StatusNoContent, nil, a.declarerSmsNavigation(ctx, s.utilisateur, id, l)
+		},
 	}
 }
 
@@ -935,6 +954,41 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+	// SMS envoyés par le serveur (RG-SMS-11 à RG-SMS-14, D-313).
+	mux.HandleFunc("PUT "+v+"/navigations/{navigationId}/sms", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		var l []smsDeclareJSON
+		if err := lireJSON(r, &l); err != nil {
+			return err
+		}
+		if err := a.declarerSmsNavigation(r.Context(), s.utilisateur, r.PathValue("navigationId"), l); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
+	mux.HandleFunc("GET "+v+"/navigations/{navigationId}/sms-serveur", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		id := r.PathValue("navigationId")
+		if !estUUID(id) {
+			return errIntrouvable()
+		}
+		var auteur string
+		if err := a.b.pool.QueryRow(r.Context(), "SELECT navigateur_id FROM navigations WHERE id = $1", id).Scan(&auteur); err != nil || auteur != s.utilisateur {
+			return errIntrouvable()
+		}
+		l, err := a.smsServeurDeNavigation(r.Context(), id)
+		if err != nil {
+			return err
+		}
+		if l == nil {
+			l = []smsServeurJSON{}
+		}
+		for i := range l {
+			l[i].Texte = ""
+		}
+		ecrireJSON(w, http.StatusOK, l)
+		return nil
+	}))
+	mux.HandleFunc("POST "+v+"/octopush/livraison/{jeton}", a.accuseOctopush)
 }
 
 // ------------------------------------------------------------------ position choisie sur la carte (RG-WEB-05)

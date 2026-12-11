@@ -80,18 +80,18 @@ func TestMiseAJourAutoAdmin(t *testing.T) {
 	attendreDemandes(t, e.a, n, 2)
 
 	nav := e.navigateur()
-	if rec := nav.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := nav.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
-	rec := nav.envoyer("GET", "/nautilink/admin/reglages", nil)
+	rec := nav.envoyer("GET", "/nautilink-admin/reglages", nil)
 	page := rec.Body.String()
 	if rec.Code != 200 || !strings.Contains(page, "Mise à jour automatique") || !strings.Contains(page, `<option value="oui" selected>Activée</option>`) || !strings.Contains(page, "Activée par défaut.") || !strings.Contains(page, "le serveur est à jour") {
 		t.Fatalf("page : %d %s", rec.Code, page)
 	}
-	if rec := nav.envoyer("POST", "/nautilink/admin/reglages/mise-a-jour", map[string]string{"auto": "non"}); rec.Code != http.StatusSeeOther {
+	if rec := nav.envoyer("POST", "/nautilink-admin/reglages/mise-a-jour", map[string]string{"auto": "non"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("désactivation : %d", rec.Code)
 	}
-	page = nav.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String()
+	page = nav.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String()
 	if !strings.Contains(page, `<option value="non" selected>Désactivée</option>`) || !strings.Contains(page, "par admin@exemple.org") {
 		t.Fatalf("page désactivée : %s", page)
 	}
@@ -100,7 +100,7 @@ func TestMiseAJourAutoAdmin(t *testing.T) {
 		t.Fatal(err)
 	}
 	attendreDemandes(t, e.a, n, 2)
-	if rec := nav.envoyer("POST", "/nautilink/admin/reglages/mise-a-jour", map[string]string{"auto": "oui"}); rec.Code != http.StatusSeeOther {
+	if rec := nav.envoyer("POST", "/nautilink-admin/reglages/mise-a-jour", map[string]string{"auto": "oui"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("activation : %d", rec.Code)
 	}
 	if err := e.a.miseAJourAuto(t.Context()); err != nil {

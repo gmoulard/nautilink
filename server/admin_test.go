@@ -21,7 +21,7 @@ func (n *navigateurWeb) adminAppel(methode, chemin string, corps any) (int, []by
 	} else {
 		r = bytes.NewReader(nil)
 	}
-	req := httptest.NewRequest(methode, "/nautilink/api/v1"+chemin, r)
+	req := httptest.NewRequest(methode, "/nautilink-admin/api/v1"+chemin, r)
 	for _, c := range n.cookies {
 		req.AddCookie(c)
 	}
@@ -55,26 +55,35 @@ func TestEspaceAdministrateur(t *testing.T) {
 	n := e.navigateur()
 	// Espace distinct : sans session administrateur, renvoi vers sa connexion ;
 	// la session de l'Application web ne suffit pas.
-	if rec := n.envoyer("GET", "/nautilink/admin/", nil); rec.Code != http.StatusSeeOther ||
-		rec.Header().Get("Location") != "/nautilink/admin/connexion" {
+	if rec := n.envoyer("GET", "/nautilink-admin/", nil); rec.Code != http.StatusSeeOther ||
+		rec.Header().Get("Location") != "/nautilink-admin/connexion" {
 		t.Fatalf("sans session : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
-	if code, _ := e.appelBrut("GET", "/admin/utilisateurs", jAdmin, nil); code != http.StatusUnauthorized {
+	// Ancienne adresse <chemin>/admin/… : renvoyée vers <chemin>-admin (D-312).
+	if rec := n.envoyer("GET", "/nautilink/admin/reglages", nil); rec.Code != http.StatusMovedPermanently ||
+		rec.Header().Get("Location") != "/nautilink-admin/reglages" {
+		t.Fatalf("ancienne adresse : %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	reqAdmin := httptest.NewRequest("GET", "/nautilink-admin/api/v1/admin/utilisateurs", nil)
+	reqAdmin.Header.Set("Authorization", "Bearer "+jAdmin)
+	recAdmin := httptest.NewRecorder()
+	e.h.ServeHTTP(recAdmin, reqAdmin)
+	if code := recAdmin.Code; code != http.StatusUnauthorized {
 		t.Fatalf("jeton utilisateur sur l'API admin : %d", code)
 	}
 	// Adresse non confirmée : refus ; compte non listé : refus.
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusUnauthorized {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("adresse non confirmée : %d", rec.Code)
 	}
 	e.confirmerEmail("admin@exemple.org")
 	e.confirmerEmail("marin@exemple.org")
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "marin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusUnauthorized {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "marin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("non administrateur : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "faux"}); rec.Code != http.StatusUnauthorized {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "faux"}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("mot de passe faux : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d %s", rec.Code, rec.Body.String())
 	}
 	if _, ok := n.cookies[nomCookieAdmin]; !ok {
@@ -83,21 +92,21 @@ func TestEspaceAdministrateur(t *testing.T) {
 
 	// Pages.
 	for _, p := range []string{"/", "/utilisateurs?recherche=marin", "/bateaux", "/bateaux/" + bateau, "/annonces", "/journal"} {
-		if rec := n.envoyer("GET", "/nautilink/admin"+p, nil); rec.Code != http.StatusOK {
+		if rec := n.envoyer("GET", "/nautilink-admin"+p, nil); rec.Code != http.StatusOK {
 			t.Fatalf("page %s : %d %s", p, rec.Code, rec.Body.String())
 		}
 	}
-	rec := n.envoyer("GET", "/nautilink/admin/utilisateurs?recherche=marin", nil)
+	rec := n.envoyer("GET", "/nautilink-admin/utilisateurs?recherche=marin", nil)
 	if !strings.Contains(rec.Body.String(), "marin@exemple.org") || strings.Contains(rec.Body.String(), "autre@exemple.org") {
 		t.Fatal("recherche des utilisateurs")
 	}
 	marin := e.id(jMarin)
-	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs/"+marin, nil); !strings.Contains(rec.Body.String(), "Alizé") {
+	if rec := n.envoyer("GET", "/nautilink-admin/utilisateurs/"+marin, nil); !strings.Contains(rec.Body.String(), "Alizé") {
 		t.Fatal("fiche utilisateur sans son bateau")
 	}
 
 	// Modification d'un utilisateur.
-	if rec := n.envoyer("POST", "/nautilink/admin/utilisateurs/"+marin, map[string]string{"nom": "Marin Modifié", "telephone": ""}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/utilisateurs/"+marin, map[string]string{"nom": "Marin Modifié", "telephone": ""}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("modification : %d %s", rec.Code, rec.Body.String())
 	}
 	if _, p := e.appel("GET", "/compte", jMarin, nil); p["nom"] != "Marin Modifié" {
@@ -111,7 +120,7 @@ func TestEspaceAdministrateur(t *testing.T) {
 	}
 
 	// Annonces : publication, bandeau, fermeture par l'utilisateur.
-	if rec := n.envoyer("POST", "/nautilink/admin/annonces", map[string]string{"texte": "Maintenance dimanche", "fin": ""}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/annonces", map[string]string{"texte": "Maintenance dimanche", "fin": ""}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("annonce : %d %s", rec.Code, rec.Body.String())
 	}
 	code, l := e.liste("GET", "/annonces", jMarin, nil)
@@ -153,10 +162,10 @@ func TestEspaceAdministrateur(t *testing.T) {
 	}
 
 	// Suppression du bateau puis du compte.
-	if rec := n.envoyer("POST", "/nautilink/admin/bateaux/"+bateau+"/suppression", map[string]string{}); rec.Code != http.StatusUnprocessableEntity {
+	if rec := n.envoyer("POST", "/nautilink-admin/bateaux/"+bateau+"/suppression", map[string]string{}); rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("suppression sans confirmation : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink/admin/bateaux/"+bateau+"/suppression", map[string]string{"confirmation": "oui"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/bateaux/"+bateau+"/suppression", map[string]string{"confirmation": "oui"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("suppression bateau : %d", rec.Code)
 	}
 	if code, _ := n.adminAppel("DELETE", "/admin/utilisateurs/"+marin, nil); code != http.StatusNoContent {
@@ -179,7 +188,7 @@ func TestEspaceAdministrateur(t *testing.T) {
 
 	// Retirer l'adresse de NAUTILINK_ADMINS retire l'accès aussitôt.
 	e.a.cfg.Admins = nil
-	if rec := n.envoyer("GET", "/nautilink/admin/", nil); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("GET", "/nautilink-admin/", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("accès après retrait : %d", rec.Code)
 	}
 	// Déconnexion de l'Application web sans effet sur l'API admin : déjà vu.

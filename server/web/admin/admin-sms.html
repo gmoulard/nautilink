@@ -1,0 +1,35 @@
+{{define "admin-sms.html"}}{{template "admin-haut" .}}
+{{with .D}}
+<h1>SMS envoyés par le serveur</h1>
+<div class="carte">
+<p>SMS envoyés par Octopush quand le téléphone ne l'a pas fait (D-313) : SOS, alerte de retard, début et fin de navigation.</p>
+<dl class="chiffres">
+  <dt>Octopush</dt><dd>{{if .Configure}}réglé{{if .Simulation}}, en simulation (rien n'est envoyé ni facturé){{end}}{{else}}non réglé : aucun SMS ne part (variables NAUTILINK_OCTOPUSH_LOGIN et NAUTILINK_OCTOPUSH_CLE){{end}}</dd>
+  <dt>Envoyés sur 30 jours</dt><dd>{{.Nombre}}</dd>
+  <dt>Coût sur 30 jours</dt><dd>{{printf "%.2f" .Cout}} € HT</dd>
+  <dt>Plafond</dt><dd>{{.Plafond}} SMS par navigation, SOS non compté</dd>
+</dl>
+</div>
+<div class="carte">
+{{if .Liste}}
+<table class="empilable">
+  <thead><tr><th scope="col">Créé le</th><th scope="col">Navigateur</th><th scope="col">Type</th><th scope="col">Destinataire</th><th scope="col">Statut</th><th scope="col">Essais</th><th scope="col">Coût</th><th scope="col">Erreur</th></tr></thead>
+  <tbody>
+  {{range .Liste}}
+  <tr><td data-label="Créé le">{{heureParis .Cree}}</td>
+      <td data-label="Navigateur">{{.Navigateur}}</td>
+      <td data-label="Type">{{.TypeLibelle}}</td>
+      <td data-label="Destinataire">{{if .Nom}}{{.Nom}} · {{end}}{{tel .Telephone}}</td>
+      <td data-label="Statut">{{.StatutLibelle}}</td>
+      <td data-label="Essais">{{.Essais}}</td>
+      <td data-label="Coût">{{.CoutTexte}}</td>
+      <td data-label="Erreur">{{.Erreur}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Aucun SMS envoyé par le serveur.</p>
+{{end}}
+</div>
+{{end}}
+{{template "admin-bas" .}}{{end}}

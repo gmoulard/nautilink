@@ -18,15 +18,15 @@
   <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col">Bateaux</th><th scope="col">Contacts</th><th scope="col">Détail</th></tr></thead>
   <tbody>
   {{range .D}}
-  <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ID}}">{{.Nom}}</a></td>
+  <tr><td data-label="Nom"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}">{{.Nom}}</a></td>
       <td data-label="Adresse e-mail">{{if .ParDefaut}}{{if .Email}}{{.Email}} (non confirmée) · {{end}}{{.Libelle}} · sans mot de passe, {{.EmailsDuJour}} e-mail(s) aujourd'hui{{else}}{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}{{end}}</td>
-      <td data-label="Téléphone">{{deref .Telephone}}</td>
+      <td data-label="Téléphone">{{tel .Telephone}}</td>
       <td data-label="Créé le">{{.CreeLe.Format "02/01/2006"}}</td>
       <td data-label="Dernière connexion">{{heureParis .DerniereConnexion}}</td>
       <td data-label="Dernière activité">{{heureParis .DerniereActivite}}</td>
       <td data-label="Abonnement">{{if .Abonnement.Actif}}Jusqu'au {{.Abonnement.Fin.Format "02/01/2006"}} ({{canalAbonnement .Abonnement.Canal}}){{else if .Abonnement.Fin}}Terminé le {{.Abonnement.Fin.Format "02/01/2006"}}{{else}}Version gratuite{{end}}</td>
       <td data-label="Bateaux">{{.Bateaux}}</td><td data-label="Contacts">{{.Contacts}}</td>
-      <td data-label="Détail"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ID}}/activite">Activité</a></td></tr>
+      <td data-label="Détail"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}/activite">Activité</a></td></tr>
   {{end}}
   </tbody>
 </table>
@@ -39,7 +39,7 @@
 {{define "admin-utilisateur.html"}}{{template "admin-haut" .}}
 {{with .D}}
 <h1>{{.Profil.Nom}}</h1>
-<p><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.Profil.ID}}/activite">Activité du compte</a> : hits, navigations et actions.</p>
+<p><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}/activite">Activité du compte</a> : hits, navigations et actions.</p>
 <div class="carte">
 <h2>Compte</h2>
 <dl class="chiffres">
@@ -47,18 +47,18 @@
   <dt>Langue</dt><dd>{{.Profil.Langue}}</dd>
   <dt>Avertissement accepté</dt><dd>version {{.Profil.AvertissementVersionAcceptee}}, le {{.Profil.AvertissementAccepteLe.Format "02/01/2006"}}</dd>
 </dl>
-<form method="post" action="{{$.Base}}/admin/utilisateurs/{{.Profil.ID}}">
+<form method="post" action="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}">
   <label for="nom">Nom</label>
   <input id="nom" name="nom" type="text" required maxlength="200" value="{{.Profil.Nom}}">
   <label for="telephone">Téléphone</label>
-  <input id="telephone" name="telephone" type="tel" value="{{deref .Profil.Telephone}}">
+  <input id="telephone" name="telephone" type="tel" value="{{tel .Profil.Telephone}}">
   <button type="submit">Enregistrer</button>
 </form>
 </div>
 <div class="carte">
 <h2>Bateaux</h2>
 {{if .Bateaux}}
-<ul>{{range .Bateaux}}<li><a class="lien" href="{{$.Base}}/admin/bateaux/{{.ID}}">{{.Nom}}</a></li>{{end}}</ul>
+<ul>{{range .Bateaux}}<li><a class="lien" href="{{$.BaseAdmin}}/bateaux/{{.ID}}">{{.Nom}}</a></li>{{end}}</ul>
 {{else}}<p>Aucun bateau.</p>{{end}}
 </div>
 {{with .Abonnement}}
@@ -76,14 +76,14 @@
 <p>Aucun abonnement : version gratuite.</p>
 {{end}}
 {{if not .A.Actif}}
-<form method="post" action="{{$.Base}}/admin/utilisateurs/{{$.D.Profil.ID}}/abonnement">
+<form method="post" action="{{$.BaseAdmin}}/utilisateurs/{{$.D.Profil.ID}}/abonnement">
   <input type="hidden" name="action" value="offrir">
   <p class="aide">Abonnement de 10 ans à partir de maintenant, sans paiement.</p>
   <button type="submit">Offrir un abonnement</button>
 </form>
 {{end}}
 <h3>{{if .A.Existe}}Modifier l'abonnement{{else}}Créer un abonnement{{end}}</h3>
-<form method="post" action="{{$.Base}}/admin/utilisateurs/{{$.D.Profil.ID}}/abonnement">
+<form method="post" action="{{$.BaseAdmin}}/utilisateurs/{{$.D.Profil.ID}}/abonnement">
   <input type="hidden" name="action" value="modifier">
   <label for="canal">Canal</label>
   <select id="canal" name="canal">
@@ -100,7 +100,7 @@
 {{if .A.Actif}}
 <h3>Mettre fin à l'abonnement</h3>
 <p class="aide">Le compte revient aussitôt en version gratuite. Aucun remboursement n'est fait ici : il se fait chez Stripe, Google Play ou l'App Store.</p>
-<form method="post" action="{{$.Base}}/admin/utilisateurs/{{$.D.Profil.ID}}/abonnement">
+<form method="post" action="{{$.BaseAdmin}}/utilisateurs/{{$.D.Profil.ID}}/abonnement">
   <input type="hidden" name="action" value="terminer">
   <label class="case"><input type="checkbox" name="confirmation" value="oui"> Je confirme la fin de cet abonnement</label>
   <button class="danger" type="submit">Mettre fin à l'abonnement</button>
@@ -115,8 +115,8 @@
   <thead><tr><th scope="col">Nom</th><th scope="col">Téléphone</th><th scope="col">Adresse e-mail</th><th scope="col"></th></tr></thead>
   <tbody>
   {{range .Contacts}}
-  <tr><td data-label="Nom">{{.Nom}}</td><td data-label="Téléphone">{{deref .Telephone}}</td><td data-label="Adresse e-mail">{{deref .Email}}</td>
-      <td><form class="enligne" method="post" action="{{$.Base}}/admin/contacts/{{.ID}}/suppression"><button class="danger" type="submit">Supprimer</button></form></td></tr>
+  <tr><td data-label="Nom">{{.Nom}}</td><td data-label="Téléphone">{{tel .Telephone}}</td><td data-label="Adresse e-mail">{{deref .Email}}</td>
+      <td><form class="enligne" method="post" action="{{$.BaseAdmin}}/contacts/{{.ID}}/suppression"><button class="danger" type="submit">Supprimer</button></form></td></tr>
   {{end}}
   </tbody>
 </table>
@@ -125,7 +125,7 @@
 <div class="carte">
 <h2>Supprimer le compte</h2>
 <p>Le compte, ses bateaux, ses contacts et ses sessions sont supprimés définitivement.</p>
-<form method="post" action="{{$.Base}}/admin/utilisateurs/{{.Profil.ID}}/suppression">
+<form method="post" action="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}/suppression">
   <label class="case"><input type="checkbox" name="confirmation" value="oui"> Je confirme la suppression de ce compte</label>
   <button class="danger" type="submit">Supprimer le compte</button>
 </form>
@@ -142,10 +142,10 @@
   <thead><tr><th scope="col">Nom</th><th scope="col">Type</th><th scope="col">Immatriculation</th><th scope="col">Propriétaire</th></tr></thead>
   <tbody>
   {{range .D}}
-  <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/admin/bateaux/{{.ID}}">{{.Nom}}</a></td>
+  <tr><td data-label="Nom"><a class="lien" href="{{$.BaseAdmin}}/bateaux/{{.ID}}">{{.Nom}}</a></td>
       <td data-label="Type">{{if eq .Type "voilier"}}Voilier{{else}}Bateau à moteur{{end}}</td>
       <td data-label="Immatriculation">{{.Immatriculation}}</td>
-      <td data-label="Propriétaire"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ProprietaireID}}">{{.ProprietaireEmail}}</a></td></tr>
+      <td data-label="Propriétaire"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ProprietaireID}}">{{.ProprietaireEmail}}</a></td></tr>
   {{end}}
   </tbody>
 </table>
@@ -159,8 +159,8 @@
 {{with .D}}
 <h1>{{.Nom}}</h1>
 <div class="carte">
-<p>Propriétaire : <a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ProprietaireID}}">{{.ProprietaireEmail}}</a> · Téléphone associé : {{if .AppareilAssocieID}}oui{{else}}aucun{{end}}</p>
-<form method="post" action="{{$.Base}}/admin/bateaux/{{.ID}}">
+<p>Propriétaire : <a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ProprietaireID}}">{{.ProprietaireEmail}}</a> · Téléphone associé : {{if .AppareilAssocieID}}oui{{else}}aucun{{end}}</p>
+<form method="post" action="{{$.BaseAdmin}}/bateaux/{{.ID}}">
   {{template "fiche-bateau" .}}
   <label for="proprietaireEmail">Rattacher à un autre compte (adresse e-mail)</label>
   <input id="proprietaireEmail" name="proprietaireEmail" type="email">
@@ -170,7 +170,7 @@
 </div>
 <div class="carte">
 <h2>Supprimer le bateau</h2>
-<form method="post" action="{{$.Base}}/admin/bateaux/{{.ID}}/suppression">
+<form method="post" action="{{$.BaseAdmin}}/bateaux/{{.ID}}/suppression">
   <label class="case"><input type="checkbox" name="confirmation" value="oui"> Je confirme la suppression de ce bateau</label>
   <button class="danger" type="submit">Supprimer le bateau</button>
 </form>
@@ -183,7 +183,7 @@
 <div class="carte">
 <h2>Publier une annonce</h2>
 <p class="aide">Elle s'affiche en bandeau en haut de l'accueil de l'application mobile et du tableau de bord Web, jusqu'à la date de fin ou jusqu'à ce que l'utilisateur la ferme.</p>
-<form method="post" action="{{.Base}}/admin/annonces">
+<form method="post" action="{{.BaseAdmin}}/annonces">
   <label for="texte">Texte</label>
   <textarea id="texte" name="texte" rows="3" maxlength="500" required>{{index .F "texte"}}</textarea>
   <label for="fin">Dernier jour d'affichage (facultatif)</label>
@@ -200,8 +200,8 @@
   {{range .D}}
   <tr><td data-label="Texte">{{.Texte}}</td><td data-label="Publiée le">{{.CreeeLe.Format "02/01/2006"}}</td>
       <td data-label="Fin">{{if .FinLe}}{{.FinLe.UTC.Format "02/01/2006 15:04"}} UTC{{else}}Aucune{{end}}{{if not .EnCours}} (terminée){{end}}</td>
-      <td>{{if .EnCours}}<form class="enligne" method="post" action="{{$.Base}}/admin/annonces/{{.ID}}/fin"><button class="secondaire" type="submit">Terminer</button></form>{{end}}
-          <form class="enligne" method="post" action="{{$.Base}}/admin/annonces/{{.ID}}/suppression"><button class="danger" type="submit">Supprimer</button></form></td></tr>
+      <td>{{if .EnCours}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/annonces/{{.ID}}/fin"><button class="secondaire" type="submit">Terminer</button></form>{{end}}
+          <form class="enligne" method="post" action="{{$.BaseAdmin}}/annonces/{{.ID}}/suppression"><button class="danger" type="submit">Supprimer</button></form></td></tr>
   {{end}}
   </tbody>
 </table>
@@ -235,7 +235,7 @@
 {{define "admin-activite.html"}}{{template "admin-haut" .}}
 {{with .D}}
 <h1>Activité de {{.Profil.Nom}}</h1>
-<p><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.Profil.ID}}">Fiche du compte</a> · {{.Profil.Email}}</p>
+<p><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}">Fiche du compte</a> · {{.Profil.Email}}</p>
 <div class="carte">
 <dl class="chiffres">
   <dt>Dernière connexion</dt><dd>{{heureParis .DerniereConnexion}}</dd>

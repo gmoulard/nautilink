@@ -1,7 +1,7 @@
 {{template "haut" .}}
 <h1>{{t "Démarrer navigation"}}</h1>
 {{with .D}}
-{{if not $.EmailVerifie}}
+{{if not (or $.EmailVerifie $.ParDefaut)}}
 <div class="carte"><p>{{t "Confirmez d'abord votre adresse e-mail : ouvrez le lien que NautiLink vous a envoyé, puis démarrez la navigation."}}</p></div>
 {{else if not .Bateaux}}
 <div class="carte"><p>{{t "Aucun bateau dans votre compte : créez d'abord la fiche de votre bateau (« Bateaux »)."}}</p>
@@ -15,6 +15,9 @@
 <button class="masque" type="submit" tabindex="-1" aria-hidden="true">{{t "Début de navigation"}}</button>
 <section class="carte" aria-labelledby="titre-navigation">
 <h2 id="titre-navigation">{{t "Navigation"}}</h2>
+{{if not $.Nom}}<label for="nomNavigateur">{{t "Votre nom"}}</label>
+<input id="nomNavigateur" name="nomNavigateur" type="text" autocomplete="name" maxlength="100" required>
+<p class="aide">{{t "Vos amis le verront dans les messages."}}</p>{{end}}
 {{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>{{t "Bateau"}}{{t " :"}} <strong>{{.Nom}}</strong></p>{{end}}
 {{else}}<label for="bateauId">{{t "Bateau"}}</label>
 <select id="bateauId" name="bateauId" required>{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>{{end}}
@@ -48,7 +51,7 @@
 <div><label for="nouvel-ami-nom">{{t "Nom"}}</label>
 <input id="nouvel-ami-nom" name="nouvelAmiNom" type="text" maxlength="100" value="{{.NouvelAmi.Nom}}"></div>
 <div><label for="nouvel-ami-telephone">{{t "Téléphone"}}</label>
-<input id="nouvel-ami-telephone" name="nouvelAmiTelephone" type="tel" value="{{.NouvelAmi.Telephone}}"></div>
+<input id="nouvel-ami-telephone" name="nouvelAmiTelephone" type="tel" value="{{tel .NouvelAmi.Telephone}}"></div>
 <div><label for="nouvel-ami-email">{{t "Adresse e-mail"}}</label>
 <input id="nouvel-ami-email" name="nouvelAmiEmail" type="email" value="{{.NouvelAmi.Email}}"></div>
 </div>

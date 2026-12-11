@@ -98,9 +98,3 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Fait (2026-11-27) : [étude](etudes/versions-web.md) : Application web servie par le serveur (toujours à sa version) ; contraintes d'une seconde instance (base commune, tâches de fond, migrations compatibles).
 - Proposition (non validée) : une seule version en service ; pour une évolution risquée, une instance d'essai de la version suivante sur une adresse à part, même base, sans tâches de fond, ouverte aux administrateurs ; `/api/v1` gardée tant qu'une version mobile de la matrice l'utilise, rupture par `/api/v2`.
 
-### <a id="q-94"></a>Q-94 — SMS envoyés par le serveur
-
-- Priorité : plus tard.
-- Cas : les SMS ne partent que du téléphone Android ([RG-COM-01](02-regles-metier.md#rg-com-01)) ; un SOS déclenché depuis un iPhone ou l'Application web n'envoie donc pas de SMS aux amis (RG-IOS-02).
-- Prestataire choisi par le porteur du projet (2026-12-07) si le serveur envoie un jour des SMS : Octopush ([tarifs SMS France](https://www.octopush.com/tarifs/tarifs-sms-france/)). Étude et autres options : [sms-serveur.md](etudes/sms-serveur.md).
-- Proposition (non validée) : le serveur envoie un SMS aux amis pour un SOS seulement, quand le SMS n'est pas parti du téléphone (iPhone, Application web) ; jamais pour les positions, trop coûteuses.

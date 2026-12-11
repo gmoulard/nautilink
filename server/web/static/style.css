@@ -195,7 +195,7 @@ details.choix-position summary, details.parametres summary { color: var(--action
    boutons compacts à icône, PAN et SOS côte à côte, « Terminer » en pleine
    largeur (RG-NAV-10, D-229, D-248). */
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.conduite { max-width: 560px; margin: 0 0 16px; }
+.conduite { margin: 0 0 16px; } /* toute la largeur disponible (D-311) */
 .conduite .chrono { background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon); box-shadow: var(--ombre);
   padding: 12px; margin-bottom: 8px; text-align: center; display: flex; flex-direction: column; }
 .conduite .chrono strong { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 2.1rem; font-weight: 600;
@@ -410,6 +410,9 @@ td.actions-ami .bouton, td.actions-ami button { margin-top: 0; min-height: 40px;
 td.actions-ami details.confirmation { flex-basis: auto; }
 td.actions-ami details.confirmation[open] { flex-basis: 100%; }
 td.actions-ami summary.bouton { list-style: none; }
+/* Confirmation ouverte : le bouton qui l'a ouverte disparaît, « Annuler »
+   la referme (D-308). */
+td.actions-ami details.confirmation[open] > summary { display: none; }
 td.actions-ami summary.bouton::-webkit-details-marker { display: none; }
 summary.bouton.danger { background: transparent; color: var(--sos); border: 2px solid var(--sos); box-shadow: none; }
 details.confirmation form { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--filet); border-radius: 12px; }

@@ -17,7 +17,8 @@ import (
 // relance des e-mails SOS en échec (TODO-4.7, RG-SOS-18), purge de la
 // corbeille (TODO-4.8), météo du départ et de l'arrivée (TODO-4.10), purge
 // du journal des actions de l'espace administrateur (TODO-7.3), consommation
-// du système (TODO-7.4), mise à jour automatique (D-292) ; et
+// du système (TODO-7.4), mise à jour automatique (D-292), SMS envoyés par
+// le serveur quand le téléphone ne l'a pas fait (D-313) ; et
 // noms des lieux par Nominatim.
 func (a *app) tachesDeFond(ctx context.Context) {
 	if a.cfg.Nominatim != "" {
@@ -50,7 +51,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto}
+	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto}
 }
 
 // ------------------------------------------------------------------ lieux

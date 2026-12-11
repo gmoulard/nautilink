@@ -126,12 +126,12 @@ func (a *app) sessionAdminDe(ctx context.Context, r *http.Request) (*sessionAdmi
 // poserCookieAdmin : cookie de l'espace administrateur, prolongé à chaque
 // page ; persistant si « Rester connecté » est coché, de session sinon (D-160).
 func (a *app) poserCookieAdmin(w http.ResponseWriter, jeton string, persistante bool) {
-	http.SetCookie(w, &http.Cookie{Name: nomCookieAdmin, Value: jeton, Path: a.cfg.Chemin + "/",
+	http.SetCookie(w, &http.Cookie{Name: nomCookieAdmin, Value: jeton, Path: a.cfg.cheminAdmin() + "/",
 		MaxAge: maxAgeCookie(persistante, dureeSansUsageAdmin), HttpOnly: true, Secure: true, SameSite: http.SameSiteStrictMode})
 }
 
 func (a *app) effacerCookieAdmin(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{Name: nomCookieAdmin, Value: "", Path: a.cfg.Chemin + "/",
+	http.SetCookie(w, &http.Cookie{Name: nomCookieAdmin, Value: "", Path: a.cfg.cheminAdmin() + "/",
 		MaxAge: -1, HttpOnly: true, Secure: true, SameSite: http.SameSiteStrictMode})
 }
 

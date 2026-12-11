@@ -54,15 +54,22 @@ type donneesNavigation struct {
 	Journal            []ligneJournal
 	Alertes            []ligneAlerte
 	Curseur            int64
-	Suppression        string           // date de suppression définitive, dans la corbeille
-	Modifier           *modificationNav // formulaires du navigateur (TODO-6.3), hors corbeille
-	AvecTelephone      bool             // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
-	Edition            bool             // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
-	Parametres         *parametresNav   // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
-	Public             bool             // page ouverte par le lien public, sans compte (RG-PAR-15)
-	Liens, Fichiers    string           // début des adresses de la page (exports, direct) et des photos et notes vocales, après Base
-	LienPublic         string           // lien public complet, pour son navigateur ; vide sans lien
-	LienPublicFin      string           // fin de validité du lien public d'une navigation terminée
+	Suppression        string            // date de suppression définitive, dans la corbeille
+	Modifier           *modificationNav  // formulaires du navigateur (TODO-6.3), hors corbeille
+	AvecTelephone      bool              // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
+	Edition            bool              // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
+	Parametres         *parametresNav    // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
+	Public             bool              // page ouverte par le lien public, sans compte (RG-PAR-15)
+	Liens, Fichiers    string            // début des adresses de la page (exports, direct) et des photos et notes vocales, après Base
+	LienPublic         string            // lien public complet, pour son navigateur ; vide sans lien
+	LienPublicFin      string            // fin de validité du lien public d'une navigation terminée
+	SmsServeur         []ligneSmsServeur // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
+}
+
+// ligneSmsServeur : SMS envoyé par le serveur, sur la page de la
+// navigation.
+type ligneSmsServeur struct {
+	Heure, Type, Ami, Statut string
 }
 
 // EnNav : page d'une navigation en cours vue par son navigateur, hors
@@ -246,6 +253,22 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	if d.Navigateur && !d.Corbeille {
 		if d.Modifier, err = a.modificationDe(ctx, utilisateur, n); err != nil {
 			return d, err
+		}
+	}
+	if d.Navigateur && !d.Public { // RG-SMS-14, D-313
+		liste, err := a.smsServeurDeNavigation(ctx, n.id)
+		if err != nil {
+			return d, err
+		}
+		for _, x := range liste {
+			ami := x.Nom
+			if ami == "" {
+				ami = telephoneLisible(x.Telephone)
+			} else {
+				ami += " (" + telephoneLisible(x.Telephone) + ")"
+			}
+			d.SmsServeur = append(d.SmsServeur, ligneSmsServeur{Heure: h(x.CreeLe, n.decalage), Type: libelleTypeSms(l, x.Type),
+				Ami: ami, Statut: libelleStatutSms(l, x.Statut, x.Livraison)})
 		}
 	}
 	return d, nil

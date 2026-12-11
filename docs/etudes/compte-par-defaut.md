@@ -44,7 +44,7 @@ Dans la suite, on appelle **compte par défaut** ce compte créé d'office, sans
 ### 3.2 Ce qui pose problème
 
 1. **E-mails envoyés par le serveur au nom d'un inconnu.** Aujourd'hui, l'adresse confirmée ([RG-CPT-09](../02-regles-metier.md#rg-cpt-09)) garantit qu'une personne réelle répond de chaque e-mail parti de `nautilink@nautilink.org`. Avec un compte par défaut, n'importe qui (ou un robot, surtout sur l'Application web) peut faire envoyer des e-mails à des adresses quelconques : invitations, début de navigation, SOS. Conséquences : plaintes pour spam, domaine `nautilink.org` mis sur liste noire, et alors plus aucun e-mail ne passe, SOS compris. Il faut un garde-fou de remplacement (§5).
-2. **Le nom et le téléphone ne prouvent rien.** Saisis sans vérification, ils peuvent être faux ou ceux d'un autre. Les amis recevront « <nom> a démarré une navigation » sans garantie que ce soit lui. Vérifier le téléphone demande un code par SMS envoyé par le serveur, donc un prestataire payant ([Q-94](../06-questions-ouvertes.md#q-94), Octopush, environ 0,045 € par code).
+2. **Le nom et le téléphone ne prouvent rien.** Saisis sans vérification, ils peuvent être faux ou ceux d'un autre. Les amis recevront « <nom> a démarré une navigation » sans garantie que ce soit lui. Vérifier le téléphone demande un code par SMS envoyé par le serveur, donc un prestataire payant ([D-313](../07-decisions.md#d-313), Octopush, environ 0,045 € par code).
 3. **Perte du compte.** L'identifiant n'existe que sur l'appareil : téléphone perdu, application désinstallée, données effacées, navigateur Internet vidé, et le compte est perdu (navigations, journaux, amis, abonnement). Sur iPhone, Safari efface les données d'un site non visité depuis 7 jours ; l'Application web en compte par défaut est donc très fragile. Il faut le dire clairement au navigateur et lui proposer régulièrement de créer un compte complet.
 4. **Quota contourné.** Le quota gratuit ([RG-ECO-01](../02-regles-metier.md#rg-eco-01)) est par compte ; réinstaller l'application ou vider le navigateur Internet en donne un neuf. Une parade par appareil (identifiant de l'appareil, App Attest, Play Integrity) est partielle et impossible sur le Web.
 5. **Deux supports, deux comptes.** Le navigateur qui commence sur le téléphone puis ouvre l'Application web aura deux comptes par défaut sans lien. Sans appairage (code ou QR code affiché sur l'un, saisi sur l'autre), le Web et le mobile ne partagent rien.
@@ -111,11 +111,11 @@ L'identifiant `anonyme_<numéro aléatoire>` ne doit **jamais** servir de preuve
 | Option | Protège contre | Coût, inconvénients |
 |---|---|---|
 | A. Pas d'e-mail aux amis tant que le compte n'a pas de mot de passe ; seulement les SMS du téléphone Android et le lien public | Tout abus du serveur | iPhone et Web n'alertent personne (aucun SMS, [RG-IOS-02](../02-regles-metier.md#rg-ios-02)), sauf en partageant le lien à la main. |
-| B. Téléphone vérifié par un code envoyé par SMS par le serveur | Faux numéros, robots | Prestataire SMS ([Q-94](../06-questions-ouvertes.md#q-94)), environ 0,05 € par code ; un numéro peut servir pour plusieurs comptes. |
+| B. Téléphone vérifié par un code envoyé par SMS par le serveur | Faux numéros, robots | Prestataire SMS ([D-313](../07-decisions.md#d-313)), environ 0,05 € par code ; un numéro peut servir pour plusieurs comptes. |
 | C. Plafonds stricts (par exemple 5 destinataires e-mail, 20 e-mails par jour) et défi anti-robot | Envois massifs | Un petit abus reste possible ; réglages à surveiller. |
 | D. Les e-mails sont des invitations : l'ami doit cliquer une fois pour accepter de recevoir les e-mails de ce navigateur ; seul le SOS part sans accord | Spam répété | Un e-mail de début n'arrive pas tant que l'ami n'a pas accepté. |
 
-Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porteur du projet ; B seulement si le prestataire SMS de [Q-94](../06-questions-ouvertes.md#q-94) est mis en place pour une autre raison.
+Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porteur du projet ; B seulement si le prestataire SMS de [D-313](../07-decisions.md#d-313) est mis en place pour une autre raison.
 
 ## 5 bis. Réponses du porteur du projet (2026-12-08)
 
@@ -134,7 +134,7 @@ Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porte
 | Fonctions (question 2) | Tout, dans les limites ci-dessus | Journal, photos, notes vocales, exports, log de nav, paramètres. |
 | Téléphone du navigateur (question 4) | Facultatif : seul le nom est obligatoire pour le premier envoi aux amis | Le téléphone est proposé (rappel par les amis, copie des SMS sur Android, [RG-SMS-08](../02-regles-metier.md#rg-sms-08)), sans être exigé. |
 | Invitations (question 7) | Permises, dans la limite des 2 amis ; l'e-mail d'invitation compte dans les 20 e-mails par jour | |
-| Code SMS (question 8) | Non | Pas de prestataire SMS pour cela ([Q-94](../06-questions-ouvertes.md#q-94)). |
+| Code SMS (question 8) | Non | Pas de prestataire SMS pour cela ([D-313](../07-decisions.md#d-313)). |
 | Nom vu par l'ami (question 9) | Le nom saisi seul | Comme pour un compte avec mot de passe. |
 | Identifiant `anonyme_…` (question 10) | Montré dans « Paramètres » (« Mon compte ») seulement | Pour le citer à l'assistance ; jamais envoyé aux amis ; ne permet pas de se connecter. |
 | Trousseau de l'iPhone (question 12) | Oui | Réinstaller l'application sur le même iPhone retrouve le compte. |
@@ -184,7 +184,7 @@ Les réponses sont au §5 bis et dans [D-265](../07-decisions.md#d-265).
 5. (répondu, §5 bis) Quel garde-fou pour les e-mails envoyés par le serveur (§5 : A, B, C, D, ou une combinaison) ?
 6. (répondu, §5 bis) Le SOS par e-mail part-il toujours, quel que soit le garde-fou ?
 7. (répondu, §5 bis) Les invitations (« Ajouter un ami » qui envoie un e-mail ou un SMS) sont-elles permises au compte par défaut ?
-8. (répondu, §5 bis) Faut-il vérifier le téléphone par un code SMS (prestataire payant, [Q-94](../06-questions-ouvertes.md#q-94)) ?
+8. (répondu, §5 bis) Faut-il vérifier le téléphone par un code SMS (prestataire payant, [D-313](../07-decisions.md#d-313)) ?
 9. (répondu, §5 bis) Quel nom l'ami voit-il dans les SMS et les e-mails : le nom saisi seul, ou le nom suivi d'une mention « (compte non vérifié) » ?
 
 **Identifiant et supports**

@@ -208,7 +208,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/demarrer", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		// Compte sans bateau : « Mon bateau » (voilier) créé d'office, puis
 		// l'écran de démarrage (RG-NAV-34, D-294).
-		if d.EmailVerifie {
+		if d.EmailVerifie || d.ParDefaut { // compte par défaut : sans adresse (D-307)
 			l, err := a.bateaux(r.Context(), s.utilisateur)
 			if err != nil {
 				return err
@@ -225,6 +225,14 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 	mux.HandleFunc("POST "+c+"/demarrer", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		if err := r.ParseForm(); err != nil {
 			return errInvalide("Formulaire illisible.")
+		}
+		// Compte par défaut sans nom : nom demandé avant le premier envoi aux
+		// amis (RG-CPT-20, D-307).
+		if nom := strings.TrimSpace(r.FormValue("nomNavigateur")); d.Nom == "" && nom != "" && len([]rune(nom)) <= 100 {
+			if _, err := a.b.pool.Exec(r.Context(), "UPDATE utilisateurs SET nom = $2 WHERE id = $1 AND nom = ''", s.utilisateur, nom); err != nil {
+				return err
+			}
+			d.Nom = nom
 		}
 		saisie := demarrageWeb(r, d.Nom, a.heureWebMaintenant(decalageWeb(r.FormValue("decalage"))))
 		id := nouvelUUID()

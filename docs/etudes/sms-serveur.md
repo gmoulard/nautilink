@@ -1,6 +1,6 @@
 # Étude — SMS envoyés par le serveur
 
-Statut : étude, rien de décidé ; question ouverte [Q-94](../06-questions-ouvertes.md#q-94). Aujourd'hui, les SMS ne partent que de la carte SIM du téléphone Android ([RG-COM-01](../02-regles-metier.md#rg-com-01)), et pas de l'iPhone ([RG-IOS-02](../02-regles-metier.md#rg-ios-02)).
+Statut : tranché le 2026-12-11 ([D-313](../07-decisions.md#d-313)) : le serveur envoie par Octopush le SOS, l'alerte de retard, le début et la fin quand le téléphone ne l'a pas fait ([RG-SMS-11](../02-regles-metier.md#rg-sms-11) à [RG-SMS-14](../02-regles-metier.md#rg-sms-14)) ; réglage du serveur au §6. Avant cette décision, les SMS ne partaient que de la carte SIM du téléphone Android ([RG-COM-01](../02-regles-metier.md#rg-com-01)), et pas de l'iPhone ([RG-IOS-02](../02-regles-metier.md#rg-ios-02)).
 
 Rédigée le 2026-12-07.
 
@@ -37,3 +37,19 @@ Un SMS compte 160 caractères (153 par morceau d'un message plus long, 70 si le 
 ## 5. Données personnelles
 
 Les numéros des amis et le texte des SMS (position, SOS) passeraient par Octopush : à mentionner dans la politique de confidentialité.
+
+## 6. Réglage du serveur (D-313)
+
+Module `server/sms_serveur.go`. Variables du serveur (`server/compose.yaml`) :
+
+| Variable | Rôle |
+|---|---|
+| `NAUTILINK_OCTOPUSH_LOGIN` | Adresse e-mail du compte Octopush (en-tête `api-login`). |
+| `NAUTILINK_OCTOPUSH_CLE` | Clé de l'API (en-tête `api-key`). Sans elle ou sans l'identifiant, aucun SMS ne part (statut « non réglé »). |
+| `NAUTILINK_OCTOPUSH_EXPEDITEUR` | Expéditeur, 3 à 11 lettres ou chiffres ; « NautiLink » par défaut (à faire accepter par Octopush). |
+| `NAUTILINK_OCTOPUSH_SIMULATION` | `1` : `simulation_mode` d'Octopush, rien n'est envoyé ni facturé. |
+| `NAUTILINK_OCTOPUSH_JETON` | Secret de l'adresse des accusés de réception : dans l'interface d'Octopush, menu « Callbacks », accusés de réception vers `https://app.nautilink.org/nautilink/api/v1/octopush/livraison/<jeton>`. Vide : accusés refusés. |
+
+Envoi : `POST https://api.octopush.com/v1/public/sms-campaign/send`, un destinataire par requête, `type` `sms_premium` (seul type avec accusé de réception), `purpose` `alert`, `request_id` égal à l'identifiant du SMS (Octopush refuse un doublon pendant 24 heures, code 182 : le serveur le tient pour envoyé). Tâche de chaque minute : SOS, début et fin non déclarés par le téléphone, puis file d'envoi (SOS d'abord).
+
+À vérifier avec Octopush avant la mise en service : la mention « STOP » (code 121) est-elle exigée pour un SMS d'alerte ? La documentation ne le dit pas.

@@ -8,8 +8,8 @@ import (
 
 // Application web du compte par défaut (TODO-6.40, RG-CPT-18 à RG-CPT-22,
 // D-265, D-266) : créé au premier geste utile (« Démarrer navigation »,
-// « Ajouter un ami », « SOS - Mayday ») depuis la page de connexion où ces
-// pages renvoient un visiteur ; bandeau du cadre ; « Protéger mon compte »
+// « Ajouter un ami », « SOS - Mayday ») depuis la page « Avant de commencer »
+// où ces pages renvoient un visiteur (D-307) ; bandeau du cadre ; « Protéger mon compte »
 // dans « Mon compte » ; page du lien de fusion.
 
 // dureeCookieParDefaut : le compte par défaut n'existe que par son cookie
@@ -41,6 +41,18 @@ func gesteUtile(retour string) bool {
 type donneesFusion struct{ Jeton string }
 
 func (a *app) routesWebComptesParDefaut(mux *http.ServeMux, c string) {
+	// Entrée sans compte (D-307) : page où mènent « Démarrer navigation » et
+	// « SOS - Mayday » cliqués hors session ; connecté, la page demandée.
+	mux.HandleFunc("GET "+c+"/sans-compte", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		d.Retour = r.URL.Query().Get("retour")
+		if s != nil || !gesteUtile(d.Retour) {
+			http.Redirect(w, r, a.retourSur(d.Retour), http.StatusSeeOther)
+			return nil
+		}
+		d.Titre = "Avant de commencer"
+		a.rendre(w, "sans-compte.html", d)
+		return nil
+	}))
 	mux.HandleFunc("POST "+c+"/par-defaut", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		retour := a.retourSur(r.FormValue("retour"))
 		if s != nil {
@@ -57,10 +69,9 @@ func (a *app) routesWebComptesParDefaut(mux *http.ServeMux, c string) {
 			if d.Erreur, err = messageErreur(err); err != nil {
 				return err
 			}
-			d.Titre, d.Retour = "Se connecter", r.FormValue("retour")
-			d.F["rester"] = "oui"
+			d.Titre, d.Retour = "Avant de commencer", r.FormValue("retour")
 			w.WriteHeader(http.StatusUnprocessableEntity)
-			a.rendre(w, "connexion.html", d)
+			a.rendre(w, "sans-compte.html", d)
 			return nil
 		}
 		jeton, _, err := a.ouvrirSession(r.Context(), id, "web", true)

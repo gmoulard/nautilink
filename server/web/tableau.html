@@ -8,7 +8,7 @@
 <h1 class="masque">{{t "Log de nav"}}</h1>
 <p>{{t "Bonjour %s." .Nom}}</p>
 <p><a class="bouton" href="{{.Base}}/demarrer">{{t "Démarrer navigation"}}</a></p>
-{{if not .EmailVerifie}}
+{{if not (or .EmailVerifie .ParDefaut)}}
 <div class="carte">
   <p>{{t "Confirmez votre adresse e-mail : ouvrez le lien que nous vous avons envoyé. D'ici là, vous ne pouvez ni démarrer une navigation ni inviter un ami."}}</p>
   <form method="post" action="{{.Base}}/verification/envoi"><button class="secondaire" type="submit">{{t "Recevoir un nouveau lien"}}</button></form>

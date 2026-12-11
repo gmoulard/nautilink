@@ -117,21 +117,21 @@ func TestResterConnecteAdmin(t *testing.T) {
 	e.confirmerEmail("admin@exemple.org")
 
 	n := e.navigateur()
-	page := n.envoyer("GET", "/nautilink/admin/connexion", nil).Body.String()
+	page := n.envoyer("GET", "/nautilink-admin/connexion", nil).Body.String()
 	if !strings.Contains(page, `name="rester" value="oui" checked`) || !strings.Contains(page, "Rester connecté") {
 		t.Fatalf("case « Rester connecté » absente ou décochée : %s", page)
 	}
-	rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse", "rester": "oui"})
+	rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse", "rester": "oui"})
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d %s", rec.Code, rec.Body.String())
 	}
 	verifierCookie(t, rec, nomCookieAdmin, true, "connexion cochée")
-	verifierCookie(t, n.envoyer("GET", "/nautilink/admin/", nil), nomCookieAdmin, true, "page, case cochée")
+	verifierCookie(t, n.envoyer("GET", "/nautilink-admin/", nil), nomCookieAdmin, true, "page, case cochée")
 
 	n2 := e.navigateur()
-	rec = n2.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"})
+	rec = n2.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"})
 	verifierCookie(t, rec, nomCookieAdmin, false, "connexion décochée")
-	verifierCookie(t, n2.envoyer("GET", "/nautilink/admin/", nil), nomCookieAdmin, false, "page, case décochée")
+	verifierCookie(t, n2.envoyer("GET", "/nautilink-admin/", nil), nomCookieAdmin, false, "page, case décochée")
 
 	vieillir := func(intervalle string) {
 		t.Helper()
@@ -141,14 +141,14 @@ func TestResterConnecteAdmin(t *testing.T) {
 	}
 	vieillir("59 minutes")
 	for i, nav := range []*navigateurWeb{n, n2} {
-		if rec := nav.envoyer("GET", "/nautilink/admin/", nil); rec.Code != http.StatusOK {
+		if rec := nav.envoyer("GET", "/nautilink-admin/", nil); rec.Code != http.StatusOK {
 			t.Fatalf("session admin %d après 59 minutes : %d", i, rec.Code)
 		}
 	}
 	vieillir("61 minutes")
 	for i, nav := range []*navigateurWeb{n, n2} {
-		if rec := nav.envoyer("GET", "/nautilink/admin/", nil); rec.Code != http.StatusSeeOther ||
-			rec.Header().Get("Location") != "/nautilink/admin/connexion" {
+		if rec := nav.envoyer("GET", "/nautilink-admin/", nil); rec.Code != http.StatusSeeOther ||
+			rec.Header().Get("Location") != "/nautilink-admin/connexion" {
 			t.Fatalf("session admin %d après 61 minutes : %d", i, rec.Code)
 		}
 	}

@@ -63,6 +63,15 @@ func normaliserTelephone(s string) (string, error) {
 	return s, nil
 }
 
+// telephoneLisible : numéro E.164 français (+33 suivi de 9 chiffres) groupé
+// « +33 6 10 99 23 56 » ; tout autre texte est rendu tel quel (D-309).
+func telephoneLisible(s string) string {
+	if len(s) != 12 || !strings.HasPrefix(s, "+33") || strings.Trim(s[1:], "0123456789") != "" {
+		return s
+	}
+	return "+33 " + s[3:4] + " " + s[4:6] + " " + s[6:8] + " " + s[8:10] + " " + s[10:12]
+}
+
 func validerMotDePasse(mdp string) error {
 	if len([]rune(mdp)) < 8 || len(mdp) > 256 {
 		return errInvalide("Le mot de passe doit faire au moins 8 caractères.")

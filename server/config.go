@@ -10,6 +10,7 @@ import (
 type config struct {
 	Adresse       string // NAUTILINK_ADRESSE, ex. ":8080"
 	Chemin        string // NAUTILINK_CHEMIN, ex. "/nautilink" (vide : racine)
+	CheminAdmin   string // NAUTILINK_CHEMIN_ADMIN ; vide : voir cheminAdmin()
 	BaseDeDonnees string // NAUTILINK_BASE, URL PostgreSQL (vide : pas de base)
 	SMTPHote      string // NAUTILINK_SMTP_HOTE, relais d'e-mails de pi-appliance
 	SMTPPort      string // NAUTILINK_SMTP_PORT, 25 par défaut
@@ -78,12 +79,23 @@ type config struct {
 	APNsCleID   string // NAUTILINK_APNS_CLE_ID
 	APNsEquipe  string // NAUTILINK_APNS_EQUIPE, « Team ID »
 	APNsSandbox bool   // NAUTILINK_APNS_SANDBOX=1 : applications d'essai
+
+	// SMS envoyés par le serveur par l'API d'Octopush (RG-SMS-11, D-313) ;
+	// identifiant ou clé vides : aucun SMS du serveur (statut
+	// « non_configure »).
+	OctopushLogin       string // NAUTILINK_OCTOPUSH_LOGIN, adresse e-mail du compte (en-tête api-login)
+	OctopushCle         string // NAUTILINK_OCTOPUSH_CLE, clé de l'API (en-tête api-key)
+	OctopushExpediteur  string // NAUTILINK_OCTOPUSH_EXPEDITEUR, 3 à 11 lettres ou chiffres ; « NautiLink » par défaut
+	OctopushAdresse     string // NAUTILINK_OCTOPUSH_ADRESSE, adresse de l'API (essais) ; https://api.octopush.com/v1/public par défaut
+	OctopushSimulation  bool   // NAUTILINK_OCTOPUSH_SIMULATION=1 : simulation_mode, rien n'est envoyé ni facturé
+	OctopushJetonRappel string // NAUTILINK_OCTOPUSH_JETON, secret de l'adresse des accusés de réception ; vide : accusés refusés
 }
 
 func configDepuisEnv() config {
 	return config{
 		Adresse:         env("NAUTILINK_ADRESSE", ":8080"),
 		Chemin:          normaliserChemin(os.Getenv("NAUTILINK_CHEMIN")),
+		CheminAdmin:     normaliserChemin(os.Getenv("NAUTILINK_CHEMIN_ADMIN")),
 		BaseDeDonnees:   os.Getenv("NAUTILINK_BASE"),
 		SMTPHote:        os.Getenv("NAUTILINK_SMTP_HOTE"),
 		SMTPPort:        env("NAUTILINK_SMTP_PORT", "25"),
@@ -121,6 +133,13 @@ func configDepuisEnv() config {
 		APNsCleID:          os.Getenv("NAUTILINK_APNS_CLE_ID"),
 		APNsEquipe:         os.Getenv("NAUTILINK_APNS_EQUIPE"),
 		APNsSandbox:        os.Getenv("NAUTILINK_APNS_SANDBOX") == "1",
+
+		OctopushLogin:       strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_LOGIN")),
+		OctopushCle:         strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_CLE")),
+		OctopushExpediteur:  env("NAUTILINK_OCTOPUSH_EXPEDITEUR", "NautiLink"),
+		OctopushAdresse:     strings.TrimRight(env("NAUTILINK_OCTOPUSH_ADRESSE", "https://api.octopush.com/v1/public"), "/"),
+		OctopushSimulation:  os.Getenv("NAUTILINK_OCTOPUSH_SIMULATION") == "1",
+		OctopushJetonRappel: strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_JETON")),
 	}
 }
 
@@ -139,6 +158,19 @@ func liste(v string) []string {
 		}
 	}
 	return l
+}
+
+// cheminAdmin : chemin de l'espace administrateur, séparé de celui de
+// l'Application web (D-312) : « /nautilink-admin » pour « /nautilink »,
+// « /admin » à la racine, sauf NAUTILINK_CHEMIN_ADMIN.
+func (c config) cheminAdmin() string {
+	switch {
+	case c.CheminAdmin != "":
+		return c.CheminAdmin
+	case c.Chemin == "":
+		return "/admin"
+	}
+	return c.Chemin + "-admin"
 }
 
 // normaliserChemin : "nautilink/", "/nautilink" → "/nautilink" ; "", "/" → "".
