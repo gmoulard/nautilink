@@ -40,7 +40,7 @@ Les numéros des amis et le texte des SMS (position, SOS) passeraient par Octopu
 
 ## 6. Réglage du serveur (D-313)
 
-Module `server/sms_serveur.go`. Variables du serveur (`server/compose.yaml`) :
+Module `server/sms_serveur.go`. Les identifiants se posent sur l'écran « Réglages » de l'espace administrateur, qui donne aussi l'adresse des accusés de réception et envoie un SMS d'essai ([D-314](../07-decisions.md#d-314), [RG-ADM-14](../02-regles-metier.md#rg-adm-14)) ; posés, ils l'emportent sur les variables du serveur (`server/compose.yaml`), qui servent de secours :
 
 | Variable | Rôle |
 |---|---|
@@ -51,5 +51,7 @@ Module `server/sms_serveur.go`. Variables du serveur (`server/compose.yaml`) :
 | `NAUTILINK_OCTOPUSH_JETON` | Secret de l'adresse des accusés de réception : dans l'interface d'Octopush, menu « Callbacks », accusés de réception vers `https://app.nautilink.org/nautilink/api/v1/octopush/livraison/<jeton>`. Vide : accusés refusés. |
 
 Envoi : `POST https://api.octopush.com/v1/public/sms-campaign/send`, un destinataire par requête, `type` `sms_premium` (seul type avec accusé de réception), `purpose` `alert`, `request_id` égal à l'identifiant du SMS (Octopush refuse un doublon pendant 24 heures, code 182 : le serveur le tient pour envoyé). Tâche de chaque minute : SOS, début et fin non déclarés par le téléphone, puis file d'envoi (SOS d'abord).
+
+Un navigateur dont le compte n'est pas validé ne déclenche que des SMS SOS ([D-315](../07-decisions.md#d-315)).
 
 À vérifier avec Octopush avant la mise en service : la mention « STOP » (code 121) est-elle exigée pour un SMS d'alerte ? La documentation ne le dit pas.

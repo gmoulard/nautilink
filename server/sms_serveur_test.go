@@ -305,3 +305,102 @@ func TestTexteSmsSos(t *testing.T) {
 		t.Errorf("anglais : %q", s)
 	}
 }
+
+// TestSmsCompteNonValide : RG-SMS-15, D-315 : un navigateur dont le compte
+// n'est pas validé (adresse non confirmée, compte par défaut) ne reçoit du
+// serveur que les SMS SOS.
+func TestSmsCompteNonValide(t *testing.T) {
+	e := nouvelEssai(t)
+	o := avecOctopush(t, e)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	if code, r := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Paul", "telephone": "+33622222222", "inviter": false}); code != 201 {
+		t.Fatalf("ami : %d %v", code, r)
+	}
+	t0 := time.Now()
+	horloge(e, t0)
+	id, code, r := e.naviguer(nav, bateau, tel, t0, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	// Navigation de l'Application web, compte redevenu non validé.
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET appareil_id = NULL WHERE id = $1", id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE utilisateurs SET email_verifie_le = NULL WHERE email = 'nav@exemple.org'"); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.smsDuServeur(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	horloge(e, t0.Add(45*time.Minute))
+	if err := e.a.alertesDeRetard(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if n := o.nombre(); n != 0 {
+		t.Fatalf("début ou retard d'un compte non validé : %d SMS", n)
+	}
+	al := alerteSos(bateau, id, t0.Add(46*time.Minute), true)
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, al); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	horloge(e, t0.Add(47*time.Minute))
+	if err := e.a.smsDuServeur(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if l := o.pour("+33622222222"); len(l) != 1 || !strings.HasPrefix(l[0], "SOS Alizé") {
+		t.Fatalf("SOS d'un compte non validé : %v", l)
+	}
+}
+
+// TestReglagesSmsAdmin : RG-ADM-14, D-314 : identifiants Octopush posés dans
+// l'espace administrateur, vérifiés en simulation, prioritaires sur les
+// variables ; clé jamais réaffichée.
+func TestReglagesSmsAdmin(t *testing.T) {
+	e := nouvelEssai(t)
+	avecOctopush(t, e)
+	e.a.cfg.OctopushLogin, e.a.cfg.OctopushCle = "", ""
+	e.a.cfg.Admins = []string{"admin@exemple.org"}
+	e.h = e.a.routeur()
+	e.compte("admin@exemple.org", "Admin")
+	e.confirmerEmail("admin@exemple.org")
+	n := e.navigateur()
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("connexion : %d", rec.Code)
+	}
+	if page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String(); !strings.Contains(page, "Aucun : aucun SMS ne part du serveur.") {
+		t.Fatalf("page sans réglage : %s", page)
+	}
+	f := map[string]string{"login": "nav@octopush.test", "cle": "mauvaise", "expediteur": "NautiLink", "simulation": "non"}
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/sms", f); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "Octopush refuse ces identifiants") {
+		t.Fatalf("refusés : %d", rec.Code)
+	}
+	if e.a.octopushConfigure() {
+		t.Fatal("identifiants refusés en service")
+	}
+	f["cle"] = "cle"
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/sms", f); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=sms-accepte") {
+		t.Fatalf("acceptés : %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	o := e.a.reglageOctopushEnService()
+	if !o.configure() || o.Cle != "cle" || o.Jeton == "" {
+		t.Fatalf("en service : %+v", o)
+	}
+	page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String()
+	if strings.Contains(page, `value="cle"`) || !strings.Contains(page, "/api/v1/octopush/livraison/"+o.Jeton) {
+		t.Fatal("clé réaffichée ou adresse des accusés absente")
+	}
+	// Clé vide : celle enregistrée est gardée.
+	f["cle"], f["simulation"] = "", "oui"
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/sms", f); rec.Code != http.StatusSeeOther {
+		t.Fatalf("clé gardée : %d", rec.Code)
+	}
+	if o2 := e.a.reglageOctopushEnService(); o2.Cle != "cle" || !o2.Simulation || o2.Jeton != o.Jeton {
+		t.Fatalf("après changement : %+v", o2)
+	}
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/sms/essai", map[string]string{"telephone": "06 11 11 11 11"}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("SMS d'essai : %d", rec.Code)
+	}
+	if rec := n.envoyer("POST", "/nautilink-admin/reglages/sms/suppression", nil); rec.Code != http.StatusSeeOther || e.a.octopushConfigure() {
+		t.Fatalf("retrait : %d", rec.Code)
+	}
+}

@@ -100,9 +100,22 @@ func (a *app) amisAvecTelephone(ctx context.Context, navigateur string, garder f
 	return res, nil
 }
 
+// compteValide : compte à l'adresse e-mail confirmée (RG-CPT-09), qui
+// n'est pas un compte par défaut sans mot de passe (RG-CPT-18).
+func (a *app) compteValide(ctx context.Context, utilisateur string) (bool, error) {
+	var ok bool
+	err := a.b.pool.QueryRow(ctx, "SELECT email_verifie_le IS NOT NULL AND NOT par_defaut FROM utilisateurs WHERE id = $1", utilisateur).Scan(&ok)
+	return ok, err
+}
+
 // mettreSmsEnFile : un SMS par destinataire ; la clé empêche un second envoi
 // du même message au même numéro.
 func (a *app) mettreSmsEnFile(ctx context.Context, navigateur string, navigation, alerte *string, typ, cle, texte string, dests []destinataireSms) error {
+	if typ != "sos" { // RG-SMS-15, D-315 : compte non validé, SOS seulement
+		if ok, err := a.compteValide(ctx, navigateur); err != nil || !ok {
+			return err
+		}
+	}
 	for _, d := range dests {
 		if _, err := a.b.pool.Exec(ctx, `INSERT INTO sms_serveur (cle, navigateur_id, navigation_id, alerte_id, type, telephone, contact_id, nom, texte)
 			VALUES ($1, $2, $3, $4, $5, $6, nullif($7, '')::uuid, $8, $9) ON CONFLICT (cle) DO NOTHING`,

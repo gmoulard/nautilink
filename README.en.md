@@ -82,7 +82,7 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.85 (API 0.2.26) | Text messages sent by the server (Octopush) when the phone did not send them: SOS, overdue alert, voyage start and end, shown on the voyage page and in the administration (D-313); Administration under `/nautilink-admin/` (D-312); 1-minute interval removed (D-310); trip buttons use the full page width (D-311); “Before you start” entry without an account from “Start trip” and “SOS - Mayday” (D-307); deleting a friend without a checkbox (D-308); readable phone numbers (D-309) |
+| Server (API, Web App, administrator area) | 0.2.86 (API 0.2.26) | Octopush credentials in the administrator area (D-314); SOS text messages only for an unconfirmed account (D-315); text messages sent by the server (Octopush) when the phone did not send them: SOS, overdue alert, voyage start and end, shown on the voyage page and in the administration (D-313); Administration under `/nautilink-admin/` (D-312); 1-minute interval removed (D-310); trip buttons use the full page width (D-311); “Before you start” entry without an account from “Start trip” and “SOS - Mayday” (D-307); deleting a friend without a checkbox (D-308); readable phone numbers (D-309) |
 | Mobile app (Android, iPhone) | 0.5.68 | 1-minute interval removed (D-310) |
 | Presentation website | 0.0.32 | Home icon strip centred; section intro texts and the three-steps block span the full content width |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
