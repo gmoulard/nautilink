@@ -14,22 +14,24 @@
 </form>
 <div class="carte">
 {{if .D}}
+<div class="defilement">
 <table class="empilable">
-  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col">Bateaux</th><th scope="col">Contacts</th><th scope="col">Détail</th></tr></thead>
+  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col" class="nombre">Bateaux</th><th scope="col" class="nombre">Contacts</th><th scope="col">Détail</th></tr></thead>
   <tbody>
   {{range .D}}
-  <tr><td data-label="Nom"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}">{{.Nom}}</a></td>
-      <td data-label="Adresse e-mail">{{if .ParDefaut}}{{if .Email}}{{.Email}} (non confirmée) · {{end}}{{.Libelle}} · sans mot de passe, {{.EmailsDuJour}} e-mail(s) aujourd'hui{{else}}{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}{{end}}</td>
-      <td data-label="Téléphone">{{tel .Telephone}}</td>
-      <td data-label="Créé le">{{.CreeLe.Format "02/01/2006"}}</td>
-      <td data-label="Dernière connexion">{{heureParis .DerniereConnexion}}</td>
-      <td data-label="Dernière activité">{{heureParis .DerniereActivite}}</td>
+  <tr><td data-label="Nom"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}">{{if .Nom}}{{.Nom}}{{else if .Libelle}}{{.Libelle}}{{else}}(sans nom){{end}}</a></td>
+      <td data-label="Adresse e-mail">{{if .ParDefaut}}{{if .Email}}{{.Email}} (non confirmée){{else}}—{{end}}<p class="aide">{{.Libelle}} · sans mot de passe · {{.EmailsDuJour}} e-mail(s) aujourd'hui</p>{{else}}{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}{{end}}</td>
+      <td data-label="Téléphone" class="date">{{tel .Telephone}}</td>
+      <td data-label="Créé le" class="date">{{.CreeLe.Format "02/01/2006"}}</td>
+      <td data-label="Dernière connexion" class="date">{{heureParis .DerniereConnexion}}</td>
+      <td data-label="Dernière activité" class="date">{{heureParis .DerniereActivite}}</td>
       <td data-label="Abonnement">{{if .Abonnement.Actif}}Jusqu'au {{.Abonnement.Fin.Format "02/01/2006"}} ({{canalAbonnement .Abonnement.Canal}}){{else if .Abonnement.Fin}}Terminé le {{.Abonnement.Fin.Format "02/01/2006"}}{{else}}Version gratuite{{end}}</td>
-      <td data-label="Bateaux">{{.Bateaux}}</td><td data-label="Contacts">{{.Contacts}}</td>
+      <td data-label="Bateaux" class="nombre">{{.Bateaux}}</td><td data-label="Contacts" class="nombre">{{.Contacts}}</td>
       <td data-label="Détail"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}/activite">Activité</a></td></tr>
   {{end}}
   </tbody>
 </table>
+</div>
 {{else}}
 <p>Aucun compte.</p>
 {{end}}

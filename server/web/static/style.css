@@ -416,3 +416,19 @@ td.actions-ami details.confirmation[open] > summary { display: none; }
 td.actions-ami summary.bouton::-webkit-details-marker { display: none; }
 summary.bouton.danger { background: transparent; color: var(--sos); border: 2px solid var(--sos); box-shadow: none; }
 details.confirmation form { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--filet); border-radius: 12px; }
+
+/* Espace administrateur sur toute la largeur de l'écran ; tableaux lisibles :
+   intitulés et dates sur une ligne, mots coupés seulement s'ils ne tiennent
+   pas, tableau qui défile de côté plutôt que de s'écraser. */
+.admin main { max-width: none; margin-left: 16px; margin-right: 16px; }
+.admin header .ligne { max-width: none; }
+.admin .defilement { overflow-x: auto; }
+@media (min-width: 721px) {
+  .admin th, .admin td { overflow-wrap: normal; }
+  .admin th { white-space: nowrap; }
+  .admin td.date, .admin td.nombre { white-space: nowrap; }
+  .admin td.nombre, .admin th.nombre { text-align: right; }
+  .admin tbody tr:hover { background: rgba(127,127,127,.08); }
+}
+.admin td .aide { margin: 2px 0 0; font-size: .85rem; }
+@media (max-width: 720px) { .admin main { margin-left: 0; margin-right: 0; } }
