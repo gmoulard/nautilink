@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-14 | 0.2.92 | 0.2.27 (proposition) | 0.6.1 | 0.0.36 | Application mobile : même taille de police (15 px) pour tous les boutons, « SOS - Mayday » et « PAN - Incident » compris ([D-325](07-decisions.md#d-325)). Rien ne change pour le serveur. |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.6.0 | 0.0.35 | Application mobile 0.6.0 à la demande de l'utilisateur : même contenu que la 0.5.71 (écran « Vitesse & cap » avec vitesse et route filtrées, écran gardé allumé, [RG-NAV-44](02-regles-metier.md#rg-nav-44)). Rien ne change pour le serveur. |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.71 | 0.0.36 | Site : drapeau de l'autre langue à droite du menu à la place des boutons « English » et « Français » ; badge Google Play à la place du bouton « Installer depuis Google Play » ([RG-PRM-09](02-regles-metier.md#rg-prm-09), [D-324](07-decisions.md#d-324)). |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.71 | 0.0.35 | Site : boutons « Version de développement » (IPA et APK) retirés des cartes « iPhone » et « Android » ([D-323](07-decisions.md#d-323)). |

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/theme.dart';
 
 /// Palette unique des boutons (D-207, docs/05-identite-marque.md §15
@@ -80,4 +81,49 @@ void main() {
       expect(style.fontWeight, FontWeight.w700);
     });
   }
+
+  // D-325 : tous les boutons de la vraie application à la même taille de
+  // police, SOS et PAN compris.
+  for (final luminosite in Brightness.values) {
+    test('même taille de police pour tous les boutons, $luminosite', () {
+      final t = nlTheme(luminosite, reel: true);
+      double? taille(ButtonStyle? s) => s?.textStyle?.resolve(rien)?.fontSize;
+      expect(taille(t.filledButtonTheme.style), kTaillePoliceBouton);
+      expect(taille(t.outlinedButtonTheme.style), kTaillePoliceBouton);
+      expect(taille(t.textButtonTheme.style), kTaillePoliceBouton);
+      expect(taille(t.elevatedButtonTheme.style), kTaillePoliceBouton);
+      expect(taille(t.segmentedButtonTheme.style), kTaillePoliceBouton);
+      expect(
+        t.floatingActionButtonTheme.extendedTextStyle?.fontSize,
+        kTaillePoliceBouton,
+      );
+    });
+  }
+
+  testWidgets('SOS et PAN à la taille des autres boutons (D-325)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: nlTheme(Brightness.light, reel: true),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('fr'),
+        home: Scaffold(
+          body: Column(
+            children: [
+              SosButton(onPressed: () {}),
+              PanButton(onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final libelle in ['SOS - Mayday', 'PAN - Incident']) {
+      final style = DefaultTextStyle.of(
+        tester.element(find.text(libelle)),
+      ).style;
+      expect(style.fontSize, kTaillePoliceBouton);
+    }
+  });
 }

@@ -58,6 +58,18 @@ const kFont = 'Inter';
 const kDisplayFont = kFont;
 const kMonoFont = kFont;
 
+/// Taille de la police de tous les boutons de la vraie application, SOS et
+/// PAN compris (D-325, docs/05-identite-marque.md §15).
+const double kTaillePoliceBouton = 15;
+
+/// Police des boutons sans fond, surélevés et des choix de la vraie
+/// application (D-325).
+const policeBouton = TextStyle(
+  fontFamily: kFont,
+  fontSize: kTaillePoliceBouton,
+  fontWeight: FontWeight.w600,
+);
+
 /// Titres en Inter ExtraBold, resserrés (§15).
 TextStyle displayStyle(double size, {double weight = 800, Color? color}) =>
     TextStyle(
@@ -275,7 +287,7 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         textStyle: const WidgetStatePropertyAll(
           TextStyle(
             fontFamily: kFont,
-            fontSize: 15,
+            fontSize: kTaillePoliceBouton,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -287,11 +299,31 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         textStyle: const WidgetStatePropertyAll(
           TextStyle(
             fontFamily: kFont,
-            fontSize: 15,
+            fontSize: kTaillePoliceBouton,
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
+    ),
+    // D-325 : boutons sans fond, boutons surélevés et choix à la même taille
+    // de police que les boutons d'action et non choisis.
+    textButtonTheme: TextButtonThemeData(
+      style: theme.textButtonTheme.style!.copyWith(
+        textStyle: const WidgetStatePropertyAll(policeBouton),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: theme.elevatedButtonTheme.style!.copyWith(
+        textStyle: const WidgetStatePropertyAll(policeBouton),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: theme.segmentedButtonTheme.style!.copyWith(
+        textStyle: const WidgetStatePropertyAll(policeBouton),
+      ),
+    ),
+    floatingActionButtonTheme: theme.floatingActionButtonTheme.copyWith(
+      extendedTextStyle: policeBouton,
     ),
     inputDecorationTheme: theme.inputDecorationTheme.copyWith(
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -624,13 +656,19 @@ class _BoutonRouge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Vraie application : même taille que les autres boutons (D-325) ; la
+    // démonstration, figée (D-144), garde 19.
+    final theme = Theme.of(context);
+    final reel =
+        theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontSize ==
+        kTaillePoliceBouton;
     return FilledButton.icon(
       style: FilledButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.error,
+        backgroundColor: theme.colorScheme.error,
         foregroundColor: NlColors.white,
         minimumSize: const Size.fromHeight(64),
-        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontSize: 19,
+        textStyle: theme.textTheme.labelLarge?.copyWith(
+          fontSize: reel ? kTaillePoliceBouton : 19,
           fontWeight: FontWeight.w700,
           letterSpacing: .5,
         ),
