@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.71 | 0.0.35 | Site : boutons « Version de développement » (IPA et APK) retirés des cartes « iPhone » et « Android » ([D-323](07-decisions.md#d-323)). |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.71 | 0.0.34 | Écran « Vitesse & cap » : vitesse et route filtrées (mesures écartées, lissage du vecteur vitesse, route masquée à l'arrêt) et écran gardé allumé ([RG-NAV-44](02-regles-metier.md#rg-nav-44), [D-320](07-decisions.md#d-320), [D-321](07-decisions.md#d-321)) ; nouveau paquet `wakelock_plus`. Rien ne change pour le serveur. |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.70 | 0.0.34 | Site : badges App Store et Google Play de même largeur et de même hauteur (161 × 48 pixels), fond du badge App Store élargi à la proportion du badge Google Play ([D-322](07-decisions.md#d-322)). |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.70 | 0.0.33 | Site : badges officiels « Télécharger dans l'App Store » et « Disponible sur Google Play » (demande de test Android par e-mail) en haut à droite de l'image d'accueil, sous le texte sur téléphone ; badge App Store à la place du bouton de la carte « iPhone » ([D-322](07-decisions.md#d-322)). |
