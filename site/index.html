@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="en" href="https://nautilink.org/en/">
 <script>
 // Langue (RG-PRM-09, D-231) : à la première visite, navigateur Internet qui n'est pas en français → version anglaise ;
-// ensuite, le choix fait avec le lien « English » / « Français » (gardé dans ce navigateur) l'emporte.
+// ensuite, le choix fait avec le drapeau de l'en-tête ou le lien du pied de page (gardé dans ce navigateur) l'emporte.
 (() => { try {
   const choix = localStorage.getItem("nautilink-langue");
   const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "fr";
@@ -48,9 +48,10 @@
       <a href="#securite">Sécurité en mer</a>
       <a href="#a-propos">À propos</a>
       <a href="#confidentialite">Confidentialité</a>
-      <a href="en/" hreflang="en" lang="en" data-langue="en">English</a>
       <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Utiliser</a>
     </nav>
+    <!-- changement de langue : drapeau de l'autre langue (RG-PRM-09, D-324) -->
+    <a class="langue" href="en/" hreflang="en" lang="en" data-langue="en" aria-label="English version" title="English"><svg viewBox="0 0 60 30" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><clipPath id="drapeau-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#drapeau-uk)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
   </div>
 </header>
 
@@ -214,7 +215,7 @@
           </ol>
           <p><a class="button" href="mailto:contact@nautilink.org?subject=Test%20Android%20sur%20Google%20Play">Demander à tester sur Android</a></p>
           <p><a class="button" href="https://play.google.com/apps/testing/fr.nautilink.nautilink">Devenir testeur</a></p>
-          <p><a class="button" href="https://play.google.com/store/apps/details?id=fr.nautilink.nautilink">Installer depuis Google Play</a></p>
+          <p><a class="store-badge" href="https://play.google.com/store/apps/details?id=fr.nautilink.nautilink"><img src="assets/badge-google-play-fr.png" alt="Installer depuis Google Play" width="161" height="48"></a></p>
         </div>
       </div>
 
