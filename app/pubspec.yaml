@@ -58,8 +58,10 @@ dependencies:
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
   flutter_secure_storage: ^11.2.0
-  # Écran « Vitesse & cap » gardé allumé (RG-NAV-44).
-  wakelock_plus: ^1.8.2
+  # Écran « Vitesse & cap » gardé allumé (RG-NAV-44). 1.8.1 et suivantes
+  # demandent dbus ^0.8.0, incompatible avec geolocator (dbus ^0.7.3) :
+  # le solveur retient la 1.8.0.
+  wakelock_plus: ^1.8.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
