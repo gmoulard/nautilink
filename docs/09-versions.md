@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-13 | 0.2.89 | 0.2.26 (proposition) | 0.5.68 | 0.0.32 | Forum de l'Application web : sujets (discussion, retour d'expérience), réponses, note de l'application, 10 messages par heure par compte et par adresse IP, copie de chaque message à `nautilink.admin@gmail.com`, modération par l'auteur et les administrateurs ; migration 38 ([D-317](07-decisions.md#d-317)). API inchangée. |
 | 2026-12-13 | 0.2.88 | 0.2.26 (proposition) | 0.5.68 | 0.0.32 | E-mail bilingue envoyé au compte à qui l'administrateur offre un abonnement, en copie aux administrateurs (D-316) ; file des e-mails avec adresses en copie (migration 37). API inchangée. |
 | 2026-12-13 | 0.2.87 | 0.2.26 (proposition) | 0.5.68 | 0.0.32 | Espace administrateur sur toute la largeur de l'écran ; liste des utilisateurs plus lisible (intitulés et dates sur une ligne, nom du compte par défaut quand il n'a pas de nom) ; `server/VERSION`, vide depuis la 0.2.85, de nouveau rempli. API inchangée. |
 | 2026-12-12 | 0.2.86 | 0.2.26 (proposition) | 0.5.68 | 0.0.32 | Identifiants Octopush sur l'écran « Réglages » de l'espace administrateur, prioritaires sur les variables `NAUTILINK_OCTOPUSH_*` ([D-314](07-decisions.md#d-314)) ; compte non validé : SMS SOS seulement ([D-315](07-decisions.md#d-315)). API inchangée. |

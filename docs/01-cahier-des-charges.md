@@ -172,6 +172,10 @@ L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les
 
 L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement, sans SMS (RG-WEB-01, RG-WEB-02, [D-150](07-decisions.md#d-150)) ; un administrateur y trouve le menu « Administration » (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07).
 
+### 6.6 Forum
+
+Entrée « Forum » du menu, pour tout compte connecté : sujets (« Discussion » ou « Retour d'expérience ») et réponses, note de l'application de 1 à 5, 10 messages par heure au plus par compte et par adresse IP, copie de chaque message à l'équipe par e-mail, modération après coup par l'auteur et les administrateurs (RG-WEB-17 à RG-WEB-20, [D-317](07-decisions.md#d-317)).
+
 ## 7. Espace administrateur
 
 Fonctions au lancement : RG-ADM-01 à RG-ADM-04 ; écran « Réglages » pour le code d'accès à Météo-France : RG-ADM-08 ; gestion des abonnements dans « Utilisateurs » : RG-ADM-09. Profils d'administrateurs et traçabilité : [D-47](07-decisions.md#d-47).

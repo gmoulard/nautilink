@@ -611,6 +611,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-6.48**: Demande du 2026-12-11 (conversation, [D-312](../07-decisions.md#d-312)) : espace administrateur à l'adresse `/nautilink-admin/`, séparée de `/nautilink/`.
   - Critères d'acceptation : sur pi-appliance, après le redéploiement de `server/compose.yaml`, `https://app.nautilink.org/nautilink-admin/` ouvre la connexion de l'administration ; `/nautilink/admin/` y renvoie ; le menu « Administration » de l'Application web y mène.
   - Fait (2026-12-11) : serveur 0.2.84 (`cheminAdmin` dans `server/config.go`, `server/routes.go`, `server/admin_api.go`, `server/web_admin.go`, cookie, pages `web/admin/`, routeurs Traefik de `server/compose.yaml`, essais).
+- [~] **TODO-6.49**: Demandes du 2026-12-13 (conversation, [D-317](../07-decisions.md#d-317)) : « a la webapp ajoute un mini forum », « limité le nombre de messages 10 par heures par utilisateur et par IP », « propose dans le forum de note l'applications et des faire des retoure d'experience », « envois moi tout jours un copie des messages : nautilink.admin@gmail.com ».
+  - Critères d'acceptation : sur pi-appliance, l'entrée « Forum » ouvre la liste ; un sujet « Retour d'expérience » et une réponse se publient sous le nom du compte, et leur copie arrive à `nautilink.admin@gmail.com` ; le 11e message de l'heure est refusé ; l'auteur supprime son message ; un administrateur masque puis réaffiche un sujet ; la note s'enregistre et la moyenne s'affiche ; la page est lisible en anglais et sur téléphone.
+  - Fait (2026-12-13) : serveur 0.2.89 (`server/forum.go`, pages `web/forum.html` et `web/forum-sujet.html`, migration 38, `NAUTILINK_COPIE_FORUM` dans `server/config.go`, fusion des comptes, textes anglais, essais `TestRenduForum` et `TestForum`).
 
 ## 7. Étape 4 — Administration
 

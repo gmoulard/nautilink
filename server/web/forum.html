@@ -1,0 +1,48 @@
+{{template "haut" .}}
+<h1>{{t "Forum"}}</h1>
+{{with .D}}
+<div class="carte" id="note">
+<h2>{{t "Notez NautiLink"}}</h2>
+{{if .Notes.Nombre}}<p class="forum-moyenne">{{t "Note moyenne : %s sur 5 (%d avis)" $.F.moyenne .Notes.Nombre}}</p>{{else}}<p class="aide">{{t "Pas encore de note : soyez le premier à donner votre avis."}}</p>{{end}}
+<form method="post" action="{{$.Base}}/forum/note">
+<fieldset class="etoiles">
+  <legend>{{if .Notes.Mien}}{{t "Votre note (vous pouvez la changer)"}}{{else}}{{t "Votre note"}}{{end}}</legend>
+  {{range $n := etoiles}}<label><input type="radio" name="note" value="{{$n}}" required{{if eq $n $.D.Notes.Mien}} checked{{end}}> {{t "%d sur 5" $n}}</label>{{end}}
+</fieldset>
+<button type="submit">{{t "Noter"}}</button>
+</form>
+<p class="aide">{{t "Pour en dire plus, racontez votre expérience dans un retour d'expérience ci-dessous."}}</p>
+</div>
+
+<div class="carte">
+<h2>{{t "Sujets"}}</h2>
+<p class="aide">{{t "Questions, idées, retours d'expérience de navigation avec NautiLink : les messages sont visibles par tous les utilisateurs connectés, sous le nom de votre compte. 10 messages par heure au plus."}}</p>
+{{if .Sujets}}
+<ul class="forum-sujets">
+{{range .Sujets}}
+  <li><a class="lien" href="{{$.Base}}/forum/{{.ID}}">{{.Titre}}</a>{{if .Retour}} <span class="forum-genre">{{t "Retour d'expérience"}}</span>{{end}}{{if .Masque}} <span class="forum-masque">{{t "Masqué"}}</span>{{end}}
+  <p class="aide">{{if .Auteur}}{{.Auteur}}{{else}}{{t "Anonyme"}}{{end}} · {{if eq .Reponses 0}}{{t "aucune réponse"}}{{else if eq .Reponses 1}}{{t "1 réponse"}}{{else}}{{t "%d réponses" .Reponses}}{{end}} · {{t "activité le %s" .Quand}}</p></li>
+{{end}}
+</ul>
+{{else}}
+<p>{{t "Aucun sujet pour l'instant."}}</p>
+{{end}}
+</div>
+
+<div class="carte" id="nouveau">
+<h2>{{t "Nouveau sujet"}}</h2>
+<form method="post" action="{{$.Base}}/forum">
+<fieldset>
+  <legend>{{t "Type"}}</legend>
+  <label><input type="radio" name="genre" value="discussion"{{if ne $.F.genre "retour"}} checked{{end}}> {{t "Discussion"}}</label>
+  <label><input type="radio" name="genre" value="retour"{{if eq $.F.genre "retour"}} checked{{end}}> {{t "Retour d'expérience"}}</label>
+</fieldset>
+<label for="forum-titre">{{t "Titre"}}</label>
+<input id="forum-titre" type="text" name="titre" maxlength="120" required value="{{$.F.titre}}">
+<label for="forum-texte">{{t "Message"}}</label>
+<textarea id="forum-texte" name="texte" rows="6" maxlength="4000" required placeholder="{{t "Un retour d'expérience : votre bateau, la navigation, ce qui a bien marché, ce qui manque."}}">{{$.F.texte}}</textarea>
+<button type="submit">{{t "Publier"}}</button>
+</form>
+</div>
+{{end}}
+{{template "bas" .}}

@@ -25,6 +25,7 @@
       <a href="{{.Base}}/alertes-sos"{{if eq .Rubrique "alertes-sos"}} aria-current="page"{{end}}>{{t "Alertes SOS"}}</a>
       <a href="{{.Base}}/corbeille"{{if eq .Rubrique "corbeille"}} aria-current="page"{{end}}>{{t "Corbeille"}}</a>
       <a href="{{.Base}}/compte"{{if eq .Rubrique "compte"}} aria-current="page"{{end}}>{{t "Mon compte"}}</a>
+      <a href="{{.Base}}/forum"{{if eq .Rubrique "forum"}} aria-current="page"{{end}}>{{t "Forum"}}</a>
       <a href="{{.Base}}/assistance"{{if eq .Rubrique "assistance"}} aria-current="page"{{end}}>{{t "Assistance"}}</a>
       {{if .Admin}}<a href="{{.BaseAdmin}}/">{{t "Administration"}}</a>{{end}}
       <form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>

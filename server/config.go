@@ -42,6 +42,9 @@ type config struct {
 	// séparées par des virgules (RG-ADM-07) ; vide : espace
 	// administrateur fermé.
 	Admins []string
+	// CopieForum : NAUTILINK_COPIE_FORUM, adresse qui reçoit une copie de
+	// chaque message du forum (RG-WEB-18, D-317) ; « - » : aucune copie.
+	CopieForum string
 	// Nominatim : NAUTILINK_NOMINATIM, adresse du service de géocodage
 	// inverse (D-96), ex. https://nominatim.openstreetmap.org ; vide : pas de
 	// nom de lieu, les coordonnées en tiennent lieu (RG-NAV-16, RG-JRN-10).
@@ -113,6 +116,7 @@ func configDepuisEnv() config {
 		AppleCleID:      strings.TrimSpace(os.Getenv("NAUTILINK_APPLE_CLE_ID")),
 		AppleCle:        strings.TrimSpace(os.Getenv("NAUTILINK_APPLE_CLE")),
 		Admins:          liste(strings.ToLower(os.Getenv("NAUTILINK_ADMINS"))),
+		CopieForum:      env("NAUTILINK_COPIE_FORUM", "nautilink.admin@gmail.com"),
 		Nominatim:       strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_NOMINATIM")), "/"),
 		MeteoFrance:     strings.TrimSpace(os.Getenv("NAUTILINK_METEOFRANCE")),
 		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),

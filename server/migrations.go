@@ -579,6 +579,39 @@ var migrations = []string{
 	// 37 — RG-ADM-09, D-316 : adresses en copie (Cc) d'un e-mail de la file
 	// (e-mail de l'abonnement offert, en copie aux administrateurs).
 	`ALTER TABLE emails_a_envoyer ADD COLUMN copie text[] NOT NULL DEFAULT '{}';`,
+	// 38 — RG-WEB-17 à RG-WEB-19, D-317 : mini forum de l'Application web.
+	// Un sujet a un titre ; son premier message et les réponses sont dans
+	// forum_messages. Masquage par un administrateur (masque_le) ; adresse IP
+	// gardée pour la limite de 10 messages par heure ; type « retour »
+	// (retour d'expérience) ; note de l'application, une par compte.
+	// Les sujets et messages restent à la suppression du compte (auteur vide).
+	`CREATE TABLE forum_sujets (
+		id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+		auteur_id uuid REFERENCES utilisateurs ON DELETE SET NULL,
+		titre text NOT NULL,
+		genre text NOT NULL DEFAULT 'discussion' CHECK (genre IN ('discussion', 'retour')),
+		cree_le timestamptz NOT NULL,
+		actif_le timestamptz NOT NULL,
+		masque_le timestamptz
+	);
+	CREATE TABLE forum_messages (
+		id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+		sujet_id uuid NOT NULL REFERENCES forum_sujets ON DELETE CASCADE,
+		auteur_id uuid REFERENCES utilisateurs ON DELETE SET NULL,
+		texte text NOT NULL,
+		ip text NOT NULL DEFAULT '',
+		cree_le timestamptz NOT NULL,
+		masque_le timestamptz
+	);
+	CREATE INDEX forum_sujets_actif ON forum_sujets (actif_le DESC);
+	CREATE INDEX forum_messages_sujet ON forum_messages (sujet_id, cree_le);
+	CREATE INDEX forum_messages_auteur ON forum_messages (auteur_id, cree_le);
+	CREATE INDEX forum_messages_ip ON forum_messages (ip, cree_le);
+	CREATE TABLE forum_notes (
+		utilisateur_id uuid PRIMARY KEY REFERENCES utilisateurs ON DELETE CASCADE,
+		note smallint NOT NULL CHECK (note BETWEEN 1 AND 5),
+		modifiee_le timestamptz NOT NULL
+	);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

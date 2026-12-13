@@ -69,6 +69,7 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_SMTP_UTILISATEUR`, `NAUTILINK_SMTP_MOT_DE_PASSE` | Boîte e-mail du serveur d'envoi (par exemple OVH : `ssl0.ovh.net`, port 465) ; port 465 : TLS, autre port : STARTTLS ; mot de passe jamais envoyé en clair. Plutôt à régler dans l'espace administrateur, gardé après une réinstallation | vides (relais sans mot de passe) |
 | `NAUTILINK_EXPEDITEUR` | Adresse de l'expéditeur | `nautilink@moulard.org` |
 | `NAUTILINK_GOOGLE_CLIENTS` | Identifiants clients OAuth Google acceptés (Web, Android, iPhone), séparés par des virgules ; vide : connexion Google désactivée | vide |
+| `NAUTILINK_COPIE_FORUM` | Adresse qui reçoit une copie de chaque message du forum de l'Application web (RG-WEB-18) ; `-` : aucune copie | `nautilink.admin@gmail.com` |
 | `NAUTILINK_ADMINS` | Adresses e-mail des administrateurs, séparées par des virgules (RG-ADM-07) ; le compte doit exister et son adresse être confirmée ; vide : espace administrateur fermé | vide |
 | `NAUTILINK_APPLE_CLIENTS` | Identifiants clients Apple acceptés (identifiant de l'application, Services ID), séparés par des virgules ; vide : connexion Apple désactivée | vide |
 | `NAUTILINK_GOOGLE_WEB_CLIENT`, `NAUTILINK_GOOGLE_WEB_SECRET` | « Continuer avec Google » sur l'Application web (TODO-6.22) : identifiant client et secret d'un client OAuth « Application Web » de Google (voir « Connexion par Google et par Apple sur l'Application web ») ; le secret dans `.env` seulement, jamais dans le dépôt ; l'un des deux vide : bouton absent | vide |

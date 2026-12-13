@@ -432,3 +432,15 @@ details.confirmation form { margin-top: 8px; padding: 10px 12px; border: 1px sol
 }
 .admin td .aide { margin: 2px 0 0; font-size: .85rem; }
 @media (max-width: 720px) { .admin main { margin-left: 0; margin-right: 0; } }
+
+/* Forum (RG-WEB-17 à RG-WEB-20) */
+.forum-sujets { list-style: none; padding: 0; margin: 0; }
+.forum-sujets li { padding: 10px 0; border-bottom: 1px solid var(--filet); }
+.forum-sujets li:last-child { border-bottom: 0; }
+.forum-texte { white-space: pre-line; overflow-wrap: anywhere; }
+.forum-genre, .forum-masque { display: inline-block; font-size: .8rem; padding: 1px 8px; border-radius: 10px; background: var(--menu); color: var(--sur-menu); }
+.forum-masque { background: transparent; color: var(--sos); border: 1px solid var(--sos); }
+.forum-message.masque { opacity: .6; }
+.forum-moyenne { font-size: 1.2rem; font-weight: 600; }
+fieldset.etoiles, #nouveau fieldset { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+fieldset.etoiles label, #nouveau fieldset label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }

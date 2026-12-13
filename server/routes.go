@@ -69,6 +69,7 @@ func (a *app) routeur() http.Handler {
 	a.routesAchats(mux, c+"/api/v1")
 	a.routesStripe(mux, c+"/api/v1")
 	a.routesWebQuota(mux, c)
+	a.routesWebForum(mux, c)
 	a.routesSos(mux, c+"/api/v1")
 
 	ca := cfg.cheminAdmin() // espace administrateur à part (D-312)

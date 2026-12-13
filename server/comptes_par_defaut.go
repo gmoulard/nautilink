@@ -442,6 +442,10 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string) error {
 		`UPDATE acces SET ami_id = $2 WHERE ami_id = $1`,
 		`DELETE FROM acces WHERE navigateur_id = ami_id`,
 		`UPDATE appareils SET utilisateur_id = $2 WHERE utilisateur_id = $1`,
+		`UPDATE forum_sujets SET auteur_id = $2 WHERE auteur_id = $1`,
+		`UPDATE forum_messages SET auteur_id = $2 WHERE auteur_id = $1`,
+		`DELETE FROM forum_notes WHERE utilisateur_id = $1 AND EXISTS (SELECT 1 FROM forum_notes WHERE utilisateur_id = $2)`,
+		`UPDATE forum_notes SET utilisateur_id = $2 WHERE utilisateur_id = $1`,
 		`UPDATE utilisateurs u SET nom = d.nom FROM utilisateurs d WHERE u.id = $2 AND d.id = $1 AND u.nom = ''`,
 		`DELETE FROM utilisateurs WHERE id = $1`,
 	}
