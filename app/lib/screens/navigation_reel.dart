@@ -692,7 +692,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
                 ),
                 const SizedBox(height: 16),
                 // RG-NAV-05 : fréquence préremplie par les paramètres généraux,
-                // dans un menu déroulant de ses 11 valeurs (D-215).
+                // dans un menu déroulant de ses valeurs (D-215 ; 10 depuis D-310).
                 DropdownButtonFormField<int>(
                   isExpanded: true,
                   initialValue: frequence,
