@@ -103,6 +103,18 @@ p { margin: 0; }
 .bar { width: 110px; height: 4px; border-radius: 4px; background: var(--teal); }
 .hero .slogan { font-style: italic; font-weight: 500; font-size: clamp(1.1rem, 2.3vw, 1.45rem); color: #0B2A55; }
 .hero .button { margin-top: .4rem; }
+/* Badges App Store et Google Play, en haut à droite de l'accueil ; sous le texte sur un écran étroit (D-322). */
+.hero .badges { display: flex; flex-direction: column; align-items: flex-end; gap: .7rem; }
+.hero .badges a { display: block; line-height: 0; border-radius: 9px; }
+.hero .badges a[hidden], .store-badge[hidden] { display: none; }
+.hero .badges img, .store-badge img { height: 48px; width: auto; display: block; }
+.store-badge { display: inline-block; line-height: 0; border-radius: 9px; }
+@media (min-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr auto; }
+  .hero .wrap > * { grid-column: 1; }
+  .hero .wrap > .badges { grid-column: 2; grid-row: 1 / span 5; align-self: start; }
+}
+@media (max-width: 899.98px) { .hero .badges { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: .4rem; } }
 /* Ruban de l'offre bêta (D-206), sur l'accueil. */
 .ruban { display: inline-flex; align-items: center; gap: .6rem; max-width: 100%; padding: .55rem 1rem; border-radius: 999px; background: #FFF6D6; color: #0B2A55; font-weight: 500; text-decoration: none; box-shadow: 0 4px 12px rgba(11, 42, 85, .15); border: 1px solid #F2C94C; }
 .ruban:hover { background: #FFEFB3; }

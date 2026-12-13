@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.70 | 0.0.33 | Site : badges officiels « Télécharger dans l'App Store » et « Disponible sur Google Play » (demande de test Android par e-mail) en haut à droite de l'image d'accueil, sous le texte sur téléphone ; badge App Store à la place du bouton de la carte « iPhone » ([D-322](07-decisions.md#d-322)). |
 | 2026-12-13 | 0.2.92 | 0.2.27 (proposition) | 0.5.70 | 0.0.32 | Forum de l'Application web : jusqu'à 4 photos par message (JPEG ou PNG, 10 Mo au plus), redressées, réduites à 1600 pixels et réenregistrées sans métadonnées (pas de position GPS) ; migration 39 ([RG-WEB-21](02-regles-metier.md#rg-web-21), [D-317](07-decisions.md#d-317)). API inchangée. |
 | 2026-12-13 | 0.2.91 | 0.2.27 (proposition) | 0.5.70 | 0.0.32 | Page de connexion de l'Application web : le lien vers l'App Store devient le badge officiel d'Apple « Télécharger dans l'App Store », en français ou en anglais selon la langue de la page. Rien ne change pour l'application ni pour l'API. |
 | 2026-12-13 | 0.2.90 | 0.2.27 (proposition) | 0.5.70 | 0.0.32 | Écran « Vitesse & cap » de l'application mobile : vitesse en nœuds et route en degrés en direct, mode nuit ([RG-NAV-44](02-regles-metier.md#rg-nav-44), [D-319](07-decisions.md#d-319)). Rien ne change pour le serveur. |

@@ -47,6 +47,13 @@
     <p class="slogan">Your sea, your safety, your story.</p>
     <a class="ruban" href="#offre-beta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg><span><b>Beta offer</b>: 10 years of subscription free for the first 20 skippers</span></a>
     <a class="button large" href="#fonctions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>Discover NautiLink</a>
+    <!-- Download badges, top right of the home banner (D-322) -->
+    <div class="badges">
+      <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
+      <a hidden data-app-store href="@APP_STORE@"><img src="../assets/badge-app-store-en.svg" alt="Download NautiLink on the App Store" width="144" height="48"></a>
+      <!-- app-store:fin -->
+      <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play"><img src="../assets/badge-google-play-en.png" alt="NautiLink on Google Play: ask by e-mail to join the Android test" width="161" height="48"></a>
+    </div>
   </div>
 </section>
 
@@ -179,7 +186,7 @@
           <h3>iPhone</h3>
           <p>The iPhone app is on the App Store.</p>
           <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
-          <p hidden data-app-store><a class="button" href="@APP_STORE@">Download on the App Store</a></p>
+          <p hidden data-app-store><a class="store-badge" href="@APP_STORE@"><img src="../assets/badge-app-store-en.svg" alt="Download on the App Store" width="144" height="48"></a></p>
           <!-- app-store:fin -->
           <!-- development version, not yet in the stores (D-291) -->
           <p><a class="button" href="https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-iphone.ipa">Development version (unsigned IPA)</a></p>
