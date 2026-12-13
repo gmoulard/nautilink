@@ -293,6 +293,7 @@ dialog::backdrop { background: rgba(11,42,85,.45); }
 /* « Démarrer navigation » et « SOS - Mayday » sur l'accueil hors session (D-306). */
 .acces-gestes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 20px; }
 .acces-lien, .acces-pied { text-align: center; margin: 12px 0 0; }
+.acces-badge img { display: inline-block; height: 40px; width: auto; vertical-align: middle; }
 .acces-pied { border-top: 1px solid var(--filet); padding-top: 12px; color: var(--texte2); }
 .acces-vagues { display: block; width: 100%; height: 40px; }
 .champ-icone { position: relative; margin-top: 12px; }
@@ -438,6 +439,8 @@ details.confirmation form { margin-top: 8px; padding: 10px 12px; border: 1px sol
 .forum-sujets li { padding: 10px 0; border-bottom: 1px solid var(--filet); }
 .forum-sujets li:last-child { border-bottom: 0; }
 .forum-texte { white-space: pre-line; overflow-wrap: anywhere; }
+.forum-photos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.forum-photos img { display: block; max-width: 100%; width: 14rem; height: 10rem; object-fit: cover; border-radius: 6px; }
 .forum-genre, .forum-masque { display: inline-block; font-size: .8rem; padding: 1px 8px; border-radius: 10px; background: var(--menu); color: var(--sur-menu); }
 .forum-masque { background: transparent; color: var(--sos); border: 1px solid var(--sos); }
 .forum-message.masque { opacity: .6; }

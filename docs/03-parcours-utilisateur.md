@@ -41,6 +41,8 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Envoyer une position** : « Envoyer position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
+**Vitesse et route** : « Vitesse & cap » → vitesse en nœuds et route en degrés en direct → petit bouton rouge pour le mode nuit si besoin → « Retour aux messages » (RG-NAV-44).
+
 **Note écrite** : « Note » → saisie → validation → journal, serveur, SMS si prévu.
 
 **Incident ou avarie** : bouton rouge « PAN - Incident », à côté de « SOS - Mayday » → saisie (texte prérempli, photo ou note vocale facultative) → validation → journal, serveur, SMS et e-mail aux amis (RG-JRN-11).

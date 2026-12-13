@@ -9,15 +9,17 @@
 {{range .Messages}}
 <article class="carte forum-message{{if .Masque}} masque{{end}}" id="m-{{.ID}}">
   <p class="aide"><strong>{{if .Auteur}}{{.Auteur}}{{else}}{{t "Anonyme"}}{{end}}</strong> · {{.Quand}}{{if .Masque}} · <span class="forum-masque">{{t "Masqué"}}</span>{{end}}</p>
-  <p class="forum-texte">{{.Texte}}</p>
+  {{if .Texte}}<p class="forum-texte">{{.Texte}}</p>{{end}}
+  {{if .Photos}}<div class="forum-photos">{{range .Photos}}<a href="{{$.Base}}/forum/photos/{{.}}"><img src="{{$.Base}}/forum/photos/{{.}}" alt="{{t "Photo"}}" loading="lazy"></a>{{end}}</div>{{end}}
   {{if .Mien}}<form class="enligne" method="post" action="{{$.Base}}/forum/messages/{{.ID}}/suppression"><button class="danger" type="submit">{{t "Supprimer"}}</button></form>{{end}}
   {{if $.Admin}}<form class="enligne" method="post" action="{{$.Base}}/forum/messages/{{.ID}}/masquage">{{if .Masque}}<button class="secondaire" type="submit">{{t "Afficher"}}</button>{{else}}<input type="hidden" name="masquer" value="1"><button class="secondaire" type="submit">{{t "Masquer"}}</button>{{end}}</form>{{end}}
 </article>
 {{end}}
 <div class="carte" id="repondre">
-<form method="post" action="{{$.Base}}/forum/{{.Sujet.ID}}">
+<form method="post" action="{{$.Base}}/forum/{{.Sujet.ID}}" enctype="multipart/form-data">
 <label for="forum-reponse">{{t "Votre réponse"}}</label>
-<textarea id="forum-reponse" name="texte" rows="4" maxlength="4000" required>{{$.F.texte}}</textarea>
+<textarea id="forum-reponse" name="texte" rows="4" maxlength="4000">{{$.F.texte}}</textarea>
+{{template "forum-photos-champ" .}}
 <button type="submit">{{t "Répondre"}}</button>
 </form>
 </div>

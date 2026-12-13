@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Mini forum de l'Application web (RG-WEB-17 à RG-WEB-19, D-317) : sujets
+// Mini forum de l'Application web (RG-WEB-17 à RG-WEB-21, D-317) : sujets
 // et réponses à plat, lus et écrits par tout compte connecté, comptes par
 // défaut compris ; auteur affiché par le nom du compte, jamais l'adresse ni
 // le téléphone ; modération après coup : l'auteur supprime son message, un
@@ -40,6 +40,7 @@ type messageForum struct {
 	ID, Auteur, Texte string
 	CreeLe            time.Time
 	Masque, Mien      bool
+	Photos            []string // identifiants des photos (RG-WEB-21)
 }
 
 // Quand : date et heure de Paris du dernier message du sujet.
@@ -70,6 +71,15 @@ func forumTexte(v string, max int, vide string) (string, error) {
 	return v, nil
 }
 
+// forumMessage : texte d'un message, facultatif quand il porte des photos
+// (RG-WEB-21).
+func forumMessage(v string, photos int) (string, error) {
+	if photos > 0 && strings.TrimSpace(v) == "" {
+		return "", nil
+	}
+	return forumTexte(v, forumTexteMax, "Écrivez un message ou ajoutez une photo.")
+}
+
 // forumLimite : 10 messages (sujets compris) dans l'heure, par compte et par
 // adresse IP (RG-WEB-18). Les messages supprimés par leur auteur ne
 // comptent plus ; les messages masqués comptent.
@@ -86,12 +96,12 @@ func forumLimite(ctx context.Context, tx pgx.Tx, maintenant time.Time, auteur, i
 	return nil
 }
 
-func (a *app) creerSujetForum(ctx context.Context, auteur, ip, titre, texte string, retour bool) (string, error) {
+func (a *app) creerSujetForum(ctx context.Context, auteur, ip, titre, texte string, retour bool, photos [][]byte) (string, error) {
 	titre, err := forumTexte(titre, forumTitreMax, "Donnez un titre au sujet.")
 	if err != nil {
 		return "", err
 	}
-	if texte, err = forumTexte(texte, forumTexteMax, "Écrivez un message."); err != nil {
+	if texte, err = forumMessage(texte, len(photos)); err != nil {
 		return "", err
 	}
 	genre := "discussion"
@@ -116,19 +126,26 @@ func (a *app) creerSujetForum(ctx context.Context, auteur, ip, titre, texte stri
 		auteur, titre, t, genre).Scan(&id); err != nil {
 		return "", err
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO forum_messages (sujet_id, auteur_id, texte, ip, cree_le) VALUES ($1, $2, $3, $4, $5)`,
-		id, auteur, texte, ip, t); err != nil {
+	var message string
+	if err := tx.QueryRow(ctx, `INSERT INTO forum_messages (sujet_id, auteur_id, texte, ip, cree_le) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+		id, auteur, texte, ip, t).Scan(&message); err != nil {
+		return "", err
+	}
+	if err := enregistrerPhotosForum(ctx, tx, message, photos); err != nil {
 		return "", err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return "", err
 	}
-	a.copieForum(ctx, auteur, id, titre, texte, true)
+	a.copieForum(ctx, auteur, id, titre, texte, len(photos), true)
 	return id, nil
 }
 
-func (a *app) repondreForum(ctx context.Context, auteur, ip, sujet, texte string, admin bool) (string, error) {
-	texte, err := forumTexte(texte, forumTexteMax, "Écrivez un message.")
+func (a *app) repondreForum(ctx context.Context, auteur, ip, sujet, texte string, admin bool, photos [][]byte) (string, error) {
+	if !estUUID(sujet) {
+		return "", errIntrouvable()
+	}
+	texte, err := forumMessage(texte, len(photos))
 	if err != nil {
 		return "", err
 	}
@@ -159,6 +176,9 @@ func (a *app) repondreForum(ctx context.Context, auteur, ip, sujet, texte string
 		sujet, auteur, texte, ip, t).Scan(&id); err != nil {
 		return "", err
 	}
+	if err := enregistrerPhotosForum(ctx, tx, id, photos); err != nil {
+		return "", err
+	}
 	if _, err := tx.Exec(ctx, "UPDATE forum_sujets SET actif_le = $2 WHERE id = $1", sujet, t); err != nil {
 		return "", err
 	}
@@ -167,14 +187,14 @@ func (a *app) repondreForum(ctx context.Context, auteur, ip, sujet, texte string
 	}
 	var titre string
 	_ = a.b.pool.QueryRow(ctx, "SELECT titre FROM forum_sujets WHERE id = $1", sujet).Scan(&titre)
-	a.copieForum(ctx, auteur, sujet, titre, texte, false)
+	a.copieForum(ctx, auteur, sujet, titre, texte, len(photos), false)
 	return id, nil
 }
 
 // copieForum : copie de chaque message du forum par e-mail à l'adresse de
 // NAUTILINK_COPIE_FORUM (RG-WEB-18, D-317), par la file des e-mails : nom et
-// adresse de l'auteur, titre, texte, lien vers le sujet.
-func (a *app) copieForum(ctx context.Context, auteur, sujet, titre, texte string, nouveau bool) {
+// adresse de l'auteur, titre, texte, nombre de photos, lien vers le sujet.
+func (a *app) copieForum(ctx context.Context, auteur, sujet, titre, texte string, photos int, nouveau bool) {
 	dest := strings.TrimSpace(a.cfg.CopieForum)
 	if dest == "" || dest == "-" {
 		return
@@ -192,7 +212,11 @@ func (a *app) copieForum(ctx context.Context, auteur, sujet, titre, texte string
 	if email != "" {
 		corps += " <" + email + ">"
 	}
-	corps += "\n\n" + texte + "\n\n" + a.cfg.AdressePublique + "/forum/" + sujet + "\n"
+	corps += "\n\n" + texte
+	if photos > 0 {
+		corps += "\n\n[" + strconv.Itoa(photos) + " photo(s) : voir le sujet]"
+	}
+	corps += "\n\n" + a.cfg.AdressePublique + "/forum/" + sujet + "\n"
 	a.mettreEnFile(dest, nil, "Nautilink - Forum - "+titre, corps, "", nil)
 }
 
@@ -225,6 +249,9 @@ func (a *app) sujetsForum(ctx context.Context, admin bool) ([]sujetForum, error)
 
 func (a *app) sujetForum(ctx context.Context, id, lecteur string, admin bool) (sujetForum, []messageForum, error) {
 	var s sujetForum
+	if !estUUID(id) {
+		return s, nil, errIntrouvable()
+	}
 	err := a.b.pool.QueryRow(ctx, `SELECT s.id, s.titre, `+nomForum+`, s.actif_le, s.masque_le IS NOT NULL, s.genre = 'retour'
 		FROM forum_sujets s LEFT JOIN utilisateurs u ON u.id = s.auteur_id WHERE s.id = $1`, id).
 		Scan(&s.ID, &s.Titre, &s.Auteur, &s.ActifLe, &s.Masque, &s.Retour)
@@ -255,12 +282,35 @@ func (a *app) sujetForum(ctx context.Context, id, lecteur string, admin bool) (s
 	if len(l) == 0 {
 		return s, nil, errIntrouvable()
 	}
+	photos, err := a.b.pool.Query(ctx, `SELECT p.message_id, p.id FROM forum_photos p JOIN forum_messages m ON m.id = p.message_id
+		WHERE m.sujet_id = $1 ORDER BY p.rang`, id)
+	if err != nil {
+		return s, nil, err
+	}
+	defer photos.Close()
+	parMessage := map[string][]string{}
+	for photos.Next() {
+		var m, p string
+		if err := photos.Scan(&m, &p); err != nil {
+			return s, nil, err
+		}
+		parMessage[m] = append(parMessage[m], p)
+	}
+	if err := photos.Err(); err != nil {
+		return s, nil, err
+	}
+	for i := range l {
+		l[i].Photos = parMessage[l[i].ID]
+	}
 	return s, l, nil
 }
 
 // supprimerMessageForum : par son auteur seulement (RG-WEB-19) ; un sujet
 // sans message disparaît. Rend le sujet du message.
 func (a *app) supprimerMessageForum(ctx context.Context, auteur, id string) (string, error) {
+	if !estUUID(id) {
+		return "", errIntrouvable()
+	}
 	var sujet string
 	err := a.b.pool.QueryRow(ctx, "DELETE FROM forum_messages WHERE id = $1 AND auteur_id = $2 RETURNING sujet_id", id, auteur).Scan(&sujet)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -276,6 +326,9 @@ func (a *app) supprimerMessageForum(ctx context.Context, auteur, id string) (str
 // masquerForum : un administrateur masque ou réaffiche un message ou un
 // sujet (RG-WEB-19). Rend le sujet concerné.
 func (a *app) masquerForum(ctx context.Context, table, id string, masquer bool) (string, error) {
+	if !estUUID(id) {
+		return "", errIntrouvable()
+	}
 	requete := "UPDATE forum_messages SET masque_le = CASE WHEN $2 THEN now() END WHERE id = $1 RETURNING sujet_id"
 	if table == "sujet" {
 		requete = "UPDATE forum_sujets SET masque_le = CASE WHEN $2 THEN now() END WHERE id = $1 RETURNING id"
@@ -331,8 +384,12 @@ func (a *app) routesWebForum(mux *http.ServeMux, c string) {
 		return a.pageForum(w, r, s, d)
 	}))
 	mux.HandleFunc("POST "+c+"/forum", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		photos, err := photosFormulaire(r)
 		d.F["titre"], d.F["texte"], d.F["genre"] = r.FormValue("titre"), r.FormValue("texte"), r.FormValue("genre")
-		id, err := a.creerSujetForum(r.Context(), s.utilisateur, adresseClient(r), d.F["titre"], d.F["texte"], d.F["genre"] == "retour")
+		id := ""
+		if err == nil {
+			id, err = a.creerSujetForum(r.Context(), s.utilisateur, adresseClient(r), d.F["titre"], d.F["texte"], d.F["genre"] == "retour", photos)
+		}
 		if err == nil {
 			http.Redirect(w, r, c+"/forum/"+id+"?ok=sujet_cree", http.StatusSeeOther)
 			return nil
@@ -360,8 +417,12 @@ func (a *app) routesWebForum(mux *http.ServeMux, c string) {
 		return a.pageSujetForum(w, r, s, d)
 	}))
 	mux.HandleFunc("POST "+c+"/forum/{id}", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		photos, err := photosFormulaire(r)
 		d.F["texte"] = r.FormValue("texte")
-		id, err := a.repondreForum(r.Context(), s.utilisateur, adresseClient(r), r.PathValue("id"), d.F["texte"], d.Admin)
+		id := ""
+		if err == nil {
+			id, err = a.repondreForum(r.Context(), s.utilisateur, adresseClient(r), r.PathValue("id"), d.F["texte"], d.Admin, photos)
+		}
 		if err == nil {
 			http.Redirect(w, r, c+"/forum/"+r.PathValue("id")+"#m-"+id, http.StatusSeeOther)
 			return nil

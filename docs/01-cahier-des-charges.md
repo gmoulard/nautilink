@@ -101,6 +101,7 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 - un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche (RG-NAV-37) ;
 - **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
+- **Vitesse & cap**, à côté de « Envoyer position » : écran de la vitesse en nœuds et de la route en degrés en direct, mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
 - **NOTE** : note écrite (RG-JRN-02) ;
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;
@@ -174,7 +175,7 @@ L'Application web a aussi toutes les fonctions de l'application mobile, conduite
 
 ### 6.6 Forum
 
-Entrée « Forum » du menu, pour tout compte connecté : sujets (« Discussion » ou « Retour d'expérience ») et réponses, note de l'application de 1 à 5, 10 messages par heure au plus par compte et par adresse IP, copie de chaque message à l'équipe par e-mail, modération après coup par l'auteur et les administrateurs (RG-WEB-17 à RG-WEB-20, [D-317](07-decisions.md#d-317)).
+Entrée « Forum » du menu, pour tout compte connecté : sujets (« Discussion » ou « Retour d'expérience ») et réponses, note de l'application de 1 à 5, 10 messages par heure au plus par compte et par adresse IP, copie de chaque message à l'équipe par e-mail, photos dans les messages (4 au plus, sans leur position GPS), modération après coup par l'auteur et les administrateurs (RG-WEB-17 à RG-WEB-21, [D-317](07-decisions.md#d-317)).
 
 ## 7. Espace administrateur
 

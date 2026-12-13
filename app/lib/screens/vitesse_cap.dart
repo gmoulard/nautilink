@@ -54,8 +54,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final route = r == null
         ? '—'
         : '${(r.round() % 360).toString().padLeft(3, '0')}°';
-    final paysage =
-        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final paysage = MediaQuery.orientationOf(context) == Orientation.landscape;
     final moities = [
       Expanded(
         child: _Mesure(
@@ -183,7 +182,8 @@ class _Mesure extends StatelessWidget {
               ),
             ),
           ),
-          if (unite.isNotEmpty) Text(unite, style: style.copyWith(fontSize: 22)),
+          if (unite.isNotEmpty)
+            Text(unite, style: style.copyWith(fontSize: 22)),
         ],
       ),
     );

@@ -612,6 +612,15 @@ var migrations = []string{
 		note smallint NOT NULL CHECK (note BETWEEN 1 AND 5),
 		modifiee_le timestamptz NOT NULL
 	);`,
+	// 39 — RG-WEB-21, D-317 : photos des messages du forum (4 au plus par
+	// message), réenregistrées en JPEG sans métadonnées.
+	`CREATE TABLE forum_photos (
+		id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+		message_id uuid NOT NULL REFERENCES forum_messages ON DELETE CASCADE,
+		rang smallint NOT NULL,
+		contenu bytea NOT NULL
+	);
+	CREATE INDEX forum_photos_message ON forum_photos (message_id, rang);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

@@ -170,7 +170,11 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 			http.Error(w, traduire(d.Langue, "requête refusée"), http.StatusForbidden)
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, 12<<20)
+		taille := int64(12 << 20)
+		if strings.HasPrefix(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin), "/forum") {
+			taille = forumRequeteMax // photos du forum (RG-WEB-21)
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, taille)
 		var s *session
 		if jeton, parCookie := jetonDe(r); parCookie && a.b.prete() {
 			var err error

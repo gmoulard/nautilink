@@ -171,20 +171,28 @@ func (e *essai) navigateur() *navigateurWeb {
 func (n *navigateurWeb) envoyer(methode, chemin string, formulaire map[string]string, entetes ...string) *httptest.ResponseRecorder {
 	n.e.t.Helper()
 	var corps io.Reader
+	typ := ""
 	if formulaire != nil {
 		v := url.Values{}
 		for k, x := range formulaire {
 			v.Set(k, x)
 		}
-		corps = strings.NewReader(v.Encode())
+		corps, typ = strings.NewReader(v.Encode()), "application/x-www-form-urlencoded"
 	}
+	return n.envoyerCorps(methode, chemin, corps, typ, entetes...)
+}
+
+// envoyerCorps : requête au corps déjà préparé (formulaire multipart, par
+// exemple), de type typ.
+func (n *navigateurWeb) envoyerCorps(methode, chemin string, corps io.Reader, typ string, entetes ...string) *httptest.ResponseRecorder {
+	n.e.t.Helper()
 	req := httptest.NewRequest(methode, chemin, corps)
 	// Navigateur sur l'adresse publique du serveur, comme en production.
 	if h := hotePublic(n.e.a.cfg.AdressePublique); h != "" {
 		req.Host = h
 	}
-	if formulaire != nil {
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if typ != "" {
+		req.Header.Set("Content-Type", typ)
 	}
 	for i := 0; i+1 < len(entetes); i += 2 {
 		req.Header.Set(entetes[i], entetes[i+1])

@@ -31,7 +31,7 @@
 
 <div class="carte" id="nouveau">
 <h2>{{t "Nouveau sujet"}}</h2>
-<form method="post" action="{{$.Base}}/forum">
+<form method="post" action="{{$.Base}}/forum" enctype="multipart/form-data">
 <fieldset>
   <legend>{{t "Type"}}</legend>
   <label><input type="radio" name="genre" value="discussion"{{if ne $.F.genre "retour"}} checked{{end}}> {{t "Discussion"}}</label>
@@ -40,7 +40,8 @@
 <label for="forum-titre">{{t "Titre"}}</label>
 <input id="forum-titre" type="text" name="titre" maxlength="120" required value="{{$.F.titre}}">
 <label for="forum-texte">{{t "Message"}}</label>
-<textarea id="forum-texte" name="texte" rows="6" maxlength="4000" required placeholder="{{t "Un retour d'expérience : votre bateau, la navigation, ce qui a bien marché, ce qui manque."}}">{{$.F.texte}}</textarea>
+<textarea id="forum-texte" name="texte" rows="6" maxlength="4000" placeholder="{{t "Un retour d'expérience : votre bateau, la navigation, ce qui a bien marché, ce qui manque."}}">{{$.F.texte}}</textarea>
+{{template "forum-photos-champ" .}}
 <button type="submit">{{t "Publier"}}</button>
 </form>
 </div>

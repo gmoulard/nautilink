@@ -17,7 +17,8 @@ func TestRenduAcces(t *testing.T) {
 		`value="lea@exemple.org"`, `<label class="masque" for="motdepasse">Mot de passe</label>`, `autocomplete="current-password"`,
 		`class="oeil" type="button" data-cible="motdepasse" aria-label="Afficher le mot de passe" aria-pressed="false" hidden`,
 		"Rester connecté", `class="pleine" type="submit">Se connecter</button>`, "Mot de passe oublié ?", "Pas encore de compte ?",
-		"/nautilink/static/acces.js", `class="acces-vagues"`} {
+		"/nautilink/static/acces.js", `class="acces-vagues"`,
+		`<img src="/nautilink/static/badge-app-store-fr.svg" alt="NautiLink pour iPhone sur l&#39;App Store" height="40">`} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("connexion : %q absent", attendu)
 		}

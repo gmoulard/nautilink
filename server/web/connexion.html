@@ -40,6 +40,6 @@
 {{end}}
 <p class="acces-lien"><a class="lien" href="{{.Base}}/mot-de-passe-oublie">{{t "Mot de passe oublié ?"}}</a></p>
 {{if ne (printf "%v" .D) "verifie"}}<p class="acces-pied">{{t "Pas encore de compte ?"}} <a class="lien" href="{{.Base}}/inscription{{if .Retour}}?retour={{.Retour}}{{end}}">{{t "Créer un compte"}}</a></p>{{end}}
-<p class="acces-lien"><a class="lien" href="{{.Version.AppStore}}">{{t "NautiLink pour iPhone sur l'App Store"}}</a></p>
+<p class="acces-lien acces-badge"><a href="{{.Version.AppStore}}"><img src="{{.Base}}/static/badge-app-store-{{if eq langue "en"}}en{{else}}fr{{end}}.svg" alt="{{t "NautiLink pour iPhone sur l'App Store"}}" height="40"></a></p>
 {{template "acces-bas" .}}
 {{template "bas" .}}

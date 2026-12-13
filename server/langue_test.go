@@ -151,6 +151,13 @@ func TestPagesAnglaises(t *testing.T) {
 		}
 	}
 	b.Reset()
+	if err := pagesDe("en").ExecuteTemplate(&b, "connexion.html", &donneesPage{Base: "/nautilink", Langue: "en"}); err != nil {
+		t.Fatal(err)
+	}
+	if p := b.String(); !strings.Contains(p, `<img src="/nautilink/static/badge-app-store-en.svg" alt="NautiLink for iPhone on the App Store" height="40">`) {
+		t.Errorf("badge App Store anglais absent de la connexion : %s", p)
+	}
+	b.Reset()
 	if err := pagesDe("en").ExecuteTemplate(&b, "parametres.html", &donneesPage{Base: "/nautilink", Connecte: true, Langue: "en",
 		D: donneesParametres{Frequences: []choixFrequence{{60, frequenceDans("en", 60), true}}}}); err != nil {
 		t.Fatal(err)
