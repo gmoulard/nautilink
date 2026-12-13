@@ -1330,6 +1330,7 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
       navigateur.popUntil((r) => r.isFirst);
       messager.showSnackBar(SnackBar(content: Text(l.deleteAccountDone)));
     } catch (e) {
+      signalerEchecFournisseur(depot, e);
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
       if (mounted) setState(() => _occupe = false);

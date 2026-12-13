@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"net/mail"
 	"regexp"
@@ -267,7 +269,76 @@ func (a *app) accepterAvertissementSiBesoin(ctx context.Context, id, accepte, av
 // compte, avec la même acceptation de l'avertissement. L'adresse d'un compte
 // NautiLink existant y est rattachée si le fournisseur la garantit vérifiée,
 // sinon refusée (RG-CPT-11).
+// Chaque essai est écrit dans le journal du serveur (journalConnexionExterne).
 func (a *app) connexionExterne(ctx context.Context, r *http.Request, fournisseur, jeton, avertissement, nom string) (string, error) {
+	id, cause, err := a.connexionExterneSansJournal(ctx, r, fournisseur, jeton, avertissement, nom)
+	journalConnexionExterne(r, fournisseur, jeton, avertissement, a.verificateurs[fournisseur], id, cause, err)
+	return id, err
+}
+
+// journalConnexionExterne : une ligne par essai de connexion par Google ou
+// par Apple (application mobile ou Web) : issue, compte, et ce que dit le
+// jeton (lu sans vérification : émetteur, destinataire, sujet, adresse), pour
+// comprendre un refus sans le téléphone de l'utilisateur.
+func journalConnexionExterne(r *http.Request, fournisseur, jeton, avertissement string, v *verificateurIdentite, id string, cause, err error) {
+	canal := "Web"
+	if strings.Contains(r.URL.Path, "/v1/") {
+		canal = "application mobile"
+	}
+	var c struct {
+		Iss      string          `json:"iss"`
+		Aud      json.RawMessage `json:"aud"`
+		Azp      string          `json:"azp"`
+		Sub      string          `json:"sub"`
+		Email    string          `json:"email"`
+		Verifie  any             `json:"email_verified"`
+		Expire   int64           `json:"exp"`
+		Delivree int64           `json:"iat"`
+	}
+	lu := "illisible"
+	if p := strings.Split(jeton, "."); len(p) == 3 && decoderPartie(p[1], &c) == nil {
+		lu = fmt.Sprintf("émetteur %s, destinataire %s, azp %s, sujet %s, adresse %s (vérifiée : %v), délivré %s, expire %s",
+			c.Iss, c.Aud, c.Azp, c.Sub, c.Email, c.Verifie,
+			time.Unix(c.Delivree, 0).UTC().Format(time.RFC3339), time.Unix(c.Expire, 0).UTC().Format(time.RFC3339))
+	} else if jeton == "" {
+		lu = "absent"
+	}
+	issue := "réussie, compte " + id
+	switch {
+	case errors.Is(err, errAvertissement):
+		issue = "avertissement bêta à accepter (version reçue « " + avertissement + " »)"
+	case err != nil:
+		issue = "refusée : " + err.Error()
+		if cause != nil {
+			issue += " (" + cause.Error() + ")"
+		}
+	}
+	clients := []string{}
+	if v != nil {
+		clients = v.clients
+	}
+	log.Printf("connexion %s depuis %s (IP %s, %s) : %s ; jeton : %s ; clients attendus %v",
+		fournisseur, canal, adresseClient(r), r.UserAgent(), issue, lu, clients)
+}
+
+// connexionExterneSansJournal : connexion elle-même ; cause : raison
+// détaillée d'un jeton refusé, pour le journal seulement.
+func (a *app) connexionExterneSansJournal(ctx context.Context, r *http.Request, fournisseur, jeton, avertissement, nom string) (string, error, error) {
+	id, err := a.connexionExterneVerifiee(ctx, r, fournisseur, jeton, avertissement, nom)
+	var cause error
+	var refus *jetonRefuse
+	if errors.As(err, &refus) {
+		cause, err = refus.cause, errNonAuthentifie()
+	}
+	return id, cause, err
+}
+
+// jetonRefuse : jeton d'identité refusé par le vérificateur, avec sa raison.
+type jetonRefuse struct{ cause error }
+
+func (e *jetonRefuse) Error() string { return "jeton d'identité refusé : " + e.cause.Error() }
+
+func (a *app) connexionExterneVerifiee(ctx context.Context, r *http.Request, fournisseur, jeton, avertissement, nom string) (string, error) {
 	v, ok := a.verificateurs[fournisseur]
 	if !ok {
 		return "", &erreurAPI{http.StatusNotImplemented, "fournisseur_indisponible",
@@ -275,7 +346,7 @@ func (a *app) connexionExterne(ctx context.Context, r *http.Request, fournisseur
 	}
 	idt, err := v.verifier(ctx, jeton)
 	if err != nil {
-		return "", errNonAuthentifie()
+		return "", &jetonRefuse{err}
 	}
 	var id, version string
 	err = a.b.pool.QueryRow(ctx, `SELECT u.id, u.avertissement_version FROM identites_externes i
@@ -552,6 +623,38 @@ func (a *app) routesComptes(mux *http.ServeMux, v string) {
 			sessionJSON
 			Email string `json:"email"`
 		}{nouvelleSessionJSON(acces, renouv), email})
+		return nil
+	}))
+
+	// Échec de la connexion par Google ou par Apple sur le téléphone, avant
+	// tout appel à POST /v1/sessions (abandon, configuration refusée par
+	// Google) : le téléphone en envoie la raison, écrite dans le journal du
+	// serveur (RG-CPT-27). Sans compte ; 30 par heure et par adresse IP.
+	mux.HandleFunc("POST "+v+"/sessions/echecs-fournisseur", a.api(false, func(w http.ResponseWriter, r *http.Request, _ *session) error {
+		ip := adresseClient(r)
+		if attente := a.limEchecs.bloque(ip); attente > 0 {
+			return errTropDEssais(attente)
+		}
+		a.limEchecs.noter(ip)
+		var c struct{ Fournisseur, Code, Description, Version, Plateforme string }
+		if err := lireJSONTaille(r, &c, 8<<10); err != nil {
+			return err
+		}
+		court := func(t string) string {
+			t = strings.Map(func(r rune) rune {
+				if r < ' ' {
+					return ' '
+				}
+				return r
+			}, t)
+			if len([]rune(t)) > 300 {
+				t = string([]rune(t)[:300]) + "…"
+			}
+			return t
+		}
+		log.Printf("connexion %s sur le téléphone (IP %s, %s, application %s) : échec avant le serveur : code %q, %q",
+			court(c.Fournisseur), ip, court(c.Plateforme), court(c.Version), court(c.Code), court(c.Description))
+		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
 

@@ -1088,6 +1088,48 @@ abstract class AppLocalizations {
   /// **'Envoyer position'**
   String get sendPosition;
 
+  /// No description provided for @speedCourseButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse & cap'**
+  String get speedCourseButton;
+
+  /// No description provided for @speedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse'**
+  String get speedLabel;
+
+  /// No description provided for @courseLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Route'**
+  String get courseLabel;
+
+  /// No description provided for @knotsUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'nœuds'**
+  String get knotsUnit;
+
+  /// No description provided for @nightMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode nuit'**
+  String get nightMode;
+
+  /// No description provided for @dayMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode jour'**
+  String get dayMode;
+
+  /// No description provided for @backToMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour aux messages'**
+  String get backToMessages;
+
   /// No description provided for @positionSent.
   ///
   /// In fr, this message translates to:

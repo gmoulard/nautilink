@@ -189,6 +189,13 @@
   "demoStationary": "Démo : simuler 2 h sans bouger",
   "sinceStart": "Depuis le début",
   "sendPosition": "Envoyer position",
+  "speedCourseButton": "Vitesse & cap",
+  "speedLabel": "Vitesse",
+  "courseLabel": "Route",
+  "knotsUnit": "nœuds",
+  "nightMode": "Mode nuit",
+  "dayMode": "Mode jour",
+  "backToMessages": "Retour aux messages",
   "positionSent": "Position envoyée",
   "noteButton": "Note",
   "noteTitle": "Note",
@@ -333,6 +340,14 @@
   "continueGoogle": "Continuer avec Google",
   "continueApple": "Continuer avec Apple",
   "providerUnavailable": "Connexion par Google ou Apple : pas encore disponible.",
+  "loginProviderFailed": "La connexion par {fournisseur} n'a pas abouti ({raison}).",
+  "@loginProviderFailed": {
+    "description": "Échec de Google ou d'Apple sur le téléphone, avec la raison donnée (RG-CPT-27).",
+    "placeholders": {
+      "fournisseur": {"type": "String"},
+      "raison": {"type": "String"}
+    }
+  },
   "loginOffline": "Connexion impossible sans Internet.",
   "sessionExpired": "Votre session a expiré : reconnectez-vous.",
   "errorGeneric": "Le serveur n'a pas pu traiter la demande.",

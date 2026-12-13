@@ -17,11 +17,19 @@ import 'warning.dart';
 /// le message du serveur, dans la langue de l'utilisateur.
 String messageErreur(AppLocalizations l, Object e) => switch (e) {
   HorsConnexion() => l.loginOffline,
+  EchecFournisseur(fournisseur: final f, raison: final r) =>
+    l.loginProviderFailed(f == 'apple' ? 'Apple' : 'Google', r),
   ErreurApi(message: final m) when m.isNotEmpty => m,
   _ => l.errorGeneric,
 };
 
 DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
+
+/// Échec de Google ou d'Apple sur le téléphone : raison envoyée au journal du
+/// serveur (RG-CPT-27), sans attendre.
+void signalerEchecFournisseur(DepotReel depot, Object e) {
+  if (e is EchecFournisseur) depot.signalerEchecFournisseur(e);
+}
 
 /// « Hors connexion · données du … » (RG-COM-06), en pastille arrondie,
 /// seulement hors connexion. Le bandeau « Version bêta » qui la portait est
@@ -178,6 +186,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
       }
       await _apres();
     } catch (e) {
+      signalerEchecFournisseur(depot, e);
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
       if (mounted) setState(() => _occupe = false);

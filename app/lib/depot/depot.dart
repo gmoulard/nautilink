@@ -89,6 +89,37 @@ abstract class SourcePosition {
   /// écran éteint (service de premier plan, notification permanente). Le
   /// suivi s'arrête quand l'abonnement au flux est annulé.
   Stream<PositionGps> suivre(Duration frequence);
+
+  /// Vitesse et route au fond données par le GPS, environ chaque seconde tant
+  /// que le flux est écouté (écran « Vitesse & cap », RG-NAV-44) ; rien
+  /// sans autorisation de localisation.
+  Stream<VitesseRoute> vitesseRoute();
+}
+
+/// Vitesse et route au fond d'une position GPS (RG-NAV-44).
+class VitesseRoute {
+  const VitesseRoute({this.vitesseNoeuds, this.routeDegres});
+
+  /// Vitesse en nœuds ; vide si le GPS ne la donne pas.
+  final double? vitesseNoeuds;
+
+  /// Route au fond en degrés (0 à 359) ; vide si le GPS ne la donne pas ou si
+  /// le bateau va trop lentement pour qu'elle ait un sens.
+  final double? routeDegres;
+
+  /// Vitesse en dessous de laquelle la route n'est pas affichée : à l'arrêt,
+  /// la route donnée par le GPS est aléatoire.
+  static const vitesseMiniRoute = 0.5;
+
+  /// Depuis les valeurs du GPS : vitesse en m/s, route en degrés, négatives
+  /// quand le GPS ne les connaît pas.
+  factory VitesseRoute.depuisGps(double metresParSeconde, double degres) {
+    final v = metresParSeconde >= 0 ? metresParSeconde * 3600 / 1852 : null;
+    final r = degres >= 0 && v != null && v >= vitesseMiniRoute
+        ? degres % 360
+        : null;
+    return VitesseRoute(vitesseNoeuds: v, routeDegres: r);
+  }
 }
 
 /// Dépôt de données de l'application : navigations, bateaux, contacts,

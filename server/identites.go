@@ -69,7 +69,7 @@ func (v *verificateurIdentite) verifier(ctx context.Context, jeton string) (iden
 	var id identiteExterne
 	parties := strings.Split(jeton, ".")
 	if len(parties) != 3 {
-		return id, errJetonIdentite
+		return id, fmt.Errorf("%w : %d parties au lieu de 3", errJetonIdentite, len(parties))
 	}
 	var entete struct{ Alg, Kid string }
 	if err := decoderPartie(parties[0], &entete); err != nil || entete.Alg != "RS256" {
@@ -85,7 +85,7 @@ func (v *verificateurIdentite) verifier(ctx context.Context, jeton string) (iden
 	}
 	h := sha256.Sum256([]byte(parties[0] + "." + parties[1]))
 	if rsa.VerifyPKCS1v15(cle, crypto.SHA256, h[:], signature) != nil {
-		return id, errJetonIdentite
+		return id, fmt.Errorf("%w : signature fausse", errJetonIdentite)
 	}
 	var r struct {
 		Iss           string          `json:"iss"`
@@ -116,8 +116,16 @@ func (v *verificateurIdentite) verifier(ctx context.Context, jeton string) (iden
 	if v.maint != nil {
 		maint = v.maint
 	}
-	if !accepte || !slices.Contains(v.emetteurs, r.Iss) || r.Sub == "" || maint().Unix() > r.Exp {
-		return id, errJetonIdentite
+	// Raison précise pour le journal (journalConnexionExterne, verifierNonce).
+	switch {
+	case !accepte:
+		return id, fmt.Errorf("%w : destinataire %s absent des clients attendus", errJetonIdentite, r.Aud)
+	case !slices.Contains(v.emetteurs, r.Iss):
+		return id, fmt.Errorf("%w : émetteur %q inattendu", errJetonIdentite, r.Iss)
+	case r.Sub == "":
+		return id, fmt.Errorf("%w : sujet absent", errJetonIdentite)
+	case maint().Unix() > r.Exp:
+		return id, fmt.Errorf("%w : expiré le %s", errJetonIdentite, time.Unix(r.Exp, 0).UTC().Format(time.RFC3339))
 	}
 	// Apple écrit email_verified en texte ("true"), Google en booléen.
 	verifie := r.EmailVerified == true || r.EmailVerified == "true"

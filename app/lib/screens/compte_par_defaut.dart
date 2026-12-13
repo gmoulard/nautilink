@@ -371,6 +371,7 @@ class _ProtegerCompteScreenState extends State<ProtegerCompteScreen> {
             : messageErreur(l, e),
       );
     } catch (e) {
+      signalerEchecFournisseur(d, e);
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
       if (mounted) setState(() => _occupe = false);

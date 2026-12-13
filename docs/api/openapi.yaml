@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.26
+  version: 0.2.27
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -304,6 +304,29 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Erreur'}
+  /v1/sessions/echecs-fournisseur:
+    post:
+      tags: [Comptes]
+      summary: 'Signaler un échec de la connexion par Google ou par Apple sur le téléphone, avant tout appel à POST /v1/sessions (RG-CPT-27).'
+      description: 'Écrit dans le journal du serveur ; rien n''est gardé en base. Sans compte ; 30 par heure et par adresse IP.'
+      security: []
+      x-regles: [RG-CPT-27]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fournisseur: {type: string, enum: [google, apple]}
+                code: {type: string, description: 'Code d''erreur du fournisseur (par exemple « canceled »).'}
+                description: {type: string, description: 'Description donnée par le fournisseur.'}
+                version: {type: string, description: 'Version de l''application.'}
+                plateforme: {type: string, description: 'android ou iOS.'}
+      responses:
+        '204': {description: 'Écrit dans le journal.'}
+        '400': {description: 'Corps illisible.'}
+        '429': {description: 'Trop d''envois depuis cette adresse IP.'}
   /v1/sessions/renouvellement:
     post:
       tags: [Comptes]

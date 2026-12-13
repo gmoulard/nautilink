@@ -274,4 +274,14 @@ class PositionsDemo implements SourcePosition {
   /// La démonstration simule ses positions sans suivi.
   @override
   Stream<PositionGps> suivre(Duration frequence) => const Stream.empty();
+
+  /// Vitesse et route du parcours simulé, chaque seconde.
+  @override
+  Stream<VitesseRoute> vitesseRoute() => Stream.periodic(
+    const Duration(seconds: 1),
+    (i) => VitesseRoute(
+      vitesseNoeuds: 5.5 + (i % 7) / 10,
+      routeDegres: (128 + i % 5).toDouble(),
+    ),
+  );
 }

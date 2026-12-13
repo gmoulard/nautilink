@@ -259,6 +259,8 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 		adresseRetour, _ := url.QueryUnescape(parties[2])
 		adresseRetour = a.retourSur(adresseRetour)
 		if r.FormValue("error") != "" || r.FormValue("code") == "" {
+			log.Printf("connexion %s depuis le Web (IP %s) : annulée chez le fournisseur : erreur %q %q, code reçu : %t",
+				f.nom, adresseClient(r), r.FormValue("error"), r.FormValue("error_description"), r.FormValue("code") != "")
 			suite(connexionEnAttente{retour: adresseRetour, erreur: "Connexion par " + f.libelle + " annulée."})
 			return
 		}

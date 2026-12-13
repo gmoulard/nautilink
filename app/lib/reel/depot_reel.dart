@@ -14,6 +14,7 @@ import 'compte.dart';
 import 'conduite.dart';
 import 'file_attente.dart';
 import 'gps.dart';
+import 'identites.dart';
 import 'lecture_fichier.dart';
 import 'medias.dart';
 import 'notifications.dart';
@@ -1046,6 +1047,29 @@ class DepotReel extends Depot {
       _emailDuJeton(jetonIdentite) ?? '$fournisseur:compte',
     );
     await _absorber(parDefaut);
+  }
+
+  /// Échec de Google ou d'Apple sur le téléphone, envoyé au journal du
+  /// serveur (`POST /v1/sessions/echecs-fournisseur`, RG-CPT-27) ; une
+  /// erreur d'envoi est ignorée, sans faire attendre l'écran.
+  void signalerEchecFournisseur(EchecFournisseur e) =>
+      unawaited(_signalerEchecFournisseur(e));
+
+  Future<void> _signalerEchecFournisseur(EchecFournisseur e) async {
+    try {
+      await api.appel(
+        'POST',
+        '/v1/sessions/echecs-fournisseur',
+        authentifie: false,
+        json: {
+          'fournisseur': e.fournisseur,
+          'code': e.code,
+          'description': e.description,
+          'version': versionApplication,
+          'plateforme': defaultTargetPlatform.name,
+        },
+      );
+    } catch (_) {}
   }
 
   /// Adresse e-mail lue dans le jeton d'identité, pour reconnaître un

@@ -17,6 +17,9 @@ class PositionsIndisponibles implements SourcePosition {
 
   @override
   Stream<PositionGps> suivre(Duration frequence) => const Stream.empty();
+
+  @override
+  Stream<VitesseRoute> vitesseRoute() => const Stream.empty();
 }
 
 /// GPS du téléphone (paquet `geolocator`) : fonctionne sans Internet ni réseau
@@ -152,5 +155,28 @@ class GpsTelephone implements SourcePosition {
       },
     );
     return c.stream;
+  }
+
+  /// Position demandée chaque seconde, à l'écran (RG-NAV-44) : le flux de
+  /// [suivre] est partagé par `geolocator` à la fréquence de la navigation,
+  /// trop lente pour un affichage en direct. Le GPS, déjà allumé, répond vite.
+  @override
+  Stream<VitesseRoute> vitesseRoute() async* {
+    if (!await _autorisee(true)) return;
+    while (true) {
+      try {
+        final p = await Geolocator.getCurrentPosition(
+          locationSettings: LocationSettings(
+            accuracy: LocationAccuracy.bestForNavigation,
+            timeLimit: delaiAcquisition,
+          ),
+        );
+        _derniere = _depuis(p);
+        yield VitesseRoute.depuisGps(p.speed, p.heading);
+      } catch (e) {
+        debugPrint('Vitesse et route : $e');
+      }
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
   }
 }

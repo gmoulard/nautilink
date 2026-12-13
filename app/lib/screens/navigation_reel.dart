@@ -26,6 +26,7 @@ import 'dashboard.dart' show SeaMap;
 import 'home.dart';
 import 'navigation.dart';
 import 'suivi_reel.dart';
+import 'vitesse_cap.dart';
 
 /// Écrans de la navigation de la vraie application (D-127) : mêmes écrans que
 /// la démonstration (`navigation.dart`), branchés sur le serveur par
@@ -1272,16 +1273,41 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     final c = depot.conduite;
     final medias = depot.medias;
     return [
-      FilledButton.icon(
-        icon: const Icon(Icons.my_location),
-        label: Text(l.sendPosition),
-        onPressed: envoi
-            ? null
-            : () => _envoyer(
-                l.positionSent,
-                'position_manuelle',
-                c.positionManuelle,
+      Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.my_location),
+              label: Text(l.sendPosition),
+              onPressed: envoi
+                  ? null
+                  : () => _envoyer(
+                      l.positionSent,
+                      'position_manuelle',
+                      c.positionManuelle,
+                    ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // RG-NAV-44 : vitesse et route en direct, mode nuit.
+          Expanded(
+            child: FilledButton.icon(
+              key: const Key('vitesse-cap'),
+              icon: const Icon(Icons.speed),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l.speedCourseButton, maxLines: 1),
               ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      VitesseCapScreen(positions: depot.positions),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       const SizedBox(height: 12),
       Row(

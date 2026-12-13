@@ -570,6 +570,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendPosition => 'Envoyer position';
 
   @override
+  String get speedCourseButton => 'Vitesse & cap';
+
+  @override
+  String get speedLabel => 'Vitesse';
+
+  @override
+  String get courseLabel => 'Route';
+
+  @override
+  String get knotsUnit => 'nœuds';
+
+  @override
+  String get nightMode => 'Mode nuit';
+
+  @override
+  String get dayMode => 'Mode jour';
+
+  @override
+  String get backToMessages => 'Retour aux messages';
+
+  @override
   String get positionSent => 'Position envoyée';
 
   @override

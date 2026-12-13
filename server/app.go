@@ -29,6 +29,7 @@ type app struct {
 	limInscription    *limiteur
 	limParDefaut      *limiteur // RG-CPT-18 : créations de comptes par défaut par IP
 	limEnvoi          *limiteur
+	limEchecs         *limiteur // échecs de connexion signalés par le téléphone, par IP
 
 	verificateurs map[string]*verificateurIdentite
 
@@ -69,6 +70,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		limInscription:    nouveauLimiteur(10, time.Hour),
 		limParDefaut:      nouveauLimiteur(maxCreationsParDefautParIP, 24*time.Hour),
 		limEnvoi:          nouveauLimiteur(5, time.Hour),
+		limEchecs:         nouveauLimiteur(30, time.Hour),
 		verificateurs:     nouveauxVerificateurs(cfg),
 		fournisseursWeb:   fournisseursWebDe(cfg),
 		maintenant:        time.Now,
