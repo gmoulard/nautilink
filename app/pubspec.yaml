@@ -94,6 +94,9 @@ flutter:
     # Fond de tous les écrans de la vraie application et bandeau de l'accueil et de la connexion
     # (copie réduite de docs/assets/canetteMer.png, 2026-11-30).
     - assets/canette-mer.jpg
+    # Logos officiels de Google et d'Apple, boutons de connexion (RG-CPT-02, RG-CPT-11).
+    - assets/identites/google.png
+    - assets/identites/apple.png
     # Mémo sécurité en mer, tiré de la section #securite de site/index.html par outils/copier-memo.sh (RG-SOS-22, D-192).
     - assets/memo/securite.html
     # Mémo en anglais, tiré de site/en/index.html (RG-PRM-09, D-231).

@@ -9,6 +9,7 @@ import '../reel/identites.dart';
 import '../theme.dart';
 import 'compte_par_defaut.dart';
 import 'langue.dart';
+import 'logo_identite.dart';
 import 'pied.dart';
 import 'warning.dart';
 
@@ -314,7 +315,10 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                           onPressed: _occupe || !identites.google
                               ? null
                               : () => _seConnecterPar('google'),
-                          icon: const Icon(Icons.account_circle_outlined),
+                          icon: LogoIdentite(
+                            'google',
+                            actif: !_occupe && identites.google,
+                          ),
                           label: Text(l.continueGoogle),
                         ),
                         if (identites.apple || !identites.google) ...[
@@ -324,7 +328,10 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                             onPressed: _occupe || !identites.apple
                                 ? null
                                 : () => _seConnecterPar('apple'),
-                            icon: const Icon(Icons.apple),
+                            icon: LogoIdentite(
+                              'apple',
+                              actif: !_occupe && identites.apple,
+                            ),
                             label: Text(l.continueApple),
                           ),
                         ],

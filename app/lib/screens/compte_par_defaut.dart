@@ -7,6 +7,7 @@ import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
 import '../theme.dart';
 import 'connexion.dart';
+import 'logo_identite.dart';
 import 'pied.dart';
 import 'warning.dart';
 
@@ -447,7 +448,10 @@ class _ProtegerCompteScreenState extends State<ProtegerCompteScreen> {
                 onPressed: _occupe || !identites.google
                     ? null
                     : () => _proteger(fournisseur: 'google'),
-                icon: const Icon(Icons.account_circle_outlined),
+                icon: LogoIdentite(
+                  'google',
+                  actif: !_occupe && identites.google,
+                ),
                 label: Text(l.continueGoogle),
               ),
               if (identites.apple) ...[
@@ -456,7 +460,7 @@ class _ProtegerCompteScreenState extends State<ProtegerCompteScreen> {
                   onPressed: _occupe
                       ? null
                       : () => _proteger(fournisseur: 'apple'),
-                  icon: const Icon(Icons.apple),
+                  icon: LogoIdentite('apple', actif: !_occupe),
                   label: Text(l.continueApple),
                 ),
               ],
