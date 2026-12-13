@@ -490,7 +490,7 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 			enLangue(l, "Ce lien est valable un mois.", "This link is valid for one month."),
 			enLangue(l, "Si vous ne connaissez pas cette personne, ignorez cet e-mail.", "If you do not know this person, ignore this e-mail.")},
 			desabonnement: lienDesabonnement(a.cfg.AdressePublique, l)}
-		a.mettreEnFile(*k.Email, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom)), m.texte(), m.html(), &i.ID)
+		a.mettreEnFile(*k.Email, nil, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom)), m.texte(), m.html(), &i.ID)
 		ln := p.Langue
 		porteeNav := enLangue(ln, "toutes vos navigations, présentes et futures", "all your trips, present and future")
 		if *k.Perimetre == "navigation" {

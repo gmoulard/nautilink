@@ -57,6 +57,7 @@ type messageNL struct {
 	suite         []string    // lignes après le tableau (journal de bord)
 	lien          string      // page de la navigation dans NautiLink
 	desabonnement string      // page « Comment se désabonner »
+	copie         []string    // adresses en copie (Cc), qui reçoivent aussi les réponses
 }
 
 // texte : version en texte brut, toujours jointe.
@@ -293,7 +294,7 @@ func (a *app) envoyerMessage(dest, sujet string, m messageNL) {
 	if m.desabonnement == "" {
 		m.desabonnement = lienDesabonnement(a.cfg.AdressePublique, m.langue)
 	}
-	a.mettreEnFile(dest, sujet, m.texte(), m.html(), nil)
+	a.mettreEnFile(dest, m.copie, sujet, m.texte(), m.html(), nil)
 }
 
 // enQuotedPrintable : partie codée en quoted-printable (lignes courtes,

@@ -37,6 +37,20 @@ func TestAbonnementsAdmin(t *testing.T) {
 	if !actif(jMarin) {
 		t.Fatal("abonnement offert non actif")
 	}
+	// E-mail bilingue au compte, en copie aux administrateurs (D-316).
+	e.courrier.mu.Lock()
+	var offert *courrierRecu
+	for i := range e.courrier.recus {
+		if c := &e.courrier.recus[i]; c.A == "marin@exemple.org" && strings.Contains(c.Sujet, "abonnement offert") {
+			offert = c
+		}
+	}
+	e.courrier.mu.Unlock()
+	if offert == nil || len(offert.Copie) != 1 || offert.Copie[0] != "admin@exemple.org" ||
+		!strings.Contains(offert.Texte, lienTesteurPlay) || !strings.Contains(offert.Texte, lienAppStore) ||
+		!strings.Contains(offert.Texte, "Comme promis") || !strings.Contains(offert.Texte, "As promised") {
+		t.Fatalf("e-mail de l'abonnement offert : %+v", offert)
+	}
 	if rec := n.envoyer("POST", fiche+"/abonnement", map[string]string{"action": "offrir"}); rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("offrir deux fois : %d", rec.Code)
 	}

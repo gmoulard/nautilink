@@ -576,6 +576,9 @@ var migrations = []string{
 	CREATE INDEX sms_serveur_a_envoyer ON sms_serveur (cree_le) WHERE statut = 'a_envoyer';
 	CREATE INDEX sms_serveur_navigation ON sms_serveur (navigation_id);
 	CREATE INDEX sms_serveur_date ON sms_serveur (cree_le DESC);`,
+	// 37 — RG-ADM-09, D-316 : adresses en copie (Cc) d'un e-mail de la file
+	// (e-mail de l'abonnement offert, en copie aux administrateurs).
+	`ALTER TABLE emails_a_envoyer ADD COLUMN copie text[] NOT NULL DEFAULT '{}';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

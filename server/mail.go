@@ -36,7 +36,7 @@ func smtpDeConfig(cfg config) reglageSMTP {
 
 // envoyerMail : envoi avec le réglage des variables (commande mail-essai).
 func envoyerMail(cfg config, a, sujet, texte string) error {
-	return envoyerSMTP(smtpDeConfig(cfg), a, sujet, texte, "")
+	return envoyerSMTP(smtpDeConfig(cfg), a, nil, sujet, texte, "")
 }
 
 const delaiSMTP = 20 * time.Second
@@ -140,13 +140,16 @@ func verifierSMTP(r reglageSMTP) error {
 }
 
 // envoyerSMTP : un e-mail (utf-8), texte brut et HTML ; html vide : HTML
-// fabriqué depuis le texte.
-func envoyerSMTP(r reglageSMTP, a, sujet, texte, html string) error {
+// fabriqué depuis le texte ; copie : adresses en copie (Cc), qui reçoivent
+// aussi les réponses (Reply-To).
+func envoyerSMTP(r reglageSMTP, a string, copie []string, sujet, texte, html string) error {
 	if r.Hote == "" {
 		return errors.New("serveur d'envoi des e-mails non réglé (NAUTILINK_SMTP_HOTE ou espace administrateur)")
 	}
-	if strings.ContainsAny(a, "\r\n<>") || !strings.Contains(a, "@") {
-		return fmt.Errorf("adresse invalide : %q", a)
+	for _, x := range append([]string{a}, copie...) {
+		if strings.ContainsAny(x, "\r\n<>,") || !strings.Contains(x, "@") {
+			return fmt.Errorf("adresse invalide : %q", x)
+		}
 	}
 	if strings.ContainsAny(r.Expediteur, "\r\n<>") || !strings.Contains(r.Expediteur, "@") {
 		return fmt.Errorf("expéditeur invalide : %q", r.Expediteur)
@@ -159,14 +162,16 @@ func envoyerSMTP(r reglageSMTP, a, sujet, texte, html string) error {
 	if err := c.Mail(r.Expediteur); err != nil {
 		return err
 	}
-	if err := c.Rcpt(a); err != nil {
-		return err
+	for _, x := range append([]string{a}, copie...) {
+		if err := c.Rcpt(x); err != nil {
+			return err
+		}
 	}
 	w, err := c.Data()
 	if err != nil {
 		return err
 	}
-	if _, err := w.Write([]byte(messageMail(r.Expediteur, a, sujet, texte, html))); err != nil {
+	if _, err := w.Write([]byte(messageMail(r.Expediteur, a, copie, sujet, texte, html))); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
@@ -179,8 +184,8 @@ func envoyerSMTP(r reglageSMTP, a, sujet, texte, html string) error {
 // joint, et version HTML avec le logo NautiLink en image jointe au message
 // (cid, sans téléchargement d'image externe), chacune avec le pied de page
 // et le lien vers le site (mail_html.go, RG-NOT-10) ; html vide : HTML
-// fabriqué depuis le texte.
-func messageMail(de, a, sujet, texte, html string) string {
+// fabriqué depuis le texte ; copie : en-têtes Cc et Reply-To.
+func messageMail(de, a string, copie []string, sujet, texte, html string) string {
 	if html == "" {
 		html = htmlMail(texte)
 	}
@@ -189,8 +194,12 @@ func messageMail(de, a, sujet, texte, html string) string {
 	alt, rel := frontiereMail(), frontiereMail()
 	var m strings.Builder
 	m.WriteString("From: NautiLink <" + de + ">\r\n" +
-		"To: " + a + "\r\n" +
-		"Subject: " + mime.QEncoding.Encode("utf-8", sujet) + "\r\n" +
+		"To: " + a + "\r\n")
+	if len(copie) > 0 {
+		m.WriteString("Cc: " + strings.Join(copie, ", ") + "\r\n" +
+			"Reply-To: " + strings.Join(copie, ", ") + "\r\n")
+	}
+	m.WriteString("Subject: " + mime.QEncoding.Encode("utf-8", sujet) + "\r\n" +
 		"Date: " + time.Now().Format(time.RFC1123Z) + "\r\n" +
 		"Message-ID: <" + hex.EncodeToString(id) + "@" + nomMachineSMTP(de) + ">\r\n" +
 		"MIME-Version: 1.0\r\n" +

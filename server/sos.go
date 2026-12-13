@@ -515,7 +515,7 @@ func (a *app) emailsSosSuite(ctx context.Context, adresse, id string, d donneesS
 		if deja[strings.ToLower(dest)] {
 			return
 		}
-		if err := a.envoyer(dest, sujet, m.texte(), m.html()); err != nil {
+		if err := a.envoyer(dest, nil, sujet, m.texte(), m.html()); err != nil {
 			if premiere == nil {
 				premiere = fmt.Errorf("%s : %w", dest, err)
 			}

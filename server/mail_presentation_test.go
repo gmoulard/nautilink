@@ -133,7 +133,7 @@ func TestEmailIncident(t *testing.T) {
 		t.Fatalf("incident : %d %v", code, r)
 	}
 	e.courrier.mu.Lock()
-	recus := append([]struct{ A, Sujet, Texte, HTML string }{}, e.courrier.recus[n0:]...)
+	recus := append([]courrierRecu{}, e.courrier.recus[n0:]...)
 	e.courrier.mu.Unlock()
 	if len(recus) != 2 {
 		t.Fatalf("e-mails de l'incident : %d, 2 attendus (ami et copie) : %+v", len(recus), recus)

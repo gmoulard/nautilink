@@ -21,7 +21,7 @@ var canauxAbonnement = []string{"stripe", "google_play", "app_store", "administr
 
 func init() {
 	libellesCanal["administration"] = "offert par l'équipe NautiLink"
-	messagesAdmin["abonnement-offert"] = "Abonnement offert pour 10 ans."
+	messagesAdmin["abonnement-offert"] = "Abonnement offert pour 10 ans ; e-mail envoyé au compte (s'il a une adresse), en copie aux administrateurs."
 	messagesAdmin["abonnement-termine"] = "Abonnement terminé : le compte est revenu en version gratuite."
 }
 
@@ -83,7 +83,46 @@ func (a *app) offrirAbonnement(ctx context.Context, utilisateur string) (champs,
 	if err := a.enregistrerAbonnement(ctx, utilisateur, "administration", t, fin, ""); err != nil {
 		return nil, err
 	}
+	if p, err := a.profil(ctx, utilisateur); err == nil {
+		a.envoyerAbonnementOffert(p.Email)
+	}
 	return champs{"canal": enJSON("administration"), "debut": enJSON(t), "fin": enJSON(fin)}, nil
+}
+
+// Liens de l'e-mail de l'abonnement offert (D-316).
+const (
+	lienTesteurPlay = "https://play.google.com/apps/testing/fr.nautilink.nautilink"
+	lienPlay        = "https://play.google.com/store/apps/details?id=fr.nautilink.nautilink"
+	lienAppStore    = "https://apps.apple.com/app/nautilink/id6840381632"
+)
+
+// texteAbonnementOffert : e-mail envoyé au compte à qui un abonnement est
+// offert (RG-ADM-09, D-316) : français puis anglais, liens d'installation
+// Android (testeur puis Google Play) et iPhone (App Store), signé Guillaume.
+var texteAbonnementOffert = []string{
+	"Bonjour,",
+	"Merci beaucoup de vos tests et de votre prochain usage de NautiLink. Comme promis, je vous offre l'application gratuitement.",
+	"Côté Android, pour télécharger l'application, les 2 liens à ouvrir, dans l'ordre, sur votre téléphone Android :",
+	"1. Devenir testeur :\n" + lienTesteurPlay + "\nTouchez « Devenir testeur ».",
+	"2. Installer l'application :\n" + lienPlay + "\nTouchez « Installer », puis démarrez NautiLink !",
+	"Côté Apple, pour télécharger l'application : pas besoin de période d'essai ni de m'envoyer votre adresse, l'application est déjà sur l'App Store. Installez-la directement ici :\n" + lienAppStore,
+	"Guillaume\n06 30 51 40 19",
+	"— English —",
+	"Hello,",
+	"Thank you very much for testing NautiLink and for using it soon. As promised, I am giving you the app for free.",
+	"On Android, to download the app, open these 2 links, in this order, on your Android phone:",
+	"1. Become a tester:\n" + lienTesteurPlay + "\nTap “Become a tester”.",
+	"2. Install the app:\n" + lienPlay + "\nTap “Install”, then start NautiLink!",
+	"On Apple, to download the app: no trial period needed and no need to send me your address, the app is already on the App Store. Install it directly here:\n" + lienAppStore,
+	"Guillaume\n+33 6 30 51 40 19",
+}
+
+// envoyerAbonnementOffert : e-mail bilingue au compte, en copie (Cc, et
+// adresse de réponse) aux administrateurs (NAUTILINK_ADMINS). Compte sans
+// adresse (compte par défaut, RG-CPT-18) : rien n'est envoyé.
+func (a *app) envoyerAbonnementOffert(email string) {
+	a.envoyerMessage(email, "NautiLink : votre abonnement offert / your free subscription",
+		messageNL{langue: "fr", gras: texteAbonnementOffert, copie: a.cfg.Admins})
 }
 
 // terminerAbonnement : fin posée à maintenant ; le compte revient aussitôt en

@@ -18,7 +18,7 @@ import (
 type app struct {
 	cfg           config
 	b             *base
-	envoyer       func(a, sujet, texte, html string) error
+	envoyer       func(a string, copie []string, sujet, texte, html string) error
 	mailSynchrone bool // tests : e-mails envoyés avant la réponse
 	// verifSMTP : vérification d'un serveur d'envoi (RG-ADM-11) ; remplacée
 	// par les essais.
@@ -76,8 +76,8 @@ func nouvelleApp(cfg config, b *base) *app {
 		hits:              &compteurHits{},
 	}
 	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
-	a.envoyer = func(dest, sujet, texte, html string) error {
-		return envoyerSMTP(a.reglageSMTPEnService(), dest, sujet, texte, html)
+	a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
+		return envoyerSMTP(a.reglageSMTPEnService(), dest, copie, sujet, texte, html)
 	}
 	a.verifSMTP = verifierSMTP
 	a.achats = nouveauxAchats(cfg)
