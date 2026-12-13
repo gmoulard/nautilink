@@ -275,13 +275,14 @@ class PositionsDemo implements SourcePosition {
   @override
   Stream<PositionGps> suivre(Duration frequence) => const Stream.empty();
 
-  /// Vitesse et route du parcours simulé, chaque seconde.
+  /// Vitesse (environ 5,5 nœuds) et route du parcours simulé, chaque seconde.
   @override
-  Stream<VitesseRoute> vitesseRoute() => Stream.periodic(
+  Stream<MesureVitesse> mesuresVitesse() => Stream.periodic(
     const Duration(seconds: 1),
-    (i) => VitesseRoute(
-      vitesseNoeuds: 5.5 + (i % 7) / 10,
-      routeDegres: (128 + i % 5).toDouble(),
+    (i) => MesureVitesse(
+      heure: DateTime.now(),
+      metresParSeconde: 2.83 + (i % 7 - 3) * 0.05,
+      degres: (128 + i % 5).toDouble(),
     ),
   );
 }

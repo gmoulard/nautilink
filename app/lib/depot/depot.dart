@@ -90,36 +90,56 @@ abstract class SourcePosition {
   /// suivi s'arrête quand l'abonnement au flux est annulé.
   Stream<PositionGps> suivre(Duration frequence);
 
-  /// Vitesse et route au fond données par le GPS, environ chaque seconde tant
-  /// que le flux est écouté (écran « Vitesse & cap », RG-NAV-44) ; rien
-  /// sans autorisation de localisation.
-  Stream<VitesseRoute> vitesseRoute();
+  /// Mesures brutes du GPS (vitesse, route, précisions), environ chaque
+  /// seconde tant que le flux est écouté, pour l'écran « Vitesse & cap »
+  /// (RG-NAV-44), qui les filtre ; rien sans autorisation de localisation.
+  Stream<MesureVitesse> mesuresVitesse();
 }
 
-/// Vitesse et route au fond d'une position GPS (RG-NAV-44).
+/// Mesure brute du GPS pour la vitesse et la route (RG-NAV-44) : valeurs du
+/// GPS telles quelles, négatives ou vides quand il ne les connaît pas.
+class MesureVitesse {
+  const MesureVitesse({
+    required this.heure,
+    required this.metresParSeconde,
+    required this.degres,
+    this.latitude,
+    this.longitude,
+    this.precisionMetres,
+    this.precisionVitesse,
+  });
+
+  /// Heure d'acquisition par le GPS : deux mesures à la même heure sont la
+  /// même mesure.
+  final DateTime heure;
+
+  /// Vitesse mesurée par le GPS (effet Doppler), en m/s ; négative si
+  /// inconnue.
+  final double metresParSeconde;
+
+  /// Route au fond, en degrés ; négative si inconnue.
+  final double degres;
+
+  final double? latitude;
+  final double? longitude;
+
+  /// Précision de la position, en mètres.
+  final double? precisionMetres;
+
+  /// Précision de la vitesse, en m/s ; nulle, négative ou vide si inconnue.
+  final double? precisionVitesse;
+}
+
+/// Vitesse et route affichées par l'écran « Vitesse & cap » (RG-NAV-44).
 class VitesseRoute {
   const VitesseRoute({this.vitesseNoeuds, this.routeDegres});
 
-  /// Vitesse en nœuds ; vide si le GPS ne la donne pas.
+  /// Vitesse en nœuds ; vide tant qu'aucune mesure n'est retenue.
   final double? vitesseNoeuds;
 
-  /// Route au fond en degrés (0 à 359) ; vide si le GPS ne la donne pas ou si
-  /// le bateau va trop lentement pour qu'elle ait un sens.
+  /// Route au fond en degrés (0 à 360 exclu) ; vide si inconnue ou si le
+  /// bateau va trop lentement pour qu'elle ait un sens.
   final double? routeDegres;
-
-  /// Vitesse en dessous de laquelle la route n'est pas affichée : à l'arrêt,
-  /// la route donnée par le GPS est aléatoire.
-  static const vitesseMiniRoute = 0.5;
-
-  /// Depuis les valeurs du GPS : vitesse en m/s, route en degrés, négatives
-  /// quand le GPS ne les connaît pas.
-  factory VitesseRoute.depuisGps(double metresParSeconde, double degres) {
-    final v = metresParSeconde >= 0 ? metresParSeconde * 3600 / 1852 : null;
-    final r = degres >= 0 && v != null && v >= vitesseMiniRoute
-        ? degres % 360
-        : null;
-    return VitesseRoute(vitesseNoeuds: v, routeDegres: r);
-  }
 }
 
 /// Dépôt de données de l'application : navigations, bateaux, contacts,

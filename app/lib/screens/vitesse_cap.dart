@@ -1,42 +1,73 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/filtre_vitesse.dart';
 
 /// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse en nœuds sur une
 /// moitié de l'écran, la route au fond en degrés sur l'autre, rafraîchies en
-/// direct par le GPS. Un petit bouton rouge passe en mode nuit (fond noir,
-/// gros chiffres rouges) et revient au mode jour ; « Retour aux messages »
-/// ramène à l'écran de navigation.
+/// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320). Un petit
+/// bouton rouge passe en mode nuit (fond noir, gros chiffres rouges) et
+/// revient au mode jour ; « Retour aux messages »
+/// ramène à l'écran de navigation. L'écran reste allumé tant qu'il est
+/// ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
-  const VitesseCapScreen({super.key, required this.positions});
+  const VitesseCapScreen({
+    super.key,
+    required this.positions,
+    this.ecranAllume = garderEcranAllume,
+  });
 
   final SourcePosition positions;
 
+  /// Garde l'écran allumé (vrai) ou le rend à la mise en veille habituelle
+  /// (faux) ; remplacé dans les essais.
+  final Future<void> Function(bool) ecranAllume;
+
   @override
   State<VitesseCapScreen> createState() => _VitesseCapScreenState();
+}
+
+/// Écran gardé allumé tant que « Vitesse & cap » est ouvert (RG-NAV-44) ;
+/// un refus du système n'empêche pas l'affichage.
+Future<void> garderEcranAllume(bool allume) async {
+  try {
+    await WakelockPlus.toggle(enable: allume);
+  } catch (e) {
+    debugPrint('Écran gardé allumé : $e');
+  }
 }
 
 /// Rouge du mode nuit : lisible dans le noir sans éblouir.
 const rougeNuit = Color(0xFFE00000);
 
 class _VitesseCapScreenState extends State<VitesseCapScreen> {
-  StreamSubscription<VitesseRoute>? _abonnement;
-  VitesseRoute? _valeur;
+  StreamSubscription<MesureVitesse>? _abonnement;
+  final _filtre = FiltreVitesseRoute();
+  Timer? _horloge;
   bool _nuit = false;
 
   @override
   void initState() {
     super.initState();
-    _abonnement = widget.positions.vitesseRoute().listen(
-      (v) => setState(() => _valeur = v),
+    unawaited(widget.ecranAllume(true));
+    _abonnement = widget.positions.mesuresVitesse().listen(
+      (m) => setState(() => _filtre.ajouter(m)),
+    );
+    // Chaque seconde : sans mesure récente (GPS perdu), « — ».
+    _horloge = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
     );
   }
 
   @override
   void dispose() {
+    unawaited(widget.ecranAllume(false));
+    _horloge?.cancel();
     _abonnement?.cancel();
     super.dispose();
   }
@@ -47,8 +78,9 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final theme = Theme.of(context);
     final fond = _nuit ? Colors.black : theme.colorScheme.surface;
     final texte = _nuit ? rougeNuit : theme.colorScheme.onSurface;
-    final v = _valeur?.vitesseNoeuds;
-    final r = _valeur?.routeDegres;
+    final valeur = _filtre.valeurA(DateTime.now());
+    final v = valeur.vitesseNoeuds;
+    final r = valeur.routeDegres;
     var vitesse = v == null ? '—' : v.toStringAsFixed(1);
     if (l.localeName.startsWith('fr')) vitesse = vitesse.replaceAll('.', ',');
     final route = r == null

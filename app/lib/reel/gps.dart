@@ -19,7 +19,7 @@ class PositionsIndisponibles implements SourcePosition {
   Stream<PositionGps> suivre(Duration frequence) => const Stream.empty();
 
   @override
-  Stream<VitesseRoute> vitesseRoute() => const Stream.empty();
+  Stream<MesureVitesse> mesuresVitesse() => const Stream.empty();
 }
 
 /// GPS du téléphone (paquet `geolocator`) : fonctionne sans Internet ni réseau
@@ -158,10 +158,11 @@ class GpsTelephone implements SourcePosition {
   }
 
   /// Position demandée chaque seconde, à l'écran (RG-NAV-44) : le flux de
-  /// [suivre] est partagé par `geolocator` à la fréquence de la navigation,
-  /// trop lente pour un affichage en direct. Le GPS, déjà allumé, répond vite.
+  /// [suivre] peut être partagé par `geolocator` à la fréquence de la
+  /// navigation, trop lente pour un affichage en direct. Une position rendue
+  /// deux fois garde son heure d'acquisition : le filtre l'ignore.
   @override
-  Stream<VitesseRoute> vitesseRoute() async* {
+  Stream<MesureVitesse> mesuresVitesse() async* {
     if (!await _autorisee(true)) return;
     while (true) {
       try {
@@ -172,7 +173,16 @@ class GpsTelephone implements SourcePosition {
           ),
         );
         _derniere = _depuis(p);
-        yield VitesseRoute.depuisGps(p.speed, p.heading);
+        yield MesureVitesse(
+          heure: p.timestamp,
+          metresParSeconde: p.speed,
+          degres: p.heading,
+          latitude: p.latitude,
+          longitude: p.longitude,
+          precisionMetres: p.accuracy > 0 ? p.accuracy : null,
+          // Android : 0 si inconnue ; iPhone : négative si inconnue.
+          precisionVitesse: p.speedAccuracy > 0 ? p.speedAccuracy : null,
+        );
       } catch (e) {
         debugPrint('Vitesse et route : $e');
       }

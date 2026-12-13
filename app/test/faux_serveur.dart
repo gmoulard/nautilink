@@ -909,10 +909,10 @@ class FauxGps implements SourcePosition {
     return suivi.stream;
   }
 
-  final vitesses = StreamController<VitesseRoute>.broadcast();
+  final vitesses = StreamController<MesureVitesse>.broadcast();
 
   @override
-  Stream<VitesseRoute> vitesseRoute() => vitesses.stream;
+  Stream<MesureVitesse> mesuresVitesse() => vitesses.stream;
 }
 
 PositionGps positionEssai([DateTime? t]) => PositionGps(

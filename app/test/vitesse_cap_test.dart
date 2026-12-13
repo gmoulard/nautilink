@@ -3,27 +3,113 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
+import 'package:nautilink/reel/filtre_vitesse.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
 
 import 'faux_serveur.dart';
 
-/// Écran « Vitesse & cap » (RG-NAV-44, D-319).
+/// Écran « Vitesse & cap » (RG-NAV-44, D-319) et son filtre (D-320).
 void main() {
-  test('vitesse en nœuds, route cachée sous 0,5 nœud ou inconnue', () {
-    final v = VitesseRoute.depuisGps(3, 45);
-    expect(v.vitesseNoeuds, closeTo(5.83, 0.01));
-    expect(v.routeDegres, 45);
-    expect(VitesseRoute.depuisGps(0.1, 200).routeDegres, isNull);
-    expect(VitesseRoute.depuisGps(3, -1).routeDegres, isNull);
-    expect(VitesseRoute.depuisGps(-1, 45).vitesseNoeuds, isNull);
+  final t0 = DateTime(2026, 12, 13, 10);
+  MesureVitesse m(
+    int seconde,
+    double v,
+    double cap, {
+    double? precision,
+    double? precisionVitesse,
+    double? latitude,
+    double? longitude,
+  }) => MesureVitesse(
+    heure: t0.add(Duration(seconds: seconde)),
+    metresParSeconde: v,
+    degres: cap,
+    precisionMetres: precision,
+    precisionVitesse: precisionVitesse,
+    latitude: latitude,
+    longitude: longitude,
+  );
+
+  group('filtre de la vitesse et de la route (D-320)', () {
+    test('vitesse du GPS convertie en nœuds, route gardée', () {
+      final v = FiltreVitesseRoute().ajouter(m(0, 3, 45));
+      expect(v.vitesseNoeuds, closeTo(5.83, 0.01));
+      expect(v.routeDegres, closeTo(45, 0.001));
+    });
+
+    test('route juste en passant par le nord (359° et 1°)', () {
+      final f = FiltreVitesseRoute();
+      for (var i = 0; i < 20; i++) {
+        f.ajouter(m(i, 3, i.isEven ? 359 : 1));
+      }
+      final r = f.valeur.routeDegres!;
+      expect(r < 1.5 || r > 358.5, isTrue, reason: 'route $r');
+      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
+    });
+
+    test('à l\'arrêt, le bruit s\'annule : vitesse vers 0, sans route', () {
+      final f = FiltreVitesseRoute();
+      for (var i = 0; i < 30; i++) {
+        f.ajouter(m(i, 0.4, (i * 97) % 360));
+      }
+      expect(f.valeur.vitesseNoeuds!, lessThan(0.3));
+      expect(f.valeur.routeDegres, isNull);
+    });
+
+    test('mesure déjà vue ou imprécise écartée', () {
+      final f = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
+      f.ajouter(m(0, 8, 90));
+      f.ajouter(m(1, 8, 90, precision: 50));
+      f.ajouter(m(2, 8, 90, precisionVitesse: 3));
+      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
+      expect(f.heure, t0);
+    });
+
+    test('accélération impossible écartée, reprise après trois rejets', () {
+      final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 3, 90));
+      for (var i = 1; i <= 3; i++) {
+        f.ajouter(m(i, 20, 90));
+        expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
+      }
+      f.ajouter(m(4, 20, 90));
+      expect(f.valeur.vitesseNoeuds, closeTo(38.88, 0.01));
+    });
+
+    test('hystérésis : route gardée à 0,4 nœud, masquée sous 0,3', () {
+      final f = FiltreVitesseRoute()..ajouter(m(0, 1, 200));
+      expect(f.valeur.routeDegres, isNotNull);
+      f.ajouter(m(100, 0.4 * 1852 / 3600, 200));
+      expect(f.valeur.routeDegres, isNotNull);
+      f.ajouter(m(200, 0.2 * 1852 / 3600, 200));
+      expect(f.valeur.routeDegres, isNull);
+      f.ajouter(m(300, 0.4 * 1852 / 3600, 200));
+      expect(f.valeur.routeDegres, isNull);
+    });
+
+    test('secours sans vitesse du GPS : deux positions à 10 s d\'écart', () {
+      final f = FiltreVitesseRoute();
+      f.ajouter(m(0, -1, -1, latitude: 47, longitude: -3));
+      f.ajouter(m(5, -1, -1, latitude: 47.0005, longitude: -3));
+      expect(f.valeur.vitesseNoeuds, isNull);
+      // 0,001° de latitude ≈ 111 m en 10 s, plein nord : environ 21,6 nœuds.
+      f.ajouter(m(10, -1, -1, latitude: 47.001, longitude: -3));
+      expect(f.valeur.vitesseNoeuds, closeTo(21.6, 0.1));
+      final r = f.valeur.routeDegres!;
+      expect(r < 0.5 || r > 359.5, isTrue, reason: 'route $r');
+    });
+
+    test('sans mesure depuis 15 s, plus rien n\'est affiché', () {
+      final f = FiltreVitesseRoute()..ajouter(m(0, 3, 45));
+      VitesseRoute a(int s) => f.valeurA(t0.add(Duration(seconds: s)));
+      expect(a(10).vitesseNoeuds, isNotNull);
+      expect(a(20).vitesseNoeuds, isNull);
+    });
   });
 
-  // Sauté le temps de finir l'écran « Vitesse & cap » (RG-NAV-44) : il
-  // bloquait la publication de l'APK 0.5.69 (D-318).
-  testWidgets('valeurs en direct, mode nuit et retour aux messages', skip: true, (
+  testWidgets('valeurs en direct, mode nuit et retour aux messages', (
     tester,
   ) async {
     final gps = FauxGps();
+    final allume = <bool>[];
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('fr'),
@@ -40,7 +126,10 @@ void main() {
               child: TextButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => VitesseCapScreen(positions: gps),
+                    builder: (_) => VitesseCapScreen(
+                      positions: gps,
+                      ecranAllume: (a) async => allume.add(a),
+                    ),
                   ),
                 ),
                 child: const Text('messages'),
@@ -53,13 +142,21 @@ void main() {
     await tester.tap(find.text('messages'));
     await tester.pumpAndSettle();
 
+    // Écran gardé allumé à l'ouverture.
+    expect(allume, [true]);
+
     // Sans valeur du GPS : tirets.
     expect(find.text('—'), findsNWidgets(2));
     expect(find.text('Vitesse'), findsOneWidget);
     expect(find.text('Route'), findsOneWidget);
     expect(find.text('nœuds'), findsOneWidget);
 
-    gps.vitesses.add(const VitesseRoute(vitesseNoeuds: 6.24, routeDegres: 7));
+    // 3,21 m/s ≈ 6,24 nœuds.
+    gps.vitesses.add(
+      MesureVitesse(heure: DateTime.now(), metresParSeconde: 3.21, degres: 7),
+    );
+    // Une image pour recevoir la mesure du flux, une pour l'afficher.
+    await tester.pump();
     await tester.pump();
     expect(find.text('6,2'), findsOneWidget);
     expect(find.text('007°'), findsOneWidget);
@@ -83,5 +180,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('messages'), findsOneWidget);
     expect(find.byType(VitesseCapScreen), findsNothing);
+    // Mise en veille rendue au système en quittant l'écran.
+    expect(allume, [true, false]);
   });
 }
