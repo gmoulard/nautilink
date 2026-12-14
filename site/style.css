@@ -112,6 +112,9 @@ p { margin: 0; }
 .hero .badges a[hidden], .store-badge[hidden] { display: none; }
 .hero .badges img, .store-badge img { width: 161px; height: 48px; display: block; } /* même largeur et même hauteur pour les deux badges */
 .store-badge { display: inline-block; line-height: 0; border-radius: 9px; }
+/* Cartes « Installer » : badge à droite du titre, sous le titre si la carte est trop étroite (D-330). */
+.titre-badge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.titre-badge .store-badge img { width: 134px; height: 40px; } /* taille d'origine des badges, pour tenir à côté du titre */
 @media (min-width: 900px) {
   .hero .wrap { grid-template-columns: 1fr auto; }
   .hero .wrap > * { grid-column: 1; }

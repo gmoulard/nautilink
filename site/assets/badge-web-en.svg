@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134.4" height="40" viewBox="0 0 134.4 40">
+  <!-- Badge « Application web » de NautiLink, dans l'esprit des badges App Store et Google Play (D-330) -->
+  <title>Available on the Web</title>
+  <rect width="134.4" height="40" rx="9" fill="#a6a6a6"/>
+  <rect x=".875" y=".875" width="132.65" height="38.25" rx="8.1" fill="#000"/>
+  <!-- globe -->
+  <g transform="translate(9 8)" fill="none" stroke="#fff" stroke-width="1.6">
+    <circle cx="12" cy="12" r="10.2"/>
+    <ellipse cx="12" cy="12" rx="4.4" ry="10.2"/>
+    <path d="M1.8 12h20.4M3.4 6.6h17.2M3.4 17.4h17.2"/>
+  </g>
+  <text x="39" y="15.5" fill="#fff" font-family="Helvetica, Arial, sans-serif" font-size="7.2">Available on the</text>
+  <text x="38.6" y="30.5" fill="#fff" font-family="Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" letter-spacing="-.2">Web</text>
+</svg>

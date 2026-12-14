@@ -191,22 +191,30 @@
       </div>
       <div class="features">
         <div class="feature">
-          <h3>Application web</h3>
+          <!-- badge à droite du titre, comme l'App Store et Google Play (D-330) -->
+          <div class="titre-badge">
+            <h3>Application web</h3>
+            <a class="store-badge" href="https://app.nautilink.org/"><img src="assets/badge-web-fr.svg" alt="Ouvrir l'Application web" width="161" height="48"></a>
+          </div>
           <p>Créez votre compte et suivez vos navigations depuis un navigateur Internet.</p>
-          <a class="button" href="https://app.nautilink.org/">Ouvrir l'Application web</a>
           <!-- serveur de production, rempli par .github/workflows/vitrine.yml (D-207) -->
           <p class="muted commit">Serveur de production V@VERSION_SERVEUR@, build @BUILD_SERVEUR@, construit à partir du commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT_SERVEUR@">@COMMIT_SERVEUR_COURT@</a>.</p>
         </div>
         <div class="feature">
-          <h3>iPhone</h3>
+          <div class="titre-badge">
+            <h3>iPhone</h3>
+            <!-- app-store:debut : montré quand site/app-store.txt donne l'adresse de l'App Store (D-194), retiré sinon -->
+            <a hidden data-app-store class="store-badge" href="@APP_STORE@"><img src="assets/badge-app-store-fr.svg" alt="Télécharger dans l'App Store" width="161" height="48"></a>
+            <!-- app-store:fin -->
+          </div>
           <p>L'application pour iPhone est sur l'App Store.</p>
-          <!-- app-store:debut : montré quand site/app-store.txt donne l'adresse de l'App Store (D-194), retiré sinon -->
-          <p hidden data-app-store><a class="store-badge" href="@APP_STORE@"><img src="assets/badge-app-store-fr.svg" alt="Télécharger dans l'App Store" width="161" height="48"></a></p>
-          <!-- app-store:fin -->
         </div>
         <!-- Android : test fermé Google Play (D-268, D-272) -->
         <div class="feature">
-          <h3>Android</h3>
+          <div class="titre-badge">
+            <h3>Android</h3>
+            <a class="store-badge" href="https://play.google.com/store/apps/details?id=fr.nautilink.nautilink"><img src="assets/badge-google-play-fr.png" alt="Installer depuis Google Play" width="161" height="48"></a>
+          </div>
           <p>L'application pour Android est en test fermé sur Google Play. Google demande 12 testeurs pendant 14 jours avant de l'ouvrir à tous : participez au test.</p>
           <ol>
             <li>Écrivez à <a href="mailto:contact@nautilink.org?subject=Test%20Android%20sur%20Google%20Play">contact@nautilink.org</a>, objet « Test Android », avec l'adresse Gmail de votre téléphone : elle est ajoutée à la liste des testeurs.</li>
@@ -215,7 +223,6 @@
           </ol>
           <p><a class="button" href="mailto:contact@nautilink.org?subject=Test%20Android%20sur%20Google%20Play">Demander à tester sur Android</a></p>
           <p><a class="button" href="https://play.google.com/apps/testing/fr.nautilink.nautilink">Devenir testeur</a></p>
-          <p><a class="store-badge" href="https://play.google.com/store/apps/details?id=fr.nautilink.nautilink"><img src="assets/badge-google-play-fr.png" alt="Installer depuis Google Play" width="161" height="48"></a></p>
         </div>
       </div>
 
