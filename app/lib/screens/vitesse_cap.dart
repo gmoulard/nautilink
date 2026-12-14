@@ -9,9 +9,10 @@ import '../reel/filtre_vitesse.dart';
 
 /// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse en nœuds sur une
 /// moitié de l'écran, la route au fond en degrés sur l'autre, rafraîchies en
-/// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320). Un petit
-/// bouton rouge passe en mode nuit (fond noir, gros chiffres rouges) et
-/// revient au mode jour ; « Retour aux messages »
+/// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320, D-326). Un
+/// petit bouton rouge passe en mode nuit (fond noir, gros chiffres rouges) et
+/// revient au mode jour ; le bouton « Réactif » / « Stable » change le
+/// lissage (D-326) ; « Retour aux messages »
 /// ramène à l'écran de navigation. L'écran reste allumé tant qu'il est
 /// ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
@@ -49,6 +50,9 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   final _filtre = FiltreVitesseRoute();
   Timer? _horloge;
   bool _nuit = false;
+
+  /// Lissage « Stable » choisi (sinon « Réactif », par défaut).
+  bool get _stable => _filtre.tau == FiltreVitesseRoute.tauStable;
 
   @override
   void initState() {
@@ -143,7 +147,24 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
+                  OutlinedButton(
+                    key: const Key('lissage'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _nuit ? rougeNuit : null,
+                      side: _nuit ? const BorderSide(color: rougeNuit) : null,
+                      minimumSize: const Size(0, 56),
+                    ),
+                    onPressed: () => setState(
+                      () => _filtre.tau = _stable
+                          ? FiltreVitesseRoute.tauReactif
+                          : FiltreVitesseRoute.tauStable,
+                    ),
+                    child: Text(
+                      _stable ? l.smoothingStable : l.smoothingReactive,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: _nuit
                         ? OutlinedButton.icon(

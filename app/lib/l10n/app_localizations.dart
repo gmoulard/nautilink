@@ -1130,6 +1130,18 @@ abstract class AppLocalizations {
   /// **'Retour aux messages'**
   String get backToMessages;
 
+  /// No description provided for @smoothingReactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactif'**
+  String get smoothingReactive;
+
+  /// No description provided for @smoothingStable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stable'**
+  String get smoothingStable;
+
   /// No description provided for @positionSent.
   ///
   /// In fr, this message translates to:

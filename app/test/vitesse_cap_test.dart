@@ -8,7 +8,7 @@ import 'package:nautilink/screens/vitesse_cap.dart';
 
 import 'faux_serveur.dart';
 
-/// Écran « Vitesse & cap » (RG-NAV-44, D-319) et son filtre (D-320).
+/// Écran « Vitesse & cap » (RG-NAV-44, D-319) et son filtre (D-320, D-326).
 void main() {
   final t0 = DateTime(2026, 12, 13, 10);
   MesureVitesse m(
@@ -64,14 +64,58 @@ void main() {
       expect(f.heure, t0);
     });
 
-    test('accélération impossible écartée, reprise après trois rejets', () {
+    test('accélération de plus de 1 m/s² écartée, reprise après trois '
+        'rejets (D-326)', () {
       final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 3, 90));
       for (var i = 1; i <= 3; i++) {
-        f.ajouter(m(i, 20, 90));
+        f.ajouter(m(i, 9, 90));
         expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
       }
-      f.ajouter(m(4, 20, 90));
-      expect(f.valeur.vitesseNoeuds, closeTo(38.88, 0.01));
+      f.ajouter(m(4, 9, 90));
+      expect(f.valeur.vitesseNoeuds, closeTo(17.49, 0.01));
+    });
+
+    test('vitesse de plus de 25 nœuds toujours écartée (D-326)', () {
+      final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 3, 90));
+      for (var i = 1; i <= 6; i++) {
+        f.ajouter(m(i, 14, 90)); // 27,2 nœuds
+      }
+      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
+    });
+
+    test('route qui oscille dans la houle : vitesse pas sous-estimée '
+        '(D-326)', () {
+      final f = FiltreVitesseRoute();
+      for (var i = 0; i < 30; i++) {
+        f.ajouter(m(i, 3, i.isEven ? 60 : 120));
+      }
+      // Le vecteur lissé seul donnerait 3 × cos 30° ≈ 5,05 nœuds.
+      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
+      expect(f.valeur.routeDegres, closeTo(90, 8));
+    });
+
+    test('mesure peu précise : elle compte moins (D-326)', () {
+      final precis = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
+      final flou = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
+      precis.ajouter(m(1, 3.8, 90, precisionVitesse: 0.2));
+      flou.ajouter(m(1, 3.8, 90, precisionVitesse: 0.45));
+      final ecartPrecis = precis.valeur.vitesseNoeuds! - 5.83;
+      final ecartFlou = flou.valeur.vitesseNoeuds! - 5.83;
+      expect(ecartFlou, greaterThan(0));
+      expect(ecartFlou, lessThan(ecartPrecis / 2));
+    });
+
+    test('lissage « Stable » plus lent que « Réactif » (D-326)', () {
+      final reactif = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
+      final stable = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauStable)
+        ..ajouter(m(0, 3, 90));
+      reactif.ajouter(m(1, 3.8, 90));
+      stable.ajouter(m(1, 3.8, 90));
+      expect(
+        stable.valeur.vitesseNoeuds!,
+        lessThan(reactif.valeur.vitesseNoeuds!),
+      );
+      expect(stable.valeur.vitesseNoeuds!, greaterThan(5.83));
     });
 
     test('hystérésis : route gardée à 0,4 nœud, masquée sous 0,3', () {
@@ -175,6 +219,15 @@ void main() {
       tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
       isNot(Colors.black),
     );
+
+    // Lissage : « Réactif » par défaut, « Stable » au toucher, et retour.
+    expect(find.text('Réactif'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('lissage')));
+    await tester.pump();
+    expect(find.text('Stable'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('lissage')));
+    await tester.pump();
+    expect(find.text('Réactif'), findsOneWidget);
 
     await tester.tap(find.text('Retour aux messages'));
     await tester.pumpAndSettle();

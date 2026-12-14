@@ -3,41 +3,62 @@ import 'dart:math';
 import '../depot/depot.dart';
 
 /// Filtre de la vitesse et de la route de l'écran « Vitesse & cap »
-/// (RG-NAV-44, D-320) :
+/// (RG-NAV-44, D-320, réglé pour un voilier par D-326) :
 ///
 /// 1. vitesse et route mesurées par le GPS (effet Doppler), plus justes que
 ///    la distance entre deux positions ; ce calcul n'est fait qu'en secours,
 ///    quand le GPS ne donne pas de vitesse, sur au moins [fenetreSecours] ;
 /// 2. mesures écartées : déjà vue (même heure ou plus ancienne), position à
 ///    plus de [precisionMaxMetres], vitesse à plus de [precisionMaxVitesse],
-///    accélération impossible pour un bateau (plus de [accelerationMax]) ;
-///    après [rejetsMax] accélérations écartées de suite, la mesure est
-///    reprise (le bateau a vraiment changé d'allure) ;
-/// 3. lissage exponentiel du vecteur vitesse (composantes nord et est), de
-///    constante de temps [tau], qui tient compte de l'intervalle réel entre
-///    deux mesures : la route reste juste en passant par le nord, et la
-///    vitesse tombe vers 0 à l'arrêt au lieu de garder le bruit du GPS ;
-/// 4. hystérésis de la route : affichée à partir de [seuilAffichage] nœud,
+///    vitesse de plus de [vitesseMaxNoeuds] (impossible pour un voilier),
+///    accélération de plus de [accelerationMax] ; après [rejetsMax]
+///    accélérations écartées de suite, la mesure est reprise (le bateau a
+///    vraiment changé d'allure) ;
+/// 3. lissage exponentiel, de constante de temps [tau] ([tauReactif] ou
+///    [tauStable]), qui tient compte de l'intervalle réel entre deux mesures
+///    et pondéré par la précision de la vitesse donnée par le GPS (une mesure
+///    moins précise que [precisionReferenceVitesse] compte moins) ; sont
+///    lissés à la fois la vitesse seule et le vecteur vitesse (composantes
+///    nord et est) ;
+/// 4. vitesse affichée : la vitesse lissée seule quand la route est stable
+///    (pas de sous-estimation quand la route oscille dans la houle), la
+///    longueur du vecteur lissé quand la route part dans tous les sens (à
+///    l'arrêt, la vitesse tombe vers 0 au lieu de garder le bruit du GPS),
+///    un mélange des deux entre [coherenceBasse] et [coherenceHaute] ; la
+///    route est la direction du vecteur lissé, juste en passant par le nord ;
+/// 5. hystérésis de la route : affichée à partir de [seuilAffichage] nœud,
 ///    masquée sous [seuilMasquage] nœud ;
-/// 5. sans mesure retenue depuis [delaiPeremption], plus rien n'est affiché.
+/// 6. sans mesure retenue depuis [delaiPeremption], plus rien n'est affiché.
 class FiltreVitesseRoute {
-  FiltreVitesseRoute({this.tau = 3});
+  FiltreVitesseRoute({this.tau = tauReactif});
 
-  /// Constante de temps du lissage, en secondes.
-  final double tau;
+  /// Constante de temps du lissage, en secondes ; peut changer en cours de
+  /// route (« Réactif » ou « Stable »).
+  double tau;
+
+  /// Lissage « Réactif » : suit vite les réglages des voiles.
+  static const tauReactif = 3.0;
+
+  /// Lissage « Stable » : couvre une période de houle.
+  static const tauStable = 6.0;
 
   static const precisionMaxMetres = 20.0;
-  static const precisionMaxVitesse = 1.0; // m/s
-  static const accelerationMax = 2.0; // m/s²
+  static const precisionMaxVitesse = 0.5; // m/s
+  static const precisionReferenceVitesse = 0.25; // m/s
+  static const vitesseMaxNoeuds = 25.0;
+  static const accelerationMax = 1.0; // m/s²
   static const rejetsMax = 3;
   static const fenetreSecours = Duration(seconds: 10);
   static const seuilAffichage = 0.5; // nœud
   static const seuilMasquage = 0.3; // nœud
   static const delaiPeremption = Duration(seconds: 15);
+  static const coherenceBasse = 0.4;
+  static const coherenceHaute = 0.8;
 
   static const _noeud = 1852 / 3600; // m/s
 
   double? _nord, _est; // vecteur vitesse lissé, m/s
+  double? _vitesse; // vitesse seule lissée, m/s
   DateTime? _heure; // heure de la dernière mesure retenue
   double? _vitesseBrute; // dernière vitesse retenue, m/s
   int _rejets = 0;
@@ -51,9 +72,8 @@ class FiltreVitesseRoute {
   VitesseRoute get valeur {
     final n = _nord, e = _est;
     if (n == null || e == null) return const VitesseRoute();
-    final noeuds = sqrt(n * n + e * e) / _noeud;
     return VitesseRoute(
-      vitesseNoeuds: noeuds,
+      vitesseNoeuds: _noeuds(),
       routeDegres: _routeAffichee ? _degres(atan2(e, n)) : null,
     );
   }
@@ -75,6 +95,7 @@ class FiltreVitesseRoute {
     if ((m.precisionMetres ?? 0) > precisionMaxMetres) return valeur;
     final pv = m.precisionVitesse;
     if (pv != null && pv > precisionMaxVitesse) return valeur;
+    if (m.metresParSeconde > vitesseMaxNoeuds * _noeud) return valeur;
 
     final double v;
     double? cap;
@@ -87,6 +108,7 @@ class FiltreVitesseRoute {
       if (s == null) return valeur;
       v = s.$1;
       cap = s.$2;
+      if (v > vitesseMaxNoeuds * _noeud) return valeur;
     }
 
     final dt = avant == null
@@ -102,31 +124,55 @@ class FiltreVitesseRoute {
     _rejets = 0;
 
     // Route inconnue : la direction lissée, sinon le nord (vitesse faible).
-    final n0 = _nord, e0 = _est;
+    final n0 = _nord, e0 = _est, s0 = _vitesse;
     final rad = cap != null
         ? cap * pi / 180
         : (n0 != null && e0 != null && (n0 != 0 || e0 != 0))
         ? atan2(e0, n0)
         : 0.0;
     final vn = v * cos(rad), ve = v * sin(rad);
-    if (n0 == null || e0 == null) {
+    if (n0 == null || e0 == null || s0 == null) {
       _nord = vn;
       _est = ve;
+      _vitesse = v;
     } else {
-      final a = 1 - exp(-dt / tau);
+      var a = 1 - exp(-dt / tau);
+      // Mesure moins précise que la référence : elle compte moins.
+      if (pv != null && pv > precisionReferenceVitesse) {
+        final r = precisionReferenceVitesse / pv;
+        a *= r * r;
+      }
       _nord = n0 + a * (vn - n0);
       _est = e0 + a * (ve - e0);
+      _vitesse = s0 + a * (v - s0);
     }
     _heure = m.heure;
     _vitesseBrute = v;
 
-    final noeuds = sqrt(_nord! * _nord! + _est! * _est!) / _noeud;
+    final noeuds = _noeuds();
     if (noeuds >= seuilAffichage) {
       _routeAffichee = true;
     } else if (noeuds < seuilMasquage) {
       _routeAffichee = false;
     }
     return valeur;
+  }
+
+  /// Vitesse affichée, en nœuds : la vitesse seule lissée quand la route est
+  /// stable (cohérence haute), la longueur du vecteur lissé quand elle part
+  /// dans tous les sens (cohérence basse, à l'arrêt), un mélange entre les
+  /// deux. La cohérence est le rapport entre la longueur du vecteur lissé et
+  /// la vitesse seule lissée : 1 si toutes les mesures vont dans le même sens.
+  double _noeuds() {
+    final n = _nord!, e = _est!, s = _vitesse!;
+    final vecteur = sqrt(n * n + e * e);
+    if (s <= 0) return vecteur / _noeud;
+    final coherence = min(1.0, vecteur / s);
+    final poids =
+        ((coherence - coherenceBasse) / (coherenceHaute - coherenceBasse))
+            .clamp(0.0, 1.0)
+            .toDouble();
+    return (poids * s + (1 - poids) * vecteur) / _noeud;
   }
 
   /// Vitesse (m/s) et route (degrés) tirées de deux positions séparées d'au

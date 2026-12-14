@@ -445,6 +445,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.70**: Demande du 2026-12-14 (conversation, [D-325](../07-decisions.md#d-325)) : dans l'application mobile, même taille de police pour tous les boutons.
   - Critères d'acceptation : sur un vrai téléphone Android et un iPhone, tous les boutons de la vraie application (action, non choisi, « Annuler » et autres boutons sans fond, choix, « SOS - Mayday », « PAN - Incident ») ont la même taille de texte ; seul un libellé trop long pour son bouton se réduit.
   - Fait (2026-12-14) : application 0.6.1, `kTaillePoliceBouton` (15) dans `app/lib/theme.dart` pour tous les thèmes de boutons et les boutons rouges ; essais dans `app/test/theme_test.dart`. Reste à constater sur les téléphones.
+- [~] **TODO-5.71**: Demande du 2026-12-14 (conversation, [D-326](../07-decisions.md#d-326), [RG-NAV-44](../02-regles-metier.md#rg-nav-44)) : filtre de « Vitesse & cap » réglé pour un voilier de moins de 20 nœuds (vitesse plus réelle).
+  - Critères d'acceptation : sur un vrai téléphone Android et un iPhone, en voilier, la vitesse affichée ne baisse pas quand la route oscille dans la houle et reste proche de celle d'un GPS de bord ; elle tombe vers 0 au mouillage ; « Stable » donne une vitesse plus calme que « Réactif ».
+  - Fait (2026-12-14) : application 0.6.2, `FiltreVitesseRoute` de `app/lib/reel/filtre_vitesse.dart` (vitesse lissée à part, cohérence de la route, rejets resserrés, pondération par la précision, `tauReactif` et `tauStable`), bouton `lissage` de `app/lib/screens/vitesse_cap.dart`, textes `smoothingReactive` et `smoothingStable` ; essais dans `app/test/vitesse_cap_test.dart`. Reste à constater en mer.
 ## 6. Étape 3 — Application web
 
 - [~] **TODO-6.1**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.

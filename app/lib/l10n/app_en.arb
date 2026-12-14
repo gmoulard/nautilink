@@ -183,6 +183,8 @@
   "nightMode": "Night mode",
   "dayMode": "Day mode",
   "backToMessages": "Back to messages",
+  "smoothingReactive": "Responsive",
+  "smoothingStable": "Steady",
   "positionSent": "Position sent",
   "noteButton": "Note",
   "noteTitle": "Note",
