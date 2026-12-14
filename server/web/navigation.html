@@ -200,7 +200,7 @@
 {{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
 {{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
-{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}<script src="{{$.Base}}/static/conduite.js"></script>{{end}}{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 
@@ -221,7 +221,7 @@
   <label for="parametres-bateau">{{t "Bateau"}}</label>
   <select id="parametres-bateau" name="bateauId">{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.Parametres.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>
   <label for="parametres-destination">{{t "Destination (facultative)"}}</label>
-  <input id="parametres-destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">
+  <div class="champ-cible"><input id="parametres-destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">{{template "cible-destination" "parametres-destination"}}</div>
   <div class="grille">
   <div><label for="parametres-personnes">{{t "Personnes à bord"}}</label>
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>

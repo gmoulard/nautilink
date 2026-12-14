@@ -456,6 +456,15 @@ type choixCarte struct {
 	Zoom                int
 	Champs              bool // champs nommés, pour un formulaire propre
 	Posee               bool // latitude et longitude remplies et marque posée
+	// Destination : carte du choix de la destination (RG-NAV-04, D-331),
+	// sans latitude ni longitude affichées : seul le nom du lieu compte.
+	Destination bool
+}
+
+// choixCarteDestination : carte de la fenêtre « Destination sur la carte »,
+// centrée sur la France.
+func choixCarteDestination() choixCarte {
+	return choixCarte{Latitude: 46.5, Longitude: -2.5, Zoom: 5, Destination: true}
 }
 
 // choixCarteDe : carte centrée sur la dernière position connue, sinon sur

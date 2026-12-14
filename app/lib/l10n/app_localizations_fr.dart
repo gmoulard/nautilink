@@ -1540,15 +1540,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get destinationMapHint =>
-      'Touchez la carte pour placer la destination.';
+      'Touchez la carte à l\'endroit de la destination.';
 
   @override
-  String destinationPoint(String position) {
-    return 'Point choisi : $position';
-  }
+  String get destinationSearching => 'Recherche du nom du lieu…';
 
   @override
-  String get destinationRemovePoint => 'Retirer le point';
+  String get destinationNoName =>
+      'Aucun nom de lieu pour ce point : touchez plus près de la côte ou d\'un port.';
+
+  @override
+  String get destinationNameError =>
+      'Nom du lieu indisponible : vérifiez la connexion à Internet.';
 
   @override
   String get validate => 'Valider';

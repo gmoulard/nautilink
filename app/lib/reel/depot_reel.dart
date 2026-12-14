@@ -958,6 +958,23 @@ class DepotReel extends Depot {
 
   // ------------------------------------------------------------ comptes et sessions
 
+  /// Nom de l'endroit choisi sur une carte pour la destination
+  /// (`GET /v1/lieu`, RG-NAV-04, D-331) : géocodage inverse fait par le
+  /// serveur ; vide quand le point n'a pas de nom (en mer). Lève
+  /// [HorsConnexion] ou [ErreurApi].
+  Future<String?> nomDuLieu(double latitude, double longitude) async {
+    final r = await api.appelObjet(
+      'GET',
+      '/v1/lieu',
+      parametres: {
+        'latitude': latitude.toStringAsFixed(5),
+        'longitude': longitude.toStringAsFixed(5),
+      },
+    );
+    final nom = (r['nom'] as String?)?.trim();
+    return nom == null || nom.isEmpty ? null : nom;
+  }
+
   /// Version en vigueur de l'avertissement bêta (`GET /v1/avertissement`, RG-CPT-06).
   Future<String> versionAvertissement() async {
     final a = await api.appelObjet(

@@ -31,13 +31,14 @@ var fonctionsPages = template.FuncMap{
 			L    ligneNav
 		}{base, l}
 	},
-	"meteoMarine":     func() string { return adresseMeteoMarine },
-	"previsionArome":  lienPrevisionArome,
-	"choixCarte":      choixCarteDe,
-	"choixCartePosee": choixCartePosee,
-	"modeleDetresse":  modeleDetresse,
-	"modeleAvarie":    modeleAvarie,
-	"canalAbonnement": func(c *string) string { return libellesCanal[texteOuVide(c)] }, // web_admin_abonnements.go
+	"meteoMarine":           func() string { return adresseMeteoMarine },
+	"previsionArome":        lienPrevisionArome,
+	"choixCarte":            choixCarteDe,
+	"choixCartePosee":       choixCartePosee,
+	"choixCarteDestination": choixCarteDestination,
+	"modeleDetresse":        modeleDetresse,
+	"modeleAvarie":          modeleAvarie,
+	"canalAbonnement":       func(c *string) string { return libellesCanal[texteOuVide(c)] }, // web_admin_abonnements.go
 	// heureParis : date et heure de Paris, « — » sans date (RG-ADM-12).
 	"heureParis": func(t *time.Time) string {
 		if t == nil {

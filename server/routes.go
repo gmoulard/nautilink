@@ -53,6 +53,8 @@ func (a *app) routeur() http.Handler {
 	a.routesWebParametres(mux, c)
 	a.routesFondEcran(mux, c+"/api/v1")
 	a.routesWebFondEcran(mux, c)
+	a.routesLieux(mux, c+"/api/v1")
+	a.routesWebLieux(mux, c)
 	a.routesNavigations(mux, c+"/api/v1")
 	a.routesCorbeille(mux, c+"/api/v1")
 	a.routesWebCorbeille(mux, c)

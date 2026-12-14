@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.27
+  version: 0.2.28
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -919,6 +919,26 @@ paths:
         '204': {description: Ami retiré.}
 
   # ------------------------------------------------------------- Paramètres
+  /v1/lieu:
+    get:
+      tags: [Navigations]
+      summary: 'Nom de l''endroit choisi sur une carte pour la destination. Ajouté par l''API 0.2.28.'
+      description: 'Géocodage inverse par Nominatim, avec le cache des noms (D-96) ; une requête par seconde au plus vers Nominatim. Seul le nom devient la destination, jamais les coordonnées (RG-NAV-04, D-331). `nom` vide : point sans nom (en mer), Nominatim non configuré ou injoignable. L''Application web appelle aussi `GET <chemin>/lieu` avec sa session.'
+      x-regles: [RG-NAV-04]
+      parameters:
+        - {name: latitude, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: longitude, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+      responses:
+        '200':
+          description: Nom du lieu.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nom: {type: [string, 'null'], examples: ['Port-Tudy']}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '422': {$ref: '#/components/responses/Invalide'}
   /v1/fond-ecran:
     get:
       tags: [Paramètres]

@@ -23,13 +23,33 @@
    formulaire propre ; sinon (démarrage), static/conduite.js recopie les
    valeurs dans le formulaire. */}}
 {{define "choix-carte"}}<div class="choix-carte" data-latitude="{{.Latitude}}" data-longitude="{{.Longitude}}" data-zoom="{{.Zoom}}">
-<p class="aide">{{t "Touchez la carte à l'endroit où vous êtes ; faites-la glisser pour la déplacer, « + » et « − » pour la rapprocher ou l'éloigner."}}</p>
-<div class="choix-carte-vue" role="application" aria-label="{{t "Carte : touchez l'endroit où vous êtes"}}" hidden></div>
+{{if .Destination}}<p class="aide">{{t "Touchez la carte à l'endroit de votre destination ; faites-la glisser pour la déplacer, « + » et « − » pour la rapprocher ou l'éloigner."}}</p>
+<div class="choix-carte-vue" role="application" aria-label="{{t "Carte : touchez l'endroit de votre destination"}}" hidden></div>
+{{else}}<p class="aide">{{t "Touchez la carte à l'endroit où vous êtes ; faites-la glisser pour la déplacer, « + » et « − » pour la rapprocher ou l'éloigner."}}</p>
+<div class="choix-carte-vue" role="application" aria-label="{{t "Carte : touchez l'endroit où vous êtes"}}" hidden></div>{{end}}
 <p class="choix-carte-zoom" hidden><button type="button" class="secondaire" data-zoom="1" aria-label="{{t "Rapprocher"}}">+</button> <button type="button" class="secondaire" data-zoom="-1" aria-label="{{t "Éloigner"}}">−</button></p>
 <p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
-<div class="grille">
+{{if .Destination}}<input type="hidden" data-champ="latitude"><input type="hidden" data-champ="longitude">
+{{else}}<div class="grille">
 <div><label>{{t "Latitude (degrés décimaux)"}}<input {{if .Champs}}name="latitude" required{{end}} data-champ="latitude"{{if .Posee}} value="{{.Latitude}}"{{end}} type="number" step="any" min="-90" max="90" inputmode="decimal"></label></div>
 <div><label>{{t "Longitude (degrés décimaux)"}}<input {{if .Champs}}name="longitude" required{{end}} data-champ="longitude"{{if .Posee}} value="{{.Longitude}}"{{end}} type="number" step="any" min="-180" max="180" inputmode="decimal"></label></div>
-</div>
+</div>{{end}}
 {{if .Champs}}<input type="hidden" name="choisie" value="carte">{{end}}
 </div>{{end}}
+
+{{/* Fenêtre « Destination sur la carte » (RG-NAV-04, D-331), ouverte par la
+   cible à droite du champ de la destination (static/destination.js) : le
+   point touché est nommé par le serveur (GET /lieu) et seul ce nom remplit
+   le champ, jamais les coordonnées. Sans JavaScript, la cible reste cachée
+   et la destination se tape. */}}
+{{define "choix-destination"}}<dialog class="choix-destination" id="choix-destination" aria-labelledby="titre-choix-destination"
+ data-recherche="{{t "Recherche du nom du lieu…"}}" data-sans-nom="{{t "Aucun nom de lieu pour ce point : touchez plus près de la côte ou d'un port."}}" data-erreur="{{t "Nom du lieu indisponible : vérifiez la connexion à Internet."}}">
+<h2 id="titre-choix-destination">{{t "Destination sur la carte"}}</h2>
+{{template "choix-carte" choixCarteDestination}}
+<p class="nom-lieu" data-nom-lieu aria-live="polite"></p>
+<p class="choix"><button type="button" data-valider disabled>{{t "Valider"}}</button> <button type="button" class="secondaire" data-fermer autofocus>{{t "Annuler"}}</button></p>
+</dialog>{{end}}
+
+{{/* champ-destination : champ texte de la destination raccourci, avec la
+   cible qui ouvre « Destination sur la carte » (D-331). */}}
+{{define "cible-destination"}}<button type="button" class="cible" data-cible-destination="{{.}}" aria-label="{{t "Choisir la destination sur la carte"}}" title="{{t "Choisir la destination sur la carte"}}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button>{{end}}

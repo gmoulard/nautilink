@@ -42,6 +42,10 @@ class FauxServeurNautiLink {
   /// Nom du compte, modifiable dans « Mon compte » (D-239).
   String nomNavigateur = 'Marin';
 
+  /// Nom rendu par `GET /v1/lieu` (destination choisie sur une carte,
+  /// D-331) ; vide : point sans nom.
+  String? nomLieu = 'Port-Tudy';
+
   /// Réglages du profil de « Mon compte » (D-241).
   bool recevoirSms = true;
   bool emailsDebut = true;
@@ -646,6 +650,8 @@ class FauxServeurNautiLink {
       );
     }
     switch ((r.method, chemin)) {
+      case ('GET', '/v1/lieu'):
+        return reponse(200, {'nom': nomLieu});
       case ('GET', '/v1/compte'):
         return reponse(200, {
           'id': 'u1',

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -60,6 +61,8 @@ func (a *app) tachesMinute() []func(context.Context) error {
 // avec un cache des noms (D-96) : positions arrondies au millième de degré
 // (environ 100 mètres), une requête par seconde au plus (règle d'usage de
 // Nominatim). Sans nom trouvé, les coordonnées en tiennent lieu.
+
+var verrouNominatim sync.Mutex
 
 func cleLieu(lat, lon float64) (int, int) {
 	return int(math.Round(lat * 1000)), int(math.Round(lon * 1000))
@@ -123,6 +126,10 @@ func (a *app) nomDuLieu(ctx context.Context, client *http.Client, lat, lon float
 	if err := a.b.pool.QueryRow(ctx, "SELECT nom FROM lieux WHERE latitude = $1 AND longitude = $2", la, lo).Scan(&nom); err == nil {
 		return nom, nil
 	}
+	// Une requête par seconde au plus, tâche de fond et choix de la
+	// destination sur une carte (D-331) confondus.
+	verrouNominatim.Lock()
+	defer verrouNominatim.Unlock()
 	time.Sleep(time.Second)
 	q := url.Values{"format": {"jsonv2"}, "lat": {fmt.Sprintf("%.3f", float64(la)/1000)},
 		"lon": {fmt.Sprintf("%.3f", float64(lo)/1000)}, "zoom": {"14"}, "accept-language": {"fr"}}

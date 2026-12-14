@@ -22,7 +22,7 @@
 {{else}}<label for="bateauId">{{t "Bateau"}}</label>
 <select id="bateauId" name="bateauId" required>{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>{{end}}
 <label for="destination">{{t "Destination (facultative)"}}</label>
-<input id="destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">
+<div class="champ-cible"><input id="destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">{{template "cible-destination" "destination"}}</div>
 <label for="frequence">{{t "Fréquence des positions"}}</label>
 <select id="frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select>
 <div class="grille">
@@ -76,7 +76,9 @@
 {{end}}
 <p><a class="lien" href="{{$.Base}}/">{{t "Annuler"}}</a></p>
 {{end}}
+{{if .D.Bateaux}}{{template "choix-destination"}}{{end}}
 <script src="{{$.Base}}/static/conduite.js"></script>
+<script src="{{$.Base}}/static/destination.js"></script>
 {{template "bas" .}}
 
 {{define "champs-position"}}<input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="precision"><input type="hidden" name="decalage"><input type="hidden" name="cause"><input type="hidden" name="choisie">{{end}}

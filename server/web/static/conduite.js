@@ -135,6 +135,10 @@
       cLon.value = ll[1].toFixed(5);
       if (recentrer) { centre = enPixels(ll[0], ll[1], z); }
       dessiner();
+      // Point posé, annoncé à static/destination.js (D-331).
+      var ev;
+      try { ev = new CustomEvent("nl-point", { detail: { latitude: ll[0], longitude: ll[1] } }); } catch (e) { ev = null; }
+      if (ev) { bloc.dispatchEvent(ev); }
     }
 
     var depart = null;
@@ -182,6 +186,9 @@
     // Position déjà choisie (démarrage refusé par le serveur) : marque posée.
     if (cLat.value !== "" && cLon.value !== "") { saisie(); } else { dessiner(); }
   }
+
+  // Carte de « Destination sur la carte » (static/destination.js, D-331).
+  window.nlPreparerCarte = preparerCarte;
 
   // ouvrirChoix : montre le choix de position avec la cause.
   function ouvrirChoix(zone, erreur) {

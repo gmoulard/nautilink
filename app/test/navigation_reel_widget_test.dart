@@ -950,15 +950,39 @@ void main() {
     await attendre(tester);
     await tester.tap(find.byKey(const Key('destination-map')));
     await attendre(tester);
+    // D-331 : le serveur nomme le point touché.
+    expect(serveur.appels, contains('GET /v1/lieu'));
+    expect(find.text('Port-Tudy'), findsOneWidget);
     await tester.tap(find.byKey(const Key('destination-validate')));
     await attendre(tester);
-    expect(find.byKey(const Key('destination-point')), findsOneWidget);
+    final champ = tester.widget<TextField>(
+      find.byKey(const Key('start-destination')),
+    );
+    expect(champ.controller!.text, 'Port-Tudy');
     await demarrer(tester);
     final c = serveur.elements.firstWhere((e) => e.$1 == 'demarrage').$3 as Map;
     final d = c['destination'] as Map;
-    expect(d.containsKey('texte'), isFalse);
-    expect((d['position'] as Map)['latitude'], isA<double>());
-    expect((d['position'] as Map)['heureAcquisition'], isA<String>());
+    // Seul le nom du lieu part, jamais les coordonnées.
+    expect(d['texte'], 'Port-Tudy');
+    expect(d.containsKey('position'), isFalse);
+  });
+
+  testWidgets('point sans nom sur la carte : rien à valider (D-331)', (
+    tester,
+  ) async {
+    SeaMap.tilesEnabled = false;
+    serveur.nomLieu = null;
+    await connecter(tester);
+    await toucher(tester, 'Démarrer navigation');
+    await tester.tap(find.byKey(const Key('start-destination-map')));
+    await attendre(tester);
+    await tester.tap(find.byKey(const Key('destination-map')));
+    await attendre(tester);
+    expect(find.textContaining('Aucun nom de lieu'), findsOneWidget);
+    final valider = tester.widget<TextButton>(
+      find.byKey(const Key('destination-validate')),
+    );
+    expect(valider.onPressed, isNull);
   });
 
   testWidgets(

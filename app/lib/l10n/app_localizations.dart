@@ -2646,20 +2646,26 @@ abstract class AppLocalizations {
   /// No description provided for @destinationMapHint.
   ///
   /// In fr, this message translates to:
-  /// **'Touchez la carte pour placer la destination.'**
+  /// **'Touchez la carte à l'endroit de la destination.'**
   String get destinationMapHint;
 
-  /// No description provided for @destinationPoint.
+  /// No description provided for @destinationSearching.
   ///
   /// In fr, this message translates to:
-  /// **'Point choisi : {position}'**
-  String destinationPoint(String position);
+  /// **'Recherche du nom du lieu…'**
+  String get destinationSearching;
 
-  /// No description provided for @destinationRemovePoint.
+  /// No description provided for @destinationNoName.
   ///
   /// In fr, this message translates to:
-  /// **'Retirer le point'**
-  String get destinationRemovePoint;
+  /// **'Aucun nom de lieu pour ce point : touchez plus près de la côte ou d'un port.'**
+  String get destinationNoName;
+
+  /// No description provided for @destinationNameError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du lieu indisponible : vérifiez la connexion à Internet.'**
+  String get destinationNameError;
 
   /// No description provided for @validate.
   ///

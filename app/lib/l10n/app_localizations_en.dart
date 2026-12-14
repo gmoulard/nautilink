@@ -1530,15 +1530,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get destinationOnMap => 'Choose on the map';
 
   @override
-  String get destinationMapHint => 'Tap the map to place the destination.';
+  String get destinationMapHint => 'Tap the map where you are heading.';
 
   @override
-  String destinationPoint(String position) {
-    return 'Chosen point: $position';
-  }
+  String get destinationSearching => 'Looking up the place name…';
 
   @override
-  String get destinationRemovePoint => 'Remove the point';
+  String get destinationNoName =>
+      'No place name for this point: tap closer to the coast or to a harbour.';
+
+  @override
+  String get destinationNameError =>
+      'Place name unavailable: check the Internet connection.';
 
   @override
   String get validate => 'Confirm';
