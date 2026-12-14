@@ -12,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/depot_reel.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
+import 'photo_plein_ecran.dart';
 import 'pied.dart';
 import 'dashboard.dart' show SeaMap;
 import 'navigation.dart' show fmtSeconds;
@@ -340,7 +341,8 @@ class MentionCarte extends StatelessWidget {
   );
 }
 
-/// Ligne du journal : photo affichée, note vocale à écouter (RG-JRN-03).
+/// Ligne du journal : photo affichée, ouverte en grand au toucher
+/// (RG-JRN-12), note vocale à écouter (RG-JRN-03).
 class EvenementSuiviTile extends StatefulWidget {
   const EvenementSuiviTile({
     super.key,
@@ -442,9 +444,21 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
                   future: photo,
                   builder: (context, snap) => snap.data == null
                       ? const SizedBox(height: 8)
-                      : ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.memory(snap.data, fit: BoxFit.cover),
+                      : Semantics(
+                          button: true,
+                          label: l.photoOpen,
+                          child: GestureDetector(
+                            key: Key('photo-${e.id}'),
+                            onTap: () => PhotoPleinEcran.ouvrir(
+                              context,
+                              snap.data,
+                              'nautilink-${e.id}.jpg',
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.memory(snap.data, fit: BoxFit.cover),
+                            ),
+                          ),
                         ),
                 )
               : Text(l.followFileMissing),

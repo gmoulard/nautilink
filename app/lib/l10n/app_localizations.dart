@@ -1837,6 +1837,12 @@ abstract class AppLocalizations {
   /// **'Connexion par Google ou Apple : pas encore disponible.'**
   String get providerUnavailable;
 
+  /// Échec de Google ou d'Apple sur le téléphone, avec la raison donnée (RG-CPT-27).
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion par {fournisseur} n\'a pas abouti ({raison}).'**
+  String loginProviderFailed(String fournisseur, String raison);
+
   /// No description provided for @loginOffline.
   ///
   /// In fr, this message translates to:
@@ -2516,6 +2522,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fichier pas encore reçu par le serveur.'**
   String get followFileMissing;
+
+  /// No description provided for @photoOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la photo en grand'**
+  String get photoOpen;
+
+  /// No description provided for @photoClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get photoClose;
+
+  /// No description provided for @photoShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get photoShare;
+
+  /// No description provided for @photoShareFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de partager la photo.'**
+  String get photoShareFailed;
 
   /// No description provided for @followWebPage.
   ///

@@ -1024,6 +1024,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google or Apple sign-in: not available yet.';
 
   @override
+  String loginProviderFailed(String fournisseur, String raison) {
+    return 'Signing in with $fournisseur failed ($raison).';
+  }
+
+  @override
   String get loginOffline => 'Cannot sign in without Internet.';
 
   @override
@@ -1461,6 +1466,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followFileMissing => 'File not yet received by the server.';
+
+  @override
+  String get photoOpen => 'Open the photo full screen';
+
+  @override
+  String get photoClose => 'Close';
+
+  @override
+  String get photoShare => 'Share';
+
+  @override
+  String get photoShareFailed => 'The photo could not be shared.';
 
   @override
   String get followWebPage => 'Open the voyage web page';

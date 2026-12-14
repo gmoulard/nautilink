@@ -1030,6 +1030,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connexion par Google ou Apple : pas encore disponible.';
 
   @override
+  String loginProviderFailed(String fournisseur, String raison) {
+    return 'La connexion par $fournisseur n\'a pas abouti ($raison).';
+  }
+
+  @override
   String get loginOffline => 'Connexion impossible sans Internet.';
 
   @override
@@ -1470,6 +1475,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get followFileMissing => 'Fichier pas encore reçu par le serveur.';
+
+  @override
+  String get photoOpen => 'Ouvrir la photo en grand';
+
+  @override
+  String get photoClose => 'Fermer';
+
+  @override
+  String get photoShare => 'Partager';
+
+  @override
+  String get photoShareFailed => 'Impossible de partager la photo.';
 
   @override
   String get followWebPage => 'Ouvrir la page Web de la navigation';
