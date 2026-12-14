@@ -213,6 +213,15 @@ void main() {
       Colors.black,
     );
     expect(tester.widget<Text>(find.text('6,2')).style?.color, rougeNuit);
+    // Aucun blanc ni fond clair en mode nuit (D-328) : boutons noirs ou
+    // rouges.
+    for (final cle in ['lissage', 'retour-messages']) {
+      final bouton = find.descendant(
+        of: find.byKey(Key(cle)),
+        matching: find.byType(Material),
+      );
+      expect(tester.widget<Material>(bouton.first).color, Colors.black);
+    }
     await tester.tap(find.byKey(const Key('mode-nuit')));
     await tester.pump();
     expect(
@@ -225,9 +234,26 @@ void main() {
     await tester.tap(find.byKey(const Key('lissage')));
     await tester.pump();
     expect(find.text('Stable'), findsOneWidget);
+    // « Mixte » (D-329) : vitesse et route des deux lissages ensemble.
+    await tester.tap(find.byKey(const Key('lissage')));
+    await tester.pump();
+    expect(find.text('Mixte'), findsOneWidget);
+    for (final cle in [
+      'vitesse-valeur-reactif',
+      'vitesse-valeur-stable',
+      'route-valeur-reactif',
+      'route-valeur-stable',
+    ]) {
+      expect(find.byKey(Key(cle)), findsOneWidget);
+    }
+    expect(find.text('6,2'), findsNWidgets(2));
+    expect(find.text('007°'), findsNWidgets(2));
+    expect(find.text('Réactif'), findsNWidgets(2));
+    expect(find.text('Stable'), findsNWidgets(2));
     await tester.tap(find.byKey(const Key('lissage')));
     await tester.pump();
     expect(find.text('Réactif'), findsOneWidget);
+    expect(find.byKey(const Key('vitesse-valeur')), findsOneWidget);
 
     await tester.tap(find.text('Retour aux messages'));
     await tester.pumpAndSettle();

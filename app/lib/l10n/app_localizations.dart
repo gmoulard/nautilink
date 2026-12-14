@@ -1142,6 +1142,12 @@ abstract class AppLocalizations {
   /// **'Stable'**
   String get smoothingStable;
 
+  /// No description provided for @smoothingMixed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mixte'**
+  String get smoothingMixed;
+
   /// No description provided for @positionSent.
   ///
   /// In fr, this message translates to:

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../depot/depot.dart';
@@ -10,9 +11,10 @@ import '../reel/filtre_vitesse.dart';
 /// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse en nœuds sur une
 /// moitié de l'écran, la route au fond en degrés sur l'autre, rafraîchies en
 /// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320, D-326). Un
-/// petit bouton rouge passe en mode nuit (fond noir, gros chiffres rouges) et
-/// revient au mode jour ; le bouton « Réactif » / « Stable » change le
-/// lissage (D-326) ; « Retour aux messages »
+/// petit bouton rouge passe en mode nuit (fond noir, gros chiffres rouges,
+/// boutons noirs bordés de rouge, barres du système masquées, D-328) et
+/// revient au mode jour ; le bouton « Réactif » / « Stable » / « Mixte »
+/// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour aux messages »
 /// ramène à l'écran de navigation. L'écran reste allumé tant qu'il est
 /// ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
@@ -42,24 +44,42 @@ Future<void> garderEcranAllume(bool allume) async {
   }
 }
 
+/// Barres du système (heure, batterie, boutons de navigation d'Android)
+/// masquées en mode nuit, où rien ne doit être blanc ni clair (D-328) ; un
+/// glissement depuis le bord les fait réapparaître un instant.
+Future<void> barresSysteme(bool masquees) async {
+  try {
+    await SystemChrome.setEnabledSystemUIMode(
+      masquees ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+    );
+  } catch (e) {
+    debugPrint('Barres du système : $e');
+  }
+}
+
 /// Rouge du mode nuit : lisible dans le noir sans éblouir.
 const rougeNuit = Color(0xFFE00000);
 
 class _VitesseCapScreenState extends State<VitesseCapScreen> {
   StreamSubscription<MesureVitesse>? _abonnement;
-  final _filtre = FiltreVitesseRoute();
+
+  /// Les deux lissages tournent ensemble : le bouton choisit lequel
+  /// s'affiche, ou les deux en « Mixte » (D-329).
+  final _reactif = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
+  final _stable = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauStable);
   Timer? _horloge;
   bool _nuit = false;
-
-  /// Lissage « Stable » choisi (sinon « Réactif », par défaut).
-  bool get _stable => _filtre.tau == FiltreVitesseRoute.tauStable;
+  Lissage _lissage = Lissage.reactif;
 
   @override
   void initState() {
     super.initState();
     unawaited(widget.ecranAllume(true));
     _abonnement = widget.positions.mesuresVitesse().listen(
-      (m) => setState(() => _filtre.ajouter(m)),
+      (m) => setState(() {
+        _reactif.ajouter(m);
+        _stable.ajouter(m);
+      }),
     );
     // Chaque seconde : sans mesure récente (GPS perdu), « — ».
     _horloge = Timer.periodic(
@@ -71,6 +91,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   @override
   void dispose() {
     unawaited(widget.ecranAllume(false));
+    if (_nuit) unawaited(barresSysteme(false));
     _horloge?.cancel();
     _abonnement?.cancel();
     super.dispose();
@@ -82,21 +103,38 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final theme = Theme.of(context);
     final fond = _nuit ? Colors.black : theme.colorScheme.surface;
     final texte = _nuit ? rougeNuit : theme.colorScheme.onSurface;
-    final valeur = _filtre.valeurA(DateTime.now());
-    final v = valeur.vitesseNoeuds;
-    final r = valeur.routeDegres;
-    var vitesse = v == null ? '—' : v.toStringAsFixed(1);
-    if (l.localeName.startsWith('fr')) vitesse = vitesse.replaceAll('.', ',');
-    final route = r == null
-        ? '—'
-        : '${(r.round() % 360).toString().padLeft(3, '0')}°';
+    final maintenant = DateTime.now();
+    final francais = l.localeName.startsWith('fr');
+    String vitesseDe(FiltreVitesseRoute f) {
+      final v = f.valeurA(maintenant).vitesseNoeuds;
+      final t = v == null ? '—' : v.toStringAsFixed(1);
+      return francais ? t.replaceAll('.', ',') : t;
+    }
+
+    String routeDe(FiltreVitesseRoute f) {
+      final r = f.valeurA(maintenant).routeDegres;
+      return r == null
+          ? '—'
+          : '${(r.round() % 360).toString().padLeft(3, '0')}°';
+    }
+
+    final filtres = switch (_lissage) {
+      Lissage.reactif => [('', _reactif, '')],
+      Lissage.stable => [('', _stable, '')],
+      Lissage.mixte => [
+        (l.smoothingReactive, _reactif, '-reactif'),
+        (l.smoothingStable, _stable, '-stable'),
+      ],
+    };
     final paysage = MediaQuery.orientationOf(context) == Orientation.landscape;
     final moities = [
       Expanded(
         child: _Mesure(
-          cle: const Key('vitesse-valeur'),
           titre: l.speedLabel,
-          valeur: vitesse,
+          valeurs: [
+            for (final (etiquette, f, suffixe) in filtres)
+              (etiquette, vitesseDe(f), Key('vitesse-valeur$suffixe')),
+          ],
           unite: l.knotsUnit,
           couleur: texte,
         ),
@@ -107,9 +145,11 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         Divider(color: texte.withValues(alpha: 0.4), height: 1),
       Expanded(
         child: _Mesure(
-          cle: const Key('route-valeur'),
           titre: l.courseLabel,
-          valeur: route,
+          valeurs: [
+            for (final (etiquette, f, suffixe) in filtres)
+              (etiquette, routeDe(f), Key('route-valeur$suffixe')),
+          ],
           unite: '',
           couleur: texte,
         ),
@@ -140,7 +180,10 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                         minimumSize: const Size(56, 56),
                         padding: EdgeInsets.zero,
                       ),
-                      onPressed: () => setState(() => _nuit = !_nuit),
+                      onPressed: () {
+                        setState(() => _nuit = !_nuit);
+                        unawaited(barresSysteme(_nuit));
+                      },
                       child: Icon(
                         _nuit ? Icons.light_mode : Icons.dark_mode,
                         semanticLabel: _nuit ? l.dayMode : l.nightMode,
@@ -152,17 +195,19 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                     key: const Key('lissage'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _nuit ? rougeNuit : null,
+                      backgroundColor: _nuit ? Colors.black : null,
                       side: _nuit ? const BorderSide(color: rougeNuit) : null,
                       minimumSize: const Size(0, 56),
                     ),
                     onPressed: () => setState(
-                      () => _filtre.tau = _stable
-                          ? FiltreVitesseRoute.tauReactif
-                          : FiltreVitesseRoute.tauStable,
+                      () => _lissage = Lissage
+                          .values[(_lissage.index + 1) % Lissage.values.length],
                     ),
-                    child: Text(
-                      _stable ? l.smoothingStable : l.smoothingReactive,
-                    ),
+                    child: Text(switch (_lissage) {
+                      Lissage.reactif => l.smoothingReactive,
+                      Lissage.stable => l.smoothingStable,
+                      Lissage.mixte => l.smoothingMixed,
+                    }),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -171,6 +216,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                             key: const Key('retour-messages'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: rougeNuit,
+                              backgroundColor: Colors.black,
                               side: const BorderSide(color: rougeNuit),
                               minimumSize: const Size.fromHeight(56),
                             ),
@@ -198,19 +244,24 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   }
 }
 
-/// Une moitié de l'écran : intitulé, valeur en très gros, unité.
+/// Lissage affiché par « Vitesse & cap » : l'un des deux, ou les deux côte
+/// à côte (« Mixte », D-329).
+enum Lissage { reactif, stable, mixte }
+
+/// Une moitié de l'écran : intitulé, valeur en très gros (deux valeurs côte
+/// à côte, chacune sous son étiquette, en « Mixte »), unité.
 class _Mesure extends StatelessWidget {
   const _Mesure({
-    required this.cle,
     required this.titre,
-    required this.valeur,
+    required this.valeurs,
     required this.unite,
     required this.couleur,
   });
 
-  final Key cle;
   final String titre;
-  final String valeur;
+
+  /// Étiquette (vide pour une valeur seule), valeur affichée, clé.
+  final List<(String, String, Key)> valeurs;
   final String unite;
   final Color couleur;
 
@@ -223,16 +274,33 @@ class _Mesure extends StatelessWidget {
         children: [
           Text(titre, style: style.copyWith(fontSize: 22)),
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Text(
-                valeur,
-                key: cle,
-                style: style.copyWith(
-                  fontSize: 200,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
+            child: Row(
+              children: [
+                for (final (etiquette, valeur, cle) in valeurs)
+                  Expanded(
+                    child: Column(
+                      children: [
+                        if (etiquette.isNotEmpty)
+                          Text(etiquette, style: style.copyWith(fontSize: 18)),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: Text(
+                              valeur,
+                              key: cle,
+                              style: style.copyWith(
+                                fontSize: 200,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
           if (unite.isNotEmpty)

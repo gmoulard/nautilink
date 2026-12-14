@@ -198,6 +198,7 @@
   "backToMessages": "Retour aux messages",
   "smoothingReactive": "Réactif",
   "smoothingStable": "Stable",
+  "smoothingMixed": "Mixte",
   "positionSent": "Position envoyée",
   "noteButton": "Note",
   "noteTitle": "Note",

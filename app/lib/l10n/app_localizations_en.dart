@@ -592,6 +592,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smoothingStable => 'Steady';
 
   @override
+  String get smoothingMixed => 'Mixed';
+
+  @override
   String get positionSent => 'Position sent';
 
   @override
