@@ -10,10 +10,9 @@ import '../depot/depot.dart';
 ///    quand le GPS ne donne pas de vitesse, sur au moins [fenetreSecours] ;
 /// 2. mesures écartées : déjà vue (même heure ou plus ancienne), position à
 ///    plus de [precisionMaxMetres], vitesse à plus de [precisionMaxVitesse],
-///    vitesse de plus de [vitesseMaxNoeuds] (impossible pour un voilier),
 ///    accélération de plus de [accelerationMax] ; après [rejetsMax]
 ///    accélérations écartées de suite, la mesure est reprise (le bateau a
-///    vraiment changé d'allure) ;
+///    vraiment changé d'allure) ; aucune vitesse maximale (D-340) ;
 /// 3. lissage exponentiel, de constante de temps [tau] ([tauReactif] ou
 ///    [tauStable]), qui tient compte de l'intervalle réel entre deux mesures
 ///    et pondéré par la précision de la vitesse donnée par le GPS (une mesure
@@ -45,7 +44,6 @@ class FiltreVitesseRoute {
   static const precisionMaxMetres = 20.0;
   static const precisionMaxVitesse = 0.5; // m/s
   static const precisionReferenceVitesse = 0.25; // m/s
-  static const vitesseMaxNoeuds = 25.0;
   static const accelerationMax = 1.0; // m/s²
   static const rejetsMax = 3;
   static const fenetreSecours = Duration(seconds: 10);
@@ -95,7 +93,6 @@ class FiltreVitesseRoute {
     if ((m.precisionMetres ?? 0) > precisionMaxMetres) return valeur;
     final pv = m.precisionVitesse;
     if (pv != null && pv > precisionMaxVitesse) return valeur;
-    if (m.metresParSeconde > vitesseMaxNoeuds * _noeud) return valeur;
 
     final double v;
     double? cap;
@@ -108,7 +105,6 @@ class FiltreVitesseRoute {
       if (s == null) return valeur;
       v = s.$1;
       cap = s.$2;
-      if (v > vitesseMaxNoeuds * _noeud) return valeur;
     }
 
     final dt = avant == null

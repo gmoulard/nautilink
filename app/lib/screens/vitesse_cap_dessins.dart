@@ -296,7 +296,9 @@ class _PeintreGraphe extends CustomPainter {
         ? 2.0
         : plusGrande <= 30
         ? 5.0
-        : 10.0;
+        : plusGrande <= 80
+        ? 10.0
+        : 50.0;
     final maxV = max(pasV, ((plusGrande + 1) / pasV).ceil() * pasV);
     double y(double v) => y0 - v / maxV * (y0 - yHaut);
     double x(double t) => x0 + t * (x1 - x0);

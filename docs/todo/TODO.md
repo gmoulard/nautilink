@@ -465,6 +465,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.77**: Demande du 2026-12-15 (conversation, capture d'écran, [D-338](../07-decisions.md#d-338), [D-339](../07-decisions.md#d-339), [RG-NAV-45](../02-regles-metier.md#rg-nav-45), [RG-ADM-16](../02-regles-metier.md#rg-adm-16)) : bouton « Météo » avec une liste de sites commune à tous les navigateurs, sur Android, iPhone et l'Application web ; même taille de police pour tous les boutons de l'écran de navigation. Dépend de : aucune.
   - Critères d'acceptation : TS-NAV-36, TS-NAV-49, TS-NAV-50 et TS-ADM-15 constatés en production ; boutons de même taille sur le téléphone de l'utilisateur, texte agrandi.
   - Fait (2026-12-15) : serveur 0.2.98 (API 0.2.29), `server/sites_meteo.go` et ses essais, migration 40, pages `meteo.html` et `admin-sites-meteo.html` ; application 0.6.7, `app/lib/screens/meteo.dart`, `TaillePoliceBoutons` de `app/lib/theme.dart`.
+- [~] **TODO-5.78**: Demande du 2026-12-15 (conversation, [D-340](../07-decisions.md#d-340), [RG-NAV-44](../02-regles-metier.md#rg-nav-44)) : plus de vitesse maximale dans « Vitesse & cap ». Dépend de : aucune.
+  - Critères d'acceptation : vitesse de plus de 25 nœuds affichée sur un téléphone.
+  - Fait (2026-12-15) : application 0.6.8, `app/lib/reel/filtre_vitesse.dart`, essais dans `app/test/vitesse_cap_test.dart`.
 
 ## 6. Étape 3 — Application web
 

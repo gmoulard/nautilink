@@ -76,12 +76,21 @@ void main() {
       expect(f.valeur.vitesseNoeuds, closeTo(17.49, 0.01));
     });
 
-    test('vitesse de plus de 25 nœuds toujours écartée (D-326)', () {
-      final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 3, 90));
-      for (var i = 1; i <= 6; i++) {
-        f.ajouter(m(i, 14, 90)); // 27,2 nœuds
+    test('pas de vitesse maximale : plus de 25 nœuds affichés (D-340)', () {
+      final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 12, 90));
+      for (var i = 1; i <= 8; i++) {
+        f.ajouter(m(i, 12.0 + i, 90));
       }
-      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
+      expect(f.valeur.vitesseNoeuds, closeTo(38.88, 0.01)); // 20 m/s
+      expect(f.valeur.routeDegres, closeTo(90, 0.001));
+    });
+
+    test('secours sans vitesse du GPS : pas de vitesse maximale (D-340)', () {
+      final f = FiltreVitesseRoute();
+      f.ajouter(m(0, -1, -1, latitude: 47, longitude: -3));
+      // 0,002° de latitude ≈ 222 m en 10 s : environ 43,2 nœuds.
+      f.ajouter(m(10, -1, -1, latitude: 47.002, longitude: -3));
+      expect(f.valeur.vitesseNoeuds, closeTo(43.2, 0.2));
     });
 
     test('route qui oscille dans la houle : vitesse pas sous-estimée '
