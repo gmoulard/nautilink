@@ -7,6 +7,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/historique_vitesse.dart';
+import 'vitesse_cap_dessins.dart';
 
 /// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse en nœuds sur une
 /// moitié de l'écran, la route au fond en degrés sur l'autre, rafraîchies en
@@ -15,8 +17,10 @@ import '../reel/filtre_vitesse.dart';
 /// boutons noirs bordés de rouge, barres du système masquées, D-328) et
 /// revient au mode jour ; le bouton « Réactif » / « Stable » / « Mixte »
 /// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour aux messages »
-/// ramène à l'écran de navigation. L'écran reste allumé tant qu'il est
-/// ouvert (`wakelock_plus`).
+/// ramène à l'écran de navigation. Derrière la vitesse, son graphe depuis
+/// l'ouverture de l'écran (deux heures au plus) ; la route au centre d'une
+/// boussole fixe dont une pointe rouge montre la route (D-333). L'écran
+/// reste allumé tant qu'il est ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
   const VitesseCapScreen({
     super.key,
@@ -67,6 +71,11 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   /// s'affiche, ou les deux en « Mixte » (D-329).
   final _reactif = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
   final _stable = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauStable);
+
+  /// Vitesses vues depuis l'ouverture, pour le graphe (D-333).
+  late final _histReactif = HistoriqueVitesse(_ouverture);
+  late final _histStable = HistoriqueVitesse(_ouverture);
+  final _ouverture = DateTime.now();
   Timer? _horloge;
   bool _nuit = false;
   Lissage _lissage = Lissage.reactif;
@@ -81,11 +90,20 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         _stable.ajouter(m);
       }),
     );
-    // Chaque seconde : sans mesure récente (GPS perdu), « — ».
-    _horloge = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) => setState(() {}),
-    );
+    // Chaque seconde : vitesses ajoutées au graphe ; sans mesure récente
+    // (GPS perdu), « — » et rien d'ajouté.
+    _horloge = Timer.periodic(const Duration(seconds: 1), (_) {
+      final maintenant = DateTime.now();
+      setState(() {
+        for (final (f, h) in [
+          (_reactif, _histReactif),
+          (_stable, _histStable),
+        ]) {
+          final v = f.valeurA(maintenant).vitesseNoeuds;
+          if (v != null) h.ajouter(maintenant, v);
+        }
+      });
+    });
   }
 
   @override
@@ -118,25 +136,59 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
           : '${(r.round() % 360).toString().padLeft(3, '0')}°';
     }
 
+    // Étiquette, filtre, suffixe des clés, historique, tracé du lissage
+    // « Stable » en « Mixte » (pointillé, pointe bordée).
     final filtres = switch (_lissage) {
-      Lissage.reactif => [('', _reactif, '')],
-      Lissage.stable => [('', _stable, '')],
+      Lissage.reactif => [('', _reactif, '', _histReactif, false)],
+      Lissage.stable => [('', _stable, '', _histStable, false)],
       Lissage.mixte => [
-        (l.smoothingReactive, _reactif, '-reactif'),
-        (l.smoothingStable, _stable, '-stable'),
+        (l.smoothingReactive, _reactif, '-reactif', _histReactif, false),
+        (l.smoothingStable, _stable, '-stable', _histStable, true),
       ],
     };
+    final couleurs = _nuit
+        ? CouleursVitesseCap.nuit(rougeNuit)
+        : CouleursVitesseCap.jour;
     final paysage = MediaQuery.orientationOf(context) == Orientation.landscape;
     final moities = [
       Expanded(
         child: _Mesure(
           titre: l.speedLabel,
-          valeurs: [
-            for (final (etiquette, f, suffixe) in filtres)
-              (etiquette, vitesseDe(f), Key('vitesse-valeur$suffixe')),
-          ],
           unite: l.knotsUnit,
           couleur: texte,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              GrapheVitesse(
+                historiques: [
+                  for (final (_, _, _, h, pointille) in filtres) (h, pointille),
+                ],
+                maintenant: maintenant,
+                couleurs: couleurs,
+              ),
+              // Chiffres au milieu du graphe, hors des graduations.
+              Padding(
+                padding: const EdgeInsets.only(right: 30, bottom: 20),
+                child: Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.9,
+                    heightFactor: 0.8,
+                    child: _Valeurs(
+                      valeurs: [
+                        for (final (etiquette, f, suffixe, _, _) in filtres)
+                          (
+                            etiquette,
+                            vitesseDe(f),
+                            Key('vitesse-valeur$suffixe'),
+                          ),
+                      ],
+                      couleur: texte,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       if (paysage)
@@ -146,12 +198,39 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       Expanded(
         child: _Mesure(
           titre: l.courseLabel,
-          valeurs: [
-            for (final (etiquette, f, suffixe) in filtres)
-              (etiquette, routeDe(f), Key('route-valeur$suffixe')),
-          ],
           unite: '',
           couleur: texte,
+          child: Center(
+            child: Boussole(
+              routes: [
+                for (final (_, f, _, _, bordee) in filtres)
+                  (f.valeurA(maintenant).routeDegres, bordee),
+              ],
+              couleurs: couleurs,
+              nuit: _nuit,
+              chiffre: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (etiquette, f, suffixe, _, _) in filtres) ...[
+                    if (etiquette.isNotEmpty)
+                      Text(
+                        etiquette,
+                        style: TextStyle(
+                          color: couleurs.chiffre,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 60,
+                        ),
+                      ),
+                    Text(
+                      routeDe(f),
+                      key: Key('route-valeur$suffixe'),
+                      style: _styleChiffre.copyWith(color: couleurs.chiffre),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     ];
@@ -248,65 +327,89 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
 /// à côte (« Mixte », D-329).
 enum Lissage { reactif, stable, mixte }
 
-/// Une moitié de l'écran : intitulé, valeur en très gros (deux valeurs côte
-/// à côte, chacune sous son étiquette, en « Mixte »), unité.
+/// Style des gros chiffres, réduits ensuite pour tenir dans leur place.
+const _styleChiffre = TextStyle(
+  fontWeight: FontWeight.bold,
+  fontSize: 200,
+  fontFeatures: [FontFeature.tabularFigures()],
+);
+
+/// Une moitié de l'écran : intitulé, contenu (graphe et chiffres de la
+/// vitesse, ou boussole de la route), unité.
 class _Mesure extends StatelessWidget {
   const _Mesure({
     required this.titre,
-    required this.valeurs,
     required this.unite,
     required this.couleur,
+    required this.child,
   });
 
   final String titre;
+  final String unite;
+  final Color couleur;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      color: couleur,
+      fontWeight: FontWeight.bold,
+      fontSize: 22,
+    );
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Text(titre, style: style),
+          const SizedBox(height: 4),
+          Expanded(child: child),
+          if (unite.isNotEmpty) Text(unite, style: style),
+        ],
+      ),
+    );
+  }
+}
+
+/// Valeur en très gros, ou deux valeurs côte à côte, chacune sous son
+/// étiquette, en « Mixte » (D-329).
+class _Valeurs extends StatelessWidget {
+  const _Valeurs({required this.valeurs, required this.couleur});
 
   /// Étiquette (vide pour une valeur seule), valeur affichée, clé.
   final List<(String, String, Key)> valeurs;
-  final String unite;
   final Color couleur;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(color: couleur, fontWeight: FontWeight.bold);
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Text(titre, style: style.copyWith(fontSize: 22)),
+    return Row(
+      children: [
+        for (final (etiquette, valeur, cle) in valeurs)
           Expanded(
-            child: Row(
+            child: Column(
               children: [
-                for (final (etiquette, valeur, cle) in valeurs)
-                  Expanded(
-                    child: Column(
-                      children: [
-                        if (etiquette.isNotEmpty)
-                          Text(etiquette, style: style.copyWith(fontSize: 18)),
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            child: Text(
-                              valeur,
-                              key: cle,
-                              style: style.copyWith(
-                                fontSize: 200,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                if (etiquette.isNotEmpty)
+                  Text(
+                    etiquette,
+                    style: TextStyle(
+                      color: couleur,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
                     ),
                   ),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: Text(
+                      valeur,
+                      key: cle,
+                      style: _styleChiffre.copyWith(color: couleur),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          if (unite.isNotEmpty)
-            Text(unite, style: style.copyWith(fontSize: 22)),
-        ],
-      ),
+      ],
     );
   }
 }

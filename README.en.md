@@ -83,7 +83,7 @@ Latest change of each component; the full history, in French, is in the "Version
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
 | Server (API, Web App, administrator area) | 0.2.93 (API 0.2.28) | Destination picked on a map: small target next to the field, place name (`GET /v1/lieu`, D-331) |
-| Mobile app (Android, iPhone) | 0.6.5 | Destination: small target next to the field, name of the place picked on the map (D-331) |
+| Mobile app (Android, iPhone) | 0.6.6 | “Vitesse & cap”: course in the middle of a compass, speed over its graph (D-333) |
 | Presentation website | 0.0.38 | Google Play links not yet active point to the “Install” section (D-332) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

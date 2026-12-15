@@ -5,6 +5,7 @@ import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/filtre_vitesse.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
+import 'package:nautilink/screens/vitesse_cap_dessins.dart';
 
 import 'faux_serveur.dart';
 
@@ -194,6 +195,9 @@ void main() {
     expect(find.text('Vitesse'), findsOneWidget);
     expect(find.text('Route'), findsOneWidget);
     expect(find.text('nœuds'), findsOneWidget);
+    // Graphe derrière la vitesse, boussole autour de la route (D-333).
+    expect(find.byType(GrapheVitesse), findsOneWidget);
+    expect(find.byType(Boussole), findsOneWidget);
 
     // 3,21 m/s ≈ 6,24 nœuds.
     gps.vitesses.add(
@@ -204,6 +208,9 @@ void main() {
     await tester.pump();
     expect(find.text('6,2'), findsOneWidget);
     expect(find.text('007°'), findsOneWidget);
+    final routes = tester.widget<Boussole>(find.byType(Boussole)).routes;
+    expect(routes, hasLength(1));
+    expect(routes.single.$1, closeTo(7, 0.001));
 
     // Mode nuit : fond noir, chiffres rouges ; puis retour au mode jour.
     await tester.tap(find.byKey(const Key('mode-nuit')));
@@ -213,6 +220,7 @@ void main() {
       Colors.black,
     );
     expect(tester.widget<Text>(find.text('6,2')).style?.color, rougeNuit);
+    expect(tester.widget<Text>(find.text('007°')).style?.color, rougeNuit);
     // Aucun blanc ni fond clair en mode nuit (D-328) : boutons noirs ou
     // rouges.
     for (final cle in ['lissage', 'retour-messages']) {
@@ -250,6 +258,18 @@ void main() {
     expect(find.text('007°'), findsNWidgets(2));
     expect(find.text('Réactif'), findsNWidgets(2));
     expect(find.text('Stable'), findsNWidgets(2));
+    // Deux courbes (« Stable » en pointillé) et deux pointes (D-333).
+    expect(
+      tester.widget<GrapheVitesse>(find.byType(GrapheVitesse)).historiques,
+      hasLength(2),
+    );
+    expect(
+      tester
+          .widget<Boussole>(find.byType(Boussole))
+          .routes
+          .map((r) => r.$2),
+      [false, true],
+    );
     await tester.tap(find.byKey(const Key('lissage')));
     await tester.pump();
     expect(find.text('Réactif'), findsOneWidget);

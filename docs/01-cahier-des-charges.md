@@ -101,7 +101,7 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 - un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche (RG-NAV-37) ;
 - **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
-- **Vitesse & cap**, à côté de « Envoyer position » : écran de la vitesse en nœuds et de la route en degrés en direct, mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
+- **Vitesse & cap**, à côté de « Envoyer position » : écran de la vitesse en nœuds, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
 - **NOTE** : note écrite (RG-JRN-02) ;
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;

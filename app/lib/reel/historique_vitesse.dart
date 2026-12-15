@@ -1,0 +1,134 @@
+/// Vitesses filtrées vues depuis l'ouverture de l'écran « Vitesse & cap »,
+/// pour le graphe dessiné derrière le chiffre de la vitesse (RG-NAV-44,
+/// D-333) : rien n'est enregistré, l'historique repart de zéro à chaque
+/// ouverture de l'écran et ne garde que les [dureeMax] dernières.
+class HistoriqueVitesse {
+  HistoriqueVitesse(this.ouverture);
+
+  /// Heure d'ouverture de l'écran : début de l'axe du temps.
+  final DateTime ouverture;
+
+  /// Durée gardée et affichée au plus.
+  static const dureeMax = Duration(hours: 2);
+
+  /// Durée affichée au moins, pour que l'axe ne soit pas vide à l'ouverture.
+  static const dureeMin = Duration(minutes: 1);
+
+  final _mesures = <(DateTime, double)>[];
+
+  /// Nombre de mesures gardées.
+  int get length => _mesures.length;
+
+  /// Ajoute la vitesse filtrée [noeuds] vue à l'heure [heure] ; oublie les
+  /// mesures de plus de [dureeMax].
+  void ajouter(DateTime heure, double noeuds) {
+    _mesures.add((heure, noeuds));
+    final limite = heure.subtract(dureeMax);
+    var n = 0;
+    while (n < _mesures.length && _mesures[n].$1.isBefore(limite)) {
+      n++;
+    }
+    if (n > 0) _mesures.removeRange(0, n);
+  }
+
+  /// Début de l'axe du temps à l'heure [maintenant] : l'ouverture de
+  /// l'écran, au plus [dureeMax] avant, au moins [dureeMin] avant.
+  DateTime debut(DateTime maintenant) {
+    final duree = maintenant.difference(ouverture);
+    if (duree > dureeMax) return maintenant.subtract(dureeMax);
+    if (duree < dureeMin) return maintenant.subtract(dureeMin);
+    return ouverture;
+  }
+
+  /// Courbe lissée entre [debut] et [fin] : l'axe est découpé en [cases]
+  /// cases ; chaque case vaut la moyenne de ses mesures, puis une moyenne
+  /// glissante sur [lissage] cases de chaque côté adoucit la courbe. Une
+  /// case sans mesure (GPS perdu) coupe la courbe : le résultat est une
+  /// liste de morceaux, chacun une liste de points (position sur l'axe du
+  /// temps de 0 à 1, vitesse en nœuds).
+  List<List<(double, double)>> courbe(
+    DateTime debut,
+    DateTime fin, {
+    int cases = 60,
+    int lissage = 2,
+  }) {
+    final duree = fin.difference(debut).inMilliseconds;
+    if (duree <= 0 || _mesures.isEmpty) return const [];
+    final sommes = List<double>.filled(cases, 0);
+    final nombres = List<int>.filled(cases, 0);
+    for (final (h, v) in _mesures) {
+      final t = h.difference(debut).inMilliseconds / duree;
+      if (t < 0 || t > 1) continue;
+      final i = (t * cases).floor().clamp(0, cases - 1);
+      sommes[i] += v;
+      nombres[i]++;
+    }
+    final morceaux = <List<(double, double)>>[];
+    var morceau = <(double, double)>[];
+    var valeurs = <double>[];
+    var positions = <double>[];
+    void fermer() {
+      for (var i = 0; i < valeurs.length; i++) {
+        var s = 0.0;
+        var k = 0;
+        for (var j = i - lissage; j <= i + lissage; j++) {
+          if (j < 0 || j >= valeurs.length) continue;
+          s += valeurs[j];
+          k++;
+        }
+        morceau.add((positions[i], s / k));
+      }
+      if (morceau.isNotEmpty) morceaux.add(morceau);
+      morceau = [];
+      valeurs = [];
+      positions = [];
+    }
+
+    for (var i = 0; i < cases; i++) {
+      if (nombres[i] == 0) {
+        fermer();
+        continue;
+      }
+      valeurs.add(sommes[i] / nombres[i]);
+      positions.add((i + 0.5) / cases);
+    }
+    fermer();
+    return morceaux;
+  }
+
+  /// Heures rondes à écrire sous l'axe du temps entre [debut] et [fin] :
+  /// toutes les 5 minutes jusqu'à 20 minutes affichées, 10 jusqu'à une
+  /// heure, 15 jusqu'à une heure et demie, 30 au-delà.
+  static List<DateTime> graduations(DateTime debut, DateTime fin) {
+    final minutes = fin.difference(debut).inSeconds / 60;
+    final pas = minutes <= 20
+        ? 5
+        : minutes <= 60
+        ? 10
+        : minutes <= 90
+        ? 15
+        : 30;
+    final premiere = DateTime(
+      debut.year,
+      debut.month,
+      debut.day,
+      debut.hour,
+      debut.minute - debut.minute % pas,
+    );
+    final resultat = <DateTime>[];
+    for (
+      var h = premiere;
+      !h.isAfter(fin);
+      h = h.add(Duration(minutes: pas))
+    ) {
+      if (!h.isBefore(debut)) resultat.add(h);
+    }
+    return resultat;
+  }
+}
+
+/// Heure en hh:mm, heure locale du téléphone (RG-PRM-07).
+String heureMinute(DateTime h) {
+  String deux(int n) => n.toString().padLeft(2, '0');
+  return '${deux(h.hour)}:${deux(h.minute)}';
+}

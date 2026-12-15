@@ -41,7 +41,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Envoyer une position** : « Envoyer position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
-**Vitesse et route** : « Vitesse & cap » → vitesse en nœuds et route en degrés en direct → petit bouton rouge pour le mode nuit si besoin → « Retour aux messages » (RG-NAV-44).
+**Vitesse et route** : « Vitesse & cap » → vitesse en nœuds sur son graphe et route en degrés au centre d'une boussole, en direct → petit bouton rouge pour le mode nuit si besoin → « Retour aux messages » (RG-NAV-44).
 
 **Note écrite** : « Note » → saisie → validation → journal, serveur, SMS si prévu.
 
