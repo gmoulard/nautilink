@@ -168,6 +168,9 @@ func TestSitesMeteo(t *testing.T) {
 	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
+	if p := n.envoyer("GET", "/nautilink-admin/sites-meteo", nil).Body.String(); !strings.Contains(p, "Sites proposés") || !strings.Contains(p, "PredictWind</a> : pas encore essayé") || !strings.Contains(p, "<h2>Vent</h2>") {
+		t.Fatal("page « Sites météo » : sites ou sites proposés absents")
+	}
 	avant := len(demandes)
 	if rec := n.envoyer("POST", "/nautilink-admin/sites-meteo/"+mf, map[string]string{"nom": "MF", "adresse": "https://meteofrance.com/recherche/{commune}"}); rec.Code != http.StatusSeeOther || len(demandes) != avant {
 		t.Fatalf("nom seul : %d, %d demandes", rec.Code, len(demandes)-avant)
@@ -240,4 +243,51 @@ func (e *essai) texte(requete string, args ...any) (v string) {
 		e.t.Fatal(err)
 	}
 	return v
+}
+
+// TestSitesMeteoProposes : D-341 : les 20 sites proposés entrent dans la
+// liste s'ils répondent 200, sont réessayés une heure plus tard sinon, et ne
+// reviennent pas après une suppression.
+func TestSitesMeteoProposes(t *testing.T) {
+	e := nouvelEssai(t)
+	refuse, appels := "www.predictwind.com", 0
+	e.a.clientSites = &http.Client{Transport: fauxSites(func(r *http.Request) int {
+		appels++
+		if r.URL.Host == refuse {
+			return 403
+		}
+		return 200
+	})}
+	p, err := e.a.sitesProposes(t.Context())
+	if err != nil || len(p) != 20 {
+		t.Fatalf("%d sites proposés, %v", len(p), err)
+	}
+	for _, s := range p {
+		if _, adresse, err := normaliserSiteMeteo(s.Nom, s.Adresse); err != nil || adresse != s.Adresse {
+			t.Errorf("%s : %q %v", s.Nom, adresse, err)
+		}
+	}
+	verifier := func(sites, proposes, demandes int) {
+		t.Helper()
+		appels = 0
+		if err := e.a.verifierSitesProposes(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if a, b := e.compter("SELECT count(*) FROM sites_meteo"), e.compter("SELECT count(*) FROM sites_meteo_proposes"); a != sites || b != proposes || appels != demandes {
+			t.Fatalf("%d sites, %d proposés, %d appels ; attendu %d, %d, %d", a, b, appels, sites, proposes, demandes)
+		}
+	}
+	verifier(20, 1, 20)
+	if r := e.texte("SELECT raison FROM sites_meteo_proposes"); !strings.Contains(r, "code 403") {
+		t.Errorf("raison : %q", r)
+	}
+	verifier(20, 1, 0) // pas avant une heure
+	if _, err := e.a.b.pool.Exec(t.Context(), "DELETE FROM sites_meteo WHERE nom = 'Yr'; UPDATE sites_meteo_proposes SET essai_le = now() - interval '61 minutes'"); err != nil {
+		t.Fatal(err)
+	}
+	refuse = ""
+	verifier(20, 0, 1)
+	if e.compter("SELECT count(*) FROM sites_meteo WHERE nom = 'Yr'") != 0 {
+		t.Error("site supprimé revenu")
+	}
 }

@@ -2,9 +2,16 @@
 <h1>Sites météo</h1>
 <div class="carte">
 <p class="aide">Liste commune du bouton « Météo » de l'écran de navigation, complétée par les navigateurs. Une adresse changée est vérifiée : le site doit répondre par le code 200. Variables possibles : {latitude}, {longitude}, {commune}.</p>
-{{if not .D}}<p>Aucun site.</p>{{end}}
+{{if not .D.Sites}}<p>Aucun site.</p>{{end}}
 </div>
-{{range .D}}
+{{with .D.Proposes}}
+<div class="carte">
+<h2>Sites proposés, pas encore dans la liste</h2>
+<p class="aide">NautiLink les vérifie chaque heure, 24 fois au plus, et les ajoute dès qu'ils répondent par le code 200.</p>
+<ul>{{range .}}<li><a class="lien" href="{{.Adresse}}" rel="noopener noreferrer" target="_blank">{{.Nom}}</a> : {{if .Raison}}{{.Raison}} ({{.Essais}} essai(s)){{else}}pas encore essayé{{end}}</li>{{end}}</ul>
+</div>
+{{end}}
+{{range .D.Sites}}
 <div class="carte">
 <h2>{{.Nom}}</h2>
 <p>Choisi par {{.Choix}} navigateur(s) · <a class="lien" href="{{.Lien}}" rel="noopener noreferrer" target="_blank">Ouvrir (à Lorient)</a></p>

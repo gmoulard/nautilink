@@ -25,6 +25,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 	if a.cfg.Nominatim != "" {
 		go a.nommerLesLieux(ctx)
 	}
+	go a.proposerSitesMeteo(ctx)
 	minute := time.NewTicker(time.Minute)
 	defer minute.Stop()
 	for {

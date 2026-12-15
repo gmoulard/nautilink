@@ -642,6 +642,37 @@ var migrations = []string{
 	CREATE INDEX sites_meteo_choix_utilisateur ON sites_meteo_choix (utilisateur_id);
 	INSERT INTO sites_meteo (nom, adresse, adresse_secours) VALUES
 		('Météo-France', 'https://meteofrance.com/recherche/{commune}', 'https://meteofrance.com/meteo-marine');`,
+	// 41 — RG-NAV-45, D-341 : 20 sites météo proposés, que le serveur vérifie
+	// puis inscrit dans la liste commune (proposerSitesMeteo) ; un site
+	// inscrit quitte cette table : supprimé ensuite, il ne revient pas.
+	`CREATE TABLE sites_meteo_proposes (
+		adresse text PRIMARY KEY,
+		nom text NOT NULL,
+		essais integer NOT NULL DEFAULT 0,
+		essai_le timestamptz,
+		raison text
+	);
+	INSERT INTO sites_meteo_proposes (nom, adresse) VALUES
+		('Windguru', 'https://www.windguru.cz/map/?lat={latitude}&lon={longitude}&zoom=9'),
+		('Windfinder', 'https://www.windfinder.com/#9/{latitude}/{longitude}'),
+		('Ventusky', 'https://www.ventusky.com/?p={latitude};{longitude};9&l=wind-10m'),
+		('meteoblue', 'https://www.meteoblue.com/fr/meteo/semaine/{latitude}N{longitude}E'),
+		('Yr', 'https://www.yr.no/en/forecast/daily-table/{latitude},{longitude}'),
+		('Buoyweather', 'https://www.buoyweather.com/#7/{latitude}/{longitude}/SWELL'),
+		('Météo Consult Marine', 'https://marine.meteoconsult.fr/'),
+		('Met Office (Royaume-Uni)', 'https://weather.metoffice.gov.uk/specialist-forecasts/coast-and-sea/shipping-forecast'),
+		('AEMET (Espagne)', 'https://www.aemet.es/es/eltiempo/prediccion/maritima'),
+		('LaMMA (Italie)', 'https://www.lamma.toscana.it/mare/modelli/vento-e-mare'),
+		('DHMZ (Croatie)', 'https://meteo.hr/prognoze_e.php?section=prognoze_specp&param=pomorci'),
+		('Poseidon (Grèce)', 'https://poseidon.hcmr.gr/map?model=meteo&param=custom'),
+		('Météo Consult Antilles', 'https://marine.meteoconsult.fr/meteo-marine/navigation-antilles-19/previsions-meteo-large'),
+		('NHC Marine (NOAA)', 'https://www.nhc.noaa.gov/marine/'),
+		('stormCARIB (cyclones)', 'https://stormcarib.com/'),
+		('Mike''s Weather Page (cyclones)', 'https://spaghettimodels.com/default.htm'),
+		('Marine Weather Center (Chris Parker)', 'https://mwxc.com/'),
+		('NOAA OPC Atlantique', 'https://ocean.weather.gov/Atl_tab.php'),
+		('PassageWeather', 'https://www.passageweather.com/'),
+		('PredictWind', 'https://www.predictwind.com/');`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

@@ -249,6 +249,76 @@ func (a *app) ajouterSiteMeteo(ctx context.Context, utilisateur, nom, adresse st
 	return s, err
 }
 
+// essaisSiteProposeMax : essais d'un site proposé, un par heure ; au-delà,
+// il reste affiché dans l'espace administrateur avec la raison du refus.
+const essaisSiteProposeMax = 24
+
+// proposerSitesMeteo : vérifie les sites météo proposés par NautiLink
+// (D-341), à part des tâches de la minute, que l'attente d'un site
+// retarderait.
+func (a *app) proposerSitesMeteo(ctx context.Context) {
+	for {
+		if a.b.prete() {
+			if err := a.verifierSitesProposes(ctx); err != nil && ctx.Err() == nil {
+				log.Printf("sites météo proposés : %v", err)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Minute):
+		}
+	}
+}
+
+// verifierSitesProposes : un essai de chaque site proposé pas essayé depuis
+// une heure ; inscrit dans la liste commune s'il répond 200.
+func (a *app) verifierSitesProposes(ctx context.Context) error {
+	lignes, err := a.b.pool.Query(ctx, `SELECT nom, adresse FROM sites_meteo_proposes
+		WHERE essais < $1 AND (essai_le IS NULL OR essai_le <= now() - interval '1 hour') ORDER BY nom`, essaisSiteProposeMax)
+	if err != nil {
+		return err
+	}
+	liste, err := pgx.CollectRows(lignes, func(r pgx.CollectableRow) (s siteMeteo, err error) {
+		return s, r.Scan(&s.Nom, &s.Adresse)
+	})
+	if err != nil {
+		return err
+	}
+	for _, s := range liste {
+		if refus := a.verifierSiteMeteo(ctx, s.Adresse); refus != nil {
+			if ctx.Err() != nil {
+				return ctx.Err() // arrêt du serveur : essai non compté
+			}
+			if _, err := a.b.pool.Exec(ctx, "UPDATE sites_meteo_proposes SET essais = essais + 1, essai_le = now(), raison = $2 WHERE adresse = $1",
+				s.Adresse, refus.Error()); err != nil {
+				return err
+			}
+			log.Printf("site météo proposé « %s » : %v", s.Nom, refus)
+			continue
+		}
+		if _, err := a.b.pool.Exec(ctx, `WITH retire AS (DELETE FROM sites_meteo_proposes WHERE adresse = $1 RETURNING nom, adresse)
+			INSERT INTO sites_meteo (nom, adresse) SELECT nom, adresse FROM retire ON CONFLICT (adresse) DO NOTHING`, s.Adresse); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// sitePropose : site proposé pas encore inscrit, pour l'administrateur.
+type sitePropose struct {
+	Nom, Adresse, Raison string
+	Essais               int
+}
+
+func (a *app) sitesProposes(ctx context.Context) ([]sitePropose, error) {
+	lignes, err := a.b.pool.Query(ctx, "SELECT nom, adresse, coalesce(raison, ''), essais FROM sites_meteo_proposes ORDER BY lower(nom)")
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(lignes, pgx.RowToStructByPos[sitePropose])
+}
+
 // choisirSiteMeteo : compte le choix d'un navigateur, une fois par site, et
 // rend le site.
 func (a *app) choisirSiteMeteo(ctx context.Context, utilisateur, id string, l *lieuJSON) (s siteMeteo, err error) {
@@ -407,7 +477,14 @@ func (a *app) routesSitesMeteoAdmin(mux *http.ServeMux, ca string,
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = "Sites météo", l
+		p, err := a.sitesProposes(r.Context())
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "Sites météo", struct {
+			Sites    []siteMeteo
+			Proposes []sitePropose
+		}{l, p}
 		w.WriteHeader(statut)
 		a.rendreAdmin(w, "admin-sites-meteo.html", d)
 		return nil
