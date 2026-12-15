@@ -159,6 +159,19 @@ func TestRenduNavigation(t *testing.T) {
 		}
 	}
 
+	// « Vitesse & cap » à côté de « Envoyer position », pour le navigateur
+	// d'une navigation en cours seulement (RG-NAV-44, D-334).
+	conduite := rendu(t, "navigation.html", donneesNavEssai(true, true))
+	for _, attendu := range []string{"Envoyer position", `id="ouvrir-vitesse-cap"`, `id="vitesse-cap"`,
+		"Vitesse &amp; cap", "Retour aux messages", "Mode nuit", "nœuds", "/nautilink/static/conduite.js"} {
+		if !strings.Contains(conduite, attendu) {
+			t.Errorf("%q absent de la page de conduite", attendu)
+		}
+	}
+	if strings.Contains(ami, "vitesse-cap") || strings.Contains(page, "vitesse-cap") {
+		t.Error("« Vitesse & cap » hors de la conduite d'une navigation en cours")
+	}
+
 	// Partie « en direct » seule, pour static/navigation.js.
 	var b bytes.Buffer
 	if err := pages.ExecuteTemplate(&b, "navigation-direct", donneesNavEssai(false, true)); err != nil {

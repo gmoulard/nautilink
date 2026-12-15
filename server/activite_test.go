@@ -80,7 +80,7 @@ func TestActiviteDesComptes(t *testing.T) {
 		t.Fatalf("connexion admin : %d", rec.Code)
 	}
 	rec := n.envoyer("GET", "/nautilink-admin/utilisateurs", nil)
-	for _, m := range []string{"Dernière connexion", "Dernière activité", "-admin/utilisateurs/" + id + "/activite"} {
+	for _, m := range []string{"Dernière connexion", "Dernière activité", `data-label="Navigations" class="nombre">1<`, `class="empilable triable"`, "static/tableau.js", "-admin/utilisateurs/" + id + "/activite"} {
 		if !strings.Contains(rec.Body.String(), m) {
 			t.Fatalf("liste sans %q", m)
 		}

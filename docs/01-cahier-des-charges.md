@@ -171,7 +171,7 @@ L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les
 
 ### 6.5 Fonctions de l'application mobile
 
-L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement, sans SMS (RG-WEB-01, RG-WEB-02, [D-150](07-decisions.md#d-150)) ; un administrateur y trouve le menu « Administration » (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07).
+L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement, sans SMS (RG-WEB-01, RG-WEB-02, [D-150](07-decisions.md#d-150)) ; un administrateur y trouve le menu « Administration » (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Vitesse & cap » à côté de « Envoyer position », comme sur le téléphone (RG-NAV-44, [D-334](07-decisions.md#d-334)).
 
 ### 6.6 Forum
 

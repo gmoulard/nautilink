@@ -210,6 +210,34 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .conduite .rangee.pan-sos .bouton.compact { min-height: 56px; flex-direction: row; gap: 8px; }
 .conduite button.pleine { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; border-radius: 999px; }
 .conduite form { margin: 8px 0; }
+/* « Envoyer position » et « Vitesse & cap » côte à côte (RG-NAV-44, D-334). */
+.conduite .position-vitesse { display: flex; gap: 8px; }
+.conduite .position-vitesse button.pleine { flex: 1; min-width: 0; white-space: nowrap; }
+.conduite button[hidden] { display: none; }
+/* Écran « Vitesse & cap » : page entière, vitesse et route chacune sur une
+   moitié (l'une sur l'autre en portrait, côte à côte en paysage) ; mode
+   nuit : fond noir, chiffres et textes rouges. */
+.vitesse-cap { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--surface); color: var(--texte); }
+.vitesse-cap[hidden] { display: none; }
+.vitesse-cap.nuit { background: #000; color: #E00000; }
+.vitesse-cap .moities { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.vitesse-cap .moitie { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 8px 16px; }
+.vitesse-cap .moitie + .moitie { border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.vitesse-cap .titre, .vitesse-cap .unite { font-size: 1.4rem; font-weight: 700; }
+.vitesse-cap .valeur { font-size: min(36vw, 26vh); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vitesse-cap .etat { margin: 0 16px; text-align: center; font-size: .95rem; }
+.vitesse-cap .etat:empty { display: none; }
+.vitesse-cap .boutons { display: flex; gap: 16px; padding: 8px 16px 16px; }
+.vitesse-cap button { margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.vitesse-cap button.nuit { flex: none; width: 56px; padding: 0; border-radius: 50%; background: #E00000; color: #000; border: none; }
+.vitesse-cap button.retour { flex: 1; border-radius: 999px; }
+.vitesse-cap.nuit button.retour { background: transparent; color: #E00000; border: 1px solid #E00000; }
+.vitesse-cap .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: landscape) {
+  .vitesse-cap .moities { flex-direction: row; }
+  .vitesse-cap .moitie + .moitie { border-top: none; border-left: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 40%, transparent); }
+  .vitesse-cap .valeur { font-size: min(18vw, 50vh); }
+}
 .conduite .ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .conduite form.note-conduite.replie { display: none; }
 .conduite .media-saisie { margin: 8px 0; }
@@ -432,6 +460,12 @@ details.confirmation form { margin-top: 8px; padding: 10px 12px; border: 1px sol
   .admin tbody tr:hover { background: rgba(127,127,127,.08); }
 }
 .admin td .aide { margin: 2px 0 0; font-size: .85rem; }
+/* Tri et filtre par colonne (tableau.js, D-336). */
+.admin table.triable button.tri { min-height: 0; margin: 0 0 0 4px; padding: 0 4px; background: transparent; color: var(--lien);
+  border: 0; box-shadow: none; font-size: .9rem; font-weight: 400; vertical-align: baseline; cursor: pointer; }
+.admin table.triable tr.filtres td { padding: 4px 6px 8px; }
+.admin table.triable tr.filtres input { min-width: 6em; min-height: 32px; padding: 4px 8px; font-size: .9rem; border-radius: 8px;
+  width: 100%; color: var(--texte); background: var(--surface); border: 1px solid var(--filet); }
 @media (max-width: 720px) { .admin main { margin-left: 0; margin-right: 0; } }
 
 /* Forum (RG-WEB-17 à RG-WEB-20) */

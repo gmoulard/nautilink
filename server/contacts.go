@@ -303,6 +303,14 @@ func (a *app) creerContact(ctx context.Context, r *http.Request, navigateur stri
 // accès se changent par les invitations et les accès (RG-PAR-02 à
 // RG-PAR-06), plus par le contact (D-186).
 func (a *app) modifierContact(ctx context.Context, r *http.Request, navigateur, id string, c champs) (contactJSON, error) {
+	return a.modifierContactRattache(ctx, navigateur, id, c, false)
+}
+
+// modifierContactRattache : avec rattacher, une adresse e-mail changée
+// rattache l'ami au compte de la nouvelle adresse (ou à aucun) au lieu de
+// garder l'ancien ; les accès de l'ancien compte venus de cet ami sont retirés,
+// ceux du nouveau compte donnés d'office (RG-ADM-15, D-337).
+func (a *app) modifierContactRattache(ctx context.Context, navigateur, id string, c champs, rattacher bool) (contactJSON, error) {
 	tx, err := a.b.pool.Begin(ctx)
 	if err != nil {
 		return contactJSON{}, err
@@ -318,11 +326,22 @@ func (a *app) modifierContact(ctx context.Context, r *http.Request, navigateur, 
 	if err != nil {
 		return k, err
 	}
+	ancienne := k.Email
 	if err := appliquerContact(&k, c, false); err != nil {
 		return k, err
 	}
+	compte := "coalesce(utilisateur_id, " + compteDeLAdresse("$5") + ")"
+	if rattacher && !memeAdresse(ancienne, k.Email) {
+		compte = compteDeLAdresse("$5")
+		if k.UtilisateurID != nil {
+			if _, err := tx.Exec(ctx, `DELETE FROM acces WHERE navigateur_id = $1 AND (contact_id = $2 OR ami_id = $3)`,
+				navigateur, id, *k.UtilisateurID); err != nil {
+				return k, err
+			}
+		}
+	}
 	if _, err := tx.Exec(ctx, `UPDATE contacts SET nom = $3, telephone = $4, email = $5, avec_telephone = $4::text IS NOT NULL,
-		perimetre = $6, navigation_id = $7, utilisateur_id = coalesce(utilisateur_id, `+compteDeLAdresse("$5")+`), version = version + 1, modification = nextval('modifications'), modifie_le = now()
+		perimetre = $6, navigation_id = $7, utilisateur_id = `+compte+`, version = version + 1, modification = nextval('modifications'), modifie_le = now()
 		WHERE id = $1 AND navigateur_id = $2`, id, navigateur, k.Nom, k.Telephone, k.Email,
 		k.Perimetre, texteOuNul(k.NavigationID)); err != nil {
 		return k, err
@@ -340,6 +359,14 @@ func (a *app) modifierContact(ctx context.Context, r *http.Request, navigateur, 
 		envoi()
 	}
 	return a.contact(ctx, a.b.pool, navigateur, id)
+}
+
+// memeAdresse : deux adresses e-mail facultatives égales, casse ignorée.
+func memeAdresse(a, b *string) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return strings.EqualFold(*a, *b)
 }
 
 // retirerAccesDuContact : retrait immédiat de toutes les navigations présentes et

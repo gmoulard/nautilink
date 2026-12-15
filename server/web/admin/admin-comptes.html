@@ -1,32 +1,20 @@
 {{define "admin-utilisateurs.html"}}{{template "admin-haut" .}}
 <h1>Utilisateurs</h1>
-<form method="get" class="carte">
-  <label for="recherche">Rechercher</label>
-  <input id="recherche" name="recherche" type="text" value="{{.Recherche}}">
-  <label for="abonnement">Abonnement</label>
-  <select id="abonnement" name="abonnement">
-    <option value=""{{if eq (index .F "abonnement") ""}} selected{{end}}>Tous</option>
-    <option value="abonnes"{{if eq (index .F "abonnement") "abonnes"}} selected{{end}}>Abonnés</option>
-    <option value="gratuits"{{if eq (index .F "abonnement") "gratuits"}} selected{{end}}>Version gratuite</option>
-    <option value="sans_mot_de_passe"{{if eq (index .F "abonnement") "sans_mot_de_passe"}} selected{{end}}>Sans mot de passe</option>
-  </select>
-  <button type="submit">Rechercher</button>
-</form>
 <div class="carte">
 {{if .D}}
 <div class="defilement">
-<table class="empilable">
-  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col" class="nombre">Bateaux</th><th scope="col" class="nombre">Contacts</th><th scope="col">Détail</th></tr></thead>
+<table class="empilable triable">
+  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col" data-tri="date">Créé le</th><th scope="col" data-tri="date">Dernière connexion</th><th scope="col" data-tri="date">Dernière activité</th><th scope="col">Abonnement</th><th scope="col" class="nombre" data-tri="nombre">Bateaux</th><th scope="col" class="nombre" data-tri="nombre">Contacts</th><th scope="col" class="nombre" data-tri="nombre">Navigations</th><th scope="col" data-tri="non">Détail</th></tr></thead>
   <tbody>
   {{range .D}}
   <tr><td data-label="Nom"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}">{{if .Nom}}{{.Nom}}{{else if .Libelle}}{{.Libelle}}{{else}}(sans nom){{end}}</a></td>
       <td data-label="Adresse e-mail">{{if .ParDefaut}}{{if .Email}}{{.Email}} (non confirmée){{else}}—{{end}}<p class="aide">{{.Libelle}} · sans mot de passe · {{.EmailsDuJour}} e-mail(s) aujourd'hui</p>{{else}}{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}{{end}}</td>
       <td data-label="Téléphone" class="date">{{tel .Telephone}}</td>
-      <td data-label="Créé le" class="date">{{.CreeLe.Format "02/01/2006"}}</td>
-      <td data-label="Dernière connexion" class="date">{{heureParis .DerniereConnexion}}</td>
-      <td data-label="Dernière activité" class="date">{{heureParis .DerniereActivite}}</td>
+      <td data-label="Créé le" class="date" data-valeur="{{.CreeLe.Format "2006-01-02T15:04:05"}}">{{.CreeLe.Format "02/01/2006"}}</td>
+      <td data-label="Dernière connexion" class="date" data-valeur="{{with .DerniereConnexion}}{{.UTC.Format "2006-01-02T15:04:05"}}{{end}}">{{heureParis .DerniereConnexion}}</td>
+      <td data-label="Dernière activité" class="date" data-valeur="{{with .DerniereActivite}}{{.UTC.Format "2006-01-02T15:04:05"}}{{end}}">{{heureParis .DerniereActivite}}</td>
       <td data-label="Abonnement">{{if .Abonnement.Actif}}Jusqu'au {{.Abonnement.Fin.Format "02/01/2006"}} ({{canalAbonnement .Abonnement.Canal}}){{else if .Abonnement.Fin}}Terminé le {{.Abonnement.Fin.Format "02/01/2006"}}{{else}}Version gratuite{{end}}</td>
-      <td data-label="Bateaux" class="nombre">{{.Bateaux}}</td><td data-label="Contacts" class="nombre">{{.Contacts}}</td>
+      <td data-label="Bateaux" class="nombre">{{.Bateaux}}</td><td data-label="Contacts" class="nombre">{{.Contacts}}</td><td data-label="Navigations" class="nombre">{{.Navigations}}</td>
       <td data-label="Détail"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}/activite">Activité</a></td></tr>
   {{end}}
   </tbody>
@@ -36,6 +24,7 @@
 <p>Aucun compte.</p>
 {{end}}
 </div>
+<script src="{{.Base}}/static/tableau.js"></script>
 {{template "admin-bas" .}}{{end}}
 
 {{define "admin-utilisateur.html"}}{{template "admin-haut" .}}
@@ -118,7 +107,15 @@
   <tbody>
   {{range .Contacts}}
   <tr><td data-label="Nom">{{.Nom}}</td><td data-label="Téléphone">{{tel .Telephone}}</td><td data-label="Adresse e-mail">{{deref .Email}}</td>
-      <td><form class="enligne" method="post" action="{{$.BaseAdmin}}/contacts/{{.ID}}/suppression"><button class="danger" type="submit">Supprimer</button></form></td></tr>
+      <td><details><summary>Modifier</summary>
+        <form method="post" action="{{$.BaseAdmin}}/contacts/{{.ID}}">
+          <label for="nom-{{.ID}}">Nom</label><input id="nom-{{.ID}}" name="nom" type="text" value="{{.Nom}}" required>
+          <label for="tel-{{.ID}}">Téléphone</label><input id="tel-{{.ID}}" name="telephone" type="tel" value="{{deref .Telephone}}">
+          <label for="email-{{.ID}}">Adresse e-mail</label><input id="email-{{.ID}}" name="email" type="email" value="{{deref .Email}}">
+          <p class="aide">Une nouvelle adresse rattache l'ami au compte NautiLink de cette adresse ; l'ancien compte perd l'accès aux navigations.</p>
+          <button type="submit">Enregistrer</button>
+        </form></details>
+        <form class="enligne" method="post" action="{{$.BaseAdmin}}/contacts/{{.ID}}/suppression"><button class="danger" type="submit">Supprimer</button></form></td></tr>
   {{end}}
   </tbody>
 </table>
@@ -137,10 +134,10 @@
 
 {{define "admin-bateaux.html"}}{{template "admin-haut" .}}
 <h1>Bateaux</h1>
-{{template "admin-recherche" .Recherche}}
 <div class="carte">
 {{if .D}}
-<table class="empilable">
+<div class="defilement">
+<table class="empilable triable">
   <thead><tr><th scope="col">Nom</th><th scope="col">Type</th><th scope="col">Immatriculation</th><th scope="col">Propriétaire</th></tr></thead>
   <tbody>
   {{range .D}}
@@ -151,10 +148,12 @@
   {{end}}
   </tbody>
 </table>
+</div>
 {{else}}
 <p>Aucun bateau.</p>
 {{end}}
 </div>
+<script src="{{.Base}}/static/tableau.js"></script>
 {{template "admin-bas" .}}{{end}}
 
 {{define "admin-bateau.html"}}{{template "admin-haut" .}}

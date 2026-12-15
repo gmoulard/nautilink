@@ -1,6 +1,6 @@
 # Étude : faire réanalyser nautilink.org et app.nautilink.org par Microsoft Defender SmartScreen
 
-**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403, puis `SSL_ERROR_NO_CYPHER_OVERLAP`) sur un poste d'entreprise, par la protection du réseau de Microsoft Defender (événement 1126) : voir §7.**
+**Statut : formulaires de contestation ouverts et préremplis le 2026-12-10 pour les deux adresses ; envoi (CAPTCHA, « Envoyer ») fait par l'utilisateur ; réponse de Microsoft attendue. Le 2026-12-11, Firefox est bloqué aussi (403, puis `SSL_ERROR_NO_CYPHER_OVERLAP`) sur un poste d'entreprise, par la protection du réseau de Microsoft Defender (événement 1126) : voir §7. Le 2026-12-14, `app.nautilink.org` est toujours bloqué sur ce poste et au Crédit Agricole, alors que `https://nautilink.org` ne l'est plus : la cause tient surtout à `app.nautilink.org` (adresse IP d'une box Free, page de connexion) : voir §8 et §9.**
 
 ## 1. Le problème
 
@@ -99,3 +99,65 @@ L'événement 1126 signale un blocage, le 1125 un simple audit.
 | Exception (indicateur « Autoriser ») pour les deux adresses dans Defender for Endpoint | Support informatique de l'entreprise, en citant l'événement 1126 | Débloque les postes de l'entreprise tout de suite, même si le blocage vient de ses propres règles |
 | Demande de catégorie Symantec/Blue Coat, faite le 2026-12-11 pour `app.nautilink.org` | `https://sitereview.bluecoat.com/` (vérification humaine Cloudflare à faire soi-même) | Débloque les postes derrière les filtres Symantec, dans d'autres entreprises ; sans effet sur Defender |
 | Demande de catégorie Trellix/McAfee, si un visiteur est bloqué par McAfee | E-mail à `sites@trellix.com` (`trustedsource.org` ne prend plus de demandes depuis le 2026-11-17) | Débloque les postes équipés de McAfee/Trellix ; sans effet sur Defender |
+
+## 8. Recherche du 2026-12-14 : catégorie « domaine nouvellement enregistré »
+
+**Constat.** Le 2026-12-14, le poste Orange bloque encore les deux adresses : 59 événements 1126 dans la journée (Chrome), et des blocages presque chaque jour depuis le 2026-12-03, y compris après les contestations du 2026-12-10. Sur ce poste, les seules autres adresses bloquées sont un site pour adultes et deux sites douteux : l'entreprise filtre donc **par catégorie** (filtrage web de Defender for Endpoint), en plus de la réputation SmartScreen.
+
+**Réputation publique du domaine (2026-12-14).**
+
+| Service | `nautilink.org` | `app.nautilink.org` |
+|---------|-----------------|---------------------|
+| VirusTotal (94 moteurs) | 0 détection | 0 détection |
+| Catégorie VirusTotal | BitDefender : `new_domain_1m` ; Forcepoint : « newly registered websites » | — |
+| Google Safe Browsing | Aucun contenu suspect | — |
+
+Aucun moteur ne classe le domaine comme dangereux ; plusieurs le classent comme **nouvellement enregistré**.
+
+**Cause possible (à nuancer par le §9).** Le filtrage web de Defender for Endpoint a une catégorie « Uncategorized — Newly registered domains » : les domaines enregistrés depuis moins de 30 jours et pas encore classés ailleurs. Une entreprise qui bloque « Uncategorized » bloque tous les domaines récents. `nautilink.org` a été enregistré le **2026-12-01 à 07:48 UTC** (RDAP) : il sort de cette catégorie au plus tard vers le **2026-12-31**, sans démarche.
+
+**Ce qu'on peut faire.**
+
+| Démarche | Qui | Effet |
+|----------|-----|-------|
+| Attendre le 2026-12-31, puis relancer `Get-WinEvent` (§7) | Personne | Si le blocage s'arrête, c'était la catégorie ; sinon, c'est la réputation SmartScreen ou une règle de l'entreprise |
+| Demander au support informatique d'Orange un indicateur « Autoriser » pour `nautilink.org` et `app.nautilink.org`, ou une contestation de catégorie (« Dispute category », traitée par Microsoft en un jour ouvré) | Administrateur Defender de l'entreprise | Débloque les postes de l'entreprise ; un propriétaire de site ne peut pas demander lui-même un changement de catégorie |
+| Ouvrir les deux adresses dans Edge sur un PC personnel | L'utilisateur | Page rouge : la réputation SmartScreen est en cause, refaire le §4 depuis la page rouge et attendre l'e-mail du « SmartScreen Reputation Group » (répondre à cet e-mail pour relancer) ; pas de page rouge : seul le filtrage de l'entreprise est en cause |
+| Garder le domaine stable (HTTPS valide, pas de changement d'hébergement ni de DNS) | Projet | Recommandé par Microsoft pour bâtir la réputation |
+
+**Sources.** Microsoft Learn : [Web content filtering](https://learn.microsoft.com/en-us/defender-endpoint/web-content-filtering), [Unexpected block warning](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/development/unexpected-block-warning) ; [VirusTotal](https://www.virustotal.com/gui/domain/nautilink.org/details) ; [Google Safe Browsing](https://transparencyreport.google.com/safe-browsing/search?url=nautilink.org).
+
+## 9. `app.nautilink.org` bloqué seul (constat du 2026-12-14)
+
+**Constat.** Au Crédit Agricole, `app.nautilink.org` est bloqué mais pas `nautilink.org` (signalé par l'utilisateur, filtre non identifié). Chrome y affiche `ERR_TUNNEL_CONNECTION_FAILED` : le navigateur passe par le proxy de l'entreprise, qui a refusé d'ouvrir la connexion vers `app.nautilink.org:443`. Pour une adresse `https://`, Chrome n'affiche pas la page de blocage du proxy, seulement ce code ; ouvrir `http://app.nautilink.org/` (en `http`) peut faire apparaître cette page et le nom de l'éditeur du filtre.
+
+**Le Pi n'est pas en cause.** Le 2026-12-14, depuis des serveurs d'hébergeurs de 15 pays (`check-host.net`), la connexion TCP au port 443 réussit partout et `https://app.nautilink.org/nautilink/` répond 200 partout : le Pi ne refuse pas les adresses des hébergeurs, d'où partent les proxys d'entreprise. Le refus vient donc d'une règle du proxy du Crédit Agricole. Sur le poste Orange, le journal de Defender (§7) montre le même écart :
+
+| Adresse | Blocages (événement 1126) | Dernier blocage |
+|---------|---------------------------|-----------------|
+| `https://app.nautilink.org` | 166 | 2026-12-14 23:07 |
+| `http://nautilink.org/` | 19 | 2026-12-14 18:33 |
+| `https://nautilink.org` | 55 | 2026-12-11 18:42 |
+
+`https://nautilink.org` n'est plus bloqué depuis le soir du 2026-12-11, peu après la contestation du 2026-12-10 (§4). La catégorie « domaine nouvellement enregistré » (§8) vaut pour tout le domaine : elle n'explique pas l'écart entre les deux adresses.
+
+**Ce qui distingue `app.nautilink.org`.**
+
+| Point | `nautilink.org` | `app.nautilink.org` |
+|-------|-----------------|---------------------|
+| Hébergement | GitHub Pages (`185.199.108-111.153`, très bonne réputation) | Le Pi, derrière une box Free : `CNAME vdl.moulard.org`, `82.66.246.212`, AS12322 (Free SAS), adresse **résidentielle** |
+| Certificat présenté sans nom de site (connexion par l'adresse IP, comme le font les robots d'analyse) | Celui de GitHub | **Certificat autosigné** `O=pi-appliance, CN=pi-vdl.local` ; VirusTotal étiquette l'adresse IP `self-signed` |
+| Page d'accueil | Présentation | Redirection directe (307) vers la page de connexion, avec les boutons Google et Apple ([D-306](../07-decisions.md#d-306)) |
+| VirusTotal | 0 détection | 0 détection ; adresse IP 0 détection, « Unrated » partout |
+
+Pour les filtres d'entreprise, un domaine récent, hébergé sur une adresse IP résidentielle, qui affiche d'emblée une page de connexion avec Google et Apple, ressemble à un site d'hameçonnage. Beaucoup de filtres (Zscaler, Palo Alto, Netskope, Forcepoint, Defender) bloquent aussi les adresses « non classées » ou « inconnues » : `nautilink.org` est classé (Forcepoint, BitDefender), `app.nautilink.org` peut ne pas l'être.
+
+**Pistes, de la plus simple à la plus lourde.**
+
+| Piste | Effort | Effet attendu |
+|-------|--------|---------------|
+| Identifier le filtre du Crédit Agricole (nom et logo sur la page de blocage) et demander un classement de `app.nautilink.org` chez cet éditeur (formulaires publics : Zscaler, Palo Alto, Forcepoint, Fortinet, Cisco Talos ; Symantec déjà fait le 2026-12-11 ; vérification humaine à faire soi-même) | Faible | Débloque les entreprises qui utilisent ce filtre, en quelques jours |
+| Refaire la contestation SmartScreen de `app.nautilink.org` depuis la page rouge d'Edge, et répondre à l'e-mail du « SmartScreen Reputation Group » s'il arrive | Faible | Débloque Edge et Defender si la réputation SmartScreen est en cause |
+| Ne plus présenter de certificat autosigné : servir le certificat Let's Encrypt par défaut, ou refuser les connexions sans nom de site, dans le proxy du Pi (hors de ce dépôt) | Faible | Retire un signal suspect vu par les robots d'analyse |
+| Page d'accueil publique sur `app.nautilink.org/` (nom, lien vers `nautilink.org`, contact, confidentialité) au lieu d'une redirection directe vers la connexion | Moyen | Réduit la ressemblance avec une page d'hameçonnage |
+| Mettre `app.nautilink.org` derrière un relais à bonne réputation (proxy Cloudflare, ou petit serveur loué relié au Pi) | Élevé, **décision d'architecture** ([D-62](../07-decisions.md#d-62)) ; le relais voit le trafic en clair s'il termine le TLS | Retire l'adresse IP résidentielle, cause la plus probable des blocages durables ; le serveur virtuel dans l'Union européenne prévu après la bêta ([D-96](../07-decisions.md#d-96)) aura le même effet |

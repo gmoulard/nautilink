@@ -171,18 +171,22 @@ func (a *app) routesWebPublic(mux *http.ServeMux, c string) {
 		return a.ecrirePhotoBateau(w, r, n.bateau)
 	}))
 	// Exports, comme pour un ami (RG-NAV-19, RG-WEB-09), sans les amis.
-	exporter := func(extension, typeMedia string, produire func(donneesNavigation) []byte) {
+	exporter := func(extension, typeMedia string, produire func(context.Context, donneesNavigation) ([]byte, error)) {
 		mux.HandleFunc("GET "+p+"/"+extension, a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 			_, nav, err := page(w, r, d, heureWeb, "fr")
 			if err != nil {
 				return err
 			}
-			envoyerExport(w, nav, extension, typeMedia, produire(nav))
+			doc, err := produire(r.Context(), nav)
+			if err != nil {
+				return err
+			}
+			envoyerExport(w, nav, extension, typeMedia, doc)
 			return nil
 		}))
 	}
-	exporter("csv", "text/csv; charset=utf-8", exportCSV)
-	exporter("yaml", "application/yaml; charset=utf-8", exportYAML)
+	exporter("csv", "text/csv; charset=utf-8", a.produireCSV)
+	exporter("yaml", "application/yaml; charset=utf-8", a.produireYAML)
 	mux.HandleFunc("GET "+p+"/pdf", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		n, nav, err := page(w, r, d, heurePDF, "fr")
 		if err != nil {

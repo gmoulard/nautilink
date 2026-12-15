@@ -39,9 +39,25 @@
 {{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">{{t "Positions automatiques à la fréquence de la navigation (%s) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille." .Frequence}}</p>{{end}}
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
+  <div class="position-vitesse">
   <button class="pleine" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>{{t "Envoyer position"}}</button>
+  {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js,
+     qui lit la géolocalisation du navigateur Internet. */}}
+  <button class="pleine" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
+  </div>
   <p class="aide" data-etat-position aria-live="polite"></p>
 </form>
+<div class="vitesse-cap" id="vitesse-cap" role="dialog" aria-modal="true" aria-label="{{t "Vitesse & cap"}}" hidden>
+  <div class="moities">
+    <div class="moitie"><span class="titre">{{t "Vitesse"}}</span><strong class="valeur" id="vitesse-valeur">—</strong><span class="unite">{{t "nœuds"}}</span></div>
+    <div class="moitie"><span class="titre">{{t "Route"}}</span><strong class="valeur" id="route-valeur">—</strong><span class="unite">&nbsp;</span></div>
+  </div>
+  <p class="etat" id="vitesse-etat" role="status" aria-live="polite"></p>
+  <div class="boutons">
+    <button type="button" class="nuit" id="vitesse-nuit" aria-pressed="false" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button type="button" class="retour" id="vitesse-retour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>{{t "Retour aux messages"}}</button>
+  </div>
+</div>
 <details class="choix-position" id="choix-position">
 <summary>{{t "Choisir la position sur la carte"}}</summary>
 <p class="erreur" data-cause hidden></p>

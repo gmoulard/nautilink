@@ -1754,7 +1754,7 @@ paths:
           schema: {type: string}
         - name: abonnement
           in: query
-          description: '`utilisateurs` seulement : `abonnes` (abonnement actif) ou `gratuits` (sans abonnement actif) ; absent : tous. Chaque utilisateur porte son `abonnement` (`actif`, `canal`, `debut`, `fin`) (RG-ADM-09), et `derniereConnexion` (dernière ouverture de session) et `derniereActivite` (dernier hit, écrit chaque minute), nulles si inconnues (RG-ADM-12).'
+          description: '`utilisateurs` seulement : `abonnes` (abonnement actif) ou `gratuits` (sans abonnement actif) ; absent : tous. Chaque utilisateur porte son `abonnement` (`actif`, `canal`, `debut`, `fin`) (RG-ADM-09), et `derniereConnexion` (dernière ouverture de session) et `derniereActivite` (dernier hit, écrit chaque minute), nulles si inconnues, et `navigations` (nombre de navigations du compte, corbeille comprise) (RG-ADM-12).'
           schema: {type: string, enum: [abonnes, gratuits]}
       responses:
         '200':

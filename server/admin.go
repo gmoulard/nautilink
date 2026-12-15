@@ -199,6 +199,7 @@ type utilisateurAdminJSON struct {
 	CreeLe       time.Time      `json:"creeLe"`
 	Bateaux      int            `json:"bateaux"`
 	Contacts     int            `json:"contacts"`
+	Navigations  int            `json:"navigations"` // RG-ADM-12, corbeille comprise
 	Abonnement   abonnementJSON `json:"abonnement"`
 	// RG-ADM-12 : dernière ouverture de session, dernier hit.
 	DerniereConnexion *time.Time `json:"derniereConnexion"`
@@ -214,6 +215,13 @@ type utilisateurAdminJSON struct {
 // filtre « abonnes » (abonnement actif) ou « gratuits » (sans abonnement
 // actif), vide : tous.
 func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, decalage int) ([]utilisateurAdminJSON, error) {
+	return a.utilisateursAdminLimite(ctx, recherche, filtre, decalage, tailleAdminPage)
+}
+
+// utilisateursAdminLimite : utilisateursAdmin avec une taille de page ; nil :
+// tous les comptes (page « Utilisateurs », triée et filtrée dans le
+// navigateur Internet, D-336).
+func (a *app) utilisateursAdminLimite(ctx context.Context, recherche, filtre string, decalage int, limite any) ([]utilisateurAdminJSON, error) {
 	if filtre != "" && filtre != "abonnes" && filtre != "gratuits" && filtre != "sans_mot_de_passe" {
 		return nil, errInvalide("Filtre « abonnement » : « abonnes », « gratuits » ou « sans_mot_de_passe ».")
 	}
@@ -221,6 +229,7 @@ func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, d
 	rows, err := a.b.pool.Query(ctx, `SELECT u.id, u.email, u.email_verifie_le IS NOT NULL, u.nom, u.telephone, u.cree_le,
 		(SELECT count(*) FROM bateaux b WHERE b.proprietaire_id = u.id),
 		(SELECT count(*) FROM contacts c WHERE c.navigateur_id = u.id AND c.supprime_le IS NULL),
+		(SELECT count(*) FROM navigations n WHERE n.navigateur_id = u.id),
 		ab.canal, ab.debut, ab.fin, coalesce(ab.debut <= $5 AND ab.fin > $5, false), u.derniere_connexion, u.derniere_activite,
 		u.par_defaut, coalesce(u.libelle, ''), coalesce((SELECT e.emails FROM envois_par_defaut e WHERE e.utilisateur_id = u.id
 			AND e.jour = (now() AT TIME ZONE 'Europe/Paris')::date), 0)
@@ -229,13 +238,13 @@ func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, d
 		OR coalesce(u.telephone, '') LIKE '%'||$1||'%' OR coalesce(u.libelle, '') ILIKE '%'||$1||'%')
 		AND ($4 = '' OR ($4 = 'sans_mot_de_passe' AND u.par_defaut)
 			OR ($4 IN ('abonnes', 'gratuits') AND ($4 = 'abonnes') = coalesce(ab.debut <= $5 AND ab.fin > $5, false)))
-		ORDER BY u.cree_le DESC, u.id LIMIT $2 OFFSET $3`, strings.TrimSpace(recherche), tailleAdminPage, decalage, filtre, t)
+		ORDER BY u.cree_le DESC, u.id LIMIT $2 OFFSET $3`, strings.TrimSpace(recherche), limite, decalage, filtre, t)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(l pgx.CollectableRow) (utilisateurAdminJSON, error) {
 		var u utilisateurAdminJSON
-		err := l.Scan(&u.ID, &u.Email, &u.EmailVerifie, &u.Nom, &u.Telephone, &u.CreeLe, &u.Bateaux, &u.Contacts,
+		err := l.Scan(&u.ID, &u.Email, &u.EmailVerifie, &u.Nom, &u.Telephone, &u.CreeLe, &u.Bateaux, &u.Contacts, &u.Navigations,
 			&u.Abonnement.Canal, &u.Abonnement.Debut, &u.Abonnement.Fin, &u.Abonnement.Actif, &u.DerniereConnexion, &u.DerniereActivite,
 			&u.ParDefaut, &u.Libelle, &u.EmailsDuJour)
 		return u, err
@@ -248,11 +257,18 @@ type bateauAdminJSON struct {
 }
 
 func (a *app) bateauxAdmin(ctx context.Context, recherche, proprietaire string, decalage int) ([]bateauAdminJSON, error) {
+	return a.bateauxAdminLimite(ctx, recherche, proprietaire, decalage, tailleAdminPage)
+}
+
+// bateauxAdminLimite : bateauxAdmin avec une taille de page ; nil : tous les
+// bateaux (page « Bateaux », triée et filtrée dans le navigateur Internet,
+// D-336).
+func (a *app) bateauxAdminLimite(ctx context.Context, recherche, proprietaire string, decalage int, limite any) ([]bateauAdminJSON, error) {
 	rows, err := a.b.pool.Query(ctx, `SELECT `+prefixer(colonnesBateau, "b.")+`, u.email
 		FROM bateaux b JOIN utilisateurs u ON u.id = b.proprietaire_id
 		WHERE ($1 = '' OR b.nom ILIKE '%'||$1||'%' OR b.immatriculation ILIKE '%'||$1||'%' OR u.email ILIKE '%'||$1||'%')
 		AND ($2 = '' OR b.proprietaire_id::text = $2)
-		ORDER BY b.nom, b.id LIMIT $3 OFFSET $4`, strings.TrimSpace(recherche), proprietaire, tailleAdminPage, decalage)
+		ORDER BY b.nom, b.id LIMIT $3 OFFSET $4`, strings.TrimSpace(recherche), proprietaire, limite, decalage)
 	if err != nil {
 		return nil, err
 	}

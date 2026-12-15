@@ -536,8 +536,171 @@
     });
   });
 
+  // Écran « Vitesse & cap » (RG-NAV-44, D-334) : vitesse en nœuds et route
+  // au fond en degrés lues sur la géolocalisation du navigateur Internet,
+  // sans rien envoyer ; même filtre que l'application mobile
+  // (FiltreVitesseRoute, app/lib/reel/filtre_vitesse.dart, D-320), sans le
+  // tri sur la précision de la vitesse, que le navigateur Internet ne donne
+  // pas. Écran gardé allumé tant qu'il est ouvert, si le navigateur Internet
+  // le permet (Screen Wake Lock).
+  var ouvrirVitesse = document.getElementById("ouvrir-vitesse-cap");
+  var ecranVitesse = document.getElementById("vitesse-cap");
+  if (ouvrirVitesse && ecranVitesse) {
+    (function () {
+      var NOEUD = 1852 / 3600; // m/s
+      var TAU = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
+      var SECOURS_MS = 10000, PEREMPTION_MS = 15000, SEUIL_AFFICHAGE = 0.5, SEUIL_MASQUAGE = 0.3;
+      var valeurVitesse = document.getElementById("vitesse-valeur");
+      var valeurRoute = document.getElementById("route-valeur");
+      var etat = document.getElementById("vitesse-etat");
+      var nuit = document.getElementById("vitesse-nuit");
+      var retour = document.getElementById("vitesse-retour");
+      var lune = nuit.querySelector("path").getAttribute("d");
+      var soleil = "M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4";
+      var suivi = null, horloge = null, verrou = null, avant = null, f = null;
+
+      function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
+
+      // Vitesse (m/s) et route (degrés) entre deux positions séparées d'au
+      // moins 10 s, quand le navigateur Internet ne donne pas la vitesse.
+      function secours(m) {
+        var r = f.reference;
+        if (!r) { f.reference = m; return null; }
+        var duree = m.heure - r.heure;
+        if (duree < SECOURS_MS) { return null; }
+        f.reference = m;
+        var p1 = r.la * Math.PI / 180, p2 = m.la * Math.PI / 180;
+        var dp = p2 - p1, dl = (m.lo - r.lo) * Math.PI / 180;
+        var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+        var distance = 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+        var cap = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl));
+        return [distance / (duree / 1000), degres(cap)];
+      }
+
+      function ajouter(p) {
+        var c = p.coords;
+        var m = { heure: p.timestamp, la: c.latitude, lo: c.longitude };
+        var avantH = f.heure;
+        if (avantH !== null && m.heure <= avantH) { return; }
+        if (c.accuracy > PRECISION_MAX) { return; }
+        var v, cap = null;
+        if (typeof c.speed === "number" && c.speed >= 0) {
+          v = c.speed;
+          if (typeof c.heading === "number" && c.heading >= 0) { cap = c.heading; }
+          f.reference = null;
+        } else {
+          var s = secours(m);
+          if (!s) { return; }
+          v = s[0];
+          cap = s[1];
+        }
+        var dt = avantH === null ? 0 : (m.heure - avantH) / 1000;
+        if (f.brute !== null && dt > 0 && Math.abs(v - f.brute) / dt > ACCELERATION_MAX && f.rejets < REJETS_MAX) {
+          f.rejets++;
+          return;
+        }
+        f.rejets = 0;
+        var rad = cap !== null ? cap * Math.PI / 180
+          : (f.nord !== null && (f.nord !== 0 || f.est !== 0)) ? Math.atan2(f.est, f.nord) : 0;
+        var vn = v * Math.cos(rad), ve = v * Math.sin(rad);
+        if (f.nord === null) {
+          f.nord = vn;
+          f.est = ve;
+        } else {
+          var a = 1 - Math.exp(-dt / TAU);
+          f.nord += a * (vn - f.nord);
+          f.est += a * (ve - f.est);
+        }
+        f.heure = m.heure;
+        f.brute = v;
+        var noeuds = Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD;
+        if (noeuds >= SEUIL_AFFICHAGE) { f.route = true; } else if (noeuds < SEUIL_MASQUAGE) { f.route = false; }
+      }
+
+      // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
+      // de 15 s ; route masquée sous 0,3 nœud.
+      function afficher() {
+        if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
+          valeurVitesse.textContent = "—";
+          valeurRoute.textContent = "—";
+          return;
+        }
+        var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD).toFixed(1);
+        valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
+        valeurRoute.textContent = f.route
+          ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) + "°" : "—";
+      }
+
+      function garderAllume() {
+        if (ecranVitesse.hidden || verrou || !navigator.wakeLock) { return; }
+        navigator.wakeLock.request("screen").then(function (v) {
+          verrou = v;
+          v.addEventListener("release", function () { if (verrou === v) { verrou = null; } });
+          if (ecranVitesse.hidden) { lacher(); }
+        }).catch(function () {});
+      }
+      function lacher() {
+        if (verrou) { var v = verrou; verrou = null; v.release().catch(function () {}); }
+      }
+      // Le verrou tombe quand la page est cachée : repris à son retour.
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") { garderAllume(); }
+      });
+
+      function ouvrir() {
+        f = { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null };
+        avant = document.activeElement;
+        ecranVitesse.hidden = false;
+        document.documentElement.style.overflow = "hidden";
+        etat.textContent = "";
+        afficher();
+        if (window.isSecureContext === false) {
+          etat.textContent = causes.http;
+        } else if (!geo) {
+          etat.textContent = causes.absente;
+        } else {
+          suivi = geo.watchPosition(function (p) {
+            etat.textContent = "";
+            ajouter(p);
+            afficher();
+          }, function (e) {
+            var c = e && e.code;
+            etat.textContent = causes[c === 1 ? "refusee" : c === 3 ? "delai" : "systeme"];
+          }, { enableHighAccuracy: true, maximumAge: 0 });
+        }
+        horloge = window.setInterval(afficher, 1000);
+        garderAllume();
+        retour.focus();
+      }
+
+      function fermer() {
+        if (suivi !== null) { geo.clearWatch(suivi); suivi = null; }
+        window.clearInterval(horloge);
+        lacher();
+        ecranVitesse.hidden = true;
+        document.documentElement.style.overflow = "";
+        if (avant && avant.focus) { avant.focus(); }
+      }
+
+      nuit.addEventListener("click", function () {
+        var oui = ecranVitesse.classList.toggle("nuit");
+        nuit.setAttribute("aria-pressed", String(oui));
+        var libelle = oui ? tr("Mode jour", "Day mode") : tr("Mode nuit", "Night mode");
+        nuit.setAttribute("aria-label", libelle);
+        nuit.title = libelle;
+        nuit.querySelector("path").setAttribute("d", oui ? soleil : lune);
+      });
+      retour.addEventListener("click", fermer);
+      ecranVitesse.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { fermer(); }
+      });
+      ouvrirVitesse.addEventListener("click", ouvrir);
+      ouvrirVitesse.hidden = false;
+    }());
+  }
+
   var auto = document.getElementById("positions-auto");
-  var minutes = auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
+  var minutes =auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
   if (!auto || !window.fetch || !window.URLSearchParams || !(minutes > 0)) {
     return;
   }

@@ -216,7 +216,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 	// Utilisateurs.
 	mux.HandleFunc("GET "+ca+"/utilisateurs", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		d.F["abonnement"] = r.URL.Query().Get("abonnement")
-		l, err := a.utilisateursAdmin(r.Context(), d.Recherche, d.F["abonnement"], decalageDe(r.URL.Query().Get("curseur")))
+		l, err := a.utilisateursAdminLimite(r.Context(), d.Recherche, d.F["abonnement"], 0, nil)
 		if err != nil {
 			return err
 		}
@@ -309,6 +309,33 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		return vers(w, r, "/utilisateurs", "supprime")
 	}))
 	a.routesAbonnementsAdmin(mux, ca, tracer, vers, ficheUtilisateur)
+	// Modification d'un ami du compte (RG-ADM-15, D-337) : nom, téléphone,
+	// adresse e-mail ; une nouvelle adresse rattache l'ami à son compte.
+	mux.HandleFunc("POST "+ca+"/contacts/{id}", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		id := r.PathValue("id")
+		n, err := a.navigateurDuContact(r.Context(), id)
+		if err != nil {
+			return err
+		}
+		f := formulaireEnChamps(r, map[string]string{"nom": "texte", "telephone": "texte", "email": "texte"})
+		for _, nom := range []string{"telephone", "email"} {
+			if r.FormValue(nom) == "" {
+				f[nom] = enJSON(nil)
+			}
+		}
+		if _, err := a.modifierContactRattache(r.Context(), n, id, f, true); err != nil {
+			if d.Erreur, err = messageErreur(err); err != nil {
+				return err
+			}
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			r.SetPathValue("id", n)
+			return ficheUtilisateur(w, r, s, d)
+		}
+		if err := tracer(r, s, "modification", "contacts", id, f); err != nil {
+			return err
+		}
+		return vers(w, r, "/utilisateurs/"+n, "enregistre")
+	}))
 	mux.HandleFunc("POST "+ca+"/contacts/{id}/suppression", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		id := r.PathValue("id")
 		n, err := a.navigateurDuContact(r.Context(), id)
@@ -326,7 +353,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 
 	// Bateaux.
 	mux.HandleFunc("GET "+ca+"/bateaux", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
-		l, err := a.bateauxAdmin(r.Context(), d.Recherche, "", decalageDe(r.URL.Query().Get("curseur")))
+		l, err := a.bateauxAdminLimite(r.Context(), d.Recherche, "", 0, nil)
 		if err != nil {
 			return err
 		}

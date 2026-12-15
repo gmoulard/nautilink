@@ -2,12 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"encoding/base64"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // Exports CSV et YAML d'une navigation (TODO-6.15, D-180, RG-WEB-09) : à
@@ -15,8 +20,9 @@ import (
 // RG-NAV-19, RG-PAR-08). CSV : une ligne par événement du journal de bord,
 // séparateur point-virgule et marque UTF-8 pour les tableurs ; YAML : fiche de
 // la navigation (informations, bateau, amis par leur nom (D-176),
-// comme le PDF), alertes SOS et journal. Les fichiers (photos, notes
-// vocales) n'y sont que signalés.
+// comme le PDF), alertes SOS et journal. Le CSV ne fait que signaler les
+// fichiers (photos, notes vocales) ; le YAML les contient, avec la photo du
+// bateau (D-335).
 
 // typeFichier : nature du fichier joint à un événement, en clair.
 func typeFichier(j ligneJournal) string {
@@ -117,8 +123,68 @@ func (y *yaml) noms(retrait int, cle string, l []amiJSON) {
 	}
 }
 
-// exportYAML : fiche de la navigation, alertes SOS et journal de bord.
-func exportYAML(d donneesNavigation) []byte {
+// fichierExporte : fichier mis dans l'export YAML (D-335).
+type fichierExporte struct {
+	typeMedia string
+	contenu   []byte
+}
+
+// fichiersExport : photos et notes vocales du journal par identifiant
+// d'événement, photo du bateau (nil sans photo).
+type fichiersExport struct {
+	journal map[string]fichierExporte
+	bateau  []byte
+}
+
+// fichiersDeLaNavigation : fichiers du journal de la navigation [navID] et
+// photo de son bateau [bateauID], droit de les voir déjà vérifié.
+func (a *app) fichiersDeLaNavigation(ctx context.Context, navID, bateauID string) (fichiersExport, error) {
+	f := fichiersExport{journal: map[string]fichierExporte{}}
+	lignes, err := a.b.pool.Query(ctx, `SELECT f.evenement_id::text, f.type_media, f.contenu FROM fichiers f JOIN evenements e ON e.id = f.evenement_id
+		WHERE e.navigation_id = $1 AND e.supprime_le IS NULL`, navID)
+	if err != nil {
+		return f, err
+	}
+	defer lignes.Close()
+	for lignes.Next() {
+		var id string
+		var fe fichierExporte
+		if err := lignes.Scan(&id, &fe.typeMedia, &fe.contenu); err != nil {
+			return f, err
+		}
+		f.journal[id] = fe
+	}
+	if err := lignes.Err(); err != nil {
+		return f, err
+	}
+	if err := a.b.pool.QueryRow(ctx, "SELECT photo FROM bateaux WHERE id = $1", bateauID).Scan(&f.bateau); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return f, err
+	}
+	return f, nil
+}
+
+// fichier : bloc d'un fichier joint, contenu en base64 sous l'étiquette
+// standard !!binary, en lignes de 76 caractères.
+func (y *yaml) fichier(retrait int, cle, typeMedia string, contenu []byte) {
+	if len(contenu) == 0 {
+		return
+	}
+	y.bloc(retrait, cle)
+	y.texte(retrait+1, "typeMedia", typeMedia)
+	y.champ(retrait+1, "octets", strconv.Itoa(len(contenu)))
+	y.b.WriteString(strings.Repeat("  ", retrait+1) + "contenu: !!binary |\n")
+	b64 := base64.StdEncoding.EncodeToString(contenu)
+	marge := strings.Repeat("  ", retrait+2)
+	for len(b64) > 76 {
+		y.b.WriteString(marge + b64[:76] + "\n")
+		b64 = b64[76:]
+	}
+	y.b.WriteString(marge + b64 + "\n")
+}
+
+// exportYAML : fiche de la navigation, alertes SOS et journal de bord, avec
+// les photos et notes vocales du journal et la photo du bateau (D-335).
+func exportYAML(d donneesNavigation, f fichiersExport) []byte {
 	n := d.N
 	y := &yaml{}
 	y.b.WriteString("# Navigation NautiLink : fiche et journal de bord. Heures en UTC (ISO 8601).\n")
@@ -160,6 +226,7 @@ func exportYAML(d donneesNavigation) []byte {
 		y.texte(2, "immatriculation", b.Immatriculation)
 		y.texte(2, "portAttache", b.PortAttache)
 	}
+	y.fichier(2, "photo", "image/jpeg", f.bateau)
 	y.noms(1, "amis", n.Amis) // D-176, D-186
 
 	if len(d.Alertes) == 0 {
@@ -203,6 +270,9 @@ func exportYAML(d donneesNavigation) []byte {
 			y.texte(2, "lieu", texteDe(j.E.Lieu))
 			y.texte(2, "texte", texteDe(j.E.Texte))
 			y.texte(2, "fichier", typeFichier(j))
+			if fe, ok := f.journal[j.E.ID]; ok && (j.Photo || j.Vocal) {
+				y.fichier(2, "fichierJoint", fe.typeMedia, fe.contenu)
+			}
 			if j.Masque {
 				y.champ(2, "horsHeuresAffichees", "true")
 			}
@@ -212,18 +282,36 @@ func exportYAML(d donneesNavigation) []byte {
 }
 
 func (a *app) routesWebExports(mux *http.ServeMux, c string) {
-	export := func(extension, typeMedia string, produire func(donneesNavigation) []byte) {
+	export := func(extension, typeMedia string, produire func(context.Context, donneesNavigation) ([]byte, error)) {
 		mux.HandleFunc("GET "+c+"/navigations/{id}/"+extension, a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 			nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), "fr")
 			if err != nil {
 				return err
 			}
-			envoyerExport(w, nav, extension, typeMedia, produire(nav))
+			doc, err := produire(r.Context(), nav)
+			if err != nil {
+				return err
+			}
+			envoyerExport(w, nav, extension, typeMedia, doc)
 			return nil
 		}))
 	}
-	export("csv", "text/csv; charset=utf-8", exportCSV)
-	export("yaml", "application/yaml; charset=utf-8", exportYAML)
+	export("csv", "text/csv; charset=utf-8", a.produireCSV)
+	export("yaml", "application/yaml; charset=utf-8", a.produireYAML)
+}
+
+func (a *app) produireCSV(_ context.Context, nav donneesNavigation) ([]byte, error) {
+	return exportCSV(nav), nil
+}
+
+// produireYAML : export YAML avec les fichiers, droit de voir la navigation
+// déjà vérifié.
+func (a *app) produireYAML(ctx context.Context, nav donneesNavigation) ([]byte, error) {
+	f, err := a.fichiersDeLaNavigation(ctx, nav.N.ID, nav.N.Bateau.ID)
+	if err != nil {
+		return nil, err
+	}
+	return exportYAML(nav, f), nil
 }
 
 // envoyerExport : fichier exporté d'une navigation, à enregistrer.

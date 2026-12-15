@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/csv"
 	"strings"
 	"testing"
@@ -39,18 +40,29 @@ func TestExportYAML(t *testing.T) {
 	d := donneesNavEssai(false, false).D.(donneesNavigation)
 	piege := "Ligne 1\nLigne 2 : « guillemets \" » # pas un commentaire"
 	d.Journal[2].E.Texte = &piege
-	doc := string(exportYAML(d))
+	d.Journal[3].E.ID, d.Journal[4].E.ID = "photo-1", "vocal-1"
+	photo := bytes.Repeat([]byte{0xFF, 0xD8, 0x01}, 40) // 120 octets : 160 caractères en base64
+	f := fichiersExport{journal: map[string]fichierExporte{"photo-1": {"image/jpeg", photo}, "vocal-1": {"audio/mp4", []byte("son")}},
+		bateau: []byte("bateau")}
+	doc := string(exportYAML(d, f))
 	for _, attendu := range []string{"navigation:\n  nom: \"Alizé — Glénan\"\n", "  navigateur: \"Paul\"\n", "  destination: \"Glénan\"\n",
 		"  personnesABord: 3\n", "  bateau:\n    nom: ", "    portAttache: \"Lorient\"\n", "  amis:\n    - \"Léa\"\n    - \"Secours\"\n",
 		"alertesSos:\n  - heure: ", "    probleme: \"Voie d'eau\"\n", "    horsNavigation: true\n",
 		"journal:\n  - heure: 2026-11-20T09:00:00Z\n    type: debut\n", `    texte: "Ligne 1\nLigne 2 : « guillemets \" » # pas un commentaire"` + "\n",
-		"    fichier: \"photo\"\n", "    horsHeuresAffichees: true\n"} {
+		"    fichier: \"photo\"\n", "    horsHeuresAffichees: true\n",
+		// D-335 : fichiers et photo du bateau dans le YAML.
+		"    photo:\n      typeMedia: \"image/jpeg\"\n      octets: 6\n      contenu: !!binary |\n        YmF0ZWF1\n",
+		"    fichierJoint:\n      typeMedia: \"image/jpeg\"\n      octets: 120\n      contenu: !!binary |\n        " + base64.StdEncoding.EncodeToString(photo)[:76] + "\n",
+		"    fichier: \"note vocale\"\n    fichierJoint:\n      typeMedia: \"audio/mp4\"\n      octets: 3\n      contenu: !!binary |\n        c29u\n"} {
 		if !strings.Contains(doc, attendu) {
 			t.Errorf("%q absent du YAML :\n%s", attendu, doc)
 		}
 	}
 	if n := strings.Count(doc, "\n  - heure: "); n != len(d.Journal)+len(d.Alertes) {
 		t.Fatalf("%d éléments", n)
+	}
+	if n := strings.Count(doc, "fichierJoint:"); n != 2 {
+		t.Fatalf("%d fichiers joints", n)
 	}
 }
 
