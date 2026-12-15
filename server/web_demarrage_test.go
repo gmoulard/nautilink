@@ -246,8 +246,8 @@ func TestDemarrageWeb(t *testing.T) {
 }
 
 // TestLiensRelectureWeb : D-166 : « Mémo sécurité en mer » dans le pied de
-// page de chaque page (RG-SOS-22), « Météo marine » pendant la navigation
-// (RG-NAV-37).
+// page de chaque page (RG-SOS-22) ; « Météo » pendant la navigation
+// (RG-NAV-45).
 func TestLiensRelectureWeb(t *testing.T) {
 	h := nouveauRouteur(config{Chemin: "/nautilink"}, &base{})
 	for _, chemin := range []string{"/nautilink/", "/nautilink/connexion", "/nautilink/inscription"} {
@@ -255,18 +255,11 @@ func TestLiensRelectureWeb(t *testing.T) {
 			t.Errorf("%s : mémo absent du pied de page", chemin)
 		}
 	}
-	if page := rendu(t, "navigation.html", donneesNavEssai(true, true)); !strings.Contains(page, `<a class="bouton compact" href="https://meteofrance.com/meteo-marine">`) || !strings.Contains(page, `</svg>Météo-France</a>`) {
-		t.Error("navigation en cours : lien « Météo-France » absent")
+	if page := rendu(t, "navigation.html", donneesNavEssai(true, true)); !strings.Contains(page, `/meteo" target="_blank" rel="noopener"><svg`) || !strings.Contains(page, `</svg>Météo</a>`) {
+		t.Error("navigation en cours : bouton « Météo » absent")
 	}
-	if page := rendu(t, "navigation.html", donneesNavEssai(true, false)); strings.Contains(page, "meteofrance.com/meteo-marine") {
-		t.Error("navigation terminée : lien « Météo marine » affiché")
-	}
-	d := donneesNavEssai(true, true)
-	nd := d.D.(donneesNavigation)
-	nd.N.MeteoMarine = lienMeteoMarine(&lieuJSON{Nom: ptr("Lorient")})
-	d.D = nd
-	if page := rendu(t, "navigation.html", d); !strings.Contains(page, `<a class="bouton compact" href="https://meteofrance.com/recherche/Lorient">`) {
-		t.Error("navigation en cours : lien « Météo marine » sans la commune de la dernière position")
+	if page := rendu(t, "navigation.html", donneesNavEssai(true, false)); strings.Contains(page, `</svg>Météo</a>`) {
+		t.Error("navigation terminée : bouton « Météo » affiché")
 	}
 }
 

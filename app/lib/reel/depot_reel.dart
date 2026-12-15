@@ -975,6 +975,39 @@ class DepotReel extends Depot {
     return nom == null || nom.isEmpty ? null : nom;
   }
 
+  /// Sites météo communs à tous les navigateurs (`GET /v1/sites-meteo`,
+  /// RG-NAV-45, D-338), liens prêts à ouvrir à [p]. Lève [HorsConnexion] ou
+  /// [ErreurApi].
+  Future<List<SiteMeteo>> sitesMeteo(PositionGps? p) async {
+    final r = await api.appel(
+      'GET',
+      '/v1/sites-meteo',
+      parametres: p == null
+          ? null
+          : {
+              'latitude': p.latitude.toStringAsFixed(5),
+              'longitude': p.longitude.toStringAsFixed(5),
+            },
+    );
+    return [
+      for (final s in (r as List?) ?? const [])
+        if (s is Map) ?SiteMeteo.depuisJson(s),
+    ];
+  }
+
+  /// Nouveau site météo, enregistré si son adresse répond 200
+  /// (`POST /v1/sites-meteo`).
+  Future<void> ajouterSiteMeteo(String nom, String adresse) => api.appel(
+    'POST',
+    '/v1/sites-meteo',
+    json: {'nom': nom, 'adresse': adresse},
+  );
+
+  /// Choix d'un site météo, compté une fois par navigateur
+  /// (`POST /v1/sites-meteo/{id}/choix`).
+  Future<void> choisirSiteMeteo(String id) =>
+      api.appel('POST', '/v1/sites-meteo/$id/choix');
+
   /// Version en vigueur de l'avertissement bêta (`GET /v1/avertissement`, RG-CPT-06).
   Future<String> versionAvertissement() async {
     final a = await api.appelObjet(
@@ -1594,4 +1627,40 @@ class DepotReel extends Depot {
     file.fermer();
     super.dispose();
   }
+}
+
+/// Un site de la liste commune « Météo » (RG-NAV-45).
+class SiteMeteo {
+  const SiteMeteo({
+    required this.id,
+    required this.nom,
+    required this.lien,
+    required this.choix,
+  });
+
+  /// Vide si l'adresse n'est pas celle d'un site Web.
+  static SiteMeteo? depuisJson(Map<Object?, Object?> j) {
+    final id = j['id'], nom = j['nom'], lien = j['lien'], choix = j['choix'];
+    if (id is! String || nom is! String || lien is! String) return null;
+    final u = Uri.tryParse(lien);
+    if (u == null || (u.scheme != 'https' && u.scheme != 'http')) return null;
+    return SiteMeteo(
+      id: id,
+      nom: nom,
+      lien: lien,
+      choix: choix is num ? choix.toInt() : 0,
+    );
+  }
+
+  final String id;
+  final String nom;
+
+  /// Adresse à ouvrir, variables remplacées par le serveur.
+  final String lien;
+
+  /// Nombre de navigateurs qui l'ont choisi.
+  final int choix;
+
+  /// Nom du site Web, affiché sous [nom].
+  String get hote => Uri.parse(lien).host.replaceFirst(RegExp(r'^www\.'), '');
 }

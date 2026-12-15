@@ -621,6 +621,27 @@ var migrations = []string{
 		contenu bytea NOT NULL
 	);
 	CREATE INDEX forum_photos_message ON forum_photos (message_id, rang);`,
+	// 40 — RG-NAV-45, D-338 : sites météo communs à tous les navigateurs.
+	// choix : navigateurs qui ont choisi le site, gardé quand un compte est
+	// supprimé ; adresse_secours : page ouverte quand une variable de
+	// l'adresse est sans valeur (sinon l'accueil du site).
+	`CREATE TABLE sites_meteo (
+		id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+		nom text NOT NULL,
+		adresse text NOT NULL UNIQUE,
+		adresse_secours text,
+		choix integer NOT NULL DEFAULT 0,
+		createur_id uuid REFERENCES utilisateurs ON DELETE SET NULL,
+		cree_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE TABLE sites_meteo_choix (
+		site_id uuid NOT NULL REFERENCES sites_meteo ON DELETE CASCADE,
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		PRIMARY KEY (site_id, utilisateur_id)
+	);
+	CREATE INDEX sites_meteo_choix_utilisateur ON sites_meteo_choix (utilisateur_id);
+	INSERT INTO sites_meteo (nom, adresse, adresse_secours) VALUES
+		('Météo-France', 'https://meteofrance.com/recherche/{commune}', 'https://meteofrance.com/meteo-marine');`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

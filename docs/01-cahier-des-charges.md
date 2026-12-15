@@ -99,7 +99,7 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 ### 5.4 Écran de navigation en cours
 
 - un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
-- lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche (RG-NAV-37) ;
+- boutons « Météo », liste de sites météo commune à tous les navigateurs (RG-NAV-45), et « Windy » (RG-NAV-37) ;
 - **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
 - **Vitesse & cap**, à côté de « Envoyer position » : écran de la vitesse en nœuds, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
 - **NOTE** : note écrite (RG-JRN-02) ;
@@ -148,7 +148,7 @@ Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.
 - carte : dernière position, positions successives, tracé, dates et heures, événements ;
 - journal de bord chronologique avec photos et notes vocales lisibles (RG-JRN-02, RG-JRN-03) ;
 - alertes SOS de la navigation ;
-- pendant une navigation en cours, boutons « Météo marine » et « Prévision AROME » (modèle AROME de Météo-France, sur Windy, RG-NAV-37) ;
+- pendant une navigation en cours, boutons « Météo » (RG-NAV-45) et « Windy » (RG-NAV-37) ;
 - heures en heure locale seule, en UTC avec la mention « UTC » quand le fuseau est inconnu ; le PDF donne l'heure locale puis UTC (RG-PRM-07) ;
 - page en lecture seule, informations en gras ([RG-WEB-12](02-regles-metier.md#rg-web-12)) ; pour le navigateur seulement, un bouton « Modification » en bas ouvre la page où il peut renommer et modifier destination, bateau et heures (RG-NAV-17, RG-NAV-22), ajouter et modifier des éléments du journal (RG-JRN-05, RG-JRN-06), supprimer (RG-NAV-20), gérer les accès des amis à la navigation.
 
@@ -179,7 +179,7 @@ Entrée « Forum » du menu, pour tout compte connecté : sujets (« Discussion 
 
 ## 7. Espace administrateur
 
-Fonctions au lancement : RG-ADM-01 à RG-ADM-04 ; écran « Réglages » pour le code d'accès à Météo-France : RG-ADM-08 ; gestion des abonnements dans « Utilisateurs » : RG-ADM-09. Profils d'administrateurs et traçabilité : [D-47](07-decisions.md#d-47).
+Fonctions au lancement : RG-ADM-01 à RG-ADM-04 ; écran « Réglages » pour le code d'accès à Météo-France : RG-ADM-08 ; gestion des abonnements dans « Utilisateurs » : RG-ADM-09 ; sites météo : RG-ADM-16. Profils d'administrateurs et traçabilité : [D-47](07-decisions.md#d-47).
 
 ## 8. Exigences transverses
 

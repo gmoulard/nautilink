@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -69,6 +71,78 @@ const policeBouton = TextStyle(
   fontSize: kTaillePoliceBouton,
   fontWeight: FontWeight.w600,
 );
+
+/// Taille de police commune des boutons d'un écran (D-339) : la plus grande,
+/// jusqu'à celle du thème agrandie par le réglage du téléphone, à laquelle
+/// le libellé de chaque bouton tient sur une ligne. Un libellé long ne se
+/// réduit donc plus seul.
+class TaillePoliceBoutons extends InheritedWidget {
+  const TaillePoliceBoutons({
+    super.key,
+    required this.taille,
+    required super.child,
+  });
+
+  /// Taille finale en pixels logiques, réglage du téléphone compris.
+  final double taille;
+
+  static double? de(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<TaillePoliceBoutons>()
+      ?.taille;
+
+  /// [libelles] : libellé de chaque bouton et largeur dont il dispose.
+  static double calculer(
+    BuildContext context,
+    List<(String, double)> libelles,
+  ) {
+    final voulue = MediaQuery.textScalerOf(context).scale(kTaillePoliceBouton);
+    final style = Theme.of(context).filledButtonTheme.style?.textStyle
+        ?.resolve(const {});
+    var facteur = 1.0;
+    for (final (texte, largeur) in libelles) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: texte,
+          style: (style ?? policeBouton).copyWith(fontSize: voulue),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      // Un pixel de marge pour les arrondis.
+      if (p.width > largeur - 1) {
+        facteur = math.min(facteur, math.max(largeur - 1, 1) / p.width);
+      }
+      p.dispose();
+    }
+    return voulue * facteur;
+  }
+
+  @override
+  bool updateShouldNotify(TaillePoliceBoutons ancien) =>
+      ancien.taille != taille;
+}
+
+/// Libellé d'un bouton sur une ligne, à la taille commune de l'écran
+/// ([TaillePoliceBoutons]) ; sans elle, se réduit au besoin.
+class LibelleBouton extends StatelessWidget {
+  const LibelleBouton(this.texte, {super.key});
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    final taille = TaillePoliceBoutons.de(context);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        texte,
+        maxLines: 1,
+        softWrap: false,
+        textScaler: taille == null ? null : TextScaler.noScaling,
+        style: taille == null ? null : TextStyle(fontSize: taille),
+      ),
+    );
+  }
+}
 
 /// Titres en Inter ExtraBold, resserrés (§15).
 TextStyle displayStyle(double size, {double weight = 800, Color? color}) =>
@@ -659,6 +733,30 @@ class _BoutonRouge extends StatelessWidget {
     // Vraie application : même taille que les autres boutons (D-325) ; la
     // démonstration, figée (D-144), garde 19.
     final theme = Theme.of(context);
+    if (TaillePoliceBoutons.de(context) != null) {
+      // Écran de navigation (D-339) : icône au-dessus du libellé, comme
+      // « Note », pour lui laisser la largeur du bouton.
+      return FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: theme.colorScheme.error,
+          foregroundColor: NlColors.white,
+          minimumSize: const Size.fromHeight(72),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 28),
+            const SizedBox(height: 2),
+            LibelleBouton(label),
+          ],
+        ),
+      );
+    }
     final reel =
         theme.filledButtonTheme.style?.textStyle?.resolve({})?.fontSize ==
         kTaillePoliceBouton;

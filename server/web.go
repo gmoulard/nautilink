@@ -31,7 +31,6 @@ var fonctionsPages = template.FuncMap{
 			L    ligneNav
 		}{base, l}
 	},
-	"meteoMarine":           func() string { return adresseMeteoMarine },
 	"previsionArome":        lienPrevisionArome,
 	"choixCarte":            choixCarteDe,
 	"choixCartePosee":       choixCartePosee,
@@ -118,6 +117,7 @@ var messages = map[string]string{
 	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
 	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",
 	"bateau_supprime": "Bateau supprimé.",
+	"site_meteo":      "Site vérifié et ajouté à la liste.",
 	"renvoyee":        "Nouvelle invitation envoyée, valable un mois.",
 }
 

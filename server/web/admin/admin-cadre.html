@@ -24,6 +24,7 @@
       <a href="{{.BaseAdmin}}/annonces"{{if eq .Rubrique "annonces"}} aria-current="page"{{end}}>Annonces</a>
       <a href="{{.BaseAdmin}}/journal"{{if eq .Rubrique "journal"}} aria-current="page"{{end}}>Journal</a>
       <a href="{{.BaseAdmin}}/sms"{{if eq .Rubrique "sms"}} aria-current="page"{{end}}>SMS</a>
+      <a href="{{.BaseAdmin}}/sites-meteo"{{if eq .Rubrique "sites-meteo"}} aria-current="page"{{end}}>Sites météo</a>
       <a href="{{.BaseAdmin}}/reglages"{{if eq .Rubrique "reglages"}} aria-current="page"{{end}}>Réglages</a>
       <a class="vers-log" href="{{.Base}}/">Log de nav</a>
       <form class="enligne" method="post" action="{{.BaseAdmin}}/deconnexion"><button class="secondaire" type="submit">Se déconnecter</button></form>

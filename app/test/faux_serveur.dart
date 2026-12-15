@@ -46,6 +46,18 @@ class FauxServeurNautiLink {
   /// D-331) ; vide : point sans nom.
   String? nomLieu = 'Port-Tudy';
 
+  /// Sites météo communs (RG-NAV-45) et choix reçus.
+  final sitesMeteo = <Map<String, Object?>>[
+    {
+      'id': 'm1',
+      'nom': 'Météo-France',
+      'adresse': 'https://meteofrance.com/recherche/{commune}',
+      'lien': 'https://meteofrance.com/recherche/Lorient',
+      'choix': 3,
+    },
+  ];
+  final choixMeteo = <String>[];
+
   /// Réglages du profil de « Mon compte » (D-241).
   bool recevoirSms = true;
   bool emailsDebut = true;
@@ -379,6 +391,12 @@ class FauxServeurNautiLink {
         return reponse(204);
     }
     if (!ouvert) return erreur(401, 'non_authentifie', 'Connectez-vous.');
+    if (r.method == 'POST' &&
+        chemin.startsWith('/v1/sites-meteo/') &&
+        chemin.endsWith('/choix')) {
+      choixMeteo.add(chemin.split('/')[3]);
+      return reponse(204);
+    }
     if (chemin.startsWith('/v1/appareils/')) {
       return reponse(200, {...c as Map, 'id': chemin.split('/').last});
     }
@@ -650,6 +668,26 @@ class FauxServeurNautiLink {
       );
     }
     switch ((r.method, chemin)) {
+      case ('GET', '/v1/sites-meteo'):
+        return reponse(200, sitesMeteo);
+      case ('POST', '/v1/sites-meteo'):
+        final m = c as Map;
+        if ((m['adresse'] as String).contains('absent')) {
+          return erreur(
+            422,
+            'invalide',
+            'Ce site répond par le code 404 au lieu de 200 : il n\'a pas été enregistré.',
+          );
+        }
+        final s = {
+          'id': 'm${sitesMeteo.length + 1}',
+          'nom': m['nom'],
+          'adresse': m['adresse'],
+          'lien': m['adresse'],
+          'choix': 0,
+        };
+        sitesMeteo.add(s);
+        return reponse(201, s);
       case ('GET', '/v1/lieu'):
         return reponse(200, {'nom': nomLieu});
       case ('GET', '/v1/compte'):

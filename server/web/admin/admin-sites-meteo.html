@@ -1,0 +1,24 @@
+{{define "admin-sites-meteo.html"}}{{template "admin-haut" .}}
+<h1>Sites météo</h1>
+<div class="carte">
+<p class="aide">Liste commune du bouton « Météo » de l'écran de navigation, complétée par les navigateurs. Une adresse changée est vérifiée : le site doit répondre par le code 200. Variables possibles : {latitude}, {longitude}, {commune}.</p>
+{{if not .D}}<p>Aucun site.</p>{{end}}
+</div>
+{{range .D}}
+<div class="carte">
+<h2>{{.Nom}}</h2>
+<p>Choisi par {{.Choix}} navigateur(s) · <a class="lien" href="{{.Lien}}" rel="noopener noreferrer" target="_blank">Ouvrir (à Lorient)</a></p>
+<form method="post" action="{{$.BaseAdmin}}/sites-meteo/{{.ID}}">
+  <label for="nom-{{.ID}}">Nom</label>
+  <input id="nom-{{.ID}}" name="nom" type="text" required maxlength="60" value="{{.Nom}}">
+  <label for="adresse-{{.ID}}">Adresse</label>
+  <input id="adresse-{{.ID}}" name="adresse" type="text" inputmode="url" spellcheck="false" required maxlength="500" value="{{.Adresse}}">
+  <button type="submit">Enregistrer</button>
+</form>
+<form method="post" action="{{$.BaseAdmin}}/sites-meteo/{{.ID}}/suppression">
+  <label class="case"><input type="checkbox" name="confirmation" value="oui"> <span>Supprimer ce site pour tous les navigateurs</span></label>
+  <button class="danger" type="submit">Supprimer</button>
+</form>
+</div>
+{{end}}
+{{template "admin-bas" .}}{{end}}

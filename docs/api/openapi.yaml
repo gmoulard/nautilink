@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.28
+  version: 0.2.29
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -939,6 +939,58 @@ paths:
                   nom: {type: [string, 'null'], examples: ['Port-Tudy']}
         '401': {$ref: '#/components/responses/NonAuthentifie'}
         '422': {$ref: '#/components/responses/Invalide'}
+  /v1/sites-meteo:
+    get:
+      tags: [Navigations]
+      summary: 'Sites météo communs à tous les navigateurs, les plus choisis d''abord. Ajouté par l''API 0.2.29.'
+      description: 'RG-NAV-45, D-338. Avec `latitude` et `longitude`, `lien` porte la position donnée et sa commune si le serveur la connaît déjà ; sans elles, la page d''accueil du site (ou sa page générale) quand l''adresse a des variables.'
+      x-regles: [RG-NAV-45]
+      parameters:
+        - {name: latitude, in: query, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: longitude, in: query, schema: {type: number, minimum: -180, maximum: 180}}
+      responses:
+        '200':
+          description: Liste des sites.
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/SiteMeteo'}}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '422': {$ref: '#/components/responses/Invalide'}
+    post:
+      tags: [Navigations]
+      summary: 'Ajoute un site météo à la liste commune. Ajouté par l''API 0.2.29.'
+      description: 'Le serveur appelle l''adresse : enregistrée seulement si elle répond 200. 422 : nom ou adresse refusés, site déjà dans la liste, autre code ou pas de réponse (raison dans `message`). 429 : plus de 10 vérifications en une heure.'
+      x-regles: [RG-NAV-45]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom, adresse]
+              properties:
+                nom: {type: string, maxLength: 60}
+                adresse: {type: string, maxLength: 500, examples: ['https://exemple.fr/?lat={latitude}&lon={longitude}']}
+      responses:
+        '201':
+          description: Site ajouté.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SiteMeteo'}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '422': {$ref: '#/components/responses/Invalide'}
+        '429': {description: 'Trop de vérifications (`Retry-After`).'}
+  /v1/sites-meteo/{id}/choix:
+    post:
+      tags: [Navigations]
+      summary: 'Compte le choix d''un site, une fois par navigateur. Ajouté par l''API 0.2.29.'
+      x-regles: [RG-NAV-45]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: 'Choix compté, ou déjà compté.'}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '404': {description: Site inconnu.}
   /v1/fond-ecran:
     get:
       tags: [Paramètres]
@@ -1892,6 +1944,15 @@ components:
           schema: {$ref: '#/components/schemas/Erreur'}
 
   schemas:
+    SiteMeteo:
+      type: object
+      description: 'Site météo de la liste commune (RG-NAV-45).'
+      properties:
+        id: {type: string, format: uuid}
+        nom: {type: string}
+        adresse: {type: string, description: 'Telle qu''enregistrée, variables {latitude}, {longitude} et {commune} comprises.'}
+        lien: {type: string, format: uri, description: 'À ouvrir, variables remplacées.'}
+        choix: {type: integer, description: 'Nombre de navigateurs qui l''ont choisi.'}
     Erreur:
       type: object
       required: [code, message]

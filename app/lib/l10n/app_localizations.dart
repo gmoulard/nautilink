@@ -2799,7 +2799,73 @@ abstract class AppLocalizations {
   /// **'Météo marine'**
   String get weatherLink;
 
-  /// Bouton de la météo marine de Météo-France sur l'écran de navigation (RG-NAV-37, D-248).
+  /// Bouton « Météo » de l'écran de navigation et titre de sa liste (RG-NAV-45, D-338).
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo'**
+  String get weatherButton;
+
+  /// No description provided for @weatherSitesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste commune à tous les navigateurs, les sites les plus choisis en premier.'**
+  String get weatherSitesHelp;
+
+  /// No description provided for @weatherSitesError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur ne répond pas : vérifiez votre connexion à Internet.'**
+  String get weatherSitesError;
+
+  /// No description provided for @weatherAddSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un site météo'**
+  String get weatherAddSite;
+
+  /// No description provided for @weatherSiteName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du site'**
+  String get weatherSiteName;
+
+  /// No description provided for @weatherSiteUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse (URL)'**
+  String get weatherSiteUrl;
+
+  /// No description provided for @weatherSiteMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom et une adresse.'**
+  String get weatherSiteMissing;
+
+  /// No description provided for @weatherCheckAndAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier et ajouter'**
+  String get weatherCheckAndAdd;
+
+  /// No description provided for @weatherChecking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification du site…'**
+  String get weatherChecking;
+
+  /// No description provided for @weatherSiteUrlHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'adresse est vérifiée avant l\'enregistrement : le site doit répondre. Pour l\'ouvrir à l\'endroit du bateau, mettez {latitude}, {longitude} ou {town} dans l\'adresse.'**
+  String weatherSiteUrlHelp(String latitude, String longitude, String town);
+
+  /// No description provided for @weatherChosenBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisi par {count} navigateurs'**
+  String weatherChosenBy(int count);
+
+  /// Météo marine de Météo-France, proposée quand la liste des sites météo est injoignable (RG-NAV-45).
   ///
   /// In fr, this message translates to:
   /// **'Météo-France'**

@@ -1628,6 +1628,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weatherLink => 'Météo marine';
 
   @override
+  String get weatherButton => 'Météo';
+
+  @override
+  String get weatherSitesHelp =>
+      'Liste commune à tous les navigateurs, les sites les plus choisis en premier.';
+
+  @override
+  String get weatherSitesError =>
+      'Le serveur ne répond pas : vérifiez votre connexion à Internet.';
+
+  @override
+  String get weatherAddSite => 'Ajouter un site météo';
+
+  @override
+  String get weatherSiteName => 'Nom du site';
+
+  @override
+  String get weatherSiteUrl => 'Adresse (URL)';
+
+  @override
+  String get weatherSiteMissing => 'Donnez un nom et une adresse.';
+
+  @override
+  String get weatherCheckAndAdd => 'Vérifier et ajouter';
+
+  @override
+  String get weatherChecking => 'Vérification du site…';
+
+  @override
+  String weatherSiteUrlHelp(String latitude, String longitude, String town) {
+    return 'L\'adresse est vérifiée avant l\'enregistrement : le site doit répondre. Pour l\'ouvrir à l\'endroit du bateau, mettez $latitude, $longitude ou $town dans l\'adresse.';
+  }
+
+  @override
+  String weatherChosenBy(int count) {
+    return 'Choisi par $count navigateurs';
+  }
+
+  @override
   String get weatherMeteoFrance => 'Météo-France';
 
   @override

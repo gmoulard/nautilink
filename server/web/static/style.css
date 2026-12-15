@@ -206,13 +206,16 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .conduite .rangee.pan-sos { margin: 24px 0 12px; gap: 12px; }
 .conduite .rangee[hidden] { display: none; }
 .conduite .bouton.compact, .conduite button.compact { display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; min-height: 64px; margin: 0; padding: 8px 6px; border-radius: 22px; font-size: .95rem; white-space: nowrap; }
-.conduite .rangee.pan-sos .bouton.compact { min-height: 56px; flex-direction: row; gap: 8px; }
+  gap: 2px; min-height: 64px; margin: 0; padding: 8px 6px; border-radius: 22px; white-space: nowrap; }
+/* Même taille de police pour tous les boutons (D-339), réduite ensemble sur un
+   écran étroit. */
+.conduite .bouton, .conduite button, .conduite button.pleine { font-size: clamp(.8rem, 4.2vw, 1rem); }
+.conduite .rangee.pan-sos .bouton.compact { min-height: 72px; }
 .conduite button.pleine { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; border-radius: 999px; }
 .conduite form { margin: 8px 0; }
 /* « Envoyer position » et « Vitesse & cap » côte à côte (RG-NAV-44, D-334). */
 .conduite .position-vitesse { display: flex; gap: 8px; }
-.conduite .position-vitesse button.pleine { flex: 1; min-width: 0; white-space: nowrap; }
+.conduite .position-vitesse button.compact { flex: 1; min-width: 0; }
 .conduite button[hidden] { display: none; }
 /* Écran « Vitesse & cap » : page entière, vitesse et route chacune sur une
    moitié (l'une sur l'autre en portrait, côte à côte en paysage) ; mode
@@ -493,3 +496,11 @@ fieldset.etoiles label, #nouveau fieldset label { min-height: 44px; display: inl
 dialog.choix-destination { width: min(560px, calc(100vw - 32px)); max-width: none; }
 dialog.choix-destination .nom-lieu { font-weight: 600; min-height: 1.5em; }
 dialog.choix-destination .nom-lieu.aide { font-weight: 400; }
+
+/* Liste commune des sites météo (RG-NAV-45). */
+.sites-meteo { list-style: none; margin: 12px 0 0; padding: 0; }
+.sites-meteo li + li { border-top: 1px solid var(--filet); }
+.sites-meteo a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; min-height: 56px; padding: 8px 4px; color: var(--texte); text-decoration: none; }
+.sites-meteo .nom { font-weight: 600; overflow-wrap: anywhere; }
+.sites-meteo .aide { grid-row: 2; margin: 0; overflow-wrap: anywhere; }
+.sites-meteo .choix { grid-column: 2; grid-row: 1 / 3; min-width: 2.2em; padding: 2px 8px; border-radius: 10px; background: var(--menu); color: var(--sur-menu); font-weight: 600; text-align: center; }

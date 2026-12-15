@@ -29,6 +29,7 @@ type app struct {
 	limInscription    *limiteur
 	limParDefaut      *limiteur // RG-CPT-18 : créations de comptes par défaut par IP
 	limEnvoi          *limiteur
+	limSitesMeteo     *limiteur // RG-NAV-45 : sites météo vérifiés par compte
 	limEchecs         *limiteur // échecs de connexion signalés par le téléphone, par IP
 
 	verificateurs map[string]*verificateurIdentite
@@ -55,6 +56,9 @@ type app struct {
 	miseAJour etatMiseAJour
 	dalles    *fournisseurDalles // fond de carte du PDF (dalles.go)
 
+	// Vérification des sites météo (sites_meteo.go), remplacé dans les essais.
+	clientSites *http.Client
+
 	// Consommation du système (systeme.go) : sources remplacées dans les essais.
 	systeme *mesureurSysteme
 }
@@ -71,6 +75,8 @@ func nouvelleApp(cfg config, b *base) *app {
 		limParDefaut:      nouveauLimiteur(maxCreationsParDefautParIP, 24*time.Hour),
 		limEnvoi:          nouveauLimiteur(5, time.Hour),
 		limEchecs:         nouveauLimiteur(30, time.Hour),
+		limSitesMeteo:     nouveauLimiteur(10, time.Hour),
+		clientSites:       clientSitesMeteo(),
 		verificateurs:     nouveauxVerificateurs(cfg),
 		fournisseursWeb:   fournisseursWebDe(cfg),
 		maintenant:        time.Now,

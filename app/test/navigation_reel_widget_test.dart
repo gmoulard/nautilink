@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
@@ -255,8 +256,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
-      // D-248 : « Météo-France » et « Windy » côte à côte.
-      expect(find.text('Météo-France'), findsOneWidget);
+      // D-248, D-338 : « Météo » et « Windy » côte à côte.
+      expect(find.text('Météo'), findsOneWidget);
+      expect(find.text('Météo-France'), findsNothing);
       expect(find.text('Windy'), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
       // D-241 : « SOS - Mayday » sans l'icône qui répétait « SOS » ; « Note »
@@ -983,6 +985,113 @@ void main() {
       find.byKey(const Key('destination-validate')),
     );
     expect(valider.onPressed, isNull);
+  });
+
+  testWidgets('« Météo » : liste commune, choix, ajout vérifié (RG-NAV-45)', (
+    tester,
+  ) async {
+    final ouverts = <Uri>[];
+    ouvrirLien = (u) async {
+      ouverts.add(u);
+      return true;
+    };
+    addTearDown(() => ouvrirLien = (_) async => false);
+    await naviguer(tester);
+    await toucher(tester, 'Météo');
+    expect(find.text('Météo-France'), findsOneWidget);
+    expect(find.text('meteofrance.com'), findsOneWidget);
+    expect(
+      serveur.adresses
+          .lastWhere((u) => u.path.endsWith('/v1/sites-meteo'))
+          .queryParameters
+          .keys,
+      containsAll(['latitude', 'longitude']),
+    );
+
+    // Adresse refusée : message du serveur, saisie gardée ; puis acceptée.
+    await toucher(tester, 'Ajouter un site météo');
+    await toucher(tester, 'Vérifier et ajouter');
+    expect(find.text('Donnez un nom et une adresse.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('weather-name')), 'Vent');
+    await tester.enterText(
+      find.byKey(const Key('weather-url')),
+      'https://absent.fr',
+    );
+    await toucher(tester, 'Vérifier et ajouter');
+    expect(find.textContaining('code 404'), findsOneWidget);
+    expect(serveur.sitesMeteo, hasLength(1));
+    await tester.enterText(
+      find.byKey(const Key('weather-url')),
+      'https://vent.fr/',
+    );
+    await toucher(tester, 'Vérifier et ajouter');
+    expect(find.text('vent.fr'), findsOneWidget);
+
+    await toucher(tester, 'Vent');
+    expect(serveur.choixMeteo, ['m2']);
+    expect(ouverts, [Uri.parse('https://vent.fr/')]);
+    expect(find.text('Envoyer position'), findsOneWidget);
+  });
+
+  testWidgets('« Météo » sans serveur : Météo-France proposée (RG-NAV-45)', (
+    tester,
+  ) async {
+    final ouverts = <Uri>[];
+    ouvrirLien = (u) async {
+      ouverts.add(u);
+      return true;
+    };
+    addTearDown(() => ouvrirLien = (_) async => false);
+    await naviguer(tester);
+    serveur.coupe = true;
+    await toucher(tester, 'Météo');
+    expect(find.byKey(const Key('weather-error')), findsOneWidget);
+    await toucher(tester, 'Météo-France');
+    expect(ouverts, [Uri.parse('https://meteofrance.com/meteo-marine')]);
+  });
+
+  testWidgets('même taille de police pour tous les boutons de la navigation, '
+      'texte du téléphone agrandi ou non (D-339)', (tester) async {
+    await naviguer(tester);
+    for (final echelle in [1.0, 1.3]) {
+      tester.platformDispatcher.textScaleFactorTestValue = echelle;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.drag(
+        find.byType(Scrollable).hitTestable().first,
+        const Offset(0, 3000),
+      );
+      await attendre(tester);
+      final tailles = <String, double>{};
+      for (final b in [
+        'Météo',
+        'Windy',
+        'Envoyer position',
+        'Vitesse & cap',
+        'Note',
+        'Photo',
+        'Vocal',
+        'PAN - Incident',
+        'SOS - Mayday',
+        'Terminer la navigation',
+      ]) {
+        final f = find.descendant(
+          of: find.byWidgetPredicate((w) => w is FilledButton),
+          matching: find.text(b),
+        );
+        if (f.evaluate().isEmpty) await reveal(tester, f);
+        final p = tester.renderObject<RenderParagraph>(
+          find.descendant(of: f, matching: find.byType(RichText)),
+        );
+        // Taille vraiment affichée : celle du texte, réduction comprise.
+        final affichee = tester.getRect(f).height / p.size.height;
+        tailles[b] =
+            p.textScaler.scale(p.text.style!.fontSize!) * affichee;
+      }
+      final premiere = tailles.values.first;
+      for (final e in tailles.entries) {
+        expect(e.value, closeTo(premiere, .01), reason: '${e.key} à $echelle');
+      }
+    }
   });
 
   testWidgets(

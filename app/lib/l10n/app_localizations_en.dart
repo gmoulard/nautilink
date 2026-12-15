@@ -1618,6 +1618,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherLink => 'Marine weather';
 
   @override
+  String get weatherButton => 'Weather';
+
+  @override
+  String get weatherSitesHelp =>
+      'List shared by all skippers, most chosen sites first.';
+
+  @override
+  String get weatherSitesError =>
+      'The server does not respond: check your Internet connection.';
+
+  @override
+  String get weatherAddSite => 'Add a weather site';
+
+  @override
+  String get weatherSiteName => 'Site name';
+
+  @override
+  String get weatherSiteUrl => 'Address (URL)';
+
+  @override
+  String get weatherSiteMissing => 'Enter a name and an address.';
+
+  @override
+  String get weatherCheckAndAdd => 'Check and add';
+
+  @override
+  String get weatherChecking => 'Checking the site…';
+
+  @override
+  String weatherSiteUrlHelp(String latitude, String longitude, String town) {
+    return 'The address is checked before it is saved: the site must respond. To open it at the boat\'s location, put $latitude, $longitude or $town (town) in the address.';
+  }
+
+  @override
+  String weatherChosenBy(int count) {
+    return 'Chosen by $count skippers';
+  }
+
+  @override
   String get weatherMeteoFrance => 'Météo-France';
 
   @override

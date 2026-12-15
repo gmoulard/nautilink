@@ -1,0 +1,476 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"net/netip"
+	"net/url"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/jackc/pgx/v5"
+)
+
+// Sites météo du bouton « Météo » de l'écran de navigation (RG-NAV-45,
+// D-338) : liste commune à tous les navigateurs, rangée par nombre de
+// navigateurs qui ont choisi chaque site. Une adresse peut porter
+// {latitude}, {longitude} et {commune}, remplacés à l'ouverture. Le serveur
+// vérifie une adresse (réponse 200) avant de l'enregistrer.
+
+const (
+	maxNomSiteMeteo     = 60
+	maxAdresseSiteMeteo = 500
+)
+
+type siteMeteo struct {
+	ID      string `json:"id"`
+	Nom     string `json:"nom"`
+	Adresse string `json:"adresse"` // telle qu'enregistrée, variables comprises
+	Lien    string `json:"lien"`    // à ouvrir, variables remplacées
+	Choix   int    `json:"choix"`   // navigateurs qui l'ont choisi
+	secours string
+}
+
+// Hote : nom du site affiché sous son nom, pour savoir ce qu'on ouvre.
+func (s siteMeteo) Hote() string {
+	u, err := url.Parse(s.Lien)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimPrefix(u.Hostname(), "www.")
+}
+
+// lienSiteMeteo : adresse à ouvrir au lieu donné. Une variable sans valeur
+// (pas de position, commune inconnue) : l'adresse de secours du site, sinon
+// sa page d'accueil.
+func lienSiteMeteo(adresse, secours string, l *lieuJSON) string {
+	valeurs := map[string]string{}
+	if l != nil && l.Position != nil {
+		valeurs["{latitude}"] = strconv.FormatFloat(l.Position.Latitude, 'f', 4, 64)
+		valeurs["{longitude}"] = strconv.FormatFloat(l.Position.Longitude, 'f', 4, 64)
+	}
+	if l != nil && l.Nom != nil && strings.TrimSpace(*l.Nom) != "" {
+		valeurs["{commune}"] = strings.ReplaceAll(url.QueryEscape(strings.TrimSpace(*l.Nom)), "+", "%20")
+	}
+	r := adresse
+	for _, v := range []string{"{latitude}", "{longitude}", "{commune}"} {
+		if !strings.Contains(adresse, v) {
+			continue
+		}
+		x, ok := valeurs[v]
+		if !ok {
+			if secours != "" {
+				return secours
+			}
+			schema, reste, _ := strings.Cut(adresse, "://")
+			if i := strings.IndexAny(reste, "/?#"); i >= 0 {
+				reste = reste[:i]
+			}
+			return schema + "://" + reste + "/"
+		}
+		r = strings.ReplaceAll(r, v, x)
+	}
+	return r
+}
+
+// lieuEssaiMeteo : lieu qui remplace les variables pendant la vérification.
+func lieuEssaiMeteo() *lieuJSON {
+	nom := "Lorient"
+	return &lieuJSON{Nom: &nom, Position: &positionJSON{Latitude: 47.7, Longitude: -3.36}}
+}
+
+// normaliserSiteMeteo : nom et adresse saisis ; « https:// » ajouté s'il
+// manque, schéma et nom du site en minuscules.
+func normaliserSiteMeteo(nom, adresse string) (string, string, error) {
+	nom = strings.Join(strings.Fields(nom), " ")
+	if nom == "" {
+		return "", "", errInvalide("Donnez un nom au site météo.")
+	}
+	if utf8.RuneCountInString(nom) > maxNomSiteMeteo {
+		return "", "", errInvalide("Le nom du site météo est trop long (60 caractères au plus).")
+	}
+	adresse = strings.TrimSpace(adresse)
+	invalide := errInvalide("Cette adresse n'est pas valide : elle commence par https:// ou http://.")
+	if adresse == "" || len(adresse) > maxAdresseSiteMeteo ||
+		strings.ContainsFunc(nom+adresse, unicode.IsControl) || strings.ContainsFunc(adresse, unicode.IsSpace) {
+		return "", "", invalide
+	}
+	if !strings.Contains(adresse, "://") {
+		adresse = "https://" + adresse
+	}
+	schema, reste, _ := strings.Cut(adresse, "://")
+	hote := reste
+	suite := ""
+	if i := strings.IndexAny(reste, "/?#"); i >= 0 {
+		hote, suite = reste[:i], reste[i:]
+	}
+	if suite == "" {
+		suite = "/"
+	}
+	schema, hote = strings.ToLower(schema), strings.ToLower(hote)
+	adresse = schema + "://" + hote + suite
+	u, err := url.Parse(lienSiteMeteo(adresse, "", lieuEssaiMeteo()))
+	if err != nil || (schema != "https" && schema != "http") || u.User != nil ||
+		!strings.Contains(u.Hostname(), ".") || strings.ContainsAny(hote, "{}@\\") {
+		return "", "", invalide
+	}
+	return nom, adresse, nil
+}
+
+var errAdresseInterne = errors.New("adresse du réseau local refusée")
+
+// plagesReservees : plages qui ne désignent pas un site public, en plus de
+// celles que netip.Addr reconnaît.
+var plagesReservees = func() (l []netip.Prefix) {
+	for _, p := range []string{"0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "198.18.0.0/15",
+		"198.51.100.0/24", "203.0.113.0/24", "240.0.0.0/4", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64",
+		"2001::/23", "2001:db8::/32", "2002::/16", "fec0::/10"} {
+		l = append(l, netip.MustParsePrefix(p))
+	}
+	return l
+}()
+
+// adressePubliqueIP : vrai pour une adresse d'Internet.
+func adressePubliqueIP(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	if !ip.IsGlobalUnicast() || ip.IsPrivate() {
+		return false
+	}
+	for _, p := range plagesReservees {
+		if p.Contains(ip) {
+			return false
+		}
+	}
+	return true
+}
+
+// clientSitesMeteo : client de la vérification. L'adresse vient d'un
+// utilisateur et le serveur est sur un réseau privé : la connexion est
+// refusée, après la résolution du nom et à chaque redirection, vers tout ce
+// qui n'est pas un site public sur les ports 80 et 443.
+func clientSitesMeteo() *http.Client {
+	d := &net.Dialer{Timeout: 8 * time.Second, Control: func(_, adresse string, _ syscall.RawConn) error {
+		ap, err := netip.ParseAddrPort(adresse)
+		if err != nil || !adressePubliqueIP(ap.Addr()) || (ap.Port() != 80 && ap.Port() != 443) {
+			return errAdresseInterne
+		}
+		return nil
+	}}
+	return &http.Client{
+		Timeout:   12 * time.Second,
+		Transport: &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 8 * time.Second, DisableKeepAlives: true, MaxResponseHeaderBytes: 64 << 10},
+		CheckRedirect: func(r *http.Request, via []*http.Request) error {
+			if len(via) >= 5 {
+				return errors.New("trop de redirections")
+			}
+			return nil
+		},
+	}
+}
+
+// verifierSiteMeteo : le site répond 200, redirections suivies.
+func (a *app) verifierSiteMeteo(ctx context.Context, adresse string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, lienSiteMeteo(adresse, "", lieuEssaiMeteo()), nil)
+	if err != nil {
+		return errInvalide("Cette adresse n'est pas valide : elle commence par https:// ou http://.")
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; NautiLink/"+version+"; +"+depot+")")
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+	req.Header.Set("Accept-Language", "fr,en;q=0.8")
+	rep, err := a.clientSites.Do(req)
+	if err != nil {
+		log.Printf("site météo refusé, sans réponse : %v", err)
+		return errInvalide("Ce site ne répond pas : vérifiez son adresse. Il n'a pas été enregistré.")
+	}
+	rep.Body.Close()
+	if rep.StatusCode != http.StatusOK {
+		return errInvalide(fmt.Sprintf("Ce site répond par le code %d au lieu de 200 : il n'a pas été enregistré.", rep.StatusCode))
+	}
+	return nil
+}
+
+// sitesMeteo : la liste commune, les plus choisis d'abord, liens au lieu l.
+func (a *app) sitesMeteo(ctx context.Context, l *lieuJSON) ([]siteMeteo, error) {
+	lignes, err := a.b.pool.Query(ctx, "SELECT id, nom, adresse, coalesce(adresse_secours, ''), choix FROM sites_meteo ORDER BY choix DESC, lower(nom), id")
+	if err != nil {
+		return nil, err
+	}
+	return pgx.AppendRows([]siteMeteo{}, lignes, func(r pgx.CollectableRow) (s siteMeteo, err error) {
+		err = r.Scan(&s.ID, &s.Nom, &s.Adresse, &s.secours, &s.Choix)
+		s.Lien = lienSiteMeteo(s.Adresse, s.secours, l)
+		return s, err
+	})
+}
+
+// siteMeteoDejaLa : refus d'une adresse déjà dans la liste, sauf celle du
+// site sauf (modification).
+func (a *app) siteMeteoDejaLa(ctx context.Context, adresse, sauf string) error {
+	var nom string
+	err := a.b.pool.QueryRow(ctx, "SELECT nom FROM sites_meteo WHERE adresse = $1 AND id::text <> $2", adresse, sauf).Scan(&nom)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return errInvalide("Ce site est déjà dans la liste : « " + nom + " ».")
+}
+
+// ajouterSiteMeteo : nouveau site, vérifié, ajouté à la liste commune.
+func (a *app) ajouterSiteMeteo(ctx context.Context, utilisateur, nom, adresse string) (siteMeteo, error) {
+	nom, adresse, err := normaliserSiteMeteo(nom, adresse)
+	if err != nil {
+		return siteMeteo{}, err
+	}
+	if err := a.siteMeteoDejaLa(ctx, adresse, ""); err != nil {
+		return siteMeteo{}, err
+	}
+	if attente := a.limSitesMeteo.bloque(utilisateur); attente > 0 {
+		return siteMeteo{}, errTropDEssais(attente)
+	}
+	a.limSitesMeteo.noter(utilisateur)
+	if err := a.verifierSiteMeteo(ctx, adresse); err != nil {
+		return siteMeteo{}, err
+	}
+	s := siteMeteo{Nom: nom, Adresse: adresse, Lien: lienSiteMeteo(adresse, "", nil)}
+	err = a.b.pool.QueryRow(ctx, `INSERT INTO sites_meteo (nom, adresse, createur_id) VALUES ($1, $2, $3)
+		ON CONFLICT (adresse) DO NOTHING RETURNING id`, nom, adresse, utilisateur).Scan(&s.ID)
+	if errors.Is(err, pgx.ErrNoRows) { // ajouté par un autre pendant la vérification
+		return s, a.siteMeteoDejaLa(ctx, adresse, "")
+	}
+	return s, err
+}
+
+// choisirSiteMeteo : compte le choix d'un navigateur, une fois par site, et
+// rend le site.
+func (a *app) choisirSiteMeteo(ctx context.Context, utilisateur, id string, l *lieuJSON) (s siteMeteo, err error) {
+	if !estUUID(id) {
+		return s, errIntrouvable()
+	}
+	tx, err := a.b.pool.Begin(ctx)
+	if err != nil {
+		return s, err
+	}
+	defer tx.Rollback(ctx)
+	if err = tx.QueryRow(ctx, "SELECT id, nom, adresse, coalesce(adresse_secours, ''), choix FROM sites_meteo WHERE id = $1 FOR UPDATE", id).
+		Scan(&s.ID, &s.Nom, &s.Adresse, &s.secours, &s.Choix); err != nil {
+		return s, err
+	}
+	t, err := tx.Exec(ctx, "INSERT INTO sites_meteo_choix (site_id, utilisateur_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", id, utilisateur)
+	if err != nil {
+		return s, err
+	}
+	if t.RowsAffected() == 1 {
+		if err = tx.QueryRow(ctx, "UPDATE sites_meteo SET choix = choix + 1 WHERE id = $1 RETURNING choix", id).Scan(&s.Choix); err != nil {
+			return s, err
+		}
+	}
+	s.Lien = lienSiteMeteo(s.Adresse, s.secours, l)
+	return s, tx.Commit(ctx)
+}
+
+// lieuMeteo : position envoyée par le téléphone (latitude et longitude,
+// facultatives) et sa commune si le journal de bord l'a déjà fait chercher
+// (RG-JRN-10) ; Nominatim n'est pas interrogé ici.
+func (a *app) lieuMeteo(ctx context.Context, r *http.Request) (*lieuJSON, error) {
+	q := r.URL.Query()
+	if q.Get("latitude") == "" && q.Get("longitude") == "" {
+		return nil, nil
+	}
+	lat, e1 := strconv.ParseFloat(q.Get("latitude"), 64)
+	lon, e2 := strconv.ParseFloat(q.Get("longitude"), 64)
+	if e1 != nil || e2 != nil || !(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+		return nil, errInvalide("Latitude et longitude attendues, en degrés décimaux.")
+	}
+	l := &lieuJSON{Position: &positionJSON{Latitude: lat, Longitude: lon}}
+	la, lo := cleLieu(lat, lon)
+	err := a.b.pool.QueryRow(ctx, "SELECT nom FROM lieux WHERE latitude = $1 AND longitude = $2", la, lo).Scan(&l.Nom)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return nil, err
+	}
+	return l, nil
+}
+
+func (a *app) routesSitesMeteo(mux *http.ServeMux, v string) {
+	mux.HandleFunc("GET "+v+"/sites-meteo", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		lieu, err := a.lieuMeteo(r.Context(), r)
+		if err != nil {
+			return err
+		}
+		l, err := a.sitesMeteo(r.Context(), lieu)
+		if err != nil {
+			return err
+		}
+		ecrireJSON(w, http.StatusOK, l)
+		return nil
+	}))
+	mux.HandleFunc("POST "+v+"/sites-meteo", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		var c struct{ Nom, Adresse string }
+		if err := lireJSON(r, &c); err != nil {
+			return err
+		}
+		x, err := a.ajouterSiteMeteo(r.Context(), s.utilisateur, c.Nom, c.Adresse)
+		if err != nil {
+			return err
+		}
+		ecrireJSON(w, http.StatusCreated, x)
+		return nil
+	}))
+	mux.HandleFunc("POST "+v+"/sites-meteo/{id}/choix", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		if _, err := a.choisirSiteMeteo(r.Context(), s.utilisateur, r.PathValue("id"), nil); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
+}
+
+// Application web : page « Météo » d'une navigation en cours, ouverte dans
+// un autre onglet : la page de la navigation, qui envoie les positions
+// automatiques, reste ouverte.
+
+type donneesMeteo struct {
+	N     navigationJSON
+	Sites []siteMeteo
+}
+
+func (a *app) routesWebSitesMeteo(mux *http.ServeMux, c string) {
+	navigation := func(r *http.Request, s *session) (navigationJSON, error) {
+		n, err := a.navigationConduite(r.Context(), s.utilisateur, r.PathValue("id"))
+		if err != nil {
+			return navigationJSON{}, err
+		}
+		return a.detailler(r.Context(), n, "navigateur")
+	}
+	page := func(w http.ResponseWriter, r *http.Request, d *donneesPage, n navigationJSON, statut int) error {
+		l, err := a.sitesMeteo(r.Context(), n.DernierePosition)
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "Météo", donneesMeteo{n, l}
+		w.WriteHeader(statut)
+		a.rendre(w, "meteo.html", d)
+		return nil
+	}
+	mux.HandleFunc("GET "+c+"/navigations/{id}/meteo", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		n, err := navigation(r, s)
+		if err != nil {
+			return err
+		}
+		return page(w, r, d, n, http.StatusOK)
+	}))
+	// Lien et non formulaire : form-action (routes.go) interdirait le renvoi
+	// vers un autre site.
+	mux.HandleFunc("GET "+c+"/navigations/{id}/meteo/{site}", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		n, err := navigation(r, s)
+		if err != nil {
+			return err
+		}
+		x, err := a.choisirSiteMeteo(r.Context(), s.utilisateur, r.PathValue("site"), n.DernierePosition)
+		if err != nil {
+			return err
+		}
+		http.Redirect(w, r, x.Lien, http.StatusSeeOther)
+		return nil
+	}))
+	mux.HandleFunc("POST "+c+"/navigations/{id}/meteo", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		n, err := navigation(r, s)
+		if err != nil {
+			return err
+		}
+		d.F["nom"], d.F["adresse"] = r.FormValue("nom"), r.FormValue("adresse")
+		if _, err := a.ajouterSiteMeteo(r.Context(), s.utilisateur, d.F["nom"], d.F["adresse"]); err != nil {
+			if d.Erreur, err = messageErreur(err); err != nil {
+				return err
+			}
+			return page(w, r, d, n, http.StatusUnprocessableEntity)
+		}
+		http.Redirect(w, r, c+"/navigations/"+n.ID+"/meteo?ok=site_meteo", http.StatusSeeOther)
+		return nil
+	}))
+}
+
+// Espace administrateur (RG-ADM-16) : corriger ou supprimer un site.
+func (a *app) routesSitesMeteoAdmin(mux *http.ServeMux, ca string,
+	tracer func(*http.Request, *sessionAdmin, string, string, string, any) error,
+	vers func(http.ResponseWriter, *http.Request, string, string) error) {
+	page := func(w http.ResponseWriter, r *http.Request, d *donneesAdmin, statut int) error {
+		l, err := a.sitesMeteo(r.Context(), lieuEssaiMeteo())
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "Sites météo", l
+		w.WriteHeader(statut)
+		a.rendreAdmin(w, "admin-sites-meteo.html", d)
+		return nil
+	}
+	mux.HandleFunc("GET "+ca+"/sites-meteo", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		if err := tracer(r, s, "consultation", "sites-meteo", "", nil); err != nil {
+			return err
+		}
+		return page(w, r, d, http.StatusOK)
+	}))
+	mux.HandleFunc("POST "+ca+"/sites-meteo/{id}", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		id := r.PathValue("id")
+		nom, adresse, err := a.modifierSiteMeteo(r.Context(), id, r.FormValue("nom"), r.FormValue("adresse"))
+		if err != nil {
+			if d.Erreur, err = messageErreur(err); err != nil {
+				return err
+			}
+			return page(w, r, d, http.StatusUnprocessableEntity)
+		}
+		if err := tracer(r, s, "modification", "sites-meteo", id, map[string]string{"nom": nom, "adresse": adresse}); err != nil {
+			return err
+		}
+		return vers(w, r, "/sites-meteo", "enregistre")
+	}))
+	mux.HandleFunc("POST "+ca+"/sites-meteo/{id}/suppression", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		id := r.PathValue("id")
+		if r.FormValue("confirmation") == "" {
+			d.Erreur = "Cochez la case de confirmation pour supprimer le site."
+			return page(w, r, d, http.StatusUnprocessableEntity)
+		}
+		if err := a.supprimerAdmin(r.Context(), "sites_meteo", id); err != nil {
+			return err
+		}
+		if err := tracer(r, s, "suppression", "sites-meteo", id, nil); err != nil {
+			return err
+		}
+		return vers(w, r, "/sites-meteo", "supprime")
+	}))
+}
+
+// modifierSiteMeteo : l'adresse n'est vérifiée que si elle change ; son
+// adresse de secours ne vaut plus rien alors.
+func (a *app) modifierSiteMeteo(ctx context.Context, id, nom, adresse string) (string, string, error) {
+	if !estUUID(id) {
+		return "", "", errIntrouvable()
+	}
+	nom, adresse, err := normaliserSiteMeteo(nom, adresse)
+	if err != nil {
+		return "", "", err
+	}
+	var avant string
+	if err := a.b.pool.QueryRow(ctx, "SELECT adresse FROM sites_meteo WHERE id = $1", id).Scan(&avant); err != nil {
+		return "", "", err
+	}
+	if adresse != avant {
+		if err := a.siteMeteoDejaLa(ctx, adresse, id); err != nil {
+			return "", "", err
+		}
+		if err := a.verifierSiteMeteo(ctx, adresse); err != nil {
+			return "", "", err
+		}
+	}
+	_, err = a.b.pool.Exec(ctx, `UPDATE sites_meteo SET nom = $2, adresse = $3,
+		adresse_secours = CASE WHEN adresse = $3 THEN adresse_secours END WHERE id = $1`, id, nom, adresse)
+	return nom, adresse, err
+}

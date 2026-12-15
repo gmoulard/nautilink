@@ -24,6 +24,7 @@ import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'home.dart';
+import 'meteo.dart';
 import 'navigation.dart';
 import 'suivi_reel.dart';
 import 'vitesse_cap.dart';
@@ -1230,6 +1231,14 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     });
   }
 
+  /// « Météo » (RG-NAV-45) : choix dans la liste commune, puis ouverture.
+  Future<void> _meteo(PositionGps? position) async {
+    final lien = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => MeteoScreen(position: position)),
+    );
+    if (lien != null) await ouvrirLien(Uri.parse(lien));
+  }
+
   List<Widget> _boutons(DepotReel depot, AppLocalizations l) {
     final c = depot.conduite;
     final medias = depot.medias;
@@ -1237,10 +1246,10 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
       Row(
         children: [
           Expanded(
-            flex: 2,
-            child: FilledButton.icon(
-              icon: const Icon(Icons.my_location),
-              label: Text(l.sendPosition),
+            child: BoutonCompact(
+              key: const Key('send-position'),
+              icon: Icons.my_location,
+              label: l.sendPosition,
               onPressed: envoi
                   ? null
                   : () => _envoyer(
@@ -1253,13 +1262,10 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
           const SizedBox(width: 8),
           // RG-NAV-44 : vitesse et route en direct, mode nuit.
           Expanded(
-            child: FilledButton.icon(
+            child: BoutonCompact(
               key: const Key('vitesse-cap'),
-              icon: const Icon(Icons.speed),
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l.speedCourseButton, maxLines: 1),
-              ),
+              icon: Icons.speed,
+              label: l.speedCourseButton,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
@@ -1411,177 +1417,184 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
               const BandeauHorsConnexion(),
               Expanded(
                 child: RadarBackground(
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      Text(
-                        n.nom,
-                        key: const Key('voyage-name'),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      if (refus != null)
-                        CarteErreur(
-                          child: ListTile(
-                            leading: const Icon(
-                              Icons.error_outline,
-                              color: NlColors.alert,
-                            ),
-                            title: Text(l.voyageRefused(refus)),
-                          ),
-                        ),
-                      // RG-NAV-10, D-229 : un seul chronomètre.
-                      Chronos(depuisDebut: maintenant.difference(n.debut)),
-                      if (refus == null &&
-                          depot.conduite.prochaineAutomatique != null) ...[
-                        const SizedBox(height: 8),
-                        // RG-NAV-10, D-229 : dernière position reçue par le
-                        // serveur (sinon le début) et prochaine position
-                        // automatique (RG-GPS-03), en heure locale.
+                  child: _PoliceCommune(
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
                         Text(
-                          l.lastAndNextPosition(
-                            fmtTime(n.dernierEnvoi),
-                            fmtTime(depot.conduite.prochaineAutomatique!),
-                          ),
-                          key: const Key('next-auto-position'),
+                          n.nom,
+                          key: const Key('voyage-name'),
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ],
-                      // RG-NAV-10, D-232 : distance parcourue, avec le
-                      // dernier envoi.
-                      const SizedBox(height: 4),
-                      Text(
-                        l.distanceTravelled(fmtMilles(l, n.distanceParcourue)),
-                        key: const Key('distance-travelled'),
-                      ),
-                      // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
-                      ListenableBuilder(
-                        listenable: depot.envoisSms,
-                        builder: (context, _) => Column(
-                          children: [
-                            for (final s in depot.envoisSms.echecsPosition)
-                              CarteErreur(
-                                child: ListTile(
-                                  leading: const Icon(
-                                    Icons.sms_failed_outlined,
-                                    color: NlColors.alert,
-                                  ),
-                                  title: Text(
-                                    l.smsAutoFailed(s.destinataire.numero),
-                                  ),
-                                  trailing: TextButton(
-                                    onPressed: () =>
-                                        depot.envoisSms.reessayer(s),
-                                    child: Text(l.retry),
+                        const SizedBox(height: 8),
+                        if (refus != null)
+                          CarteErreur(
+                            child: ListTile(
+                              leading: const Icon(
+                                Icons.error_outline,
+                                color: NlColors.alert,
+                              ),
+                              title: Text(l.voyageRefused(refus)),
+                            ),
+                          ),
+                        // RG-NAV-10, D-229 : un seul chronomètre.
+                        Chronos(depuisDebut: maintenant.difference(n.debut)),
+                        if (refus == null &&
+                            depot.conduite.prochaineAutomatique != null) ...[
+                          const SizedBox(height: 8),
+                          // RG-NAV-10, D-229 : dernière position reçue par le
+                          // serveur (sinon le début) et prochaine position
+                          // automatique (RG-GPS-03), en heure locale.
+                          Text(
+                            l.lastAndNextPosition(
+                              fmtTime(n.dernierEnvoi),
+                              fmtTime(depot.conduite.prochaineAutomatique!),
+                            ),
+                            key: const Key('next-auto-position'),
+                          ),
+                        ],
+                        // RG-NAV-10, D-232 : distance parcourue, avec le
+                        // dernier envoi.
+                        const SizedBox(height: 4),
+                        Text(
+                          l.distanceTravelled(fmtMilles(l, n.distanceParcourue)),
+                          key: const Key('distance-travelled'),
+                        ),
+                        // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
+                        ListenableBuilder(
+                          listenable: depot.envoisSms,
+                          builder: (context, _) => Column(
+                            children: [
+                              for (final s in depot.envoisSms.echecsPosition)
+                                CarteErreur(
+                                  child: ListTile(
+                                    leading: const Icon(
+                                      Icons.sms_failed_outlined,
+                                      color: NlColors.alert,
+                                    ),
+                                    title: Text(
+                                      l.smsAutoFailed(s.destinataire.numero),
+                                    ),
+                                    trailing: TextButton(
+                                      onPressed: () =>
+                                          depot.envoisSms.reessayer(s),
+                                      child: Text(l.retry),
+                                    ),
                                   ),
                                 ),
+                            ],
+                          ),
+                        ),
+                        // RG-NAV-45, D-338 : « Météo » (liste commune de
+                        // sites) ; RG-NAV-37, D-248 : « Windy » (prévision
+                        // AROME centrée sur la dernière position connue).
+                        Row(
+                          children: [
+                            Expanded(
+                              child: BoutonCompact(
+                                key: const Key('weather-link'),
+                                icon: Icons.cloud_outlined,
+                                label: l.weatherButton,
+                                onPressed: () =>
+                                    _meteo(n.dernierePositionConnue),
                               ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: BoutonCompact(
+                                key: const Key('arome-link'),
+                                icon: Icons.air,
+                                label: l.weatherWindy,
+                                onPressed: () {
+                                  final p = n.dernierePositionConnue;
+                                  ouvrirLien(
+                                    Uri.parse(
+                                      aromeUrl(p?.latitude, p?.longitude),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                      // RG-NAV-37, D-248 : « Météo-France » (météo marine)
-                      // et « Windy » (prévision AROME centrée sur la
-                      // dernière position connue), côte à côte, comme « Note ».
-                      Row(
-                        children: [
-                          Expanded(
-                            child: BoutonCompact(
-                              key: const Key('weather-link'),
-                              icon: Icons.cloud_outlined,
-                              label: l.weatherMeteoFrance,
-                              onPressed: () =>
-                                  ouvrirLien(Uri.parse(meteoMarineUrl)),
+                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
+                        ..._boutons(depot, l),
+                        const SizedBox(height: 24),
+                        // RG-SOS-01, RG-JRN-11, D-225 : « PAN - Incident » à
+                        // côté de « SOS - Mayday », seulement en navigation.
+                        Row(
+                          children: [
+                            Expanded(
+                              child: PanButton(
+                                key: const Key('pan-incident'),
+                                onPressed: envoi ? null : () => _pan(depot),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: BoutonCompact(
-                              key: const Key('arome-link'),
-                              icon: Icons.air,
-                              label: l.weatherWindy,
-                              onPressed: () {
-                                final p = n.dernierePositionConnue;
-                                ouvrirLien(
-                                  Uri.parse(
-                                    aromeUrl(p?.latitude, p?.longitude),
-                                  ),
-                                );
-                              },
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: SosButton(
+                                onPressed: () => confirmSosReel(context),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      const SizedBox(height: 8),
-                      ..._boutons(depot, l),
-                      const SizedBox(height: 24),
-                      // RG-SOS-01, RG-JRN-11, D-225 : « PAN - Incident » à
-                      // côté de « SOS - Mayday », seulement en navigation.
-                      Row(
-                        children: [
-                          Expanded(
-                            child: PanButton(
-                              key: const Key('pan-incident'),
-                              onPressed: envoi ? null : () => _pan(depot),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // RG-NAV-39 : la fin reste au téléphone qui a démarré.
+                        if (n.rejointe)
+                          Text(
+                            l.joinedInfo,
+                            key: const Key('joined-info'),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          )
+                        else
+                          // Turquoise des boutons, comme sur l'Application web (D-178, D-185).
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
                             ),
+                            icon: const Icon(Icons.sports_score), // D-248
+                            onPressed: envoi ? null : () => _terminer(depot),
+                            label: LibelleBouton(l.endVoyage),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: SosButton(
-                              onPressed: () => confirmSosReel(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // RG-NAV-39 : la fin reste au téléphone qui a démarré.
-                      if (n.rejointe)
+                        const SizedBox(height: 20),
                         Text(
-                          l.joinedInfo,
-                          key: const Key('joined-info'),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        )
-                      else
-                        // Turquoise des boutons, comme sur l'Application web (D-178, D-185).
-                        FilledButton.icon(
-                          icon: const Icon(Icons.sports_score), // D-248
-                          onPressed: envoi ? null : () => _terminer(depot),
-                          label: Text(l.endVoyage),
+                          l.logbook,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      const SizedBox(height: 20),
-                      Text(
-                        l.logbook,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      for (final e in n.journal.reversed)
-                        EvenementTile(
-                          evenement: e,
-                          onTap:
-                              const {
-                                'note',
-                                'photo',
-                                'note_vocale',
-                                'incident',
-                              }.contains(e.type)
-                              ? () => _actionsEvenement(depot, n, e)
-                              : null,
-                        ),
-                      // RG-NAV-42 : « Paramètres navigation » sous le journal.
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          key: const Key('voyage-params'),
-                          icon: const Icon(Icons.tune),
-                          label: Text(l.voyageParams),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  const ParametresNavigationScreen(),
+                        for (final e in n.journal.reversed)
+                          EvenementTile(
+                            evenement: e,
+                            onTap:
+                                const {
+                                  'note',
+                                  'photo',
+                                  'note_vocale',
+                                  'incident',
+                                }.contains(e.type)
+                                ? () => _actionsEvenement(depot, n, e)
+                                : null,
+                          ),
+                        // RG-NAV-42 : « Paramètres navigation » sous le journal.
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            key: const Key('voyage-params'),
+                            icon: const Icon(Icons.tune),
+                            label: Text(l.voyageParams),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const ParametresNavigationScreen(),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const PiedDePage(),
-                    ],
+                        const PiedDePage(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1593,7 +1606,41 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
   }
 }
 
-/// Bouton « NOTE », « Photo » ou « Vocal » de l'écran de navigation : icône
+/// Même taille de police pour tous les boutons de l'écran de navigation
+/// (D-339), d'après la largeur que les rangées leur laissent.
+class _PoliceCommune extends StatelessWidget {
+  const _PoliceCommune({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, contraintes) {
+      final l = AppLocalizations.of(context);
+      final largeur = contraintes.maxWidth - 32; // marges de la liste
+      final deux = (largeur - 12) / 2 - 12, trois = (largeur - 16) / 3 - 12;
+      return TaillePoliceBoutons(
+        taille: TaillePoliceBoutons.calculer(context, [
+          for (final t in [
+            l.weatherButton,
+            l.weatherWindy,
+            l.sendPosition,
+            l.speedCourseButton,
+            l.panButton,
+            l.sosButton,
+          ])
+            (t, deux),
+          for (final t in [l.noteButton, l.photoButton, l.voiceButton])
+            (t, trois),
+          // Icône, espace et marges du bouton en pleine largeur.
+          (l.endVoyage, largeur - 80),
+        ]),
+        child: child,
+      );
+    },
+  );
+}
+
+/// Bouton « Note », « Photo », « Météo »… de l'écran de navigation : icône
 /// au-dessus du libellé, qui tient sur une ligne et se réduit au besoin, sans
 /// jamais être coupé (TODO-5.14 : « Phot / o » constaté à 390 px).
 class BoutonCompact extends StatelessWidget {
@@ -1620,10 +1667,7 @@ class BoutonCompact extends StatelessWidget {
       children: [
         Icon(icon, size: 24),
         const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label, maxLines: 1, softWrap: false),
-        ),
+        LibelleBouton(label),
       ],
     ),
   );
