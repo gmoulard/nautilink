@@ -85,9 +85,11 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      # En bonne santé : une copie de moins de 26 heures, ou aucun échec.
-      test: ["CMD-SHELL", "[ ! -e /var/lib/postgresql/data/echec ] || [ -n \"$$(find /var/lib/postgresql/data/sauvegardes -name '*.dump' -mmin -1560)\" ]"]
-      interval: 5m
+      # En mauvaise santé : échecs depuis plus de 3 heures et aucune copie de
+      # moins de 26 heures. Pas avant : la console annulerait l'installation
+      # si le VPN ou le Pi de NautiLink tardait à répondre.
+      test: ["CMD-SHELL", "[ -z \"$$(find /var/lib/postgresql/data/echec -mmin +180 2>/dev/null)\" ] || [ -n \"$$(find /var/lib/postgresql/data/sauvegardes -name '*.dump' -mmin -1560)\" ]"]
+      interval: 30s
       timeout: 10s
       retries: 1
     entrypoint:
@@ -124,6 +126,12 @@ services:
         copier() {
           rm -f "$$S"/*.partiel
           dire "Copie de la base de $$SOURCE…"
+          # Le VPN met quelques secondes à s'ouvrir.
+          i=0
+          until pg_isready -q -h "$$SOURCE" || [ "$$i" -ge 12 ]; do
+            sleep 5
+            i=$$((i + 1))
+          done
           pg_dump -h "$$SOURCE" -U nautilink -d nautilink -Fc -f "$$S/$$1.partiel" || return 1
           essayer "$$S/$$1.partiel" || return 1
           mv "$$S/$$1.partiel" "$$S/$$1"
@@ -134,17 +142,19 @@ services:
         }
 
         while :; do
+          pause=1800
           nom="nautilink-$$(date -u +%Y-%m-%d).dump"
           if [ ! -e "$$S/$$nom" ] && { [ "$$(date -u +%H)" -ge 2 ] || [ -z "$$(ls "$$S")" ]; }; then
             if copier "$$nom"; then
               rm -f "$$D/echec"
             else
               rm -rf "$$S/$$nom.partiel"
-              touch "$$D/echec"
-              dire "ÉCHEC : nouvel essai dans 30 minutes."
+              [ -e "$$D/echec" ] || touch "$$D/echec" # heure du premier échec
+              [ -n "$$(ls "$$S")" ] || pause=300
+              dire "ÉCHEC : nouvel essai dans $$((pause / 60)) minutes."
             fi
           fi
-          sleep 1800
+          sleep "$$pause"
         done
 
 volumes:

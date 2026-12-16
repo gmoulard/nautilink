@@ -8,7 +8,7 @@ Le service « nautilink-sauvegarde » ([`server/compose.sauvegarde.yaml`](../../
 
 1. il copie toute la base par le réseau, sans arrêter NautiLink : comptes, navigations, positions, photos, notes vocales ([D-86](../07-decisions.md#d-86)) et réglages de l'espace administrateur ;
 2. il restaure aussitôt cette copie dans une base provisoire, sans réseau, compte ce qu'elle contient, puis efface cette base. Aucun serveur NautiLink n'est lancé : aucun SMS, e-mail ni notification ne part ;
-3. il garde la copie seulement si la restauration a réussi, et efface celles de plus de 30 jours. En cas d'échec, il réessaie toutes les 30 minutes et n'efface rien.
+3. il garde la copie seulement si la restauration a réussi, et efface celles de plus de 30 jours. En cas d'échec, il réessaie toutes les 30 minutes (5 minutes tant qu'aucune copie n'existe) et n'efface rien.
 
 **Les copies ne sont pas chiffrées** : elles se relisent et se restaurent sans aucun mot de passe. Qui accède à cet autre Pi ou à son disque lit donc les données de tous les comptes (adresses, numéros, positions, photos, réglages d'envoi des e-mails et des SMS). Il doit appartenir à l'éditeur et rester dans un lieu sûr. Le transport, lui, reste dans le réseau de la maison ou dans le VPN.
 
@@ -40,7 +40,7 @@ Sur l'autre Pi :
 
    « RÉUSSI : nautilink-2026-12-16.dump restaurée et relue (… comptes, … navigations…) ». Comparer ces nombres avec l'espace administrateur.
 
-Le service n'a pas de page : « Service indisponible » à son adresse est normal. Après un échec, et sans copie de moins de 26 heures, Docker le dit en mauvaise santé (`docker ps`).
+Le service n'a pas de page : « Service indisponible » à son adresse est normal. Après 3 heures d'échecs, et sans copie de moins de 26 heures, il est en mauvaise santé.
 
 ## 3. Remettre NautiLink en service à partir d'une copie
 
