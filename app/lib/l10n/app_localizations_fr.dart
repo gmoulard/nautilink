@@ -1209,7 +1209,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sosReelSmsNoContact =>
-      'Aucun ami coché « SMS » avec un numéro : pas de SMS SOS.';
+      'Aucun ami avec un numéro : pas de SMS SOS.';
 
   @override
   String sosReelSmsLastKnown(String position, String date) {
@@ -1697,7 +1697,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get contactsFriends =>
-      'Chaque contact est un ami : il peut suivre vos navigations et reçoit leurs messages et vos alertes SOS par les canaux cochés au démarrage (« E-mail », « SMS »).';
+      'Chaque contact est un ami : il peut suivre vos navigations et reçoit leurs messages par les canaux cochés au démarrage (« E-mail », « SMS »). Vos alertes SOS lui parviennent toujours, par tous les canaux connus, cochés ou non.';
 
   @override
   String get noFriendChecked =>

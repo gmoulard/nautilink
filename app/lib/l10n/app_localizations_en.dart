@@ -1202,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sosReelSmsNoContact =>
-      'No friend checked “SMS” with a number: no SOS text message.';
+      'No friend with a number: no SOS text message.';
 
   @override
   String sosReelSmsLastKnown(String position, String date) {
@@ -1687,7 +1687,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsFriends =>
-      'Each contact is a friend: they can follow your voyages and receive their messages and your SOS alerts through the channels checked at the start (“E-mail”, “SMS”).';
+      'Each contact is a friend: they can follow your voyages and receive their messages through the channels checked at the start (“E-mail”, “SMS”). Your SOS alerts always reach them, through every known channel, checked or not.';
 
   @override
   String get noFriendChecked =>

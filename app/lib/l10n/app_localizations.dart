@@ -2128,7 +2128,7 @@ abstract class AppLocalizations {
   /// No description provided for @sosReelSmsNoContact.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun ami coché « SMS » avec un numéro : pas de SMS SOS.'**
+  /// **'Aucun ami avec un numéro : pas de SMS SOS.'**
   String get sosReelSmsNoContact;
 
   /// No description provided for @sosReelSmsLastKnown.
@@ -2922,7 +2922,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsFriends.
   ///
   /// In fr, this message translates to:
-  /// **'Chaque contact est un ami : il peut suivre vos navigations et reçoit leurs messages et vos alertes SOS par les canaux cochés au démarrage (« E-mail », « SMS »).'**
+  /// **'Chaque contact est un ami : il peut suivre vos navigations et reçoit leurs messages par les canaux cochés au démarrage (« E-mail », « SMS »). Vos alertes SOS lui parviennent toujours, par tous les canaux connus, cochés ou non.'**
   String get contactsFriends;
 
   /// No description provided for @noFriendChecked.
