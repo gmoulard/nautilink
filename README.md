@@ -13,27 +13,6 @@ NautiLink est sponsorisée par la SRT ([srtoulon.fr](https://srtoulon.fr/)).
 
 Ce dépôt contient la **spécification fonctionnelle**, le **site de présentation** et le **serveur** (Go) et l'**application mobile** (Flutter, Android et iPhone).
 
-## Site et téléchargements
-
-| | Adresse |
-|---|---|
-| **Site de présentation** | **<https://nautilink.org/index.html>** |
-| Pour commencer : trois étapes, Application web | <https://nautilink.org/index.html#installer> |
-| **Application mobile (Android, iPhone), dernière version** | **<https://github.com/gmoulard/nautilink/releases/latest>** ([mode d'emploi](#télécharger-et-installer-lapplication-mobile)) |
-| Version gratuite et abonnement | <https://nautilink.org/index.html#tarifs> |
-| Propositions de design (11 maquettes) | <https://nautilink.org/designs/> |
-| Maquettes de l'application Android et Web (design « Radar de pluie ») | <https://nautilink.org/designs/app.html> |
-| Variantes du design « Météo marine » (10 maquettes) | <https://nautilink.org/designs/meteo.html> |
-| Mémo sécurité en mer | <https://nautilink.org/index.html#securite> |
-| Mémo sécurité en mer, page à part des applications ([D-193](docs/07-decisions.md#d-193)) | <https://nautilink.org/memo.html> |
-| Questions fréquentes | <https://nautilink.org/index.html#faq> |
-| À propos | <https://nautilink.org/index.html#a-propos> |
-| Avertissement bêta | <https://nautilink.org/index.html#avertissement> |
-| Politique de confidentialité | <https://nautilink.org/index.html#confidentialite> |
-
-Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192)) ; les anciennes adresses (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) restent valables et renvoient à leur section (`securite.html` à `memo.html`). Le site ne propose plus les fichiers de l'application ni la démonstration V0 ([D-228](docs/07-decisions.md#d-228)) : <https://nautilink.org/downloads/> et les anciennes adresses des fichiers renvoient vers les Releases GitHub.
-
-L'application iPhone est sur l'App Store ([D-259](docs/07-decisions.md#d-259)) ; l'application Android est en test fermé sur Google Play, testeurs sur demande ([D-268](docs/07-decisions.md#d-268), [guide](docs/etudes/app-store.md)) ; le workflow « AppIphoneIPA » envoie chaque IPA à App Store Connect, et « AppAndroidAPK » construit l'AAB pour Google Play. Quatre workflows ([D-214](docs/07-decisions.md#d-214)) : « AppAndroidAPK » (APK) et « AppIphoneIPA » (IPA) à chaque modification de `app/` sur `main`, « webSite » (image du serveur) à chaque modification de `server/`, « vitrine » (site GitHub Pages) à chaque modification de `site/` et à la fin de « webSite » ; « AppAndroidAPK » et « AppIphoneIPA » publient l'APK et l'IPA d'un même commit dans une même release GitHub ([D-228](docs/07-decisions.md#d-228)) ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions). Le workflow « AppStoreSoumission » soumet une version à la vérification d'Apple ([D-269](docs/07-decisions.md#d-269), [D-273](docs/07-decisions.md#d-273)).
 
 ## Télécharger et installer l'application mobile
 
@@ -68,6 +47,8 @@ Le plus simple est l'[App Store](https://apps.apple.com/app/nautilink/id68403816
 6. Si l'iPhone le demande, activez le mode développeur : Réglages, Confidentialité et sécurité, Mode développeur, puis redémarrez l'iPhone.
 7. Ouvrez NautiLink, acceptez l'avertissement, puis autorisez la localisation « Pendant l'utilisation de l'app » : une navigation démarrée continue écran éteint.
 
+
+
 **À refaire tous les 7 jours.** Avec un identifiant Apple gratuit, Apple limite l'installation à 7 jours : passé ce délai, NautiLink ne s'ouvre plus. Rebranchez l'iPhone et refaites l'installation avec l'outil (AltStore peut la renouveler seul quand l'ordinateur et l'iPhone sont sur le même Wi-Fi). Pensez-y avant de partir en mer.
 
 Une nouvelle version s'installe de la même façon, par-dessus la précédente. Sur iPhone, les SMS s'ouvrent préremplis et vous les envoyez vous-même. Le nombre d'applications installées ainsi est limité par Apple ; ces règles sont celles d'Apple et peuvent changer.
@@ -75,6 +56,28 @@ Une nouvelle version s'installe de la même façon, par-dessus la précédente. 
 ### Vérifier un fichier
 
 Le fichier `SHA256SUMS.txt` de chaque release donne l'empreinte SHA-256 de chacun de ses fichiers. Elle permet de vérifier que le fichier téléchargé est bien celui construit par les workflows du dépôt (dossier `app/`), par exemple avec `sha256sum nautilink-android.apk` (Linux), `shasum -a 256 nautilink-android.apk` (Mac) ou `certutil -hashfile nautilink-android.apk SHA256` (Windows).
+
+## Site et téléchargements
+
+| | Adresse |
+|---|---|
+| **Site de présentation** | **<https://nautilink.org/index.html>** |
+| Pour commencer : trois étapes, Application web | <https://nautilink.org/index.html#installer> |
+| **Application mobile (Android, iPhone), dernière version** | **<https://github.com/gmoulard/nautilink/releases/latest>** ([mode d'emploi](#télécharger-et-installer-lapplication-mobile)) |
+| Version gratuite et abonnement | <https://nautilink.org/index.html#tarifs> |
+| Propositions de design (11 maquettes) | <https://nautilink.org/designs/> |
+| Maquettes de l'application Android et Web (design « Radar de pluie ») | <https://nautilink.org/designs/app.html> |
+| Variantes du design « Météo marine » (10 maquettes) | <https://nautilink.org/designs/meteo.html> |
+| Mémo sécurité en mer | <https://nautilink.org/index.html#securite> |
+| Mémo sécurité en mer, page à part des applications ([D-193](docs/07-decisions.md#d-193)) | <https://nautilink.org/memo.html> |
+| Questions fréquentes | <https://nautilink.org/index.html#faq> |
+| À propos | <https://nautilink.org/index.html#a-propos> |
+| Avertissement bêta | <https://nautilink.org/index.html#avertissement> |
+| Politique de confidentialité | <https://nautilink.org/index.html#confidentialite> |
+
+Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192)) ; les anciennes adresses (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) restent valables et renvoient à leur section (`securite.html` à `memo.html`). Le site ne propose plus les fichiers de l'application ni la démonstration V0 ([D-228](docs/07-decisions.md#d-228)) : <https://nautilink.org/downloads/> et les anciennes adresses des fichiers renvoient vers les Releases GitHub.
+
+L'application iPhone est sur l'App Store ([D-259](docs/07-decisions.md#d-259)) ; l'application Android est en test fermé sur Google Play, testeurs sur demande ([D-268](docs/07-decisions.md#d-268), [guide](docs/etudes/app-store.md)) ; le workflow « AppIphoneIPA » envoie chaque IPA à App Store Connect, et « AppAndroidAPK » construit l'AAB pour Google Play. Quatre workflows ([D-214](docs/07-decisions.md#d-214)) : « AppAndroidAPK » (APK) et « AppIphoneIPA » (IPA) à chaque modification de `app/` sur `main`, « webSite » (image du serveur) à chaque modification de `server/`, « vitrine » (site GitHub Pages) à chaque modification de `site/` et à la fin de « webSite » ; « AppAndroidAPK » et « AppIphoneIPA » publient l'APK et l'IPA d'un même commit dans une même release GitHub ([D-228](docs/07-decisions.md#d-228)) ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions). Le workflow « AppStoreSoumission » soumet une version à la vérification d'Apple ([D-269](docs/07-decisions.md#d-269), [D-273](docs/07-decisions.md#d-273)).
 
 ## Versions
 
