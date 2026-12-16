@@ -160,6 +160,22 @@ void main() {
     },
   );
 
+  testWidgets('sans aucun ami : avertissement sur « Démarrer navigation » (D-359)', (
+    tester,
+  ) async {
+    serveur.sansAmi = true;
+    await connecter(tester);
+    await toucher(tester, 'Démarrer navigation');
+    expect(find.byKey(const Key('start-no-friend')), findsOneWidget);
+    expect(
+      find.text(
+        'Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('start-add-person')), findsOneWidget);
+  });
+
   testWidgets(
     'autorisation d\'envoi de SMS : paramètres d\'Android ouverts (D-286)',
     (tester) async {

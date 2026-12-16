@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // exportCompteJSON : contenu de GET /v1/compte/export.json.
@@ -24,6 +26,32 @@ type exportCompteJSON struct {
 	AccesDonnes []accesJSON        `json:"accesDonnes"`
 	AccesRecus  []accesJSON        `json:"accesRecus"`
 	Navigations []navigationExport `json:"navigations"`
+	// AlertesSos : alertes SOS déclenchées par le navigateur, en navigation
+	// ou depuis l'accueil, avec le statut de leurs SMS (D-360).
+	AlertesSos []alerteSosJSON `json:"alertesSos"`
+}
+
+// alertesDuNavigateur : alertes SOS déclenchées par le compte, les plus
+// récentes d'abord (export du compte, D-360).
+func (a *app) alertesDuNavigateur(ctx context.Context, utilisateur string) ([]alerteSosJSON, error) {
+	lignes, err := a.b.pool.Query(ctx, "SELECT "+colonnesAlerte+` FROM alertes_sos al
+		WHERE al.navigateur_id = $1 ORDER BY al.heure_declenchement DESC, al.id`, utilisateur)
+	if err != nil {
+		return nil, err
+	}
+	l, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (alerteSosJSON, error) { return lireAlerte(l) })
+	if err != nil {
+		return nil, err
+	}
+	for i := range l {
+		if l[i].Sms, err = a.statutsSmsDe(ctx, l[i].ID); err != nil {
+			return nil, err
+		}
+	}
+	if l == nil {
+		l = []alerteSosJSON{}
+	}
+	return l, nil
 }
 
 // navigationExport : une navigation du compte et son journal de bord.
@@ -84,7 +112,10 @@ func (a *app) exportDuCompte(ctx context.Context, utilisateur string) (exportCom
 	if e.AccesRecus, err = a.listeAcces(ctx, utilisateur, "ami"); err != nil {
 		return e, err
 	}
-	e.Navigations, err = a.navigationsDuCompte(ctx, utilisateur)
+	if e.Navigations, err = a.navigationsDuCompte(ctx, utilisateur); err != nil {
+		return e, err
+	}
+	e.AlertesSos, err = a.alertesDuNavigateur(ctx, utilisateur)
 	return e, err
 }
 

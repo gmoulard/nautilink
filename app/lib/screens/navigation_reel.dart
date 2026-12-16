@@ -670,8 +670,16 @@ class _StartReelScreenState extends State<StartReelScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
+                // D-359 : sans aucun ami, personne ne recevra le SOS.
                 if (alertables.isEmpty && nouvelles.isEmpty)
-                  Text(l.noAlertablePerson)
+                  Text(
+                    l.noAlertablePerson,
+                    key: const Key('start-no-friend'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  )
                 else
                   // RG-NAV-25, D-298 : cases « E-mail » et « SMS » par ami ;
                   // le SOS part à tous les amis.

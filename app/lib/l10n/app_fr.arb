@@ -385,7 +385,7 @@
   "locationTitle": "Votre position",
   "locationExplain": "NautiLink va demander l'accès à la position précise du téléphone. Elle sert aux positions automatiques et manuelles de la navigation et au SOS, même sans Internet. Sans elle, la navigation se déroule sans positions.",
   "gpsUnavailable": "GPS non disponible",
-  "noAlertablePerson": "Aucun ami dans vos contacts.",
+  "noAlertablePerson": "Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.",
   "voyageRefused": "Refusé par le serveur : {message}",
   "@voyageRefused": {"placeholders": {"message": {"type": "String"}}},
   "lastAndNextPosition": "Dernier envoi {last}, prochain prévu {next}",

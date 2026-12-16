@@ -26,6 +26,9 @@ http.Response erreur(int statut, String code, String message) =>
 /// deux bateaux (le second déjà associé à un autre téléphone), une navigation
 /// en cours et une terminée.
 class FauxServeurNautiLink {
+  /// Vrai : `GET /v1/contacts` ne rend aucun ami (D-359).
+  bool sansAmi = false;
+
   /// Types de SMS réglés dans le compte (RG-SMS-02).
   Map<String, bool> smsParType = {'debut': true};
 
@@ -812,7 +815,8 @@ class FauxServeurNautiLink {
       case ('GET', '/v1/contacts'):
         return reponse(200, {
           'contacts': [
-            {'id': 'c1', 'nom': 'Claire', 'telephone': '+33612345678'},
+            if (!sansAmi)
+              {'id': 'c1', 'nom': 'Claire', 'telephone': '+33612345678'},
           ],
           'supprimes': [],
           'curseur': 'k1',

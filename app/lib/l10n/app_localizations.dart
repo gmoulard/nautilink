@@ -2014,7 +2014,7 @@ abstract class AppLocalizations {
   /// No description provided for @noAlertablePerson.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun ami dans vos contacts.'**
+  /// **'Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.'**
   String get noAlertablePerson;
 
   /// No description provided for @voyageRefused.

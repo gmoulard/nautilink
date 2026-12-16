@@ -1134,7 +1134,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpsUnavailable => 'GPS unavailable';
 
   @override
-  String get noAlertablePerson => 'No friend in your contacts.';
+  String get noAlertablePerson =>
+      'No friend in your list: nobody will receive your SOS alert. Add a friend below.';
 
   @override
   String voyageRefused(String message) {

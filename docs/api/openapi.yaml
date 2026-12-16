@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.34
+  version: 0.2.35
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1765,7 +1765,8 @@ paths:
         Fichier à enregistrer (`Content-Disposition: attachment`, `nautilink-export.json`) : `exporteLe`,
         `compte` (Profil), `parametres`, `bateaux`, `amis` (Contact), `accesDonnes`, `accesRecus`,
         `navigations` (navigations dont le compte est le navigateur, hors corbeille, chacune avec ses
-        `evenements`). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`).
+        `evenements`), `alertesSos` (AlerteSos : alertes déclenchées par le navigateur, en navigation ou
+        depuis l'accueil, avec leurs `sms`, D-360). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`).
       x-regles: [RG-DON-02]
       responses:
         '200':

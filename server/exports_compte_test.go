@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -39,5 +40,36 @@ func TestRenduCompteExports(t *testing.T) {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("Mon compte : %q absent", attendu)
 		}
+	}
+}
+
+// TestExportAlertesSos : D-360 : l'export du compte porte les alertes SOS
+// du navigateur, depuis l'accueil comme en navigation, pas celles des autres.
+func TestExportAlertesSos(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, _ := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	autre, bateauAutre, _ := e.marin("autre@exemple.org", "Autre", "Borée")
+	sos := uuid(t)
+	if code, r := e.appel("PUT", "/alertes-sos/"+sos, nav, alerteSos(bateau, nil, time.Now(), true)); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), autre, alerteSos(bateauAutre, nil, time.Now(), false)); code != 201 {
+		t.Fatalf("SOS d'un autre : %d %v", code, r)
+	}
+	code, corps := e.appelBrut("GET", "/compte/export.json", nav, nil)
+	if code != 200 {
+		t.Fatalf("export : %d", code)
+	}
+	var x struct {
+		AlertesSos []struct {
+			ID                string  `json:"id"`
+			ProblemeRencontre *string `json:"problemeRencontre"`
+		} `json:"alertesSos"`
+	}
+	if err := json.Unmarshal(corps, &x); err != nil {
+		t.Fatal(err)
+	}
+	if len(x.AlertesSos) != 1 || x.AlertesSos[0].ID != sos {
+		t.Fatalf("alertes SOS exportées : %+v", x.AlertesSos)
 	}
 }

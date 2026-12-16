@@ -333,7 +333,7 @@
   "locationTitle": "Your position",
   "locationExplain": "NautiLink will ask for the phone's precise location. It is used for the voyage's automatic and manual positions and for the SOS, even without Internet. Without it, the voyage has no positions.",
   "gpsUnavailable": "GPS unavailable",
-  "noAlertablePerson": "No friend in your contacts.",
+  "noAlertablePerson": "No friend in your list: nobody will receive your SOS alert. Add a friend below.",
   "voyageRefused": "Refused by the server: {message}",
   "lastAndNextPosition": "Last sent {last}, next planned {next}",
   "sendRefused": "Sending refused",
