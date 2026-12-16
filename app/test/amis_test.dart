@@ -10,7 +10,7 @@ void main() {
       r'suiveur|contacts? sos|follower|sos contact',
       caseSensitive: false,
     );
-    for (final langue in ['fr', 'en']) {
+    for (final langue in ['fr', 'en', 'es', 'it', 'de']) {
       final texte = File('lib/l10n/app_$langue.arb').readAsStringSync();
       final valeurs = RegExp(
         r'^  "[a-zA-Z0-9_]+": "(.*)",?$',

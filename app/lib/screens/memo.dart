@@ -16,13 +16,14 @@ const securityMemoAsset = 'assets/memo/securite.html';
 /// TODO-5.35), ouverte quand l'application est en anglais.
 const securityMemoAssetEn = 'assets/memo/securite-en.html';
 
-/// Copie intégrée du mémo dans la langue de l'application.
+/// Copie intégrée du mémo dans la langue de l'application ; en espagnol,
+/// italien et allemand, la copie anglaise (pas encore de mémo traduit, D-356).
 String securityMemoAssetFor(Locale locale) =>
-    locale.languageCode == 'en' ? securityMemoAssetEn : securityMemoAsset;
+    locale.languageCode == 'fr' ? securityMemoAsset : securityMemoAssetEn;
 
 /// Page du mémo sur le site dans la langue de l'application.
 String securityMemoUrlFor(Locale locale) =>
-    locale.languageCode == 'en' ? securityMemoUrlEn : securityMemoUrl;
+    locale.languageCode == 'fr' ? securityMemoUrl : securityMemoUrlEn;
 
 /// Ouvre le mémo depuis l'accueil, par « Mémo sécurité en mer ». Sur le
 /// téléphone (Android, iPhone), la copie intégrée ; dans la démonstration

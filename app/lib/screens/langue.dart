@@ -5,10 +5,12 @@ import '../reel/depot_reel.dart';
 import '../theme.dart';
 
 /// Langue de l'application quand l'utilisateur n'en a pas choisi : celle du
-/// téléphone si c'est le français, l'anglais pour toute autre langue
-/// (RG-PRM-03, D-255).
+/// téléphone si c'est le français, l'espagnol, l'italien ou l'allemand,
+/// l'anglais pour toute autre langue (RG-PRM-03, D-255, D-356).
 String langueParDefaut(String? langueDuTelephone) =>
-    langueDuTelephone == 'fr' ? 'fr' : 'en';
+    const ['fr', 'es', 'it', 'de'].contains(langueDuTelephone)
+    ? langueDuTelephone!
+    : 'en';
 
 /// Choix « Langue » de la vraie application (RG-PRM-03, D-255) : deux petits
 /// drapeaux, français et anglais, celui de la langue affichée entouré. Un
@@ -32,6 +34,10 @@ class ChoixLangue extends StatelessWidget {
         for (final (code, drapeau, nom) in [
           ('fr', '🇫🇷', l.languageFrench),
           ('en', '🇬🇧', l.languageEnglish),
+          // Nom de chaque langue écrit dans cette langue (D-356).
+          ('es', '🇪🇸', 'Español'),
+          ('it', '🇮🇹', 'Italiano'),
+          ('de', '🇩🇪', 'Deutsch'),
         ])
           _Drapeau(
             key: Key('language-$code'),

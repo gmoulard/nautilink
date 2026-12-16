@@ -104,8 +104,9 @@ bool avecMeteo(Map<String, Object?> m) =>
         m['hauteurVaguesMetres'] != null);
 
 /// D'où vient le vent, rose des vents à 16 directions (« du sud-ouest »,
-/// « d'est » ; en anglais « from the south-west »), comme le serveur.
-String directionVent(int degres, {bool anglais = false}) {
+/// « d'est » ; en anglais « from the south-west » ; en espagnol, italien et
+/// allemand « del suroeste », « da sudovest », « aus Südwest », D-356).
+String directionVent(int degres, {bool anglais = false, String? langue}) {
   const fr = [
     'nord', 'nord-nord-est', 'nord-est', 'est-nord-est', 'est', //
     'est-sud-est', 'sud-est', 'sud-sud-est', 'sud', 'sud-sud-ouest',
@@ -119,9 +120,51 @@ String directionVent(int degres, {bool anglais = false}) {
     'west-north-west', 'north-west', 'north-north-west',
   ];
   final i = (((degres % 360) + 360) % 360 / 22.5).round() % 16;
-  if (anglais) return 'from the ${en[i]}';
+  if (anglais || langue == 'en') return 'from the ${en[i]}';
+  if (langue == 'es') return 'del ${_ventEs[i]}';
+  if (langue == 'it') return 'da ${_ventIt[i]}';
+  if (langue == 'de') return 'aus ${_ventDe[i]}';
   final n = fr[i];
   return n.startsWith('est') || n.startsWith('ouest') ? "d'$n" : 'du $n';
+}
+
+const _ventEs = [
+  'norte', 'nornordeste', 'nordeste', 'estenordeste', 'este', //
+  'estesudeste', 'sudeste', 'sursudeste', 'sur', 'sursudoeste', 'sudoeste',
+  'oestesudoeste', 'oeste', 'oestenoroeste', 'noroeste', 'nornoroeste',
+];
+const _ventIt = [
+  'nord', 'nord-nordest', 'nordest', 'est-nordest', 'est', 'est-sudest', //
+  'sudest', 'sud-sudest', 'sud', 'sud-sudovest', 'sudovest', 'ovest-sudovest',
+  'ovest', 'ovest-nordovest', 'nordovest', 'nord-nordovest',
+];
+const _ventDe = [
+  'Nord', 'Nordnordost', 'Nordost', 'Ostnordost', 'Ost', 'Ostsüdost', //
+  'Südost', 'Südsüdost', 'Süd', 'Südsüdwest', 'Südwest', 'Westsüdwest',
+  'West', 'Westnordwest', 'Nordwest', 'Nordnordwest',
+];
+
+/// État de la mer (échelle de Douglas, donné par le serveur en français)
+/// dans la langue du SMS : anglais, espagnol, italien, allemand (D-356) ;
+/// en français ou pour un terme inconnu, le terme du serveur.
+String etatMerTraduit(String fr, String langue) {
+  if (langue == 'en') return etatMerAnglais(fr);
+  const termes = {
+    // français: [espagnol, italien, allemand]
+    'calme': ['calma', 'calmo', 'spiegelglatte See'],
+    'calme, ridée': ['rizada', 'quasi calmo', 'ruhige See'],
+    'belle': ['marejadilla', 'poco mosso', 'schwach bewegte See'],
+    'peu agitée': ['marejada', 'mosso', 'leicht bewegte See'],
+    'agitée': ['fuerte marejada', 'molto mosso', 'mäßig bewegte See'],
+    'forte': ['gruesa', 'agitato', 'grobe See'],
+    'très forte': ['muy gruesa', 'molto agitato', 'sehr grobe See'],
+    'grosse': ['arbolada', 'grosso', 'hohe See'],
+    'très grosse': ['montañosa', 'molto grosso', 'sehr hohe See'],
+    'énorme': ['enorme', 'tempestoso', 'außergewöhnlich schwere See'],
+  };
+  final i = const ['es', 'it', 'de'].indexOf(langue);
+  final t = termes[fr];
+  return i < 0 || t == null ? fr : t[i];
 }
 
 /// Terme anglais de l'échelle de Douglas donné par le serveur en français.
@@ -492,7 +535,7 @@ class SmsNavigation {
   }) {
     if (!avecMeteo(m)) return null;
     final l = _l;
-    final en = l.localeName.startsWith('en');
+    final langue = l.localeName.split(RegExp('[_-]')).first;
     final releve = DateTime.tryParse('${m['releveeLe']}');
     final vent = m['ventVitesseNoeuds'] as num?;
     final direction = m['ventDirectionDegres'] as num?;
@@ -504,11 +547,11 @@ class SmsNavigation {
         direction == null
             ? l.smsWeatherWindNoDirection(vent.round().toString())
             : l.smsWeatherWind(
-                directionVent(direction.round(), anglais: en),
+                directionVent(direction.round(), langue: langue),
                 vent.round().toString(),
               ),
       if (mer != null && mer.isNotEmpty)
-        l.smsWeatherSea(en ? etatMerAnglais(mer) : mer),
+        l.smsWeatherSea(etatMerTraduit(mer, langue)),
       if (pression != null) l.smsWeatherPressure(pression.round().toString()),
     ];
     return l.smsWeatherStart(

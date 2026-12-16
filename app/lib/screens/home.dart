@@ -423,7 +423,7 @@ String titreLog(AppLocalizations l, ResumeNavigation n) {
   final m = (n.distanceMetres ?? 0) / 1852;
   String decimal(double v) {
     final t = v.toStringAsFixed(1);
-    return l.localeName.startsWith('fr') ? t.replaceAll('.', ',') : t;
+    return l.localeName.startsWith('en') ? t : t.replaceAll('.', ',');
   }
 
   if (m < 1) {

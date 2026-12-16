@@ -111,7 +111,8 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final fond = _nuit ? Colors.black : theme.colorScheme.surface;
     final texte = _nuit ? rougeNuit : theme.colorScheme.onSurface;
     final maintenant = DateTime.now();
-    final francais = l.localeName.startsWith('fr');
+    // Virgule décimale sauf en anglais (D-356).
+    final francais = !l.localeName.startsWith('en');
     String vitesseDe(FiltreVitesseRoute f) {
       final v = f.valeurA(maintenant).vitesseNoeuds;
       final t = v == null ? '—' : v.toStringAsFixed(1);

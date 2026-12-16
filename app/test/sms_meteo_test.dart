@@ -97,6 +97,13 @@ void main() {
     );
     expect(directionVent(90), "d'est");
     expect(directionVent(0), 'du nord');
+    expect(directionVent(225, langue: 'es'), 'del sudoeste');
+    expect(directionVent(225, langue: 'it'), 'da sudovest');
+    expect(directionVent(225, langue: 'de'), 'aus Südwest');
+    expect(etatMerTraduit('peu agitée', 'es'), 'marejada');
+    expect(etatMerTraduit('peu agitée', 'it'), 'mosso');
+    expect(etatMerTraduit('peu agitée', 'de'), 'leicht bewegte See');
+    expect(etatMerTraduit('peu agitée', 'fr'), 'peu agitée');
   });
 
   group('attente de la météo du départ', () {

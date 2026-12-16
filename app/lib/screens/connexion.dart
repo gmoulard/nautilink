@@ -432,8 +432,11 @@ class _CreationCompteScreenState extends State<CreationCompteScreen> {
   Future<void> _creer() async {
     final l = AppLocalizations.of(context);
     final depot = _depot(context);
-    final langue = Localizations.localeOf(context).languageCode == 'en'
-        ? 'en'
+    final code = Localizations.localeOf(context).languageCode;
+    final langue = AppLocalizations.supportedLocales.any(
+      (x) => x.languageCode == code,
+    )
+        ? code
         : 'fr';
     if (_nom.text.trim().isEmpty || _email.text.trim().isEmpty) {
       setState(() => _erreur = l.fieldRequired);

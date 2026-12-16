@@ -1,0 +1,2111 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get appTitle => 'NautiLink';
+
+  @override
+  String get demoBanner =>
+      'Betaversion · Demo: Es wird nichts wirklich gesendet';
+
+  @override
+  String get sponsorText => 'Gesponsert von der SRT';
+
+  @override
+  String get sponsorLogoLabel => 'Stander der SRT';
+
+  @override
+  String get rightsReserved => 'Alle Rechte vorbehalten';
+
+  @override
+  String buildInfo(String version, String build, String commit) {
+    return 'V$version · Build $build · Commit $commit';
+  }
+
+  @override
+  String get buildLocal => 'lokaler Build';
+
+  @override
+  String buildCommit(String commit) {
+    return 'Commit $commit';
+  }
+
+  @override
+  String get footerSiteLink => 'Website von NautiLink';
+
+  @override
+  String get sosButton => 'SOS - Mayday';
+
+  @override
+  String get panButton => 'PAN - Zwischenfall';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get continueLabel => 'Weiter';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get back => 'Zurück';
+
+  @override
+  String get noVoyageInProgress => 'Kein Törn unterwegs.';
+
+  @override
+  String get logbook => 'Logbuch';
+
+  @override
+  String get voyageParams => 'Einstellungen des Törns';
+
+  @override
+  String get voyageParamsSaved =>
+      'Einstellungen des Törns gespeichert und im Logbuch vermerkt.';
+
+  @override
+  String get voyageParamsPending =>
+      'Einstellungen des Törns auf dem Telefon behalten, gesendet, sobald die Verbindung zurück ist.';
+
+  @override
+  String distanceNm(String distance) {
+    return '$distance Seemeilen';
+  }
+
+  @override
+  String get chooseTitle => 'NautiLink · Demo';
+
+  @override
+  String get chooseQuestion => 'Was möchten Sie ausprobieren?';
+
+  @override
+  String get chooseNavigatorTitle => 'Der Skipper an Bord';
+
+  @override
+  String get chooseNavigatorText =>
+      'Die mobile App: einen Törn starten, die Position senden, Notizen machen, ein SOS auslösen.';
+
+  @override
+  String get chooseFollowerTitle => 'Der Freund, auf der Webplattform';
+
+  @override
+  String get chooseFollowerText =>
+      'Die Übersicht: laufende und vergangene Törns, Karte des Kurses, Logbuch.';
+
+  @override
+  String get warningTitle => 'Warnhinweis';
+
+  @override
+  String get warningHeading => 'Betaversion und Haftung';
+
+  @override
+  String get warningSection1Title => '1. Betaversion';
+
+  @override
+  String get warningSection1Body =>
+      'NautiLink wird derzeit als Betaversion angeboten, also in einer Testphase. Seine Funktionen (Positionsverfolgung, Versand von SMS und E-Mails, SOS-Alarme, Logbuch) können Fehler, Verzögerungen oder Unterbrechungen aufweisen, insbesondere wegen der Mobilfunkabdeckung, des Internetzugangs, des GPS-Empfangs oder des Zustands oder der Einstellungen des Telefons. Kontinuität und Genauigkeit des Dienstes sind in dieser Phase nicht garantiert.';
+
+  @override
+  String get warningSection2Title =>
+      '2. NautiLink ist keine Sicherheitsausrüstung';
+
+  @override
+  String get warningSection2Body =>
+      'NautiLink ist keine Sicherheitsausrüstung im Sinne der Seeschifffahrtsvorschriften. Es ersetzt weder die vorgeschriebene Sicherheitsausrüstung (UKW-Funkgerät, Signalmittel, Seenotfunkbake usw.) noch die offiziellen Alarmierungsverfahren. In Seenot alarmieren Sie zuerst die Rettungsdienste über UKW-Kanal 16, die 196 oder die 112. Ein von NautiLink gesendeter Alarm, oder dessen Ausbleiben, gilt nicht als Alarmierung der Rettungsdienste.';
+
+  @override
+  String get warningSection3Title => '3. Verantwortung des Skippers';
+
+  @override
+  String get warningSection3Body =>
+      'Der Skipper bleibt allein verantwortlich für die Führung des Fahrzeugs, die Sicherheit der Personen an Bord, die Vorbereitung der Fahrt und die Einhaltung der geltenden Vorschriften.';
+
+  @override
+  String get warningSection4Title => '4. Haftungsbeschränkung';
+
+  @override
+  String get warningSection4Body =>
+      'Soweit gesetzlich zulässig, haftet der Herausgeber von NautiLink nicht für mittelbare Schäden infolge einer Störung, Unterbrechung oder Nichtverfügbarkeit des Dienstes oder einer Nutzung der App, die nicht ihrem Zweck oder diesem Warnhinweis entspricht.\n\nDiese Beschränkung gilt nicht für Personenschäden und nicht bei grober Fahrlässigkeit oder Vorsatz des Herausgebers. Sie nimmt Nutzern, die Verbraucher sind, nicht die Rechte, die ihnen das Gesetz gewährt, insbesondere das französische Verbrauchergesetzbuch, auf die nicht verzichtet werden kann.';
+
+  @override
+  String get warningAccept =>
+      'Ich habe diesen Warnhinweis gelesen und akzeptiere ihn';
+
+  @override
+  String get menuContacts => 'Meine Freunde';
+
+  @override
+  String get menuSettings => 'Einstellungen';
+
+  @override
+  String get menuQuota => 'Kontingent und Abonnement';
+
+  @override
+  String get menuDashboard => 'Übersicht (Web)';
+
+  @override
+  String get homeFreeVersion => 'Kostenlose Version';
+
+  @override
+  String get homeSubscriberVersion => 'Abonnentenversion';
+
+  @override
+  String get startVoyage => 'Törn starten';
+
+  @override
+  String get resumeVoyage => 'Letzten Törn fortsetzen';
+
+  @override
+  String get savedVoyages => 'Gespeicherte Törns';
+
+  @override
+  String get logNav => 'Log';
+
+  @override
+  String get homeDistressHint =>
+      'In Seenot zuerst über UKW-Kanal 16 oder die 196 rufen.';
+
+  @override
+  String get homeSecurityMemo => 'Merkblatt Sicherheit auf See';
+
+  @override
+  String get firstVoyageTitle => 'Vor Ihrem ersten Törn';
+
+  @override
+  String get firstVoyageText =>
+      'NautiLink ist eine Betaversion und keine Sicherheitsausrüstung. In Seenot alarmieren Sie zuerst die Rettungsdienste über UKW-Kanal 16 oder die 196.';
+
+  @override
+  String get understood => 'Verstanden';
+
+  @override
+  String get defaultFrequency => 'Standardintervall';
+
+  @override
+  String get sosAlwaysSent =>
+      'SOS-SMS werden immer gesendet, unabhängig von diesen Einstellungen.';
+
+  @override
+  String get smsEnabled => 'SMS aktiviert';
+
+  @override
+  String get quotaHeading =>
+      'Kostenlos segeln: 24 h in den letzten 7 gleitenden Tagen';
+
+  @override
+  String quotaUsed(String duration) {
+    return 'Verbraucht: $duration';
+  }
+
+  @override
+  String quotaLeft(String duration) {
+    return 'Verfügbar: $duration';
+  }
+
+  @override
+  String get subscriptionTitle => 'Abonnement';
+
+  @override
+  String get subscriptionText =>
+      'Unbegrenzt segeln: 15 € für 10 Jahre, ohne automatische Verlängerung. Mitverfolgen und Ansehen des Verlaufs bleiben kostenlos.';
+
+  @override
+  String get subscriptionMore => 'Mehr über das Abonnement';
+
+  @override
+  String get menuSosHistory => 'SOS-Alarme';
+
+  @override
+  String get menuAssistance => 'Hilfe';
+
+  @override
+  String get contactAdd => 'Kontakt hinzufügen';
+
+  @override
+  String get contactName => 'Name';
+
+  @override
+  String get contactPhone => 'Telefon';
+
+  @override
+  String get contactEmail => 'E-Mail';
+
+  @override
+  String get contactPhoneOrEmail =>
+      'Geben Sie eine Telefonnummer oder eine E-Mail-Adresse ein.';
+
+  @override
+  String get contactSave => 'Speichern';
+
+  @override
+  String get contactDelete => 'Kontakt löschen';
+
+  @override
+  String contactDeleteConfirm(String name) {
+    return '$name aus Ihren Kontakten löschen? Der Zugriff auf Ihre Törns wird entzogen.';
+  }
+
+  @override
+  String get contactPending =>
+      'Änderung auf dem Telefon behalten, gesendet, sobald Sie wieder online sind';
+
+  @override
+  String get contactsOffline =>
+      'Offline: Liste auf dem Telefon behalten, für das SOS nutzbar; Ihre Änderungen werden gesendet, sobald Sie wieder online sind.';
+
+  @override
+  String contactRefused(String message) {
+    return 'Änderung vom Server abgelehnt: $message';
+  }
+
+  @override
+  String get followerNeedsVerifiedEmail =>
+      'Bestätigen Sie Ihre E-Mail-Adresse, um Ihre Freunde einzuladen, Ihre Törns mitzuverfolgen.';
+
+  @override
+  String get scopeTitle => 'Was der Freund sieht';
+
+  @override
+  String get scopeNavigator =>
+      'Alle meine Törns (aktuelle und künftige, Verlauf inbegriffen)';
+
+  @override
+  String get scopeVoyage => 'Ein einziger Törn';
+
+  @override
+  String get scopeChooseVoyage => 'Törn';
+
+  @override
+  String get scopeNoVoyage => 'Noch kein Törn zum Teilen.';
+
+  @override
+  String get scopeChange => 'Umfang ändern';
+
+  @override
+  String get invitationNone => 'Noch nicht eingeladen';
+
+  @override
+  String get invitationSent => 'Einladung gesendet, noch nicht angenommen';
+
+  @override
+  String get invitationNotSent => 'Einladung nicht gesendet';
+
+  @override
+  String get invitationAccepted => 'Einladung angenommen';
+
+  @override
+  String get invitationCancelled => 'Einladung zurückgezogen';
+
+  @override
+  String get invitationExpired =>
+      'Einladung abgelaufen: einen Monat gültig, sie wurde nicht angenommen';
+
+  @override
+  String get invitationResend => 'Einladung erneut senden';
+
+  @override
+  String get invitationResendOffline =>
+      'Die Einladung kann offline nicht erneut gesendet werden.';
+
+  @override
+  String get inviteByEmail => 'Per E-Mail einladen';
+
+  @override
+  String get inviteByPhone => 'Per Telefon einladen';
+
+  @override
+  String invitationEmailSent(String email) {
+    return 'Einladung per E-Mail an $email gesendet, mit Kopie an Ihre Adresse.';
+  }
+
+  @override
+  String get invitationLink => 'Einladungslink zum Weitergeben';
+
+  @override
+  String get invitationLinkHint =>
+      'Dieser Link führt zur Anmeldung oder zum Anlegen eines NautiLink-Kontos; er ist nie ein öffentlicher Zugang.';
+
+  @override
+  String get invitationSendSms => 'Per SMS senden';
+
+  @override
+  String get invitationCopyLink => 'Link kopieren';
+
+  @override
+  String get linkCopied => 'Link kopiert.';
+
+  @override
+  String get invitationCancel => 'Einladung zurückziehen';
+
+  @override
+  String get followerRemove => 'Freund aus allen meinen Törns entfernen';
+
+  @override
+  String followerRemoveConfirm(String name) {
+    return '$name aus allen Ihren Törns entfernen, aktuellen und künftigen? Das gilt sofort.';
+  }
+
+  @override
+  String get smsInviteOffline =>
+      'Einladung per SMS offline nicht möglich: Der Link kommt vom Server.';
+
+  @override
+  String get photoAsMms => 'Foto als MMS anhängen';
+
+  @override
+  String get settingsSynced =>
+      'Einstellungen mit dem Web abgeglichen; offline wird die Änderung gesendet, sobald Sie wieder online sind.';
+
+  @override
+  String get settingsIphone =>
+      'Auf dem iPhone öffnen sich SMS vorausgefüllt und Sie tippen auf „Senden“. Die MMS-Einstellung gilt für Törns, die von einem Android-Telefon aus geführt werden.';
+
+  @override
+  String get sosHistoryEmpty => 'Kein SOS-Alarm.';
+
+  @override
+  String sosHistoryOffline(String date) {
+    return 'Offline: Alarme dieses Telefons und letzter am $date empfangener Verlauf.';
+  }
+
+  @override
+  String sosAlertTitle(String date) {
+    return 'SOS · $date';
+  }
+
+  @override
+  String get sosAlertPending =>
+      'Alarm noch auf dem Telefon, gesendet, sobald Sie wieder online sind';
+
+  @override
+  String get sosPositionLast => 'Letzte bekannte Position';
+
+  @override
+  String get sosPositionNone => 'Keine Position';
+
+  @override
+  String get sosSmsPending => 'ausstehend';
+
+  @override
+  String get sosHistorySmsAccepted => 'zum Versand angenommen';
+
+  @override
+  String get sosSmsDelivered => 'Zustellung bestätigt';
+
+  @override
+  String get sosSmsFailed => 'fehlgeschlagen';
+
+  @override
+  String sosEmailsSent(String count) {
+    return 'E-Mail an $count Adresse(n) gesendet';
+  }
+
+  @override
+  String sosHistoryProblem(String text) {
+    return 'Problem: $text';
+  }
+
+  @override
+  String get assistanceWrite => 'Dem NautiLink-Team schreiben';
+
+  @override
+  String get assistanceWriteHint => 'Per E-Mail: contact@nautilink.org';
+
+  @override
+  String get assistanceOffline =>
+      'Ohne Internet ist kein Kontakt mit dem Team möglich.';
+
+  @override
+  String get assistanceWarning => 'Beta-Warnhinweis';
+
+  @override
+  String get assistanceMemoHint => 'UKW-Kanal 16, 196';
+
+  @override
+  String get subscribe => 'Abonnieren';
+
+  @override
+  String get subscribeNotYet =>
+      'Der Kauf des Abonnements über Google Play oder den App Store ist in der App noch nicht geöffnet.';
+
+  @override
+  String get subscribeOffline => 'Ohne Internet ist kein Abonnement möglich.';
+
+  @override
+  String get boat => 'Boot';
+
+  @override
+  String get destinationOptional => 'Ziel (optional)';
+
+  @override
+  String get destinationHint => 'Adresse oder Ort';
+
+  @override
+  String get personsOnBoard => 'Personen an Bord';
+
+  @override
+  String get onePersonLess => 'Eine Person weniger';
+
+  @override
+  String get onePersonMore => 'Eine Person mehr';
+
+  @override
+  String get autoFrequency => 'Intervall des automatischen Sendens';
+
+  @override
+  String get alertedPersons => 'Benachrichtigte Personen';
+
+  @override
+  String get addPerson => 'Person hinzufügen';
+
+  @override
+  String get voyageSettings => 'Einstellungen dieses Törns';
+
+  @override
+  String get noSosChecked =>
+      'Kein Freund angekreuzt: Niemand erhält Ihre SOS-SMS.';
+
+  @override
+  String get sendStart => 'Beginn des Törns';
+
+  @override
+  String get addPersonText =>
+      'Die Person kommt zu Ihren Freunden und wird während dieses Törns benachrichtigt.';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get phone => 'Telefon';
+
+  @override
+  String get email => 'E-Mail';
+
+  @override
+  String get emailOrName => 'E-Mail oder Name';
+
+  @override
+  String get phoneNeededForSos => 'Für SOS-SMS ist eine Telefonnummer nötig.';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get smsPrefilled => 'SMS für Ihre Freunde vorausgefüllt';
+
+  @override
+  String get smsDisabled => 'SMS deaktiviert';
+
+  @override
+  String get serverSent => 'Server: gesendet';
+
+  @override
+  String get nothingReallySent => '(Demo: Es wird nichts wirklich gesendet)';
+
+  @override
+  String get voyageEnded => 'Törn beendet?';
+
+  @override
+  String get stationaryText =>
+      'Sie haben sich in 2 Stunden nicht mehr als 20 Meter bewegt.';
+
+  @override
+  String get endVoyage => 'Törn beenden';
+
+  @override
+  String get endVoyageQuestion => 'Den Törn beenden?';
+
+  @override
+  String get end => 'Beenden';
+
+  @override
+  String get validateSend => 'Senden';
+
+  @override
+  String get demoMenu => 'Demo';
+
+  @override
+  String get demoStationary => 'Demo: 2 h ohne Bewegung simulieren';
+
+  @override
+  String get sinceStart => 'Seit dem Start';
+
+  @override
+  String get sendPosition => 'Position senden';
+
+  @override
+  String get speedCourseButton => 'Fahrt & Kurs';
+
+  @override
+  String get speedLabel => 'Fahrt';
+
+  @override
+  String get courseLabel => 'Kurs';
+
+  @override
+  String get knotsUnit => 'Knoten';
+
+  @override
+  String get nightMode => 'Nachtmodus';
+
+  @override
+  String get dayMode => 'Tagmodus';
+
+  @override
+  String get backToMessages => 'Zurück zu den Nachrichten';
+
+  @override
+  String get smoothingReactive => 'Reaktiv';
+
+  @override
+  String get smoothingStable => 'Ruhig';
+
+  @override
+  String get smoothingMixed => 'Gemischt';
+
+  @override
+  String get positionSent => 'Position gesendet';
+
+  @override
+  String get noteButton => 'Notiz';
+
+  @override
+  String get noteTitle => 'Notiz';
+
+  @override
+  String get noteHint => 'Ihre Notiz';
+
+  @override
+  String get noteSent => 'Notiz gesendet';
+
+  @override
+  String get incidentHint =>
+      'Beschreiben Sie den Zwischenfall oder Schaden (optional)';
+
+  @override
+  String get incidentAttachment => 'Anhang (optional)';
+
+  @override
+  String get attachmentNone => 'Keiner';
+
+  @override
+  String get attachmentPhoto => 'Foto';
+
+  @override
+  String get attachmentVoice => 'Sprachnotiz';
+
+  @override
+  String get incidentSent => 'Zwischenfall oder Schaden gesendet';
+
+  @override
+  String get photoButton => 'Foto';
+
+  @override
+  String get photoSent => 'Foto gesendet';
+
+  @override
+  String get voiceButton => 'Sprache';
+
+  @override
+  String get voiceSent => 'Sprachnotiz gesendet';
+
+  @override
+  String get recording => 'Aufnahme';
+
+  @override
+  String get recordingHint =>
+      'Höchstens 1 Minute. Ihre Stimme wird unverändert gesendet, ohne Abschrift.';
+
+  @override
+  String get stopAndSend => 'Stoppen und senden';
+
+  @override
+  String get photo => 'Foto';
+
+  @override
+  String samplePhoto(String time) {
+    return '$time · Beispielfoto';
+  }
+
+  @override
+  String get listenVoice => 'Wiedergabe der Sprachnotiz';
+
+  @override
+  String get recordingDefault => 'Aufnahme';
+
+  @override
+  String noSoundRecorded(String recording) {
+    return '$recording\nDemo: Es wird kein Ton aufgenommen.';
+  }
+
+  @override
+  String get sosQuestion => 'Ein SOS - Mayday senden?';
+
+  @override
+  String get sosConfirmText =>
+      'Ihre Freunde erhalten Ihre Position und die Daten des Boots. Alarmieren Sie auch die Rettungsdienste: UKW-Kanal 16 oder 196.';
+
+  @override
+  String get sosProblem => 'Aufgetretenes Problem (optional)';
+
+  @override
+  String get sosProblemHint => 'Wassereinbruch, Motorschaden, Verletzung…';
+
+  @override
+  String sosProblemTemplate(String boat) {
+    return 'Seenot an Bord von $boat: ';
+  }
+
+  @override
+  String incidentTemplate(String boat) {
+    return 'Schaden an Bord von $boat: ';
+  }
+
+  @override
+  String sosSmsProcedure(String name, String phone) {
+    return 'Rufen Sie zuerst $name unter $phone an; wenn niemand antwortet, alarmieren Sie die Rettungsdienste: UKW-Kanal 16 oder 196 (CROSS).';
+  }
+
+  @override
+  String sosSmsProcedureNoPhone(String name) {
+    return 'Rufen Sie zuerst $name an; wenn niemand antwortet, alarmieren Sie die Rettungsdienste: UKW-Kanal 16 oder 196 (CROSS).';
+  }
+
+  @override
+  String get sosConfirm => 'SOS bestätigen';
+
+  @override
+  String get sosAfterTitle => 'Was jetzt zu tun ist';
+
+  @override
+  String get sosAfterIntro =>
+      'Ihr SOS wurde an Ihre Freunde gesendet. Es ersetzt nicht die Rettungsdienste.';
+
+  @override
+  String get sosAfterStep1 =>
+      'Alarmieren Sie jetzt die Rettungsdienste: UKW-Kanal 16 (oder die DSC-Notruftaste des UKW-Geräts), oder rufen Sie die 196 (CROSS, Frankreich) an, die 112, wenn die 196 nicht antwortet. In Deutschland: Seenotleitung Bremen (MRCC, DGzRS), 124 124 vom Handy.';
+
+  @override
+  String sosAfterStep2(String boat) {
+    return 'Über UKW: „MAYDAY MAYDAY MAYDAY“, hier ist $boat (3-mal), Ihre Position, was passiert, Anzahl der Personen an Bord, erbetene Hilfe. Wiederholen, wenn keine Antwort kommt.';
+  }
+
+  @override
+  String get sosAfterStep3 =>
+      'Lösen Sie die Seenotfunkbake (EPIRB oder PLB) aus, wenn Sie eine haben.';
+
+  @override
+  String get sosAfterStep4 =>
+      'Rettungswesten für alle; bleiben Sie beim Boot, solange es schwimmt; machen Sie die Rettungsinsel und die Signalmittel bereit (orangefarbener Rauch bei Tag, rote Handfackel bei Nacht).';
+
+  @override
+  String get sosAfterStep5 =>
+      'Lassen Sie das Telefon eingeschaltet und das UKW-Gerät auf Kanal 16 auf Empfang.';
+
+  @override
+  String get sosAfterUnknownBoat => 'der Name Ihres Boots';
+
+  @override
+  String get sosAlert => 'SOS-Alarm';
+
+  @override
+  String get sosNoSmsSent => 'Demo: Es wurde keine SMS wirklich gesendet.';
+
+  @override
+  String sosSmsAccepted(String phone) {
+    return 'SOS-SMS zum Versand angenommen · $phone';
+  }
+
+  @override
+  String get sosCopyNavigator => 'Kopie an den Skipper';
+
+  @override
+  String get sosCopyNavigatorDetail =>
+      'SMS und E-Mail in Kopie (RG-SMS-08, RG-NOT-03)';
+
+  @override
+  String get sosServer => 'Server';
+
+  @override
+  String get sosServerDetail => 'Alarm empfangen · E-Mail an die Freunde';
+
+  @override
+  String get dashboard => 'Übersicht';
+
+  @override
+  String get filterAll => 'Alle';
+
+  @override
+  String get filterNavigator => 'Als Skipper';
+
+  @override
+  String get filterFollower => 'Meine Freunde auf See';
+
+  @override
+  String get inProgress => 'Unterwegs';
+
+  @override
+  String get history => 'Verlauf';
+
+  @override
+  String get live => 'Live';
+
+  @override
+  String voyageCardFollowed(String navigator) {
+    return ' · mitverfolgt ($navigator)';
+  }
+
+  @override
+  String get infoDeparture => 'Abfahrt';
+
+  @override
+  String get infoDeparturePlace => 'Abfahrtsort';
+
+  @override
+  String get infoWeatherStart => 'Wetter bei der Abfahrt';
+
+  @override
+  String get infoArrival => 'Ankunft';
+
+  @override
+  String get infoArrivalPlace => 'Ankunftsort';
+
+  @override
+  String get infoWeatherEnd => 'Wetter bei der Ankunft';
+
+  @override
+  String get infoDestination => 'Ziel';
+
+  @override
+  String get infoDuration => 'Dauer';
+
+  @override
+  String get infoDistance => 'Strecke';
+
+  @override
+  String get infoNavigator => 'Skipper';
+
+  @override
+  String get rename => 'Umbenennen';
+
+  @override
+  String get renameVoyage => 'Törn umbenennen';
+
+  @override
+  String get exportPdf => 'Als PDF exportieren';
+
+  @override
+  String get exportPdfSoon => 'PDF-Export: in der echten Version verfügbar.';
+
+  @override
+  String get me => 'Ich';
+
+  @override
+  String get eventStart => 'Beginn des Törns';
+
+  @override
+  String get eventAutoPosition => 'Automatische Position';
+
+  @override
+  String get eventManualPosition => 'Position gesendet';
+
+  @override
+  String get eventNote => 'Notiz';
+
+  @override
+  String get eventPhoto => 'Foto';
+
+  @override
+  String get eventVoice => 'Sprachnotiz';
+
+  @override
+  String get eventIncident => 'Zwischenfall oder Schaden';
+
+  @override
+  String get eventSos => 'SOS-Alarm';
+
+  @override
+  String get eventEnd => 'Ende des Törns';
+
+  @override
+  String eventFrequency(String frequency) {
+    return 'Intervall: $frequency';
+  }
+
+  @override
+  String frequencyMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String frequencyHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Stunden',
+      one: '1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String frequencyDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String dateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String nearPlace(String distance, String place) {
+    return '$distance sm von $place';
+  }
+
+  @override
+  String get smsTypeStart => 'Beginn des Törns';
+
+  @override
+  String get smsTypeAutoPosition => 'Automatische Positionen';
+
+  @override
+  String get smsTypeManualPosition => 'Manuelle Positionen';
+
+  @override
+  String get smsTypeNote => 'Schriftliche Notizen';
+
+  @override
+  String get smsTypePhoto => 'Fotos';
+
+  @override
+  String get smsTypeVoice => 'Sprachnotizen';
+
+  @override
+  String get smsTypeIncident => 'Zwischenfälle und Schäden';
+
+  @override
+  String get smsTypeEnd => 'Ende des Törns';
+
+  @override
+  String sosSmsBoat(
+    String name,
+    String type,
+    String length,
+    String registration,
+  ) {
+    return 'SOS $name, $type, $length, $registration.';
+  }
+
+  @override
+  String sosSmsBoatSize(
+    String name,
+    String type,
+    String length,
+    String width,
+    String registration,
+  ) {
+    return 'SOS $name, $type, Länge $length, Breite $width, $registration.';
+  }
+
+  @override
+  String get unitFeet => 'Fuß';
+
+  @override
+  String sosSmsPersons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen an Bord.',
+      one: '1 Person an Bord.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sosSmsProblem(String problem) {
+    return 'Problem: $problem.';
+  }
+
+  @override
+  String sosSmsChief(String name) {
+    return 'Skipper: $name.';
+  }
+
+  @override
+  String sosSmsPosition(String position, String time) {
+    return 'Position $position um $time.';
+  }
+
+  @override
+  String get betaBanner => 'Betaversion';
+
+  @override
+  String offlineSince(String date) {
+    return 'Offline · Daten vom $date';
+  }
+
+  @override
+  String get loginTitle => 'Anmeldung';
+
+  @override
+  String get loginButton => 'Anmelden';
+
+  @override
+  String get password => 'Passwort';
+
+  @override
+  String get passwordMin => 'Mindestens 8 Zeichen';
+
+  @override
+  String get forgotPassword => 'Passwort vergessen?';
+
+  @override
+  String get createAccount => 'Konto erstellen';
+
+  @override
+  String get createAccountTitle => 'Neues Konto';
+
+  @override
+  String get createAccountButton => 'Mein Konto erstellen';
+
+  @override
+  String get continueGoogle => 'Weiter mit Google';
+
+  @override
+  String get continueApple => 'Weiter mit Apple';
+
+  @override
+  String get providerUnavailable =>
+      'Anmeldung mit Google oder Apple: noch nicht verfügbar.';
+
+  @override
+  String loginProviderFailed(String fournisseur, String raison) {
+    return 'Die Anmeldung mit $fournisseur ist fehlgeschlagen ($raison).';
+  }
+
+  @override
+  String get loginOffline => 'Anmeldung ohne Internet nicht möglich.';
+
+  @override
+  String get sessionExpired =>
+      'Ihre Sitzung ist abgelaufen: Bitte melden Sie sich erneut an.';
+
+  @override
+  String get errorGeneric => 'Der Server konnte die Anfrage nicht bearbeiten.';
+
+  @override
+  String get fieldRequired => 'Pflichtfeld';
+
+  @override
+  String get forgotTitle => 'Passwort vergessen';
+
+  @override
+  String get forgotText =>
+      'Geben Sie die E-Mail-Adresse Ihres Kontos ein: Sie erhalten einen 1 Stunde gültigen Link, um ein neues Passwort zu wählen.';
+
+  @override
+  String get forgotSend => 'Link senden';
+
+  @override
+  String get forgotSent =>
+      'Wenn es für diese Adresse ein Konto gibt, wurde gerade eine E-Mail gesendet. Der Link ist 1 Stunde gültig.';
+
+  @override
+  String get warningNewVersion =>
+      'Der Warnhinweis hat sich geändert: Lesen und akzeptieren Sie ihn, um fortzufahren.';
+
+  @override
+  String emailNotVerified(String email) {
+    return 'Bestätigen Sie Ihre E-Mail-Adresse ($email) mit dem erhaltenen Link: Bis dahin können Sie weder einen Törn starten noch jemanden einladen.';
+  }
+
+  @override
+  String get resendLink => 'Neuen Link senden';
+
+  @override
+  String get emailConfirmed => 'E-Mail-Adresse bestätigt.';
+
+  @override
+  String get linkSent => 'Link gesendet.';
+
+  @override
+  String get logout => 'Abmelden';
+
+  @override
+  String get quotaUnknown => 'Kontingent noch nicht vom Server erhalten';
+
+  @override
+  String quotaAsOf(String date) {
+    return 'Stand $date';
+  }
+
+  @override
+  String quotaClosurePlanned(String date) {
+    return 'Kostenloses Segelkontingent aufgebraucht: Der Törn läuft weiter und wird dann am $date automatisch geschlossen. Ein Abonnement hebt das Schließen auf. Das SOS bleibt verfügbar.';
+  }
+
+  @override
+  String quotaClosureSoon(String time) {
+    return 'Automatisches Schließen um $time: kostenloses Segelkontingent aufgebraucht. Ein Abonnement hebt das Schließen auf. Das SOS bleibt verfügbar.';
+  }
+
+  @override
+  String voyageClosed(String name, String date) {
+    return 'Törn „$name“ am $date automatisch geschlossen: kostenloses Segelkontingent für 24 Stunden aufgebraucht.';
+  }
+
+  @override
+  String voyageInProgress(String name) {
+    return 'Törn unterwegs: $name';
+  }
+
+  @override
+  String get notYetAvailable =>
+      'In dieser Version der App noch nicht verfügbar.';
+
+  @override
+  String savedOffline(String date) {
+    return 'Offline: letzte am $date empfangene Liste';
+  }
+
+  @override
+  String get noSavedVoyages => 'Keine gespeicherten Törns.';
+
+  @override
+  String get pageOffline =>
+      'Die Seite des Törns ist verfügbar, sobald die Verbindung zurück ist.';
+
+  @override
+  String get serverQueued =>
+      'Server: wartet, gesendet, sobald die Verbindung zurück ist';
+
+  @override
+  String get voyageStarted => 'Törn gestartet';
+
+  @override
+  String get startRefused => 'Start abgelehnt';
+
+  @override
+  String startQuotaExhausted(String date) {
+    return 'Kostenloses Segelkontingent aufgebraucht: Der Törn kann nicht starten. Am $date sind wieder Minuten verfügbar. Sie können auch ein Abonnement abschließen.';
+  }
+
+  @override
+  String get startQuotaExhaustedNoDate =>
+      'Kostenloses Segelkontingent aufgebraucht: Der Törn kann nicht starten. Warten Sie, bis wieder Minuten verfügbar sind, oder schließen Sie ein Abonnement ab.';
+
+  @override
+  String get locationTitle => 'Ihre Position';
+
+  @override
+  String get locationExplain =>
+      'NautiLink fragt nach dem genauen Standort des Telefons. Er dient den automatischen und manuellen Positionen des Törns und dem SOS, auch ohne Internet. Ohne ihn hat der Törn keine Positionen.';
+
+  @override
+  String get gpsUnavailable => 'GPS nicht verfügbar';
+
+  @override
+  String get noAlertablePerson =>
+      'Kein Freund in Ihrer Liste: Niemand erhält Ihren SOS-Alarm. Fügen Sie unten einen Freund hinzu.';
+
+  @override
+  String voyageRefused(String message) {
+    return 'Vom Server abgelehnt: $message';
+  }
+
+  @override
+  String lastAndNextPosition(String last, String next) {
+    return 'Zuletzt gesendet $last, nächste geplant $next';
+  }
+
+  @override
+  String get sendRefused => 'Senden abgelehnt';
+
+  @override
+  String get micRefused =>
+      'Mikrofonzugriff verweigert: Die Sprachnotiz kann nicht aufgenommen werden.';
+
+  @override
+  String get recordingHintReal =>
+      'Ihre Stimme wird unverändert gesendet, ohne Abschrift.';
+
+  @override
+  String get sosReelNoBoat =>
+      'Kein Boot in Ihrem Konto: NautiLink kann den Alarm nicht senden. Alarmieren Sie die Rettungsdienste: UKW-Kanal 16 oder 196.';
+
+  @override
+  String get sosReelChooseBoat => 'Boot in Seenot';
+
+  @override
+  String get sosReelSearching => 'Position wird gesucht…';
+
+  @override
+  String get sosReelSending => 'Alarm wird an den Server gesendet…';
+
+  @override
+  String get sosReelServerReceived =>
+      'Server: Alarm empfangen, E-Mails an Ihre Freunde gesendet';
+
+  @override
+  String get sosReelServerQueued =>
+      'Server: Alarm auf dem Telefon behalten, als Erstes gesendet, sobald die Verbindung zurück ist';
+
+  @override
+  String get sosReelSmsOpened =>
+      'Vorausgefüllte SOS-SMS in der Nachrichten-App geöffnet: Tippen Sie auf „Senden“.';
+
+  @override
+  String get sosReelSmsFailed =>
+      'Die Nachrichten-App konnte nicht geöffnet werden: Es wurde keine SOS-SMS gesendet.';
+
+  @override
+  String get sosReelSmsNoContact =>
+      'Kein Freund mit einer Nummer: keine SOS-SMS.';
+
+  @override
+  String sosReelSmsLastKnown(String position, String date) {
+    return 'Letzte bekannte Position, nicht unbedingt die aktuelle: $position am $date.';
+  }
+
+  @override
+  String get sosReelSmsNoPosition =>
+      'GPS nicht verfügbar: keine bekannte Position.';
+
+  @override
+  String get sosReelSailboat => 'Segelboot';
+
+  @override
+  String get sosReelMotorboat => 'Motorboot';
+
+  @override
+  String get voyageFinished => 'Törn beendet';
+
+  @override
+  String smsHeader(String boat, String kind, String time) {
+    return 'NautiLink $boat — $kind um $time.';
+  }
+
+  @override
+  String smsWeatherStart(
+    String boat,
+    String time,
+    String weather,
+    String source,
+  ) {
+    return 'NautiLink $boat — Wetter bei der Abfahrt um $time: $weather ($source).';
+  }
+
+  @override
+  String smsWeatherWind(String direction, String speed) {
+    return 'Wind $direction $speed Knoten';
+  }
+
+  @override
+  String smsWeatherWindNoDirection(String speed) {
+    return 'Wind $speed Knoten';
+  }
+
+  @override
+  String smsWeatherSea(String state) {
+    return 'See $state';
+  }
+
+  @override
+  String smsWeatherPressure(String pressure) {
+    return 'Luftdruck $pressure hPa';
+  }
+
+  @override
+  String smsWeatherModel(String model) {
+    return 'Météo-France, Modell $model';
+  }
+
+  @override
+  String get smsKindStart => 'Beginn des Törns';
+
+  @override
+  String get smsKindPosition => 'Position';
+
+  @override
+  String get smsKindNote => 'Notiz';
+
+  @override
+  String get smsKindPhoto => 'Foto';
+
+  @override
+  String get smsKindVoice => 'Sprachnotiz';
+
+  @override
+  String get smsKindIncident => 'Zwischenfall oder Schaden';
+
+  @override
+  String get smsKindEnd => 'Ende des Törns';
+
+  @override
+  String smsDestination(String destination) {
+    return 'Ziel: $destination.';
+  }
+
+  @override
+  String smsPositionLine(String position, String link) {
+    return 'Position $position: $link';
+  }
+
+  @override
+  String get smsGpsUnavailable => 'GPS NICHT VERFÜGBAR';
+
+  @override
+  String smsNoteLine(String text) {
+    return 'Notiz: $text';
+  }
+
+  @override
+  String smsPhotoLine(String link) {
+    return 'Foto: $link';
+  }
+
+  @override
+  String smsVoiceLine(String link) {
+    return 'Sprachnotiz: $link';
+  }
+
+  @override
+  String smsIncidentLine(String link) {
+    return 'Details: $link';
+  }
+
+  @override
+  String smsFollowLine(String link) {
+    return 'Törn mitverfolgen: $link';
+  }
+
+  @override
+  String sosSmsSecond(
+    String name,
+    String port,
+    String engine,
+    String range,
+    String fuel,
+    String speed,
+    String width,
+    String draft,
+  ) {
+    return 'SOS $name (Fortsetzung). Heimathafen: $port. Motor: $engine. Reichweite: $range. Kraftstoff: $fuel. Fahrt: $speed. Breite: $width. Tiefgang: $draft.';
+  }
+
+  @override
+  String smsResultAuto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Empfänger',
+      one: '1 Empfänger',
+    );
+    return 'SMS: automatisch an $_temp0 gesendet';
+  }
+
+  @override
+  String get smsResultServer =>
+      'SMS: NautiLink sendet sie in etwa zehn Minuten an Ihre Freunde';
+
+  @override
+  String get smsResultPrefilled =>
+      'SMS: in der Nachrichten-App vorausgefüllt, tippen Sie auf „Senden“';
+
+  @override
+  String get smsResultMms =>
+      'MMS: mit dem Foto in der Nachrichten-App vorausgefüllt';
+
+  @override
+  String get smsResultMmsFailed =>
+      'MMS nicht möglich: stattdessen SMS mit dem Link zum Foto vorausgefüllt';
+
+  @override
+  String get smsResultOff => 'SMS: für diese Art von Nachricht deaktiviert';
+
+  @override
+  String get smsResultNoRecipient =>
+      'SMS: kein angekreuzter Freund mit Telefonnummer';
+
+  @override
+  String get smsResultNoPermission =>
+      'SMS: Senden nicht erlaubt, Position nur an den Server gesendet';
+
+  @override
+  String get smsResultFailed =>
+      'SMS: Die Nachrichten-App konnte nicht geöffnet werden';
+
+  @override
+  String get smsPermissionTitle => 'Senden von SMS';
+
+  @override
+  String get smsPermissionExplain =>
+      'NautiLink sendet SOS- und Törn-SMS selbst an Ihre Freunde, auch bei ausgeschaltetem Bildschirm. Öffnen Sie in den Android-Einstellungen „Berechtigungen“, dann „SMS“, und wählen Sie „Zulassen“. Wenn SMS ausgegraut ist, tippen Sie zuerst oben rechts auf ⋮, dann auf „Eingeschränkte Einstellungen zulassen“. Ohne diese Berechtigung öffnet sich die SOS-SMS vorausgefüllt und die automatischen Positionen gehen nur an den Server.';
+
+  @override
+  String get smsPermissionOpen => 'Einstellungen öffnen';
+
+  @override
+  String smsAutoFailed(String phone) {
+    return 'SMS nicht an $phone gesendet';
+  }
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
+  String sosSmsAutoSent(int count) {
+    return 'SOS-SMS automatisch gesendet: $count';
+  }
+
+  @override
+  String get sosSmsRetrying =>
+      'SOS-SMS fehlgeschlagen: neuer Versuch jede Minute';
+
+  @override
+  String get sosSmsStopRetry => 'Erneute SMS-Versuche beenden';
+
+  @override
+  String get batteryTitle => 'Positionen bei ausgeschaltetem Bildschirm';
+
+  @override
+  String get batteryExplain =>
+      'Damit die automatischen Positionen bei ausgeschaltetem Bildschirm weiterlaufen, erlauben Sie NautiLink auf dem nächsten Bildschirm, die Akku-Optimierung zu ignorieren, und lassen Sie die Benachrichtigungen von NautiLink eingeschaltet.';
+
+  @override
+  String get batterySamsung =>
+      'Auf Samsung: Einstellungen > Akku > Hintergrundnutzungslimits, NautiLink unter „Apps, die nie in den Standby-Modus wechseln“ eintragen.';
+
+  @override
+  String get batteryXiaomi =>
+      'Auf Xiaomi: „Autostart“ für NautiLink einschalten, den Akkusparmodus auf „Keine Einschränkungen“ setzen und die App in den letzten Apps sperren.';
+
+  @override
+  String get batteryOther =>
+      'Wenn Ihr Telefon eigene Akku-Spareinstellungen hat, erlauben Sie NautiLink, im Hintergrund zu laufen.';
+
+  @override
+  String get batteryOpen => 'Einstellung öffnen';
+
+  @override
+  String get later => 'Später';
+
+  @override
+  String get iosStartWarning =>
+      'Auf dem iPhone werden SMS nicht von selbst gesendet: Die Nachricht öffnet sich vorausgefüllt und Sie tippen auf „Senden“, auch bei einem SOS. Automatische Positionen werden nicht per SMS gesendet.';
+
+  @override
+  String iosStartNoEmail(String names) {
+    return 'Freunde ohne E-Mail, die nicht benachrichtigt werden: $names';
+  }
+
+  @override
+  String get iosSosOffline =>
+      'Ohne Internet kann der Alarm an den Server das iPhone nicht verlassen. Er wird automatisch gesendet, sobald die Verbindung zurück ist. Senden Sie die vorausgefüllte SMS und alarmieren Sie jetzt die Rettungsdienste: UKW-Kanal 16 oder 196.';
+
+  @override
+  String get followFollowers => 'Freunde';
+
+  @override
+  String get followBoatSheet => 'Bootsdaten';
+
+  @override
+  String get followSosAlerts => 'SOS-Alarme des Törns';
+
+  @override
+  String get followNoPosition => 'Keine Position empfangen.';
+
+  @override
+  String get followLoadError =>
+      'Törn nicht verfügbar: Prüfen Sie die Verbindung, oder der Zugriff wurde entzogen.';
+
+  @override
+  String get followListen => 'Anhören';
+
+  @override
+  String get followStop => 'Stopp';
+
+  @override
+  String get followFileMissing => 'Datei noch nicht vom Server empfangen.';
+
+  @override
+  String get photoOpen => 'Foto im Vollbild öffnen';
+
+  @override
+  String get photoClose => 'Schließen';
+
+  @override
+  String get photoShare => 'Teilen';
+
+  @override
+  String get photoShareFailed => 'Das Foto konnte nicht geteilt werden.';
+
+  @override
+  String get boatHomePort => 'Heimathafen';
+
+  @override
+  String get boatLength => 'Länge';
+
+  @override
+  String get boatWidth => 'Breite';
+
+  @override
+  String get boatRegistration => 'Kennzeichen';
+
+  @override
+  String get boatEngine => 'Motor';
+
+  @override
+  String get boatDraft => 'Tiefgang';
+
+  @override
+  String get scopeThisVoyage => 'Nur dieser Törn';
+
+  @override
+  String get addPersonPending => 'Neuer Kontakt, beim Start gespeichert';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get languageFrench => 'Français (Französisch)';
+
+  @override
+  String get languageEnglish => 'English (Englisch)';
+
+  @override
+  String get destinationOnMap => 'Auf der Karte wählen';
+
+  @override
+  String get destinationMapHint => 'Tippen Sie auf der Karte auf Ihr Ziel.';
+
+  @override
+  String get destinationSearching => 'Ortsname wird gesucht…';
+
+  @override
+  String get destinationNoName =>
+      'Kein Ortsname für diesen Punkt: Tippen Sie näher an der Küste oder an einem Hafen.';
+
+  @override
+  String get destinationNameError =>
+      'Ortsname nicht verfügbar: Prüfen Sie die Internetverbindung.';
+
+  @override
+  String get validate => 'Bestätigen';
+
+  @override
+  String get eventEdit => 'Ändern';
+
+  @override
+  String get eventDelete => 'Löschen';
+
+  @override
+  String get eventDeleteConfirm => 'Diesen Logbucheintrag löschen?';
+
+  @override
+  String get eventChangeOffline =>
+      'Ändern ohne Internet nicht möglich: Versuchen Sie es erneut, sobald die Verbindung zurück ist.';
+
+  @override
+  String get eventFullLog => 'Im vollständigen Logbuch ansehen';
+
+  @override
+  String get subscribeDone => 'Abonnement für 10 Jahre geöffnet: Danke!';
+
+  @override
+  String get subscribeRefused =>
+      'Zahlung nicht bestätigt: Das Abonnement ist nicht geöffnet.';
+
+  @override
+  String get subscribeCanceled => 'Kauf abgebrochen.';
+
+  @override
+  String get subscribePending =>
+      'Zahlung vom Store erhalten: Das Abonnement wird geöffnet, sobald die Verbindung zurück ist.';
+
+  @override
+  String subscribePrice(String price) {
+    return 'Abonnieren — $price';
+  }
+
+  @override
+  String get pushTitle => 'Benachrichtigungen meiner Freunde auf See';
+
+  @override
+  String get pushStart => 'Beginn eines Törns';
+
+  @override
+  String get pushEnd => 'Ende eines Törns';
+
+  @override
+  String get pushPhoto => 'Neues Foto';
+
+  @override
+  String get pushSosAlways => 'SOS-Alarme werden immer gemeldet.';
+
+  @override
+  String get inviteSmsSent =>
+      'Einladung per SMS gesendet, mit Kopie an Ihre Nummer.';
+
+  @override
+  String timeWithUtc(String local, String utc) {
+    return '$local ($utc UTC)';
+  }
+
+  @override
+  String get alertedFriends => 'Benachrichtigte Freunde';
+
+  @override
+  String get alertByEmail => 'E-Mail';
+
+  @override
+  String get alertBySms => 'SMS';
+
+  @override
+  String get weatherButton => 'Wetter';
+
+  @override
+  String get weatherSettingHint =>
+      'Wählen Sie die Website, die die Schaltfläche „Wetter“ öffnet';
+
+  @override
+  String get weatherSitesHelp =>
+      'Die gewählte Website öffnet sich mit der Schaltfläche „Wetter“ des Törnbildschirms. Gemeinsame Liste aller Skipper, die am häufigsten gewählten Websites zuerst.';
+
+  @override
+  String get weatherSitesError =>
+      'Der Server antwortet nicht: Prüfen Sie Ihre Internetverbindung.';
+
+  @override
+  String get weatherAddSite => 'Wetter-Website hinzufügen';
+
+  @override
+  String get weatherSiteName => 'Name der Website';
+
+  @override
+  String get weatherSiteUrl => 'Adresse (URL)';
+
+  @override
+  String get weatherSiteMissing =>
+      'Geben Sie einen Namen und eine Adresse ein.';
+
+  @override
+  String get weatherCheckAndAdd => 'Prüfen und hinzufügen';
+
+  @override
+  String get weatherChecking => 'Website wird geprüft…';
+
+  @override
+  String weatherSiteUrlHelp(String latitude, String longitude, String town) {
+    return 'Die Adresse wird vor dem Speichern geprüft: Die Website muss antworten. Um sie am Ort des Boots zu öffnen, setzen Sie $latitude, $longitude oder $town (Gemeinde) in die Adresse.';
+  }
+
+  @override
+  String weatherChosenBy(int count) {
+    return 'Von $count Skippern gewählt';
+  }
+
+  @override
+  String get weatherMeteoFrance => 'Météo-France';
+
+  @override
+  String get weatherWindy => 'Windy';
+
+  @override
+  String get voyageEndingSending => 'Törn beendet, wird gesendet';
+
+  @override
+  String get homeSecurityRules => 'Sicherheitsregeln auf See';
+
+  @override
+  String get loginSubtitle => 'Zugang zu Ihrem NautiLink-Konto';
+
+  @override
+  String get showPassword => 'Passwort anzeigen';
+
+  @override
+  String get hidePassword => 'Passwort verbergen';
+
+  @override
+  String get mapAttribution =>
+      'Kartendaten © OpenStreetMap-Mitwirkende · Seezeichen © OpenSeaMap';
+
+  @override
+  String get contactsFriends =>
+      'Jeder Kontakt ist ein Freund: Er kann Ihre Törns mitverfolgen und deren Nachrichten über die beim Start angekreuzten Kanäle erhalten („E-Mail“, „SMS“). Ihre SOS-Alarme erreichen ihn immer, über alle bekannten Kanäle, angekreuzt oder nicht.';
+
+  @override
+  String get filterFriend => 'Meine Freunde auf See';
+
+  @override
+  String joinQuestion(String boat) {
+    return 'Auf $boat läuft ein Törn. Automatische Positionen von diesem Telefon senden?';
+  }
+
+  @override
+  String get joinYes => 'Ja';
+
+  @override
+  String get joinNo => 'Nein, nur beitreten';
+
+  @override
+  String get joinedInfo =>
+      'Törn beigetreten: Sie fügen Positionen, Notizen, Fotos, Sprachnotizen und SOS hinzu; automatische Positionen und das Ende bleiben auf dem Telefon, das ihn gestartet hat.';
+
+  @override
+  String get recapBackHome => 'Zurück zur Startseite';
+
+  @override
+  String get recapSkipper => 'Verantwortlicher Skipper';
+
+  @override
+  String get recapOffline =>
+      'Zusammenfassung mit den Daten des Telefons erstellt: Das Ende wird an den Server gesendet, sobald die Verbindung zurück ist.';
+
+  @override
+  String weatherWind(String speed) {
+    return 'Wind $speed Knoten';
+  }
+
+  @override
+  String weatherSea(String state) {
+    return 'See $state';
+  }
+
+  @override
+  String get weatherUnavailable => 'Wetter nicht verfügbar';
+
+  @override
+  String get deleteAccount => 'Mein Konto löschen';
+
+  @override
+  String get deleteAccountHint => 'Sofort und endgültig';
+
+  @override
+  String get deleteAccountText =>
+      'Ihr Konto wird sofort und endgültig gelöscht, mit Ihren Booten, Törns, Logbüchern, Fotos, Sprachnotizen, Freunden und den gegebenen und erhaltenen Zugriffen. Ihre Freunde sehen Ihre Törns nicht mehr. Nichts kann wiederhergestellt werden.';
+
+  @override
+  String get deleteAccountSubscription =>
+      'Ihr Abonnement geht ohne Erstattung verloren. Die Sicherungskopien des Servers werden innerhalb von 30 Tagen davon bereinigt.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Ich möchte mein Konto und alle seine Daten löschen';
+
+  @override
+  String get deleteAccountPassword => 'Passwort';
+
+  @override
+  String get deleteAccountNoPassword =>
+      'Ihr Konto hat kein Passwort: Bestätigen Sie, indem Sie sich erneut anmelden.';
+
+  @override
+  String get deleteAccountGoogle => 'Mit Google bestätigen';
+
+  @override
+  String get deleteAccountApple => 'Mit Apple bestätigen';
+
+  @override
+  String get deleteAccountDone =>
+      'Ihr Konto und alle seine Daten sind gelöscht.';
+
+  @override
+  String get footerPrivacy => 'Datenschutz';
+
+  @override
+  String footerNavigator(String name) {
+    return 'Navigator: $name';
+  }
+
+  @override
+  String logOfBoat(String boat) {
+    return 'Log von $boat';
+  }
+
+  @override
+  String logOfSkipperBoat(String skipper, String boat) {
+    return 'Log von $skipper auf $boat';
+  }
+
+  @override
+  String logNumber(int number) {
+    return 'Nr. $number · ';
+  }
+
+  @override
+  String get logMonths => 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez';
+
+  @override
+  String get logUnderWay => 'unterwegs';
+
+  @override
+  String logMile(String miles) {
+    return '$miles Meile';
+  }
+
+  @override
+  String logMiles(String miles) {
+    return '$miles Meilen';
+  }
+
+  @override
+  String logTowards(String place) {
+    return 'nach $place';
+  }
+
+  @override
+  String get detailNumber => 'Nummer';
+
+  @override
+  String get backgroundTitle => 'Hintergrund';
+
+  @override
+  String get backgroundDefault =>
+      'Standardbild: das Segelboot auf See. Sie können es durch Ihr eigenes Bild ersetzen, in der App und im Web.';
+
+  @override
+  String get backgroundCustom =>
+      'Ihr Bild ist der Hintergrund der App und der Web-App, für dieses Konto.';
+
+  @override
+  String get backgroundFormat =>
+      'Format: JPEG- oder PNG-Foto, höchstens 5 MB, mindestens 600 Pixel breit (1000 oder mehr empfohlen), vorzugsweise im Hochformat wie das Standardbild (1000 × 2787 Pixel). Es wird immer über die ganze Bildschirmbreite gezeigt, von oben: Der obere Teil des Bildes ist hinter der Leiste zu sehen. Unter dem Bild, wenn der Bildschirm länger ist, ist der Hintergrund hellblau.';
+
+  @override
+  String get backgroundChoose => 'Bild wählen';
+
+  @override
+  String get backgroundReplace => 'Bild ersetzen';
+
+  @override
+  String get backgroundReset => 'Zurück zum Standardbild';
+
+  @override
+  String get backgroundOffline =>
+      'Keine Verbindung: Der Hintergrund kann geändert werden, sobald Internet verfügbar ist.';
+
+  @override
+  String get detailNext => 'Nächster';
+
+  @override
+  String get detailPrevious => 'Vorheriger';
+
+  @override
+  String get detailEdit => 'Ändern';
+
+  @override
+  String get detailEditTitle => 'Törn ändern';
+
+  @override
+  String get detailSkipperHint => 'Leer: Sie selbst.';
+
+  @override
+  String get detailStart => 'Beginn';
+
+  @override
+  String get detailEnd => 'Ende';
+
+  @override
+  String get detailHoursHint =>
+      'Uhrzeit des Telefons. Das Ändern der Zeiten ändert Ihr Kontingent nicht; Positionen außerhalb der neuen Zeiten bleiben erhalten, werden aber nicht mehr auf dem Kurs gezeigt.';
+
+  @override
+  String get detailLaterFields =>
+      'Ziel, Boot und Zeiten können geändert werden, sobald der Törn beendet ist.';
+
+  @override
+  String get detailEndBeforeStart =>
+      'Das Ende kann nicht vor dem Beginn liegen.';
+
+  @override
+  String get detailSaved => 'Änderungen gespeichert.';
+
+  @override
+  String get detailAddTitle => 'Zum Logbuch hinzufügen';
+
+  @override
+  String get detailAddText => 'Text oder Information';
+
+  @override
+  String get detailAddPhoto => 'Foto hinzufügen';
+
+  @override
+  String get detailAddHint =>
+      'Der Eintrag erhält die Uhrzeit, zu der Sie ihn machen, und kommt ans Ende des Logbuchs.';
+
+  @override
+  String get detailAdd => 'Hinzufügen';
+
+  @override
+  String get detailAdded => 'Eintrag im Logbuch gespeichert.';
+
+  @override
+  String get detailDelete => 'Törn löschen';
+
+  @override
+  String get detailDeleteConfirm =>
+      'Diesen Törn löschen? Er kommt in den Papierkorb der Web-App, wo er 30 Tage lang wiederhergestellt werden kann; Ihre Freunde haben keinen Zugriff mehr darauf.';
+
+  @override
+  String get detailDeleted => 'Törn in den Papierkorb verschoben.';
+
+  @override
+  String distanceTravelled(String distance) {
+    return 'Zurückgelegte Strecke: $distance Seemeilen';
+  }
+
+  @override
+  String get publicLinkTitle => 'Öffentlicher Link';
+
+  @override
+  String get publicLinkHelp =>
+      'Wer diesen Link hat, sieht diese Seite ohne Konto, nur lesend, ohne die Liste der Freunde.';
+
+  @override
+  String get publicLinkSetting => 'Öffentlicher Link für meine neuen Törns';
+
+  @override
+  String get publicLinkSettingHelp =>
+      'Jeder Törn hat seinen eigenen Link: Wer ihn hat, sieht die Seite des Törns ohne Konto, bis drei Monate nach dessen Ende. Sie können ihn Törn für Törn ausschalten.';
+
+  @override
+  String get menuAccount => 'Mein Konto';
+
+  @override
+  String get accountEmail => 'E-Mail-Adresse:';
+
+  @override
+  String get accountEmailNotVerified => '(noch nicht bestätigt)';
+
+  @override
+  String get accountPhoneHint =>
+      'Im internationalen Format, zum Beispiel +49 151 23456789. Es erhält eine Kopie der an Ihre Freunde gesendeten SMS.';
+
+  @override
+  String get accountReceiveSms =>
+      'Die SMS der Törns erhalten, die ich mitverfolge';
+
+  @override
+  String get accountFollowTitle => 'Wenn ich einen Törn mitverfolge';
+
+  @override
+  String get accountFollowHelp =>
+      'Diese Einstellungen gelten für alle Skipper, die Sie mitverfolgen. SOS-Alarme und Verspätungsalarme kommen immer an.';
+
+  @override
+  String get accountEmailsStart => 'E-Mail beim Beginn eines Törns';
+
+  @override
+  String get settingsBoats => 'Boote';
+
+  @override
+  String get settingsVoyageSms => 'Törns und SMS';
+
+  @override
+  String get boatsNone => 'Sie haben noch kein Boot.';
+
+  @override
+  String get boatAdd => 'Boot hinzufügen';
+
+  @override
+  String get boatNew => 'Neues Boot';
+
+  @override
+  String get boatType => 'Typ';
+
+  @override
+  String get boatSailboat => 'Segelboot';
+
+  @override
+  String get boatMotorboat => 'Motorboot';
+
+  @override
+  String get boatLengthFeet => 'Länge (Fuß)';
+
+  @override
+  String get boatWidthMeters => 'Breite (m)';
+
+  @override
+  String get boatAutonomy => 'Reichweite';
+
+  @override
+  String get boatFuel => 'Tankinhalt (L)';
+
+  @override
+  String get boatSpeed => 'Fahrt (Knoten)';
+
+  @override
+  String get boatDraftMeters => 'Tiefgang (m)';
+
+  @override
+  String get boatNumberInvalid => 'Ungültige Zahl';
+
+  @override
+  String get boatSaved => 'Boot gespeichert.';
+
+  @override
+  String get boatPhoto => 'Foto des Boots';
+
+  @override
+  String get boatPhotoChoose => 'Foto wählen';
+
+  @override
+  String get boatPhotoHint => 'JPEG-Foto, höchstens 5 MB.';
+
+  @override
+  String get boatPhone => 'Verknüpftes Telefon';
+
+  @override
+  String get boatPhoneThis => 'dieses Telefon';
+
+  @override
+  String get boatPhoneOther => 'ein anderes Telefon';
+
+  @override
+  String get boatPhoneNone => 'keines';
+
+  @override
+  String get boatPhoneAssociate => 'Dieses Telefon verknüpfen';
+
+  @override
+  String get boatDelete => 'Boot löschen';
+
+  @override
+  String get boatDeleteTitle => 'Dieses Boot löschen?';
+
+  @override
+  String boatDeleteBody(String nom) {
+    return 'Das Boot „$nom“ wird endgültig gelöscht.';
+  }
+
+  @override
+  String get boatDeleteTripsTitle => 'Auch seine Törns löschen?';
+
+  @override
+  String get boatDeleteConfirm => 'Löschen';
+
+  @override
+  String get boatDeleted => 'Boot gelöscht.';
+
+  @override
+  String get sosYourName => 'Ihr Name (optional)';
+
+  @override
+  String get continueWithoutPassword => 'Ohne Konto fortfahren';
+
+  @override
+  String get continueWithoutPasswordText =>
+      'Beta-Warnhinweis, dann ein auf diesem Telefon gespeichertes Konto, ohne E-Mail und Passwort.';
+
+  @override
+  String get defaultAccountBanner =>
+      'Konto ohne Passwort: verloren, wenn Sie das Telefon wechseln.';
+
+  @override
+  String get protectAccount => 'Mein Konto schützen';
+
+  @override
+  String get signInLink => 'Anmelden';
+
+  @override
+  String get firstLaunchTitle => 'Willkommen bei NautiLink';
+
+  @override
+  String get protectText =>
+      'Fügen Sie eine E-Mail und ein Passwort hinzu, oder Ihr Google- oder Apple-Konto: Es bleibt dasselbe Konto, Ihre Daten bleiben erhalten.';
+
+  @override
+  String get protectDone =>
+      'Konto geschützt. Bestätigen Sie Ihre Adresse mit dem per E-Mail gesendeten Link.';
+
+  @override
+  String get protectDoneProvider => 'Konto geschützt.';
+
+  @override
+  String get protectEmailTaken =>
+      'Für diese Adresse gibt es bereits ein Konto: Es wurde ein Link an sie gesendet, um zu wählen, ob beide Konten zusammengeführt werden.';
+
+  @override
+  String get defaultAccountLabel => 'Kennung (für den Support anzugeben)';
+
+  @override
+  String get nameRequiredTitle => 'Ihr Name';
+
+  @override
+  String get nameRequiredText =>
+      'Ihre Freunde sehen diesen Namen in den für Sie gesendeten Nachrichten.';
+
+  @override
+  String get phoneOptional => 'Telefon (optional)';
+
+  @override
+  String get limitFriends =>
+      'Ein Konto ohne Passwort hat höchstens 2 Freunde. Schützen Sie Ihr Konto, um weitere hinzuzufügen.';
+
+  @override
+  String get subscribeProtect =>
+      'Schützen Sie zuerst Ihr Konto, um ein Abonnement abzuschließen.';
+
+  @override
+  String get addFriendOffline =>
+      'Ein Freund kann hinzugefügt werden, sobald Sie wieder online sind.';
+
+  @override
+  String get absorbTitle => 'Konto ohne Passwort auf diesem Telefon';
+
+  @override
+  String get absorbText =>
+      'Dieses Telefon hatte ein Konto ohne Passwort, mit Freunden oder Törns. Diese zum Konto hinzufügen, bei dem Sie sich gerade angemeldet haben? Sonst bleibt es auf diesem Telefon und Sie finden es beim Abmelden wieder.';
+
+  @override
+  String get absorbMerge => 'Zusammenführen';
+
+  @override
+  String get absorbKeep => 'Auf diesem Telefon behalten';
+
+  @override
+  String get deleteAccountDefault =>
+      'Konto ohne Passwort: Das Löschen wird ohne Passwort bestätigt.';
+
+  @override
+  String limitEmails(int n) {
+    return 'Grenze von $n E-Mails pro Tag erreicht: Ihre Freunde erhalten heute keine NautiLink-E-Mails mehr für Sie.';
+  }
+
+  @override
+  String get limitEmailsSms => 'SMS werden weiterhin gesendet.';
+}

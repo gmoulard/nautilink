@@ -122,10 +122,13 @@ void main() {
     },
   );
 
-  test('langue inconnue du téléphone : anglais par défaut (D-255)', () {
+  test('langue inconnue du téléphone : anglais par défaut (D-255, D-356)', () {
     expect(langueParDefaut('fr'), 'fr');
     expect(langueParDefaut('en'), 'en');
-    expect(langueParDefaut('de'), 'en');
+    expect(langueParDefaut('es'), 'es');
+    expect(langueParDefaut('it'), 'it');
+    expect(langueParDefaut('de'), 'de');
+    expect(langueParDefaut('pt'), 'en');
     expect(langueParDefaut(null), 'en');
   });
 
