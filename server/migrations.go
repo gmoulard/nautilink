@@ -701,6 +701,15 @@ var migrations = []string{
 	// seule fois par navigation, à l'épuisement du quota (avis_epuise_le) et
 	// 1 heure avant la clôture automatique (avis_cloture_le).
 	`ALTER TABLE navigations ADD COLUMN avis_epuise_le timestamptz, ADD COLUMN avis_cloture_le timestamptz;`,
+
+	// 45 — RG-NOT-09, D-343, D-348 : adresses et téléphones prévenus par
+	// l'alerte de retard en cours, seuls à recevoir sa fin (null : alerte
+	// d'avant cette version ; les SMS partis sont déjà dans sms_serveur). La
+	// clôture automatique donne désormais la fin d'alerte : pas pour celles
+	// d'avant cette version, message trop tardif.
+	`ALTER TABLE navigations ADD COLUMN retard_destinataires jsonb;
+	UPDATE navigations SET retard_leve_le = retard_push_le WHERE retard_push_le IS NOT NULL
+		AND cloture_automatique_le IS NOT NULL AND (retard_leve_le IS NULL OR retard_leve_le < retard_push_le);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

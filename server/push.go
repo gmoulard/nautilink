@@ -221,9 +221,29 @@ func (a *app) notifier(navigateur string, navigation *string, typ string, texte 
 
 func (a *app) notifierMaintenant(ctx context.Context, navigateur string, navigation *string, typ string,
 	texte func(langue string) (string, string)) error {
+	dests, err := a.telephonesANotifier(ctx, navigateur, navigation, typ)
+	if err != nil {
+		return err
+	}
+	a.notifierTelephones(ctx, dests, navigation, typ, texte)
+	return nil
+}
+
+// telephonePush : téléphone à notifier et langue de son utilisateur.
+type telephonePush struct{ id, plateforme, jeton, langue string }
+
+func lireTelephonePush(l pgx.CollectableRow) (telephonePush, error) {
+	var d telephonePush
+	err := l.Scan(&d.id, &d.plateforme, &d.jeton, &d.langue)
+	return d, err
+}
+
+// telephonesANotifier : téléphones des amis qui reçoivent la notification
+// [typ] (notifier).
+func (a *app) telephonesANotifier(ctx context.Context, navigateur string, navigation *string, typ string) ([]telephonePush, error) {
 	col, ok := colonnePush[typ]
 	if !ok {
-		return fmt.Errorf("type inconnu %q", typ)
+		return nil, fmt.Errorf("type inconnu %q", typ)
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT DISTINCT ap.id, ap.plateforme, ap.jeton_push, u.langue
 		FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id JOIN appareils ap ON ap.utilisateur_id = u.id
@@ -234,17 +254,14 @@ func (a *app) notifierMaintenant(ctx context.Context, navigateur string, navigat
 			WHERE n.id = $2::uuid AND n.personnes_alertees IS NOT NULL AND NOT ac.contact_id = ANY(n.personnes_alertees)
 			AND ac.accorde_le <= n.creee_le))`, navigateur, navigation, typ)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	type dest struct{ id, plateforme, jeton, langue string }
-	dests, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (dest, error) {
-		var d dest
-		err := l.Scan(&d.id, &d.plateforme, &d.jeton, &d.langue)
-		return d, err
-	})
-	if err != nil {
-		return err
-	}
+	return pgx.CollectRows(lignes, lireTelephonePush)
+}
+
+// notifierTelephones : envoi à ces téléphones ; un jeton périmé est oublié.
+func (a *app) notifierTelephones(ctx context.Context, dests []telephonePush, navigation *string, typ string,
+	texte func(langue string) (string, string)) {
 	nav := ""
 	if navigation != nil {
 		nav = *navigation
@@ -258,7 +275,6 @@ func (a *app) notifierMaintenant(ctx context.Context, navigateur string, navigat
 			log.Printf("notification push %s vers %s : %v", typ, d.id, err)
 		}
 	}
-	return nil
 }
 
 // infosPush : nom du navigateur, du bateau et de la navigation, et décalage

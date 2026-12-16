@@ -324,15 +324,40 @@ func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
 	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, typ+":"+n.id, texte, reste)
 }
 
-// smsRetard : alerte de retard, ou sa fin, par SMS à tous les amis qui ont
-// un numéro (RG-NOT-09, D-313, D-343) ; [cle] distingue deux alertes de la
-// même navigation.
-func (a *app) smsRetard(ctx context.Context, n navLigne, cle, texte string) error {
+// cleSmsRetard : clé des SMS d'une alerte de retard ; la réception de la
+// dernière position avant elle distingue deux alertes de la même navigation.
+func cleSmsRetard(navigation string, derniere time.Time) string {
+	return fmt.Sprintf("retard:%s:%d", navigation, derniere.Unix())
+}
+
+// smsRetard : alerte de retard par SMS à tous les amis qui ont un numéro
+// (RG-NOT-09, D-313).
+func (a *app) smsRetard(ctx context.Context, n navLigne, derniere time.Time, texte string) error {
 	dests, err := a.amisAvecTelephone(ctx, n.navigateur, false, nil)
-	if err != nil || len(dests) == 0 {
+	if err != nil {
 		return err
 	}
-	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", cle, texte, dests)
+	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", cleSmsRetard(n.id, derniere), texte, dests)
+}
+
+// smsFinRetard : fin de l'alerte partie à [alerte], aux numéros qui ont eu
+// son SMS ([cleAlerte]) et à eux seuls (RG-SMS-11, D-343) : ni un SMS refusé
+// ou arrêté par le plafond, ni un numéro qu'Octopush dit ne pas avoir servi.
+func (a *app) smsFinRetard(ctx context.Context, n navLigne, cleAlerte string, alerte time.Time, texte string) error {
+	lignes, err := a.b.pool.Query(ctx, `SELECT coalesce(contact_id::text, ''), nom, telephone FROM sms_serveur
+		WHERE cle = $1 || ':' || telephone AND statut IN ('a_envoyer', 'envoye')
+		AND livraison NOT IN ('NOT_DELIVERED', 'BAD_DESTINATION', 'BLACKLISTED_NUMBER', 'NOT_ALLOWED') ORDER BY nom`,
+		cleAlerte)
+	if err != nil {
+		return err
+	}
+	dests, err := pgx.CollectRows(lignes, func(r pgx.CollectableRow) (d destinataireSms, err error) {
+		return d, r.Scan(&d.contact, &d.nom, &d.telephone)
+	})
+	if err != nil {
+		return err
+	}
+	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", fmt.Sprintf("fin_retard:%s:%d", n.id, alerte.Unix()), texte, dests)
 }
 
 // ------------------------------------------------------------------ textes

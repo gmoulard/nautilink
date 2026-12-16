@@ -15,9 +15,10 @@ import (
 // compte pas), le serveur envoie une seule alerte jusqu'à la position
 // suivante : e-mail à tous les amis, copie au navigateur, SMS du serveur et
 // notification push non désactivable aux amis qui suivent la navigation.
-// Quand une position est de nouveau reçue, ou que le navigateur termine la
-// navigation, les mêmes personnes sont prévenues par les mêmes moyens que
-// l'alerte est levée. La fin et la clôture automatique arrêtent l'alerte.
+// Quand une position est de nouveau reçue, que le navigateur termine la
+// navigation ou qu'elle est clôturée par épuisement du quota (D-348), ceux
+// qui ont reçu l'alerte, et eux seuls, sont prévenus par les mêmes moyens que
+// l'alerte est levée.
 
 // delaiRetard : durée sans position reçue avant l'alerte (RG-NOT-09).
 const delaiRetard = time.Hour
@@ -27,7 +28,15 @@ const delaiRetard = time.Hour
 type retard struct {
 	id       string
 	derniere time.Time
-	finie    bool
+}
+
+// destinatairesRetard : ceux qui ont reçu l'alerte en cours, gardés avec la
+// navigation (retard_destinataires) jusqu'à la fin de l'alerte.
+type destinatairesRetard struct {
+	Emails     []string `json:"emails"`
+	Copie      string   `json:"copie"`      // adresse du navigateur
+	Telephones []string `json:"telephones"` // appareils notifiés
+	Sms        string   `json:"sms"`        // clé des SMS de l'alerte (cleSmsRetard)
 }
 
 // alertesDeRetard : tâche de chaque minute : alertes levées, puis nouvelles
@@ -57,7 +66,7 @@ func (a *app) alertesDeRetard(ctx context.Context) error {
 	for _, r := range retards {
 		// Marquée d'abord : une seule alerte, même si un envoi échoue (les
 		// e-mails sont relancés par leur file, RG-NOT-08).
-		if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_push_le = $2 WHERE id = $1", r.id, t); err != nil {
+		if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_push_le = $2, retard_destinataires = '{}' WHERE id = $1", r.id, t); err != nil {
 			return err
 		}
 		if err := a.alerteDeRetard(ctx, r.id, r.derniere); err != nil {
@@ -68,19 +77,19 @@ func (a *app) alertesDeRetard(ctx context.Context) error {
 }
 
 // leverLesRetards : alertes envoyées puis suivies d'une position reçue ou de
-// la fin de la navigation par le navigateur : message de fin d'alerte, une
-// seule fois.
+// la fin de la navigation, par le navigateur ou par la clôture automatique
+// (D-348) : message de fin d'alerte, une seule fois.
 func (a *app) leverLesRetards(ctx context.Context) error {
-	lignes, err := a.b.pool.Query(ctx, `SELECT n.id::text, n.retard_push_le, n.fin_enregistree IS NOT NULL FROM navigations n
+	lignes, err := a.b.pool.Query(ctx, `SELECT n.id::text, n.retard_push_le FROM navigations n
 		WHERE n.retard_push_le IS NOT NULL AND (n.retard_leve_le IS NULL OR n.retard_leve_le < n.retard_push_le)
-		AND n.supprimee_le IS NULL AND n.cloture_automatique_le IS NULL
+		AND n.supprimee_le IS NULL
 		AND (n.fin_enregistree IS NOT NULL OR EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id
 			AND e.latitude IS NOT NULL AND e.supprime_le IS NULL AND e.recu_le > n.retard_push_le))`)
 	if err != nil {
 		return err
 	}
 	leves, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (r retard, err error) {
-		return r, l.Scan(&r.id, &r.derniere, &r.finie)
+		return r, l.Scan(&r.id, &r.derniere)
 	})
 	if err != nil {
 		return err
@@ -121,8 +130,8 @@ func (a *app) derniereDe(ctx context.Context, navigation string) (*derniereConnu
 }
 
 // donneesRetard : ce que les messages d'une alerte, ou de sa fin, partagent :
-// navigateur, bateau, dernière position connue et destinataires des e-mails.
-func (a *app) donneesRetard(ctx context.Context, id string) (n navLigne, d donneesSos, pos *derniereConnue, dests []string, err error) {
+// navigateur, bateau et dernière position connue.
+func (a *app) donneesRetard(ctx context.Context, id string) (n navLigne, d donneesSos, pos *derniereConnue, err error) {
 	if n, err = a.navigation(ctx, a.b.pool, id); err != nil {
 		return
 	}
@@ -136,22 +145,35 @@ func (a *app) donneesRetard(ctx context.Context, id string) (n navLigne, d donne
 	if d.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", n.bateau)); err != nil {
 		return
 	}
-	if pos, err = a.derniereDe(ctx, id); err != nil {
-		return
-	}
-	// Comme le SOS : à tous les amis, cochés « E-mail » ou non (D-301).
-	if dests, err = a.destinatairesSos(ctx, n.navigateur, &n.id, nil); err != nil {
-		return
-	}
 	d.debut = &n.debut
-	a.limiterDestinataires(ctx, n.navigateur, &dests) // RG-CPT-21
+	pos, err = a.derniereDe(ctx, id)
 	return
 }
 
 // alerteDeRetard : e-mails, SMS et notifications push d'une alerte.
 func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time) error {
-	n, d, pos, dests, err := a.donneesRetard(ctx, id)
+	n, d, pos, err := a.donneesRetard(ctx, id)
 	if err != nil {
+		return err
+	}
+	// Comme le SOS : à tous les amis, cochés « E-mail » ou non (D-301).
+	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, nil)
+	if err != nil {
+		return err
+	}
+	a.limiterDestinataires(ctx, n.navigateur, &dests) // RG-CPT-21
+	var tels []telephonePush
+	if a.push.actif() {
+		if tels, err = a.telephonesANotifier(ctx, n.navigateur, &n.id, "retard"); err != nil {
+			log.Printf("navigation %s : téléphones à notifier : %v", n.id, err)
+		}
+	}
+	// Gardés avant les envois : la fin d'alerte ira aux mêmes.
+	prevenus := destinatairesRetard{Emails: dests, Copie: d.emailNav, Sms: cleSmsRetard(n.id, derniere)}
+	for _, x := range tels {
+		prevenus.Telephones = append(prevenus.Telephones, x.id)
+	}
+	if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_destinataires = $2 WHERE id = $1", n.id, prevenus); err != nil {
 		return err
 	}
 	a.noterActionServeur(ctx, n.navigateur, "Alerte de retard envoyée") // RG-ADM-12, D-222
@@ -165,62 +187,138 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 		a.envoyerMessage(d.emailNav, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, "PAN PAN PAN"), m)
 	}
 	// Par SMS aussi, le téléphone ne l'envoyant jamais (RG-SMS-11, D-313).
-	if err := a.smsRetard(ctx, n, fmt.Sprintf("retard:%s:%d", n.id, derniere.Unix()), texteSmsRetard(d, n, derniere, pos, a.cfg.AdressePublique)); err != nil {
+	if err := a.smsRetard(ctx, n, derniere, texteSmsRetard(d, n, derniere, pos, a.cfg.AdressePublique)); err != nil {
 		log.Printf("navigation %s : SMS de retard : %v", n.id, err)
 	}
-	if a.push.actif() {
-		h := heureEnvoyee(derniere, n.decalage, false)
-		bateau, qui := d.bateau.Nom, d.navigateur
-		a.notifier(n.navigateur, &n.id, "retard", func(l string) (string, string) {
-			return enLangue(l, "Retard — ", "Overdue — ") + bateau,
-				enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".")
-		})
-	}
+	h := heureEnvoyee(derniere, n.decalage, false)
+	bateau, qui := d.bateau.Nom, d.navigateur
+	a.notifierRetard(tels, n.id, func(l string) (string, string) {
+		return enLangue(l, "Retard — ", "Overdue — ") + bateau,
+			enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".")
+	})
 	return nil
 }
 
-// finAlerteDeRetard : fin d'alerte (D-343), aux mêmes personnes et par les
-// mêmes moyens que l'alerte.
+// notifierRetard : notification de l'alerte, ou de sa fin, à ces téléphones,
+// sans faire attendre la tâche de fond (sauf dans les essais).
+func (a *app) notifierRetard(tels []telephonePush, navigation string, texte func(langue string) (string, string)) {
+	if len(tels) == 0 || !a.push.actif() {
+		return
+	}
+	envoi := func() {
+		ctx, fin := context.WithTimeout(context.Background(), time.Minute)
+		defer fin()
+		a.notifierTelephones(ctx, tels, &navigation, "retard", texte)
+	}
+	if a.push.synchrone {
+		envoi()
+	} else {
+		go envoi()
+	}
+}
+
+// prevenusDuRetard : ceux qui ont reçu l'alerte en cours. Pour une alerte
+// partie avant le serveur 0.2.107, qui ne les gardait pas : les amis
+// d'aujourd'hui pour les e-mails et les notifications, comme avant ; les SMS
+// de l'alerte sont retrouvés par leur clé.
+func (a *app) prevenusDuRetard(ctx context.Context, n navLigne, d donneesSos, alerte time.Time) (p destinatairesRetard, tels []telephonePush, err error) {
+	var garde *destinatairesRetard
+	if err = a.b.pool.QueryRow(ctx, "SELECT retard_destinataires FROM navigations WHERE id = $1", n.id).Scan(&garde); err != nil {
+		return
+	}
+	if garde != nil {
+		p = *garde
+		var lignes pgx.Rows
+		if lignes, err = a.b.pool.Query(ctx, `SELECT ap.id::text, ap.plateforme, ap.jeton_push, u.langue FROM appareils ap
+			JOIN utilisateurs u ON u.id = ap.utilisateur_id
+			WHERE ap.id::text = ANY($1) AND coalesce(ap.jeton_push, '') <> ''`, p.Telephones); err != nil {
+			return
+		}
+		tels, err = pgx.CollectRows(lignes, lireTelephonePush)
+		return
+	}
+	var derniere time.Time
+	if err = a.b.pool.QueryRow(ctx, `SELECT coalesce(max(e.recu_le), n.creee_le) FROM navigations n LEFT JOIN evenements e
+		ON e.navigation_id = n.id AND e.latitude IS NOT NULL AND e.supprime_le IS NULL AND e.recu_le <= $2
+		WHERE n.id = $1 GROUP BY n.id`, n.id, alerte).Scan(&derniere); err != nil {
+		return
+	}
+	p = destinatairesRetard{Copie: d.emailNav, Sms: cleSmsRetard(n.id, derniere)}
+	if p.Emails, err = a.destinatairesSos(ctx, n.navigateur, &n.id, nil); err != nil {
+		return
+	}
+	tels, err = a.telephonesANotifier(ctx, n.navigateur, &n.id, "retard")
+	return
+}
+
+// finAlerteDeRetard : fin d'alerte (D-343), à ceux qui ont reçu l'alerte et
+// par les mêmes moyens.
 func (a *app) finAlerteDeRetard(ctx context.Context, r retard) error {
-	n, d, pos, dests, err := a.donneesRetard(ctx, r.id)
+	n, d, pos, err := a.donneesRetard(ctx, r.id)
 	if err != nil {
 		return err
 	}
+	prevenus, tels, err := a.prevenusDuRetard(ctx, n, d, r.derniere)
+	if err != nil {
+		return err
+	}
+	dests := prevenus.Emails
+	a.limiterDestinataires(ctx, n.navigateur, &dests) // RG-CPT-21
+	cause := signalRevenu
+	if n.cloture != nil {
+		cause = navigationCloturee
+	} else if !n.enCours() {
+		cause = navigationFinie
+	}
 	a.noterActionServeur(ctx, n.navigateur, "Fin d'alerte de retard envoyée") // RG-ADM-12, D-222
 	for _, x := range dests {
-		sujet, m := mailFinRetard(d, n, r.finie, pos, a.langueCompte(ctx, x, d.lng), a.cfg.AdressePublique)
+		sujet, m := mailFinRetard(d, n, cause, pos, a.langueCompte(ctx, x, d.lng), a.cfg.AdressePublique)
 		a.envoyerMessage(x, sujet, m)
 	}
-	if d.emailNav != "" {
-		_, m := mailFinRetard(d, n, r.finie, pos, d.lng, a.cfg.AdressePublique)
+	if prevenus.Copie != "" {
+		_, m := mailFinRetard(d, n, cause, pos, d.lng, a.cfg.AdressePublique)
 		m = avecListe(m, enLangue(d.lng, "Copie de la fin d'alerte, envoyée par e-mail à : ", "Copy of the end of alert, sent by e-mail to: "), dests)
-		a.envoyerMessage(d.emailNav, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, titreFinRetard(d.lng)), m)
+		a.envoyerMessage(prevenus.Copie, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, titreFinRetard(d.lng)), m)
 	}
-	texte := "NautiLink " + d.bateau.Nom + enLangue(d.lng, " : ", ": ") + texteFinRetard(d.lng, d.navigateur, r.finie, pos, n.decalage, false)
+	texte := "NautiLink " + d.bateau.Nom + enLangue(d.lng, " : ", ": ") + texteFinRetard(d.lng, d.navigateur, cause, pos, n.decalage, false)
 	if pos != nil {
 		texte += "\n" + lienCarteSms(pos.lat, pos.lon)
 	}
 	if a.cfg.AdressePublique != "" {
 		texte += "\n" + d.lienDe(a.cfg.AdressePublique, n.id)
 	}
-	if err := a.smsRetard(ctx, n, fmt.Sprintf("fin_retard:%s:%d", n.id, r.derniere.Unix()), texte); err != nil {
+	if err := a.smsFinRetard(ctx, n, prevenus.Sms, r.derniere, texte); err != nil {
 		log.Printf("navigation %s : SMS de fin d'alerte : %v", n.id, err)
 	}
-	if a.push.actif() {
-		bateau, qui := d.bateau.Nom, d.navigateur
-		a.notifier(n.navigateur, &n.id, "retard", func(l string) (string, string) {
-			return enLangue(l, "Fin d'alerte — ", "End of alert — ") + bateau, texteFinRetard(l, qui, r.finie, pos, n.decalage, false)
-		})
-	}
-	return nil
+	bateau, qui := d.bateau.Nom, d.navigateur
+	a.notifierRetard(tels, n.id, func(l string) (string, string) {
+		return enLangue(l, "Fin d'alerte — ", "End of alert — ") + bateau, texteFinRetard(l, qui, cause, pos, n.decalage, false)
+	})
+	// Adresses et téléphones de l'alerte : plus utiles une fois la fin envoyée.
+	_, err = a.b.pool.Exec(ctx, "UPDATE navigations SET retard_destinataires = NULL WHERE id = $1", n.id)
+	return err
 }
+
+// causeFinRetard : ce qui a levé l'alerte de retard.
+type causeFinRetard int
+
+const (
+	signalRevenu       causeFinRetard = iota // position de nouveau reçue
+	navigationFinie                          // par le navigateur
+	navigationCloturee                       // automatiquement, quota épuisé (D-348)
+)
 
 func titreFinRetard(l string) string { return enLangue(l, "FIN D'ALERTE", "END OF ALERT") }
 
-// texteFinRetard : signal revenu, ou navigation terminée par le navigateur.
-func texteFinRetard(l, qui string, finie bool, pos *derniereConnue, decalage *int, date bool) string {
+// texteFinRetard : signal revenu, navigation terminée par le navigateur, ou
+// clôturée automatiquement : le texte ne dit alors ni que le navigateur l'a
+// terminée ni qu'une position est revenue, ce que personne ne sait (D-348).
+func texteFinRetard(l, qui string, cause causeFinRetard, pos *derniereConnue, decalage *int, date bool) string {
 	t := titreFinRetard(l) + enLangue(l, " : ", ": ")
-	if finie {
+	switch cause {
+	case navigationCloturee:
+		return t + enLangue(l, "l'alerte de retard est levée, la navigation est terminée.", "the overdue alert is lifted, the trip has ended.")
+	case navigationFinie:
 		return t + enLangue(l, "l'alerte de retard est levée, "+qui+" a terminé la navigation.", "the overdue alert is lifted, "+qui+" has ended the trip.")
 	}
 	t += enLangue(l, "l'alerte de retard est levée, le signal est revenu et "+qui+" a renvoyé sa position", "the overdue alert is lifted, the signal is back and "+qui+" has sent a position again")
@@ -232,13 +330,13 @@ func texteFinRetard(l, qui string, finie bool, pos *derniereConnue, decalage *in
 
 // mailFinRetard : e-mail de fin d'alerte, sur fond bleu (RG-NOT-10), avec le
 // tableau du bateau et la dernière position.
-func mailFinRetard(d donneesSos, n navLigne, finie bool, pos *derniereConnue, l, adresse string) (string, messageNL) {
+func mailFinRetard(d donneesSos, n navLigne, cause causeFinRetard, pos *derniereConnue, l, adresse string) (string, messageNL) {
 	var p *positionMail
 	if pos != nil {
 		p = &positionMail{lat: pos.lat, lon: pos.lon, heure: pos.heure, choisie: pos.choisie}
 	}
 	personnes := n.personnes
-	m := messageNL{langue: l, gras: []string{texteFinRetard(l, d.navigateur, finie, pos, d.decalage, true)},
+	m := messageNL{langue: l, gras: []string{texteFinRetard(l, d.navigateur, cause, pos, d.decalage, true)},
 		champs:        champsBateau(l, d.bateau, &personnes, d.chef, p, enLangue(l, "Dernière position connue", "Last known position"), d.decalage),
 		desabonnement: lienDesabonnement(adresse, l)}
 	if adresse != "" {
