@@ -673,7 +673,7 @@ var anglais = map[string]string{
 	"Le mot de passe doit faire au moins 8 caractères.":                                                                 "The password must be at least 8 characters long.",
 	"Indiquez votre nom (100 caractères au plus).":                                                                      "Enter your name (100 characters at most).",
 	"Le fournisseur n'a pas donné d'adresse e-mail.":                                                                    "The provider did not give an e-mail address.",
-	"Langue invalide : fr, en, es, it ou de.":                                                                                       "Invalid language: fr, en, es, it or de.",
+	"Langue invalide : fr ou en.":                                                                                       "Invalid language: fr or en.",
 	"Un compte existe déjà avec cette adresse e-mail.":                                                                  "An account already exists with this e-mail address.",
 	"E-mail, nom ou mot de passe incorrect.":                                                                            "Incorrect e-mail, name or password.",
 	"Lisez et acceptez l'avertissement bêta pour continuer.":                                                            "Read and accept the beta warning to continue.",

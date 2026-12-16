@@ -175,6 +175,12 @@ var textesAutres = []traduction{
 	{"Langue invalide : fr, en, es, it ou de.", "Idioma no válido: fr, en, es, it o de.", "Lingua non valida: fr, en, es, it o de.", "Ungültige Sprache: fr, en, es, it oder de."},
 }
 
+// Texte anglais du message d'erreur de la langue, ajouté ici pour garder
+// langue_textes.go tel quel.
+func init() {
+	anglais["Langue invalide : fr, en, es, it ou de."] = "Invalid language: fr, en, es, it or de."
+}
+
 // catalogues : textesAutres par langue (« es », « it », « de »).
 var catalogues = func() map[string]map[string]string {
 	c := map[string]map[string]string{"es": {}, "it": {}, "de": {}}
