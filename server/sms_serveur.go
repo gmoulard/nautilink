@@ -409,12 +409,9 @@ func (a *app) texteSmsNavigation(ctx context.Context, n navLigne, typ string) (s
 			l = append(l, enLangue(lng, "Destination : ", "Destination: ")+dst+".")
 		}
 	}
-	var pos *derniereConnue
-	if typ == "debut" {
-		pos, err = a.positionDuType(ctx, n.id, "debut")
-	} else {
-		pos, err = a.derniereDe(ctx, n.id)
-	}
+	// Position de l'événement lui-même (RG-SMS-04) : une fin sans position
+	// donne « GPS NON DISPONIBLE », jamais une ancienne position.
+	pos, err := a.positionDuType(ctx, n.id, typ)
 	if err != nil {
 		return "", err
 	}
@@ -446,7 +443,7 @@ func destinationTexte(d *destinationJSON) string {
 	return ""
 }
 
-// positionDuType : position de l'événement de ce type (« debut »), nulle
+// positionDuType : position de l'événement de ce type (« debut », « fin »), nulle
 // sans position.
 func (a *app) positionDuType(ctx context.Context, navigation, typ string) (*derniereConnue, error) {
 	var p derniereConnue
