@@ -10,7 +10,9 @@ import (
 // qui porte une position, événements masqués et sans position exclus.
 func TestGPX(t *testing.T) {
 	h := time.Date(2026, 12, 16, 10, 0, 0, 0, time.UTC)
-	p := func(lat, lon float64) *positionJSON { return &positionJSON{Latitude: lat, Longitude: lon, HeureAcquisition: h} }
+	p := func(lat, lon float64) *positionJSON {
+		return &positionJSON{Latitude: lat, Longitude: lon, HeureAcquisition: h}
+	}
 	n := navigationExport{navigationJSON: navigationJSON{Nom: "Glénan & retour"}, Evenements: []evenementJSON{
 		{Type: "debut", Position: p(47.7, -3.36)},
 		{Type: "note"},
