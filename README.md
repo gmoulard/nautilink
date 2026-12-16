@@ -102,11 +102,11 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/07-decisions.md`](docs/07-decisions.md) | Journal des arbitrages, numérotés `D-…`. |
 | [`docs/08-architecture.md`](docs/08-architecture.md) | Architecture technique : applications Flutter, serveur Go, PostgreSQL, fichiers, e-mails, notifications push ; décisions et propositions. |
 | [`docs/09-versions.md`](docs/09-versions.md) | Versions du serveur, de l'application et du site, numéros de build, matrice de compatibilité. |
-| [`docs/api/openapi.yaml`](docs/api/openapi.yaml) | Description de l'API du serveur (OpenAPI 3.1) : chaque opération cite les règles `RG-…` qu'elle sert ; proposition non validée. |
+| [`docs/api/openapi.yaml`](docs/api/openapi.yaml) | Description de l'API du serveur (OpenAPI 3.1) : chaque opération cite les règles `RG-…` qu'elle sert ; validée ([D-115](docs/07-decisions.md#d-115)). |
 | [`docs/todo/TODO.md`](docs/todo/TODO.md) | Feuille de route : actions `TODO-x.y`, états, dépendances, critères d'acceptation. |
 | [`docs/todo/Todo-done.md`](docs/todo/Todo-done.md) | Actions réalisées et validées. |
 | [`docs/todo/Todo-ithem-for-todo.md`](docs/todo/Todo-ithem-for-todo.md) | Demandes notées en vrac, à reporter dans le TODO. |
-| [`docs/tests/scenarios-fonctionnels.md`](docs/tests/scenarios-fonctionnels.md) | Scénarios de tests fonctionnels `TS-…`, un au moins par règle `RG-…`. |
+| [`docs/tests/scenarios-fonctionnels.md`](docs/tests/scenarios-fonctionnels.md) | Scénarios de tests fonctionnels `TS-…`, chacun avec la règle `RG-…` qu'il vérifie. |
 | [`docs/etudes/sms-mms-android.md`](docs/etudes/sms-mms-android.md) | Étude : envoi de SMS et MMS sur Android, règles Google Play, voies possibles. |
 | [`docs/etudes/sms-serveur.md`](docs/etudes/sms-serveur.md) | Étude : SMS envoyés par le serveur, prestataire retenu (Octopush), autres options (AWS, Twilio, Gammu, téléphone passerelle), coût, réglage du serveur ([D-313](docs/07-decisions.md#d-313)). |
 | [`docs/etudes/gps-arriere-plan-android.md`](docs/etudes/gps-arriere-plan-android.md) | Étude : GPS en arrière-plan sur Android, batterie, constructeurs, reprise après redémarrage. |
@@ -128,7 +128,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Texte de l'écran « Que faire maintenant » : conduite à tenir après un SOS, en français et en anglais (RG-SOS-24). |
 | [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/) ; captures de la fiche Google Play dans [`docs/assets/play-store/`](docs/assets/play-store/). |
 | [`app/`](app/) | Application mobile Flutter (Android, iPhone), voir son [README](app/README.md). |
-| [`server/`](server/) | Serveur central en Go (squelette, TODO-3.7), image Docker et `compose.yaml` pour pi-appliance, voir son [README](server/README.md). |
+| [`server/`](server/) | Serveur central en Go (API, Application web, espace administrateur), image Docker et `compose.yaml` pour pi-appliance, voir son [README](server/README.md). |
 | [`site/`](site/) | Site de présentation publié sur GitHub Pages (accueil, mémo sécurité en mer, avertissement), par le workflow « vitrine » (`.github/workflows/vitrine.yml`). |
 
 ## Statut des informations

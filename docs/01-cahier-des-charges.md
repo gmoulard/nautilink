@@ -34,7 +34,6 @@ Elle comprend :
 
 - carte affichée sur l'écran de navigation de l'application mobile (RG-NAV-09) ;
 - envoi automatique de SMS depuis un iPhone (RG-IOS-02) ;
-- prestataire d'envoi de SMS : les SMS partent de la carte SIM du téléphone (RG-COM-01) ;
 - accès anonyme aux navigations, hors du lien public d'une navigation (RG-PAR-01, RG-PAR-15) ;
 - gestion de plusieurs versions de l'application Web (RG-ADM-05) ;
 - autres langues que le français et l'anglais.
@@ -51,12 +50,14 @@ flowchart LR
   W[Web<br/>navigateur et amis] -- API HTTPS --> S
   ADM[Espace administrateur] -- API HTTPS --> S
   A -- SMS / MMS par la SIM --> D[Amis avec téléphone<br/>copie au navigateur]
+  I -- SMS préremplis --> D
+  S -- "SMS non envoyés par le téléphone" --> D
   S -- e-mail --> E[Amis avec e-mail, invités,<br/>copie au navigateur]
   G((GPS)) --> A
   G --> I
 ```
 
-- Hébergement pendant la bêta : un seul serveur, en Go, sur un Raspberry Pi sous pi-appliance, à l'adresse `https://nautilink.moulard.org` ([D-62](07-decisions.md#d-62)).
+- Hébergement pendant la bêta : un seul serveur, en Go, sur un Raspberry Pi sous pi-appliance, à l'adresse `https://app.nautilink.org` ([D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203)).
 - Le circuit Internet et le circuit SMS sont indépendants ; le GPS ne dépend d'aucun des deux (RG-COM-01, RG-COM-02, RG-GPS-01).
 - L'application mobile stocke localement positions, événements, paramètres et contacts, et les synchronise dès que possible (RG-GPS-03, RG-GPS-04, RG-PRM-02, RG-CTC-03).
 - Le serveur est la référence pour les paramètres, les accès et le quota (RG-PRM-01, RG-ECO-09).
@@ -123,9 +124,9 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 
 ### 5.6 Particularités de l'iPhone
 
-- Aucun SMS ni MMS : ni positions, ni notes, ni SOS, ni invitations par SMS (RG-IOS-02). Les réglages SMS sont sans effet et l'écran de démarrage le dit.
-- SOS par Internet uniquement : alerte au serveur, e-mails, notifications push ; sans Internet, envoi dès le retour de la connexion (RG-IOS-03). Avertissement au démarrage (RG-IOS-04).
-- Invitation par téléphone : le lien s'affiche, le navigateur le transmet lui-même (RG-PAR-04).
+- SMS préremplis, que l'utilisateur envoie lui-même ; aucun MMS (RG-IOS-02, [D-303](07-decisions.md#d-303)). Réglages SMS : RG-IOS-10.
+- SOS : SMS prérempli et alerte au serveur, e-mails, notifications push ; sans Internet, l'alerte part dès le retour de la connexion (RG-IOS-03). Avertissement au démarrage (RG-IOS-04).
+- Invitation par téléphone : SMS prérempli ou lien à copier (RG-PAR-11).
 - Ami qui suit des navigations : tableau de bord et page de navigation comme sur le Web, avec la carte (RG-IOS-05) ; notifications push (RG-IOS-06).
 - Abonnement par achat intégré de l'App Store (RG-IOS-07).
 
@@ -135,12 +136,7 @@ Hors session, la page d'accueil est l'écran « Se connecter » (connexion par e
 
 ### 6.1 Log de nav
 
-Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes bateaux d'abord puis ceux de mes amis ([D-257](07-decisions.md#d-257)), sans filtre ([D-249](07-decisions.md#d-249)), sous un bouton « Log de nav de <navigateur> sur <bateau> » qui l'ouvre ou la ferme, avec « Export : CSV YAML » à droite ([RG-WEB-15](02-regles-metier.md#rg-web-15), [RG-WEB-14](02-regles-metier.md#rg-web-14)), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)) ; avant D-156 :
-
-- en haut, les navigations **en cours** : les miennes et celles que je suis ;
-- en dessous, l'**historique**, de la plus récente à la plus ancienne, filtrable « comme navigateur » / « comme ami » ;
-- pour chaque navigation : nom, bateau, date et heure de départ, lieu de départ, lieu d'arrivée, durée, distance (RG-NAV-16) ;
-- prévisualisation au survol sur ordinateur, au toucher sur mobile.
+Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes bateaux d'abord puis ceux de mes amis ([D-257](07-decisions.md#d-257)), sans filtre ([D-249](07-decisions.md#d-249)), sous un bouton « Log de nav de <navigateur> sur <bateau> » qui l'ouvre ou la ferme, avec « Export : CSV YAML » à droite ([RG-WEB-15](02-regles-metier.md#rg-web-15), [RG-WEB-14](02-regles-metier.md#rg-web-14)), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), navigations en cours d'abord ; au survol, une fenêtre donne le détail et l'aperçu.
 
 ### 6.2 Page d'une navigation
 
@@ -172,7 +168,7 @@ L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les
 
 ### 6.5 Fonctions de l'application mobile
 
-L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement, sans SMS (RG-WEB-01, RG-WEB-02, [D-150](07-decisions.md#d-150)) ; un administrateur y trouve le menu « Administration » (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Vitesse & cap » à côté de « Envoyer position », comme sur le téléphone (RG-NAV-44, [D-334](07-decisions.md#d-334)).
+L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement ; les SMS de ses navigations sont envoyés par le serveur (RG-WEB-01, RG-WEB-02, RG-SMS-11, [D-150](07-decisions.md#d-150)) ; un administrateur y trouve le menu « Administration » (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Vitesse & cap » à côté de « Envoyer position », comme sur le téléphone (RG-NAV-44, [D-334](07-decisions.md#d-334)).
 
 ### 6.6 Forum
 
@@ -180,7 +176,7 @@ Entrée « Forum » du menu, pour tout compte connecté : sujets (« Discussion 
 
 ## 7. Espace administrateur
 
-Fonctions au lancement : RG-ADM-01 à RG-ADM-04 ; écran « Réglages » pour le code d'accès à Météo-France : RG-ADM-08 ; gestion des abonnements dans « Utilisateurs » : RG-ADM-09 ; sites météo : RG-ADM-16. Profils d'administrateurs et traçabilité : [D-47](07-decisions.md#d-47).
+Fonctions au lancement : RG-ADM-01 à RG-ADM-04 ; annonces : RG-ADM-06 ; accès des administrateurs : RG-ADM-07 ; tableau de bord, consommation du système : RG-ADM-10 ; écran « Réglages » : code d'accès à Météo-France (RG-ADM-08), serveur d'envoi des e-mails (RG-ADM-11), mise à jour automatique (RG-ADM-13), identifiants Octopush (RG-ADM-17) ; « Utilisateurs » : abonnements (RG-ADM-09), activité d'un compte (RG-ADM-12), amis d'un compte (RG-ADM-15) ; tri et filtres des listes « Utilisateurs » et « Bateaux » : RG-ADM-14 ; sites météo : RG-ADM-16 ; suivi des SMS du serveur : RG-SMS-14. Profils d'administrateurs et traçabilité : [D-47](07-decisions.md#d-47).
 
 ## 8. Exigences transverses
 

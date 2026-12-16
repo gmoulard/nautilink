@@ -2,7 +2,7 @@
 
 Statut : validé ; une seule formule, 15 € pour 10 ans, sans renouvellement automatique ni essai ([D-94](07-decisions.md#d-94)).
 
-Les règles opposables sont RG-ECO-01 à RG-ECO-09 dans [02-regles-metier.md](02-regles-metier.md). Ce document en explique l'intention.
+Les règles opposables sont RG-ECO-01 à RG-ECO-12 dans [02-regles-metier.md](02-regles-metier.md). Ce document en explique l'intention.
 
 ## 1. Principe : freemium
 

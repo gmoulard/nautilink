@@ -88,9 +88,9 @@ Accueil → « Log de nav » → liste du serveur → sélection → écran de d
 
 ### 3.8 Sur iPhone
 
-1. Au démarrage, un avertissement rappelle que le SOS passe uniquement par Internet et liste les amis sans e-mail, qui ne seront pas prévenus (RG-IOS-04).
-2. Positions, notes, photos et notes vocales partent au serveur seulement ; aucun SMS (RG-IOS-02).
-3. SOS : confirmation, alerte au serveur, e-mails et notifications push aux amis ; sans Internet, l'application dit que l'alerte n'est pas partie et l'envoie dès le retour de la connexion (RG-IOS-03).
+1. Au démarrage, un avertissement rappelle que les SMS ne partent pas tout seuls, SOS compris, et liste les amis sans e-mail (RG-IOS-04).
+2. Quand un SMS est prévu, la fenêtre de message d'iOS s'ouvre préremplie et l'utilisateur appuie sur « Envoyer » ; ni MMS ni copie au navigateur (RG-IOS-02).
+3. SOS : confirmation, SMS SOS prérempli, alerte au serveur, e-mails et notifications push aux amis ; sans Internet, l'application dit que l'alerte au serveur n'est pas partie et l'envoie dès le retour de la connexion (RG-IOS-03).
 
 ## 4. Ami sur le Web
 
@@ -124,7 +124,7 @@ Après la navigation : ajouter textes, photos, notes vocales, informations ; mod
 
 ### 5.3 Supprimer et restaurer une navigation
 
-Page de la navigation → « Supprimer » → confirmation → corbeille ; restauration possible pendant 30 jours depuis la corbeille (RG-NAV-20).
+Page de la navigation → « Modification » (RG-WEB-12) → « Supprimer la navigation » → confirmation → corbeille ; restauration possible pendant 30 jours depuis la corbeille (RG-NAV-20).
 
 ### 5.4 Configurer
 
@@ -132,7 +132,7 @@ Paramètres généraux (interrupteur SMS, préférences par type), sur le Web ou
 
 ### 5.5 Quota et abonnement
 
-Le navigateur consulte le temps consommé, le temps disponible et l'heure à laquelle des minutes redeviennent disponibles (RG-ECO-09). Il peut s'abonner sur le Web, sur Android (Google Play) ou sur iPhone (App Store) (RG-ECO-07).
+Le navigateur consulte le temps consommé, le temps disponible et l'état de l'abonnement (RG-ECO-09). Il peut s'abonner sur le Web, sur Android (Google Play) ou sur iPhone (App Store) (RG-ECO-07).
 
 ### 5.6 Supprimer son compte
 

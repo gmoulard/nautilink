@@ -105,11 +105,11 @@ All documents are in French.
 | [`docs/07-decisions.md`](docs/07-decisions.md) | Log of decisions, numbered `D-…`. |
 | [`docs/08-architecture.md`](docs/08-architecture.md) | Technical architecture: Flutter apps, Go server, PostgreSQL, files, emails, push notifications; decisions and proposals. |
 | [`docs/09-versions.md`](docs/09-versions.md) | Versions of the server, the app and the website, build numbers, compatibility matrix. |
-| [`docs/api/openapi.yaml`](docs/api/openapi.yaml) | Description of the server API (OpenAPI 3.1): each operation cites the `RG-…` rules it serves; proposal not validated. |
+| [`docs/api/openapi.yaml`](docs/api/openapi.yaml) | Description of the server API (OpenAPI 3.1): each operation cites the `RG-…` rules it serves; validated ([D-115](docs/07-decisions.md#d-115)). |
 | [`docs/todo/TODO.md`](docs/todo/TODO.md) | Roadmap: `TODO-x.y` actions, states, dependencies, acceptance criteria. |
 | [`docs/todo/Todo-done.md`](docs/todo/Todo-done.md) | Completed and validated actions. |
 | [`docs/todo/Todo-ithem-for-todo.md`](docs/todo/Todo-ithem-for-todo.md) | Requests noted in bulk, to be moved into the TODO. |
-| [`docs/tests/scenarios-fonctionnels.md`](docs/tests/scenarios-fonctionnels.md) | Functional test scenarios `TS-…`, at least one per `RG-…` rule. |
+| [`docs/tests/scenarios-fonctionnels.md`](docs/tests/scenarios-fonctionnels.md) | Functional test scenarios `TS-…`, each with the `RG-…` rule it checks. |
 | [`docs/etudes/sms-mms-android.md`](docs/etudes/sms-mms-android.md) | Study: sending SMS and MMS on Android, Google Play rules, possible approaches. |
 | [`docs/etudes/sms-serveur.md`](docs/etudes/sms-serveur.md) | Study: text messages sent by the server, chosen provider (Octopush), other options (AWS, Twilio, Gammu, gateway phone), cost, server settings ([D-313](docs/07-decisions.md#d-313)). |
 | [`docs/etudes/gps-arriere-plan-android.md`](docs/etudes/gps-arriere-plan-android.md) | Study: background GPS on Android, battery, manufacturers, resuming after a restart. |
@@ -131,7 +131,7 @@ All documents are in French.
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Text of the "What to do now" screen: what to do after an SOS, in French and English (RG-SOS-24). |
 | [`docs/assets/`](docs/assets/) | Logo and images; logo files (vector, variants, icons) in [`docs/assets/logo/`](docs/assets/logo/); Google Play listing screenshots in [`docs/assets/play-store/`](docs/assets/play-store/). |
 | [`app/`](app/) | Flutter mobile app (Android, iPhone), see its [README](app/README.md). |
-| [`server/`](server/) | Central Go server (skeleton, TODO-3.7), Docker image and `compose.yaml` for pi-appliance, see its [README](server/README.md). |
+| [`server/`](server/) | Central Go server (API, Web App, administrator area), Docker image and `compose.yaml` for pi-appliance, see its [README](server/README.md). |
 | [`site/`](site/) | Presentation website published on GitHub Pages (home, safety at sea memo, warning), by the "vitrine" workflow (`.github/workflows/vitrine.yml`). |
 
 ## Status of information

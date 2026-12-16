@@ -32,7 +32,7 @@ NAUTILINK_CHEMIN=/nautilink NAUTILINK_ADRESSE=:8081 \
 ## Essais
 
 - `go test ./...` : essais sans base, toujours joués.
-- Essais avec PostgreSQL : poser `NAUTILINK_BASE_TEST` sur une base **jetable** (elle est vidée à chaque essai), par exemple `NAUTILINK_BASE_TEST='postgres://nautilink:essai@127.0.0.1:5432/nautilink?sslmode=disable' go test ./...` avec l'environnement de test lancé. Sans cette variable, ils sont sautés. Le workflow « Serveur » les joue avec un service PostgreSQL.
+- Essais avec PostgreSQL : poser `NAUTILINK_BASE_TEST` sur une base **jetable** (elle est vidée à chaque essai), par exemple `NAUTILINK_BASE_TEST='postgres://nautilink:essai@127.0.0.1:5432/nautilink?sslmode=disable' go test ./...` avec l'environnement de test lancé. Sans cette variable, ils sont sautés. Le workflow « webSite » les joue avec un service PostgreSQL.
 - `./essai-test.sh` : déploiement de test complet (ci-dessous).
 
 ## Connexion par Google et par Apple sur l'Application web

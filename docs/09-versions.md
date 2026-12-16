@@ -1,6 +1,6 @@
 # NautiLink — Versions et compatibilité
 
-Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-05.
+Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-16.
 
 ## 1. Composants et numéro de version
 
@@ -16,13 +16,13 @@ Les trois composants partent de la version **0.0.1** (2026-11-25).
   - **correctif** : correction sans changement de comportement attendu ;
   - **mineur** : nouvelle fonction compatible avec les autres composants de la matrice ;
   - **majeur** : rupture de compatibilité (API, format de données) ; tant que le majeur vaut 0, une rupture peut aussi passer par le mineur.
-- **Changer de version** : un commit qui modifie le fichier de version du composant **et** la [matrice](#3-matrice-de-compatibilite) (nouvelle ligne).
+- **Changer de version** : un commit qui modifie le fichier de version du composant **et** la [matrice](#3-matrice-de-compatibilité) (nouvelle ligne).
 - **Build** : pour l'APK et l'IPA, nombre de commits de `main` (`git rev-list --count HEAD`, dépôt cloné en entier), le même pour l'APK et l'IPA d'un même commit ([D-217](07-decisions.md#d-217)) : 446 au premier passage des workflows séparés, au-dessus des builds de l'ancien workflow « Site GitHub Pages »  ; de même pour le serveur (workflow « webSite », étiquette `<version>-<build>`) et le site (workflow « vitrine ») ([D-223](07-decisions.md#d-223)), au-dessus du dernier build de l'ancien workflow « Serveur » (119). Deux constructions de la même version se distinguent par leur build et leur commit.
 - **Commit** : SHA du commit construit, affiché sur 7 caractères avec un lien vers GitHub.
-- **Noms des fichiers de l'application** ([D-214](07-decisions.md#d-214)) : chaque APK et IPA de la vraie application est publié sous deux noms, le nom stable (`nautilink.apk`, `nautilink-ios-non-signe.ipa`), celui des liens du `README.md` (<https://github.com/gmoulard/nautilink/releases/latest/download/nautilink.apk>), et un nom qui porte la version et le commit court, `nautilink<version>-<commit court>.apk` et `.ipa` (exemple `nautilink0.5.19-1dd70b7.apk`) ; les deux sont dans la release de leur construction, avec `SHA256SUMS.txt`.
+- **Noms des fichiers de l'application** ([D-214](07-decisions.md#d-214), [D-290](07-decisions.md#d-290)) : chaque APK et IPA de la vraie application est publié sous deux noms, le nom stable (`nautilink-android.apk`, `nautilink-iphone.ipa`), celui des liens du `README.md` (<https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-android.apk>), et un nom qui porte la version et le commit court, `nautilink-android-<version>-<commit court>.apk` et `nautilink-iphone-<version>-<commit court>.ipa` (exemple `nautilink-android-0.5.62-4365f91.apk`) ; les deux sont dans la release de leur construction, avec `SHA256SUMS.txt`.
 - **Releases GitHub** ([D-228](07-decisions.md#d-228)) : une release par construction de `main` dont le code de l'application (`app/`) a changé depuis la dernière release (`.github/scripts/release-necessaire.sh` ; pas de release pour le seul mémo, le site ou les workflows), « Application <version> (build <build>) », étiquette `app-v<version>-<build>`, marquée « latest » ; le premier des workflows « AppAndroidAPK » et « AppIphoneIPA » d'un commit la crée, l'autre y ajoute son fichier ; chacun recalcule `SHA256SUMS.txt` sur les fichiers de la release.
 
-- **iPhone** ([D-191](07-decisions.md#d-191), qui remplace [D-155](07-decisions.md#d-155)) : l'IPA non signée de la vraie application (`nautilink-ios-non-signe.ipa`) est reconstruite dans les mêmes cas que l'APK (changement de `app/` sur `main`), avec la même version et le même build ; plus d'IPA de démonstration.
+- **iPhone** ([D-191](07-decisions.md#d-191), qui remplace [D-155](07-decisions.md#d-155)) : l'IPA non signée de la vraie application (`nautilink-iphone.ipa`) est reconstruite dans les mêmes cas que l'APK (changement de `app/` sur `main`), avec la même version et le même build ; plus d'IPA de démonstration.
 - **Production pendant la bêta** ([D-145](07-decisions.md#d-145)) : la dernière release de la vraie application (version de `app/pubspec.yaml`, build de la construction), publiée dans les Releases GitHub et non plus sur le site ([D-228](07-decisions.md#d-228)).
 - **Démonstration V0** ([D-144](07-decisions.md#d-144)) : terminée, figée au commit `8ac9c1a`, en version 0.0.1 ; plus construite ni publiée depuis le 2026-12-03 (ni `nautilink-demo.apk`, ni démonstration Web, [D-228](07-decisions.md#d-228)) ; le mode démonstration reste dans le code. Sa version ne change plus ; la version de `app/pubspec.yaml` est celle de la vraie application.
 
@@ -32,9 +32,9 @@ Pied de page de toutes les pages du site et de l'espace administrateur :
 
 > Tous droits réservés · https://github.com/gmoulard/NautiLink · V0.0.1 · build 12 · commit 93b0f97
 
-Pied de page de l'Application web et de tous les écrans de l'application mobile (Android, iPhone) : l'adresse du dépôt est remplacée par le lien « NautiLink » vers le site de présentation <https://gmoulard.github.io/NautiLink/> ([D-149](07-decisions.md#d-149) ; fait sur l'application mobile et sur l'Application web, TODO-3.19). Il porte aussi le lien « Mémo sécurité en mer » ([D-166](07-decisions.md#d-166), RG-SOS-22) ; sur l'application mobile, il suit le contenu de la page, sous les boutons (TODO-5.12) :
+Pied de page de tous les écrans de l'application mobile (Android, iPhone) : l'adresse du dépôt est remplacée par le lien « NautiLink » vers le site de présentation <https://nautilink.org> ([D-149](07-decisions.md#d-149), [D-203](07-decisions.md#d-203)), suivi du lien « Version bêta » ([D-178](07-decisions.md#d-178), RG-CPT-07). Il porte aussi le lien « Mémo sécurité en mer » ([D-166](07-decisions.md#d-166), RG-SOS-22) ; il suit le contenu de la page, sous les boutons (TODO-5.12) :
 
-> Tous droits réservés · [NautiLink](https://gmoulard.github.io/NautiLink/) · V0.0.1 · build 13 · commit 7ace1f5
+> Tous droits réservés · [NautiLink](https://nautilink.org) · Version bêta · V0.0.1 · build 13 · commit 7ace1f5
 
 Application web et PDF exporté ([D-215](07-decisions.md#d-215), point 5, [RG-WEB-11](02-regles-metier.md#rg-web-11), TODO-6.32) : « NautiLink » n'apparaît qu'une fois, le premier mot du pied de page, lié à <https://nautilink.org> :
 

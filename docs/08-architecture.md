@@ -6,7 +6,7 @@ Ce document décrit comment les pièces techniques de NautiLink s'assemblent : a
 - **Proposition validée** : choix proposé puis validé par l'utilisateur le 2026-11-25 ([D-96](07-decisions.md#d-96)).
 - **Proposition, non validée** : choix technique proposé, à valider par l'utilisateur ([Q-22](06-questions-ouvertes.md#q-22)).
 
-Mise à jour : 2026-11-25 (TODO-3.1, TODO-3.2, TODO-2.7, TODO-3.4).
+Mise à jour : 2026-12-16 (TODO-3.32).
 
 ## 1. Schéma
 
@@ -37,6 +37,9 @@ flowchart LR
   S --> FCM[Firebase Cloud<br/>Messaging]
   FCM -- notification push --> A
   A -- SMS / MMS par la SIM --> D[Amis avec téléphone,<br/>copie au navigateur]
+  I -- SMS préremplis --> D
+  S -- "SMS non envoyés par le téléphone" --> O[Octopush]
+  O -- SMS --> D
 ```
 
 ## 2. Ce qui est décidé
@@ -44,18 +47,18 @@ flowchart LR
 | Pièce | Choix | Fondement |
 |-------|-------|-----------|
 | Applications mobiles | Flutter, un seul code pour Android et iPhone, dans `app/` : le prototype évolue en vraie application ; un mode « démonstration » choisi à la construction donnait la démonstration V0, plus publiée depuis [D-228](07-decisions.md#d-228). | [D-58](07-decisions.md#d-58), [D-127](07-decisions.md#d-127) |
-| Application iPhone | Même code Flutter ; publication quand le compte développeur Apple sera ouvert. | [D-60](07-decisions.md#d-60) |
-| Serveur | Serveur maison, pas de service tout fait ; écrit en Go ; un seul exemplaire qui porte l'API, l'Application web et l'espace administrateur sous un chemin réservé. Squelette dans [`server/`](../server/README.md) (TODO-3.7). | [D-59](07-decisions.md#d-59), [D-62](07-decisions.md#d-62) |
+| Application iPhone | Même code Flutter ; publiée sur l'App Store. | [D-60](07-decisions.md#d-60), [D-259](07-decisions.md#d-259) |
+| Serveur | Serveur maison, pas de service tout fait ; écrit en Go ; un seul exemplaire qui porte l'API, l'Application web et l'espace administrateur sous un chemin réservé. Code dans [`server/`](../server/README.md). | [D-59](07-decisions.md#d-59), [D-62](07-decisions.md#d-62) |
 | Hébergement pendant la bêta | Raspberry Pi 4 de `vdl.moulard.org` sous pi-appliance, installé par « Docker Compose libre » ; Application web servie directement à `https://app.nautilink.org/nautilink/` par des labels Traefik de `server/compose.yaml` ([D-204](07-decisions.md#d-204)) et toujours à `https://vdl.moulard.org/nautilink/` ; API de l'application mobile sur `https://vdl.moulard.org/nautilink/api` ; liens des SMS et des e-mails toujours sur `https://app.nautilink.org/nautilink/…` ([D-237](07-decisions.md#d-237)) ; site de présentation sur GitHub Pages à `https://nautilink.org`. | [D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203), [D-204](07-decisions.md#d-204), [D-237](07-decisions.md#d-237) |
 | Hébergement après la bêta | Passage chez un hébergeur avant l'ouverture au grand public ; hébergeur non choisi (§3.2). | [D-62](07-decisions.md#d-62) |
 | Base de données | PostgreSQL propre au service pendant la bêta : service `base` de [`compose.yaml`](../server/compose.yaml), volume `nautilink-base`, sur un réseau interne partagé avec le serveur ; port 5432 publié sur `127.0.0.1` du Pi pour pgAdmin par tunnel SSH, et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée, sur l'adresse du Pi dans le réseau de la maison pour pgAdmin par le VPN WireGuard de pi-appliance, jamais sur internet ; mot de passe « nautilink » par défaut, remplaçable dans le `.env` du service (à remplacer avant tout accès à distance). | [D-62](07-decisions.md#d-62), [D-130](07-decisions.md#d-130), [D-270](07-decisions.md#d-270), [D-271](07-decisions.md#d-271) |
 | E-mails | Envoyés par le serveur (invitations, accès, SOS, début de navigation, copie au navigateur) par le serveur d'envoi réglé dans l'espace administrateur (boîte OVH `nautilink@nautilink.org`, [RG-ADM-11](02-regles-metier.md#rg-adm-11), [D-205](07-decisions.md#d-205)), sinon par le relais d'envoi de pi-appliance. | [D-62](07-decisions.md#d-62), [D-10](07-decisions.md#d-10), [D-14](07-decisions.md#d-14), [D-41](07-decisions.md#d-41), [D-55](07-decisions.md#d-55) |
-| SMS et MMS | Envoyés par la carte SIM du téléphone Android, sans prestataire ; SMS SOS et de positions automatiques envoyés automatiquement, autres SMS ordinaires préremplis ; sur iPhone, SMS préremplis seulement (RG-IOS-02). | [D-48](07-decisions.md#d-48), [D-82](07-decisions.md#d-82), [D-32](07-decisions.md#d-32), RG-COM-01, RG-SMS-03 |
-| Notifications push | Envoyées par le serveur : APNs pour l'iPhone, Firebase Cloud Messaging pour Android. Pour l'ami sur iPhone : SOS, début, fin, nouvelle photo, alerte de retard et sa fin (RG-NOT-09, qui remplace la « position en retard ») ; contenu sur Android non décidé (§3.3). | [D-44](07-decisions.md#d-44), [D-86](07-decisions.md#d-86), RG-IOS-06 |
+| SMS et MMS | Envoyés par la carte SIM du téléphone : automatiquement sur Android avec la permission d'envoi de SMS, sinon préremplis (RG-SMS-03) ; sur iPhone, préremplis seulement (RG-IOS-02). Quand le téléphone ne l'a pas fait, le serveur envoie par Octopush le SOS, l'alerte de retard et sa fin, le début et la fin (RG-SMS-11 à RG-SMS-15, `server/sms_serveur.go`). | [D-158](07-decisions.md#d-158), [D-303](07-decisions.md#d-303), [D-313](07-decisions.md#d-313), RG-COM-01 |
+| Notifications push | Envoyées par le serveur : APNs pour l'iPhone, Firebase Cloud Messaging pour Android. Pour l'ami, les mêmes sur iPhone et sur Android : SOS, début, fin, nouvelle photo, alerte de retard et sa fin (RG-NOT-09, qui remplace la « position en retard »). | [D-44](07-decisions.md#d-44), [D-86](07-decisions.md#d-86), [D-92](07-decisions.md#d-92), RG-IOS-06, RG-AND-08 |
 | Stockage des photos et notes vocales | Dans PostgreSQL (§3.1). | [D-86](07-decisions.md#d-86) |
 | Photos | 20 par navigation au plus, environ 1 Mo chacune, envoyées au serveur ; le SMS peut donner un lien vers la photo hébergée. | [D-40](07-decisions.md#d-40), [D-49](07-decisions.md#d-49), RG-JRN-08, RG-SMS-05 |
 | Notes vocales | AAC `.m4a`, 1 minute au plus, enregistrement seul, conservé sur le serveur ; le SMS donne un lien d'écoute sur l'Application web. | [D-53](07-decisions.md#d-53), [D-71](07-decisions.md#d-71), RG-JRN-04, RG-SMS-06 |
-| Conservation et sauvegarde | Sauvegarde quotidienne gardée 30 jours, moyen à décider pendant la bêta (§3.4, [Q-85](06-questions-ouvertes.md#q-85)) ; journaux techniques 1 an, d'administration 3 ans ; export JSON et GPX. | [D-46](07-decisions.md#d-46), [D-86](07-decisions.md#d-86), RG-DON-02 |
+| Conservation et sauvegarde | Sauvegarde quotidienne gardée 30 jours, moyen à décider pendant la bêta (§3.4, [Q-85](06-questions-ouvertes.md#q-85)) ; journaux techniques 1 an, d'administration une semaine ; export JSON et GPX. | [D-46](07-decisions.md#d-46), [D-86](07-decisions.md#d-86), [D-202](07-decisions.md#d-202), RG-DON-02 |
 | Carte de l'Application web | Fond OpenStreetMap et balisage OpenSeaMap. | [D-79](07-decisions.md#d-79), RG-NAV-29 |
 
 Risque accepté pendant la bêta : une coupure du Pi ou de la box arrête tout le circuit Internet, e-mails SOS compris ; les SMS partent quand même depuis Android ([D-62](07-decisions.md#d-62), RG-COM-01).
@@ -69,7 +72,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 **Décidé** ([D-86](07-decisions.md#d-86)) : photos et notes vocales stockées dans PostgreSQL, comme les autres données ; elles sont donc couvertes par la même sauvegarde que la base (§3.4).
 
 - Ordre de grandeur : au plus 20 Mo de photos par navigation (RG-JRN-08), et environ 0,5 Mo par minute de note vocale en AAC à 64 kbit/s ([étude](etudes/notes-vocales.md)).
-- Liens envoyés par SMS (RG-SMS-05, RG-SMS-06) : ils mènent à la connexion, puis à la photo ou à la note vocale dans la page de la navigation, jamais à un accès sans compte (RG-SMS-09, [D-101](07-decisions.md#d-101)).
+- Liens envoyés par SMS (RG-SMS-05, RG-SMS-06) : lien public de la navigation quand le téléphone le connaît, qui ouvre la page sans compte (RG-PAR-15) ; sinon ils mènent à la connexion, puis à la photo ou à la note vocale dans la page de la navigation (RG-SMS-09, [D-101](07-decisions.md#d-101), [D-247](07-decisions.md#d-247)).
 
 ### 3.2 Hébergeur après la bêta
 
@@ -101,10 +104,10 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 **Validé** ([D-115](07-decisions.md#d-115)). Description complète : [`api/openapi.yaml`](api/openapi.yaml) (OpenAPI 3.1) ; chaque opération cite les règles qu'elle sert (`x-regles`), les traitements faits par le serveur seul sont listés dans `x-traitements`, et les règles sans échange avec le serveur dans `x-regles-sans-serveur`. Chaque règle `RG-…` figure dans l'une de ces trois listes.
 
-- **Un seul point d'entrée** : `https://vdl.moulard.org/nautilink/api`, chemins versionnés `/v1/…` ; le point de santé `/api/sante` du squelette est gardé.
+- **Un seul point d'entrée** : `https://vdl.moulard.org/nautilink/api`, chemins versionnés `/v1/…` ; point de santé : `/api/sante`.
 - **Formats** : JSON en UTF-8, heures RFC 3339 avec décalage horaire, positions en degrés décimaux WGS 84, durées en minutes, distances en mètres ; photos en JPEG et notes vocales en AAC (`audio/mp4`), déposées à part (`PUT /v1/fichiers/{evenementId}`).
 - **Identifiants tirés par le téléphone** pour ce qu'il crée (navigation, événement, alerte SOS, contact ajouté hors connexion) : tout envoi peut être rejoué sans doublon (§5).
-- **Sessions** : jeton porteur pour les applications mobiles, cookie pour l'Application web, cookie distinct pour l'espace administrateur (RG-ADM-01) ; expiration après 90 jours sans usage sur mobile, jamais sur le téléphone associé pendant une navigation en cours, et après 1 heure sans usage sur l'Application web et dans l'espace administrateur, avec cookie persistant (`Max-Age`) si « Rester connecté » est coché et cookie de session sinon (colonne `persistante` des tables `sessions` et `sessions_admin`) ; la déconnexion ne vide pas la file d'attente (RG-CPT-08, RG-ADM-07, [D-100](07-decisions.md#d-100), [D-160](07-decisions.md#d-160)). Sur le téléphone, les jetons d'accès et de renouvellement sont gardés dans les préférences de l'application, sans chiffrement matériel ; le jeton d'accès est présenté en `Authorization: Bearer`, `POST /v1/sessions/renouvellement` en donne une nouvelle paire (RG-CPT-12, [D-116](07-decisions.md#d-116)).
+- **Sessions** : jeton porteur pour les applications mobiles, cookie pour l'Application web, cookie distinct pour l'espace administrateur (RG-ADM-01) ; expiration après 90 jours sans usage sur mobile, jamais sur le téléphone associé pendant une navigation en cours, et après 1 heure sans usage sur l'Application web et dans l'espace administrateur, avec cookie persistant (`Max-Age`) si « Rester connecté » est coché et cookie de session sinon (colonne `persistante` des tables `sessions` et `sessions_admin`) ; la déconnexion ne vide pas la file d'attente (RG-CPT-08, RG-ADM-07, [D-100](07-decisions.md#d-100), [D-160](07-decisions.md#d-160)). Sur le téléphone, les jetons d'accès et de renouvellement sont gardés dans les préférences de l'application, sans chiffrement matériel, et aussi dans le trousseau sur iPhone ; le jeton d'accès est présenté en `Authorization: Bearer`, `POST /v1/sessions/renouvellement` en donne une nouvelle paire (RG-CPT-12, [D-116](07-decisions.md#d-116)).
 - **Comptes** (réalisé, TODO-4.1) : mots de passe hachés par argon2id (19 Mio, 2 passes : réglage minimal de l'OWASP, tenable sur le Pi) ; jetons de session, de renouvellement et des liens envoyés par e-mail tirés au hasard (256 bits), seule leur empreinte SHA-256 est gardée en base ; protection contre les essais répétés (3 mots de passe faux pour un compte en 15 minutes le bloquent 1 minute, RG-CPT-17 ; 20 par adresse IP en 15 minutes ; 10 créations de compte par adresse IP et par heure, 5 e-mails de vérification par compte et par heure) ; formulaires Web refusés s'ils viennent d'un autre site (cookie `SameSite=Lax` et contrôle de l'origine) ; connexion Google et Apple par vérification du jeton d'identité (OpenID Connect) avec les clés publiques du fournisseur, désactivée sans identifiant client configuré. Le schéma de la base est créé et mis à jour au démarrage du serveur (migrations numérotées, jamais modifiées une fois publiées).
 - **Compte par défaut** (RG-CPT-18 à RG-CPT-25, [D-265](07-decisions.md#d-265)) : adresse vide (`''`) en base, index d'unicité de l'adresse limité aux adresses présentes ; `par_defaut` vrai jusqu'à la confirmation de l'adresse ajoutée par « Protéger mon compte » ; compteurs d'e-mails et de SOS du jour dans `envois_par_defaut` (jour civil, heure de Paris) ; décision de la limite SOS gardée sur l'alerte (`limite_par_defaut`), pour les relances ; purge horaire (`purgerComptesParDefaut`) ; défi anti-robot de l'Application web : champ piège et limite par adresse IP, sans service externe.
 - **Synchronisation** :
@@ -145,12 +148,12 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 | Base | PostgreSQL de `compose.test.yaml`, joint sur `127.0.0.1:5432` | PostgreSQL vide et jetable (en mémoire), effacé à l'arrêt | Bêta : service `base` de `compose.yaml`, volume `nautilink-base`, sauvegarde chaque nuit (RG-DON-02, [Q-85](06-questions-ouvertes.md#q-85)) |
 | E-mails | Mailpit de `compose.test.yaml` (`http://127.0.0.1:8025`) | Mailpit : capturés, aucun e-mail réel | Relais de pi-appliance, puis celui de l'hébergeur (SPF, DKIM, DMARC) |
 | Notifications push, paiements | Aucun envoi réel ; Stripe en mode test | Aucun envoi réel ; Stripe en mode test | APNs, FCM, Stripe, Google Play et App Store réels |
-| SMS | Téléphone d'essai, vers des numéros de l'équipe | Téléphone d'essai, vers des numéros de l'équipe | Téléphones des navigateurs |
+| SMS | Téléphone d'essai, vers des numéros de l'équipe | Téléphone d'essai, vers des numéros de l'équipe | Téléphones des navigateurs ; SMS du serveur par Octopush (RG-SMS-11) |
 | Applications mobiles | Prototype de démonstration sans serveur (`app/`, [D-57](07-decisions.md#d-57)) ; plus tard, adresse du serveur de développement | Version de test pointée sur le serveur de test | Bêta : dernière construction de la vraie application publiée dans les Releases GitHub (APK, IPA, [D-145](07-decisions.md#d-145), [D-228](07-decisions.md#d-228)) ; puis versions publiées sur Google Play et l'App Store |
 | Données | D'essai seulement | D'essai seulement, jamais copiées de la production | Réelles |
 | Secrets | Aucun dans le dépôt | Mots de passe d'essai de `compose.test.yaml`, sans valeur | Posés dans le `.env` du service sur le Pi jamais dans le dépôt, sauf le mot de passe par défaut de la base, joignable par le seul serveur (D-130) |
 
-**Déploiement de test reproductible** : `server/essai-test.sh` construit et lance l'environnement de test, vérifie le point de santé (base `ok`), envoie un e-mail d'essai et vérifie qu'il arrive dans Mailpit, puis arrête tout. Essayé le 2026-11-25 sous Docker, plusieurs fois de suite, avec succès (image faite d'un binaire construit hors de Docker, le réseau du poste d'essai empêchant `go mod download` dans la construction) ; la construction complète par le `Dockerfile` sera vérifiée par la tâche `essai` du workflow « Serveur ».
+**Déploiement de test reproductible** : `server/essai-test.sh` construit et lance l'environnement de test, vérifie le point de santé (base `ok`), envoie un e-mail d'essai et vérifie qu'il arrive dans Mailpit, puis arrête tout. Essayé le 2026-11-25 sous Docker, plusieurs fois de suite, avec succès (image faite d'un binaire construit hors de Docker, le réseau du poste d'essai empêchant `go mod download` dans la construction) ; la construction complète par le `Dockerfile` sera vérifiée par la tâche `essai` du workflow « webSite ».
 
 ## 7. Application web : carte, mise à jour en direct, PDF
 
