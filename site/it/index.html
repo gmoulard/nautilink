@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NautiLink</title>
+<meta name="description" content="NautiLink, il compagno connesso del diportista: condividete la vostra posizione in mare con i vostri cari, tenete il giornale di bordo, inviate un allarme SOS. Versione beta.">
+<link rel="icon" href="../assets/logo-nautilink.png">
+@@ALTERNATES@@
+<!-- Versione italiana di site/index.html (RG-PRM-09, D-356, TODO-8.15): stesse sezioni, stesse ancore.
+     Le sezioni tra i commenti « memo:debut » e « memo:fin » (promemoria e avvertenza) sono copiate anche
+     in site/it/memo.html da app/outils/copier-memo.sh: non devono dipendere da style.css né dalle immagini del sito.
+     Testi di sicurezza da far rileggere da una persona di lingua italiana (LOT-46). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../memo.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="#accueil">
+      <img src="../assets/logo-nautilink.png" alt="" width="64" height="64">
+      <span><span class="name">NautiLink<span class="badge">Versione beta</span></span><span class="sig">Your sea, your safety, your story.</span></span>
+    </a>
+    <nav aria-label="Navigazione principale">
+      <a class="home" href="#accueil" aria-label="Home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></a>
+      <a href="#fonctions">Funzioni</a>
+      <a href="#tarifs">Prezzi</a>
+      <a href="#faq">FAQ</a>
+      <a href="#securite">Sicurezza in mare</a>
+      <a href="#a-propos">Chi siamo</a>
+      <a href="#confidentialite">Privacy</a>
+      <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Inizia</a>
+    </nav>
+@@LANGUES@@
+  </div>
+</header>
+
+<section class="hero" id="accueil" aria-labelledby="titre">
+  <div class="wrap">
+    <h1 id="titre"><span>Navigate sicuri.</span><span>Condividete le vostre uscite.</span></h1>
+    <div class="bar" aria-hidden="true"></div>
+    <p class="slogan">Your sea, your safety, your story.</p>
+    <a class="ruban" href="#offre-beta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg><span><b>Offerta beta</b>: 10 anni di abbonamento gratis per i primi 20 skipper</span></a>
+    <a class="button large" href="#fonctions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>Scopri NautiLink</a>
+    <!-- Badge di download (D-322); badge in inglese in mancanza di versione italiana -->
+    <div class="badges">
+      <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
+      <a hidden data-app-store href="@APP_STORE@"><img src="../assets/badge-app-store-en.svg" alt="Scarica NautiLink dall'App Store" width="161" height="48"></a>
+      <!-- app-store:fin -->
+      <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play"><img src="../assets/badge-google-play-en.png" alt="NautiLink su Google Play: chiedete per e-mail di partecipare al test Android" width="161" height="48"></a>
+    </div>
+  </div>
+</section>
+
+<nav class="strip" aria-label="Funzioni di NautiLink">
+  <ul class="wrap">
+    <li><a href="#securite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 5.4-5.4 1.4 1.4z"/></svg><span>Sicurezza in mare</span></a></li>
+    <li><a href="#partage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm13 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 12c-3.3 0-6 1.6-6 4v2.5h12V16c0-2.4-2.7-4-6-4zm-7.4.9C2.5 13.2 1 14.3 1 16v2.5h3.5V16c0-1.2.4-2.2 1.1-3.1h-1zm14.8 0h-1c.7.9 1.1 1.9 1.1 3.1v2.5H23V16c0-1.7-1.5-2.8-3.6-3.1z"/></svg><span>Condivisione con i vostri cari</span></a></li>
+    <li><a href="#journal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M5 2h10l5 5v15H5zm9 1.8V8h4.2zM8 11v1.6h9V11zm0 3.5v1.6h9v-1.6zm0 3.5v1.6h6V18z"/></svg><span>Giornale di bordo</span></a></li>
+    <li><a href="#sos"><span class="sos-dot" aria-hidden="true">SOS</span><span>Allarme SOS</span></a></li>
+    <li><a href="#hors-ligne"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.6a15 15 0 0 1 20 0M5.2 12.1a10.4 10.4 0 0 1 13.6 0M8.6 15.6a5.4 5.4 0 0 1 6.8 0M3 3l18 18"/></g><circle cx="12" cy="19.4" r="1.7"/></svg><span>Funziona senza Internet</span></a></li>
+    <li><a href="#journal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Foto e note</span></a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="wrap cards">
+    <article class="card prepare">
+      <div class="art" aria-hidden="true"></div>
+      <div class="body">
+        <h2>Preparate l'uscita in tranquillità</h2>
+        <p>Numeri di emergenza, giubbotti di salvataggio, dotazioni obbligatorie, meteo, messaggio MAYDAY, uomo a mare: il nostro promemoria da tenere a bordo.</p>
+        <a class="button" href="#securite">Per saperne di più<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg><span class="visually-hidden">: promemoria sicurezza in mare</span></a>
+      </div>
+    </article>
+    <article class="card simple">
+      <div class="body">
+        <h2>Un'app semplice ed efficace</h2>
+        <ul class="checks">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Condividete la vostra posizione con i vostri cari, via Internet o via SMS su Android</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Inviate un SOS con la vostra posizione ai vostri amici</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Tenete il giornale di bordo, senza limiti di tempo</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Senza Internet: GPS e SMS continuano a funzionare, il resto parte al ritorno della connessione</li>
+        </ul>
+      </div>
+      <div class="art" aria-hidden="true"><img src="../assets/carte-appareils.jpg" alt="" width="242" height="178" loading="lazy"></div>
+    </article>
+  </div>
+
+  <section id="fonctions">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Funzioni</span>
+        <h2>Tutto ciò che collega lo skipper a chi gli sta a cuore</h2>
+        <p class="muted">NautiLink è il vostro compagno di navigazione connesso. A vela o a motore, i vostri cari seguono la vostra posizione, voi trasmettete le informazioni importanti e conservate un giornale di bordo completo di ogni uscita.</p>
+      </div>
+      <div class="features">
+        <div class="feature" id="partage">
+          <h3>Posizione condivisa</h3>
+          <p>La vostra posizione viene inviata ogni 5 minuti durante la navigazione, e su richiesta. I vostri cari seguono la rotta su una mappa, in diretta.</p>
+        </div>
+        <div class="feature" id="journal">
+          <h3>Giornale di bordo</h3>
+          <p>Note scritte, foto e note vocali si aggiungono alla navigazione. Tutto resta in ordine e disponibile, senza limiti di tempo.</p>
+        </div>
+        <div class="feature sos" id="sos">
+          <h3>Allarme SOS</h3>
+          <p>Un pulsante rosso, una conferma, e i vostri amici ricevono la vostra posizione e i dati della barca. Su Android, via SMS, anche senza Internet.</p>
+        </div>
+        <div class="feature" id="hors-ligne">
+          <h3>Funziona senza Internet</h3>
+          <p>GPS e SMS non dipendono da Internet. Le posizioni registrate in mare vengono inviate al server appena torna la connessione.</p>
+        </div>
+        <div class="feature" id="acces">
+          <h3>I vostri cari, le vostre regole</h3>
+          <p>Invitate chi volete, per una navigazione o per tutte. Revocate un accesso in un attimo.</p>
+        </div>
+        <div class="feature" id="bateaux">
+          <h3>Più barche</h3>
+          <p>Un account, più barche, ognuna con i propri dati: tipo, lunghezza, larghezza, numero di immatricolazione, porto di stazionamento, caratteristiche tecniche.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comment" data-menu="fonctions">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Come funziona</span>
+        <h2>Uno skipper a bordo, amici a terra</h2>
+        <p class="muted">Ognuno può essere l'uno o l'altro: skipper quando esce con la sua barca, amico quando segue quella di un altro.</p>
+      </div>
+      <div class="roles">
+        <div class="role nav">
+          <h3>Lo skipper, sul telefono</h3>
+          <ol>
+            <li>Tocca «Avvia navigazione»: le sue posizioni partono ogni 5 minuti.</li>
+            <li>Posizioni, note e foto vengono inviate man mano che la navigazione procede.</li>
+            <li>Se qualcosa va storto, invia l'SOS.</li>
+            <li>Rientrato in porto, «Termina navigazione» archivia il giornale di bordo.</li>
+          </ol>
+        </div>
+        <div class="role follow">
+          <h3>L'amico, nell'app web o sul suo iPhone</h3>
+          <ol>
+            <li>Riceve un invito e crea il suo account.</li>
+            <li>Vede l'ultima posizione, la traccia e il giornale di bordo, in diretta.</li>
+            <li>Viene avvisato per e-mail all'inizio della navigazione e in caso di SOS.</li>
+            <li>Ritrova le navigazioni passate a cui ha accesso.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="installer">
+    <div class="wrap" id="application">
+      <div class="head">
+        <span class="kicker">Installare</span>
+        <h2>Sul web, su iPhone e su Android</h2>
+        <p class="muted">L'app mobile NautiLink è sull'App Store per iPhone; la versione Android è in test chiuso su Google Play. NautiLink è in beta e continua a evolvere: l'app web è collegata al server di produzione (il vostro account, le vostre barche, le vostre navigazioni). Per ora le app sono in francese e in inglese.</p>
+      </div>
+      <div class="debut">
+        <h3>Per iniziare, tre passi</h3>
+        <ol>
+          <li><b>Create il vostro account.</b> Accedete all'<a href="https://app.nautilink.org/">app web</a> o all'app del vostro telefono.</li>
+          <li><b>Create l'account del vostro amico.</b> È lui che vedrà le vostre navigazioni.</li>
+          <li><b>Salpate.</b> I messaggi della navigazione partono man mano.</li>
+        </ol>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="titre-badge">
+            <h3>App web</h3>
+            <a class="store-badge" href="https://app.nautilink.org/"><img src="../assets/badge-web-en.svg" alt="Apri l'app web" width="161" height="48"></a>
+          </div>
+          <p>Create il vostro account e seguite le navigazioni da un browser.</p>
+          <!-- production server, filled in by .github/workflows/vitrine.yml (D-207) -->
+          <p class="muted commit">Server di produzione V@VERSION_SERVEUR@, build @BUILD_SERVEUR@, costruito dal commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT_SERVEUR@">@COMMIT_SERVEUR_COURT@</a>.</p>
+        </div>
+        <div class="feature">
+          <div class="titre-badge">
+            <h3>iPhone</h3>
+            <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
+            <a hidden data-app-store class="store-badge" href="@APP_STORE@"><img src="../assets/badge-app-store-en.svg" alt="Scarica dall'App Store" width="161" height="48"></a>
+            <!-- app-store:fin -->
+          </div>
+          <p>L'app per iPhone è sull'App Store.</p>
+        </div>
+        <div class="feature">
+          <div class="titre-badge">
+            <h3>Android</h3>
+            <a class="store-badge" href="https://nautilink.org/it/#installer"><img src="../assets/badge-google-play-en.png" alt="Installa da Google Play" width="161" height="48"></a>
+          </div>
+          <p>L'app Android è in test chiuso su Google Play. Google richiede 12 tester per 14 giorni prima di aprirla a tutti: partecipate al test.</p>
+          <ol>
+            <li>Scrivete a <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">contact@nautilink.org</a>, oggetto «Android test», con l'indirizzo Gmail del vostro telefono: viene aggiunto all'elenco dei tester.</li>
+            <li>Sul telefono, con quell'account Gmail, <a href="https://nautilink.org/it/#installer">diventate tester</a>.</li>
+            <li>Installate NautiLink dalla <a href="https://nautilink.org/it/#installer">sua pagina Google Play</a>.</li>
+          </ol>
+          <p><a class="button" href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">Chiedi di provare su Android</a></p>
+          <p><a class="button" href="https://nautilink.org/it/#installer">Diventa tester</a></p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="legal" id="version">
+          <span class="kicker">Produzione (beta)</span>
+          <h3>Cosa fa questa versione</h3>
+          <p>Create il vostro account nell'app o nell'<a href="https://app.nautilink.org/">app web</a>, poi accedete dal telefono: viene collegato alle vostre barche.</p>
+          <ul>
+            <li>account, accesso, schede delle barche (creazione, modifica, foto) e collegamento del telefono;</li>
+            <li>avvio di una navigazione (destinazione come testo o su mappa, persone a bordo, persone avvisate, «Aggiungi una persona»), posizioni automatiche a schermo spento, posizione, NOTA, Foto, Voce, fine navigazione;</li>
+            <li>SMS tramite la SIM su Android, inviati automaticamente una volta autorizzato l'invio di SMS: SOS, posizioni, note, foto (con il link, e l'MMS precompilato se lo volete), note vocali, inizio, fine e inviti; senza autorizzazione, si aprono precompilati nell'app dei messaggi;</li>
+            <li>allarme SOS: e-mail inviate dal server, SMS SOS inviati dal telefono Android, precompilati su iPhone (toccate «Invia»), e dal server agli amici che il telefono non ha raggiunto;</li>
+            <li>una traccia per voi: ricevete una copia degli SMS (Android) e delle e-mail inviate ai vostri amici, e il registro completo per e-mail a fine navigazione;</li>
+            <li>«I miei amici», inviti, impostazioni, lingua, cronologia degli allarmi SOS;</li>
+            <li>le uscite dei vostri amici in «Diario», sotto «I miei amici in mare»: pagina della navigazione con la mappa, il giornale di bordo, le foto e le note vocali.</li>
+          </ul>
+          <p class="note">Non ancora disponibile: accesso con Apple nell'app web, notifiche push, acquisto dell'abbonamento. Senza rete, i messaggi restano sul telefono e partono quando la rete torna.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="offre-beta" data-menu="tarifs" aria-labelledby="h-offre-beta">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Offerta beta · 20 posti</span>
+        <h2 id="h-offre-beta">Provate NautiLink: il vostro abbonamento di 10 anni è gratuito</h2>
+        <p class="muted">I primi 20 skipper che partecipano alla beta ricevono l'abbonamento NautiLink (15 €, 10 anni di navigazione illimitata) senza pagare nulla. Resta valido dopo la beta.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <span class="kicker">Cosa ricevete</span>
+          <span class="big">10 anni</span>
+          <p>di abbonamento gratuito: navigate senza limiti di tempo, con la condivisione della posizione, il giornale di navigazione, il meteo e l'allarme SOS.</p>
+          <p class="muted">Un'offerta per account, per l'account che naviga. Seguire le navigazioni dei vostri cari resta gratuito per tutti.</p>
+        </div>
+        <div class="feature">
+          <span class="kicker">Come partecipare</span>
+          <ol class="steps">
+            <li><a href="#installer">Aprite NautiLink</a>: l'app web, o l'app sul vostro iPhone, sull'App Store (Android: in test su Google Play, <a href="#installer">chiedete di partecipare</a>).</li>
+            <li>Create il vostro account nell'app e confermate l'indirizzo e-mail.</li>
+            <li>Scrivete a <a href="mailto:contact@nautilink.org?subject=Offre%20b%C3%AAta">contact@nautilink.org</a>, oggetto «Offre bêta», con l'indirizzo e-mail del vostro account.</li>
+            <li>Ricevete una risposta appena l'abbonamento è aggiunto al vostro account.</li>
+          </ol>
+        </div>
+        <div class="feature">
+          <span class="kicker">In cambio</span>
+          <ul class="free">
+            <li>Navigate con l'app mobile, in condizioni reali.</li>
+            <li>Segnalateci i problemi che incontrate e le vostre idee, per e-mail o su <a href="https://github.com/gmoulard/NautiLink/issues" target="_blank" rel="noopener">GitHub</a>.</li>
+          </ul>
+          <p class="muted">Tutto qui: nessun impegno minimo, nessun pagamento.</p>
+        </div>
+      </div>
+      <p class="note">I posti sono assegnati in ordine di arrivo delle e-mail. NautiLink è in beta e non è una dotazione di sicurezza: <a href="#avertissement">leggete l'avvertenza</a>.</p>
+    </div>
+  </section>
+
+  <section id="tarifs">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Versione gratuita - abbonamento</span>
+        <h2>Navigate gratis, o senza limiti</h2>
+        <p class="muted">NautiLink è gratuito per provarlo e per la navigazione occasionale. Solo il tempo di navigazione oltre la quota gratuita richiede un abbonamento. Seguire i vostri cari e consultare la cronologia sono sempre gratuiti.</p>
+      </div>
+      <div class="quota">
+        <div class="feature">
+          <span class="kicker">Versione gratuita</span>
+          <span class="big">24 h</span>
+          <p>di navigazione in totale negli ultimi 7 giorni mobili, per account, tutte le barche insieme.</p>
+          <p class="muted">Ogni minuto usato torna disponibile 7 giorni dopo. Non c'è azzeramento a data fissa.</p>
+        </div>
+        <div class="feature">
+          <span class="kicker">Abbonamento</span>
+          <span class="big">Illimitato</span>
+          <p>Un'unica formula: 15 € pagati una volta, per 10 anni, che toglie il limite di navigazione al vostro account.</p>
+          <p class="muted">Nessun periodo di prova: la versione gratuita ne fa le veci. Nessun rinnovo automatico: dopo 10 anni tornate alla versione gratuita. Acquistatelo su Google Play, sull'App Store o sul sito (carta bancaria); un solo abbonamento riconosciuto ovunque.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <p class="note">Durante la beta non è richiesto alcun pagamento. <a href="#offre-beta">Offerta beta</a>: l'abbonamento di 10 anni è gratuito per i primi 20 skipper.</p>
+        <div class="legal">
+          <span class="kicker">Buono a sapersi</span>
+          <h3>Cosa resta sempre gratuito</h3>
+          <ul class="free">
+            <li>Seguire la navigazione di una persona cara: gratis, senza limiti di tempo.</li>
+            <li>Consultare navigazioni, tracce, foto, note e giornali di bordo: gratis, per sempre.</li>
+            <li>Inviare un SOS: sempre possibile, quota esaurita o no.</li>
+          </ul>
+
+          <h3>Quando la quota gratuita è esaurita</h3>
+          <ul class="free">
+            <li><b>Prima di partire</b>: non potete avviare una nuova navigazione. Potete abbonarvi, o attendere che dei minuti tornino disponibili; l'app vi dice quando.</li>
+            <li><b>Durante una navigazione</b>: prosegue al massimo 24 ore. Venite avvisati quando la quota si esaurisce e di nuovo un'ora prima della chiusura automatica, che viene annullata se vi abbonate nel frattempo.</li>
+          </ul>
+
+          <h3>Dove vedo la mia quota?</h3>
+          <p>Nell'app, toccate «Versione gratuita» (o «Versione abbonato») in fondo alla schermata iniziale: la schermata «Quota e abbonamento» mostra il tempo usato, il tempo disponibile e i prossimi minuti recuperati.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- memo:debut -->
+  <section id="securite" class="memo" aria-labelledby="h-securite">
+    <div class="band">
+      <div class="wrap narrow">
+        <span class="eyebrow">NautiLink · da tenere a bordo <a class="badge" href="#avertissement">Versione beta</a></span>
+        <h2 id="h-securite">Promemoria sicurezza in mare</h2>
+        <p class="lede">I gesti e i numeri che contano prima di mollare gli ormeggi e quando le cose vanno male. In mare, la radio VHF resta il primo riflesso.</p>
+        <div class="numbers">
+          <div class="num primary">
+            <span class="label">In mare · VHF</span>
+            <span class="value">Canale 16</span>
+            <span class="when">Raggiunge direttamente il centro di soccorso marittimo della vostra zona e le barche vicine.</span>
+          </div>
+          <div class="num">
+            <span class="label">Telefono · Guardia Costiera (Italia)</span>
+            <span class="value" id="n-pays">1530</span>
+            <span class="when">Numero blu gratuito per le emergenze in mare, 24 h su 24, in Italia. Se la VHF non funziona, o da terra.</span>
+            <button class="copy" type="button" data-copy="1530">Copia</button>
+          </div>
+          <div class="num">
+            <span class="label">Numero unico europeo di emergenza</span>
+            <span class="value" id="n112">112</span>
+            <span class="when">Da terra, e in tutta Europa.</span>
+            <button class="copy" type="button" data-copy="112">Copia</button>
+          </div>
+        </div>
+        <p class="rappel">Il telefono non sostituisce il canale 16 in mare: la VHF allerta insieme i soccorsi e tutte le barche in grado di aiutarvi. In Francia, il numero dei CROSS è il <b>196</b>.</p>
+      </div>
+    </div>
+
+    <nav class="wrap narrow toc" aria-label="Indice">
+      <a href="#avant">Prima di partire</a>
+      <a href="#gilet">Giubbotto di salvataggio</a>
+      <a href="#materiel">Dotazioni obbligatorie</a>
+      <a href="#meteo">Meteo</a>
+      <a href="#alerte">Dare l'allarme</a>
+      <a href="#homme">Uomo a mare</a>
+      <a href="#froid">Acqua fredda</a>
+      <a href="#alcool">Alcol</a>
+      <a href="#sources">Fonti</a>
+      <a href="#avertissement">Avvertenza</a>
+    </nav>
+
+    <div class="wrap narrow chapitres">
+
+      <section id="avant" aria-labelledby="h-avant">
+        <span class="kicker">Prepararsi</span>
+        <h2 id="h-avant">Prima di partire</h2>
+        <p class="muted">Spuntate man mano. Le spunte restano in questo browser.</p>
+        <div class="checklist" id="checklist">
+          <label class="check"><input type="checkbox" id="c-meteo"><span><b>Meteo marino consultato</b> per tutta l'uscita, compresi gli avvisi di burrasca.</span></label>
+          <label class="check"><input type="checkbox" id="c-marees"><span><b>Orari e coefficienti di marea</b> controllati per la partenza e il rientro.</span></label>
+          <label class="check"><input type="checkbox" id="c-proche"><span><b>Qualcuno a terra avvisato</b>: destinazione, rotta prevista, ora di arrivo approssimativa. È proprio ciò che fa il tracciamento di NautiLink.</span></label>
+          <label class="check"><input type="checkbox" id="c-gilets"><span><b>Un giubbotto di salvataggio adatto per persona</b>, della taglia giusta, e indossato.</span></label>
+          <label class="check"><input type="checkbox" id="c-carbu"><span><b>Serbatoi pieni</b>, o abbondanti per andata e ritorno con margine.</span></label>
+          <label class="check"><input type="checkbox" id="c-vhf"><span><b>VHF accesa e provata</b>, in ascolto sul canale 16.</span></label>
+          <label class="check"><input type="checkbox" id="c-tel"><span><b>Telefono carico</b> in una custodia stagna, con i numeri di emergenza in mente.</span></label>
+          <label class="check"><input type="checkbox" id="c-materiel"><span><b>Dotazioni di sicurezza</b> a bordo e in buono stato per la zona di navigazione prevista.</span></label>
+          <label class="check"><input type="checkbox" id="c-seul"><span><b>Non da soli a bordo</b> se possibile; altrimenti avvisate qualcuno e restate raggiungibili.</span></label>
+          <label class="check"><input type="checkbox" id="c-route"><span><b>Rotta preparata</b>: punti cospicui, bassi fondali, ridossi e ancoraggi di ripiego.</span></label>
+        </div>
+        <p class="progress" id="progress">0 su 10 spuntati</p>
+        <button class="reset" type="button" id="reset">Togli tutte le spunte</button>
+      </section>
+
+      <section id="gilet" aria-labelledby="h-gilet">
+        <span class="kicker">Restare a galla</span>
+        <h2 id="h-gilet">Il giubbotto di salvataggio: indossato, non riposto</h2>
+        <div class="callout">
+          <span class="stat">8 su 10</span>
+          <p>Secondo la SNSM (soccorso in mare francese), otto annegamenti su dieci potrebbero essere evitati se le vittime indossassero un giubbotto di salvataggio. Un giubbotto riposto in un gavone non serve a nulla quando si cade in acqua all'improvviso.</p>
+        </div>
+        <p>Il galleggiamento si misura in newton (N). Più si è lontani da un ridosso e più il mare è formato, più ne serve.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Galleggiamento</th><th>Uso tipico</th><th>Buono a sapersi</th></tr></thead>
+            <tbody>
+              <tr><td class="n">50 N</td><td>Aiuto al galleggiamento, acque riparate, vicino a un ridosso</td><td>Non gira una persona incosciente</td></tr>
+              <tr><td class="n">100 N</td><td>Navigazione costiera</td><td>Minimo consigliato appena si esce da una baia riparata</td></tr>
+              <tr><td class="n">150 N</td><td>Navigazione d'altura</td><td>La scelta abituale nel diporto, spesso autogonfiabile</td></tr>
+              <tr><td class="n">275 N</td><td>Navigazione oceanica, condizioni estreme</td><td>Per abbigliamento pesante o cerata completa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li>Regolatelo sulla taglia di ogni persona e allacciate il cosciale se c'è.</li>
+          <li>Autogonfiabile: controllate regolarmente la bomboletta e il meccanismo di attivazione secondo le istruzioni del fabbricante, e fatelo revisionare.</li>
+          <li>Aggiungete al giubbotto una luce lampeggiante e un fischietto, e una cintura di sicurezza (lifeline) per agganciarvi alla barca con mare formato o di notte.</li>
+        </ul>
+      </section>
+
+      <section id="materiel" aria-labelledby="h-materiel">
+        <span class="kicker">Normativa</span>
+        <h2 id="h-materiel">Le dotazioni obbligatorie dipendono dalla distanza da un ridosso</h2>
+        <p>In Francia, la «division 240» fissa le dotazioni di sicurezza delle unità da diporto. Un <b>ridosso</b> è un luogo della costa dove la barca e l'equipaggio possono mettersi al sicuro. In Italia le dotazioni dipendono dalla distanza dalla costa: consultate la normativa italiana in vigore.</p>
+        <div class="zones" role="img" aria-label="Tre zone in Francia: base fino a 2 miglia da un ridosso, costiera da 2 a 6 miglia, semi-altura da 6 a 60 miglia">
+          <div class="zone z1"><b>Base</b><span>0 a 2 miglia</span></div>
+          <div class="zone z2"><b>Costiera</b><span>2 a 6 miglia</span></div>
+          <div class="zone z3"><b>Semi-altura</b><span>6 a 60 miglia</span></div>
+        </div>
+        <ul class="plain">
+          <li>Ogni zona comprende le dotazioni della precedente e le completa.</li>
+          <li>Dal livello costiero, un salvagente a ferro di cavallo o anulare è obbligatorio per segnalare e aiutare una persona in acqua.</li>
+          <li>Queste dotazioni sono un minimo: i soccorritori in mare consigliano spesso di averne di più.</li>
+        </ul>
+        <p class="muted">Il testo viene modificato regolarmente. Verificate l'elenco in vigore sul sito del Ministero del Mare francese prima di ogni stagione, o la normativa del vostro paese.</p>
+      </section>
+
+      <section id="meteo" aria-labelledby="h-meteo">
+        <span class="kicker">Anticipare</span>
+        <h2 id="h-meteo">Leggere il meteo marino</h2>
+        <p>Il vento è dato in forza della scala Beaufort. Météo-France emette un bollettino meteorologico speciale (BMS) appena il vento raggiunge o supera forza 7 vicino alla costa.</p>
+        <div class="beaufort" aria-label="Scala Beaufort da 1 a 12">
+          <div class="bf">1</div><div class="bf">2</div><div class="bf">3</div><div class="bf">4</div><div class="bf">5</div><div class="bf">6</div>
+          <div class="bf warn">7</div><div class="bf gale">8</div><div class="bf gale">9</div><div class="bf storm">10</div><div class="bf storm">11</div><div class="bf storm">12</div>
+        </div>
+        <div class="legend">
+          <span><b>Forza 7</b> vento forte, da 28 a 33 nodi</span>
+          <span><b>Forza 8</b> burrasca</span>
+          <span><b>Forza 10</b> tempesta</span>
+        </div>
+        <ul class="plain">
+          <li><b>BMS costiero</b>: da forza 7, fino a 20 miglia dalla costa. <b>BMS d'altura</b>: da forza 8.</li>
+          <li>I bollettini sono gratuiti sul sito di Météo-France, e i CROSS li diffondono via VHF a orari fissi (ogni CROSS ha i suoi). In Italia, consultate il meteomar e gli avvisi trasmessi via VHF.</li>
+          <li>Avviso di burrasca in vigore sulla vostra zona: non uscite, o rientrate.</li>
+        </ul>
+      </section>
+
+      <section id="alerte" aria-labelledby="h-alerte">
+        <span class="kicker">Allertare</span>
+        <h2 id="h-alerte">Dare l'allarme via VHF</h2>
+        <div class="levels">
+          <div class="level l1"><b>MAYDAY</b><span>Pericolo: pericolo grave e imminente per la barca o le persone a bordo. Assistenza immediata.</span></div>
+          <div class="level l2"><b>PAN PAN</b><span>Urgenza: problema serio senza pericolo immediato per la vita, per esempio avaria al motore o disalberamento.</span></div>
+          <div class="level l3"><b>SÉCURITÉ</b><span>Sicurezza: un pericolo per la navigazione, per esempio un oggetto galleggiante alla deriva.</span></div>
+        </div>
+
+        <div class="mayday" aria-labelledby="h-mayday">
+          <h3 id="h-mayday">Preparare il messaggio MAYDAY</h3>
+          <p class="muted">Compilate i campi: il testo da leggere sul canale 16 si aggiorna da solo. Meglio prepararlo in porto che cercarlo in piena emergenza.</p>
+          <div class="fields">
+            <div class="field"><label for="m-nom">Nome della barca</label><input type="text" id="m-nom" value="Alizé" autocomplete="off"></div>
+            <div class="field"><label for="m-indic">Nominativo internazionale o MMSI (facoltativo)</label><input type="text" id="m-indic" value="" autocomplete="off"></div>
+            <div class="field wide"><label for="m-pos">Posizione</label><input type="text" id="m-pos" value="47° 35' N, 003° 05' W" autocomplete="off"></div>
+            <div class="field"><label for="m-nature">Natura del pericolo</label>
+              <select id="m-nature">
+                <option>via d'acqua</option><option>incendio a bordo</option><option>uomo a mare</option><option>incaglio</option><option>scuffia</option><option>ferito grave a bordo</option>
+              </select>
+            </div>
+            <div class="field"><label for="m-pers">Persone a bordo</label><input type="number" id="m-pers" value="3" min="1" max="99"></div>
+            <div class="field wide"><label for="m-aide">Assistenza richiesta</label><input type="text" id="m-aide" value="assistenza immediata" autocomplete="off"></div>
+          </div>
+          <div class="script" id="script" aria-live="polite"></div>
+          <button class="btn" type="button" id="copy-script">Copia il messaggio</button>
+          <p class="muted">Con una VHF dotata di chiamata selettiva digitale (DSC), inviate prima l'allarme di pericolo, poi leggete il messaggio una decina di secondi dopo. Un falso allarme si annulla subito, sullo stesso canale. Ogni uso improprio del canale 16 è sanzionato.</p>
+        </div>
+      </section>
+
+      <section id="homme" aria-labelledby="h-homme">
+        <span class="kicker">Reagire</span>
+        <h2 id="h-homme">Uomo a mare</h2>
+        <p>I primi minuti decidono tutto. In ordine:</p>
+        <ol class="steps">
+          <li><b>Gridare</b> «Uomo a mare!» per allertare tutto l'equipaggio.</li>
+          <li><b>Lanciare</b> il salvagente e tutto ciò che galleggia per aiutare la persona e segnare la scia.</li>
+          <li><b>Designare un osservatore</b> che non la perda mai di vista e la indichi col braccio fino al recupero.</li>
+          <li><b>Allertare</b>: MAYDAY sul canale 16 della VHF, o il 1530 in Italia (196 in Francia).</li>
+          <li><b>Tornare</b> verso la persona, avvicinandosi da sottovento, motore in folle nell'avvicinamento finale.</li>
+          <li><b>Recuperarla</b> a bordo: spesso è la parte più difficile. Prevedete prima come farlo.</li>
+        </ol>
+        <div class="callout"><p><b>Meglio non cadere</b>: giubbotto indossato, lifeline agganciata con mare formato o di notte, una mano per sé e una per la barca.</p></div>
+      </section>
+
+      <section id="froid" aria-labelledby="h-froid">
+        <span class="kicker">Sopravvivere</span>
+        <h2 id="h-froid">In acqua fredda: la regola 1-10-1</h2>
+        <p>Un riferimento da ricordare, non un cronometro: i tempi reali variano molto da una persona all'altra e secondo la temperatura dell'acqua.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Riferimento</th><th>Cosa succede</th><th>Cosa fare</th></tr></thead>
+            <tbody>
+              <tr><td class="n">1 minuto</td><td>Shock da freddo: inspirazione profonda riflessa, respiro affannoso</td><td>Tenere la testa fuori dall'acqua, riprendere fiato, non agitarsi</td></tr>
+              <tr><td class="n">10 minuti</td><td>Movimenti utili prima che dita, braccia e gambe cedano</td><td>Uscire dall'acqua o aggrapparsi a qualcosa che galleggia</td></tr>
+              <tr><td class="n">1 ora</td><td>Ipotermia fino alla perdita di coscienza</td><td>Posizione fetale (ginocchia contro il petto), o stringersi insieme</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li>Il giubbotto cambia tutto: senza, poche persone resistono più di dieci minuti in acqua fredda.</li>
+          <li>Nuotare per scaldarsi accelera la perdita di calore. Restate fermi se non potete uscire in fretta.</li>
+          <li>Dopo il recupero, maneggiate la persona con delicatezza, toglietele i vestiti bagnati, copritela e fatela visitare: il cuore può cedere nei minuti successivi.</li>
+        </ul>
+      </section>
+
+      <section id="alcool" aria-labelledby="h-alcool">
+        <span class="kicker">Restare lucidi</span>
+        <h2 id="h-alcool">Alcol: zero al timone</h2>
+        <p>Sole, vento, stanchezza e movimento della barca amplificano gli effetti dell'alcol. Chi è al timone non beve.</p>
+        <p>In Francia, da un decreto del 5 giugno 2026, condurre un'unità da diporto a motore in stato di ubriachezza manifesta è un reato, secondo la stampa nautica. I tassi citati variano secondo le fonti: fate riferimento al testo ufficiale su Légifrance, o alla normativa del vostro paese.</p>
+      </section>
+
+      <section id="sources" aria-labelledby="h-sources">
+        <span class="kicker">Per approfondire</span>
+        <h2 id="h-sources">Fonti (in francese, salvo indicazione)</h2>
+        <ol class="sources">
+          <li><a href="https://www.guardiacostiera.gov.it/" target="_blank" rel="noopener">Guardia Costiera (Italia, in italiano)</a></li>
+          <li><a href="https://www.mer.gouv.fr/comment-alerter-les-secours-en-mer" target="_blank" rel="noopener">Ministero del Mare francese: come allertare i soccorsi in mare</a></li>
+          <li><a href="https://mer.gouv.fr/gestes-et-conseils-la-radio-vhf-un-outil-pour-ameliorer-sa-securite" target="_blank" rel="noopener">Ministero del Mare francese: la radio VHF, uno strumento per la sicurezza</a></li>
+          <li><a href="https://www.mer.gouv.fr/le-materiel-darmement-et-de-securite-et-les-limites-dutilisation" target="_blank" rel="noopener">Ministero del Mare francese: dotazioni di sicurezza (division 240)</a></li>
+          <li><a href="https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Guide_marine_octobre2022.pdf" target="_blank" rel="noopener">Météo-France: guida marina</a></li>
+          <li><a href="https://figaronautisme.meteoconsult.fr/actus-nautisme-lifestyle/2024-06-15/63965-les-conseils-de-la-snsm-en-mer-portez-toujours-votre-gilet-de-sauvetage" target="_blank" rel="noopener">Consigli della SNSM: indossate sempre il giubbotto di salvataggio</a></li>
+          <li><a href="https://figaronautisme.meteoconsult.fr/actus-nautisme-lifestyle/2024-08-11/63974-les-conseils-de-la-snsm-eviter-de-tomber-a-l-eau-recuperer-un-homme-a-la-mer" target="_blank" rel="noopener">Consigli della SNSM: evitare di cadere in acqua, recuperare un uomo a mare</a></li>
+          <li><a href="https://www.bateaux.com/article/26156/mayday-pan-pan-message-de-detresse-utiliser" target="_blank" rel="noopener">Bateaux.com: MAYDAY, PAN PAN, quale messaggio usare</a></li>
+          <li><a href="https://csbc.ca/1-10-1-principle/" target="_blank" rel="noopener">Canadian Safe Boating Council: il principio 1-10-1 (in inglese)</a></li>
+          <li><a href="https://www.actunautique.com/2026/06/alcool-en-mer-vitesse-permis-bateau-ce-qui-change-pour-les-plaisanciers-depuis-le-5-juin-2026.html" target="_blank" rel="noopener">Actunautique: alcol in mare, cosa cambia dal 5 giugno 2026</a></li>
+        </ol>
+      </section>
+    </div>
+
+    <script>
+    (() => {
+      // Copia dei numeri e del messaggio; altrimenti selezione del testo.
+      function copyText(text, button) {
+        const done = () => { const old = button.textContent; button.textContent = "Copiato"; setTimeout(() => { button.textContent = old; }, 1500); };
+        const fallback = () => {
+          const target = button.dataset.copy ? button.parentElement.querySelector(".value") : document.getElementById("script");
+          const range = document.createRange(); range.selectNodeContents(target);
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          button.textContent = "Selezionato";
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+          else fallback();
+        } catch (e) { fallback(); }
+      }
+      document.querySelectorAll("#securite .copy").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, b)));
+
+      // Messaggio MAYDAY.
+      const ids = ["m-nom", "m-indic", "m-pos", "m-nature", "m-pers", "m-aide"];
+      const el = Object.fromEntries(ids.map(i => [i, document.getElementById(i)]));
+      const script = document.getElementById("script");
+      function val(i, fallback) { const v = (el[i].value || "").trim(); return v || fallback; }
+      function build() {
+        const nom = val("m-nom", "[nome della barca]");
+        const indic = (el["m-indic"].value || "").trim();
+        const ident = indic ? `${nom}, ${indic}` : nom;
+        const lines = [
+          ["k", "MAYDAY, MAYDAY, MAYDAY"],
+          ["", `Qui ${nom}, ${nom}, ${nom}${indic ? ", " + indic : ""}`],
+          ["k", "MAYDAY"],
+          ["", ident],
+          ["", `La mia posizione: ${val("m-pos", "[latitudine, longitudine]")}`],
+          ["", `Natura del pericolo: ${val("m-nature", "[natura]")}`],
+          ["", `Persone a bordo: ${val("m-pers", "[numero]")}`],
+          ["", `Richiedo: ${val("m-aide", "[assistenza]")}`],
+          ["", "Passo."]
+        ];
+        script.replaceChildren(...lines.flatMap(([cls, text], i) => {
+          const span = document.createElement("span"); if (cls) span.className = cls; span.textContent = text;
+          return i < lines.length - 1 ? [span, document.createTextNode("\n")] : [span];
+        }));
+      }
+      ids.forEach(i => el[i].addEventListener("input", build));
+      build();
+      const copyScript = document.getElementById("copy-script");
+      copyScript.addEventListener("click", () => copyText(script.textContent, copyScript));
+
+      // Lista di partenza, salvata solo in questo browser.
+      const KEY = "nautilink-checklist";
+      const boxes = Array.from(document.querySelectorAll("#checklist input"));
+      const progress = document.getElementById("progress");
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+      function render() {
+        let n = 0;
+        boxes.forEach(b => { b.closest(".check").classList.toggle("done", b.checked); if (b.checked) n++; });
+        progress.textContent = `${n} su ${boxes.length} spuntati`;
+      }
+      boxes.forEach(b => {
+        b.checked = !!saved[b.id];
+        b.addEventListener("change", () => {
+          saved[b.id] = b.checked;
+          try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+          render();
+        });
+      });
+      document.getElementById("reset").addEventListener("click", () => {
+        boxes.forEach(b => { b.checked = false; }); saved = {};
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        render();
+      });
+      render();
+    })();
+    </script>
+  </section>
+  <!-- memo:fin -->
+
+  <section id="faq">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">FAQ</span>
+        <h2>Domande frequenti</h2>
+      </div>
+      <div class="legal">
+        <details class="faq">
+          <summary>NautiLink sostituisce la VHF o un'EPIRB?</summary>
+          <p>No: non sostituisce né le dotazioni di sicurezza obbligatorie né le procedure ufficiali di allarme (<a href="#avertissement">avvertenza</a>).</p>
+        </details>
+        <details class="faq">
+          <summary>Serve una connessione Internet in mare?</summary>
+          <p>No: vedete <a href="#hors-ligne">Funziona senza Internet</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>L'iPhone invia SMS?</summary>
+          <p>Sì, con il vostro consenso: iOS vieta l'invio automatico, quindi l'iPhone apre l'SMS precompilato (SOS, inizio, fine, posizioni inviate a mano, note, incidenti, inviti) e voi toccate «Invia». Le posizioni automatiche passano da Internet. Per l'SOS, l'inizio e la fine, NautiLink invia anche l'SMS dal suo server agli amici che il telefono non ha raggiunto.</p>
+        </details>
+        <details class="faq">
+          <summary>Ogni quanto viene inviata la mia posizione?</summary>
+          <p>Ogni 5 minuti: vedete <a href="#partage">Posizione condivisa</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Chi vede la mia navigazione?</summary>
+          <p>Le persone che invitate: vedete <a href="#acces">I vostri cari, le vostre regole</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>I miei cari devono pagare per seguirmi?</summary>
+          <p>No: vedete <a href="#tarifs">cosa resta sempre gratuito</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Quanto costa NautiLink?</summary>
+          <p>Vedete <a href="#tarifs">Versione gratuita - abbonamento</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>L'SOS funziona quando la quota gratuita è esaurita?</summary>
+          <p>Sì: vedete <a href="#tarifs">cosa resta sempre gratuito</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Posso avere più barche?</summary>
+          <p>Sì: vedete <a href="#bateaux">Più barche</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Dove posso installare NautiLink?</summary>
+          <p>Vedete <a href="#installer">Installare</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="a-propos">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Chi siamo</span>
+        <h2>NautiLink</h2>
+      </div>
+      <div class="legal">
+        <p>NautiLink è una soluzione connessa per i diportisti: un'app Android per lo skipper a bordo (posizioni, giornale di bordo, SOS via SMS), un'app iPhone equivalente, con SMS precompilati, e un'app web per seguire, consultare e gestire le navigazioni con i propri cari.</p>
+        <h3>Sponsor</h3>
+        <p>NautiLink è sponsorizzato dalla SRT (<a href="https://srtoulon.fr/" target="_blank" rel="noopener">srtoulon.fr</a>).</p>
+        <h3>Codice sorgente</h3>
+        <p>La specifica, il sito, l'app e il server sono consultabili su <a href="https://github.com/gmoulard/NautiLink">GitHub</a>, solo a titolo informativo: tutti i diritti riservati, nessuna licenza concessa. La versione del sito è indicata a piè di pagina.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="confidentialite" aria-labelledby="h-confidentialite">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Note legali</span>
+        <h2 id="h-confidentialite">Informativa sulla privacy</h2>
+      </div>
+      <div class="legal">
+        <p class="note">Traduzione a titolo informativo. In caso di differenza, prevale la <a href="../#confidentialite" hreflang="fr" lang="fr" data-langue="fr">versione francese</a>.</p>
+        <p>Questa pagina spiega quali dati conserva NautiLink, perché, per quanto tempo, con chi sono condivisi e come esercitare i vostri diritti. Si applica all'app Android, all'app iPhone, all'app web e a questo sito. Aggiornata il 16 dicembre 2026.</p>
+
+        <h3>1. Titolare</h3>
+        <p>NautiLink è pubblicato da Guillaume Moulard, titolare del trattamento dei vostri dati. Per qualsiasi domanda o richiesta sui vostri dati: «Scrivi al team NautiLink» nella guida dell'app, o per e-mail a <a href="mailto:contact@nautilink.org">contact@nautilink.org</a>.</p>
+
+        <h3>2. I dati conservati</h3>
+        <ul>
+          <li><b>Il vostro account</b>: nome, indirizzo e-mail, password (conservata in forma non rileggibile), numero di telefono se lo fornite, lingua, impostazioni delle notifiche, data di accettazione dell'avvertenza beta. Se accedete con Google o Apple: l'identificativo che quel servizio assegna al vostro account.</li>
+          <li><b>Le vostre barche</b>: i loro dati (nome, tipo, lunghezza, larghezza, immatricolazione, porto di stazionamento, foto, caratteristiche).</li>
+          <li><b>Le vostre navigazioni</b>: destinazione, persone a bordo, skipper, orari, posizioni inviate dal telefono durante la navigazione, e il nome del luogo più vicino a ogni posizione.</li>
+          <li><b>Il vostro giornale di bordo</b>: note, foto, note vocali, incidenti.</li>
+          <li><b>Il forum dell'app web</b>: i vostri argomenti e messaggi, le loro foto (ridotte e senza posizione GPS, apparecchio né data di scatto) e la vostra valutazione dell'app. Ogni messaggio è copiato per e-mail al team NautiLink, con il vostro nome e indirizzo e-mail.</li>
+          <li><b>I vostri allarmi SOS</b>: ora, posizione, problema indicato, persone a bordo, persone avvisate.</li>
+          <li><b>I vostri amici</b>: nome, indirizzo e-mail e numero di telefono delle persone che aggiungete, gli inviti inviati e gli accessi concessi. Una persona aggiunta senza account NautiLink riceve solo i messaggi che decidete di inviarle.</li>
+          <li><b>Il vostro abbonamento</b>: date di inizio e fine, e modalità di pagamento. Il pagamento stesso passa da Google Play, App Store o Stripe: NautiLink non vede mai la vostra carta bancaria.</li>
+          <li><b>Dati tecnici</b>: i telefoni collegati al vostro account (modello, versione dell'app, token usato per inviarvi le notifiche), le sessioni di accesso e i log tecnici del server.</li>
+        </ul>
+        <p>NautiLink non legge la rubrica del vostro telefono: gli amici si inseriscono a mano. La vostra posizione è rilevata solo durante una navigazione che avete avviato, o per un allarme SOS.</p>
+
+        <h3>3. Perché</h3>
+        <p>Questi dati servono solo a far funzionare NautiLink: seguire le vostre navigazioni, condividerle con gli amici invitati, avvisarli in caso di SOS, tenere il giornale di bordo, conteggiare il tempo gratuito e l'abbonamento, permettervi di accedere da più dispositivi e garantire la sicurezza del servizio. Sono trattati per fornire il servizio che chiedete creando un account (esecuzione di un contratto) e, per i log tecnici e i dati dei vostri amici, per il legittimo interesse di far funzionare e proteggere il servizio.</p>
+        <p><b>Niente pubblicità, niente rivendita.</b> NautiLink non mostra pubblicità, non vende né affitta i vostri dati, non li usa per profilazione e non usa alcuno strumento di misurazione dell'audience o di tracciamento.</p>
+
+        <h3>4. Dove sono i dati e con chi sono condivisi</h3>
+        <p>Il server di NautiLink è gestito direttamente dall'editore, su un Raspberry Pi sotto pi-appliance, e non da un fornitore di hosting. Alcune funzioni passano da altri servizi, che ricevono solo ciò che serve loro:</p>
+        <ul>
+          <li><b>Météo-France</b>: il server chiede il meteo del luogo della navigazione (una posizione, senza il vostro nome).</li>
+          <li><b>OpenStreetMap</b>: il server chiede il nome del luogo più vicino a una posizione (geocodifica); le mappe di base OpenStreetMap e i segnalamenti OpenSeaMap sono caricati dal vostro dispositivo quando mostra una mappa, e dal server per la mappa PDF.</li>
+          <li><b>Google e Apple</b>: per l'accesso «con Google» o «con Apple» se lo scegliete, per le notifiche inviate ai telefoni e per l'acquisto dell'abbonamento su Google Play o sull'App Store.</li>
+          <li><b>Stripe</b>: per l'acquisto dell'abbonamento sul web.</li>
+          <li><b>Il vostro operatore mobile</b>: gli SMS di navigazione e di SOS inviati dal telefono partono come gli altri vostri SMS.</li>
+          <li><b>Octopush</b> (fornitore di SMS, in Francia): quando il telefono non l'ha inviato, il server gli consegna l'SMS di SOS, di ritardo, di inizio e di fine navigazione; Octopush riceve allora i numeri dei vostri amici e il testo del messaggio, compresa la vostra posizione.</li>
+          <li><b>Il servizio di invio e-mail</b> usato dal server, per le e-mail inviate a voi e ai vostri amici.</li>
+          <li><b>Google Fonts</b>: questo sito carica i suoi caratteri da Google.</li>
+        </ul>
+        <p>Questi servizi applicano le proprie regole sulla privacy. Il sito e l'app web non installano cookie di tracciamento: solo il cookie della sessione di accesso all'app web.</p>
+
+        <h3>5. Per quanto tempo</h3>
+        <ul>
+          <li><b>Account</b>: finché lo conservate; potete eliminarlo in qualsiasi momento (punto 7).</li>
+          <li><b>Navigazioni, posizioni, giornali di bordo, foto e note vocali</b>: senza limiti di tempo, finché non le eliminate. Una navigazione eliminata resta 30 giorni nel cestino, dove potete ripristinarla, poi è cancellata definitivamente.</li>
+          <li><b>Log tecnici</b> del server: 1 anno.</li>
+          <li><b>Registro delle azioni di amministrazione</b>: una settimana.</li>
+          <li><b>Contatori di attività</b> (numero di richieste di ogni account al giorno): 1 anno; <b>cronologia delle azioni</b> di ogni account: 30 giorni.</li>
+          <li><b>Forum</b>: argomenti, messaggi e foto finché il loro autore non li elimina; all'eliminazione dell'account, i suoi messaggi restano, senza autore, e la sua valutazione è cancellata.</li>
+          <li><b>Backup</b>: un backup al giorno, conservato 30 giorni. I dati eliminati spariscono quindi dai backup al più tardi 30 giorni dopo.</li>
+        </ul>
+
+        <h3>6. I vostri diritti</h3>
+        <p>Potete in qualsiasi momento accedere ai vostri dati, rettificarli, farli cancellare, limitarne l'uso, opporvi al trattamento e recuperarli per portarli altrove (diritti del Regolamento generale sulla protezione dei dati, GDPR). Molti li esercitate da soli: modificate account, barche e amici nell'app o nell'app web, esportate ogni navigazione in PDF, CSV o YAML dalla sua pagina nell'app web, tutti i dati dell'account (file JSON) e le tracce (file GPX) da «Il mio account» nell'app web, ed eliminate voi stessi navigazioni o account. Per il resto, scrivete al team NautiLink (punto 1). Un amico che avete aggiunto può anche chiedere di essere rimosso.</p>
+        <p>Se ritenete che i vostri diritti non siano rispettati, potete presentare un reclamo alla CNIL, l'autorità francese per la protezione dei dati (<a href="https://www.cnil.fr/" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+        <h3>7. Eliminare l'account</h3>
+        <p>Nell'app («Aiuto», poi «Elimina il mio account») o in «Il mio account» nell'app web, dopo conferma e password (account creato con Google o Apple: accedendo di nuovo). L'eliminazione è immediata e definitiva: account, barche, navigazioni, giornali di bordo, foto, note vocali, allarmi SOS, amici, accessi concessi e ricevuti, telefoni e sessioni sono cancellati, e i vostri amici non vedono più le vostre navigazioni. L'abbonamento è perso, senza rimborso. Un'e-mail conferma l'eliminazione. I backup del server ne sono ripuliti entro 30 giorni.</p>
+
+        <h3>8. Modifiche</h3>
+        <p>Se questa informativa cambia, la nuova versione è pubblicata su questa pagina, con la sua data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- memo:debut -->
+  <section id="avertissement" aria-labelledby="h-avertissement">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Note legali</span>
+        <h2 id="h-avertissement">Avvertenza: versione beta e responsabilità</h2>
+      </div>
+      <div class="legal">
+        <p class="note">In caso di pericolo, allertate prima i soccorsi sul <b>canale 16 della VHF</b>, chiamando il <b>1530</b> (Guardia Costiera, Italia), il <b>196</b> (Francia) o il <b>112</b>. NautiLink non sostituisce questi mezzi.</p>
+
+        <h3>1. Versione beta</h3>
+        <p>NautiLink è attualmente proposto in versione beta, cioè in fase di test. Le sue funzioni (tracciamento della posizione, invio di SMS ed e-mail, allarmi SOS, giornale di bordo) possono presentare errori, ritardi o interruzioni, dovuti in particolare alla copertura della rete mobile, all'accesso a Internet, alla ricezione GPS, o allo stato o alle impostazioni del telefono. La continuità e l'esattezza del servizio non sono garantite durante questa fase.</p>
+
+        <h3>2. NautiLink non è una dotazione di sicurezza</h3>
+        <p>NautiLink non è una dotazione di sicurezza ai sensi della normativa marittima. Non sostituisce né le dotazioni di sicurezza obbligatorie (radio VHF, mezzi di segnalazione, EPIRB, ecc.) né le procedure ufficiali di allarme. In caso di pericolo, allertate prima i soccorsi sul canale 16 della VHF, chiamando il 1530, il 196 o il 112. Un allarme inviato da NautiLink, o il mancato invio, non può essere considerato un allarme ai soccorsi.</p>
+
+        <h3>3. Responsabilità dello skipper</h3>
+        <p>Lo skipper resta il solo responsabile della condotta dell'unità, della sicurezza delle persone a bordo, della preparazione della navigazione e del rispetto della normativa in vigore.</p>
+
+        <h3>4. Limitazione di responsabilità</h3>
+        <p>Nella misura massima consentita dalla legge, l'editore di NautiLink non può essere ritenuto responsabile dei danni indiretti derivanti da un malfunzionamento, un'interruzione o un'indisponibilità del servizio, o da un uso dell'app non conforme al suo scopo o a questa avvertenza.</p>
+        <p>Questa limitazione non si applica ai danni alla persona, né in caso di colpa grave o dolo dell'editore. Non priva l'utente consumatore dei diritti che la legge gli riconosce, in particolare il Codice del consumo francese, ai quali non si può rinunciare.</p>
+
+        <h3>5. Informazioni del promemoria sicurezza in mare</h3>
+        <p>Le informazioni del <a href="#securite">promemoria sicurezza in mare</a> sono fornite a titolo indicativo e non sostituiscono né la normativa in vigore, né una formazione alla sicurezza in mare, né la patente nautica.</p>
+        <p>Traduzione a titolo informativo; in caso di differenza, prevale la versione francese.</p>
+      </div>
+    </div>
+  </section>
+  <!-- memo:fin -->
+</main>
+
+
+<div class="wrap notice">
+  <div class="beta" role="note">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/></svg>
+    <p>NautiLink è una versione beta e non è una dotazione di sicurezza: non sostituisce né le dotazioni di sicurezza obbligatorie né le procedure ufficiali di allarme. <a href="#avertissement">Leggete l'avvertenza</a><b>In caso di pericolo: canale 16 della VHF, 1530 o 112.</b></p>
+  </div>
+  <aside class="sponsor" aria-label="Sponsor">
+    <img src="../assets/sponsor-srt.png" alt="Guidone della SRT" width="71" height="48">
+    <p>Sponsorizzato<br>dalla <a href="https://srtoulon.fr/" target="_blank" rel="noopener">SRT</a></p>
+  </aside>
+</div>
+
+<div class="waves" aria-hidden="true">
+  <svg viewBox="0 0 1200 70" preserveAspectRatio="none" focusable="false">
+    <path class="wave-1" d="M0 30 C150 5 300 5 450 25 S750 50 900 28 S1100 5 1200 20 V70 H0Z"/>
+    <path class="wave-2" d="M0 45 C200 22 350 30 500 42 S800 60 950 40 S1120 28 1200 38 V70 H0Z"/>
+    <path class="wave-3" d="M0 58 C180 45 380 50 560 58 S880 70 1040 56 S1150 50 1200 54 V70 H0Z"/>
+  </svg>
+</div>
+<footer>
+  <div class="wrap">
+    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Home</a> · <a href="#avertissement">Avvertenza</a> · <a href="#confidentialite">Privacy</a> · @@LANGUES_PIED@@ · <a href="https://github.com/gmoulard/NautiLink">Codice sorgente su GitHub</a></p>
+    <p class="commit">Tutti i diritti riservati · <a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a> · V@VERSION@ · build @BUILD@ · commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT@">@COMMIT_COURT@</a></p>
+  </div>
+</footer>
+
+<script>
+// Menu: il link della sezione visibile è evidenziato durante lo scorrimento (D-192).
+(() => {
+  const liens = Array.from(document.querySelectorAll(".topnav nav a[href^='#']"));
+  const sections = Array.from(document.querySelectorAll(".hero[id], main > section[id]"));
+  const entete = document.querySelector(".topnav");
+  let prevu = false;
+  function marquer() {
+    prevu = false;
+    const haut = (getComputedStyle(entete).position === "sticky" ? entete.offsetHeight : 0) + window.innerHeight / 3;
+    let active = sections[0];
+    for (const s of sections) if (s.getBoundingClientRect().top <= haut) active = s;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) active = sections[sections.length - 1];
+    const cible = "#" + (active.dataset.menu || active.id);
+    liens.forEach(a => { if (a.getAttribute("href") === cible) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  window.addEventListener("scroll", () => { if (!prevu) { prevu = true; requestAnimationFrame(marquer); } }, { passive: true });
+  window.addEventListener("resize", marquer);
+  window.addEventListener("hashchange", marquer);
+  marquer();
+})();
+// Lingua scelta con il link: conservata in questo browser (RG-PRM-09).
+document.querySelectorAll("a[data-langue]").forEach(a => a.addEventListener("click", () => {
+  try { localStorage.setItem("nautilink-langue", a.dataset.langue); } catch (e) {}
+}));
+</script>
+</body>
+</html>

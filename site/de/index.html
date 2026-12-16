@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NautiLink</title>
+<meta name="description" content="NautiLink, der vernetzte Begleiter für Wassersportler: Teilen Sie Ihre Position auf See mit Ihren Angehörigen, führen Sie Ihr Logbuch, senden Sie einen SOS-Alarm. Beta-Version.">
+<link rel="icon" href="../assets/logo-nautilink.png">
+@@ALTERNATES@@
+<!-- Deutsche Fassung von site/index.html (RG-PRM-09, D-356, TODO-8.15): gleiche Abschnitte, gleiche Anker.
+     Die Abschnitte zwischen den Kommentaren « memo:debut » und « memo:fin » (Merkblatt und Hinweis) werden auch
+     von app/outils/copier-memo.sh in site/de/memo.html kopiert: sie dürfen weder von style.css noch von den Bildern der Website abhängen.
+     Sicherheitstexte müssen noch von einer deutschsprachigen Person gegengelesen werden (LOT-46). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../memo.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="#accueil">
+      <img src="../assets/logo-nautilink.png" alt="" width="64" height="64">
+      <span><span class="name">NautiLink<span class="badge">Beta-Version</span></span><span class="sig">Your sea, your safety, your story.</span></span>
+    </a>
+    <nav aria-label="Hauptnavigation">
+      <a class="home" href="#accueil" aria-label="Startseite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></a>
+      <a href="#fonctions">Funktionen</a>
+      <a href="#tarifs">Preise</a>
+      <a href="#faq">FAQ</a>
+      <a href="#securite">Sicherheit auf See</a>
+      <a href="#a-propos">Über uns</a>
+      <a href="#confidentialite">Datenschutz</a>
+      <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Loslegen</a>
+    </nav>
+@@LANGUES@@
+  </div>
+</header>
+
+<section class="hero" id="accueil" aria-labelledby="titre">
+  <div class="wrap">
+    <h1 id="titre"><span>Sicher segeln.</span><span>Törns teilen.</span></h1>
+    <div class="bar" aria-hidden="true"></div>
+    <p class="slogan">Your sea, your safety, your story.</p>
+    <a class="ruban" href="#offre-beta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg><span><b>Beta-Angebot</b>: 10 Jahre Abo kostenlos für die ersten 20 Skipper</span></a>
+    <a class="button large" href="#fonctions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>NautiLink entdecken</a>
+    <!-- Download-Badges (D-322); englische Badges, da keine deutsche Fassung vorliegt -->
+    <div class="badges">
+      <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
+      <a hidden data-app-store href="@APP_STORE@"><img src="../assets/badge-app-store-en.svg" alt="NautiLink im App Store laden" width="161" height="48"></a>
+      <!-- app-store:fin -->
+      <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play"><img src="../assets/badge-google-play-en.png" alt="NautiLink bei Google Play: Teilnahme am Android-Test per E-Mail anfragen" width="161" height="48"></a>
+    </div>
+  </div>
+</section>
+
+<nav class="strip" aria-label="Funktionen von NautiLink">
+  <ul class="wrap">
+    <li><a href="#securite"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 5.4-5.4 1.4 1.4z"/></svg><span>Sicherheit auf See</span></a></li>
+    <li><a href="#partage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm13 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 12c-3.3 0-6 1.6-6 4v2.5h12V16c0-2.4-2.7-4-6-4zm-7.4.9C2.5 13.2 1 14.3 1 16v2.5h3.5V16c0-1.2.4-2.2 1.1-3.1h-1zm14.8 0h-1c.7.9 1.1 1.9 1.1 3.1v2.5H23V16c0-1.7-1.5-2.8-3.6-3.1z"/></svg><span>Teilen mit Ihren Angehörigen</span></a></li>
+    <li><a href="#journal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M5 2h10l5 5v15H5zm9 1.8V8h4.2zM8 11v1.6h9V11zm0 3.5v1.6h9v-1.6zm0 3.5v1.6h6V18z"/></svg><span>Logbuch</span></a></li>
+    <li><a href="#sos"><span class="sos-dot" aria-hidden="true">SOS</span><span>SOS-Alarm</span></a></li>
+    <li><a href="#hors-ligne"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.6a15 15 0 0 1 20 0M5.2 12.1a10.4 10.4 0 0 1 13.6 0M8.6 15.6a5.4 5.4 0 0 1 6.8 0M3 3l18 18"/></g><circle cx="12" cy="19.4" r="1.7"/></svg><span>Funktioniert ohne Internet</span></a></li>
+    <li><a href="#journal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Fotos und Notizen</span></a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="wrap cards">
+    <article class="card prepare">
+      <div class="art" aria-hidden="true"></div>
+      <div class="body">
+        <h2>Bereiten Sie Ihren Törn in Ruhe vor</h2>
+        <p>Notrufnummern, Rettungswesten, Pflichtausrüstung, Wetter, MAYDAY-Meldung, Mensch über Bord: unser Merkblatt für an Bord.</p>
+        <a class="button" href="#securite">Mehr erfahren<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg><span class="visually-hidden">: Merkblatt Sicherheit auf See</span></a>
+      </div>
+    </article>
+    <article class="card simple">
+      <div class="body">
+        <h2>Eine einfache, wirksame App</h2>
+        <ul class="checks">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Teilen Sie Ihre Position mit Ihren Angehörigen, über Internet oder per SMS auf Android</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Senden Sie ein SOS mit Ihrer Position an Ihre Freunde</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Führen Sie Ihr Logbuch, ohne zeitliche Begrenzung</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.3-4.2-4.2 1.4-1.4 2.8 2.8 5.9-5.9 1.4 1.4z"/></svg>Ohne Internet: GPS und SMS funktionieren weiter, der Rest wird gesendet, sobald die Verbindung zurück ist</li>
+        </ul>
+      </div>
+      <div class="art" aria-hidden="true"><img src="../assets/carte-appareils.jpg" alt="" width="242" height="178" loading="lazy"></div>
+    </article>
+  </div>
+
+  <section id="fonctions">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Funktionen</span>
+        <h2>Alles, was den Skipper mit den Menschen verbindet, die ihm wichtig sind</h2>
+        <p class="muted">NautiLink ist Ihr vernetzter Begleiter auf dem Wasser. Ob unter Segel oder unter Motor: Ihre Angehörigen verfolgen Ihre Position, Sie übermitteln Ihre wichtigen Informationen und führen ein vollständiges Logbuch jedes Törns.</p>
+      </div>
+      <div class="features">
+        <div class="feature" id="partage">
+          <h3>Geteilte Position</h3>
+          <p>Ihre Position wird während des Törns alle 5 Minuten gesendet, und auf Wunsch. Ihre Angehörigen verfolgen Ihren Kurs live auf einer Karte.</p>
+        </div>
+        <div class="feature" id="journal">
+          <h3>Logbuch</h3>
+          <p>Schriftliche Notizen, Fotos und Sprachnotizen kommen zum Törn hinzu. Alles bleibt geordnet und verfügbar, ohne zeitliche Begrenzung.</p>
+        </div>
+        <div class="feature sos" id="sos">
+          <h3>SOS-Alarm</h3>
+          <p>Ein roter Knopf, eine Bestätigung, und Ihre Freunde erhalten Ihre Position und die Daten Ihres Bootes. Auf Android per SMS, auch ohne Internet.</p>
+        </div>
+        <div class="feature" id="hors-ligne">
+          <h3>Funktioniert ohne Internet</h3>
+          <p>GPS und SMS hängen nicht vom Internet ab. Auf See aufgezeichnete Positionen werden an den Server gesendet, sobald die Verbindung zurück ist.</p>
+        </div>
+        <div class="feature" id="acces">
+          <h3>Ihre Angehörigen, Ihre Regeln</h3>
+          <p>Sie laden ein, wen Sie möchten, für einen Törn oder für alle. Sie entziehen einen Zugang im Handumdrehen.</p>
+        </div>
+        <div class="feature" id="bateaux">
+          <h3>Mehrere Boote</h3>
+          <p>Ein Konto, mehrere Boote, jedes mit seinen Daten: Typ, Länge, Breite, Kennzeichen, Heimathafen, technische Daten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comment" data-menu="fonctions">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">So funktioniert es</span>
+        <h2>Ein Skipper an Bord, Freunde an Land</h2>
+        <p class="muted">Jeder kann das eine oder das andere sein: Skipper, wenn er mit seinem Boot hinausfährt, Freund, wenn er das eines anderen im Blick behält.</p>
+      </div>
+      <div class="roles">
+        <div class="role nav">
+          <h3>Der Skipper, auf seinem Telefon</h3>
+          <ol>
+            <li>Er tippt auf „Törn starten“: seine Positionen werden alle 5 Minuten gesendet.</li>
+            <li>Positionen, Notizen und Fotos werden im Lauf des Törns gesendet.</li>
+            <li>Wenn etwas schiefgeht, sendet er das SOS.</li>
+            <li>Zurück im Hafen archiviert „Törn beenden“ das Logbuch.</li>
+          </ol>
+        </div>
+        <div class="role follow">
+          <h3>Der Freund, in der Web-App oder auf seinem iPhone</h3>
+          <ol>
+            <li>Er erhält eine Einladung und legt sein Konto an.</li>
+            <li>Er sieht die letzte Position, den Track und das Logbuch, live.</li>
+            <li>Er wird per E-Mail benachrichtigt, wenn der Törn beginnt und im SOS-Fall.</li>
+            <li>Er findet die vergangenen Törns, auf die er Zugriff hat.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="installer">
+    <div class="wrap" id="application">
+      <div class="head">
+        <span class="kicker">Installieren</span>
+        <h2>Im Web, auf dem iPhone und auf Android</h2>
+        <p class="muted">Die mobile App NautiLink ist im App Store für das iPhone; die Android-Version ist im geschlossenen Test bei Google Play. NautiLink ist in der Beta-Phase und entwickelt sich weiter: Die Web-App ist mit dem Produktionsserver verbunden (Ihr Konto, Ihre Boote, Ihre Törns). Die Apps gibt es vorerst auf Französisch und Englisch.</p>
+      </div>
+      <div class="debut">
+        <h3>Zum Start drei Schritte</h3>
+        <ol>
+          <li><b>Legen Sie Ihr Konto an.</b> Melden Sie sich in der <a href="https://app.nautilink.org/">Web-App</a> oder in der App auf Ihrem Telefon an.</li>
+          <li><b>Legen Sie das Konto Ihres Freundes an.</b> Er ist es, der Ihre Törns sehen wird.</li>
+          <li><b>Leinen los.</b> Die Meldungen zu Ihrem Törn werden laufend gesendet.</li>
+        </ol>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="titre-badge">
+            <h3>Web-App</h3>
+            <a class="store-badge" href="https://app.nautilink.org/"><img src="../assets/badge-web-en.svg" alt="Web-App öffnen" width="161" height="48"></a>
+          </div>
+          <p>Legen Sie Ihr Konto an und verfolgen Sie Ihre Törns in einem Webbrowser.</p>
+          <!-- production server, filled in by .github/workflows/vitrine.yml (D-207) -->
+          <p class="muted commit">Produktionsserver V@VERSION_SERVEUR@, Build @BUILD_SERVEUR@, gebaut aus Commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT_SERVEUR@">@COMMIT_SERVEUR_COURT@</a>.</p>
+        </div>
+        <div class="feature">
+          <div class="titre-badge">
+            <h3>iPhone</h3>
+            <!-- app-store:debut : shown when site/app-store.txt gives the App Store address (D-194), removed otherwise -->
+            <a hidden data-app-store class="store-badge" href="@APP_STORE@"><img src="../assets/badge-app-store-en.svg" alt="Im App Store laden" width="161" height="48"></a>
+            <!-- app-store:fin -->
+          </div>
+          <p>Die iPhone-App ist im App Store.</p>
+        </div>
+        <div class="feature">
+          <div class="titre-badge">
+            <h3>Android</h3>
+            <a class="store-badge" href="https://nautilink.org/de/#installer"><img src="../assets/badge-google-play-en.png" alt="Bei Google Play installieren" width="161" height="48"></a>
+          </div>
+          <p>Die Android-App ist im geschlossenen Test bei Google Play. Google verlangt 12 Tester über 14 Tage, bevor sie für alle geöffnet wird: Machen Sie beim Test mit.</p>
+          <ol>
+            <li>Schreiben Sie an <a href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">contact@nautilink.org</a>, Betreff „Android test“, mit der Gmail-Adresse Ihres Telefons: Sie wird in die Testerliste aufgenommen.</li>
+            <li>Auf dem Telefon mit diesem Gmail-Konto <a href="https://nautilink.org/de/#installer">Tester werden</a>.</li>
+            <li>NautiLink über <a href="https://nautilink.org/de/#installer">seine Google-Play-Seite</a> installieren.</li>
+          </ol>
+          <p><a class="button" href="mailto:contact@nautilink.org?subject=Android%20test%20on%20Google%20Play">Android-Test anfragen</a></p>
+          <p><a class="button" href="https://nautilink.org/de/#installer">Tester werden</a></p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="legal" id="version">
+          <span class="kicker">Produktion (Beta)</span>
+          <h3>Was diese Version kann</h3>
+          <p>Legen Sie Ihr Konto in der App oder in der <a href="https://app.nautilink.org/">Web-App</a> an und melden Sie sich dann auf Ihrem Telefon an: Es wird mit Ihren Booten verknüpft.</p>
+          <ul>
+            <li>Konto, Anmeldung, Datenblätter Ihrer Boote (anlegen, ändern, Foto) und Verknüpfung des Telefons;</li>
+            <li>Start eines Törns (Ziel als Text oder auf der Karte, Personen an Bord, benachrichtigte Personen, „Person hinzufügen“), automatische Positionen bei ausgeschaltetem Bildschirm, Position, NOTIZ, Foto, Sprache, Ende des Törns;</li>
+            <li>SMS über die SIM-Karte auf Android, automatisch gesendet, sobald das Senden von SMS erlaubt ist: SOS, Positionen, Notizen, Fotos (mit Link, und die MMS vorausgefüllt, wenn Sie möchten), Sprachnotizen, Start, Ende und Einladungen; ohne Erlaubnis öffnen sie sich vorausgefüllt in der Nachrichten-App;</li>
+            <li>SOS-Alarm: E-Mails vom Server, SOS-SMS vom Android-Telefon, auf dem iPhone vorausgefüllt (Sie tippen auf „Senden“), und vom Server an die Freunde, die das Telefon nicht erreicht hat;</li>
+            <li>ein Nachweis für Sie: Sie erhalten eine Kopie der SMS (Android) und E-Mails an Ihre Freunde, und am Ende des Törns das vollständige Protokoll per E-Mail;</li>
+            <li>„Meine Freunde“, Einladungen, Einstellungen, Sprache, Verlauf der SOS-Alarme;</li>
+            <li>die Törns Ihrer Freunde unter „Logbuch“, „Meine Freunde auf See“: Törnseite mit Karte, Logbuch, Fotos und Sprachnotizen.</li>
+          </ul>
+          <p class="note">Noch nicht verfügbar: Anmeldung mit Apple in der Web-App, Push-Benachrichtigungen, Kauf des Abos. Ohne Netz bleiben die Meldungen auf dem Telefon und werden gesendet, wenn das Netz zurück ist.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="offre-beta" data-menu="tarifs" aria-labelledby="h-offre-beta">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Beta-Angebot · 20 Plätze</span>
+        <h2 id="h-offre-beta">Testen Sie NautiLink: Ihr 10-Jahres-Abo ist kostenlos</h2>
+        <p class="muted">Die ersten 20 Skipper, die an der Beta teilnehmen, erhalten das NautiLink-Abo (15 €, 10 Jahre unbegrenztes Fahren), ohne etwas zu bezahlen. Es bleibt nach der Beta gültig.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <span class="kicker">Was Sie erhalten</span>
+          <span class="big">10 Jahre</span>
+          <p>kostenloses Abo: fahren Sie ohne Zeitbegrenzung, mit Positionsteilung, Törnprotokoll, Wetter und SOS-Alarm.</p>
+          <p class="muted">Ein Angebot pro Konto, für das Konto, das fährt. Die Törns Ihrer Angehörigen zu verfolgen bleibt für alle kostenlos.</p>
+        </div>
+        <div class="feature">
+          <span class="kicker">So machen Sie mit</span>
+          <ol class="steps">
+            <li><a href="#installer">Öffnen Sie NautiLink</a>: die Web-App oder die App auf Ihrem iPhone, im App Store (Android: im Test bei Google Play, <a href="#installer">Teilnahme anfragen</a>).</li>
+            <li>Legen Sie in der App Ihr Konto an und bestätigen Sie Ihre E-Mail-Adresse.</li>
+            <li>Schreiben Sie an <a href="mailto:contact@nautilink.org?subject=Offre%20b%C3%AAta">contact@nautilink.org</a>, Betreff „Offre bêta“, mit der E-Mail-Adresse Ihres Kontos.</li>
+            <li>Sie erhalten eine Antwort, sobald das Abo Ihrem Konto hinzugefügt ist.</li>
+          </ol>
+        </div>
+        <div class="feature">
+          <span class="kicker">Im Gegenzug</span>
+          <ul class="free">
+            <li>Fahren Sie mit der mobilen App, unter realen Bedingungen.</li>
+            <li>Berichten Sie uns von Problemen und Ideen, per E-Mail oder auf <a href="https://github.com/gmoulard/NautiLink/issues" target="_blank" rel="noopener">GitHub</a>.</li>
+          </ul>
+          <p class="muted">Das ist alles: keine Mindestverpflichtung, keine Zahlung.</p>
+        </div>
+      </div>
+      <p class="note">Die Plätze werden in der Reihenfolge des Eingangs der E-Mails vergeben. NautiLink ist in der Beta-Phase und keine Sicherheitsausrüstung: <a href="#avertissement">Hinweis lesen</a>.</p>
+    </div>
+  </section>
+
+  <section id="tarifs">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Kostenlose Version - Abo</span>
+        <h2>Kostenlos fahren, oder ohne Grenzen</h2>
+        <p class="muted">NautiLink ist kostenlos zum Ausprobieren und für gelegentliche Törns. Nur Fahrzeit über das kostenlose Kontingent hinaus erfordert ein Abo. Angehörige verfolgen und den eigenen Verlauf ansehen ist immer kostenlos.</p>
+      </div>
+      <div class="quota">
+        <div class="feature">
+          <span class="kicker">Kostenlose Version</span>
+          <span class="big">24 h</span>
+          <p>Fahrzeit insgesamt in den letzten 7 gleitenden Tagen, pro Konto, alle Boote zusammen.</p>
+          <p class="muted">Jede genutzte Minute wird 7 Tage später wieder verfügbar. Es gibt keine Rücksetzung zu einem festen Datum.</p>
+        </div>
+        <div class="feature">
+          <span class="kicker">Abo</span>
+          <span class="big">Unbegrenzt</span>
+          <p>Ein einziger Tarif: 15 € einmalig, für 10 Jahre, der die Fahrzeitgrenze Ihres Kontos aufhebt.</p>
+          <p class="muted">Keine Testphase: Die kostenlose Version dient dazu. Keine automatische Verlängerung: Nach 10 Jahren kehren Sie zur kostenlosen Version zurück. Kauf bei Google Play, im App Store oder auf der Website (Bankkarte); ein Abo, überall anerkannt.</p>
+        </div>
+      </div>
+      <div class="stack">
+        <p class="note">Während der Beta wird keine Zahlung verlangt. <a href="#offre-beta">Beta-Angebot</a>: Das 10-Jahres-Abo ist für die ersten 20 Skipper kostenlos.</p>
+        <div class="legal">
+          <span class="kicker">Gut zu wissen</span>
+          <h3>Was immer kostenlos bleibt</h3>
+          <ul class="free">
+            <li>Den Törn eines Angehörigen verfolgen: kostenlos, ohne Zeitbegrenzung.</li>
+            <li>Ihre Törns, Tracks, Fotos, Notizen und Logbücher ansehen: kostenlos, für immer.</li>
+            <li>Ein SOS senden: immer möglich, ob das Kontingent aufgebraucht ist oder nicht.</li>
+          </ul>
+
+          <h3>Wenn das kostenlose Kontingent aufgebraucht ist</h3>
+          <ul class="free">
+            <li><b>Vor dem Ablegen</b>: Sie können keinen neuen Törn starten. Sie können ein Abo abschließen oder warten, bis wieder Minuten verfügbar sind; die App sagt Ihnen, wann.</li>
+            <li><b>Während eines Törns</b>: er läuft höchstens 24 Stunden weiter. Sie werden benachrichtigt, wenn das Kontingent aufgebraucht ist, und erneut eine Stunde vor dem automatischen Abschluss, der entfällt, wenn Sie in der Zwischenzeit ein Abo abschließen.</li>
+          </ul>
+
+          <h3>Wo sehe ich mein Kontingent?</h3>
+          <p>Tippen Sie in der App unten auf dem Startbildschirm auf „Kostenlose Version“ (oder „Abonnenten-Version“): Der Bildschirm „Kontingent und Abo“ zeigt die genutzte Zeit, die verfügbare Zeit und die nächsten zurückkommenden Minuten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- memo:debut -->
+  <section id="securite" class="memo" aria-labelledby="h-securite">
+    <div class="band">
+      <div class="wrap narrow">
+        <span class="eyebrow">NautiLink · für an Bord <a class="badge" href="#avertissement">Beta-Version</a></span>
+        <h2 id="h-securite">Merkblatt Sicherheit auf See</h2>
+        <p class="lede">Die Handgriffe und Nummern, die vor dem Ablegen und im Ernstfall zählen. Auf See bleibt das UKW-Funkgerät der erste Reflex.</p>
+        <div class="numbers">
+          <div class="num primary">
+            <span class="label">Auf See · UKW</span>
+            <span class="value">Kanal 16</span>
+            <span class="when">Erreicht direkt die Seenotleitung Ihres Gebiets (in Deutschland MRCC Bremen, Bremen Rescue) und Schiffe in der Nähe.</span>
+          </div>
+          <div class="num">
+            <span class="label">Telefon · DGzRS / MRCC Bremen (Deutschland)</span>
+            <span class="value" id="n-pays">+49 421 53 68 70</span>
+            <span class="when">Seenotleitung Bremen, rund um die Uhr. Aus deutschen Mobilfunknetzen in Küstennähe auch 124 124 (SEENOTRUF), ohne Vorwahl.</span>
+            <button class="copy" type="button" data-copy="+49421536870">Kopieren</button>
+          </div>
+          <div class="num">
+            <span class="label">Europäische Notrufnummer</span>
+            <span class="value" id="n112">112</span>
+            <span class="when">An Land, und überall in Europa.</span>
+            <button class="copy" type="button" data-copy="112">Kopieren</button>
+          </div>
+        </div>
+        <p class="rappel">Das Telefon ersetzt Kanal 16 auf See nicht: Über UKW alarmieren Sie zugleich die Seenotretter und alle Boote, die Ihnen helfen können. In Frankreich lautet die Nummer der CROSS <b>196</b>.</p>
+      </div>
+    </div>
+
+    <nav class="wrap narrow toc" aria-label="Inhalt">
+      <a href="#avant">Vor dem Ablegen</a>
+      <a href="#gilet">Rettungsweste</a>
+      <a href="#materiel">Pflichtausrüstung</a>
+      <a href="#meteo">Wetter</a>
+      <a href="#alerte">Alarm auslösen</a>
+      <a href="#homme">Mensch über Bord</a>
+      <a href="#froid">Kaltes Wasser</a>
+      <a href="#alcool">Alkohol</a>
+      <a href="#sources">Quellen</a>
+      <a href="#avertissement">Hinweis</a>
+    </nav>
+
+    <div class="wrap narrow chapitres">
+
+      <section id="avant" aria-labelledby="h-avant">
+        <span class="kicker">Vorbereiten</span>
+        <h2 id="h-avant">Vor dem Ablegen</h2>
+        <p class="muted">Haken Sie nach und nach ab. Ihre Haken bleiben in diesem Browser gespeichert.</p>
+        <div class="checklist" id="checklist">
+          <label class="check"><input type="checkbox" id="c-meteo"><span><b>Seewetter geprüft</b> für den ganzen Törn, einschließlich Sturmwarnungen.</span></label>
+          <label class="check"><input type="checkbox" id="c-marees"><span><b>Gezeiten und Koeffizienten</b> für Abfahrt und Rückkehr geprüft.</span></label>
+          <label class="check"><input type="checkbox" id="c-proche"><span><b>Jemand an Land informiert</b>: Ziel, geplante Route, ungefähre Ankunftszeit. Genau das macht die Verfolgung von NautiLink.</span></label>
+          <label class="check"><input type="checkbox" id="c-gilets"><span><b>Eine passende Rettungsweste pro Person</b>, in der richtigen Größe, und angelegt.</span></label>
+          <label class="check"><input type="checkbox" id="c-carbu"><span><b>Tanks voll</b>, oder reichlich für Hin- und Rückweg mit Reserve.</span></label>
+          <label class="check"><input type="checkbox" id="c-vhf"><span><b>UKW eingeschaltet und geprüft</b>, Hörwache auf Kanal 16.</span></label>
+          <label class="check"><input type="checkbox" id="c-tel"><span><b>Telefon geladen</b> in einer wasserdichten Hülle, die Notrufnummern im Kopf.</span></label>
+          <label class="check"><input type="checkbox" id="c-materiel"><span><b>Sicherheitsausrüstung</b> an Bord und in gutem Zustand für das geplante Fahrtgebiet.</span></label>
+          <label class="check"><input type="checkbox" id="c-seul"><span><b>Nicht allein an Bord</b>, wenn möglich; sonst jemanden informieren und erreichbar bleiben.</span></label>
+          <label class="check"><input type="checkbox" id="c-route"><span><b>Route vorbereitet</b>: Landmarken, Untiefen, Schutzhäfen und Ausweichankerplätze.</span></label>
+        </div>
+        <p class="progress" id="progress">0 von 10 abgehakt</p>
+        <button class="reset" type="button" id="reset">Alle Haken entfernen</button>
+      </section>
+
+      <section id="gilet" aria-labelledby="h-gilet">
+        <span class="kicker">Über Wasser bleiben</span>
+        <h2 id="h-gilet">Die Rettungsweste: tragen, nicht verstauen</h2>
+        <div class="callout">
+          <span class="stat">8 von 10</span>
+          <p>Laut der SNSM (französische Seenotrettung) könnten acht von zehn Ertrinkungsfällen vermieden werden, wenn die Opfer eine Rettungsweste trügen. Eine in einer Backskiste verstaute Weste nützt nichts, wenn man unerwartet über Bord geht.</p>
+        </div>
+        <p>Der Auftrieb wird in Newton (N) gemessen. Je weiter vom Schutz entfernt und je rauer die See, desto mehr braucht man.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Auftrieb</th><th>Typischer Einsatz</th><th>Gut zu wissen</th></tr></thead>
+            <tbody>
+              <tr><td class="n">50 N</td><td>Schwimmhilfe, geschützte Gewässer, nahe am Schutz</td><td>Dreht eine bewusstlose Person nicht um</td></tr>
+              <tr><td class="n">100 N</td><td>Küstennahe Fahrt</td><td>Empfohlenes Minimum, sobald man eine geschützte Bucht verlässt</td></tr>
+              <tr><td class="n">150 N</td><td>Fahrt auf offener See</td><td>Die übliche Wahl im Freizeitbereich, oft automatisch aufblasbar</td></tr>
+              <tr><td class="n">275 N</td><td>Hochseefahrt, extreme Bedingungen</td><td>Für schwere Kleidung oder vollständiges Ölzeug</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li>Passen Sie sie an die Größe jeder Person an und schließen Sie den Schrittgurt, falls vorhanden.</li>
+          <li>Automatikweste: Prüfen Sie regelmäßig Patrone und Auslöser nach Herstellerangaben und lassen Sie sie warten.</li>
+          <li>Ergänzen Sie die Weste mit Blitzleuchte und Pfeife, und mit einer Lifeline, um sich bei rauer See oder nachts am Boot einzupicken.</li>
+        </ul>
+      </section>
+
+      <section id="materiel" aria-labelledby="h-materiel">
+        <span class="kicker">Vorschriften</span>
+        <h2 id="h-materiel">Die Pflichtausrüstung hängt vom Abstand zum Schutz ab</h2>
+        <p>In Frankreich legt die „division 240“ die Sicherheitsausrüstung von Sportbooten fest. Ein <b>Schutz</b> (abri) ist ein Ort an der Küste, an dem Boot und Crew in Sicherheit gelangen können. In Deutschland gelten andere Regeln: Prüfen Sie die dort geltenden Vorschriften.</p>
+        <div class="zones" role="img" aria-label="Drei Zonen in Frankreich: Basis bis 2 Seemeilen vom Schutz, küstennah von 2 bis 6 Seemeilen, küstenfern von 6 bis 60 Seemeilen">
+          <div class="zone z1"><b>Basis</b><span>0 bis 2 sm</span></div>
+          <div class="zone z2"><b>Küstennah</b><span>2 bis 6 sm</span></div>
+          <div class="zone z3"><b>Küstenfern</b><span>6 bis 60 sm</span></div>
+        </div>
+        <ul class="plain">
+          <li>Jede Zone umfasst die Ausrüstung der vorigen und ergänzt sie.</li>
+          <li>Ab der küstennahen Stufe ist ein Rettungsring oder eine Hufeisen-Rettungsboje Pflicht, um eine Person im Wasser zu markieren und ihr zu helfen.</li>
+          <li>Diese Ausrüstung ist ein Minimum: Seenotretter raten oft, mehr an Bord zu haben.</li>
+        </ul>
+        <p class="muted">Der Text wird regelmäßig geändert. Prüfen Sie vor jeder Saison die geltende Liste auf der Website des französischen Meeresministeriums, oder die Regeln Ihres eigenen Landes.</p>
+      </section>
+
+      <section id="meteo" aria-labelledby="h-meteo">
+        <span class="kicker">Vorausschauen</span>
+        <h2 id="h-meteo">Den Seewetterbericht lesen</h2>
+        <p>Der Wind wird in Stärken der Beaufort-Skala angegeben. Météo-France gibt eine besondere Wetterwarnung (BMS) heraus, sobald der Wind in Küstennähe Stärke 7 erreicht oder überschreitet.</p>
+        <div class="beaufort" aria-label="Beaufort-Skala von 1 bis 12">
+          <div class="bf">1</div><div class="bf">2</div><div class="bf">3</div><div class="bf">4</div><div class="bf">5</div><div class="bf">6</div>
+          <div class="bf warn">7</div><div class="bf gale">8</div><div class="bf gale">9</div><div class="bf storm">10</div><div class="bf storm">11</div><div class="bf storm">12</div>
+        </div>
+        <div class="legend">
+          <span><b>Stärke 7</b> steifer Wind, 28 bis 33 Knoten</span>
+          <span><b>Stärke 8</b> stürmischer Wind</span>
+          <span><b>Stärke 10</b> schwerer Sturm</span>
+        </div>
+        <ul class="plain">
+          <li><b>BMS Küste</b>: ab Stärke 7, bis 20 Seemeilen vor der Küste. <b>BMS hohe See</b>: ab Stärke 8.</li>
+          <li>Die Berichte sind kostenlos auf der Website von Météo-France, und die CROSS senden sie zu festen Zeiten über UKW (jedes CROSS hat seinen Plan). In Deutschland: Seewetterbericht des Deutschen Wetterdienstes (DWD).</li>
+          <li>Sturmwarnung für Ihr Gebiet in Kraft: nicht auslaufen, oder umkehren.</li>
+        </ul>
+      </section>
+
+      <section id="alerte" aria-labelledby="h-alerte">
+        <span class="kicker">Alarmieren</span>
+        <h2 id="h-alerte">Alarm über UKW auslösen</h2>
+        <div class="levels">
+          <div class="level l1"><b>MAYDAY</b><span>Notfall (Seenot): ernste und unmittelbare Gefahr für das Boot oder die Personen an Bord. Sofortige Hilfe.</span></div>
+          <div class="level l2"><b>PAN PAN</b><span>Dringlichkeit: ernstes Problem ohne unmittelbare Lebensgefahr, zum Beispiel Motorausfall oder Mastbruch.</span></div>
+          <div class="level l3"><b>SÉCURITÉ</b><span>Sicherheit: eine Gefahr für die Schifffahrt, zum Beispiel ein treibender Gegenstand.</span></div>
+        </div>
+
+        <div class="mayday" aria-labelledby="h-mayday">
+          <h3 id="h-mayday">Ihre MAYDAY-Meldung vorbereiten</h3>
+          <p class="muted">Füllen Sie die Felder aus: Der auf Kanal 16 zu sprechende Text passt sich von selbst an. Besser im Hafen vorbereiten als mitten im Notfall suchen.</p>
+          <div class="fields">
+            <div class="field"><label for="m-nom">Name des Bootes</label><input type="text" id="m-nom" value="Alizé" autocomplete="off"></div>
+            <div class="field"><label for="m-indic">Rufzeichen oder MMSI (optional)</label><input type="text" id="m-indic" value="" autocomplete="off"></div>
+            <div class="field wide"><label for="m-pos">Position</label><input type="text" id="m-pos" value="47° 35' N, 003° 05' W" autocomplete="off"></div>
+            <div class="field"><label for="m-nature">Art des Notfalls</label>
+              <select id="m-nature">
+                <option>Wassereinbruch</option><option>Feuer an Bord</option><option>Mensch über Bord</option><option>Grundberührung</option><option>Kenterung</option><option>Schwerverletzte Person an Bord</option>
+              </select>
+            </div>
+            <div class="field"><label for="m-pers">Personen an Bord</label><input type="number" id="m-pers" value="3" min="1" max="99"></div>
+            <div class="field wide"><label for="m-aide">Benötigte Hilfe</label><input type="text" id="m-aide" value="sofortige Hilfe" autocomplete="off"></div>
+          </div>
+          <div class="script" id="script" aria-live="polite"></div>
+          <button class="btn" type="button" id="copy-script">Meldung kopieren</button>
+          <p class="muted">Mit einem UKW-Gerät mit Digitalem Selektivruf (DSC) senden Sie zuerst den Notalarm und sprechen die Meldung etwa zehn Sekunden später. Ein Fehlalarm wird sofort auf demselben Kanal widerrufen. Jeder Missbrauch von Kanal 16 wird geahndet.</p>
+        </div>
+      </section>
+
+      <section id="homme" aria-labelledby="h-homme">
+        <span class="kicker">Reagieren</span>
+        <h2 id="h-homme">Mensch über Bord</h2>
+        <p>Die ersten Minuten entscheiden alles. Der Reihe nach:</p>
+        <ol class="steps">
+          <li><b>Rufen</b> Sie „Mensch über Bord!“, um die ganze Crew zu alarmieren.</li>
+          <li><b>Werfen</b> Sie den Rettungsring und alles, was schwimmt, um der Person zu helfen und die Stelle zu markieren.</li>
+          <li><b>Bestimmen Sie einen Ausguck</b>, der die Person nie aus den Augen lässt und mit dem Arm auf sie zeigt, bis sie geborgen ist.</li>
+          <li><b>Alarmieren</b>: MAYDAY auf UKW-Kanal 16, oder MRCC Bremen in Deutschland (196 in Frankreich).</li>
+          <li><b>Zurückkehren</b> zur Person, Anfahrt von Lee, Motor im Leerlauf beim letzten Anlauf.</li>
+          <li><b>An Bord holen</b>: oft der schwierigste Teil. Planen Sie im Voraus, wie.</li>
+        </ol>
+        <div class="callout"><p><b>Besser gar nicht erst über Bord gehen</b>: Weste angelegt, Lifeline eingepickt bei rauer See oder nachts, eine Hand für sich, eine für das Boot.</p></div>
+      </section>
+
+      <section id="froid" aria-labelledby="h-froid">
+        <span class="kicker">Überleben</span>
+        <h2 id="h-froid">In kaltem Wasser: die 1-10-1-Regel</h2>
+        <p>Ein Anhaltspunkt zum Merken, keine Stoppuhr: Die tatsächlichen Zeiten schwanken stark je nach Person und Wassertemperatur.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Anhaltspunkt</th><th>Was passiert</th><th>Was tun</th></tr></thead>
+            <tbody>
+              <tr><td class="n">1 Minute</td><td>Kälteschock: reflexartiges tiefes Einatmen, Keuchen</td><td>Kopf über Wasser halten, zu Atem kommen, nicht strampeln</td></tr>
+              <tr><td class="n">10 Minuten</td><td>Sinnvolle Bewegung, bevor Finger, Arme und Beine versagen</td><td>Aus dem Wasser kommen oder sich an etwas Schwimmendem festhalten</td></tr>
+              <tr><td class="n">1 Stunde</td><td>Unterkühlung bis zur Bewusstlosigkeit</td><td>Embryonalhaltung (Knie an die Brust), oder eng zusammenrücken</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="plain">
+          <li>Die Rettungsweste ändert alles: Ohne sie halten nur wenige länger als zehn Minuten in kaltem Wasser durch.</li>
+          <li>Schwimmen, um sich aufzuwärmen, beschleunigt den Wärmeverlust. Bleiben Sie ruhig, wenn Sie nicht schnell herauskommen.</li>
+          <li>Nach der Rettung die Person behutsam behandeln, nasse Kleidung entfernen, zudecken und untersuchen lassen: Das Herz kann in den folgenden Minuten versagen.</li>
+        </ul>
+      </section>
+
+      <section id="alcool" aria-labelledby="h-alcool">
+        <span class="kicker">Klar bleiben</span>
+        <h2 id="h-alcool">Alkohol: null am Ruder</h2>
+        <p>Sonne, Wind, Müdigkeit und Bootsbewegung verstärken die Wirkung von Alkohol. Wer am Ruder steht, trinkt nicht.</p>
+        <p>In Frankreich ist das Führen eines motorisierten Sportboots in offensichtlich betrunkenem Zustand seit einem Dekret vom 5. Juni 2026 laut Fachpresse eine Straftat. Die genannten Promillegrenzen schwanken je nach Quelle: Maßgeblich ist der amtliche Text auf Légifrance, oder die Regeln Ihres Landes.</p>
+      </section>
+
+      <section id="sources" aria-labelledby="h-sources">
+        <span class="kicker">Weiterlesen</span>
+        <h2 id="h-sources">Quellen (auf Französisch, sofern nicht anders angegeben)</h2>
+        <ol class="sources">
+          <li><a href="https://www.seenotretter.de/" target="_blank" rel="noopener">DGzRS – Die Seenotretter (Deutschland, auf Deutsch)</a></li>
+          <li><a href="https://www.mer.gouv.fr/comment-alerter-les-secours-en-mer" target="_blank" rel="noopener">Französisches Meeresministerium: wie man die Seenotrettung alarmiert</a></li>
+          <li><a href="https://mer.gouv.fr/gestes-et-conseils-la-radio-vhf-un-outil-pour-ameliorer-sa-securite" target="_blank" rel="noopener">Französisches Meeresministerium: UKW-Funk, ein Werkzeug für Ihre Sicherheit</a></li>
+          <li><a href="https://www.mer.gouv.fr/le-materiel-darmement-et-de-securite-et-les-limites-dutilisation" target="_blank" rel="noopener">Französisches Meeresministerium: Sicherheitsausrüstung (division 240)</a></li>
+          <li><a href="https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Guide_marine_octobre2022.pdf" target="_blank" rel="noopener">Météo-France: Leitfaden Seewetter</a></li>
+          <li><a href="https://figaronautisme.meteoconsult.fr/actus-nautisme-lifestyle/2024-06-15/63965-les-conseils-de-la-snsm-en-mer-portez-toujours-votre-gilet-de-sauvetage" target="_blank" rel="noopener">Ratschläge der SNSM: Tragen Sie immer Ihre Rettungsweste</a></li>
+          <li><a href="https://figaronautisme.meteoconsult.fr/actus-nautisme-lifestyle/2024-08-11/63974-les-conseils-de-la-snsm-eviter-de-tomber-a-l-eau-recuperer-un-homme-a-la-mer" target="_blank" rel="noopener">Ratschläge der SNSM: nicht über Bord gehen, Mensch über Bord bergen</a></li>
+          <li><a href="https://www.bateaux.com/article/26156/mayday-pan-pan-message-de-detresse-utiliser" target="_blank" rel="noopener">Bateaux.com: MAYDAY, PAN PAN, welche Meldung</a></li>
+          <li><a href="https://csbc.ca/1-10-1-principle/" target="_blank" rel="noopener">Canadian Safe Boating Council: das 1-10-1-Prinzip (auf Englisch)</a></li>
+          <li><a href="https://www.actunautique.com/2026/06/alcool-en-mer-vitesse-permis-bateau-ce-qui-change-pour-les-plaisanciers-depuis-le-5-juin-2026.html" target="_blank" rel="noopener">Actunautique: Alkohol auf See, was sich seit dem 5. Juni 2026 ändert</a></li>
+        </ol>
+      </section>
+    </div>
+
+    <script>
+    (() => {
+      // Kopieren der Nummern und der Meldung; sonst Auswahl des Textes.
+      function copyText(text, button) {
+        const done = () => { const old = button.textContent; button.textContent = "Kopiert"; setTimeout(() => { button.textContent = old; }, 1500); };
+        const fallback = () => {
+          const target = button.dataset.copy ? button.parentElement.querySelector(".value") : document.getElementById("script");
+          const range = document.createRange(); range.selectNodeContents(target);
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          button.textContent = "Ausgewählt";
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+          else fallback();
+        } catch (e) { fallback(); }
+      }
+      document.querySelectorAll("#securite .copy").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, b)));
+
+      // MAYDAY-Meldung.
+      const ids = ["m-nom", "m-indic", "m-pos", "m-nature", "m-pers", "m-aide"];
+      const el = Object.fromEntries(ids.map(i => [i, document.getElementById(i)]));
+      const script = document.getElementById("script");
+      function val(i, fallback) { const v = (el[i].value || "").trim(); return v || fallback; }
+      function build() {
+        const nom = val("m-nom", "[Name des Bootes]");
+        const indic = (el["m-indic"].value || "").trim();
+        const ident = indic ? `${nom}, ${indic}` : nom;
+        const lines = [
+          ["k", "MAYDAY, MAYDAY, MAYDAY"],
+          ["", `Hier ist ${nom}, ${nom}, ${nom}${indic ? ", " + indic : ""}`],
+          ["k", "MAYDAY"],
+          ["", ident],
+          ["", `Meine Position: ${val("m-pos", "[Breite, Länge]")}`],
+          ["", `Art des Notfalls: ${val("m-nature", "[Art]")}`],
+          ["", `Personen an Bord: ${val("m-pers", "[Anzahl]")}`],
+          ["", `Ich benötige: ${val("m-aide", "[Hilfe]")}`],
+          ["", "Over."]
+        ];
+        script.replaceChildren(...lines.flatMap(([cls, text], i) => {
+          const span = document.createElement("span"); if (cls) span.className = cls; span.textContent = text;
+          return i < lines.length - 1 ? [span, document.createTextNode("\n")] : [span];
+        }));
+      }
+      ids.forEach(i => el[i].addEventListener("input", build));
+      build();
+      const copyScript = document.getElementById("copy-script");
+      copyScript.addEventListener("click", () => copyText(script.textContent, copyScript));
+
+      // Checkliste vor dem Ablegen, nur in diesem Browser gespeichert.
+      const KEY = "nautilink-checklist";
+      const boxes = Array.from(document.querySelectorAll("#checklist input"));
+      const progress = document.getElementById("progress");
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+      function render() {
+        let n = 0;
+        boxes.forEach(b => { b.closest(".check").classList.toggle("done", b.checked); if (b.checked) n++; });
+        progress.textContent = `${n} von ${boxes.length} abgehakt`;
+      }
+      boxes.forEach(b => {
+        b.checked = !!saved[b.id];
+        b.addEventListener("change", () => {
+          saved[b.id] = b.checked;
+          try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+          render();
+        });
+      });
+      document.getElementById("reset").addEventListener("click", () => {
+        boxes.forEach(b => { b.checked = false; }); saved = {};
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        render();
+      });
+      render();
+    })();
+    </script>
+  </section>
+  <!-- memo:fin -->
+
+  <section id="faq">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">FAQ</span>
+        <h2>Häufige Fragen</h2>
+      </div>
+      <div class="legal">
+        <details class="faq">
+          <summary>Ersetzt NautiLink das UKW-Funkgerät oder eine Seenotfunkbake (EPIRB)?</summary>
+          <p>Nein: Es ersetzt weder die vorgeschriebene Sicherheitsausrüstung noch die offiziellen Alarmierungsverfahren (<a href="#avertissement">Hinweis</a>).</p>
+        </details>
+        <details class="faq">
+          <summary>Brauche ich auf See eine Internetverbindung?</summary>
+          <p>Nein: siehe <a href="#hors-ligne">Funktioniert ohne Internet</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Sendet das iPhone SMS?</summary>
+          <p>Ja, mit Ihrer Zustimmung: iOS verbietet das automatische Senden, also öffnet das iPhone die vorausgefüllte SMS (SOS, Start, Ende, von Hand gesendete Positionen, Notizen, Vorfälle, Einladungen) und Sie tippen auf „Senden“. Automatische Positionen gehen über das Internet. Für SOS, Start und Ende sendet NautiLink die SMS zusätzlich von seinem Server an die Freunde, die das Telefon nicht erreicht hat.</p>
+        </details>
+        <details class="faq">
+          <summary>Wie oft wird meine Position gesendet?</summary>
+          <p>Alle 5 Minuten: siehe <a href="#partage">Geteilte Position</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Wer sieht meinen Törn?</summary>
+          <p>Die Personen, die Sie einladen: siehe <a href="#acces">Ihre Angehörigen, Ihre Regeln</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Müssen meine Angehörigen zahlen, um mich zu verfolgen?</summary>
+          <p>Nein: siehe <a href="#tarifs">was immer kostenlos bleibt</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Was kostet NautiLink?</summary>
+          <p>Siehe <a href="#tarifs">Kostenlose Version - Abo</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Funktioniert das SOS, wenn mein kostenloses Kontingent aufgebraucht ist?</summary>
+          <p>Ja: siehe <a href="#tarifs">was immer kostenlos bleibt</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Kann ich mehrere Boote haben?</summary>
+          <p>Ja: siehe <a href="#bateaux">Mehrere Boote</a>.</p>
+        </details>
+        <details class="faq">
+          <summary>Wo kann ich NautiLink installieren?</summary>
+          <p>Siehe <a href="#installer">Installieren</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="a-propos">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Über uns</span>
+        <h2>NautiLink</h2>
+      </div>
+      <div class="legal">
+        <p>NautiLink ist eine vernetzte Lösung für Freizeitskipper: eine Android-App für den Skipper an Bord (Positionen, Logbuch, SOS per SMS), eine gleichwertige iPhone-App mit vorausgefüllten SMS, und eine Web-App, um Törns mit Ihren Angehörigen zu verfolgen, anzusehen und zu verwalten.</p>
+        <h3>Sponsor</h3>
+        <p>NautiLink wird von der SRT gesponsert (<a href="https://srtoulon.fr/" target="_blank" rel="noopener">srtoulon.fr</a>).</p>
+        <h3>Quellcode</h3>
+        <p>Spezifikation, Website, App und Server können auf <a href="https://github.com/gmoulard/NautiLink">GitHub</a> eingesehen werden, nur zur Information: alle Rechte vorbehalten, es wird keine Lizenz erteilt. Die Version der Website steht in der Fußzeile.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="confidentialite" aria-labelledby="h-confidentialite">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Rechtliches</span>
+        <h2 id="h-confidentialite">Datenschutzerklärung</h2>
+      </div>
+      <div class="legal">
+        <p class="note">Übersetzung zur Information. Im Zweifel gilt die <a href="../#confidentialite" hreflang="fr" lang="fr" data-langue="fr">französische Fassung</a>.</p>
+        <p>Diese Seite erklärt, welche Daten NautiLink speichert, warum, wie lange, mit wem sie geteilt werden und wie Sie Ihre Rechte ausüben. Sie gilt für die Android-App, die iPhone-App, die Web-App und diese Website. Stand: 16. Dezember 2026.</p>
+
+        <h3>1. Verantwortlicher</h3>
+        <p>NautiLink wird von Guillaume Moulard herausgegeben, der für die Verarbeitung Ihrer Daten verantwortlich ist. Für Fragen oder Anliegen zu Ihren Daten: „An das NautiLink-Team schreiben“ in der Hilfe der App, oder per E-Mail an <a href="mailto:contact@nautilink.org">contact@nautilink.org</a>.</p>
+
+        <h3>2. Gespeicherte Daten</h3>
+        <ul>
+          <li><b>Ihr Konto</b>: Name, E-Mail-Adresse, Passwort (in nicht rücklesbarer Form gespeichert), Telefonnummer, falls angegeben, Sprache, Benachrichtigungseinstellungen, Datum der Annahme des Beta-Hinweises. Bei Anmeldung mit Google oder Apple: die Kennung, die dieser Dienst Ihrem Konto gibt.</li>
+          <li><b>Ihre Boote</b>: ihre Daten (Name, Typ, Länge, Breite, Kennzeichen, Heimathafen, Foto, technische Daten).</li>
+          <li><b>Ihre Törns</b>: Ziel, Personen an Bord, Skipper, Zeiten, vom Telefon während des Törns gesendete Positionen, und der Name des nächstgelegenen Ortes zu jeder Position.</li>
+          <li><b>Ihr Logbuch</b>: Notizen, Fotos, Sprachnotizen, Vorfälle.</li>
+          <li><b>Das Forum der Web-App</b>: Ihre Themen und Beiträge, deren Fotos (verkleinert und ohne GPS-Ort, Gerät oder Aufnahmedatum) und Ihre Bewertung der App. Jeder Beitrag wird per E-Mail an das NautiLink-Team kopiert, mit Ihrem Namen und Ihrer E-Mail-Adresse.</li>
+          <li><b>Ihre SOS-Alarme</b>: Zeit, Position, gemeldetes Problem, Personen an Bord, benachrichtigte Personen.</li>
+          <li><b>Ihre Freunde</b>: Name, E-Mail-Adresse und Telefonnummer der Personen, die Sie hinzufügen, gesendete Einladungen und erteilte Zugänge. Eine ohne NautiLink-Konto hinzugefügte Person erhält nur die Meldungen, die Sie ihr senden.</li>
+          <li><b>Ihr Abo</b>: Beginn und Ende, und Zahlungsweg. Die Zahlung selbst läuft über Google Play, den App Store oder Stripe: NautiLink sieht Ihre Bankkarte nie.</li>
+          <li><b>Technische Daten</b>: die mit Ihrem Konto verknüpften Telefone (Modell, App-Version, Token für Benachrichtigungen), Ihre Anmeldesitzungen und die technischen Protokolle des Servers.</li>
+        </ul>
+        <p>NautiLink liest das Adressbuch Ihres Telefons nicht: Freunde werden von Hand eingegeben. Ihre Position wird nur während eines von Ihnen gestarteten Törns oder für einen SOS-Alarm erfasst.</p>
+
+        <h3>3. Wozu</h3>
+        <p>Diese Daten dienen nur dem Betrieb von NautiLink: Ihre Törns verfolgen, sie mit den eingeladenen Freunden teilen, diese im SOS-Fall alarmieren, das Logbuch führen, kostenlose Zeit und Abo zählen, Ihnen die Anmeldung auf mehreren Geräten ermöglichen und die Sicherheit des Dienstes gewährleisten. Sie werden verarbeitet, um den Dienst zu erbringen, den Sie mit der Kontoeröffnung anfordern (Vertragserfüllung), und für die technischen Protokolle und die Daten Ihrer Freunde aus dem berechtigten Interesse, den Dienst zu betreiben und zu schützen.</p>
+        <p><b>Keine Werbung, kein Weiterverkauf.</b> NautiLink zeigt keine Werbung, verkauft oder vermietet Ihre Daten nicht, nutzt sie nicht für Profiling und verwendet keine Analyse- oder Tracking-Werkzeuge.</p>
+
+        <h3>4. Wo die Daten sind und mit wem sie geteilt werden</h3>
+        <p>Der NautiLink-Server wird direkt vom Herausgeber betrieben, auf einem Raspberry Pi unter pi-appliance, und nicht von einem Hosting-Anbieter. Einige Funktionen nutzen andere Dienste, die nur erhalten, was sie brauchen:</p>
+        <ul>
+          <li><b>Météo-France</b>: Der Server fragt das Wetter am Ort des Törns ab (eine Position, ohne Ihren Namen).</li>
+          <li><b>OpenStreetMap</b>: Der Server fragt den Namen des nächstgelegenen Ortes zu einer Position ab (Geocodierung); OpenStreetMap-Grundkarten und OpenSeaMap-Seezeichen lädt Ihr Gerät, wenn es eine Karte zeigt, und der Server für die PDF-Karte.</li>
+          <li><b>Google und Apple</b>: für die Anmeldung „mit Google“ oder „mit Apple“, wenn Sie sie wählen, für Benachrichtigungen an Telefone und für den Kauf des Abos bei Google Play oder im App Store.</li>
+          <li><b>Stripe</b>: für den Kauf des Abos im Web.</li>
+          <li><b>Ihr Mobilfunkanbieter</b>: Törn- und SOS-SMS Ihres Telefons gehen wie Ihre anderen SMS hinaus.</li>
+          <li><b>Octopush</b> (SMS-Anbieter, in Frankreich): Wenn Ihr Telefon sie nicht gesendet hat, übergibt der Server ihm die SMS zu SOS, Verspätung, Start und Ende des Törns; Octopush erhält dann die Nummern Ihrer Freunde und den Text der Nachricht, einschließlich Ihrer Position.</li>
+          <li><b>Der E-Mail-Versanddienst</b> des Servers, für E-Mails an Sie und Ihre Freunde.</li>
+          <li><b>Google Fonts</b>: Diese Website lädt ihre Schriften von Google.</li>
+        </ul>
+        <p>Diese Dienste wenden ihre eigenen Datenschutzregeln an. Website und Web-App setzen keine Tracking-Cookies: nur das Cookie Ihrer Anmeldesitzung in der Web-App.</p>
+
+        <h3>5. Wie lange</h3>
+        <ul>
+          <li><b>Konto</b>: solange Sie es behalten; Sie können es jederzeit löschen (Punkt 7).</li>
+          <li><b>Törns, Positionen, Logbücher, Fotos und Sprachnotizen</b>: ohne zeitliche Begrenzung, bis Sie sie löschen. Ein gelöschter Törn bleibt 30 Tage im Papierkorb, wo Sie ihn wiederherstellen können, und wird dann endgültig gelöscht.</li>
+          <li><b>Technische Protokolle</b> des Servers: 1 Jahr.</li>
+          <li><b>Protokoll der Verwaltungsaktionen</b>: eine Woche.</li>
+          <li><b>Aktivitätszähler</b> (Anzahl der Anfragen jedes Kontos pro Tag): 1 Jahr; <b>Aktionsverlauf</b> jedes Kontos: 30 Tage.</li>
+          <li><b>Forum</b>: Themen, Beiträge und Fotos, bis ihr Autor sie löscht; beim Löschen des Kontos bleiben seine Beiträge ohne Autor bestehen, und seine Bewertung wird gelöscht.</li>
+          <li><b>Sicherungen</b>: eine Sicherung pro Tag, 30 Tage aufbewahrt. Gelöschte Daten verschwinden also spätestens 30 Tage später aus den Sicherungen.</li>
+        </ul>
+
+        <h3>6. Ihre Rechte</h3>
+        <p>Sie können jederzeit auf Ihre Daten zugreifen, sie berichtigen, löschen lassen, ihre Nutzung einschränken, der Verarbeitung widersprechen und sie zur Mitnahme erhalten (Rechte nach der Datenschutz-Grundverordnung, DSGVO). Vieles erledigen Sie selbst: Sie ändern Konto, Boote und Freunde in der App oder Web-App, exportieren jeden Törn als PDF, CSV oder YAML von seiner Seite in der Web-App, alle Daten Ihres Kontos (JSON-Datei) und Ihre Tracks (GPX-Datei) unter „Mein Konto“ in der Web-App, und löschen Ihre Törns oder Ihr Konto selbst. Für alles andere schreiben Sie an das NautiLink-Team (Punkt 1). Ein von Ihnen hinzugefügter Freund kann ebenfalls verlangen, entfernt zu werden.</p>
+        <p>Wenn Sie meinen, dass Ihre Rechte nicht gewahrt werden, können Sie Beschwerde bei der CNIL einlegen, der französischen Datenschutzbehörde (<a href="https://www.cnil.fr/" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+        <h3>7. Konto löschen</h3>
+        <p>In der App („Hilfe“, dann „Mein Konto löschen“) oder unter „Mein Konto“ in der Web-App, nach Bestätigung und mit Ihrem Passwort (Konto mit Google oder Apple angelegt: durch erneute Anmeldung). Die Löschung ist sofort und endgültig: Konto, Boote, Törns, Logbücher, Fotos, Sprachnotizen, SOS-Alarme, Freunde, erteilte und erhaltene Zugänge, Telefone und Sitzungen werden gelöscht, und Ihre Freunde sehen Ihre Törns nicht mehr. Ihr Abo verfällt ohne Erstattung. Eine E-Mail bestätigt die Löschung. Die Sicherungen des Servers werden innerhalb von 30 Tagen bereinigt.</p>
+
+        <h3>8. Änderungen</h3>
+        <p>Ändert sich diese Erklärung, wird die neue Fassung mit Datum auf dieser Seite veröffentlicht.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- memo:debut -->
+  <section id="avertissement" aria-labelledby="h-avertissement">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Rechtliches</span>
+        <h2 id="h-avertissement">Hinweis: Beta-Version und Verantwortung</h2>
+      </div>
+      <div class="legal">
+        <p class="note">Im Notfall alarmieren Sie zuerst die Seenotretter über <b>UKW-Kanal 16</b>, telefonisch bei <b>MRCC Bremen</b> (+49 421 53 68 70, Deutschland), unter <b>196</b> (Frankreich) oder <b>112</b>. NautiLink ersetzt diese Mittel nicht.</p>
+
+        <h3>1. Beta-Version</h3>
+        <p>NautiLink wird derzeit als Beta-Version angeboten, also in einer Testphase. Seine Funktionen (Positionsverfolgung, Versand von SMS und E-Mails, SOS-Alarme, Logbuch) können Fehler, Verzögerungen oder Unterbrechungen aufweisen, insbesondere wegen der Mobilfunkabdeckung, des Internetzugangs, des GPS-Empfangs oder des Zustands oder der Einstellungen des Telefons. Kontinuität und Genauigkeit des Dienstes sind in dieser Phase nicht garantiert.</p>
+
+        <h3>2. NautiLink ist keine Sicherheitsausrüstung</h3>
+        <p>NautiLink ist keine Sicherheitsausrüstung im Sinne der Schifffahrtsvorschriften. Es ersetzt weder die vorgeschriebene Sicherheitsausrüstung (UKW-Funk, Signalmittel, Seenotfunkbake usw.) noch die offiziellen Alarmierungsverfahren. Im Notfall alarmieren Sie zuerst die Seenotretter über UKW-Kanal 16, telefonisch bei MRCC Bremen, unter 196 oder 112. Ein von NautiLink gesendeter Alarm, oder sein Ausbleiben, gilt nicht als Alarmierung der Seenotrettung.</p>
+
+        <h3>3. Verantwortung des Skippers</h3>
+        <p>Der Skipper bleibt allein verantwortlich für die Führung des Fahrzeugs, die Sicherheit der Personen an Bord, die Vorbereitung des Törns und die Einhaltung der geltenden Vorschriften.</p>
+
+        <h3>4. Haftungsbeschränkung</h3>
+        <p>Soweit gesetzlich zulässig, haftet der Herausgeber von NautiLink nicht für mittelbare Schäden aus einer Störung, Unterbrechung oder Nichtverfügbarkeit des Dienstes, oder aus einer Nutzung der App, die nicht ihrem Zweck oder diesem Hinweis entspricht.</p>
+        <p>Diese Beschränkung gilt nicht für Personenschäden und nicht bei grober Fahrlässigkeit oder Vorsatz des Herausgebers. Sie nimmt einem Nutzer, der Verbraucher ist, nicht die gesetzlichen Rechte, insbesondere nach dem französischen Verbrauchergesetzbuch, auf die nicht verzichtet werden kann.</p>
+
+        <h3>5. Angaben im Merkblatt Sicherheit auf See</h3>
+        <p>Die Angaben im <a href="#securite">Merkblatt Sicherheit auf See</a> dienen nur zur Orientierung und ersetzen weder die geltenden Vorschriften noch eine Sicherheitsausbildung noch den Sportbootführerschein.</p>
+        <p>Übersetzung zur Information; im Zweifel gilt die französische Fassung.</p>
+      </div>
+    </div>
+  </section>
+  <!-- memo:fin -->
+</main>
+
+
+<div class="wrap notice">
+  <div class="beta" role="note">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/></svg>
+    <p>NautiLink ist eine Beta-Version und keine Sicherheitsausrüstung: Es ersetzt weder die vorgeschriebene Sicherheitsausrüstung noch die offiziellen Alarmierungsverfahren. <a href="#avertissement">Hinweis lesen</a><b>Im Notfall: UKW-Kanal 16, MRCC Bremen oder 112.</b></p>
+  </div>
+  <aside class="sponsor" aria-label="Sponsor">
+    <img src="../assets/sponsor-srt.png" alt="Stander der SRT" width="71" height="48">
+    <p>Gesponsert<br>von der <a href="https://srtoulon.fr/" target="_blank" rel="noopener">SRT</a></p>
+  </aside>
+</div>
+
+<div class="waves" aria-hidden="true">
+  <svg viewBox="0 0 1200 70" preserveAspectRatio="none" focusable="false">
+    <path class="wave-1" d="M0 30 C150 5 300 5 450 25 S750 50 900 28 S1100 5 1200 20 V70 H0Z"/>
+    <path class="wave-2" d="M0 45 C200 22 350 30 500 42 S800 60 950 40 S1120 28 1200 38 V70 H0Z"/>
+    <path class="wave-3" d="M0 58 C180 45 380 50 560 58 S880 70 1040 56 S1150 50 1200 54 V70 H0Z"/>
+  </svg>
+</div>
+<footer>
+  <div class="wrap">
+    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Startseite</a> · <a href="#avertissement">Hinweis</a> · <a href="#confidentialite">Datenschutz</a> · @@LANGUES_PIED@@ · <a href="https://github.com/gmoulard/NautiLink">Quellcode auf GitHub</a></p>
+    <p class="commit">Alle Rechte vorbehalten · <a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a> · V@VERSION@ · Build @BUILD@ · Commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT@">@COMMIT_COURT@</a></p>
+  </div>
+</footer>
+
+<script>
+// Menü: Der Link des sichtbaren Abschnitts wird beim Scrollen hervorgehoben (D-192).
+(() => {
+  const liens = Array.from(document.querySelectorAll(".topnav nav a[href^='#']"));
+  const sections = Array.from(document.querySelectorAll(".hero[id], main > section[id]"));
+  const entete = document.querySelector(".topnav");
+  let prevu = false;
+  function marquer() {
+    prevu = false;
+    const haut = (getComputedStyle(entete).position === "sticky" ? entete.offsetHeight : 0) + window.innerHeight / 3;
+    let active = sections[0];
+    for (const s of sections) if (s.getBoundingClientRect().top <= haut) active = s;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) active = sections[sections.length - 1];
+    const cible = "#" + (active.dataset.menu || active.id);
+    liens.forEach(a => { if (a.getAttribute("href") === cible) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  window.addEventListener("scroll", () => { if (!prevu) { prevu = true; requestAnimationFrame(marquer); } }, { passive: true });
+  window.addEventListener("resize", marquer);
+  window.addEventListener("hashchange", marquer);
+  marquer();
+})();
+// Mit dem Link gewählte Sprache: in diesem Browser gespeichert (RG-PRM-09).
+document.querySelectorAll("a[data-langue]").forEach(a => a.addEventListener("click", () => {
+  try { localStorage.setItem("nautilink-langue", a.dataset.langue); } catch (e) {}
+}));
+</script>
+</body>
+</html>
