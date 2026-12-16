@@ -36,8 +36,9 @@ import (
 // Une ancienne application, qui ne déclare rien (declareSms faux), ne
 // reçoit aucun SMS du serveur : sans cela, ses amis en recevraient deux.
 // Plafond de 20 SMS du serveur par navigation, SOS non compté. Un ami qui a
-// refusé les SMS dans son profil (« Recevoir les SMS », RG-SMS-01) n'en
-// reçoit pas.
+// refusé les SMS dans son profil (« Recevoir les SMS », RG-SMS-01) ne reçoit
+// ni le début ni la fin ; le SOS, l'alerte de retard et sa fin lui parviennent
+// toujours (D-347).
 
 const (
 	delaiSmsSos       = 2 * time.Minute
@@ -69,13 +70,15 @@ type destinataireSms struct {
 	contact, nom, telephone string
 }
 
-// amisAvecTelephone : amis du navigateur qui ont un numéro et acceptent les
-// SMS (RG-SMS-01) ; [garder] non nul : ceux qu'il garde (cases « SMS »).
-func (a *app) amisAvecTelephone(ctx context.Context, navigateur string, garder func(contact string) bool) ([]destinataireSms, error) {
+// amisAvecTelephone : amis du navigateur qui ont un numéro ; [ordinaire] (début,
+// fin) : sans ceux qui refusent les SMS dans leur profil (RG-SMS-01), refus
+// sans effet sur le SOS et l'alerte de retard (RG-SMS-11, D-347) ; [garder] non
+// nul : ceux qu'il garde (cases « SMS »).
+func (a *app) amisAvecTelephone(ctx context.Context, navigateur string, ordinaire bool, garder func(contact string) bool) ([]destinataireSms, error) {
 	lignes, err := a.b.pool.Query(ctx, `SELECT c.id::text, c.nom, c.telephone FROM contacts c
 		WHERE c.navigateur_id = $1 AND c.supprime_le IS NULL AND coalesce(c.telephone, '') <> ''
-		AND coalesce((SELECT u.telephone IS NULL OR u.recevoir_sms FROM utilisateurs u WHERE u.id = c.utilisateur_id), true)
-		ORDER BY c.nom`, navigateur)
+		AND (NOT $2 OR coalesce((SELECT u.telephone IS NULL OR u.recevoir_sms FROM utilisateurs u WHERE u.id = c.utilisateur_id), true))
+		ORDER BY c.nom`, navigateur, ordinaire)
 	if err != nil {
 		return nil, err
 	}
@@ -200,7 +203,7 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 	for _, x := range tels {
 		declares[telephoneComparable(x)] = true
 	}
-	dests, err := a.amisAvecTelephone(ctx, navigateur, nil)
+	dests, err := a.amisAvecTelephone(ctx, navigateur, false, nil)
 	if err != nil {
 		return err
 	}
@@ -288,7 +291,7 @@ func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
 			decoches[c.ContactID] = true
 		}
 	}
-	dests, err := a.amisAvecTelephone(ctx, n.navigateur, func(c string) bool { return !decoches[c] })
+	dests, err := a.amisAvecTelephone(ctx, n.navigateur, true, func(c string) bool { return !decoches[c] })
 	if err != nil {
 		return err
 	}
@@ -325,7 +328,7 @@ func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
 // un numéro (RG-NOT-09, D-313, D-343) ; [cle] distingue deux alertes de la
 // même navigation.
 func (a *app) smsRetard(ctx context.Context, n navLigne, cle, texte string) error {
-	dests, err := a.amisAvecTelephone(ctx, n.navigateur, nil)
+	dests, err := a.amisAvecTelephone(ctx, n.navigateur, false, nil)
 	if err != nil || len(dests) == 0 {
 		return err
 	}

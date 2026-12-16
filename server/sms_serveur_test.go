@@ -418,3 +418,60 @@ func TestReglagesSmsAdmin(t *testing.T) {
 		t.Fatalf("retrait : %d", rec.Code)
 	}
 }
+
+// TestSmsRefuses : RG-SMS-01, RG-SMS-11, D-347 (TS-SMS-18) : un ami qui a
+// décoché « Recevoir les SMS » ne reçoit ni le début ni la fin, mais toujours
+// le SOS, l'alerte de retard et sa fin.
+func TestSmsRefuses(t *testing.T) {
+	e := nouvelEssai(t)
+	o := avecOctopush(t, e)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	ami := e.compte("paul@exemple.org", "Paul")
+	e.suivre(nav, ami, "paul@exemple.org", "navigateur", "")
+	e.appel("PATCH", "/compte", ami, map[string]any{"telephone": "+33622222222"})
+	if code, p := e.appel("PATCH", "/compte", ami, map[string]any{"recevoirSms": false}); code != 200 || p["recevoirSms"] != false {
+		t.Fatalf("refus des SMS : %d %v", code, p)
+	}
+	e.sql("UPDATE contacts SET telephone = '+33622222222' WHERE utilisateur_id = $1", e.id(ami))
+	if code, r := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Léa", "telephone": "+33611111111", "inviter": false}); code != 201 {
+		t.Fatalf("ami : %d %v", code, r)
+	}
+	t0 := time.Now()
+	horloge(e, t0)
+	id, code, r := e.naviguer(nav, bateau, tel, t0, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	e.sql("UPDATE navigations SET appareil_id = NULL WHERE id = $1", id) // Application web : SMS sans attendre
+	jouer := func(minutes, paul, lea int) {
+		t.Helper()
+		horloge(e, t0.Add(time.Duration(minutes)*time.Minute))
+		if err := e.a.alertesDeRetard(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if err := e.a.smsDuServeur(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if p, l := len(o.pour("+33622222222")), len(o.pour("+33611111111")); p != paul || l != lea {
+			t.Fatalf("à %d minutes : %d SMS à Paul et %d à Léa, attendu %d et %d", minutes, p, l, paul, lea)
+		}
+	}
+	jouer(1, 0, 1)  // début : Léa seule
+	jouer(61, 1, 2) // alerte de retard : les deux
+	al := alerteSos(bateau, id, t0.Add(62*time.Minute), false)
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, al); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	jouer(63, 2, 3) // SOS : les deux
+	if l := o.pour("+33622222222"); !strings.HasPrefix(l[0], "PAN PAN PAN") || !strings.HasPrefix(l[1], "SOS Alizé") {
+		t.Fatalf("SMS de Paul : %v", l)
+	}
+	if code, r := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin",
+		"heureAcquisition": heure(t0.Add(64 * time.Minute))}); code != 200 {
+		t.Fatalf("fin : %d %v", code, r)
+	}
+	jouer(65, 3, 5) // fin d'alerte aux deux, fin de navigation à Léa seule
+	if l := o.pour("+33622222222"); !strings.Contains(l[2], "FIN D'ALERTE") {
+		t.Fatalf("fin d'alerte de Paul : %q", l[2])
+	}
+}
