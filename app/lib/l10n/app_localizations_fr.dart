@@ -164,11 +164,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeSubscriberVersion => 'Version abonné';
 
   @override
-  String homeFreeLeft(String duration) {
-    return '$duration de navigation gratuite disponibles sur les 7 derniers jours';
-  }
-
-  @override
   String get startVoyage => 'Démarrer navigation';
 
   @override
@@ -196,9 +191,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get understood => 'J\'ai compris';
-
-  @override
-  String get phoneRequired => 'Numéro requis';
 
   @override
   String get defaultFrequency => 'Fréquence par défaut';
@@ -368,16 +360,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get onlineOnly =>
-      'Demande Internet : réessayez au retour de la connexion.';
-
-  @override
   String get smsInviteOffline =>
       'Invitation par SMS impossible hors connexion : le lien vient du serveur.';
-
-  @override
-  String get iphoneNoSmsInvite =>
-      'Sur iPhone, aucun SMS n\'est envoyé : transmettez vous-même le lien.';
 
   @override
   String get photoAsMms => 'Joindre la photo en MMS';
@@ -406,9 +390,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sosAlertPending =>
       'Alerte encore sur le téléphone, envoyée au retour de la connexion';
-
-  @override
-  String get sosPositionCurrent => 'Position actuelle';
 
   @override
   String get sosPositionLast => 'Dernière position connue';
@@ -1118,10 +1099,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Serveur : en attente, envoi au retour de la connexion';
 
   @override
-  String get smsNotYet =>
-      'SMS : pas encore envoyés par cette version de l\'application';
-
-  @override
   String get voyageStarted => 'Navigation démarrée';
 
   @override
@@ -1137,10 +1114,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Quota de navigation gratuite épuisé : la navigation ne peut pas démarrer. Attendez que des minutes redeviennent disponibles, ou abonnez-vous.';
 
   @override
-  String get noBoatYet =>
-      'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau dans « Paramètres », rubrique « Bateaux ».';
-
-  @override
   String get locationTitle => 'Votre position';
 
   @override
@@ -1149,10 +1122,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gpsUnavailable => 'GPS non disponible';
-
-  @override
-  String get noSosContact =>
-      'Vous n\'avez aucun ami : personne ne recevra vos alertes, SOS compris. Ajoutez-en un dans « Contacts ».';
 
   @override
   String get noAlertablePerson => 'Aucun ami dans vos contacts.';
@@ -1391,10 +1360,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smsPermissionOpen => 'Ouvrir les paramètres';
 
   @override
-  String get smsAutoOffNotice =>
-      'Sans autorisation d\'envoi de SMS, les positions automatiques partiront au serveur seulement, sans SMS.';
-
-  @override
   String smsAutoFailed(String phone) {
     return 'SMS non envoyé à $phone';
   }
@@ -1452,9 +1417,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sans Internet, l\'alerte au serveur ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Envoyez le SMS prérempli et alertez les secours maintenant : canal 16 de la VHF ou 196.';
 
   @override
-  String get followNoVoyage => 'Aucune navigation à suivre pour le moment.';
-
-  @override
   String get followFollowers => 'Amis';
 
   @override
@@ -1492,14 +1454,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get photoShareFailed => 'Impossible de partager la photo.';
 
   @override
-  String get followWebPage => 'Ouvrir la page Web de la navigation';
-
-  @override
-  String followUpdated(String time) {
-    return 'Mise à jour à $time';
-  }
-
-  @override
   String get boatHomePort => 'Port d\'attache';
 
   @override
@@ -1525,9 +1479,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'Langue';
-
-  @override
-  String get languagePhone => 'Langue du téléphone';
 
   @override
   String get languageFrench => 'Français';
@@ -1625,9 +1576,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alertBySms => 'SMS';
 
   @override
-  String get weatherLink => 'Météo marine';
-
-  @override
   String get weatherButton => 'Météo';
 
   @override
@@ -1698,10 +1646,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get contactsFriends =>
       'Chaque contact est un ami : il peut suivre vos navigations et reçoit leurs messages par les canaux cochés au démarrage (« E-mail », « SMS »). Vos alertes SOS lui parviennent toujours, par tous les canaux connus, cochés ou non.';
-
-  @override
-  String get noFriendChecked =>
-      'Aucun ami coché : personne ne sera alerté pendant cette navigation, SOS compris.';
 
   @override
   String get filterFriend => 'Mes amis en mer';
@@ -1924,12 +1868,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get aromeLink => 'Prévision AROME';
-
-  @override
-  String get aromeNote => '(modèle AROME de Météo-France, sur Windy)';
-
-  @override
   String get publicLinkTitle => 'Lien public';
 
   @override
@@ -2116,10 +2054,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get limitFriends =>
       'Un compte sans mot de passe a au plus 2 amis. Protégez votre compte pour en ajouter d\'autres.';
-
-  @override
-  String get limitReached =>
-      'Limite du compte sans mot de passe atteinte. Protégez votre compte pour la lever.';
 
   @override
   String get subscribeProtect =>

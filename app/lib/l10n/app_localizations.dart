@@ -374,12 +374,6 @@ abstract class AppLocalizations {
   /// **'Version abonné'**
   String get homeSubscriberVersion;
 
-  /// No description provided for @homeFreeLeft.
-  ///
-  /// In fr, this message translates to:
-  /// **'{duration} de navigation gratuite disponibles sur les 7 derniers jours'**
-  String homeFreeLeft(String duration);
-
   /// No description provided for @startVoyage.
   ///
   /// In fr, this message translates to:
@@ -433,12 +427,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'J\'ai compris'**
   String get understood;
-
-  /// No description provided for @phoneRequired.
-  ///
-  /// In fr, this message translates to:
-  /// **'Numéro requis'**
-  String get phoneRequired;
 
   /// No description provided for @defaultFrequency.
   ///
@@ -728,23 +716,11 @@ abstract class AppLocalizations {
   /// **'Retirer {name} de toutes vos navigations, présentes et futures ? L\'effet est immédiat.'**
   String followerRemoveConfirm(String name);
 
-  /// No description provided for @onlineOnly.
-  ///
-  /// In fr, this message translates to:
-  /// **'Demande Internet : réessayez au retour de la connexion.'**
-  String get onlineOnly;
-
   /// No description provided for @smsInviteOffline.
   ///
   /// In fr, this message translates to:
   /// **'Invitation par SMS impossible hors connexion : le lien vient du serveur.'**
   String get smsInviteOffline;
-
-  /// No description provided for @iphoneNoSmsInvite.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sur iPhone, aucun SMS n\'est envoyé : transmettez vous-même le lien.'**
-  String get iphoneNoSmsInvite;
 
   /// No description provided for @photoAsMms.
   ///
@@ -787,12 +763,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Alerte encore sur le téléphone, envoyée au retour de la connexion'**
   String get sosAlertPending;
-
-  /// No description provided for @sosPositionCurrent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Position actuelle'**
-  String get sosPositionCurrent;
 
   /// No description provided for @sosPositionLast.
   ///
@@ -1981,12 +1951,6 @@ abstract class AppLocalizations {
   /// **'Serveur : en attente, envoi au retour de la connexion'**
   String get serverQueued;
 
-  /// No description provided for @smsNotYet.
-  ///
-  /// In fr, this message translates to:
-  /// **'SMS : pas encore envoyés par cette version de l\'application'**
-  String get smsNotYet;
-
   /// No description provided for @voyageStarted.
   ///
   /// In fr, this message translates to:
@@ -2011,12 +1975,6 @@ abstract class AppLocalizations {
   /// **'Quota de navigation gratuite épuisé : la navigation ne peut pas démarrer. Attendez que des minutes redeviennent disponibles, ou abonnez-vous.'**
   String get startQuotaExhaustedNoDate;
 
-  /// No description provided for @noBoatYet.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau dans « Paramètres », rubrique « Bateaux ».'**
-  String get noBoatYet;
-
   /// No description provided for @locationTitle.
   ///
   /// In fr, this message translates to:
@@ -2034,12 +1992,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'GPS non disponible'**
   String get gpsUnavailable;
-
-  /// No description provided for @noSosContact.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous n\'avez aucun ami : personne ne recevra vos alertes, SOS compris. Ajoutez-en un dans « Contacts ».'**
-  String get noSosContact;
 
   /// No description provided for @noAlertablePerson.
   ///
@@ -2379,12 +2331,6 @@ abstract class AppLocalizations {
   /// **'Ouvrir les paramètres'**
   String get smsPermissionOpen;
 
-  /// No description provided for @smsAutoOffNotice.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sans autorisation d\'envoi de SMS, les positions automatiques partiront au serveur seulement, sans SMS.'**
-  String get smsAutoOffNotice;
-
   /// No description provided for @smsAutoFailed.
   ///
   /// In fr, this message translates to:
@@ -2475,12 +2421,6 @@ abstract class AppLocalizations {
   /// **'Sans Internet, l\'alerte au serveur ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Envoyez le SMS prérempli et alertez les secours maintenant : canal 16 de la VHF ou 196.'**
   String get iosSosOffline;
 
-  /// No description provided for @followNoVoyage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune navigation à suivre pour le moment.'**
-  String get followNoVoyage;
-
   /// No description provided for @followFollowers.
   ///
   /// In fr, this message translates to:
@@ -2553,18 +2493,6 @@ abstract class AppLocalizations {
   /// **'Impossible de partager la photo.'**
   String get photoShareFailed;
 
-  /// No description provided for @followWebPage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ouvrir la page Web de la navigation'**
-  String get followWebPage;
-
-  /// No description provided for @followUpdated.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mise à jour à {time}'**
-  String followUpdated(String time);
-
   /// No description provided for @boatHomePort.
   ///
   /// In fr, this message translates to:
@@ -2618,12 +2546,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Langue'**
   String get settingsLanguage;
-
-  /// No description provided for @languagePhone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Langue du téléphone'**
-  String get languagePhone;
 
   /// No description provided for @languageFrench.
   ///
@@ -2793,12 +2715,6 @@ abstract class AppLocalizations {
   /// **'SMS'**
   String get alertBySms;
 
-  /// No description provided for @weatherLink.
-  ///
-  /// In fr, this message translates to:
-  /// **'Météo marine'**
-  String get weatherLink;
-
   /// Bouton « Météo » de l'écran de navigation et titre du choix du site (RG-NAV-45, D-346).
   ///
   /// In fr, this message translates to:
@@ -2924,12 +2840,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Chaque contact est un ami : il peut suivre vos navigations et reçoit leurs messages par les canaux cochés au démarrage (« E-mail », « SMS »). Vos alertes SOS lui parviennent toujours, par tous les canaux connus, cochés ou non.'**
   String get contactsFriends;
-
-  /// No description provided for @noFriendChecked.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun ami coché : personne ne sera alerté pendant cette navigation, SOS compris.'**
-  String get noFriendChecked;
 
   /// No description provided for @filterFriend.
   ///
@@ -3297,18 +3207,6 @@ abstract class AppLocalizations {
   /// **'Distance parcourue : {distance} milles'**
   String distanceTravelled(String distance);
 
-  /// No description provided for @aromeLink.
-  ///
-  /// In fr, this message translates to:
-  /// **'Prévision AROME'**
-  String get aromeLink;
-
-  /// No description provided for @aromeNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'(modèle AROME de Météo-France, sur Windy)'**
-  String get aromeNote;
-
   /// No description provided for @publicLinkTitle.
   ///
   /// In fr, this message translates to:
@@ -3656,12 +3554,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un compte sans mot de passe a au plus 2 amis. Protégez votre compte pour en ajouter d\'autres.'**
   String get limitFriends;
-
-  /// No description provided for @limitReached.
-  ///
-  /// In fr, this message translates to:
-  /// **'Limite du compte sans mot de passe atteinte. Protégez votre compte pour la lever.'**
-  String get limitReached;
 
   /// No description provided for @subscribeProtect.
   ///
