@@ -696,6 +696,11 @@ var migrations = []string{
 	ALTER TABLE parametres ADD COLUMN site_meteo_id uuid REFERENCES sites_meteo ON DELETE SET NULL;
 	INSERT INTO sites_meteo_proposes (nom, adresse) VALUES
 		('MétéoSuisse', 'https://www.meteosuisse.admin.ch/') ON CONFLICT DO NOTHING;`,
+
+	// 44 — RG-ECO-05, D-39, TODO-4.46 : avis au navigateur envoyés une
+	// seule fois par navigation, à l'épuisement du quota (avis_epuise_le) et
+	// 1 heure avant la clôture automatique (avis_cloture_le).
+	`ALTER TABLE navigations ADD COLUMN avis_epuise_le timestamptz, ADD COLUMN avis_cloture_le timestamptz;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

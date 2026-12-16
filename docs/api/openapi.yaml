@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.32
+  version: 0.2.33
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -51,7 +51,7 @@ tags:
 # Traitements faits par le serveur lui-même, sans appel d'un client.
 x-traitements:
   - nom: 'Clôture automatique par épuisement du quota'
-    description: '24 heures après l''épuisement du quota pendant une navigation en cours, sauf abonnement souscrit entre-temps ; notification au navigateur à l''épuisement et 1 heure avant. Ensuite, événements acquis après l''heure de clôture refusés (`navigation_cloturee`) ; un SOS acquis après la clôture est enregistré comme un SOS depuis l''accueil.'
+    description: '24 heures après l''épuisement du quota pendant une navigation en cours, sauf abonnement souscrit entre-temps ; notification push au navigateur (type `quota`, avec `navigationId`, dans la langue de son compte, sur ses téléphones, non désactivable) à l''épuisement et 1 heure avant, une seule fois chacune (envoyées depuis l''API 0.2.33) ; heure de la clôture annoncée : `clotureAutomatiqueLe` de `GET /v1/quota`. Ensuite, événements acquis après l''heure de clôture refusés (`navigation_cloturee`) ; un SOS acquis après la clôture est enregistré comme un SOS depuis l''accueil.'
     x-regles: [RG-NAV-15, RG-ECO-05, RG-ECO-12]
   - nom: 'Calcul du quota'
     description: 'Minutes entre début et fin enregistrés par le téléphone, sur 7 jours glissants, par compte, comme navigateur seulement.'
@@ -2373,7 +2373,7 @@ components:
             personnesABord: {type: integer}
             meteoDepart: {$ref: '#/components/schemas/Meteo'}
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
-            clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: RG-ECO-05.}
+            clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, une fois faite (RG-ECO-05) ; annoncée avant par `GET /v1/quota`.'}
             fiche: {$ref: '#/components/schemas/Bateau'}
             telephonesRejoints:
               type: array
@@ -2478,7 +2478,7 @@ components:
               minutes: {type: integer}
               disponiblesLe: {type: string, format: date-time}
         epuise: {type: boolean}
-        clotureAutomatiqueLe: {type: [string, 'null'], format: date-time}
+        clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Clôture automatique annoncée pour la navigation en cours, 24 heures après l''épuisement du quota (RG-ECO-05).'}
         abonnement:
           type: object
           properties:

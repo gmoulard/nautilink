@@ -406,6 +406,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
       await demanderSms(context, depot);
       if (!mounted) return;
       await proposerBatterie(context, depot);
+      await depot.autoriserAvisDeCloture();
       final n = await depot.demarrer(
         bateau: await _bateauRenomme(depot),
         personnesABord: personnes!,
@@ -1369,7 +1370,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   void initState() {
     super.initState();
     ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      // Clôture automatique annoncée par le serveur (RG-ECO-05).
+      unawaited(_depot(context).relireQuota());
     });
     // Mode nuit resté choisi depuis la dernière ouverture (RG-NAV-46).
     if (modeNuit.value) unawaited(barresSysteme(true));
@@ -1413,12 +1417,19 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                         ),
                       ],
                     )
-                  : Text(l.noVoyageInProgress),
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const NavigationCloturee(),
+                        Text(l.noVoyageInProgress),
+                      ],
+                    ),
             ),
           );
         }
         final maintenant = depot.conduite.maintenant;
         final refus = n.refus;
+        final cloture = depot.cloturePrevue;
         _proposerFin(depot);
         return Scaffold(
           appBar: AppBar(
@@ -1450,6 +1461,9 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                               title: Text(l.voyageRefused(refus)),
                             ),
                           ),
+                        // RG-ECO-05 : quota épuisé, puis dernière heure.
+                        if (cloture != null)
+                          AvisCloture(cloture: cloture, maintenant: maintenant),
                         // RG-NAV-10, D-229 : un seul chronomètre.
                         Chronos(depuisDebut: maintenant.difference(n.debut)),
                         if (refus == null &&
@@ -1616,6 +1630,82 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Message de l'écran de navigation (RG-ECO-05, D-39) : quota épuisé et heure
+/// de la clôture automatique, puis, 1 heure avant, la clôture proche.
+class AvisCloture extends StatelessWidget {
+  const AvisCloture({
+    super.key,
+    required this.cloture,
+    required this.maintenant,
+  });
+  final DateTime cloture;
+  final DateTime maintenant;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final proche = !maintenant.isBefore(
+      cloture.subtract(const Duration(hours: 1)),
+    );
+    return CarteErreur(
+      child: ListTile(
+        key: Key(proche ? 'closure-soon' : 'closure-planned'),
+        leading: Icon(
+          proche ? Icons.timer_outlined : Icons.data_usage,
+          color: NlColors.alert,
+        ),
+        // Lu par le lecteur d'écran quand il apparaît (RG-PRM-05).
+        title: Semantics(
+          liveRegion: true,
+          child: Text(
+            proche
+                ? l.quotaClosureSoon(fmtTime(cloture))
+                : l.quotaClosurePlanned(fmtDate(l, cloture)),
+          ),
+        ),
+        subtitle: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const QuotaScreen())),
+            child: Text(l.menuQuota),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Navigation clôturée automatiquement par le serveur (RG-ECO-12), sur
+/// l'accueil et l'écran de navigation, jusqu'à la fermeture du message.
+class NavigationCloturee extends StatelessWidget {
+  const NavigationCloturee({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final depot = _depot(context);
+    final c = depot.navigationCloturee;
+    if (c == null) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: CarteErreur(
+        child: ListTile(
+          key: const Key('voyage-closed'),
+          leading: const Icon(Icons.timer_off_outlined, color: NlColors.alert),
+          title: Text(l.voyageClosed(c.nom, fmtDate(l, c.le))),
+          trailing: IconButton(
+            tooltip: l.close,
+            icon: const Icon(Icons.close),
+            onPressed: depot.oublierCloture,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -461,6 +461,76 @@ void main() {
       await d.conduite.verifierPositionAutomatique();
       expect(d.conduite.enCours!.journal.length, 2);
     });
+
+    test('quota épuisé en mer : clôture annoncée, connue hors connexion et après une réouverture, annulée par un abonnement (RG-ECO-05)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      await d.actualiser();
+      expect(d.cloturePrevue, isNull);
+
+      final cloture = heure.add(const Duration(hours: 30));
+      serveur
+        ..quotaEpuise = true
+        ..clotureAnnoncee = cloture;
+      // Pas plus d'une lecture par intervalle de positions automatiques.
+      heure = heure.add(const Duration(minutes: 1));
+      await d.relireQuota();
+      expect(d.cloturePrevue, isNull);
+      heure = heure.add(ConduiteNavigation.frequence);
+      await d.relireQuota();
+      expect(d.cloturePrevue, cloture);
+
+      serveur.coupe = true;
+      final d2 = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+      );
+      await d2.ouvrir();
+      expect(d2.cloturePrevue, cloture);
+
+      serveur
+        ..coupe = false
+        ..abonnementActif = true;
+      await d2.relireQuota(toutDeSuite: true);
+      expect(d2.cloturePrevue, isNull);
+    });
+
+    test('clôture automatique apprise à son heure : navigation arrêtée, message gardé jusqu\'à sa fermeture (RG-ECO-12)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      final cloture = heure.add(const Duration(hours: 30));
+      serveur
+        ..quotaEpuise = true
+        ..clotureAnnoncee = cloture;
+      await d.relireQuota(toutDeSuite: true);
+      serveur.clotureAnnoncee = null;
+      serveur.demarrees[n.id]!
+        ..['etat'] = 'terminee'
+        ..['clotureAutomatiqueLe'] = heureRfc3339(cloture);
+      heure = cloture.add(const Duration(minutes: 1));
+      await d.relireQuota();
+      expect(d.conduite.enCours, isNull);
+      expect(d.conduite.suiviActif, isFalse);
+      expect(d.navigationCloturee?.le, cloture);
+      expect(d.cloturePrevue, isNull);
+      // Gardé après une autre relecture ; fermé par le navigateur.
+      await d.actualiser();
+      expect(d.navigationCloturee?.le, cloture);
+      await d.oublierCloture();
+      await d.actualiser();
+      expect(d.navigationCloturee, isNull);
+    });
+
+    test('navigation terminée sur un autre support : pas de message de clôture (D-140)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      serveur.demarrees[n.id]!['etat'] = 'terminee';
+      await d.actualiser();
+      expect(d.conduite.enCours, isNull);
+      expect(d.navigationCloturee, isNull);
+    });
   });
 
   group('position manuelle, NOTE, Photo, Vocal (TODO-5.4)', () {

@@ -1070,6 +1070,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String quotaClosurePlanned(String date) {
+    return 'Free sailing quota used up: the voyage goes on, then will be closed automatically on $date. A subscription cancels the closure. The SOS stays available.';
+  }
+
+  @override
+  String quotaClosureSoon(String time) {
+    return 'Automatic closure at $time: free sailing quota used up. A subscription cancels the closure. The SOS stays available.';
+  }
+
+  @override
+  String voyageClosed(String name, String date) {
+    return 'Voyage “$name” closed automatically on $date: free sailing quota used up for 24 hours.';
+  }
+
+  @override
   String voyageInProgress(String name) {
     return 'Voyage in progress: $name';
   }

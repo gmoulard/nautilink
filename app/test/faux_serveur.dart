@@ -124,6 +124,10 @@ class FauxServeurNautiLink {
   bool navigationEnCours = true;
   bool quotaEpuise = false;
 
+  /// Clôture automatique annoncée par `GET /v1/quota` (RG-ECO-05).
+  DateTime? clotureAnnoncee;
+  bool abonnementActif = false;
+
   /// Refus du prochain démarrage reçu : (statut, code, message).
   (int, String, String)? refusDemarrage;
 
@@ -781,7 +785,11 @@ class FauxServeurNautiLink {
           'prochainesMinutes': [
             {'minutes': 240, 'disponiblesLe': '2026-11-27T13:00:00+01:00'},
           ],
-          'abonnement': {'actif': false},
+          'clotureAutomatiqueLe': switch (clotureAnnoncee) {
+            final c? => heureRfc3339(c),
+            null => null,
+          },
+          'abonnement': {'actif': abonnementActif},
         });
       case ('GET', '/v1/bateaux'):
         return reponse(200, _bateauxDuCompte());

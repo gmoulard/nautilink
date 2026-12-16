@@ -53,6 +53,8 @@ class HomeScreen extends StatelessWidget {
             label: Text(label),
           );
     final contenu = <Widget>[
+      // Clôture automatique apprise du serveur (RG-ECO-12).
+      if (!demo) const NavigationCloturee(),
       // Lien de confirmation ouvert : message jusqu'à sa fermeture (D-285).
       if (depot is DepotReel && depot.adresseConfirmee) ...[
         Card(

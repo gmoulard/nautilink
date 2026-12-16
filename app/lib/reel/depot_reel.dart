@@ -95,6 +95,11 @@ class DepotReel extends Depot {
     _jetons = notifications?.jetonsRenouveles.listen((_) {
       if (_etat == EtatSession.connecte) unawaited(associerTelephone());
     });
+    // Avis de clôture reçu, application ouverte : message à l'écran tout de
+    // suite (RG-ECO-05).
+    _avis = notifications?.avisDeCloture.listen(
+      (_) => unawaited(relireQuota(toutDeSuite: true)),
+    );
     // Retour du réseau : relance de la file et relecture (D-135, RG-COM-07).
     _reseau = reseau?.listen((connecte) {
       if (!connecte || _etat != EtatSession.connecte) return;
@@ -192,6 +197,7 @@ class DepotReel extends Depot {
   /// configuration Firebase.
   final NotificationsPush? notifications;
   StreamSubscription<String>? _jetons;
+  StreamSubscription<void>? _avis;
 
   /// Achat intégré de l'abonnement (TODO-5.8, TODO-10.6) ; vide sur le Web.
   final AchatsAbonnement? achats;
@@ -361,6 +367,11 @@ class DepotReel extends Depot {
       (await base.lireCopie('alertes'))?.valeur,
       AlerteSosResume.depuisJson,
     );
+    final c = (await base.lireCopie(_cleCloture))?.valeur;
+    final le = c is Map ? DateTime.tryParse('${c['le']}') : null;
+    navigationCloturee = c is Map && le != null
+        ? (nom: '${c['nom'] ?? ''}', le: le.toLocal())
+        : null;
     _actualiseLe = (await base.lireCopie('actualise'))?.recueLe;
     final a = (await base.lireCopie('annonces'))?.valeur;
     annonces = [
@@ -429,6 +440,7 @@ class DepotReel extends Depot {
         await api.appel('GET', '/v1/quota'),
         maintenant,
       );
+      _quotaReluLe = conduite.maintenant;
 
       final bateaux = await api.appel('GET', '/v1/bateaux');
       await base.ecrireCopie('bateaux', bateaux, maintenant);
@@ -586,9 +598,97 @@ class DepotReel extends Depot {
         }
       } else {
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
-        await conduite.oublierTerminee();
+        if (await _retenirCloture(n)) await conduite.oublierTerminee();
       }
     }
+  }
+
+  // ------------------------------------------------ clôture automatique
+
+  static const _cleCloture = 'navigation_cloturee';
+
+  /// Navigation de ce téléphone clôturée automatiquement par le serveur :
+  /// l'application le dit au navigateur (RG-ECO-12) jusqu'à ce qu'il ferme
+  /// le message.
+  ({String nom, DateTime le})? navigationCloturee;
+
+  /// Heure de la dernière lecture du quota, réussie ou non.
+  DateTime? _quotaReluLe;
+
+  /// Heure de la clôture automatique annoncée pour la navigation en cours de
+  /// ce téléphone (RG-ECO-05), d'après le dernier état du quota reçu, donc
+  /// connue aussi hors connexion ; vide sans clôture prévue ou avec un
+  /// abonnement actif, qui l'annule.
+  DateTime? get cloturePrevue {
+    final n = conduite.enCours;
+    final q = _quota;
+    final c = q?.clotureAutomatiqueLe;
+    if (n == null || q == null || c == null) return null;
+    if (n.refus != null || q.abonnementActif || !c.isAfter(n.debut)) {
+      return null;
+    }
+    return c;
+  }
+
+  /// Relit l'état du quota pendant la navigation, à la fréquence des
+  /// positions automatiques au plus (écran de navigation ouvert), ou
+  /// [toutDeSuite] ; à l'heure de la clôture annoncée, relit tout pour
+  /// apprendre la clôture (RG-ECO-05, RG-ECO-12).
+  Future<void> relireQuota({bool toutDeSuite = false}) async {
+    if (_etat != EtatSession.connecte || !session.ouverte) return;
+    if (conduite.enCours == null) return;
+    final maintenant = conduite.maintenant;
+    final avant = _quotaReluLe;
+    if (!toutDeSuite &&
+        avant != null &&
+        maintenant.difference(avant).abs() < ConduiteNavigation.frequence) {
+      return;
+    }
+    _quotaReluLe = maintenant;
+    final prevue = cloturePrevue;
+    if (prevue != null && !maintenant.isBefore(prevue)) {
+      await actualiser();
+      return;
+    }
+    try {
+      final recu = DateTime.now();
+      final q = await api.appel('GET', '/v1/quota');
+      await base.ecrireCopie('quota', q, recu);
+      if (_ferme) return;
+      _quota = EtatQuota.depuisJson(q, recuLe: recu);
+      _notifier();
+    } catch (e) {
+      debugPrint('Quota : $e');
+    }
+  }
+
+  /// Navigation dite terminée par le serveur : s'il l'a clôturée
+  /// automatiquement, le message est gardé. Faux hors connexion : à refaire
+  /// à la relecture suivante.
+  Future<bool> _retenirCloture(NavigationLocale n) async {
+    DateTime? le;
+    try {
+      final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
+      le = DateTime.tryParse('${d['clotureAutomatiqueLe']}')?.toLocal();
+    } on HorsConnexion {
+      return false;
+    } catch (e) {
+      debugPrint('Clôture de la navigation : $e');
+    }
+    if (le == null) return true;
+    navigationCloturee = (nom: n.nom, le: le);
+    await base.ecrireCopie(_cleCloture, {
+      'nom': n.nom,
+      'le': heureRfc3339(le),
+    }, DateTime.now());
+    return true;
+  }
+
+  /// Message de la clôture automatique fermé par le navigateur.
+  Future<void> oublierCloture() async {
+    navigationCloturee = null;
+    _notifier();
+    await base.ecrireCopie(_cleCloture, null, DateTime.now());
   }
 
   /// Navigation en cours d'un bateau du compte que ce téléphone ne connaît
@@ -830,6 +930,20 @@ class DepotReel extends Depot {
     final n = notifications;
     if (n == null) return;
     if (await n.demander()) await associerTelephone();
+  }
+
+  /// Au démarrage d'une navigation sur iPhone : autorisation des
+  /// notifications, pour les avis de clôture automatique (RG-ECO-05) ; sur
+  /// Android, elle est demandée avec celle de la batterie. Un refus ou une
+  /// erreur n'empêche pas de démarrer.
+  Future<void> autoriserAvisDeCloture() async {
+    final n = notifications;
+    if (n == null || plateforme != 'ios') return;
+    try {
+      if (await n.demander()) unawaited(associerTelephone());
+    } catch (e) {
+      debugPrint('Notifications : $e');
+    }
   }
 
   /// Fermeture d'une annonce par l'utilisateur (RG-ADM-06).
@@ -1623,6 +1737,7 @@ class DepotReel extends Depot {
     _fichiersDeposes?.cancel();
     _reseau?.cancel();
     _jetons?.cancel();
+    _avis?.cancel();
     file.fermer();
     super.dispose();
   }

@@ -1074,6 +1074,21 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String quotaClosurePlanned(String date) {
+    return 'Quota de navigation gratuite épuisé : la navigation continue, puis sera clôturée automatiquement le $date. Un abonnement annule la clôture. Le SOS reste disponible.';
+  }
+
+  @override
+  String quotaClosureSoon(String time) {
+    return 'Clôture automatique à $time : quota de navigation gratuite épuisé. Un abonnement annule la clôture. Le SOS reste disponible.';
+  }
+
+  @override
+  String voyageClosed(String name, String date) {
+    return 'Navigation « $name » clôturée automatiquement le $date : quota de navigation gratuite épuisé depuis 24 heures.';
+  }
+
+  @override
   String voyageInProgress(String name) {
     return 'Navigation en cours : $name';
   }

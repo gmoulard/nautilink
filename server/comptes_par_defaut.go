@@ -532,9 +532,9 @@ func (a *app) purgerComptesParDefaut(ctx context.Context) error {
 		}
 		lignes.Close()
 		for _, c := range cibles {
-			a.notifierUtilisateur(ctx, c.id, enLangue(c.l, "Compte NautiLink bientôt supprimé", "NautiLink account soon deleted"),
-				enLangue(c.l, fmt.Sprintf("Sans activité, votre compte sans mot de passe sera supprimé dans %d jours. Ouvrez NautiLink ou protégez votre compte.", avis.jours),
-					fmt.Sprintf("Without activity, your account without a password will be deleted in %d days. Open NautiLink or protect your account.", avis.jours)))
+			_ = a.notifierUtilisateur(ctx, c.id, messagePush{Type: "compte", Titre: enLangue(c.l, "Compte NautiLink bientôt supprimé", "NautiLink account soon deleted"),
+				Texte: enLangue(c.l, fmt.Sprintf("Sans activité, votre compte sans mot de passe sera supprimé dans %d jours. Ouvrez NautiLink ou protégez votre compte.", avis.jours),
+					fmt.Sprintf("Without activity, your account without a password will be deleted in %d days. Open NautiLink or protect your account.", avis.jours))})
 			_, _ = a.b.pool.Exec(ctx, "UPDATE utilisateurs SET avis_purge = $2 WHERE id = $1", c.id, avis.niveau)
 		}
 	}

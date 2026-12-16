@@ -445,6 +445,7 @@ class EtatQuota {
     this.abonnementActif = false,
     this.prochainesMinutes,
     this.prochainesMinutesLe,
+    this.clotureAutomatiqueLe,
     this.recuLe,
   });
   final int consommeMinutes;
@@ -453,6 +454,10 @@ class EtatQuota {
   final bool abonnementActif;
   final int? prochainesMinutes;
   final DateTime? prochainesMinutesLe;
+
+  /// Clôture automatique annoncée pour la navigation en cours, 24 heures
+  /// après l'épuisement du quota (RG-ECO-05) ; vide sinon.
+  final DateTime? clotureAutomatiqueLe;
 
   /// Heure du dernier état reçu, affichée hors connexion (RG-COM-06) ;
   /// vide en démonstration.
@@ -472,6 +477,7 @@ class EtatQuota {
       abonnementActif: ab is Map && ab['actif'] == true,
       prochainesMinutes: (premiere?['minutes'] as num?)?.toInt(),
       prochainesMinutesLe: _heure(premiere?['disponiblesLe']),
+      clotureAutomatiqueLe: _heure(j['clotureAutomatiqueLe'])?.toLocal(),
       recuLe: recuLe,
     );
   }

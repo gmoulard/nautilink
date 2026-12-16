@@ -898,4 +898,6 @@ class _FauxPush implements NotificationsPush {
   Stream<String> get navigationsTouchees => const Stream.empty();
   @override
   Future<String?> navigationInitiale() async => null;
+  @override
+  Stream<void> get avisDeCloture => const Stream.empty();
 }

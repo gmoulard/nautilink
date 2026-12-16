@@ -1915,6 +1915,24 @@ abstract class AppLocalizations {
   /// **'État du {date}'**
   String quotaAsOf(String date);
 
+  /// No description provided for @quotaClosurePlanned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quota de navigation gratuite épuisé : la navigation continue, puis sera clôturée automatiquement le {date}. Un abonnement annule la clôture. Le SOS reste disponible.'**
+  String quotaClosurePlanned(String date);
+
+  /// No description provided for @quotaClosureSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôture automatique à {time} : quota de navigation gratuite épuisé. Un abonnement annule la clôture. Le SOS reste disponible.'**
+  String quotaClosureSoon(String time);
+
+  /// No description provided for @voyageClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation « {name} » clôturée automatiquement le {date} : quota de navigation gratuite épuisé depuis 24 heures.'**
+  String voyageClosed(String name, String date);
+
   /// No description provided for @voyageInProgress.
   ///
   /// In fr, this message translates to:

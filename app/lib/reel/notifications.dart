@@ -6,7 +6,8 @@ import 'package:flutter/foundation.dart';
 
 import '../config.dart';
 
-/// Notifications push de l'ami (RG-IOS-06, RG-AND-08) : jeton du
+/// Notifications push de l'ami (RG-IOS-06, RG-AND-08) et avis de clôture
+/// automatique au navigateur (RG-ECO-05) : jeton du
 /// téléphone remis au serveur (`jetonPush` de `PUT /v1/appareils/{id}`) et
 /// navigation ouverte quand l'ami touche une notification (RG-AND-09).
 abstract class NotificationsPush {
@@ -26,6 +27,10 @@ abstract class NotificationsPush {
 
   /// Navigation de la notification qui a ouvert l'application.
   Future<String?> navigationInitiale();
+
+  /// Avis de clôture automatique (type `quota`, RG-ECO-05) reçu pendant que
+  /// l'application est à l'écran : le téléphone ne l'affiche pas lui-même.
+  Stream<void> get avisDeCloture;
 }
 
 /// Notifications par Firebase Cloud Messaging, avec l'application Firebase
@@ -91,6 +96,10 @@ class PushFirebase implements NotificationsPush {
       .map(_navigation)
       .where((id) => id != null)
       .cast<String>();
+
+  @override
+  Stream<void> get avisDeCloture =>
+      FirebaseMessaging.onMessage.where((m) => m.data['type'] == 'quota');
 
   @override
   Future<String?> navigationInitiale() async {

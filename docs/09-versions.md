@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-16 | 0.2.106 | 0.2.33 | 0.6.15 | 0.0.41 | Navigateur prévenu de l'épuisement du quota, puis 1 heure avant la clôture automatique, et de la clôture ([RG-ECO-05](02-regles-metier.md#rg-eco-05), [RG-ECO-12](02-regles-metier.md#rg-eco-12), TODO-4.46). API 0.2.33 : type `quota` des notifications push ; aucune route ni champ nouveau. Migration 44 de la base (avis déjà envoyés). Application d'avant la 0.6.15 : reçoit les notifications, sans message à l'écran ; application 0.6.15 avec un serveur d'avant la 0.2.106 : message à l'écran, sans notification. |
 | 2026-12-16 | 0.2.105 | 0.2.32 | 0.6.14 | 0.0.41 | Serveur : 3 traductions jamais utilisées retirées de `server/langue_textes.go` (TODO-5.83). Rien ne change à l'écran ni pour l'API. |
 | 2026-12-16 | 0.2.104 | 0.2.32 | 0.6.14 | 0.0.41 | Application mobile : 18 textes jamais affichés retirés de `app/lib/l10n/` (TODO-5.83). Rien ne change à l'écran. |
 | 2026-12-16 | 0.2.104 | 0.2.32 | 0.6.13 | 0.0.41 | Application mobile : textes sur les amis prévenus du SOS d'accord avec les règles : « Aucun ami avec un numéro : pas de SMS SOS. » et le SOS hors des cases cochées dans « Mes amis » ([RG-SOS-05](02-regles-metier.md#rg-sos-05), [D-298](07-decisions.md#d-298), TODO-5.82). Rien ne change pour le serveur. |

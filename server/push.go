@@ -105,7 +105,7 @@ func (p *envoiPush) envoyerFCM(ctx context.Context, jeton string, m messagePush)
 		return err
 	}
 	priorite := "normal"
-	if m.Type == "sos" {
+	if m.Type == "sos" || m.Type == "quota" { // sans délai, même téléphone en veille
 		priorite = "high"
 	}
 	corps, _ := json.Marshal(map[string]any{"message": map[string]any{
@@ -322,27 +322,32 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 }
 
 // notifierUtilisateur : notification sur chacun des téléphones d'un
-// utilisateur (avis de purge d'un compte par défaut, RG-CPT-25).
-func (a *app) notifierUtilisateur(ctx context.Context, utilisateur, titre, corps string) {
+// utilisateur (avis de purge d'un compte par défaut, RG-CPT-25 ; avis de
+// clôture automatique au navigateur, RG-ECO-05), non désactivable.
+func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m messagePush) error {
 	if !a.push.actif() {
-		return
+		return nil
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, jeton_push FROM appareils
 		WHERE utilisateur_id = $1 AND coalesce(jeton_push, '') <> ''`, utilisateur)
 	if err != nil {
-		return
+		return err
 	}
 	type dest struct{ id, plateforme, jeton string }
 	dests, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (dest, error) {
 		var d dest
-		return d, l.Scan(&d.id, &d.plateforme, &d.jeton)
+		err := l.Scan(&d.id, &d.plateforme, &d.jeton)
+		return d, err
 	})
 	if err != nil {
-		return
+		return err
 	}
 	for _, d := range dests {
-		if err := a.push.envoyer(ctx, d.plateforme, d.jeton, messagePush{titre, corps, "compte", ""}); err == errJetonPerime {
+		if err := a.push.envoyer(ctx, d.plateforme, d.jeton, m); err == errJetonPerime {
 			_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", d.id, d.jeton)
+		} else if err != nil {
+			log.Printf("notification push %s vers %s : %v", m.Type, d.id, err)
 		}
 	}
+	return nil
 }

@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/data.dart' show fmtTime;
+import 'package:nautilink/depot/depot.dart' show heureRfc3339;
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
@@ -8,6 +12,7 @@ import 'package:nautilink/screens/mode_nuit.dart';
 import 'package:nautilink/screens/navigation_reel.dart';
 import 'package:nautilink/theme.dart' show SosButton, rougeNuit;
 import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -364,6 +369,56 @@ void main() {
     await toucher(tester, 'OK');
     serveur.elements.clear();
   }
+
+  testWidgets(
+    'quota épuisé en mer : message à l\'écran de navigation, puis 1 heure avant la clôture, puis navigation clôturée (RG-ECO-05, RG-ECO-12)',
+    (tester) async {
+      await naviguer(tester);
+      final depot =
+          tester.widget<NautiLinkApp>(find.byType(NautiLinkApp)).depot!
+              as DepotReel;
+      Future<void> relire() async {
+        unawaited(depot.relireQuota(toutDeSuite: true));
+        await attendre(tester);
+      }
+
+      await relire();
+      expect(find.byKey(const Key('closure-planned')), findsNothing);
+      expect(find.byKey(const Key('closure-soon')), findsNothing);
+
+      serveur
+        ..quotaEpuise = true
+        ..clotureAnnoncee = DateTime.now().add(const Duration(hours: 10));
+      await relire();
+      expect(find.byKey(const Key('closure-planned')), findsOneWidget);
+      expect(
+        find.textContaining('Quota de navigation gratuite épuisé'),
+        findsOneWidget,
+      );
+
+      serveur.clotureAnnoncee = DateTime.now().add(const Duration(minutes: 50));
+      await relire();
+      expect(find.byKey(const Key('closure-planned')), findsNothing);
+      expect(find.byKey(const Key('closure-soon')), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Clôture automatique à ${fmtTime(serveur.clotureAnnoncee!)}',
+        ),
+        findsOneWidget,
+      );
+
+      serveur.demarrees.values.single
+        ..['etat'] = 'terminee'
+        ..['clotureAutomatiqueLe'] = heureRfc3339(DateTime.now());
+      unawaited(depot.actualiser());
+      await attendre(tester);
+      expect(find.text('Aucune navigation en cours.'), findsOneWidget);
+      expect(find.byKey(const Key('voyage-closed')), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close).hitTestable());
+      await attendre(tester);
+      expect(find.byKey(const Key('voyage-closed')), findsNothing);
+    },
+  );
 
   List<Map> evenements() => [
     for (final (op, _, c) in serveur.elements)

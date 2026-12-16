@@ -14,6 +14,7 @@ import 'screens/connexion.dart';
 import 'screens/dashboard.dart';
 import 'screens/home.dart';
 import 'screens/langue.dart';
+import 'screens/navigation_reel.dart';
 import 'screens/pied.dart';
 import 'screens/suivi_reel.dart';
 import 'screens/warning.dart';
@@ -92,14 +93,18 @@ class _NautiLinkAppState extends State<NautiLinkApp>
   StreamSubscription<String>? _touchees;
 
   /// Notification touchée : la navigation s'ouvre dans l'application, sur
-  /// Android comme sur iPhone (RG-AND-09, D-143).
+  /// Android comme sur iPhone (RG-AND-09, D-143) ; celle qui est en cours
+  /// sur ce téléphone, dans l'écran de navigation (avis de clôture,
+  /// RG-ECO-05).
   Future<void> _ecouterNotifications() async {
     final d = depot;
     final n = d is DepotReel ? d.notifications : null;
     if (n == null) return;
     void ouvrir(String id) => navigateurApp.currentState?.push(
       MaterialPageRoute(
-        builder: (_) => NavigationSuivieScreen(navigationId: id),
+        builder: (_) => d is DepotReel && d.conduite.enCours?.id == id
+            ? const NavigationReelScreen()
+            : NavigationSuivieScreen(navigationId: id),
       ),
     );
     _touchees = n.navigationsTouchees.listen(ouvrir);

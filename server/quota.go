@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"log"
 	"net/http"
 	"sort"
 	"time"
@@ -21,6 +22,7 @@ const (
 	quotaMinutes = 24 * 60            // RG-ECO-01
 	fenetreQuota = 7 * 24 * time.Hour // jours glissants
 	delaiCloture = 24 * time.Hour     // RG-ECO-05
+	delaiAvis    = time.Hour          // second avis avant la clôture (RG-ECO-05)
 	pasDuQuota   = time.Minute
 	horizonQuota = fenetreQuota + pasDuQuota
 )
@@ -188,7 +190,8 @@ func (a *app) verifierQuotaAuDemarrage(ctx context.Context, utilisateur string) 
 // d'épuisement du quota (première minute où le décompte atteint 24 heures),
 // puis clôture 24 heures après, à cette heure-là. Un abonnement souscrit
 // entre-temps annule la clôture. Le quota redevenu disponible pendant ces
-// 24 heures ne l'annule pas (RG-ECO-05, D-112).
+// 24 heures ne l'annule pas (RG-ECO-05, D-112). Le navigateur est prévenu à
+// l'épuisement, puis 1 heure avant la clôture (avisDeCloture).
 func (a *app) cloturesAutomatiques(ctx context.Context) error {
 	t := a.maintenant()
 	lignes, err := a.b.pool.Query(ctx, `SELECT id, navigateur_id, debut_enregistre, epuise_le FROM navigations
@@ -218,7 +221,7 @@ func (a *app) cloturesAutomatiques(ctx context.Context) error {
 		}
 		if ab.Actif {
 			if n.epuise != nil {
-				if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET epuise_le = NULL WHERE id = $1", n.id); err != nil {
+				if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL WHERE id = $1", n.id); err != nil {
 					return err
 				}
 			}
@@ -257,7 +260,60 @@ func (a *app) cloturesAutomatiques(ctx context.Context) error {
 			if tag.RowsAffected() == 1 {
 				a.noterActionServeur(ctx, n.navigateur, "Navigation clôturée automatiquement")
 			}
+		} else if err := a.avisDeCloture(ctx, n.id, cloture, t); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+// avisDeCloture : notification au navigateur, sur ses téléphones, à
+// l'épuisement du quota puis 1 heure avant la clôture (RG-ECO-05, D-39).
+// Chaque avis est marqué dans la base avant d'être envoyé : il part une
+// seule fois, même après un redémarrage. Serveur arrêté entre-temps : l'avis
+// part à la reprise, avec l'heure exacte de la clôture ; dans la dernière
+// heure, seul le second part. Après l'heure de la clôture, aucun.
+func (a *app) avisDeCloture(ctx context.Context, navigation string, cloture, t time.Time) error {
+	derniereHeure := !t.Before(cloture.Add(-delaiAvis))
+	marque := "avis_epuise_le = $2 WHERE avis_epuise_le IS NULL"
+	if derniereHeure {
+		marque = "avis_epuise_le = coalesce(avis_epuise_le, $2), avis_cloture_le = $2 WHERE avis_cloture_le IS NULL"
+	}
+	tag, err := a.b.pool.Exec(ctx, "UPDATE navigations SET "+marque+" AND id = $1 AND fin_enregistree IS NULL", navigation, t)
+	if err != nil || tag.RowsAffected() == 0 || !a.push.actif() {
+		return err
+	}
+	navigateur, nomNav, bateau, _, decalage, err := a.infosPush(ctx, navigation)
+	if err != nil {
+		return err
+	}
+	var l string
+	if err := a.b.pool.QueryRow(ctx, "SELECT langue FROM utilisateurs WHERE id = $1", navigateur).Scan(&l); err != nil {
+		return err
+	}
+	m := messagePush{Type: "quota", NavigationID: navigation}
+	if derniereHeure {
+		h := heureEnvoyee(cloture, decalage, false)
+		m.Titre = enLangue(l, "Clôture automatique à ", "Automatic closure at ") + h
+		m.Texte = nomNav + " · " + bateau + enLangue(l, " : quota de navigation gratuite épuisé. Un abonnement annule la clôture. Le SOS reste disponible.",
+			": free sailing quota used up. A subscription cancels the closure. The SOS stays available.")
+	} else {
+		h := heureEnvoyee(cloture, decalage, true)
+		m.Titre = enLangue(l, "Quota de navigation gratuite épuisé", "Free sailing quota used up")
+		m.Texte = nomNav + " · " + bateau + enLangue(l, " : la navigation continue, puis sera clôturée automatiquement le "+h+". Un abonnement annule la clôture. Le SOS reste disponible.",
+			": the trip goes on, then will be closed automatically on "+h+". A subscription cancels the closure. The SOS stays available.")
+	}
+	envoi := func() {
+		ctx, fin := context.WithTimeout(context.Background(), time.Minute)
+		defer fin()
+		if err := a.notifierUtilisateur(ctx, navigateur, m); err != nil {
+			log.Printf("navigation %s : avis de clôture : %v", navigation, err)
+		}
+	}
+	if a.push.synchrone {
+		envoi()
+	} else {
+		go envoi() // sans faire attendre les autres tâches de la minute
 	}
 	return nil
 }
