@@ -16,6 +16,13 @@
 #                                 server/compose.yaml (par exemple 192.168.1.20)
 #   NAUTILINK_BASE_MOT_DE_PASSE   le même que sur le Pi de NautiLink ; il sert à
 #                                 prendre la copie, jamais à la relire
+#   SSH_SOURCE                    pour une base sur une machine louée (Oracle,
+#                                 D-362) : compte et adresse, par exemple
+#                                 ubuntu@141.253.109.22 ; la base est jointe par
+#                                 un tunnel SSH (NAUTILINK_SOURCE=127.0.0.1),
+#                                 avec la clé ./ssh/id_ed25519 et l'empreinte
+#                                 ./ssh/known_hosts, clé limitée sur la machine
+#                                 au seul port 5432 (TODO-8.18)
 #   VPN_…                         seulement si ce Pi est dans une autre maison :
 #                                 configuration d'un appareil ajouté au « VPN
 #                                 WireGuard » du Pi de NautiLink, un appareil
@@ -40,10 +47,24 @@ services:
       VPN_CLE_PARTAGEE: "${VPN_CLE_PARTAGEE:-}"
       VPN_POINT_ACCES: "${VPN_POINT_ACCES:-}"
       VPN_RESEAUX: "${VPN_RESEAUX:-}"
+      SSH_SOURCE: "${SSH_SOURCE:-}"
+    volumes:
+      - ./ssh:/ssh:ro
     entrypoint:
       - /bin/sh
       - -c
       - |
+        if [ -n "$$SSH_SOURCE" ]; then
+          echo "Tunnel SSH vers $$SSH_SOURCE."
+          apk add --no-cache -q openssh-client || exit 1
+          while :; do
+            ssh -N -i /ssh/id_ed25519 -o UserKnownHostsFile=/ssh/known_hosts \
+              -o StrictHostKeyChecking=yes -o ExitOnForwardFailure=yes \
+              -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+              -L 127.0.0.1:5432:127.0.0.1:5432 "$$SSH_SOURCE"
+            sleep 30
+          done
+        fi
         if [ -z "$$VPN_ADRESSE" ]; then
           echo "Pas de VPN : réseau de la maison."
           exec sleep infinity

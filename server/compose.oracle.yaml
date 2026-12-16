@@ -143,8 +143,49 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  # Copie de chaque nuit (après 2 h UTC) gardée 7 jours sur cette machine, en
+  # plus de celle du Pi (compose.sauvegarde.yaml, 30 jours) : remise en service
+  # rapide sans le Pi. Non chiffrée, dans le volume nautilink-sauvegardes.
+  # Une copie n'est gardée que si pg_restore sait la relire.
+  sauvegarde:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    user: postgres
+    init: true
+    depends_on:
+      - base
+    environment:
+      PGPASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+    volumes:
+      # Dossier qui appartient déjà au compte postgres dans l'image.
+      - nautilink-sauvegardes:/var/lib/postgresql/data
+    networks:
+      - base-interne
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        cd /var/lib/postgresql/data || exit 1
+        while :; do
+          n="nautilink-$$(date -u +%Y-%m-%d).dump"
+          if [ ! -e "$$n" ] && { [ "$$(date -u +%H)" -ge 2 ] || [ -z "$$(ls)" ]; }; then
+            if pg_dump -h base -U nautilink -d nautilink -Fc -f partiel.dump && pg_restore -l partiel.dump > /dev/null; then
+              mv partiel.dump "$$n"
+              find . -name 'nautilink-*.dump' -mtime +6 -delete
+              echo "$$(date -u '+%F %H:%M') RÉUSSI : $$n ; $$(ls | wc -l) copies gardées."
+            else
+              echo "$$(date -u '+%F %H:%M') ÉCHEC : nouvel essai dans 30 minutes."
+            fi
+          fi
+          sleep 1800
+        done
+
 volumes:
   nautilink-base:
+  nautilink-sauvegardes:
   caddy-donnees:
   caddy-config:
 

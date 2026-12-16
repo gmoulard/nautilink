@@ -42,6 +42,16 @@ Sur l'autre Pi :
 
 Le service n'a pas de page : « Service indisponible » à son adresse est normal. Après 3 heures d'échecs, et sans copie de moins de 26 heures, il est en mauvaise santé.
 
+### 2.1 Base sur la machine Oracle (D-362, TODO-8.18)
+
+Installé le 2026-12-16 sur le Pi de la maison (`vdl.pi-appliance.com`), dans `~/nautilink-sauvegarde` de l'utilisateur `admin`, hors de la console : `docker compose -p nautilink-sauvegarde -f compose.sauvegarde.yaml up -d`. La base d'Oracle n'écoute que sur `127.0.0.1:5432` de cette machine : le service la joint par un tunnel SSH.
+
+- `.env` : `NAUTILINK_SOURCE=127.0.0.1` et `SSH_SOURCE=ubuntu@141.253.109.22` ;
+- `ssh/id_ed25519` : clé réservée à la sauvegarde, autorisée dans `~/.ssh/authorized_keys` d'Oracle avec `restrict,port-forwarding,permitopen="127.0.0.1:5432",command="/bin/false"` : elle n'ouvre ni console ni autre port ;
+- `ssh/known_hosts` : empreinte de la machine Oracle, vérifiée à l'installation.
+
+Sur Oracle même, le service `sauvegarde` de [`compose.oracle.yaml`](../../server/compose.oracle.yaml) garde en plus une copie par nuit pendant 7 jours (volume `nautilink-sauvegardes`), relue par `pg_restore -l` : de quoi remettre la base en état sans le Pi. Une panne du disque d'Oracle les emporte avec la base : celles du Pi restent la sauvegarde de référence.
+
 ## 3. Remettre NautiLink en service à partir d'une copie
 
 **Ne jamais laisser deux NautiLink en service en même temps** : les amis recevraient deux fois les alertes, les SMS et les e-mails. L'ancien Pi doit être éteint.
