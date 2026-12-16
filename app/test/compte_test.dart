@@ -12,6 +12,7 @@ import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/notifications.dart';
 import 'package:nautilink/reel/file_attente.dart';
 import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/compte.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
@@ -832,6 +833,35 @@ void main() {
           find.byKey(const Key('assistance-delete-account')),
           findsNothing,
         );
+      },
+    );
+
+    testWidgets(
+      '« Écrire à l\'équipe NautiLink » : e-mail à contact@nautilink.org, refusé hors connexion (RG-COM-09)',
+      (tester) async {
+        final ouvertes = <Uri>[];
+        final avant = ouvrirAssistance;
+        ouvrirAssistance = (u) async {
+          ouvertes.add(u);
+          return true;
+        };
+        addTearDown(() => ouvrirAssistance = avant);
+        final d = await ouvrir(tester);
+        await menu(tester, 'Assistance');
+        expect(find.text('Par e-mail : contact@nautilink.org'), findsOneWidget);
+        await tapKey(tester, 'assistance-write');
+        expect(ouvertes.single.scheme, 'mailto');
+        expect(ouvertes.single.path, 'contact@nautilink.org');
+
+        serveur.coupe = true;
+        await tester.runAsync(d.actualiser);
+        await tester.pumpAndSettle();
+        await tapKey(tester, 'assistance-write');
+        expect(
+          find.text('Contact de l\'équipe impossible sans Internet.'),
+          findsOneWidget,
+        );
+        expect(ouvertes, hasLength(1));
       },
     );
 

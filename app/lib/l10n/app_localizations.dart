@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistanceWriteHint.
   ///
   /// In fr, this message translates to:
-  /// **'Page de suivi du projet NautiLink sur GitHub'**
+  /// **'Par e-mail : contact@nautilink.org'**
   String get assistanceWriteHint;
 
   /// No description provided for @assistanceOffline.

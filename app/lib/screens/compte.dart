@@ -1215,10 +1215,14 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
 // Assistance
 // ======================================================================
 
-/// Page de suivi du projet, en attendant l'adresse e-mail de l'équipe (D-138).
-const assistanceUrl = '$repositoryUrl/issues';
+/// Message à l'adresse publique de l'équipe (RG-COM-09, D-230).
+const assistanceUrl = 'mailto:contact@nautilink.org';
 
-/// Assistance : contact de l'équipe NautiLink (D-138), avertissement bêta
+/// Ouverture de l'application e-mail du téléphone ; remplacée dans les essais.
+Future<bool> Function(Uri adresse) ouvrirAssistance = (adresse) =>
+    launchUrl(adresse, mode: LaunchMode.externalApplication);
+
+/// Assistance : contact de l'équipe NautiLink (D-230), avertissement bêta
 /// consultable à tout moment, texte inclus dans l'application (RG-CPT-07),
 /// mémo sécurité en mer (RG-SOS-22) ; hors connexion, contact impossible
 /// (RG-COM-06).
@@ -1248,10 +1252,7 @@ class AssistanceScreen extends StatelessWidget {
                   _message(context, l.assistanceOffline);
                   return;
                 }
-                launchUrl(
-                  Uri.parse(assistanceUrl),
-                  mode: LaunchMode.externalApplication,
-                );
+                ouvrirAssistance(Uri.parse(assistanceUrl));
               },
             ),
           ),

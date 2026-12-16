@@ -423,8 +423,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assistanceWrite => 'Écrire à l\'équipe NautiLink';
 
   @override
-  String get assistanceWriteHint =>
-      'Page de suivi du projet NautiLink sur GitHub';
+  String get assistanceWriteHint => 'Par e-mail : contact@nautilink.org';
 
   @override
   String get assistanceOffline =>

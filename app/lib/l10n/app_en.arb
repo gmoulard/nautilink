@@ -129,7 +129,7 @@
   "sosEmailsSent": "E-mail sent to {count} address(es)",
   "sosHistoryProblem": "Problem: {text}",
   "assistanceWrite": "Write to the NautiLink team",
-  "assistanceWriteHint": "NautiLink project tracker on GitHub",
+  "assistanceWriteHint": "By e-mail: contact@nautilink.org",
   "assistanceOffline": "Contacting the team is not possible without Internet.",
   "assistanceWarning": "Beta warning",
   "assistanceMemoHint": "VHF channel 16, 196",

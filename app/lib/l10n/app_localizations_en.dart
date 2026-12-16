@@ -420,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistanceWrite => 'Write to the NautiLink team';
 
   @override
-  String get assistanceWriteHint => 'NautiLink project tracker on GitHub';
+  String get assistanceWriteHint => 'By e-mail: contact@nautilink.org';
 
   @override
   String get assistanceOffline =>

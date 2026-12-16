@@ -141,7 +141,7 @@
   "sosHistoryProblem": "Problème : {text}",
   "@sosHistoryProblem": {"placeholders": {"text": {"type": "String"}}},
   "assistanceWrite": "Écrire à l'équipe NautiLink",
-  "assistanceWriteHint": "Page de suivi du projet NautiLink sur GitHub",
+  "assistanceWriteHint": "Par e-mail : contact@nautilink.org",
   "assistanceOffline": "Contact de l'équipe impossible sans Internet.",
   "assistanceWarning": "Avertissement bêta",
   "assistanceMemoHint": "Canal 16 de la VHF, 196",

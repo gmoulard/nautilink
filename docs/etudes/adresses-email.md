@@ -25,7 +25,7 @@ Règle simple : **on écrit au public depuis `contact@`, le serveur écrit depui
 
 | Adresse | Endroits |
 |---------|----------|
-| `contact@` | `site/index.html` (section `#offre-beta`), [offre-beta.md](offre-beta.md) (parcours et messages d'annonce) |
+| `contact@` | `site/index.html` (section `#offre-beta`), [offre-beta.md](offre-beta.md) (parcours et messages d'annonce), assistance de l'application mobile ([RG-COM-09](../02-regles-metier.md#rg-com-09), `app/lib/screens/compte.dart`), `server/web/racine/security.txt` |
 | `nautilink@` | écran « Réglages » de l'espace administrateur (`server/web/admin/admin-reglages.html`), [domaine-nautilink.md](domaine-nautilink.md) § 6, [08-architecture.md](../08-architecture.md), essais du serveur |
 
 Changer le rôle d'une adresse : décision `D-nn`, puis mettre à jour ce tableau et les endroits listés.
