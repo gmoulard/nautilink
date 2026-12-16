@@ -343,7 +343,7 @@ class _TrackPainter extends CustomPainter {
 }
 
 /// Carte de la page d'une navigation : fond OpenStreetMap et balisage
-/// OpenSeaMap, avec leurs mentions de source (RG-NAV-29). Données du SHOM : Q-23.
+/// OpenSeaMap, avec leurs mentions de source (RG-NAV-29). Données du SHOM : D-354.
 class SeaMap extends StatelessWidget {
   const SeaMap({super.key, required this.voyage});
   final Voyage voyage;

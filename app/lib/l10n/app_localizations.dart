@@ -2289,6 +2289,12 @@ abstract class AppLocalizations {
   /// **'SMS : envoyé automatiquement à {count, plural, =1{1 destinataire} other{{count} destinataires}}'**
   String smsResultAuto(int count);
 
+  /// No description provided for @smsResultServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS : NautiLink l\'envoie à vos amis dans une dizaine de minutes'**
+  String get smsResultServer;
+
   /// No description provided for @smsResultPrefilled.
   ///
   /// In fr, this message translates to:

@@ -190,6 +190,6 @@ Fonctions au lancement : RG-ADM-01 à RG-ADM-04 ; annonces : RG-ADM-06 ; accès 
 
 Hors lancement, sans engagement :
 
-- cartes marines du SHOM sur le Web ([Q-23](06-questions-ouvertes.md#q-23)) ;
-- autres langues ([Q-27](06-questions-ouvertes.md#q-27)) ;
-- plusieurs versions de l'application Web ([Q-28](06-questions-ouvertes.md#q-28)).
+- couche « Épaves et obstructions » du SHOM sur le Web ([D-354](07-decisions.md#d-354)) ;
+- espagnol, italien et allemand ([D-356](07-decisions.md#d-356)) ;
+- instance d'essai de l'Application web, réservée aux administrateurs, avant un changement risqué ([D-355](07-decisions.md#d-355)).

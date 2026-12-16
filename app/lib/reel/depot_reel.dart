@@ -753,6 +753,7 @@ class DepotReel extends Depot {
             : null,
         chefDeBord: (detail['chefDeBord'] as String?)?.trim(),
         lienPublic: detail['lienPublic'] as String?,
+        smsParServeur: detail['smsParServeur'] == true,
         // Cases relues du serveur (RG-NAV-25) ; sans elles, tous les amis
         // (RG-NAV-33, D-176).
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],

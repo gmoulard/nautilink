@@ -1,8 +1,8 @@
 # Plusieurs versions de l'Application web
 
-Étude de [Q-28](../06-questions-ouvertes.md#q-28) (TODO-9.3) : déploiement et compatibilité de plusieurs versions de l'Application web, avec des utilisateurs sur des versions différentes ([RG-ADM-05](../02-regles-metier.md#rg-adm-05) : évolution future, hors lancement).
+Étude de l'ancienne question 28 (TODO-9.3), tranchée le 2026-12-16 ([D-355](../07-decisions.md#d-355)) : déploiement et compatibilité de plusieurs versions de l'Application web, avec des utilisateurs sur des versions différentes ([RG-ADM-05](../02-regles-metier.md#rg-adm-05)).
 
-> **État** : rédigé le 2026-11-27 d'après l'architecture actuelle ([08-architecture.md](../08-architecture.md)) et la gestion des versions ([09-versions.md](../09-versions.md), [D-128](../07-decisions.md#d-128)). Rien n'est décidé.
+> **État** : rédigé le 2026-11-27 d'après l'architecture actuelle ([08-architecture.md](../08-architecture.md)) et la gestion des versions ([09-versions.md](../09-versions.md), [D-128](../07-decisions.md#d-128)). Proposition du § 4 retenue le 2026-12-16.
 
 ## 1. Situation actuelle
 
@@ -25,9 +25,7 @@
 - **Sessions** : un utilisateur qui passe d'une instance à l'autre garde sa session si les deux partagent la même base et le même format de session.
 - **E-mails et liens** : les liens des e-mails (invitation, SOS) pointent vers une seule adresse publique (`NAUTILINK_ADRESSE_PUBLIQUE`).
 
-## 4. Proposition (non validée)
-
-Reportée dans [Q-28](../06-questions-ouvertes.md#q-28) :
+## 4. Proposition retenue ([D-355](../07-decisions.md#d-355))
 
 1. Garder une seule version de l'Application web en service ; pas de version choisie par l'utilisateur (cas B écarté : double maintenance pour un petit service).
 2. Pour une évolution risquée, cas A : une instance d'essai de la version suivante sur une adresse à part (par exemple `<chemin>-essai`), même base, tâches de fond désactivées par une variable d'environnement, ouverte aux administrateurs (RG-ADM-07) ; migrations de base compatibles avec la version en service.

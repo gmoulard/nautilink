@@ -1337,6 +1337,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get smsResultServer =>
+      'SMS : NautiLink l\'envoie à vos amis dans une dizaine de minutes';
+
+  @override
   String get smsResultPrefilled =>
       'SMS : prérempli dans l\'application SMS, appuyez sur « Envoyer »';
 

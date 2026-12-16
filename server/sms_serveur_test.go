@@ -320,6 +320,31 @@ func TestTexteSmsSos(t *testing.T) {
 	}
 }
 
+// TestSmsParServeur : RG-SMS-12, D-350 (TS-SMS-19) : le serveur dit au
+// téléphone du navigateur s'il envoie par SMS le début et la fin : Octopush
+// réglé et compte validé.
+func TestSmsParServeur(t *testing.T) {
+	e := nouvelEssai(t)
+	avecOctopush(t, e)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	id, code, _ := e.naviguer(nav, bateau, tel, time.Now(), nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d", code)
+	}
+	lire := func(quoi string, attendu any) {
+		t.Helper()
+		if _, r := e.appel("GET", "/navigations/"+id, nav, nil); r["smsParServeur"] != attendu {
+			t.Errorf("%s : smsParServeur %v, attendu %v", quoi, r["smsParServeur"], attendu)
+		}
+	}
+	lire("compte validé", true)
+	e.sql("UPDATE utilisateurs SET email_verifie_le = NULL WHERE email = 'nav@exemple.org'")
+	lire("compte non validé", nil)
+	e.sql("UPDATE utilisateurs SET email_verifie_le = now() WHERE email = 'nav@exemple.org'")
+	e.a.cfg.OctopushLogin = ""
+	lire("sans Octopush", nil)
+}
+
 // TestSmsCompteNonValide : RG-SMS-15, D-315 : un navigateur dont le compte
 // n'est pas validé (adresse non confirmée, compte par défaut) ne reçoit du
 // serveur que les SMS SOS.

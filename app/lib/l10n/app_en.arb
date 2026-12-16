@@ -377,6 +377,7 @@
   "smsFollowLine": "Follow the voyage: {link}",
   "sosSmsSecond": "SOS {name} (continued). Home port: {port}. Engine: {engine}. Range: {range}. Fuel: {fuel}. Speed: {speed}. Beam: {width}. Draught: {draft}.",
   "smsResultAuto": "SMS: sent automatically to {count, plural, =1{1 recipient} other{{count} recipients}}",
+  "smsResultServer": "SMS: NautiLink sends it to your friends in about ten minutes",
   "smsResultPrefilled": "SMS: prefilled in the messaging app, tap “Send”",
   "smsResultMms": "MMS: prefilled with the photo in the messaging app",
   "smsResultMmsFailed": "MMS not possible: SMS with the photo link prefilled instead",

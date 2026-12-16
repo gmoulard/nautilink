@@ -93,6 +93,7 @@ class NavigationLocale {
     this.parametresEnAttente,
     this.chefDeBord,
     this.lienPublic,
+    this.smsParServeur = false,
     this.curseurJournal,
     this.destinationPosition,
   }) : journal = journal ?? [];
@@ -113,6 +114,11 @@ class NavigationLocale {
   /// les SMS de photo, de note vocale et d'incident (RG-SMS-09) ; vide tant
   /// qu'il n'est pas connu ou qu'il n'est plus valable.
   String? lienPublic;
+
+  /// Le serveur envoie par SMS le début et la fin que le téléphone ne déclare
+  /// pas (RG-SMS-11, RG-SMS-12) : relu du serveur, faux tant qu'il n'est pas
+  /// connu (D-350).
+  bool smsParServeur;
 
   /// Changements de « Paramètres navigation » faits sur ce téléphone, pas
   /// encore reçus par le serveur (corps de `PATCH …/parametres`), gardés
@@ -232,6 +238,7 @@ class NavigationLocale {
     'parametresEnAttente': ?parametresEnAttente,
     'chefDeBord': ?chefDeBord,
     'lienPublic': ?lienPublic,
+    if (smsParServeur) 'smsParServeur': true,
     'curseurJournal': ?curseurJournal,
     'destinationPosition': ?destinationPosition?.versJson(),
   };
@@ -276,6 +283,7 @@ class NavigationLocale {
           : null,
       chefDeBord: j['chefDeBord'] as String?,
       lienPublic: j['lienPublic'] as String?,
+      smsParServeur: j['smsParServeur'] == true,
       curseurJournal: j['curseurJournal'] as String?,
       destinationPosition: PositionGps.depuisJson(j['destinationPosition']),
     );
@@ -541,6 +549,12 @@ class ConduiteNavigation extends ChangeNotifier {
       final valable = lien == null || lien.isEmpty ? null : lien;
       if (valable != n.lienPublic) {
         n.lienPublic = valable;
+        change = true;
+      }
+      // SMS de début et de fin envoyés par le serveur (D-350).
+      final parServeur = d['smsParServeur'] == true;
+      if (parServeur != n.smsParServeur) {
+        n.smsParServeur = parServeur;
         change = true;
       }
     }

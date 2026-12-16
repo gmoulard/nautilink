@@ -97,6 +97,10 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 
 Le schéma est créé puis mis à jour au démarrage ([`migrations.go`](migrations.go)) : migrations numérotées, appliquées une seule fois chacune (table `schema_migrations`), sous un verrou PostgreSQL ; une migration publiée n'est jamais modifiée, on en ajoute une à la fin, sans perte de données. Si la base n'est pas joignable au démarrage, le serveur réessaie toutes les 5 secondes ; le point de santé dit `"base":"erreur"` tant que le schéma n'est pas à jour.
 
+### Sauvegarde
+
+Chaque nuit, sur un autre Pi, sans chiffrement et avec une restauration d'essai : [`compose.sauvegarde.yaml`](compose.sauvegarde.yaml) (D-352) ; installation et remise en service : [guide](../docs/etudes/restauration-base.md).
+
 ### Consulter la base sur le Pi (pgAdmin, psql)
 
 Par tunnel SSH (D-270) ou par le VPN WireGuard de pi-appliance (D-271), jamais directement par internet : le service `base` de [`compose.yaml`](compose.yaml) publie le port 5432 sur `127.0.0.1` du Pi et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée dans `.env`, sur cette adresse du Pi dans le réseau de la maison.

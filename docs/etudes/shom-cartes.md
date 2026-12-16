@@ -1,6 +1,6 @@
 # Données du SHOM sur la carte de l'Application web
 
-Étude de [Q-23](../06-questions-ouvertes.md#q-23) (TODO-9.1) : quelles données du SHOM peuvent s'afficher, gratuitement, sur la carte de la page d'une navigation, au-dessus du fond OpenStreetMap et du balisage d'OpenSeaMap ([RG-NAV-29](../02-regles-metier.md#rg-nav-29)).
+Étude de l'ancienne question 23 (TODO-9.1), tranchée le 2026-12-16 ([D-354](../07-decisions.md#d-354)) : quelles données du SHOM peuvent s'afficher, gratuitement, sur la carte de la page d'une navigation, au-dessus du fond OpenStreetMap et du balisage d'OpenSeaMap ([RG-NAV-29](../02-regles-metier.md#rg-nav-29)).
 
 > **État** : rédigé le 2026-11-27 à partir de la fiche de métadonnées du produit RasterMarine, de la description du service WMTS du SHOM et de deux essais sans clé sur ce service. Les tarifs et la licence de chaque couche thématique restent **à vérifier** auprès du SHOM avant toute décision.
 
@@ -27,9 +27,7 @@
 - Les dalles WMTS du SHOM se demandent par `GetTile` (`tilematrixset=3857`, `tilematrix`, `tilerow`, `tilecol`, comme les numéros de dalles OpenStreetMap).
 - Charge : quelques dalles par page affichée ; à confirmer : limites d'usage du service public.
 
-## 5. Proposition (non validée)
-
-Reportée dans [Q-23](../06-questions-ouvertes.md#q-23) :
+## 5. Proposition retenue ([D-354](../07-decisions.md#d-354), sans devis pour les cartes marines)
 
 1. Pas de cartes marines RasterMarine au lancement (licence et redevance pour une réutilisation commerciale, coût inconnu) ; demander un devis au SHOM si l'utilisateur le souhaite.
 2. Ajouter la couche « Épaves et obstructions » du SHOM au-dessus d'OpenSeaMap, si sa licence le permet (licence ouverte et mention de source), après vérification de sa fiche de métadonnées.

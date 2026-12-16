@@ -4,7 +4,6 @@ Ce document décrit comment les pièces techniques de NautiLink s'assemblent : a
 
 - **Décidé** : chaque point porte la décision qui le fonde (`D-nn`, [07-decisions.md](07-decisions.md)).
 - **Proposition validée** : choix proposé puis validé par l'utilisateur le 2026-11-25 ([D-96](07-decisions.md#d-96)).
-- **Proposition, non validée** : choix technique proposé, à valider par l'utilisateur ([Q-22](06-questions-ouvertes.md#q-22)).
 
 Mise à jour : 2026-12-16 (TODO-3.32).
 
@@ -50,7 +49,7 @@ flowchart LR
 | Application iPhone | Même code Flutter ; publiée sur l'App Store. | [D-60](07-decisions.md#d-60), [D-259](07-decisions.md#d-259) |
 | Serveur | Serveur maison, pas de service tout fait ; écrit en Go ; un seul exemplaire qui porte l'API, l'Application web et l'espace administrateur sous un chemin réservé. Code dans [`server/`](../server/README.md). | [D-59](07-decisions.md#d-59), [D-62](07-decisions.md#d-62) |
 | Hébergement pendant la bêta | Raspberry Pi 4 de `vdl.moulard.org` sous pi-appliance, installé par « Docker Compose libre » ; Application web servie directement à `https://app.nautilink.org/nautilink/` par des labels Traefik de `server/compose.yaml` ([D-204](07-decisions.md#d-204)) et toujours à `https://vdl.moulard.org/nautilink/` ; API de l'application mobile sur `https://vdl.moulard.org/nautilink/api` ; liens des SMS et des e-mails toujours sur `https://app.nautilink.org/nautilink/…` ([D-237](07-decisions.md#d-237)) ; site de présentation sur GitHub Pages à `https://nautilink.org`. | [D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203), [D-204](07-decisions.md#d-204), [D-237](07-decisions.md#d-237) |
-| Hébergement après la bêta | Passage chez un hébergeur avant l'ouverture au grand public ; hébergeur non choisi (§3.2). | [D-62](07-decisions.md#d-62) |
+| Hébergement après la bêta | Reste sur le Raspberry Pi sous pi-appliance (§3.2). | [D-62](07-decisions.md#d-62), [D-358](07-decisions.md#d-358) |
 | Base de données | PostgreSQL propre au service pendant la bêta : service `base` de [`compose.yaml`](../server/compose.yaml), volume `nautilink-base`, sur un réseau interne partagé avec le serveur ; port 5432 publié sur `127.0.0.1` du Pi pour pgAdmin par tunnel SSH, et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée, sur l'adresse du Pi dans le réseau de la maison pour pgAdmin par le VPN WireGuard de pi-appliance, jamais sur internet ; mot de passe « nautilink » par défaut, remplaçable dans le `.env` du service (à remplacer avant tout accès à distance). | [D-62](07-decisions.md#d-62), [D-130](07-decisions.md#d-130), [D-270](07-decisions.md#d-270), [D-271](07-decisions.md#d-271) |
 | E-mails | Envoyés par le serveur (invitations, accès, SOS, début de navigation, copie au navigateur) par le serveur d'envoi réglé dans l'espace administrateur (boîte OVH `nautilink@nautilink.org`, [RG-ADM-11](02-regles-metier.md#rg-adm-11), [D-205](07-decisions.md#d-205)), sinon par le relais d'envoi de pi-appliance. | [D-62](07-decisions.md#d-62), [D-10](07-decisions.md#d-10), [D-14](07-decisions.md#d-14), [D-41](07-decisions.md#d-41), [D-55](07-decisions.md#d-55) |
 | SMS et MMS | Envoyés par la carte SIM du téléphone : automatiquement sur Android avec la permission d'envoi de SMS, sinon préremplis (RG-SMS-03) ; sur iPhone, préremplis seulement (RG-IOS-02). Quand le téléphone ne l'a pas fait, le serveur envoie par Octopush le SOS, l'alerte de retard et sa fin, le début et la fin (RG-SMS-11 à RG-SMS-15, `server/sms_serveur.go`). | [D-158](07-decisions.md#d-158), [D-303](07-decisions.md#d-303), [D-313](07-decisions.md#d-313), RG-COM-01 |
@@ -58,14 +57,14 @@ flowchart LR
 | Stockage des photos et notes vocales | Dans PostgreSQL (§3.1). | [D-86](07-decisions.md#d-86) |
 | Photos | 20 par navigation au plus, environ 1 Mo chacune, envoyées au serveur ; le SMS peut donner un lien vers la photo hébergée. | [D-40](07-decisions.md#d-40), [D-49](07-decisions.md#d-49), RG-JRN-08, RG-SMS-05 |
 | Notes vocales | AAC `.m4a`, 1 minute au plus, enregistrement seul, conservé sur le serveur ; le SMS donne un lien d'écoute sur l'Application web. | [D-53](07-decisions.md#d-53), [D-71](07-decisions.md#d-71), RG-JRN-04, RG-SMS-06 |
-| Conservation et sauvegarde | Sauvegarde quotidienne gardée 30 jours, moyen à décider pendant la bêta (§3.4, [Q-85](06-questions-ouvertes.md#q-85)) ; journaux techniques 1 an, d'administration une semaine ; export JSON et GPX. | [D-46](07-decisions.md#d-46), [D-86](07-decisions.md#d-86), [D-202](07-decisions.md#d-202), RG-DON-02 |
+| Conservation et sauvegarde | Sauvegarde quotidienne gardée 30 jours, sur un autre Raspberry Pi (§3.4) ; journaux techniques 1 an, d'administration une semaine ; export JSON et GPX. | [D-46](07-decisions.md#d-46), [D-86](07-decisions.md#d-86), [D-202](07-decisions.md#d-202), RG-DON-02 |
 | Carte de l'Application web | Fond OpenStreetMap et balisage OpenSeaMap. | [D-79](07-decisions.md#d-79), RG-NAV-29 |
 
-Risque accepté pendant la bêta : une coupure du Pi ou de la box arrête tout le circuit Internet, e-mails SOS compris ; les SMS partent quand même depuis Android ([D-62](07-decisions.md#d-62), RG-COM-01).
+Risque accepté ([D-358](07-decisions.md#d-358)) : une coupure du Pi ou de la box arrête tout le circuit Internet, e-mails SOS compris ; les SMS partent quand même depuis Android ([D-62](07-decisions.md#d-62), RG-COM-01).
 
 ## 3. Ce qui n'est pas entièrement décidé
 
-Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui reste ouvert est dans [Q-22](06-questions-ouvertes.md#q-22).
+Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; les derniers points ouverts ont été tranchés le 2026-12-16 ([D-352](07-decisions.md#d-352), [D-358](07-decisions.md#d-358)).
 
 ### 3.1 Stockage des photos et notes vocales
 
@@ -76,7 +75,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 ### 3.2 Hébergeur après la bêta
 
-**Décidé plus tard** ([D-86](07-decisions.md#d-86)). **Proposition validée** ([D-96](07-decisions.md#d-96)) : un serveur virtuel chez un hébergeur situé dans l'Union européenne (RGPD, RG-DON-03), avec la même image Docker et un PostgreSQL dédié ; nom de domaine conservé (`app.nautilink.org`, [D-203](07-decisions.md#d-203)). Hébergeur et date de passage à choisir.
+**Décidé** ([D-358](07-decisions.md#d-358), qui remplace [D-96](07-decisions.md#d-96) sur ce point) : NautiLink reste sur le Raspberry Pi sous pi-appliance ([D-62](07-decisions.md#d-62)), pendant et après la bêta, à l'adresse `app.nautilink.org` ([D-203](07-decisions.md#d-203)). Pas de serveur loué.
 
 ### 3.3 Notifications push
 
@@ -86,18 +85,18 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 ### 3.4 Sauvegardes
 
-**Décidé** ([D-86](07-decisions.md#d-86)) : sauvegarde chaque nuit, gardée 30 jours (RG-DON-02). La base n'étant plus le PostgreSQL partagé de pi-appliance mais celle du service ([D-130](07-decisions.md#d-130)), le moyen est à décider : [Q-85](06-questions-ouvertes.md#q-85).
+**Décidé** ([D-86](07-decisions.md#d-86)) : sauvegarde chaque nuit, gardée 30 jours (RG-DON-02). La base n'étant plus le PostgreSQL partagé de pi-appliance mais celle du service ([D-130](07-decisions.md#d-130)), moyen ([D-352](07-decisions.md#d-352)) : le service « nautilink-sauvegarde » ([`compose.sauvegarde.yaml`](../server/compose.sauvegarde.yaml)), sur un autre Raspberry Pi, copie la base (photos et notes vocales comprises, §3.1) par le port 5432 du réseau de la maison ou du VPN ([D-271](07-decisions.md#d-271)), sans chiffrement, et restaure chaque copie pour la vérifier. Installation et remise en service : [restauration-base.md](etudes/restauration-base.md).
 
-- Reste : sauvegarde couvrant le volume `nautilink-base` (photos et notes vocales comprises, §3.1), puis essai de restauration.
+- Reste : installation sur l'autre Pi et première copie constatées (TODO-3.11).
 
 ### 3.5 E-mails après la bêta
 
-**Proposition validée** ([D-96](07-decisions.md#d-96)) : garder un relais d'envoi propre à l'hébergeur retenu, avec les enregistrements SPF, DKIM et DMARC du domaine de l'expéditeur, pour que les e-mails SOS n'arrivent pas en indésirables. À vérifier dès la bêta sur le relais de pi-appliance. Depuis [D-205](07-decisions.md#d-205), les e-mails peuvent partir d'une boîte OVH `nautilink@nautilink.org`, réglée dans l'espace administrateur (SPF d'OVH et DMARC posés, DKIM à activer chez OVH) ; sans ce réglage, l'expéditeur reste `nautilink@moulard.org` par le relais de pi-appliance ([D-203](07-decisions.md#d-203)).
+Le serveur restant sur le Raspberry Pi ([D-358](07-decisions.md#d-358)), pas de relais d'hébergeur. Enregistrements SPF, DKIM et DMARC du domaine de l'expéditeur à garder en place, pour que les e-mails SOS n'arrivent pas en indésirables. Depuis [D-205](07-decisions.md#d-205), les e-mails peuvent partir d'une boîte OVH `nautilink@nautilink.org`, réglée dans l'espace administrateur (SPF d'OVH et DMARC posés, DKIM à activer chez OVH) ; sans ce réglage, l'expéditeur reste `nautilink@moulard.org` par le relais de pi-appliance ([D-203](07-decisions.md#d-203)).
 
 ### 3.6 Services externes appelés par le serveur
 
 - Météo marine : API de Météo-France ([D-88](07-decisions.md#d-88)) ; accès, échec et conservation : [RG-NAV-38](02-regles-metier.md#rg-nav-38) ([D-172](07-decisions.md#d-172)).
-- Cartes du SHOM : [Q-23](06-questions-ouvertes.md#q-23).
+- Couche « Épaves et obstructions » du SHOM, pas encore réalisée : [D-354](07-decisions.md#d-354).
 - Géocodage inverse (nom du lieu, RG-NAV-16, RG-JRN-10) : Nominatim (OpenStreetMap), appelé par le serveur avec un cache des noms, en respectant sa limite d'usage ([D-96](07-decisions.md#d-96)).
 
 ## 4. API et synchronisation
@@ -143,10 +142,10 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 | | Développement | Test | Production |
 |---|---|---|---|
-| Où | Poste du développeur | Tout poste avec Docker, et le workflow « webSite » de GitHub (tâche `essai`) | Bêta : Raspberry Pi sous pi-appliance ([D-62](07-decisions.md#d-62)) ; après la bêta : serveur virtuel dans l'Union européenne ([D-96](07-decisions.md#d-96)) |
+| Où | Poste du développeur | Tout poste avec Docker, et le workflow « webSite » de GitHub (tâche `essai`) | Raspberry Pi sous pi-appliance ([D-62](07-decisions.md#d-62), [D-358](07-decisions.md#d-358)) |
 | Serveur | `go run .` dans `server/` | Image construite depuis `server/` ([`compose.test.yaml`](../server/compose.test.yaml)) | Image publiée `ghcr.io/gmoulard/nautilink-serveur`, installée par « Docker Compose libre » ([`compose.yaml`](../server/compose.yaml)) |
-| Base | PostgreSQL de `compose.test.yaml`, joint sur `127.0.0.1:5432` | PostgreSQL vide et jetable (en mémoire), effacé à l'arrêt | Bêta : service `base` de `compose.yaml`, volume `nautilink-base`, sauvegarde chaque nuit (RG-DON-02, [Q-85](06-questions-ouvertes.md#q-85)) |
-| E-mails | Mailpit de `compose.test.yaml` (`http://127.0.0.1:8025`) | Mailpit : capturés, aucun e-mail réel | Relais de pi-appliance, puis celui de l'hébergeur (SPF, DKIM, DMARC) |
+| Base | PostgreSQL de `compose.test.yaml`, joint sur `127.0.0.1:5432` | PostgreSQL vide et jetable (en mémoire), effacé à l'arrêt | Service `base` de `compose.yaml`, volume `nautilink-base`, sauvegarde chaque nuit (RG-DON-02, §3.4) |
+| E-mails | Mailpit de `compose.test.yaml` (`http://127.0.0.1:8025`) | Mailpit : capturés, aucun e-mail réel | Relais de pi-appliance, ou boîte OVH réglée dans l'espace administrateur (§3.5) |
 | Notifications push, paiements | Aucun envoi réel ; Stripe en mode test | Aucun envoi réel ; Stripe en mode test | APNs, FCM, Stripe, Google Play et App Store réels |
 | SMS | Téléphone d'essai, vers des numéros de l'équipe | Téléphone d'essai, vers des numéros de l'équipe | Téléphones des navigateurs ; SMS du serveur par Octopush (RG-SMS-11) |
 | Applications mobiles | Prototype de démonstration sans serveur (`app/`, [D-57](07-decisions.md#d-57)) ; plus tard, adresse du serveur de développement | Version de test pointée sur le serveur de test | Bêta : dernière construction de la vraie application publiée dans les Releases GitHub (APK, IPA, [D-145](07-decisions.md#d-145), [D-228](07-decisions.md#d-228)) ; puis versions publiées sur Google Play et l'App Store |

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.33
+  version: 0.2.34
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2368,6 +2368,7 @@ components:
             debutEnregistre: {type: string, format: date-time, description: 'Heure enregistrée par le téléphone, base du quota (RG-ECO-02).'}
             adressePage: {type: string, format: uri, description: 'Adresse de la page de la navigation dans l''Application web (celle des e-mails et des SMS). Décrite par l''API 0.2.32.'}
             lienPublic: {type: string, format: uri, description: 'Lien public de la navigation, pour son navigateur seulement, tant qu''il est valable (RG-PAR-15, D-233) ; absent sans lien. Ajouté par l''API 0.2.15.'}
+            smsParServeur: {type: boolean, description: 'Vrai quand le serveur envoie par SMS le début et la fin que le téléphone ne déclare pas (RG-SMS-11, RG-SMS-12, RG-SMS-15) : compte validé et prestataire réglé ; pour son navigateur seulement, absent sinon. L''application Android sans permission d''envoi n''ouvre alors pas le SMS (D-350). Ajouté par l''API 0.2.34.'}
             finEnregistree: {type: [string, 'null'], format: date-time}
             frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
             personnesABord: {type: integer}

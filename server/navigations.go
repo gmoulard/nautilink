@@ -349,9 +349,10 @@ type navigationJSON struct {
 	Amis                      []amiJSON        `json:"amis,omitempty"`               // RG-PAR-08, D-186
 	CasesAmis                 []caseAmiJSON    `json:"casesAmis,omitempty"`          // cases de l'écran de démarrage (RG-NAV-25), pour son navigateur
 	AdressePage               string           `json:"adressePage,omitempty"`
-	LienPublic                string           `json:"lienPublic,omitempty"`   // lien public valable (RG-PAR-15), pour son navigateur
-	PrecedenteID              string           `json:"precedenteId,omitempty"` // navigation précédente du même bateau (RG-WEB-13), dans le détail
-	SuivanteID                string           `json:"suivanteId,omitempty"`   // navigation suivante du même bateau (RG-WEB-13), dans le détail
+	LienPublic                string           `json:"lienPublic,omitempty"`    // lien public valable (RG-PAR-15), pour son navigateur
+	SmsParServeur             bool             `json:"smsParServeur,omitempty"` // le serveur envoie le début et la fin par SMS (RG-SMS-11, D-350), pour son navigateur
+	PrecedenteID              string           `json:"precedenteId,omitempty"`  // navigation précédente du même bateau (RG-WEB-13), dans le détail
+	SuivanteID                string           `json:"suivanteId,omitempty"`    // navigation suivante du même bateau (RG-WEB-13), dans le détail
 	decalage                  *int             // fuseau du téléphone au début (RG-PRM-07), pour l'affichage Web
 	destinationTexte          string           // destination en texte, pour le log de nav de l'Application web (D-156)
 }
@@ -485,6 +486,13 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 		}
 		r.CasesAmis = n.casesAmis // RG-NAV-25 : pour le navigateur seul
 		r.LienPublic = a.lienPublicValable(n)
+		// RG-SMS-12, D-350 : le téléphone sans permission n'ouvre pas les
+		// SMS de début et de fin que le serveur envoie (RG-SMS-15).
+		if a.octopushConfigure() {
+			if r.SmsParServeur, err = a.compteValide(ctx, n.navigateur); err != nil {
+				return r, err
+			}
+		}
 	}
 	amis, err := a.amisQuiSuivent(ctx, n)
 	if err != nil {

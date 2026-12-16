@@ -39,6 +39,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.28**: Aucun avis avant la suppression d'un compte par défaut vide (2026-12-16, D-349).
 - [x] **TODO-1.29**: Refus des SMS sans effet sur le SOS, l'alerte de retard et sa fin (2026-12-16, D-347).
 - [x] **TODO-1.30**: Fin d'alerte de retard aussi après une clôture automatique (2026-12-16, D-348).
+- [x] **TODO-1.31**: Questions ouvertes tranchées par l'utilisateur : SMS d'Android sans permission, textes des SMS, sauvegarde et restauration, liste d'amis vide, SHOM, versions du Web, langues, maquettes, hébergement (2026-12-16, D-350 à D-358).
 - [x] **TODO-1.14**: Prix et paiement de l'abonnement : 15 € payés une seule fois pour 10 ans (2026-11-25, D-94).
 
 ## 2. Études techniques
@@ -60,7 +61,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-3.6**: Prototype de démonstration en Flutter, données d'exemple, sans serveur (`app/`, D-57, D-58) : démonstration V0 terminée (2026-11-26, D-144), figée au commit `8ac9c1a` en version 0.0.1 et toujours publiée sur le site (démonstration Web, APK, IPA).
 - [x] **TODO-3.2**: API et formats de données, synchronisation Android ↔ serveur ↔ Web (2026-11-25, D-115 ; [`api/openapi.yaml`](../api/openapi.yaml)).
 - [x] **TODO-3.1**: Architecture technique : [08-architecture.md](../08-architecture.md) validé avec ses propositions (2026-11-25, D-86, D-96).
-- [x] **TODO-3.3**: Maquettes Android et Web ([Q-30](../06-questions-ouvertes.md#q-30)). Dépend de : aucune.
+- [x] **TODO-3.3**: Maquettes Android et Web (ancienne question 30). Dépend de : aucune.
   - Critères d'acceptation : un écran par section des §5 et §6 du cahier des charges, thèmes clair et sombre, validés par l'utilisateur.
   - Fait (2026-11-24) : [maquettes Android et Web](../../site/designs/app.html) en design « Radar de pluie » : 9 écrans Android (accueil, démarrage, navigation, résultat d'envoi, bateau immobile, confirmation et résultat du SOS, quota, contacts) et 2 écrans Web (tableau de bord, suivi d'une navigation), avec les règles illustrées. Ajouté le 2026-11-25 : écran de démarrage complété (RG-NAV-25 à RG-NAV-27), paramètres généraux, historique des alertes SOS, assistance (Android), bateaux, corbeille, espace administrateur (Web) : 17 écrans ; thème sombre proposé puis validé (D-97), appliqué aux maquettes, au site et au prototype. Reste : validation des maquettes par l'utilisateur.
   - Validé par l'utilisateur le 2026-12-03.
@@ -79,7 +80,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Validé par l'utilisateur le 2026-12-03.
 - [x] **TODO-3.10**: Remarques du 2026-11-25 dans le prototype : personnes alertées cochées et ajout de contact au démarrage (RG-NAV-25, RG-NAV-26), nombre de personnes à bord (RG-NAV-27), « Problème rencontré » dans le SOS (RG-SOS-02, RG-SOS-07), note vocale en enregistrement (RG-JRN-04, RG-SMS-06), page détaillée après la fin (RG-NAV-13), journal avec photos, écoute et nom des lieux (RG-JRN-09, RG-JRN-10), météo au début et à la fin (RG-NAV-28), carte OpenStreetMap et OpenSeaMap (RG-NAV-29). Dépend de : TODO-3.6.
   - Critères d'acceptation : chaque point visible dans la démonstration, couvert par un test quand c'est possible ; relu par l'utilisateur.
-  - Fait (2026-11-25) : tous les points dans le prototype, 8 tests. Démonstration : enregistrement vocal et météo simulés, données du SHOM non intégrées (TODO-9.1, Q-23). La règle RG-GPS-06 (GPS éteint entre deux positions) concerne la vraie application. Reste : relecture par l'utilisateur.
+  - Fait (2026-11-25) : tous les points dans le prototype, 8 tests. Démonstration : enregistrement vocal et météo simulés, données du SHOM non intégrées (TODO-9.1, ancienne question 23). La règle RG-GPS-06 (GPS éteint entre deux positions) concerne la vraie application. Reste : relecture par l'utilisateur.
   - Validé par l'utilisateur le 2026-12-03.
 - [x] **TODO-3.12**: Demande du 2026-11-25 (boîte de réception) : mémo sécurité en mer (`site/securite.html`) accessible dans les applications mobiles (RG-SOS-22, D-125). Dépend de : TODO-3.6.
   - Critères d'acceptation : « Mémo sécurité en mer » visible sur l'accueil de la démonstration et ouvrant le mémo, couvert par un test ; relu par l'utilisateur. Vraie application : mémo intégré, lisible hors connexion (RG-SOS-22, TODO-5.1).
@@ -90,7 +91,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Fait (2026-11-25) : lien souligné « Site de NautiLink » sous la mention du sponsor (accueil mobile et premier écran du Web), ouvert dans le navigateur ; un test. Reste : relecture.
   - Validé par l'utilisateur le 2026-12-03.
 - [x] **TODO-3.7**: Squelette du serveur en Go déployé sur pi-appliance ([D-62](../07-decisions.md#d-62)) : page d'accueil de l'Application web, point de santé de l'API, connexion à la base, image `arm64`, fichier `compose.yaml` pour « Docker Compose libre ». Dépend de : aucune pour le squelette ; publication sur internet : TODO-2.72 à TODO-2.74 et TODO-3.18 de pi-appliance.
-  - Critères d'acceptation : service installé sur le Pi de `vdl.moulard.org`, page ouverte depuis un téléphone à `https://app.nautilink.org` ([D-203](../07-decisions.md#d-203)) (redirigée vers `https://vdl.moulard.org/nautilink/`), base du service `base` de `compose.yaml` jointe (D-130), sauvegarde en place (Q-85), e-mail d'essai reçu par le relais, service gardé après un redémarrage du Pi.
+  - Critères d'acceptation : service installé sur le Pi de `vdl.moulard.org`, page ouverte depuis un téléphone à `https://app.nautilink.org` ([D-203](../07-decisions.md#d-203)) (redirigée vers `https://vdl.moulard.org/nautilink/`), base du service `base` de `compose.yaml` jointe (D-130), sauvegarde en place (ancienne question 85), e-mail d'essai reçu par le relais, service gardé après un redémarrage du Pi.
   - Fait (2026-11-24) : serveur Go dans `server/` (accueil, espace administrateur vide, `api/sante`, PostgreSQL par pgx, commande `mail-essai`, tests), image `ghcr.io/gmoulard/nautilink-serveur` construite par le workflow « Serveur », `server/compose.yaml` ; essayé sous Docker (arm64 et amd64 construits, base jointe puis arrêtée, renvoi vers `/nautilink/`). Reste : premier passage du workflow sur GitHub, puis installation sur le Pi une fois TODO-2.72 à TODO-2.74 et TODO-3.18 de pi-appliance faits.
   - Validé par l'utilisateur le 2026-12-03.
 - [x] **TODO-3.14**: Versions des trois composants (serveur, application, site) à partir de 0.0.1, numéro de build, matrice de compatibilité, licence et pied de page partout ([D-128](../07-decisions.md#d-128), [versions](../09-versions.md)). Dépend de : aucune.

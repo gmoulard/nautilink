@@ -604,6 +604,42 @@ void main() {
       expect(declares, isEmpty);
     });
 
+    test('Android sans permission : début et fin reçus par le serveur laissés au serveur (D-350)', () async {
+      final nav = navigation()..smsParServeur = true;
+      expect(
+        NavigationLocale.depuisJson(nav.versJson())!.smsParServeur,
+        isTrue,
+      );
+      for (final type in ['debut', 'fin']) {
+        expect(await sms.ordinaire(nav, type, recu: true), (
+          IssueSms.parServeur,
+          1,
+        ));
+      }
+      expect(canal.preremplis, isEmpty);
+      // Pas encore reçu (hors connexion), serveur qui n'envoie pas de SMS,
+      // ami ajouté en cours de navigation, autre type : prérempli.
+      await sms.ordinaire(nav, 'fin');
+      await sms.ordinaire(navigation(), 'fin', recu: true);
+      await sms.ordinaire(nav, 'debut', recu: true, pour: {'c1'});
+      await sms.ordinaire(nav, 'incident', recu: true, note: 'x');
+      expect(canal.preremplis.length, 4);
+      // Avec la permission, le téléphone envoie lui-même.
+      canal.autorisee = true;
+      expect(
+        (await sms.ordinaire(nav, 'fin', recu: true)).$1,
+        IssueSms.automatique,
+      );
+      // iPhone : le SMS s'ouvre, « Envoyer » touché est déclaré.
+      canal
+        ..autorisee = false
+        ..automatique = false;
+      expect(
+        (await sms.ordinaire(nav, 'debut', recu: true)).$1,
+        IssueSms.prerempli,
+      );
+    });
+
     test('iPhone : fin déclarée quand « Envoyer » est touché', () async {
       canal
         ..automatique = false

@@ -1,0 +1,155 @@
+# Sauvegarde de la base NautiLink sur un AUTRE Raspberry Pi (RG-DON-02, D-352),
+# à installer sur cet autre Pi par « Docker Compose libre » de pi-appliance,
+# sous le nom nautilink-sauvegarde. Guide : docs/etudes/restauration-base.md.
+#
+# Chaque nuit (après 2 h UTC) : copie de toute la base par le réseau, puis
+# restauration dans une base provisoire, sans réseau, effacée aussitôt : une
+# copie n'est gardée que si elle se restaure en entier. 30 jours gardés.
+#
+# Copies NON CHIFFRÉES, à la demande de l'utilisateur : elles se relisent et
+# se restaurent sans aucun mot de passe. Qui accède à ce Pi ou à son disque lit
+# donc les données de tous les comptes.
+#
+# Réglages, dans .env :
+#   NAUTILINK_SOURCE              adresse du Pi de NautiLink dans le réseau de sa
+#                                 maison, celle de NAUTILINK_BASE_ADRESSE_VPN de
+#                                 server/compose.yaml (par exemple 192.168.1.20)
+#   NAUTILINK_BASE_MOT_DE_PASSE   le même que sur le Pi de NautiLink ; il sert à
+#                                 prendre la copie, jamais à la relire
+#   VPN_…                         seulement si ce Pi est dans une autre maison :
+#                                 configuration d'un appareil ajouté au « VPN
+#                                 WireGuard » du Pi de NautiLink, un appareil
+#                                 réservé à cette sauvegarde (D-271)
+# Conteneur à ouvrir : vpn, port 80. Il n'y a pas de page : « Service
+# indisponible » à son adresse est normal.
+services:
+  # Réseau du service : client WireGuard si VPN_ADRESSE est posée (même image
+  # et même méthode que pgAdmin dans le Marketplace), sinon réseau de la maison.
+  vpn:
+    image: linuxserver/wireguard:1.0.20260223
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      TZ: Etc/UTC
+      VPN_ADRESSE: "${VPN_ADRESSE:-}"
+      VPN_CLE_PRIVEE: "${VPN_CLE_PRIVEE:-}"
+      VPN_CLE_PUBLIQUE: "${VPN_CLE_PUBLIQUE:-}"
+      VPN_CLE_PARTAGEE: "${VPN_CLE_PARTAGEE:-}"
+      VPN_POINT_ACCES: "${VPN_POINT_ACCES:-}"
+      VPN_RESEAUX: "${VPN_RESEAUX:-}"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -z "$$VPN_ADRESSE" ]; then
+          echo "Pas de VPN : réseau de la maison."
+          exec sleep infinity
+        fi
+        mkdir -p /config/wg_confs
+        umask 077
+        cat > /config/wg_confs/wg0.conf <<FIN
+        [Interface]
+        PrivateKey = $$VPN_CLE_PRIVEE
+        Address = $$VPN_ADRESSE
+
+        [Peer]
+        PublicKey = $$VPN_CLE_PUBLIQUE
+        PresharedKey = $$VPN_CLE_PARTAGEE
+        Endpoint = $$VPN_POINT_ACCES
+        AllowedIPs = $$VPN_RESEAUX
+        PersistentKeepalive = 25
+        FIN
+        exec /init
+
+  copie:
+    # Même version que le service « base » de server/compose.yaml : à changer
+    # ensemble.
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    user: postgres
+    init: true
+    network_mode: service:vpn
+    depends_on:
+      - vpn
+    environment:
+      SOURCE: "${NAUTILINK_SOURCE:?adresse du Pi de NautiLink à poser dans .env}"
+      PGPASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+      PGCONNECT_TIMEOUT: "20"
+    volumes:
+      # Dossier qui appartient déjà au compte postgres dans l'image.
+      - copies:/var/lib/postgresql/data
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # En bonne santé : une copie de moins de 26 heures, ou aucun échec.
+      test: ["CMD-SHELL", "[ ! -e /var/lib/postgresql/data/echec ] || [ -n \"$$(find /var/lib/postgresql/data/sauvegardes -name '*.dump' -mmin -1560)\" ]"]
+      interval: 5m
+      timeout: 10s
+      retries: 1
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        D=/var/lib/postgresql/data
+        S=$$D/sauvegardes
+        E=$$D/essai
+        mkdir -p "$$S"
+        chmod 700 "$$S"
+        dire() { echo "$$(date -u '+%Y-%m-%d %H:%M UTC') $$*"; }
+
+        # Restauration dans une base provisoire, jointe par un fichier de ce
+        # dossier seulement : rien n'écoute sur le réseau.
+        essayer() {
+          rm -rf "$$E"
+          initdb -D "$$E" -U essai -A trust -E UTF8 --locale=C --no-sync > /dev/null || return 1
+          pg_ctl -D "$$E" -l "$$E/journal" -w -o "-k $$E -c listen_addresses= -c fsync=off -c shared_buffers=32MB" start > /dev/null || return 1
+          r=1
+          if createdb -h "$$E" -U essai nautilink \
+            && pg_restore -h "$$E" -U essai -d nautilink --no-owner --no-privileges --exit-on-error "$$1"; then
+            contenu=$$(psql -h "$$E" -U essai -d nautilink -At -c "SELECT
+              (SELECT count(*) FROM utilisateurs) || ' comptes, ' ||
+              (SELECT count(*) FROM navigations) || ' navigations, ' ||
+              (SELECT count(*) FROM evenements) || ' positions et notes, ' ||
+              (SELECT count(*) FROM fichiers) || ' photos et notes vocales'") && r=0
+          fi
+          pg_ctl -D "$$E" -m immediate stop > /dev/null
+          rm -rf "$$E"
+          return $$r
+        }
+
+        copier() {
+          rm -f "$$S"/*.partiel
+          dire "Copie de la base de $$SOURCE…"
+          pg_dump -h "$$SOURCE" -U nautilink -d nautilink -Fc -f "$$S/$$1.partiel" || return 1
+          essayer "$$S/$$1.partiel" || return 1
+          mv "$$S/$$1.partiel" "$$S/$$1"
+          # Seulement après une copie réussie : si le Pi de NautiLink est
+          # perdu, les dernières copies restent.
+          find "$$S" -name 'nautilink-*.dump' -mtime +29 ! -name "$$1" -delete
+          dire "RÉUSSI : $$1 restaurée et relue ($$contenu) ; $$(ls "$$S" | wc -l) copies gardées."
+        }
+
+        while :; do
+          nom="nautilink-$$(date -u +%Y-%m-%d).dump"
+          if [ ! -e "$$S/$$nom" ] && { [ "$$(date -u +%H)" -ge 2 ] || [ -z "$$(ls "$$S")" ]; }; then
+            if copier "$$nom"; then
+              rm -f "$$D/echec"
+            else
+              rm -rf "$$S/$$nom.partiel"
+              touch "$$D/echec"
+              dire "ÉCHEC : nouvel essai dans 30 minutes."
+            fi
+          fi
+          sleep 1800
+        done
+
+volumes:
+  copies:
+    labels:
+      # Pas recopié, chiffré, par les sauvegardes de cet autre Pi, qui
+      # garderaient les données plus de 30 jours.
+      pi-appliance.backup: "false"

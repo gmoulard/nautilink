@@ -201,7 +201,8 @@ services:
       - no-new-privileges:true
 
   # PostgreSQL propre à NautiLink (D-130), sur le réseau interne partagé avec
-  # le serveur. Sauvegarde du volume : Q-85.
+  # le serveur. Sauvegarde : chaque nuit, sur un autre Pi, par
+  # compose.sauvegarde.yaml (D-352), dont l'image PostgreSQL suit celle-ci.
   # Administration à distance (pgAdmin, psql) par tunnel SSH (D-270) : port
   # 5432 publié sur 127.0.0.1 du Pi ; ou par le VPN WireGuard de pi-appliance
   # (D-271) : port publié aussi sur NAUTILINK_BASE_ADRESSE_VPN, adresse du Pi

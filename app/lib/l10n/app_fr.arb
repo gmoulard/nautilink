@@ -448,6 +448,7 @@
   "@sosSmsSecond": {"placeholders": {"name": {"type": "String"}, "port": {"type": "String"}, "engine": {"type": "String"}, "range": {"type": "String"}, "fuel": {"type": "String"}, "speed": {"type": "String"}, "width": {"type": "String"}, "draft": {"type": "String"}}},
   "smsResultAuto": "SMS : envoyé automatiquement à {count, plural, =1{1 destinataire} other{{count} destinataires}}",
   "@smsResultAuto": {"placeholders": {"count": {"type": "int"}}},
+  "smsResultServer": "SMS : NautiLink l'envoie à vos amis dans une dizaine de minutes",
   "smsResultPrefilled": "SMS : prérempli dans l'application SMS, appuyez sur « Envoyer »",
   "smsResultMms": "MMS : prérempli avec la photo dans l'application SMS",
   "smsResultMmsFailed": "MMS impossible : SMS avec le lien vers la photo prérempli à la place",

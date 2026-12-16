@@ -38,7 +38,7 @@
 {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
   <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}} {{if .Sos}}data-sos{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
 {{end}}</ul>
-{{else}}<p class="aide">{{t "Aucun ami dans votre liste."}}</p>{{end}}
+{{else}}<p class="erreur" id="sans-ami">{{t "Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous."}}</p>{{end}}
 {{if .AmiAjoute}}<p class="message" role="status">{{t "Ami ajouté et coché : %s." .AmiAjoute}}</p>{{end}}
 <details class="ajout-ami" id="ajout-ami" {{if .ErreurAmi}}open{{end}}>
 <summary>{{t "Ajouter un ami"}}</summary>

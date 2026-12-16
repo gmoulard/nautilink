@@ -31,6 +31,9 @@ enum IssueSms {
   /// ouvert en plus (RG-SMS-05).
   automatiqueEtMms,
 
+  /// Laissé au serveur, qui envoie le début et la fin (RG-SMS-12, D-350).
+  parServeur,
+
   /// Ouvert prérempli dans l'application SMS (RG-SMS-03).
   prerempli,
 
@@ -56,6 +59,7 @@ String? ligneSms(AppLocalizations l, IssueSms i, {int nombre = 0}) =>
       IssueSms.automatique => l.smsResultAuto(nombre),
       IssueSms.automatiqueEtMms =>
         '${l.smsResultAuto(nombre)} · ${l.smsResultMms}',
+      IssueSms.parServeur => l.smsResultServer,
       IssueSms.prerempli => l.smsResultPrefilled,
       IssueSms.mms => l.smsResultMms,
       IssueSms.mmsRemplace => l.smsResultMmsFailed,
@@ -151,8 +155,7 @@ bool smsParDefaut(String? cle) => !smsDesactivesParDefaut.contains(cle);
 /// SMS d'une navigation, sur Android (RG-SMS-01 à RG-SMS-09, RG-SOS-05 à
 /// RG-SOS-08, RG-SOS-12, RG-SOS-16).
 ///
-/// Textes des SMS ordinaires : Q-93 (`docs/06-questions-ouvertes.md`)
-/// (proposition appliquée en attendant).
+/// Textes des SMS ordinaires : RG-SMS-16 (`docs/02-regles-metier.md`).
 class SmsNavigation {
   SmsNavigation({
     required this.canal,
@@ -306,7 +309,7 @@ class SmsNavigation {
     return k == null || (p.smsParType[k] ?? smsParDefaut(k));
   }
 
-  /// Texte d'un SMS ordinaire (Q-93) : en-tête, puis position ou
+  /// Texte d'un SMS ordinaire (RG-SMS-16) : en-tête, puis position ou
   /// « GPS NON DISPONIBLE » (RG-SMS-04), note, lien de la photo ou de la
   /// note vocale (RG-SMS-05, RG-SMS-06, RG-SMS-09).
   String texte(
@@ -361,7 +364,9 @@ class SmsNavigation {
   /// (D-158), sinon ouvert prérempli (RG-SMS-03) : début, position manuelle,
   /// note, photo (MMS si prévu, RG-SMS-05), note vocale, incident ou avarie
   /// (RG-JRN-11), fin ; adressé aux
-  /// amis de la navigation et au navigateur (copie, RG-SMS-08).
+  /// amis de la navigation et au navigateur (copie, RG-SMS-08). [recu] : le
+  /// serveur a reçu ce début ou cette fin ; sans la permission, il l'envoie
+  /// lui-même et rien ne s'ouvre (D-350).
   Future<(IssueSms, int)> ordinaire(
     NavigationLocale n,
     String type, {
@@ -371,6 +376,7 @@ class SmsNavigation {
     String? evenementId,
     String? photo,
     Set<String>? pour,
+    bool recu = false,
   }) async {
     if (!disponible || !canal.propose(type)) return (IssueSms.aucun, 0);
     // Position à la main, note, photo et note vocale non activées : aucun
@@ -437,6 +443,18 @@ class SmsNavigation {
         }
       }
       return (IssueSms.automatique, numeros.length);
+    }
+    // D-350 : sur Android sans la permission, le téléphone ne sait pas si le
+    // SMS prérempli est envoyé ; le serveur l'enverrait aussi (RG-SMS-12) et
+    // les amis le recevraient deux fois. Début d'un ami ajouté en cours de
+    // navigation ([pour]) : le serveur ne l'envoie pas, il s'ouvre.
+    if (recu &&
+        declare &&
+        pour == null &&
+        canal.automatique &&
+        n.smsParServeur &&
+        amis.isNotEmpty) {
+      return (IssueSms.parServeur, amis.length);
     }
     try {
       if (mms) {

@@ -65,7 +65,15 @@ func TestRenduDemarrage(t *testing.T) {
 	if strings.Contains(page, "Aucun SMS") || strings.Contains(page, "sans-sos") || strings.Contains(page, `max="999"`) {
 		t.Error("démarrage : « Aucun SMS » ou avertissement « Aucun ami coché » (D-280, D-313) ou champ libre des personnes à bord")
 	}
+	// Liste d'amis vide seulement : personne ne recevrait le SOS (D-353).
+	const sansAmi = "Aucun ami dans votre liste : personne ne recevra votre alerte SOS."
+	if strings.Contains(page, sansAmi) {
+		t.Error("démarrage : « Aucun ami dans votre liste » avec des amis")
+	}
 	dd.Personnes = nil
+	if p := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd}); !strings.Contains(p, sansAmi) {
+		t.Error("démarrage sans ami : avertissement SOS absent")
+	}
 	if !strings.Contains(page, `id="choix-debut" hidden`) || strings.Contains(page, "refus-demarrage") {
 		t.Error("premier affichage : choix de la position ouvert ou refus affiché")
 	}

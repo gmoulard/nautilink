@@ -428,13 +428,15 @@ class _StartReelScreenState extends State<StartReelScreen> {
       final etat = await depot.file.etat('demarrage:${n.id}');
       // Lien public donné par le serveur, pour le SMS de début (D-247).
       if (etat.recu) await depot.relireLienPublic();
-      // SMS de début, prérempli (RG-NAV-08, RG-SMS-03).
+      // SMS de début (RG-NAV-08, RG-SMS-03), laissé au serveur sans la
+      // permission quand il a reçu le début (D-350).
       final sms = depot.canalSms.disponible
           ? await depot.sms.ordinaire(
               n,
               'debut',
               defaut: depot.parametres,
               position: n.journal.firstOrNull?.position,
+              recu: etat.recu,
             )
           : null;
       // SMS météo du début, aux mêmes destinataires, dès que la météo du
@@ -920,13 +922,15 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     }
     final (_, etat) = r;
     final fin = depot.conduite.maintenant;
-    // SMS de fin, prérempli (RG-NAV-13, RG-SMS-03), avec la position de fin.
+    // SMS de fin (RG-NAV-13, RG-SMS-03), avec la position de fin ; laissé au
+    // serveur sans la permission quand il a reçu la fin (D-350).
     final sms = avant != null && depot.canalSms.disponible && !etat.refuse
         ? await depot.sms.ordinaire(
             avant,
             'fin',
             defaut: depot.parametres,
             position: depot.conduite.derniereFin,
+            recu: etat.recu,
           )
         : null;
     if (!mounted) return;
