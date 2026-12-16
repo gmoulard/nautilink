@@ -503,7 +503,10 @@ func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix s
 
 // ------------------------------------------------------------------ purge (RG-CPT-25)
 
-// purgerComptesParDefaut : tâche de fond ; avis push 30 puis 7 jours avant.
+// purgerComptesParDefaut : tâche de fond ; avis push 30 puis 7 jours avant,
+// aucun pour un compte vide (D-349). avis_purge : dernier avis envoyé, remis à
+// zéro quand le compte n'est plus à moins de 30 jours de sa suppression
+// (redevenu actif) : il est alors prévenu de nouveau avant d'être supprimé.
 func (a *app) purgerComptesParDefaut(ctx context.Context) error {
 	t := a.maintenant()
 	activite := `coalesce((SELECT max(s.derniere_utilisation) FROM sessions s WHERE s.utilisateur_id = u.id), u.cree_le)`
@@ -514,11 +517,15 @@ func (a *app) purgerComptesParDefaut(ctx context.Context) error {
 		t, fmt.Sprintf("%d hours", int(purgeCompteVide.Hours())), fmt.Sprintf("%d hours", int(purgeCompteParDefaut.Hours()))); err != nil {
 		return err
 	}
+	bientot := `(NOT ` + vide + ` AND ` + activite + ` + $2::interval < $1::timestamptz + make_interval(days => $3))`
+	delaiNonVide := fmt.Sprintf("%d hours", int(purgeCompteParDefaut.Hours()))
+	if _, err := a.b.pool.Exec(ctx, `UPDATE utilisateurs u SET avis_purge = 0 WHERE u.par_defaut AND u.avis_purge > 0 AND NOT `+bientot,
+		t, delaiNonVide, 30); err != nil {
+		return err
+	}
 	for _, avis := range []struct{ jours, niveau int }{{30, 1}, {7, 2}} {
 		lignes, err := a.b.pool.Query(ctx, `SELECT u.id, u.langue FROM utilisateurs u WHERE u.par_defaut AND u.avis_purge < $4
-			AND `+activite+` + `+delai+` < $1::timestamptz + make_interval(days => $5)`,
-			t, fmt.Sprintf("%d hours", int(purgeCompteVide.Hours())), fmt.Sprintf("%d hours", int(purgeCompteParDefaut.Hours())),
-			avis.niveau, avis.jours)
+			AND `+bientot, t, delaiNonVide, avis.jours, avis.niveau)
 		if err != nil {
 			return err
 		}

@@ -287,6 +287,79 @@ func TestCompteParDefautPurge(t *testing.T) {
 	}
 }
 
+// TestAvisDePurge : RG-CPT-25, D-349 (TS-CPT-18) : aucun avis pour un compte
+// par défaut vide, de sa création à sa suppression ; avis 30 puis 7 jours
+// avant pour un compte avec un ami, une fois chacun ; redevenu actif, il est
+// prévenu de nouveau avant d'être supprimé.
+func TestAvisDePurge(t *testing.T) {
+	e := nouvelEssai(t)
+	f := brancherServices(t, e)
+	vide, _, _ := e.compteParDefaut()
+	plein, _, _ := e.compteParDefaut()
+	e.appel("POST", "/contacts", plein, map[string]any{"nom": "Léa", "telephone": "06 11 22 33 44", "inviter": false})
+	for jeton, push := range map[string]string{vide: "apns-vide", plein: "apns-plein"} {
+		if code, r := e.appel("PUT", "/appareils/"+uuid(t), jeton, map[string]any{"plateforme": "ios", "jetonPush": push}); code != 200 {
+			t.Fatalf("téléphone : %d %v", code, r)
+		}
+	}
+	idVide, idPlein := e.id(vide), e.id(plein)
+	const jour = 24 * time.Hour
+	t0 := time.Now()
+	activite := func(id string, quand time.Time) {
+		e.sql("UPDATE sessions SET derniere_utilisation = $2 WHERE utilisateur_id = $1", id, quand)
+	}
+	purger := func(apres time.Duration, avisPlein int) {
+		t.Helper()
+		horloge(e, t0.Add(apres))
+		for range 2 { // la purge suivante ne répète pas l'avis
+			if err := e.a.purgerComptesParDefaut(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if n := f.nombre("POST /3/device/apns-vide"); n != 0 {
+			t.Fatalf("à %v : %d avis au compte vide", apres, n)
+		}
+		if n := f.nombre("POST /3/device/apns-plein"); n != avisPlein {
+			t.Fatalf("à %v : %d avis, attendu %d", apres, n, avisPlein)
+		}
+	}
+	existe := func(id string) bool { return e.compter("SELECT count(*) FROM utilisateurs WHERE id = $1", id) == 1 }
+	activite(idVide, t0)
+	activite(idPlein, t0)
+	purger(time.Minute, 0) // juste après la création
+	purger(24*jour, 0)
+	if !existe(idVide) {
+		t.Fatal("compte vide supprimé avant 30 jours")
+	}
+	purger(31*jour, 0)
+	if existe(idVide) {
+		t.Fatal("compte vide non supprimé après 30 jours")
+	}
+	an := purgeCompteParDefaut
+	purger(an-31*jour, 0)
+	purger(an-29*jour, 1)
+	if c := f.corps["POST /3/device/apns-plein"]; !strings.Contains(c, "dans 30 jours") {
+		t.Fatalf("premier avis : %s", c)
+	}
+	purger(an-6*jour, 2)
+	if c := f.corps["POST /3/device/apns-plein"]; !strings.Contains(c, "dans 7 jours") {
+		t.Fatalf("second avis : %s", c)
+	}
+	// Redevenu actif : les deux avis repartent avant la suppression.
+	retour := an - 5*jour
+	activite(idPlein, t0.Add(retour))
+	purger(retour+time.Hour, 2)
+	purger(retour+an-29*jour, 3)
+	purger(retour+an-6*jour, 4)
+	if !existe(idPlein) {
+		t.Fatal("compte redevenu actif supprimé trop tôt")
+	}
+	purger(retour+an+jour, 4)
+	if existe(idPlein) {
+		t.Fatal("compte inactif depuis un an non supprimé")
+	}
+}
+
 func TestPagesWebCompteParDefaut(t *testing.T) {
 	e := nouvelEssai(t)
 	web := e.navigateur()
