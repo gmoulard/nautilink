@@ -349,7 +349,7 @@ func (a *app) envoyerLienFusion(ctx context.Context, r *http.Request, parDefaut,
 			"Ce lien est valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.",
 			"Hello,\n\nA phone or web browser wants to protect its NautiLink account without a password with this address, which already has an account. "+
 				"Open this link to choose whether to merge that account into yours, or to keep your account alone:\n\n"+lien+"\n\n"+
-				"This link is valid for 7 days. If you did not make this request, ignore this e-mail."))
+				"This link is valid for 7 days. If you did not make this request, ignore this e-mail.", "Hola:\n\nUn teléfono o un navegador de Internet quiere proteger su cuenta NautiLink sin contraseña con esta dirección, que ya tiene una cuenta. Abra este enlace para elegir entre fusionar esa cuenta con la suya o mantener su cuenta sola:\n\n"+lien+"\n\nEste enlace es válido durante 7 días. Si usted no ha hecho esta solicitud, ignore este correo.", "Buongiorno,\n\nun telefono o un browser vuole proteggere il suo account NautiLink senza password con questo indirizzo, che ha già un account. Apra questo link per scegliere se unire quell'account al suo o mantenere il suo account da solo:\n\n"+lien+"\n\nQuesto link è valido 7 giorni. Se non ha fatto lei questa richiesta, ignori questa e-mail.", "Hallo,\n\nein Telefon oder Webbrowser möchte sein NautiLink-Konto ohne Passwort mit dieser Adresse schützen, zu der bereits ein Konto besteht. Öffnen Sie diesen Link, um zu wählen, ob Sie dieses Konto mit Ihrem zusammenführen oder Ihr Konto allein behalten:\n\n"+lien+"\n\nDieser Link ist 7 Tage gültig. Wenn Sie diese Anfrage nicht gestellt haben, ignorieren Sie diese E-Mail."))
 	return errAdresseDejaPrise
 }
 
@@ -541,7 +541,7 @@ func (a *app) purgerComptesParDefaut(ctx context.Context) error {
 		for _, c := range cibles {
 			_ = a.notifierUtilisateur(ctx, c.id, messagePush{Type: "compte", Titre: enLangue(c.l, "Compte NautiLink bientôt supprimé", "NautiLink account soon deleted"),
 				Texte: enLangue(c.l, fmt.Sprintf("Sans activité, votre compte sans mot de passe sera supprimé dans %d jours. Ouvrez NautiLink ou protégez votre compte.", avis.jours),
-					fmt.Sprintf("Without activity, your account without a password will be deleted in %d days. Open NautiLink or protect your account.", avis.jours))})
+					fmt.Sprintf("Without activity, your account without a password will be deleted in %d days. Open NautiLink or protect your account.", avis.jours), fmt.Sprintf("Sin actividad, su cuenta sin contraseña se eliminará dentro de %d días. Abra NautiLink o proteja su cuenta.", avis.jours), fmt.Sprintf("Senza attività, il suo account senza password sarà eliminato tra %d giorni. Apra NautiLink o protegga il suo account.", avis.jours), fmt.Sprintf("Ohne Aktivität wird Ihr Konto ohne Passwort in %d Tagen gelöscht. Öffnen Sie NautiLink oder schützen Sie Ihr Konto.", avis.jours))})
 			_, _ = a.b.pool.Exec(ctx, "UPDATE utilisateurs SET avis_purge = $2 WHERE id = $1", c.id, avis.niveau)
 		}
 	}

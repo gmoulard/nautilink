@@ -134,7 +134,7 @@ func titreLogDans(l string, n navigationJSON) string {
 		s = enLangue(l, "n° ", "No. ") + strconv.Itoa(n.Numero) + " · "
 	}
 	mois := moisCourts[d.Month()-1]
-	if l == "en" {
+	if l != "fr" && langueConnue(l) {
 		mois = moisCourtsAnglais[d.Month()-1]
 	}
 	s += deuxChiffres(d.Day()) + "-" + mois + "-" + d.Format("06") + " " + d.Format("15:04") + "-"

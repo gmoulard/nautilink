@@ -123,8 +123,8 @@ var messages = map[string]string{
 
 // langue : « fr » ou « en » (français si la page n'en a pas reçu).
 func (d *donneesPage) langue() string {
-	if d.Langue == "en" {
-		return "en"
+	if langueConnue(d.Langue) {
+		return d.Langue
 	}
 	return "fr"
 }
@@ -196,7 +196,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				if p.ParDefaut {
 					a.poserCookieParDefaut(w, jeton) // RG-CPT-19 : la session ne s'expire pas
 				}
-				if p.Langue == "fr" || p.Langue == "en" {
+				if langueConnue(p.Langue) {
 					d.Langue = p.Langue // langue du compte (RG-PRM-03, D-231)
 				}
 				// Administrateur (RG-ADM-07) : lien vers l'espace administrateur,

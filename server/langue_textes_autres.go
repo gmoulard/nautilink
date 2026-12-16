@@ -1,0 +1,185 @@
+package main
+
+// Catalogues espagnol, italien et allemand (D-356, TODO-6.55) : texte
+// français → texte traduit, pour enLangue (e-mails, notifications, SMS) et
+// traduire() (pages de l'Application web). Un texte absent est pris dans le
+// catalogue anglais (langue_textes.go). Vocabulaire : « navegación »,
+// « navigazione », « Törn » (navigation) ; « amigo », « amico », « Freund »
+// (ami) ; « cuaderno de bitácora », « giornale di bordo », « Logbuch »
+// (journal de bord). Les textes de sécurité (SOS, alerte de retard,
+// incident) sont à relire par une personne de chaque langue (TODO-6.55).
+
+// traduction : un texte français et ses traductions.
+type traduction struct{ fr, es, it, de string }
+
+var textesAutres = []traduction{
+	// Commun
+	{"Bonjour,", "Hola:", "Buongiorno,", "Hallo,"},
+	{" : ", ": ", ": ", ": "},
+	{" :\n", ":\n", ":\n", ":\n"},
+	{" à ", " a las ", " alle ", " um "},
+	{", le ", ", el ", ", il ", ", am "},
+	{" depuis ", " desde las ", " dalle ", " seit "},
+	{" depuis le bateau ", " desde el barco ", " dalla barca ", " vom Boot "},
+	{" sur le bateau ", " en el barco ", " sulla barca ", " auf dem Boot "},
+	{"aucun", "ninguno", "nessuno", "keine"},
+	{"aucune", "ninguna", "nessuna", "keine"},
+	{"Version bêta", "Versión beta", "Versione beta", "Beta-Version"},
+	{"Mémo sécurité en mer", "Guía de seguridad en el mar", "Promemoria sicurezza in mare", "Merkblatt Sicherheit auf See"},
+	{" COPIE", " COPIA", " COPIA", " KOPIE"},
+	{"Navigation dans NautiLink : ", "Navegación en NautiLink: ", "Navigazione su NautiLink: ", "Törn in NautiLink: "},
+	{"Voir la navigation dans NautiLink", "Ver la navegación en NautiLink", "Vedere la navigazione su NautiLink", "Törn in NautiLink ansehen"},
+	{"Comment se désabonner : ", "Cómo darse de baja: ", "Come annullare l'iscrizione: ", "Abmelden: "},
+	{"Comment se désabonner", "Cómo darse de baja", "Come annullare l'iscrizione", "Abmelden"},
+	// Tableau du bateau des e-mails (mail_html.go)
+	{"Bateau", "Barco", "Barca", "Boot"},
+	{"Type", "Tipo", "Tipo", "Typ"},
+	{"Longueur", "Eslora", "Lunghezza", "Länge"},
+	{"Largeur", "Manga", "Larghezza", "Breite"},
+	{"Immatriculation", "Matrícula", "Immatricolazione", "Kennzeichen"},
+	{"Personnes à bord", "Personas a bordo", "Persone a bordo", "Personen an Bord"},
+	{"Chef de bord", "Patrón", "Comandante", "Schiffsführer"},
+	{"Port d'attache", "Puerto base", "Porto di armamento", "Heimathafen"},
+	{"Moteur", "Motor", "Motore", "Motor"},
+	{"Autonomie", "Autonomía", "Autonomia", "Reichweite"},
+	{"Capacité en carburant", "Capacidad de combustible", "Capacità carburante", "Tankinhalt"},
+	{"Vitesse", "Velocidad", "Velocità", "Geschwindigkeit"},
+	{"Tirant d'eau", "Calado", "Pescaggio", "Tiefgang"},
+	{"pieds", "pies", "piedi", "Fuß"},
+	{"nœuds", "nudos", "nodi", "Knoten"},
+	{"Position", "Posición", "Posizione", "Position"},
+	{"Dernière position", "Última posición", "Ultima posizione", "Letzte Position"},
+	{"Dernière position connue", "Última posición conocida", "Ultima posizione nota", "Letzte bekannte Position"},
+	{"Position actuelle", "Posición actual", "Posizione attuale", "Aktuelle Position"},
+	{"Position choisie", "Posición elegida", "Posizione scelta", "Gewählte Position"},
+	{"position choisie sur la carte", "posición elegida en el mapa", "posizione scelta sulla mappa", "auf der Karte gewählte Position"},
+	// Comptes
+	{"votre téléphone", "su teléfono", "il suo telefono", "Ihr Telefon"},
+	{"Téléphone connecté à un autre compte", "Teléfono conectado a otra cuenta", "Telefono collegato a un altro account", "Telefon mit einem anderen Konto verbunden"},
+	{"Confirmez votre adresse e-mail", "Confirme su dirección de correo electrónico", "Confermi il suo indirizzo e-mail", "Bestätigen Sie Ihre E-Mail-Adresse"},
+	{"Réunir vos comptes NautiLink", "Unir sus cuentas NautiLink", "Unire i suoi account NautiLink", "Ihre NautiLink-Konten zusammenführen"},
+	{"Compte NautiLink bientôt supprimé", "Cuenta NautiLink eliminada pronto", "Account NautiLink presto eliminato", "NautiLink-Konto wird bald gelöscht"},
+	{"Choisir un nouveau mot de passe", "Elegir una nueva contraseña", "Scegliere una nuova password", "Neues Passwort wählen"},
+	{"Compte supprimé", "Cuenta eliminada", "Account eliminato", "Konto gelöscht"},
+	// Amis et invitations
+	{"toutes ses navigations, présentes et futures", "todas sus navegaciones, presentes y futuras", "tutte le sue navigazioni, presenti e future", "allen seinen Törns, aktuellen und künftigen"},
+	{"une de ses navigations", "una de sus navegaciones", "una delle sue navigazioni", "einem seiner Törns"},
+	{"toutes vos navigations, présentes et futures", "todas sus navegaciones, presentes y futuras", "tutte le sue navigazioni, presenti e future", "allen Ihren Törns, aktuellen und künftigen"},
+	{"une de vos navigations", "una de sus navegaciones", "una delle sue navigazioni", "einem Ihrer Törns"},
+	{"Pour accepter, ouvrez ce lien puis connectez-vous ou créez votre compte NautiLink :\n", "Para aceptar, abra este enlace y conéctese o cree su cuenta NautiLink:\n", "Per accettare, apra questo link, poi si colleghi o crei il suo account NautiLink:\n", "Zum Annehmen öffnen Sie diesen Link und melden Sie sich an oder erstellen Sie Ihr NautiLink-Konto:\n"},
+	{"Ce lien est valable un mois.", "Este enlace es válido durante un mes.", "Questo link è valido un mese.", "Dieser Link ist einen Monat gültig."},
+	{"Si vous ne connaissez pas cette personne, ignorez cet e-mail.", "Si no conoce a esta persona, ignore este correo.", "Se non conosce questa persona, ignori questa e-mail.", "Wenn Sie diese Person nicht kennen, ignorieren Sie diese E-Mail."},
+	// Paramètres d'une navigation (journal de bord)
+	{"tous les amis", "todos los amigos", "tutti gli amici", "alle Freunde"},
+	{"ami supprimé", "amigo eliminado", "amico eliminato", "gelöschter Freund"},
+	{"SOS seulement", "Solo SOS", "Solo SOS", "Nur SOS"},
+	{"aucun ami", "ningún amigo", "nessun amico", "kein Freund"},
+	{"Paramètres initiaux : bateau ", "Parámetros iniciales: barco ", "Parametri iniziali: barca ", "Anfangseinstellungen: Boot "},
+	{" ; destination : ", "; destino: ", "; destinazione: ", "; Ziel: "},
+	{" ; personnes à bord : ", "; personas a bordo: ", "; persone a bordo: ", "; Personen an Bord: "},
+	{" ; positions automatiques : ", "; posiciones automáticas: ", "; posizioni automatiche: ", "; automatische Positionen: "},
+	{" ; amis alertés : ", "; amigos alertados: ", "; amici allertati: ", "; alarmierte Freunde: "},
+	{"Bateau : ", "Barco: ", "Barca: ", "Boot: "},
+	{"Destination : ", "Destino: ", "Destinazione: ", "Ziel: "},
+	{"Personnes à bord : ", "Personas a bordo: ", "Persone a bordo: ", "Personen an Bord: "},
+	{"Positions automatiques : ", "Posiciones automáticas: ", "Posizioni automatiche: ", "Automatische Positionen: "},
+	{"Amis alertés : ", "Amigos alertados: ", "Amici allertati: ", "Alarmierte Freunde: "},
+	// Notifications et quota
+	{"Nouvelle photo", "Nueva foto", "Nuova foto", "Neues Foto"},
+	{"Clôture automatique à ", "Cierre automático a las ", "Chiusura automatica alle ", "Automatische Beendigung um "},
+	{" : quota de navigation gratuite épuisé. Un abonnement annule la clôture. Le SOS reste disponible.", ": cuota de navegación gratuita agotada. Una suscripción anula el cierre. El SOS sigue disponible.", ": quota di navigazione gratuita esaurita. Un abbonamento annulla la chiusura. L'SOS resta disponibile.", ": Kontingent für kostenlose Törns aufgebraucht. Ein Abonnement hebt die Beendigung auf. Der SOS bleibt verfügbar."},
+	{"Quota de navigation gratuite épuisé", "Cuota de navegación gratuita agotada", "Quota di navigazione gratuita esaurita", "Kontingent für kostenlose Törns aufgebraucht"},
+	// Alerte de retard (PAN PAN PAN)
+	{"Copie de l'alerte de retard, envoyée par e-mail à : ", "Copia de la alerta de retraso, enviada por correo electrónico a: ", "Copia dell'allerta di ritardo, inviata per e-mail a: ", "Kopie des Verspätungsalarms, per E-Mail gesendet an: "},
+	{"Retard — ", "Retraso — ", "Ritardo — ", "Verspätung — "},
+	{"Copie de la fin d'alerte, envoyée par e-mail à : ", "Copia del fin de alerta, enviada por correo electrónico a: ", "Copia della fine allerta, inviata per e-mail a: ", "Kopie der Alarmaufhebung, per E-Mail gesendet an: "},
+	{"Fin d'alerte — ", "Fin de alerta — ", "Fine allerta — ", "Alarm aufgehoben — "},
+	{"FIN D'ALERTE", "FIN DE ALERTA", "FINE ALLERTA", "ALARM AUFGEHOBEN"},
+	{"l'alerte de retard est levée, la navigation est terminée.", "la alerta de retraso se ha levantado, la navegación ha terminado.", "l'allerta di ritardo è revocata, la navigazione è terminata.", "der Verspätungsalarm ist aufgehoben, der Törn ist beendet."},
+	{" (position de ", " (posición de las ", " (posizione delle ", " (Position von "},
+	{"ALERTE DE RETARD : aucune position de ", "ALERTA DE RETRASO: ninguna posición de ", "ALLERTA DI RITARDO: nessuna posizione di ", "VERSPÄTUNGSALARM: keine Position von "},
+	{" reçue depuis ", " recibida desde las ", " ricevuta dalle ", " empfangen seit "},
+	{"Aucune position connue.", "Ninguna posición conocida.", "Nessuna posizione nota.", "Keine bekannte Position."},
+	{"Alerte de retard", "Alerta de retraso", "Allerta di ritardo", "Verspätungsalarm"},
+	// SMS envoyés par le serveur (courts)
+	{"longueur ", "eslora ", "lunghezza ", "Länge "},
+	{"largeur ", "manga ", "larghezza ", "Breite "},
+	{"1 personne à bord.", "1 persona a bordo.", "1 persona a bordo.", "1 Person an Bord."},
+	{"%d personnes à bord.", "%d personas a bordo.", "%d persone a bordo.", "%d Personen an Bord."},
+	{"Chef de bord : ", "Patrón: ", "Comandante: ", "Schiffsführer: "},
+	{"Problème : ", "Problema: ", "Problema: ", "Problem: "},
+	{"Position ", "Posición ", "Posizione ", "Position "},
+	{"GPS NON DISPONIBLE", "GPS NO DISPONIBLE", "GPS NON DISPONIBILE", "GPS NICHT VERFÜGBAR"},
+	{" (suite). Port d'attache : ", " (cont.). Puerto base: ", " (segue). Porto: ", " (Forts.). Heimathafen: "},
+	{". Moteur : ", ". Motor: ", ". Motore: ", ". Motor: "},
+	{". Autonomie : ", ". Autonomía: ", ". Autonomia: ", ". Reichweite: "},
+	{". Carburant : ", ". Combustible: ", ". Carburante: ", ". Kraftstoff: "},
+	{". Vitesse : ", ". Velocidad: ", ". Velocità: ", ". Geschw.: "},
+	{". Largeur : ", ". Manga: ", ". Larghezza: ", ". Breite: "},
+	{". Tirant d'eau : ", ". Calado: ", ". Pescaggio: ", ". Tiefgang: "},
+	{"début de navigation", "inicio de navegación", "inizio navigazione", "Törnbeginn"},
+	{"fin de navigation", "fin de navegación", "fine navigazione", "Törnende"},
+	{"Suivre la navigation : ", "Seguir la navegación: ", "Seguire la navigazione: ", "Törn verfolgen: "},
+	{" : aucune position de ", ": ninguna posición de ", ": nessuna posizione di ", ": keine Position von "},
+	{"Dernière position ", "Última posición ", "Ultima posizione ", "Letzte Position "},
+	{"Reçu", "Recibido", "Ricevuto", "Zugestellt"},
+	{"Non reçu", "No recibido", "Non ricevuto", "Nicht zugestellt"},
+	{"À envoyer", "Por enviar", "Da inviare", "Ausstehend"},
+	{"Envoyé", "Enviado", "Inviato", "Gesendet"},
+	{"Échec", "Fallo", "Non riuscito", "Fehlgeschlagen"},
+	{"Non envoyé : plafond atteint", "No enviado: límite alcanzado", "Non inviato: limite raggiunto", "Nicht gesendet: Obergrenze erreicht"},
+	{"Non envoyé : SMS du serveur non réglés", "No enviado: SMS del servidor no configurados", "Non inviato: SMS del server non configurati", "Nicht gesendet: Server-SMS nicht eingerichtet"},
+	{"Début", "Inicio", "Inizio", "Beginn"},
+	{"Fin", "Fin", "Fine", "Ende"},
+	// Alerte SOS
+	{"ALERTE SOS envoyée par ", "ALERTA SOS enviada por ", "ALLARME SOS inviato da ", "SOS-ALARM gesendet von "},
+	{"Problème rencontré : ", "Problema: ", "Problema: ", "Problem: "},
+	{"GPS indisponible : aucune position connue.", "GPS no disponible: ninguna posición conocida.", "GPS non disponibile: nessuna posizione nota.", "GPS nicht verfügbar: keine bekannte Position."},
+	{"GPS indisponible. Dernière position connue, pas nécessairement la position actuelle.", "GPS no disponible. Última posición conocida, no necesariamente la posición actual.", "GPS non disponibile. Ultima posizione nota, non necessariamente la posizione attuale.", "GPS nicht verfügbar. Letzte bekannte Position, nicht unbedingt die aktuelle Position."},
+	{"Copie de votre alerte SOS, envoyée par e-mail à : ", "Copia de su alerta SOS, enviada por correo electrónico a: ", "Copia del suo allarme SOS, inviata per e-mail a: ", "Kopie Ihres SOS-Alarms, per E-Mail gesendet an: "},
+	{"aucun ami avec e-mail", "ningún amigo con correo electrónico", "nessun amico con e-mail", "kein Freund mit E-Mail-Adresse"},
+	{"Copie de la position de votre alerte SOS, envoyée par e-mail à : ", "Copia de la posición de su alerta SOS, enviada por correo electrónico a: ", "Copia della posizione del suo allarme SOS, inviata per e-mail a: ", "Kopie der Position Ihres SOS-Alarms, per E-Mail gesendet an: "},
+	{"Position de l'alerte SOS envoyée par ", "Posición de la alerta SOS enviada por ", "Posizione dell'allarme SOS inviato da ", "Position des SOS-Alarms von "},
+	// Début et fin de navigation
+	{"Copie de l'e-mail de début envoyé à : ", "Copia del correo de inicio enviado a: ", "Copia dell'e-mail di inizio inviata a: ", "Kopie der Start-E-Mail, gesendet an: "},
+	{"Copie de l'e-mail de fin envoyé à : ", "Copia del correo de fin enviado a: ", "Copia dell'e-mail di fine inviata a: ", "Kopie der End-E-Mail, gesendet an: "},
+	{"Copie de l'e-mail météo du début envoyé à : ", "Copia del correo meteorológico de inicio enviado a: ", "Copia dell'e-mail meteo di inizio inviata a: ", "Kopie der Wetter-E-Mail zum Start, gesendet an: "},
+	{"Fin de navigation", "Fin de la navegación", "Fine della navigazione", "Törnende"},
+	{"Pour ne plus recevoir ces e-mails, décochez « E-mail au début d'une navigation » dans votre compte NautiLink.", "Para dejar de recibir estos correos, desmarque «Correo al inicio de una navegación» en su cuenta NautiLink.", "Per non ricevere più queste e-mail, deselezioni «E-mail all'inizio di una navigazione» nel suo account NautiLink.", "Um diese E-Mails nicht mehr zu erhalten, deaktivieren Sie „E-Mail beim Start eines Törns“ in Ihrem NautiLink-Konto."},
+	{"pression ", "presión ", "pressione ", "Luftdruck "},
+	{" — météo au départ à ", " — meteorología a la salida a las ", " — meteo alla partenza alle ", " — Wetter beim Start um "},
+	// Journal de bord, trace et incident (PAN PAN PAN)
+	{"Début de navigation", "Inicio de la navegación", "Inizio della navigazione", "Törnbeginn"},
+	{"Position automatique", "Posición automática", "Posizione automatica", "Automatische Position"},
+	{"Position envoyée", "Posición enviada", "Posizione inviata", "Gesendete Position"},
+	{"Note", "Nota", "Nota", "Notiz"},
+	{"Photo", "Foto", "Foto", "Foto"},
+	{"Note vocale", "Nota de voz", "Nota vocale", "Sprachnotiz"},
+	{"Incident - avarie", "Incidente - avería", "Incidente - avaria", "Zwischenfall - Schaden"},
+	{"Paramètres navigation", "Parámetros de la navegación", "Parametri della navigazione", "Törneinstellungen"},
+	{"GPS non disponible", "GPS no disponible", "GPS non disponibile", "GPS nicht verfügbar"},
+	{"Trace de votre navigation « ", "Traza de su navegación «", "Traccia della sua navigazione «", "Track Ihres Törns „"},
+	{" » (", "» (", "» (", "“ ("},
+	{"Journal de bord de votre navigation « ", "Cuaderno de bitácora de su navegación «", "Giornale di bordo della sua navigazione «", "Logbuch Ihres Törns „"},
+	{"INCIDENT - AVARIE signalé par ", "INCIDENTE - AVERÍA señalado por ", "INCIDENTE - AVARIA segnalato da ", "ZWISCHENFALL - SCHADEN gemeldet von "},
+	{"Photo jointe à l'incident : à voir sur la page de la navigation.", "Foto adjunta al incidente: puede verla en la página de la navegación.", "Foto allegata all'incidente: visibile nella pagina della navigazione.", "Foto zum Zwischenfall: auf der Seite des Törns ansehen."},
+	{"Note vocale jointe à l'incident : à écouter sur la page de la navigation.", "Nota de voz adjunta al incidente: puede escucharla en la página de la navegación.", "Nota vocale allegata all'incidente: ascoltabile nella pagina della navigazione.", "Sprachnotiz zum Zwischenfall: auf der Seite des Törns anhören."},
+	{"Copie de votre incident - avarie, envoyé par e-mail à : ", "Copia de su incidente - avería, enviada por correo electrónico a: ", "Copia del suo incidente - avaria, inviata per e-mail a: ", "Kopie Ihres Zwischenfalls - Schadens, per E-Mail gesendet an: "},
+	// Liste des navigations
+	{"n° ", "n.º ", "n. ", "Nr. "},
+	{"en cours", "en curso", "in corso", "läuft"},
+	{" vers ", " hacia ", " verso ", " nach "},
+	// Application web : choix de la langue et quelques libellés
+	{"Langue", "Idioma", "Lingua", "Sprache"},
+	{"Langue des pages de l'Application web et des e-mails que vous recevez.", "Idioma de las páginas de la aplicación web y de los correos que recibe.", "Lingua delle pagine dell'applicazione web e delle e-mail che riceve.", "Sprache der Seiten der Web-App und der E-Mails, die Sie erhalten."},
+	{"Langue invalide : fr, en, es, it ou de.", "Idioma no válido: fr, en, es, it o de.", "Lingua non valida: fr, en, es, it o de.", "Ungültige Sprache: fr, en, es, it oder de."},
+}
+
+// catalogues : textesAutres par langue (« es », « it », « de »).
+var catalogues = func() map[string]map[string]string {
+	c := map[string]map[string]string{"es": {}, "it": {}, "de": {}}
+	for _, t := range textesAutres {
+		c["es"][t.fr], c["it"][t.fr], c["de"][t.fr] = t.es, t.it, t.de
+	}
+	return c
+}()

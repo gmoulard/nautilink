@@ -92,7 +92,7 @@ func validerNom(nom string) (string, error) {
 // langueDe : langue demandée, sinon celle du navigateur Internet ou du
 // téléphone (en-tête Accept-Language), sinon le français (RG-PRM-03, D-93).
 func langueDe(demandee string, r *http.Request) string {
-	if demandee == "fr" || demandee == "en" {
+	if langueConnue(demandee) {
 		return demandee
 	}
 	return langueNavigateur(r)
@@ -164,7 +164,7 @@ func (a *app) envoyerVerification(ctx context.Context, r *http.Request, utilisat
 		enLangue(l, "Bonjour "+nom+",\n\nPour confirmer l'adresse e-mail de votre compte NautiLink, ouvrez ce lien :\n\n"+lien+"\n\n"+
 			"Ce lien est valable 7 jours. Si vous n'avez pas créé de compte NautiLink, ignorez cet e-mail.",
 			"Hello "+nom+",\n\nTo confirm the e-mail address of your NautiLink account, open this link:\n\n"+lien+"\n\n"+
-				"This link is valid for 7 days. If you did not create a NautiLink account, ignore this e-mail."))
+				"This link is valid for 7 days. If you did not create a NautiLink account, ignore this e-mail.", "Hola, "+nom+":\n\nPara confirmar la dirección de correo electrónico de su cuenta NautiLink, abra este enlace:\n\n"+lien+"\n\nEste enlace es válido durante 7 días. Si no ha creado una cuenta NautiLink, ignore este correo.", "Buongiorno "+nom+",\n\nper confermare l'indirizzo e-mail del suo account NautiLink, apra questo link:\n\n"+lien+"\n\nQuesto link è valido 7 giorni. Se non ha creato un account NautiLink, ignori questa e-mail.", "Hallo "+nom+",\n\num die E-Mail-Adresse Ihres NautiLink-Kontos zu bestätigen, öffnen Sie diesen Link:\n\n"+lien+"\n\nDieser Link ist 7 Tage gültig. Wenn Sie kein NautiLink-Konto erstellt haben, ignorieren Sie diese E-Mail."))
 	return nil
 }
 
@@ -530,8 +530,8 @@ func (a *app) modifierProfil(ctx context.Context, id string, c champs) (profilJS
 		}
 	}
 	if c.a("langue") {
-		if err := c.lire("langue", &p.Langue); err != nil || (p.Langue != "fr" && p.Langue != "en") {
-			return p, errInvalide("Langue invalide : fr ou en.")
+		if err := c.lire("langue", &p.Langue); err != nil || !langueConnue(p.Langue) {
+			return p, errInvalide("Langue invalide : fr, en, es, it ou de.")
 		}
 	}
 	if c.a("emailsDebut") {

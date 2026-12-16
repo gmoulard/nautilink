@@ -13,7 +13,7 @@ import (
 )
 
 // Langue de l'Application web (RG-PRM-03, D-93, D-231, TODO-6.35) : pages
-// en français ou en anglais ; par défaut la langue du navigateur Internet
+// en français, anglais, espagnol, italien ou allemand (D-356, TODO-6.55) ; par défaut la langue du navigateur Internet
 // (en-tête Accept-Language), puis, une fois connecté, celle du compte,
 // choisie dans « Paramètres » ou « Mon compte ». L'espace administrateur
 // reste en français (RG-ADM-04).
@@ -30,15 +30,34 @@ import (
 // les formats d'anglais, pour ne pas traduire un nom saisi par
 // l'utilisateur. Un texte absent du catalogue reste en français.
 
-// langueNavigateur : la langue préférée du navigateur Internet parmi le
-// français et l'anglais (poids q de l'en-tête Accept-Language), sinon le
+// languesConnues : langues des pages, e-mails, notifications et SMS
+// (RG-PRM-03, D-356) ; le français est la langue d'origine des textes.
+var languesConnues = []string{"fr", "en", "es", "it", "de"}
+
+// langueConnue : [l] est l'une des languesConnues.
+func langueConnue(l string) bool {
+	for _, c := range languesConnues {
+		if l == c {
+			return true
+		}
+	}
+	return false
+}
+
+// Espagnol, italien et allemand (D-356, TODO-6.55) : catalogues
+// (langue_textes_autres.go) dont la clé est aussi le texte français ; un
+// texte absent y est pris dans le catalogue anglais, en attendant sa
+// traduction.
+
+// langueNavigateur : la langue préférée du navigateur Internet parmi les
+// languesConnues (poids q de l'en-tête Accept-Language), sinon le
 // français.
 func langueNavigateur(r *http.Request) string {
 	choisie, meilleur := "fr", 0.0
 	for _, partie := range strings.Split(r.Header.Get("Accept-Language"), ",") {
 		etiquette, param, _ := strings.Cut(partie, ";")
 		primaire, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(etiquette)), "-")
-		if primaire != "fr" && primaire != "en" {
+		if !langueConnue(primaire) {
 			continue
 		}
 		q := 1.0
@@ -95,7 +114,9 @@ func init() {
 // format (fmt.Sprintf) traduit avant d'être rempli.
 func traduire(l, texte string, args ...any) string {
 	if len(args) > 0 {
-		if l == "en" {
+		if tr, ok := catalogues[l][texte]; ok && l != "fr" && l != "en" {
+			texte = tr
+		} else if l != "fr" && langueConnue(l) {
 			if en, ok := anglais[texte]; ok {
 				texte = en
 			} else if en, ok := anglaisComposes[texte]; ok {
@@ -104,8 +125,14 @@ func traduire(l, texte string, args ...any) string {
 		}
 		return fmt.Sprintf(texte, args...)
 	}
-	if l != "en" {
+	if l == "en" {
+		return enAnglais(texte)
+	}
+	if l == "fr" || !langueConnue(l) {
 		return texte
+	}
+	if tr, ok := catalogues[l][texte]; ok {
+		return tr
 	}
 	return enAnglais(texte)
 }
@@ -161,15 +188,16 @@ func parserPages(l string) *template.Template {
 }
 
 // pages : gabarits en français (espace administrateur compris) ;
-// pagesAnglaises : les mêmes, textes traduits.
+// pagesTraduites : les mêmes, textes traduits, par langue.
 var (
 	pages          = parserPages("fr")
-	pagesAnglaises = parserPages("en")
+	pagesTraduites = map[string]*template.Template{"en": parserPages("en"),
+		"es": parserPages("es"), "it": parserPages("it"), "de": parserPages("de")}
 )
 
 func pagesDe(l string) *template.Template {
-	if l == "en" {
-		return pagesAnglaises
+	if p, ok := pagesTraduites[l]; ok {
+		return p
 	}
 	return pages
 }
@@ -202,7 +230,7 @@ var moisCourtsAnglais = [...]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "J
 // du téléphone au début de la navigation (RG-PRM-07, D-151), UTC sans
 // décalage connu.
 func dateDans(l string, t time.Time, decalage *int) string {
-	if l != "en" {
+	if l == "fr" || !langueConnue(l) {
 		return dateFrancaise(t, decalage)
 	}
 	t = t.In(zoneDe(decalage))
@@ -211,7 +239,7 @@ func dateDans(l string, t time.Time, decalage *int) string {
 
 // dureeDans : « 45 min », « 3 h 05 », « 2 j 4 h 05 » (« 2 d 4 h 05 »).
 func dureeDans(l string, minutes int) string {
-	if l != "en" {
+	if l == "fr" || !langueConnue(l) {
 		return dureeTexte(minutes)
 	}
 	return strings.Replace(dureeTexte(minutes), " j ", " d ", 1)
@@ -219,7 +247,7 @@ func dureeDans(l string, minutes int) string {
 
 // distanceDans : distance en kilomètres et en milles marins.
 func distanceDans(l string, metres float64) string {
-	if l != "en" {
+	if l == "fr" || !langueConnue(l) {
 		return distanceTexte(metres)
 	}
 	return decimalDans(l, metres/1000, 1) + " km (" + decimalDans(l, metres/1852, 1) + " NM)"
@@ -227,7 +255,7 @@ func distanceDans(l string, metres float64) string {
 
 // coordonneesDans : « 47,3456 N, 3,1234 O » (« 47.3456 N, 3.1234 W »).
 func coordonneesDans(l string, p positionJSON) string {
-	if l != "en" {
+	if l == "fr" || !langueConnue(l) {
 		return coordonnees(p)
 	}
 	ns, ew := "N", "E"
@@ -250,7 +278,7 @@ func lieuDans(l string, x *lieuJSON) string {
 
 // millesDans : « 7 milles » (« 7 miles »), « 0,4 mille » (« 0.4 mile »).
 func millesDans(l string, metres float64) string {
-	if l != "en" {
+	if l == "fr" || !langueConnue(l) {
 		return millesTexte(metres)
 	}
 	m := metres / 1852
@@ -266,7 +294,7 @@ func millesDans(l string, metres float64) string {
 
 // frequenceDans : 15 → « 15 minutes », 120 → « 2 heures » (« 2 hours »).
 func frequenceDans(l string, m int) string {
-	if l != "en" {
+	if l == "fr" || !langueConnue(l) {
 		return libelleFrequence(m)
 	}
 	pluriel := func(n int, un, plusieurs string) string {

@@ -301,9 +301,9 @@ func (a *app) notifierNavigation(ctx context.Context, navigation, typ string, he
 	a.notifier(navigateur, &navigation, typ, func(l string) (string, string) {
 		switch typ {
 		case "debut":
-			return enLangue(l, qui+" a démarré une navigation", qui+" has started a trip"), nomNav + " · " + bateau + " · " + h
+			return enLangue(l, qui+" a démarré une navigation", qui+" has started a trip", qui+" ha iniciado una navegación", qui+" ha iniziato una navigazione", qui+" hat einen Törn gestartet"), nomNav + " · " + bateau + " · " + h
 		case "fin":
-			return enLangue(l, qui+" a terminé sa navigation", qui+" has ended the trip"), nomNav + " · " + bateau + " · " + h
+			return enLangue(l, qui+" a terminé sa navigation", qui+" has ended the trip", qui+" ha terminado su navegación", qui+" ha terminato la navigazione", qui+" hat den Törn beendet"), nomNav + " · " + bateau + " · " + h
 		case "photo":
 			return enLangue(l, "Nouvelle photo", "New photo"), nomNav + " · " + qui + " · " + h
 		}
@@ -329,7 +329,7 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 	}
 	a.notifier(navigateur, navigation, "sos", func(l string) (string, string) {
 		h := heureEnvoyee(heure, decalage, false)
-		t := enLangue(l, qui+" a déclenché une alerte SOS à "+h+".", qui+" raised an SOS alert at "+h+".")
+		t := enLangue(l, qui+" a déclenché une alerte SOS à "+h+".", qui+" raised an SOS alert at "+h+".", qui+" ha activado una alerta SOS a las "+h+".", qui+" ha lanciato un allarme SOS alle "+h+".", qui+" hat um "+h+" einen SOS-Alarm ausgelöst.")
 		if probleme != nil && *probleme != "" {
 			t += " " + *probleme
 		}

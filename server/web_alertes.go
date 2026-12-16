@@ -133,7 +133,7 @@ func (a *app) routesWebAlertes(mux *http.ServeMux, c string) {
 	// connexion depuis le lien de chaque e-mail : dans la langue de la page,
 	// ou celle de ?langue=en (lien des e-mails en anglais) ou ?langue=fr.
 	mux.HandleFunc("GET "+c+"/desabonnement", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		if l := r.URL.Query().Get("langue"); l == "en" || l == "fr" {
+		if l := r.URL.Query().Get("langue"); langueConnue(l) {
 			d.Langue = l
 		}
 		d.Titre = "Comment se désabonner"

@@ -568,7 +568,20 @@ func (a *app) relancerEmailsSos(ctx context.Context) error {
 
 // ------------------------------------------------------------------ textes (RG-SOS-17)
 
-func enLangue(lng, fr, en string) string {
+func enLangue(lng, fr, en string, autres ...string) string {
+	// autres : espagnol, italien, allemand (D-356) ; absents : texte du
+	// catalogue de la langue (langue_textes_autres.go), sinon l'anglais.
+	for i, l := range []string{"es", "it", "de"} {
+		if lng == l {
+			if i < len(autres) {
+				return autres[i]
+			}
+			if t, ok := catalogues[l][fr]; ok {
+				return t
+			}
+			return en
+		}
+	}
 	if lng == "en" {
 		return en
 	}
@@ -640,7 +653,7 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 		if p.ChoisieSurCarte { // RG-WEB-05, D-212
 			nomPos = enLangue(l, "Dernière position connue", "Last known position")
 			gras = append(gras, enLangue(l, "GPS indisponible. Dernière position connue, choisie sur la carte par "+d.navigateur+" : pas une position GPS, pas nécessairement la position actuelle.",
-				"GPS unavailable. Last known position, picked on the map by "+d.navigateur+": not a GPS position, not necessarily the current position."))
+				"GPS unavailable. Last known position, picked on the map by "+d.navigateur+": not a GPS position, not necessarily the current position.", "GPS no disponible. Última posición conocida, elegida en el mapa por "+d.navigateur+": no es una posición GPS ni necesariamente la posición actual.", "GPS non disponibile. Ultima posizione nota, scelta sulla mappa da "+d.navigateur+": non è una posizione GPS né necessariamente la posizione attuale.", "GPS nicht verfügbar. Letzte bekannte Position, von "+d.navigateur+" auf der Karte gewählt: keine GPS-Position und nicht unbedingt die aktuelle Position."))
 		} else if al.NaturePosition == "derniere_connue" {
 			nomPos = enLangue(l, "Dernière position connue", "Last known position")
 			gras = append(gras, enLangue(l, "GPS indisponible. Dernière position connue, pas nécessairement la position actuelle.",
@@ -663,10 +676,10 @@ func procedureSos(l, navigateur, telephone string) string {
 	telephone = strings.TrimSpace(telephone)
 	if telephone == "" {
 		return enLangue(l, "Appelez d'abord "+navigateur+", puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).",
-			"First call "+navigateur+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).")
+			"First call "+navigateur+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).", "Llame primero a "+navigateur+"; si no responde, avise a los servicios de rescate: canal 16 de VHF, 112, Salvamento Marítimo 900 202 202 (España) o 196 (CROSS, Francia).", "Chiami prima "+navigateur+"; senza risposta, avvisi i soccorsi: canale 16 VHF, 1530 (Guardia Costiera, Italia), 112 o 196 (CROSS, Francia).", "Rufen Sie zuerst "+navigateur+" an; ohne Antwort alarmieren Sie die Seenotrettung: UKW-Kanal 16, MRCC Bremen +49 421 53 68 70 (DGzRS, Deutschland), 112 oder 196 (CROSS, Frankreich).")
 	}
 	return enLangue(l, "Appelez d'abord "+navigateur+" au "+telephone+", puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).",
-		"First call "+navigateur+" on "+telephone+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).")
+		"First call "+navigateur+" on "+telephone+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).", "Llame primero a "+navigateur+" al "+telephone+"; si no responde, avise a los servicios de rescate: canal 16 de VHF, 112, Salvamento Marítimo 900 202 202 (España) o 196 (CROSS, Francia).", "Chiami prima "+navigateur+" al "+telephone+"; senza risposta, avvisi i soccorsi: canale 16 VHF, 1530 (Guardia Costiera, Italia), 112 o 196 (CROSS, Francia).", "Rufen Sie zuerst "+navigateur+" unter "+telephone+" an; ohne Antwort alarmieren Sie die Seenotrettung: UKW-Kanal 16, MRCC Bremen +49 421 53 68 70 (DGzRS, Deutschland), 112 oder 196 (CROSS, Frankreich).")
 }
 
 // copieSos : copie au navigateur (RG-NOT-03), dans sa langue, titre
@@ -754,7 +767,7 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 	fabriquer := func(l string) messageNL {
 		gras := []string{enLangue(l, "Bonjour,", "Hello,"),
 			enLangue(l, i.nom+" a démarré la navigation « "+n.nom+" » avec le bateau "+i.bateau.Nom+", le ",
-				i.nom+" has started the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ") + heureEnvoyee(n.debutEnr, n.decalage, true) + "."}
+				i.nom+" has started the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ", i.nom+" ha iniciado la navegación «"+n.nom+"» con el barco "+i.bateau.Nom+", el ", i.nom+" ha iniziato la navigazione «"+n.nom+"» con la barca "+i.bateau.Nom+", il ", i.nom+" hat den Törn „"+n.nom+"“ mit dem Boot "+i.bateau.Nom+" gestartet, am ") + heureEnvoyee(n.debutEnr, n.decalage, true) + "."}
 		if n.destination != nil && n.destination.Texte != "" {
 			gras = append(gras, enLangue(l, "Destination : ", "Destination: ")+n.destination.Texte)
 		}
@@ -789,7 +802,7 @@ func (a *app) emailsFin(ctx context.Context, n navLigne) error {
 	fabriquer := func(l string) messageNL {
 		gras := []string{enLangue(l, "Bonjour,", "Hello,"),
 			enLangue(l, i.nom+" a terminé la navigation « "+n.nom+" » avec le bateau "+i.bateau.Nom+", le ",
-				i.nom+" has ended the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ") + heureEnvoyee(*n.finEnr, n.decalage, true) + "."}
+				i.nom+" has ended the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ", i.nom+" ha terminado la navegación «"+n.nom+"» con el barco "+i.bateau.Nom+", el ", i.nom+" ha terminato la navigazione «"+n.nom+"» con la barca "+i.bateau.Nom+", il ", i.nom+" hat den Törn „"+n.nom+"“ mit dem Boot "+i.bateau.Nom+" beendet, am ") + heureEnvoyee(*n.finEnr, n.decalage, true) + "."}
 		if n.destination != nil && n.destination.Texte != "" {
 			gras = append(gras, enLangue(l, "Destination : ", "Destination: ")+n.destination.Texte)
 		}
@@ -877,7 +890,7 @@ func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error
 	}
 	fabriquer := func(l string) messageNL {
 		return messageNL{langue: l, gras: []string{enLangue(l, "Bonjour,", "Hello,"),
-			enLangue(l, "Météo au départ de la navigation « "+n.nom+" » de "+i.nom+" :", "Weather at the start of "+i.nom+"'s trip “"+n.nom+"”:"),
+			enLangue(l, "Météo au départ de la navigation « "+n.nom+" » de "+i.nom+" :", "Weather at the start of "+i.nom+"'s trip “"+n.nom+"”:", "Meteorología a la salida de la navegación «"+n.nom+"» de "+i.nom+":", "Meteo alla partenza della navigazione «"+n.nom+"» di "+i.nom+":", "Wetter beim Start des Törns „"+n.nom+"“ von "+i.nom+":"),
 			texteMeteoDebut(l, i.bateau.Nom, m, n.decalage, true)},
 			champs: champsBateau(l, i.bateau, &n.personnes, i.chef, i.pos, "", n.decalage)}
 	}
@@ -1113,7 +1126,7 @@ func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 	al, b, p := d.al, d.bateau, d.al.Position
 	gras := []string{enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
 		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".",
-		enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS.", "Position picked on the map by "+d.navigateur+", not a GPS position."),
+		enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS.", "Position picked on the map by "+d.navigateur+", not a GPS position.", "Posición elegida en el mapa por "+d.navigateur+", no es una posición GPS.", "Posizione scelta sulla mappa da "+d.navigateur+", non è una posizione GPS.", "Position von "+d.navigateur+" auf der Karte gewählt, keine GPS-Position."),
 		procedureSos(l, d.navigateur, d.telNav)}
 	pos := &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: true}
 	m := messageNL{langue: l, rouge: true, gras: gras,

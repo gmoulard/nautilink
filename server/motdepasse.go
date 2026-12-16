@@ -54,7 +54,7 @@ func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, em
 			"Si vous n'avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.",
 			"Hello "+nom+",\n\nTo choose a new password for your NautiLink account, open this link:\n\n"+lien+"\n\n"+
 				"This link is valid for 1 hour and works only once. After the change, sign in again on each of your devices.\n\n"+
-				"If you did not ask for anything, ignore this e-mail: your password does not change."))
+				"If you did not ask for anything, ignore this e-mail: your password does not change.", "Hola, "+nom+":\n\nPara elegir una nueva contraseña para su cuenta NautiLink, abra este enlace:\n\n"+lien+"\n\nEste enlace es válido durante 1 hora y solo sirve una vez. Tras el cambio, vuelva a conectarse en cada uno de sus dispositivos.\n\nSi no ha pedido nada, ignore este correo: su contraseña no cambia.", "Buongiorno "+nom+",\n\nper scegliere una nuova password per il suo account NautiLink, apra questo link:\n\n"+lien+"\n\nQuesto link è valido 1 ora e funziona una sola volta. Dopo la modifica, si ricolleghi su ciascuno dei suoi dispositivi.\n\nSe non ha richiesto nulla, ignori questa e-mail: la sua password non cambia.", "Hallo "+nom+",\n\num ein neues Passwort für Ihr NautiLink-Konto zu wählen, öffnen Sie diesen Link:\n\n"+lien+"\n\nDieser Link ist 1 Stunde gültig und funktioniert nur einmal. Melden Sie sich nach der Änderung auf jedem Ihrer Geräte erneut an.\n\nWenn Sie nichts angefordert haben, ignorieren Sie diese E-Mail: Ihr Passwort ändert sich nicht."))
 	return nil
 }
 

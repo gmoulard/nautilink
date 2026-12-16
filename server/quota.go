@@ -301,7 +301,7 @@ func (a *app) avisDeCloture(ctx context.Context, navigation string, cloture, t t
 		h := heureEnvoyee(cloture, decalage, true)
 		m.Titre = enLangue(l, "Quota de navigation gratuite épuisé", "Free sailing quota used up")
 		m.Texte = nomNav + " · " + bateau + enLangue(l, " : la navigation continue, puis sera clôturée automatiquement le "+h+". Un abonnement annule la clôture. Le SOS reste disponible.",
-			": the trip goes on, then will be closed automatically on "+h+". A subscription cancels the closure. The SOS stays available.")
+			": the trip goes on, then will be closed automatically on "+h+". A subscription cancels the closure. The SOS stays available.", ": la navegación continúa y se cerrará automáticamente el "+h+". Una suscripción anula el cierre. El SOS sigue disponible.", ": la navigazione continua, poi sarà chiusa automaticamente il "+h+". Un abbonamento annulla la chiusura. L'SOS resta disponibile.", ": der Törn geht weiter und wird am "+h+" automatisch beendet. Ein Abonnement hebt die Beendigung auf. Der SOS bleibt verfügbar.")
 	}
 	envoi := func() {
 		ctx, fin := context.WithTimeout(context.Background(), time.Minute)

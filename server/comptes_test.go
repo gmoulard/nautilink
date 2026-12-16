@@ -307,7 +307,7 @@ func TestProfil(t *testing.T) {
 	if p["recevoirSms"] != false || p["emailsDebut"] != false || push["photo"] != false || push["debut"] != true || p["langue"] != "en" {
 		t.Fatalf("désinscriptions : %v", p)
 	}
-	if code, _ := e.appel("PATCH", "/compte", j, map[string]any{"langue": "de"}); code != 422 {
+	if code, _ := e.appel("PATCH", "/compte", j, map[string]any{"langue": "pt"}); code != 422 {
 		t.Fatalf("langue inconnue : %d", code)
 	}
 }

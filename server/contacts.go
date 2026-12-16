@@ -511,21 +511,21 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		}
 		m := messageNL{langue: l, gras: []string{enLangue(l, "Bonjour,", "Hello,"),
 			enLangue(l, p.Nom+" vous invite à suivre "+portee+" sur NautiLink : position, journal de bord et alertes.",
-				p.Nom+" invites you to follow "+portee+" on NautiLink: position, logbook and alerts."),
+				p.Nom+" invites you to follow "+portee+" on NautiLink: position, logbook and alerts.", p.Nom+" le invita a seguir "+portee+" en NautiLink: posición, cuaderno de bitácora y alertas.", p.Nom+" la invita a seguire "+portee+" su NautiLink: posizione, giornale di bordo e allerte.", p.Nom+" lädt Sie ein, "+portee+" auf NautiLink zu folgen: Position, Logbuch und Alarme."),
 			enLangue(l, "Pour accepter, ouvrez ce lien puis connectez-vous ou créez votre compte NautiLink :\n",
 				"To accept, open this link, then sign in or create your NautiLink account:\n") + i.Lien,
 			enLangue(l, "Ce lien est valable un mois.", "This link is valid for one month."),
 			enLangue(l, "Si vous ne connaissez pas cette personne, ignorez cet e-mail.", "If you do not know this person, ignore this e-mail.")},
 			desabonnement: lienDesabonnement(a.cfg.AdressePublique, l)}
-		a.mettreEnFile(*k.Email, nil, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom)), m.texte(), m.html(), &i.ID)
+		a.mettreEnFile(*k.Email, nil, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom, "Invitación de "+p.Nom, "Invito da "+p.Nom, "Einladung von "+p.Nom)), m.texte(), m.html(), &i.ID)
 		ln := p.Langue
 		porteeNav := enLangue(ln, "toutes vos navigations, présentes et futures", "all your trips, present and future")
 		if *k.Perimetre == "navigation" {
 			porteeNav = enLangue(ln, "une de vos navigations", "one of your trips")
 		}
-		a.courriel(p.Email, ln, titreMail(ln, true, enLangue(ln, "Invitation à "+k.Nom, "Invitation to "+k.Nom)),
+		a.courriel(p.Email, ln, titreMail(ln, true, enLangue(ln, "Invitation à "+k.Nom, "Invitation to "+k.Nom, "Invitación a "+k.Nom, "Invito a "+k.Nom, "Einladung an "+k.Nom)),
 			enLangue(ln, "Bonjour "+p.Nom+",\n\nCopie de l'invitation envoyée à "+k.Nom+" ("+*k.Email+") pour suivre "+porteeNav+".",
-				"Hello "+p.Nom+",\n\nCopy of the invitation sent to "+k.Nom+" ("+*k.Email+") to follow "+porteeNav+"."))
+				"Hello "+p.Nom+",\n\nCopy of the invitation sent to "+k.Nom+" ("+*k.Email+") to follow "+porteeNav+".", "Hola, "+p.Nom+":\n\nCopia de la invitación enviada a "+k.Nom+" ("+*k.Email+") para seguir "+porteeNav+".", "Buongiorno "+p.Nom+",\n\ncopia dell'invito inviato a "+k.Nom+" ("+*k.Email+") per seguire "+porteeNav+".", "Hallo "+p.Nom+",\n\nKopie der Einladung an "+k.Nom+" ("+*k.Email+"), "+porteeNav+" zu folgen."))
 	}
 	return i, envoi, nil
 }
@@ -616,9 +616,9 @@ func (a *app) annoncerAcces(ctx context.Context, n accesNouveau, accepte bool) {
 		if n.perimetre == "navigation" {
 			portee = enLangue(l, "une de ses navigations", "one of their trips")
 		}
-		a.courriel(*ac.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+ac.Navigateur.Nom, "You now follow "+ac.Navigateur.Nom)),
+		a.courriel(*ac.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+ac.Navigateur.Nom, "You now follow "+ac.Navigateur.Nom, "Ahora sigue a "+ac.Navigateur.Nom, "Ora segue "+ac.Navigateur.Nom, "Sie folgen jetzt "+ac.Navigateur.Nom)),
 			enLangue(l, "Bonjour "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" vous a donné accès à "+portee+" sur NautiLink.",
-				"Hello "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" has given you access to "+portee+" on NautiLink."))
+				"Hello "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" has given you access to "+portee+" on NautiLink.", "Hola, "+ac.Ami.Nom+":\n\n"+ac.Navigateur.Nom+" le ha dado acceso a "+portee+" en NautiLink.", "Buongiorno "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" le ha dato accesso a "+portee+" su NautiLink.", "Hallo "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" hat Ihnen Zugriff auf "+portee+" auf NautiLink gegeben."))
 	}
 	if ac.Navigateur.Email != nil {
 		l := a.langueCompte(ctx, *ac.Navigateur.Email, "fr")
@@ -627,12 +627,14 @@ func (a *app) annoncerAcces(ctx context.Context, n accesNouveau, accepte bool) {
 			portee = enLangue(l, "une de vos navigations", "one of your trips")
 		}
 		fr, en := " a accepté votre invitation et suit ", " has accepted your invitation and follows "
+		autres := []string{" ha aceptado su invitación y sigue ", " ha accettato il suo invito e segue ", " hat Ihre Einladung angenommen und folgt "}
 		if !accepte {
 			fr, en = ", votre ami, suit maintenant ", ", your friend, now follows "
+			autres = []string{", su amigo, sigue ahora ", ", suo amico, segue ora ", ", Ihr Freund, folgt jetzt "}
 		}
-		a.courriel(*ac.Navigateur.Email, l, titreMail(l, true, enLangue(l, ac.Ami.Nom+" suit maintenant vos navigations", ac.Ami.Nom+" now follows your trips")),
+		a.courriel(*ac.Navigateur.Email, l, titreMail(l, true, enLangue(l, ac.Ami.Nom+" suit maintenant vos navigations", ac.Ami.Nom+" now follows your trips", ac.Ami.Nom+" sigue ahora sus navegaciones", ac.Ami.Nom+" segue ora le sue navigazioni", ac.Ami.Nom+" folgt jetzt Ihren Törns")),
 			enLangue(l, "Bonjour "+ac.Navigateur.Nom+",\n\nCopie : "+ac.Ami.Nom+fr+portee+".",
-				"Hello "+ac.Navigateur.Nom+",\n\nCopy: "+ac.Ami.Nom+en+portee+"."))
+				"Hello "+ac.Navigateur.Nom+",\n\nCopy: "+ac.Ami.Nom+en+portee+".", "Hola, "+ac.Navigateur.Nom+":\n\nCopia: "+ac.Ami.Nom+autres[0]+portee+".", "Buongiorno "+ac.Navigateur.Nom+",\n\ncopia: "+ac.Ami.Nom+autres[1]+portee+".", "Hallo "+ac.Navigateur.Nom+",\n\nKopie: "+ac.Ami.Nom+autres[2]+portee+"."))
 	}
 }
 
@@ -895,19 +897,19 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 		} else {
 			if r.Ami.Email != nil {
 				l := a.langueCompte(ctx, *r.Ami.Email, "fr")
-				a.courriel(*r.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+r.Navigateur.Nom, "You now follow "+r.Navigateur.Nom)),
+				a.courriel(*r.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+r.Navigateur.Nom, "You now follow "+r.Navigateur.Nom, "Ahora sigue a "+r.Navigateur.Nom, "Ora segue "+r.Navigateur.Nom, "Sie folgen jetzt "+r.Navigateur.Nom)),
 					enLangue(l, "Bonjour "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" a accepté votre invitation : vous êtes maintenant son ami et "+
 						"avez accès à toutes ses navigations, présentes et futures, sur NautiLink.",
 						"Hello "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" has accepted your invitation: you are now their friend and "+
-							"have access to all their trips, present and future, on NautiLink."))
+							"have access to all their trips, present and future, on NautiLink.", "Hola, "+r.Ami.Nom+":\n\n"+r.Navigateur.Nom+" ha aceptado su invitación: ahora es su amigo y tiene acceso a todas sus navegaciones, presentes y futuras, en NautiLink.", "Buongiorno "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" ha accettato il suo invito: ora è suo amico e ha accesso a tutte le sue navigazioni, presenti e future, su NautiLink.", "Hallo "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" hat Ihre Einladung angenommen: Sie sind jetzt befreundet und haben Zugriff auf alle Törns, aktuelle und künftige, auf NautiLink."))
 			}
 			if r.Navigateur.Email != nil {
 				l := a.langueCompte(ctx, *r.Navigateur.Email, "fr")
-				a.courriel(*r.Navigateur.Email, l, titreMail(l, true, enLangue(l, r.Ami.Nom+" suit maintenant vos navigations", r.Ami.Nom+" now follows your trips")),
+				a.courriel(*r.Navigateur.Email, l, titreMail(l, true, enLangue(l, r.Ami.Nom+" suit maintenant vos navigations", r.Ami.Nom+" now follows your trips", r.Ami.Nom+" sigue ahora sus navegaciones", r.Ami.Nom+" segue ora le sue navigazioni", r.Ami.Nom+" folgt jetzt Ihren Törns")),
 					enLangue(l, "Bonjour "+r.Navigateur.Nom+",\n\nCopie : "+r.Ami.Nom+", qui vous a invité, est maintenant votre ami et suit "+
 						"toutes vos navigations, présentes et futures. Vous pouvez lui retirer cet accès dans « Amis ».",
 						"Hello "+r.Navigateur.Nom+",\n\nCopy: "+r.Ami.Nom+", who invited you, is now your friend and follows "+
-							"all your trips, present and future. You can remove this access in “Friends”."))
+							"all your trips, present and future. You can remove this access in “Friends”.", "Hola, "+r.Navigateur.Nom+":\n\nCopia: "+r.Ami.Nom+", que le invitó, es ahora su amigo y sigue todas sus navegaciones, presentes y futuras. Puede retirarle este acceso en «Amigos».", "Buongiorno "+r.Navigateur.Nom+",\n\ncopia: "+r.Ami.Nom+", che l'ha invitata, è ora suo amico e segue tutte le sue navigazioni, presenti e future. Può revocargli questo accesso in «Amici».", "Hallo "+r.Navigateur.Nom+",\n\nKopie: "+r.Ami.Nom+", der Sie eingeladen hat, ist jetzt Ihr Freund und folgt allen Ihren Törns, aktuellen und künftigen. Sie können ihm diesen Zugriff unter „Freunde“ entziehen."))
 			}
 		}
 	}

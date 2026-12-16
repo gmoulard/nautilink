@@ -194,7 +194,7 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	bateau, qui := d.bateau.Nom, d.navigateur
 	a.notifierRetard(tels, n.id, func(l string) (string, string) {
 		return enLangue(l, "Retard — ", "Overdue — ") + bateau,
-			enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".")
+			enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".", "Ninguna posición de "+qui+" desde las "+h+".", "Nessuna posizione di "+qui+" dalle "+h+".", "Keine Position von "+qui+" seit "+h+".")
 	})
 	return nil
 }
@@ -319,9 +319,9 @@ func texteFinRetard(l, qui string, cause causeFinRetard, pos *derniereConnue, de
 	case navigationCloturee:
 		return t + enLangue(l, "l'alerte de retard est levée, la navigation est terminée.", "the overdue alert is lifted, the trip has ended.")
 	case navigationFinie:
-		return t + enLangue(l, "l'alerte de retard est levée, "+qui+" a terminé la navigation.", "the overdue alert is lifted, "+qui+" has ended the trip.")
+		return t + enLangue(l, "l'alerte de retard est levée, "+qui+" a terminé la navigation.", "the overdue alert is lifted, "+qui+" has ended the trip.", "la alerta de retraso se ha levantado, "+qui+" ha terminado la navegación.", "l'allerta di ritardo è revocata, "+qui+" ha terminato la navigazione.", "der Verspätungsalarm ist aufgehoben, "+qui+" hat den Törn beendet.")
 	}
-	t += enLangue(l, "l'alerte de retard est levée, le signal est revenu et "+qui+" a renvoyé sa position", "the overdue alert is lifted, the signal is back and "+qui+" has sent a position again")
+	t += enLangue(l, "l'alerte de retard est levée, le signal est revenu et "+qui+" a renvoyé sa position", "the overdue alert is lifted, the signal is back and "+qui+" has sent a position again", "la alerta de retraso se ha levantado, la señal ha vuelto y "+qui+" ha enviado de nuevo su posición", "l'allerta di ritardo è revocata, il segnale è tornato e "+qui+" ha inviato di nuovo la sua posizione", "der Verspätungsalarm ist aufgehoben, das Signal ist zurück und "+qui+" hat wieder eine Position gesendet")
 	if pos != nil {
 		t += enLangue(l, " (position de ", " (position of ") + heureEnvoyee(pos.heure, decalage, date) + ")"
 	}
@@ -385,7 +385,7 @@ func mailRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnu
 // libelleFrequenceLangue : fréquence en clair, en français (RG-NAV-05) ou
 // en minutes en anglais.
 func libelleFrequenceLangue(l string, minutes int) string {
-	if l == "en" {
+	if l != "fr" && langueConnue(l) {
 		return fmt.Sprintf("%d min", minutes)
 	}
 	return libelleFrequence(minutes)

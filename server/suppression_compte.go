@@ -74,7 +74,7 @@ func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur 
 			"Hello "+nom+",\n\nYour NautiLink account and all its data (boats, trips, logbooks, "+
 				"photos, voice notes, friends and accesses) have been deleted at your request. They cannot be "+
 				"recovered. The server backups are emptied of them within 30 days.\n\n"+
-				"If you did not ask for this deletion, write to the NautiLink team: "+adresseEquipe))
+				"If you did not ask for this deletion, write to the NautiLink team: "+adresseEquipe, "Hola, "+nom+":\n\nSu cuenta NautiLink y todos sus datos (barcos, navegaciones, cuadernos de bitácora, fotos, notas de voz, amigos y accesos) se han eliminado a petición suya. No se pueden recuperar. Las copias de seguridad del servidor se vacían de ellos en un plazo de 30 días.\n\nSi no ha pedido esta eliminación, escriba al equipo de NautiLink: "+adresseEquipe, "Buongiorno "+nom+",\n\nil suo account NautiLink e tutti i suoi dati (barche, navigazioni, giornali di bordo, foto, note vocali, amici e accessi) sono stati eliminati su sua richiesta. Non possono essere recuperati. I backup del server ne vengono svuotati entro 30 giorni.\n\nSe non ha chiesto questa eliminazione, scriva al team NautiLink: "+adresseEquipe, "Hallo "+nom+",\n\nIhr NautiLink-Konto und alle seine Daten (Boote, Törns, Logbücher, Fotos, Sprachnotizen, Freunde und Zugriffe) wurden auf Ihren Wunsch gelöscht. Sie können nicht wiederhergestellt werden. Die Sicherungen des Servers werden innerhalb von 30 Tagen davon geleert.\n\nWenn Sie diese Löschung nicht verlangt haben, schreiben Sie an das NautiLink-Team: "+adresseEquipe))
 	return nil
 }
 

@@ -706,7 +706,7 @@ func meteoTexteAvec(brut json.RawMessage, decalage *int, h formatHeure) string {
 // « Wind 12 knots from the north (0°), sea moderate (1.2 m waves),
 // pressure 1015 hPa — Météo-France forecast for … ».
 func meteoTexteDans(l string, brut json.RawMessage, decalage *int, h formatHeure) string {
-	if l != "en" || len(brut) == 0 {
+	if l == "fr" || !langueConnue(l) || len(brut) == 0 {
 		return meteoTexteAvec(brut, decalage, h)
 	}
 	var m meteoJSON

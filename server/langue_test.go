@@ -14,10 +14,11 @@ import (
 )
 
 // TestLangueNavigateur : langue du navigateur Internet (RG-PRM-03, D-93),
-// la préférée entre le français et l'anglais, sinon le français.
+// la préférée parmi les languesConnues (D-356), sinon le français.
 func TestLangueNavigateur(t *testing.T) {
 	for entete, attendu := range map[string]string{"": "fr", "fr-FR,fr;q=0.9,en;q=0.8": "fr", "en-GB,en;q=0.9": "en",
-		"de-DE,de;q=0.9,en;q=0.8": "en", "de": "fr", "fr;q=0.5,en;q=0.7": "en", "EN-us": "en", "es,fr;q=0.3": "fr"} {
+		"de-DE,de;q=0.9,en;q=0.8": "de", "de": "de", "fr;q=0.5,en;q=0.7": "en", "EN-us": "en", "es,fr;q=0.3": "es",
+		"it-IT": "it", "pt": "fr", "pt-BR,en;q=0.5": "en"} {
 		r := httptest.NewRequest("GET", "/", nil)
 		r.Header.Set("Accept-Language", entete)
 		if l := langueNavigateur(r); l != attendu {
@@ -220,8 +221,8 @@ func TestLangueDuCompteWeb(t *testing.T) {
 	if c := n.envoyer("GET", "/nautilink/compte", nil).Body.String(); !strings.Contains(c, "<h1>My account</h1>") || !strings.Contains(c, `<option value="en" lang="en" selected>English</option>`) {
 		t.Fatalf("« Mon compte » en anglais : %s", c)
 	}
-	if rec := n.envoyer("POST", "/nautilink/parametres/langue", map[string]string{"langue": "de"}); rec.Code != http.StatusUnprocessableEntity ||
-		!strings.Contains(rec.Body.String(), "Invalid language: fr or en.") {
+	if rec := n.envoyer("POST", "/nautilink/parametres/langue", map[string]string{"langue": "pt"}); rec.Code != http.StatusUnprocessableEntity ||
+		!strings.Contains(rec.Body.String(), "Invalid language: fr, en, es, it or de.") {
 		t.Fatalf("langue refusée : %d", rec.Code)
 	}
 }

@@ -124,7 +124,7 @@ func (m messageNL) html() string {
 			enLangue(l, "Comment se désabonner", "How to unsubscribe") + "</a></p>\n")
 	}
 	return `<!DOCTYPE html>
-<html lang="` + enLangue(l, "fr", "en") + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<html lang="` + enLangue(l, "fr", "en", "es", "it", "de") + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="margin:0;padding:0;background:` + fond + `">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="` + fond + `" style="background:` + fond + `">
 <tr><td align="center" style="padding:20px 10px">
@@ -184,7 +184,7 @@ func dateTitre(l string, t time.Time, decalage *int) string {
 		t = t.In(time.FixedZone("", *decalage*60))
 	}
 	mois := moisFr[t.Month()-1]
-	if l == "en" {
+	if l != "fr" && langueConnue(l) {
 		mois = moisEn[t.Month()-1]
 	}
 	return fmt.Sprintf("%d %s %d - %s", t.Day(), mois, t.Year(), t.Format("15:04"))
@@ -268,8 +268,8 @@ func lienDesabonnement(base, l string) string {
 	if base == "" {
 		return ""
 	}
-	if l == "en" {
-		return base + "/desabonnement?langue=en"
+	if l != "fr" && langueConnue(l) {
+		return base + "/desabonnement?langue=en" // page en français et en anglais seulement
 	}
 	return base + "/desabonnement"
 }
