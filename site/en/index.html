@@ -221,12 +221,12 @@
             <li>account, sign-in, your boats’ records (create, edit, photo) and linking the phone;</li>
             <li>starting a trip (destination as text or on a map, people on board, people alerted, “Add a person”), automatic positions with the screen off, position, NOTE, Photo, Voice, end of trip;</li>
             <li>text messages through the SIM card on Android, sent automatically once sending text messages is allowed: SOS, positions, notes, photos (with the link, and the MMS pre-filled if you want it), voice notes, start, end and invitations; without permission, they open pre-filled in the messaging app;</li>
-            <li>SOS alert: e-mails sent by the server, SOS text messages on Android; on iPhone, over the Internet only;</li>
+            <li>SOS alert: e-mails sent by the server, SOS text messages sent by the Android phone, pre-filled on iPhone (you tap “Send”), and by the server to the friends the phone did not reach;</li>
             <li>a record for you: each message also reaches you by text message (Android) and by e-mail, and the full log by e-mail at the end of the trip;</li>
             <li>“My friends”, invitations, settings, language, history of SOS alerts;</li>
             <li>your friends’ voyages in “Log”, under “My friends at sea”: trip page with the map, the logbook, the photos and the voice notes.</li>
           </ul>
-          <p class="note">Not open yet: sign-in with Google and Apple, push notifications, buying the subscription. Offline, messages are kept on the phone and sent when the network returns.</p>
+          <p class="note">Not open yet: sign-in with Apple on the web app, push notifications, buying the subscription. Offline, messages are kept on the phone and sent when the network returns.</p>
         </div>
       </div>
     </div>
@@ -632,7 +632,7 @@
         </details>
         <details class="faq">
           <summary>Does the iPhone send text messages?</summary>
-          <p>No. Sending positions and SOS by text message exists on Android only. On iPhone, everything goes over the Internet.</p>
+          <p>Yes, with your consent: iOS forbids automatic sending, so the iPhone opens the pre-filled text message (SOS, start, end, positions sent by hand, notes, incidents, invitations) and you tap “Send”. Automatic positions go over the Internet. For the SOS, the start and the end, NautiLink also sends the text message from its server to the friends the phone did not reach.</p>
         </details>
         <details class="faq">
           <summary>How often is my position sent?</summary>
@@ -673,7 +673,7 @@
         <h2>NautiLink</h2>
       </div>
       <div class="legal">
-        <p>NautiLink is a connected solution for leisure sailors: an Android app for the skipper on board (positions, logbook, SOS by text message), an equivalent iPhone app without text messages, and a web app to follow, view and manage trips with your loved ones.</p>
+        <p>NautiLink is a connected solution for leisure sailors: an Android app for the skipper on board (positions, logbook, SOS by text message), an equivalent iPhone app, with pre-filled text messages, and a web app to follow, view and manage trips with your loved ones.</p>
         <h3>Sponsor</h3>
         <p>NautiLink is sponsored by the SRT (<a href="https://srtoulon.fr/" target="_blank" rel="noopener">srtoulon.fr</a>).</p>
         <h3>Source code</h3>
@@ -690,10 +690,10 @@
       </div>
       <div class="legal">
         <p class="note">This is a translation for information. In case of difference, the <a href="../#confidentialite" hreflang="fr" lang="fr" data-langue="fr">French version</a> prevails.</p>
-        <p>This page explains what data NautiLink keeps, why, for how long, who it is shared with and how to exercise your rights. It applies to the Android app, the iPhone app, the web app and this website. Updated on 28 November 2026.</p>
+        <p>This page explains what data NautiLink keeps, why, for how long, who it is shared with and how to exercise your rights. It applies to the Android app, the iPhone app, the web app and this website. Updated on 16 December 2026.</p>
 
         <h3>1. Who is responsible</h3>
-        <p>NautiLink is published by Guillaume Moulard, who is the controller of your data. For any question or request about your data: “Write to the NautiLink team” in the app's help section, which opens the <a href="https://github.com/gmoulard/NautiLink/issues">project's tracking page</a>, until a dedicated e-mail address is available.</p>
+        <p>NautiLink is published by Guillaume Moulard, who is the controller of your data. For any question or request about your data: “Write to the NautiLink team” in the app's help section, or by e-mail to <a href="mailto:contact@nautilink.org">contact@nautilink.org</a>.</p>
 
         <h3>2. The data kept</h3>
         <ul>
@@ -701,6 +701,7 @@
           <li><b>Your boats</b>: their details (name, type, length, beam, registration, home port, photo, specifications).</li>
           <li><b>Your trips</b>: destination, people on board, skipper, times, positions sent by the phone during the trip, and the name of the place nearest each position.</li>
           <li><b>Your logbook</b>: notes, photos, voice notes, incidents.</li>
+          <li><b>The web app forum</b>: your topics and messages, their photos (reduced and without their GPS location, device or date of capture) and your rating of the app. Each message is copied by e-mail to the NautiLink team, with your name and e-mail address.</li>
           <li><b>Your SOS alerts</b>: time, position, problem reported, people on board, people alerted.</li>
           <li><b>Your friends</b>: the name, e-mail address and phone number of the people you add, the invitations sent and the access given. A person added without a NautiLink account only receives the messages you choose to send them.</li>
           <li><b>Your subscription</b>: start and end dates, and how it was paid. The payment itself goes through Google Play, the App Store or Stripe: NautiLink never sees your bank card.</li>
@@ -719,7 +720,8 @@
           <li><b>OpenStreetMap</b>: the server asks for the name of the place nearest a position (geocoding); OpenStreetMap base maps and OpenSeaMap seamarks are loaded by your device when it shows a map, and by the server for the PDF map.</li>
           <li><b>Google and Apple</b>: for sign-in “with Google” or “with Apple” if you choose it, for notifications sent to phones, and for buying the subscription on Google Play or the App Store.</li>
           <li><b>Stripe</b>: for buying the subscription on the web.</li>
-          <li><b>Your mobile operator</b>: on Android, trip and SOS text messages are sent from your phone, like your other text messages.</li>
+          <li><b>Your mobile operator</b>: trip and SOS text messages sent by your phone go out like your other text messages.</li>
+          <li><b>Octopush</b> (text message provider, in France): when your phone did not send it, the server hands it the SOS, overdue alert, trip start and trip end text message; Octopush then receives your friends' numbers and the text of the message, including your position.</li>
           <li><b>The e-mail sending service</b> used by the server, for e-mails sent to you and your friends.</li>
           <li><b>Google Fonts</b>: this website loads its fonts from Google.</li>
         </ul>
@@ -730,7 +732,9 @@
           <li><b>Account</b>: as long as you keep it; you can delete it at any time (point 7).</li>
           <li><b>Trips, positions, logbooks, photos and voice notes</b>: with no time limit, until you delete them. A deleted trip stays 30 days in the bin, where you can restore it, then it is permanently deleted.</li>
           <li><b>Technical logs</b> of the server: 1 year.</li>
-          <li><b>Log of administration actions</b>: 3 years.</li>
+          <li><b>Log of administration actions</b>: one week.</li>
+          <li><b>Activity counters</b> (number of requests of each account per day): 1 year; <b>history of actions</b> of each account: 30 days.</li>
+          <li><b>Forum</b>: topics, messages and photos until their author deletes them; when the account is deleted, its messages remain, without an author, and its rating is erased.</li>
           <li><b>Backups</b>: one backup a day, kept 30 days. Deleted data therefore disappears from the backups at most 30 days later.</li>
         </ul>
 
