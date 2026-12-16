@@ -34,6 +34,27 @@
 	}
 }
 
+# Ancien nom du serveur (D-364), appelé par les applications mobiles
+# installées : NautiLink servi ici ; le reste renvoyé au Pi, qui garde ses
+# autres services sous NAUTILINK_NOM_PI.
+{$NAUTILINK_ANCIEN_DOMAINE} {
+	encode zstd gzip
+
+	@sans_barre path /nautilink /nautilink-admin
+	handle @sans_barre {
+		redir {path}/{?query} 308
+	}
+
+	@nautilink path /nautilink/* /nautilink-admin/*
+	handle @nautilink {
+		reverse_proxy nautilink:8080
+	}
+
+	handle {
+		redir https://{$NAUTILINK_NOM_PI}{uri} 307
+	}
+}
+
 # Relais du Pi (D-363) : le Pi transmet ici, tel quel, ce qui arrive sur
 # vdl.moulard.org/nautilink/ (anciennes applications mobiles) et sur
 # app.nautilink.org tant que le DNS mène au Pi. Certificat de l'autorité

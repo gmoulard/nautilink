@@ -79,6 +79,9 @@ services:
       NAUTILINK_DOMAINE: "${NAUTILINK_DOMAINE:-app.nautilink.org}"
       # Adresse publique de la machine, appelée par le relais du Pi (D-363).
       NAUTILINK_IP_RELAIS: "${NAUTILINK_IP_RELAIS:-141.253.109.22}"
+      # Ancien nom, servi ici ; autres adresses renvoyées au Pi (D-364).
+      NAUTILINK_ANCIEN_DOMAINE: "${NAUTILINK_ANCIEN_DOMAINE:-vdl.moulard.org}"
+      NAUTILINK_NOM_PI: "${NAUTILINK_NOM_PI:-vdl.pi-appliance.com}"
     ports:
       - "80:80"
       - "443:443"
