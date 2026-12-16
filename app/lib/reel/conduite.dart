@@ -822,6 +822,8 @@ class ConduiteNavigation extends ChangeNotifier {
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),
+      // Le téléphone déclare ses SMS de début et de fin (RG-SMS-12, D-313).
+      'declareSms': true,
       // RG-NAV-04 : destination en texte, ou point choisi sur une carte.
       if ((dest != null && dest.isNotEmpty) || destinationPosition != null)
         'destination': {
@@ -1082,6 +1084,8 @@ class ConduiteNavigation extends ChangeNotifier {
       'bateauId': n?.bateauId ?? bateauId,
       'navigationId': ?n?.id,
       'appareilId': await appareilId(),
+      // Le téléphone déclare ses SMS SOS (RG-SMS-12, D-313).
+      'declareSms': true,
       'heureDeclenchement': heureRfc3339(heure),
       'position': ?position?.versJson(),
       'naturePosition': switch (nature) {

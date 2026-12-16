@@ -99,7 +99,7 @@ class FileAttente implements Envois {
   /// Délai du prochain essai programmé, s'il y en a un.
   Duration? prochainEssai;
 
-  static const _sansCorps = {'statuts_sms', 'fichier'};
+  static const _sansCorps = {'statuts_sms', 'sms_navigation', 'fichier'};
 
   bool _sortie(String operation, int statut) =>
       statut == 200 ||
@@ -233,6 +233,35 @@ class FileAttente implements Envois {
         operation: 'statuts_sms',
         id: alerteId,
         contenu: statuts,
+        priorite: Priorite.leger,
+      ),
+    );
+  }
+
+  /// SMS de début et de fin envoyés par le téléphone (`sms_navigation`,
+  /// RG-SMS-12) : ajoutés à ceux de la navigation qui attendent encore.
+  Future<void> smsNavigation(
+    String navigationId,
+    List<Map<String, Object?>> sms,
+  ) async {
+    final cle = 'sms_navigation:$navigationId';
+    final deja = <String, Map<String, Object?>>{};
+    for (final e in await base.elementsAEnvoyer()) {
+      if (e.cle != cle || e.contenu is! List) continue;
+      for (final x in e.contenu as List) {
+        if (x is Map) deja['${x['type']}|${x['telephone']}'] = x.cast();
+      }
+    }
+    for (final x in sms) {
+      deja['${x['type']}|${x['telephone']}'] = x;
+    }
+    await base.retirer(cle);
+    await _ajouter(
+      ElementFile(
+        operation: 'sms_navigation',
+        id: navigationId,
+        navigationId: navigationId,
+        contenu: deja.values.toList(),
         priorite: Priorite.leger,
       ),
     );

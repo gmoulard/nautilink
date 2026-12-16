@@ -43,7 +43,8 @@ final class SmsPrerempli: NSObject, MFMessageComposeViewControllerDelegate {
   }
 
   /// Rend vrai dès que la fenêtre est ouverte, faux si l'appareil n'envoie pas
-  /// de SMS ou si aucune fenêtre ne peut la présenter.
+  /// de SMS ou si aucune fenêtre ne peut la présenter ; à sa fermeture, la
+  /// méthode `fin` dit si « Envoyer » a été touché.
   private func ouvrir(_ numeros: [String], _ texte: String, _ resultat: @escaping FlutterResult) {
     guard MFMessageComposeViewController.canSendText(), var parent = racine() else {
       resultat(false)
@@ -75,5 +76,8 @@ final class SmsPrerempli: NSObject, MFMessageComposeViewControllerDelegate {
     didFinishWith result: MessageComposeResult
   ) {
     controller.dismiss(animated: true)
+    // « Envoyer » touché ou annulé : le SMS est déclaré au serveur s'il est
+    // parti (RG-SMS-12, D-313).
+    canal?.invokeMethod("fin", ["envoye": result == .sent])
   }
 }

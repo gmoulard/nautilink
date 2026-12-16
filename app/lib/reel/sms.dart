@@ -67,6 +67,11 @@ abstract class CanalSms {
     String texte, {
     String? image,
   });
+
+  /// Après un [ouvrirPrerempli] réussi, vrai quand le navigateur a touché
+  /// « Envoyer » dans la fenêtre de message (iPhone, RG-SMS-12) ; faux quand
+  /// il l'a annulée ou quand le téléphone ne le dit pas (Android).
+  Future<bool> envoiTouche();
 }
 
 /// Pas de SMS : Web, démonstration.
@@ -93,6 +98,8 @@ class SmsIndisponible implements CanalSms {
     String texte, {
     String? image,
   }) async => false;
+  @override
+  Future<bool> envoiTouche() async => false;
 }
 
 /// SMS du téléphone Android, par le canal natif `fr.nautilink/sms`
@@ -166,13 +173,30 @@ class SmsAndroid implements CanalSms {
     }
     return ouvrirSmsPrerempli(numeros, texte);
   }
+
+  /// L'application SMS d'Android ne dit pas si le SMS est parti.
+  @override
+  Future<bool> envoiTouche() async => false;
 }
 
 /// SMS de l'iPhone (RG-IOS-02, D-303) : iOS n'envoie rien sans un geste du
 /// navigateur. Le canal natif `fr.nautilink/sms` (`AppDelegate.swift`) ouvre
 /// la fenêtre de message préremplie.
 class SmsIPhone implements CanalSms {
+  SmsIPhone() {
+    // Fenêtre de message fermée : « Envoyer » touché ou annulé (RG-SMS-12).
+    _canal.setMethodCallHandler((appel) async {
+      if (appel.method != 'fin') return;
+      final a = appel.arguments;
+      final envoye = a is Map && a['envoye'] == true;
+      final f = _fin;
+      _fin = null;
+      if (f != null && !f.isCompleted) f.complete(envoye);
+    });
+  }
+
   static const _canal = MethodChannel('fr.nautilink/sms');
+  Completer<bool>? _fin;
 
   /// Types de SMS de navigation de l'iPhone ; l'invitation et le SOS sont
   /// toujours proposés.
@@ -206,12 +230,29 @@ class SmsIPhone implements CanalSms {
     List<String> numeros,
     String texte, {
     String? image,
-  }) async =>
-      await _canal.invokeMethod<bool>('ouvrirPrerempli', {
-        'numeros': numeros,
-        'texte': texte,
-      }) ??
-      false;
+  }) async {
+    final precedente = _fin;
+    if (precedente != null && !precedente.isCompleted) {
+      precedente.complete(false);
+    }
+    final fin = _fin = Completer<bool>();
+    final ok =
+        await _canal.invokeMethod<bool>('ouvrirPrerempli', {
+          'numeros': numeros,
+          'texte': texte,
+        }) ??
+        false;
+    if (!ok) {
+      if (identical(_fin, fin)) _fin = null;
+      if (!fin.isCompleted) fin.complete(false);
+    }
+    return ok;
+  }
+
+  /// Vrai quand le navigateur a touché « Envoyer » dans la dernière fenêtre
+  /// ouverte ; attend qu'elle se ferme.
+  @override
+  Future<bool> envoiTouche() => _fin?.future ?? Future.value(false);
 }
 
 /// Ouverture de l'application SMS préremplie par un lien `sms:` ;

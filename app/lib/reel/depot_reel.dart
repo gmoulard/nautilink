@@ -75,7 +75,7 @@ class DepotReel extends Depot {
       langue: () => profil?.langue ?? 'fr',
       pageNavigation: pageNavigation,
       statutsSos: this.file.statutsSms,
-    );
+    )..declarerSms = this.file.smsNavigation;
     // SMS météo du début (RG-SMS-10) : météo du départ lue sur le serveur.
     smsMeteo = SmsMeteoDebut(
       base: base,

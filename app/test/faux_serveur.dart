@@ -1008,8 +1008,9 @@ class FauxMedias implements Medias {
 /// sont gardés dans [envoyes] et reçoivent l'état [reponse] ; les SMS
 /// préremplis dans [preremplis].
 class FauxSms implements CanalSms {
+  /// Faux : comme un iPhone, sans envoi automatique.
   @override
-  bool get automatique => true;
+  bool automatique = true;
   @override
   bool propose(String type) => true;
   FauxSms({this.autorisee = false});
@@ -1053,6 +1054,11 @@ class FauxSms implements CanalSms {
     preremplis.add((numeros, texte, image));
     return ouvre;
   }
+
+  /// « Envoyer » touché dans la fenêtre de message (iPhone).
+  bool touche = false;
+  @override
+  Future<bool> envoiTouche() async => touche;
 }
 
 /// Magasin d'essai : rend [resultat] ; [prixAffiche] comme Google Play.

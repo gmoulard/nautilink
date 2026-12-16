@@ -181,6 +181,37 @@ class SmsNavigation {
   final Future<void> Function(String alerteId, List<Map<String, Object?>>)
   statutsSos;
 
+  /// Déclaration au serveur des SMS de début et de fin envoyés par le
+  /// téléphone (`sms_navigation`, RG-SMS-12, D-313), pour que le serveur
+  /// n'envoie que ceux qui ne sont pas partis.
+  Future<void> Function(String navigationId, List<Map<String, Object?>>)?
+  declarerSms;
+
+  void _declarer(String navigationId, String type, Iterable<String> numeros) {
+    final f = declarerSms;
+    final l = [
+      for (final t in numeros.toSet())
+        {'type': type, 'telephone': t, 'statut': 'accepte_pour_envoi'},
+    ];
+    if (f == null || l.isEmpty) return;
+    unawaited(
+      f(navigationId, l).catchError((Object e) {
+        debugPrint('Déclaration des SMS : $e');
+      }),
+    );
+  }
+
+  /// iPhone : déclare les numéros quand le navigateur touche « Envoyer »
+  /// dans la fenêtre de message (RG-IOS-02, RG-SMS-12).
+  void _siEnvoye(void Function() declarer) {
+    if (canal.automatique) return;
+    unawaited(
+      canal.envoiTouche().then((envoye) {
+        if (envoye) declarer();
+      }, onError: (Object e) => debugPrint('Fenêtre de message : $e')),
+    );
+  }
+
   /// Copie de la photo pour le MMS, faite à la prise de vue : elle reste
   /// lisible par l'application SMS après le dépôt de la photo sur le serveur,
   /// qui efface l'original ; remplacée dans les essais.
@@ -374,8 +405,28 @@ class SmsNavigation {
         (n.parametres ?? defaut)?.photoEnMms == true;
     // D-158 : avec la permission, le SMS part automatiquement (3 essais puis
     // « Réessayer », RG-SMS-07) ; la photo, avec son lien (RG-SMS-05).
+    // Début et fin déclarés au serveur (RG-SMS-12) : sur Android, chaque SMS
+    // accepté par le réseau ; sur iPhone, « Envoyer » touché.
+    final declare = type == 'debut' || type == 'fin';
+    final amis = [
+      for (final x in dests)
+        if (x.contactId != null) x.numero,
+    ];
     if (await canal.autorise()) {
-      await envois.envoyer('sms:$type:${evenementId ?? n.id}', dests, [t]);
+      await envois.envoyer(
+        'sms:$type:${evenementId ?? n.id}',
+        dests,
+        [t],
+        rappel: !declare
+            ? null
+            : (liste) => _declarer(n.id, type, [
+                for (final s in liste)
+                  if (s.destinataire.contactId != null &&
+                      (s.etat == EtatSms.acceptePourEnvoi ||
+                          s.etat == EtatSms.livraisonConfirmee))
+                    s.destinataire.numero,
+              ]),
+      );
       if (mms) {
         try {
           if (await canal.ouvrirPrerempli(numeros, t, image: photo)) {
@@ -397,9 +448,11 @@ class SmsNavigation {
             ? (IssueSms.mmsRemplace, numeros.length)
             : (IssueSms.echec, 0);
       }
-      return await canal.ouvrirPrerempli(numeros, t)
-          ? (IssueSms.prerempli, numeros.length)
-          : (IssueSms.echec, 0);
+      if (await canal.ouvrirPrerempli(numeros, t)) {
+        if (declare) _siEnvoye(() => _declarer(n.id, type, amis));
+        return (IssueSms.prerempli, numeros.length);
+      }
+      return (IssueSms.echec, 0);
     } catch (e) {
       debugPrint('SMS prérempli : $e');
       return (IssueSms.echec, 0);
@@ -539,11 +592,27 @@ class SmsNavigation {
       return (IssueSms.automatique, tous.length);
     }
     try {
-      return await canal.ouvrirPrerempli([
-            for (final x in tous) x.numero,
-          ], '$premier\n$second')
-          ? (IssueSms.prerempli, tous.length)
-          : (IssueSms.echec, 0);
+      if (await canal.ouvrirPrerempli([
+        for (final x in tous) x.numero,
+      ], '$premier\n$second')) {
+        // iPhone : SMS SOS déclarés envoyés quand « Envoyer » est touché
+        // (RG-SMS-12) ; le serveur l'envoie aux autres numéros.
+        _siEnvoye(
+          () => unawaited(
+            statutsSos(alerteId, [
+              for (final x in d)
+                {
+                  'contactId': x.contactId,
+                  'telephone': x.numero,
+                  'statut': 'accepte_pour_envoi',
+                  'essais': 1,
+                },
+            ]).catchError((Object e) => debugPrint('Statuts SOS : $e')),
+          ),
+        );
+        return (IssueSms.prerempli, tous.length);
+      }
+      return (IssueSms.echec, 0);
     } catch (e) {
       debugPrint('SMS SOS prérempli : $e');
       return (IssueSms.echec, 0);

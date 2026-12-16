@@ -547,4 +547,77 @@ void main() {
       expect(envois.echecsPosition.length, 2);
     });
   });
+
+  group('SMS déclarés au serveur (RG-SMS-12, D-313)', () {
+    late List<(String, List<Map<String, Object?>>)> declares;
+    setUp(() {
+      declares = [];
+      sms.declarerSms = (nav, l) async => declares.add((nav, l));
+    });
+
+    test('Android : début déclaré pour chaque ami quand le réseau l\'accepte, pas la copie', () async {
+      canal.autorisee = true;
+      await sms.ordinaire(navigation(), 'debut');
+      await Future<void>.delayed(Duration.zero);
+      final l = declares.last;
+      expect(l.$1, 'nav1');
+      expect(l.$2, [
+        {
+          'type': 'debut',
+          'telephone': '+33611111111',
+          'statut': 'accepte_pour_envoi',
+        },
+      ]);
+    });
+
+    test('Android : une note n\'est jamais déclarée', () async {
+      canal.autorisee = true;
+      await sms.ordinaire(navigation(), 'note', note: 'x');
+      await Future<void>.delayed(Duration.zero);
+      expect(declares, isEmpty);
+    });
+
+    test('Android sans permission : SMS prérempli non déclaré', () async {
+      await sms.ordinaire(navigation(), 'fin');
+      await Future<void>.delayed(Duration.zero);
+      expect(declares, isEmpty);
+    });
+
+    test('iPhone : fin déclarée quand « Envoyer » est touché', () async {
+      canal
+        ..automatique = false
+        ..touche = true;
+      expect((await sms.ordinaire(navigation(), 'fin')).$1, IssueSms.prerempli);
+      await Future<void>.delayed(Duration.zero);
+      expect(declares.single.$2.single['type'], 'fin');
+      expect(declares.single.$2.single['telephone'], '+33611111111');
+    });
+
+    test('iPhone : fenêtre annulée, rien de déclaré', () async {
+      canal.automatique = false;
+      await sms.ordinaire(navigation(), 'debut');
+      await Future<void>.delayed(Duration.zero);
+      expect(declares, isEmpty);
+    });
+
+    test('iPhone : SOS déclaré pour chaque ami quand « Envoyer » est touché', () async {
+      canal
+        ..automatique = false
+        ..touche = true;
+      await sms.sos(
+        alerteId: 'a9',
+        navigation: navigation(),
+        premier: 'SOS 1',
+        second: 'SOS 2',
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(statuts.single.$1, 'a9');
+      expect(statuts.single.$2.map((x) => x['telephone']), [
+        '+33611111111',
+        '+33622222222',
+        '+33644444444',
+      ]);
+      expect(statuts.single.$2.first['statut'], 'accepte_pour_envoi');
+    });
+  });
 }
