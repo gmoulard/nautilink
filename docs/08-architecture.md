@@ -49,7 +49,7 @@ flowchart LR
 | Application iPhone | Même code Flutter ; publiée sur l'App Store. | [D-60](07-decisions.md#d-60), [D-259](07-decisions.md#d-259) |
 | Serveur | Serveur maison, pas de service tout fait ; écrit en Go ; un seul exemplaire qui porte l'API, l'Application web et l'espace administrateur sous un chemin réservé. Code dans [`server/`](../server/README.md). | [D-59](07-decisions.md#d-59), [D-62](07-decisions.md#d-62) |
 | Hébergement pendant la bêta | Raspberry Pi 4 de `vdl.moulard.org` sous pi-appliance, installé par « Docker Compose libre » ; Application web servie directement à `https://app.nautilink.org/nautilink/` par des labels Traefik de `server/compose.yaml` ([D-204](07-decisions.md#d-204)) et toujours à `https://vdl.moulard.org/nautilink/` ; API de l'application mobile sur `https://vdl.moulard.org/nautilink/api` ; liens des SMS et des e-mails toujours sur `https://app.nautilink.org/nautilink/…` ([D-237](07-decisions.md#d-237)) ; site de présentation sur GitHub Pages à `https://nautilink.org`. | [D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203), [D-204](07-decisions.md#d-204), [D-237](07-decisions.md#d-237) |
-| Hébergement après la bêta | Reste sur le Raspberry Pi sous pi-appliance (§3.2). | [D-62](07-decisions.md#d-62), [D-358](07-decisions.md#d-358) |
+| Hébergement après la bascule | Machine virtuelle Oracle Cloud « Always Free » (Ampere A1, 1 cœur, 6 Go, Ubuntu 24.04, Paris, 141.253.109.22), installée par [`compose.oracle.yaml`](../server/compose.oracle.yaml) ; Caddy sert `https://app.nautilink.org/nautilink/` (§3.2). | [D-362](07-decisions.md#d-362) |
 | Base de données | PostgreSQL propre au service pendant la bêta : service `base` de [`compose.yaml`](../server/compose.yaml), volume `nautilink-base`, sur un réseau interne partagé avec le serveur ; port 5432 publié sur `127.0.0.1` du Pi pour pgAdmin par tunnel SSH, et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée, sur l'adresse du Pi dans le réseau de la maison pour pgAdmin par le VPN WireGuard de pi-appliance, jamais sur internet ; mot de passe « nautilink » par défaut, remplaçable dans le `.env` du service (à remplacer avant tout accès à distance). | [D-62](07-decisions.md#d-62), [D-130](07-decisions.md#d-130), [D-270](07-decisions.md#d-270), [D-271](07-decisions.md#d-271) |
 | E-mails | Envoyés par le serveur (invitations, accès, SOS, début de navigation, copie au navigateur) par le serveur d'envoi réglé dans l'espace administrateur (boîte OVH `nautilink@nautilink.org`, [RG-ADM-11](02-regles-metier.md#rg-adm-11), [D-205](07-decisions.md#d-205)), sinon par le relais d'envoi de pi-appliance. | [D-62](07-decisions.md#d-62), [D-10](07-decisions.md#d-10), [D-14](07-decisions.md#d-14), [D-41](07-decisions.md#d-41), [D-55](07-decisions.md#d-55) |
 | SMS et MMS | Envoyés par la carte SIM du téléphone : automatiquement sur Android avec la permission d'envoi de SMS, sinon préremplis (RG-SMS-03) ; sur iPhone, préremplis seulement (RG-IOS-02). Quand le téléphone ne l'a pas fait, le serveur envoie par Octopush le SOS, l'alerte de retard et sa fin, le début et la fin (RG-SMS-11 à RG-SMS-15, `server/sms_serveur.go`). | [D-158](07-decisions.md#d-158), [D-303](07-decisions.md#d-303), [D-313](07-decisions.md#d-313), RG-COM-01 |
@@ -60,7 +60,7 @@ flowchart LR
 | Conservation et sauvegarde | Sauvegarde quotidienne gardée 30 jours, sur un autre Raspberry Pi (§3.4) ; journaux techniques 1 an, d'administration une semaine ; export JSON et GPX. | [D-46](07-decisions.md#d-46), [D-86](07-decisions.md#d-86), [D-202](07-decisions.md#d-202), RG-DON-02 |
 | Carte de l'Application web | Fond OpenStreetMap et balisage OpenSeaMap. | [D-79](07-decisions.md#d-79), RG-NAV-29 |
 
-Risque accepté ([D-358](07-decisions.md#d-358)) : une coupure du Pi ou de la box arrête tout le circuit Internet, e-mails SOS compris ; les SMS partent quand même depuis Android ([D-62](07-decisions.md#d-62), RG-COM-01).
+Risque accepté ([D-358](07-decisions.md#d-358)) jusqu'à la bascule vers Oracle ([D-362](07-decisions.md#d-362)) : une coupure du Pi ou de la box arrête tout le circuit Internet, e-mails SOS compris ; les SMS partent quand même depuis Android ([D-62](07-decisions.md#d-62), RG-COM-01).
 
 ## 3. Ce qui n'est pas entièrement décidé
 
@@ -73,9 +73,13 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; les dernie
 - Ordre de grandeur : au plus 20 Mo de photos par navigation (RG-JRN-08), et environ 0,5 Mo par minute de note vocale en AAC à 64 kbit/s ([étude](etudes/notes-vocales.md)).
 - Liens envoyés par SMS (RG-SMS-05, RG-SMS-06) : lien public de la navigation quand le téléphone le connaît, qui ouvre la page sans compte (RG-PAR-15) ; sinon ils mènent à la connexion, puis à la photo ou à la note vocale dans la page de la navigation (RG-SMS-09, [D-101](07-decisions.md#d-101), [D-247](07-decisions.md#d-247)).
 
-### 3.2 Hébergeur après la bêta
+### 3.2 Hébergeur
 
-**Décidé** ([D-358](07-decisions.md#d-358), qui remplace [D-96](07-decisions.md#d-96) sur ce point) : NautiLink reste sur le Raspberry Pi sous pi-appliance ([D-62](07-decisions.md#d-62)), pendant et après la bêta, à l'adresse `app.nautilink.org` ([D-203](07-decisions.md#d-203)). Pas de serveur loué.
+**Décidé** ([D-362](07-decisions.md#d-362), qui remplace [D-358](07-decisions.md#d-358) et [D-62](07-decisions.md#d-62) sur ce point) : NautiLink passe du Raspberry Pi sous pi-appliance à une machine virtuelle Oracle Cloud « Always Free » (Ampere A1, 1 cœur, 6 Go, Ubuntu 24.04, région Paris, adresse fixe 141.253.109.22), à l'adresse `app.nautilink.org` ([D-203](07-decisions.md#d-203)). Le Pi reste la production jusqu'à la bascule (TODO-8.16).
+
+- Installation : [`server/compose.oracle.yaml`](../server/compose.oracle.yaml) et [`server/Caddyfile.oracle`](../server/Caddyfile.oracle), dans `~/nautilink` de l'utilisateur `ubuntu` ; Caddy obtient le certificat Let's Encrypt quand le DNS mène à la machine ; ports 80 et 443 ouverts dans la liste de sécurité d'Oracle et dans `iptables`.
+- Coût : nul tant que la machine reste dans l'offre « Always Free » ; compte en paiement à l'usage, pour ne pas être arrêté pour inactivité ; budget avec alerte au premier euro.
+- Application mobile : une nouvelle version appelle `https://app.nautilink.org/nautilink/api` (TODO-8.17) ; `vdl.moulard.org/nautilink/` renvoie vers Oracle tant que d'anciennes versions sont en service.
 
 ### 3.3 Notifications push
 
@@ -87,11 +91,11 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; les dernie
 
 **Décidé** ([D-86](07-decisions.md#d-86)) : sauvegarde chaque nuit, gardée 30 jours (RG-DON-02). La base n'étant plus le PostgreSQL partagé de pi-appliance mais celle du service ([D-130](07-decisions.md#d-130)), moyen ([D-352](07-decisions.md#d-352)) : le service « nautilink-sauvegarde » ([`compose.sauvegarde.yaml`](../server/compose.sauvegarde.yaml)), sur un autre Raspberry Pi, copie la base (photos et notes vocales comprises, §3.1) par le port 5432 du réseau de la maison ou du VPN ([D-271](07-decisions.md#d-271)), sans chiffrement, et restaure chaque copie pour la vérifier. Installation et remise en service : [restauration-base.md](etudes/restauration-base.md).
 
-- Reste : installation sur l'autre Pi et première copie constatées (TODO-3.11).
+- Reste : installation sur l'autre Pi et première copie constatées (TODO-3.11) ; après la bascule, copie de la base de la machine Oracle (TODO-8.18, [D-362](07-decisions.md#d-362)).
 
 ### 3.5 E-mails après la bêta
 
-Le serveur restant sur le Raspberry Pi ([D-358](07-decisions.md#d-358)), pas de relais d'hébergeur. Enregistrements SPF, DKIM et DMARC du domaine de l'expéditeur à garder en place, pour que les e-mails SOS n'arrivent pas en indésirables. Depuis [D-205](07-decisions.md#d-205), les e-mails peuvent partir d'une boîte OVH `nautilink@nautilink.org`, réglée dans l'espace administrateur (SPF d'OVH et DMARC posés, DKIM à activer chez OVH) ; sans ce réglage, l'expéditeur reste `nautilink@moulard.org` par le relais de pi-appliance ([D-203](07-decisions.md#d-203)).
+Pas de relais d'hébergeur. Sur la machine Oracle ([D-362](07-decisions.md#d-362)), plus de relais de pi-appliance : les e-mails partent par la boîte OVH réglée dans l'espace administrateur ; Oracle bloque le port 25, pas les ports 465 et 587. Enregistrements SPF, DKIM et DMARC du domaine de l'expéditeur à garder en place, pour que les e-mails SOS n'arrivent pas en indésirables. Depuis [D-205](07-decisions.md#d-205), les e-mails peuvent partir d'une boîte OVH `nautilink@nautilink.org`, réglée dans l'espace administrateur (SPF d'OVH et DMARC posés, DKIM à activer chez OVH) ; sans ce réglage, l'expéditeur reste `nautilink@moulard.org` par le relais de pi-appliance ([D-203](07-decisions.md#d-203)).
 
 ### 3.6 Services externes appelés par le serveur
 

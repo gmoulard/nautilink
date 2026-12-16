@@ -1,6 +1,6 @@
 # Serveur NautiLink
 
-Serveur central de NautiLink : API, Application web et espace administrateur, en Go, hébergé pendant la bêta sur un Raspberry Pi sous pi-appliance ([D-62](../docs/07-decisions.md#d-62)). L'API suit [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
+Serveur central de NautiLink : API, Application web et espace administrateur, en Go, hébergé pendant la bêta sur un Raspberry Pi sous pi-appliance ([D-62](../docs/07-decisions.md#d-62)), puis, après la bascule, sur une machine Oracle Cloud « Always Free » installée par [`compose.oracle.yaml`](compose.oracle.yaml) et [`Caddyfile.oracle`](Caddyfile.oracle) ([D-362](../docs/07-decisions.md#d-362), [architecture § 3.2](../docs/08-architecture.md#32-hébergeur)). L'API suit [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
 
 Réalisé :
 

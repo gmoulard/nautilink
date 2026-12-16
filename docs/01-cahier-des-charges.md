@@ -57,7 +57,7 @@ flowchart LR
   G --> I
 ```
 
-- Hébergement pendant la bêta : un seul serveur, en Go, sur un Raspberry Pi sous pi-appliance, à l'adresse `https://app.nautilink.org` ([D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203)).
+- Hébergement pendant la bêta : un seul serveur, en Go, sur un Raspberry Pi sous pi-appliance, à l'adresse `https://app.nautilink.org` ([D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203)) ; après la bascule, sur une machine Oracle Cloud « Always Free » ([D-362](07-decisions.md#d-362)).
 - Le circuit Internet et le circuit SMS sont indépendants ; le GPS ne dépend d'aucun des deux (RG-COM-01, RG-COM-02, RG-GPS-01).
 - L'application mobile stocke localement positions, événements, paramètres et contacts, et les synchronise dès que possible (RG-GPS-03, RG-GPS-04, RG-PRM-02, RG-CTC-03).
 - Le serveur est la référence pour les paramètres, les accès et le quota (RG-PRM-01, RG-ECO-09).

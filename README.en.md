@@ -132,7 +132,7 @@ All documents are in French.
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Text of the "What to do now" screen: what to do after an SOS, in French and English (RG-SOS-24). |
 | [`docs/assets/`](docs/assets/) | Logo and images; logo files (vector, variants, icons) in [`docs/assets/logo/`](docs/assets/logo/); Google Play listing screenshots in [`docs/assets/play-store/`](docs/assets/play-store/). |
 | [`app/`](app/) | Flutter mobile app (Android, iPhone), see its [README](app/README.md). |
-| [`server/`](server/) | Central Go server (API, Web App, administrator area), Docker image and `compose.yaml` for pi-appliance, see its [README](server/README.md). |
+| [`server/`](server/) | Central Go server (API, Web App, administrator area), Docker image, `compose.yaml` for pi-appliance and `compose.oracle.yaml` for the Oracle Cloud machine (D-362), see its [README](server/README.md). |
 | [`site/`](site/) | Presentation website published on GitHub Pages (home, safety at sea memo, warning), by the "vitrine" workflow (`.github/workflows/vitrine.yml`). |
 
 ## Status of information

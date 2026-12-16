@@ -1,0 +1,149 @@
+# NautiLink sur une machine virtuelle Oracle Cloud (Ampere A1, Ubuntu 24.04
+# ARM), sans pi-appliance : essai d'hébergement, pas encore décidé (le serveur
+# de référence reste le Pi, D-62 ; compose.yaml).
+#
+# Différences avec compose.yaml (Pi) :
+#   - Caddy (service « web ») remplace le Traefik de pi-appliance : HTTPS par
+#     Let's Encrypt, mêmes adresses que les labels Traefik du Pi (Caddyfile.oracle) ;
+#     le certificat n'est obtenu que lorsque le DNS de NAUTILINK_DOMAINE mène
+#     à cette machine ;
+#   - pas de relais « pi-appliance-mail » : serveur d'envoi réglé dans
+#     l'espace administrateur (« Réglages », D-205), sinon par
+#     NAUTILINK_SMTP_HOTE et NAUTILINK_SMTP_PORT dans .env ;
+#   - PostgreSQL avec plus de mémoire (shared_buffers 1536 Mo sur 6 Go) ;
+#   - base sur 127.0.0.1:5432 seulement (pgAdmin par tunnel SSH, D-270), pas
+#     de VPN WireGuard.
+#
+# Installation, dans ~/nautilink de la machine (utilisateur ubuntu) :
+#   compose.oracle.yaml, Caddyfile.oracle et .env (mêmes variables que sur le
+#   Pi, sans les PI_*), puis :
+#     docker compose -f compose.oracle.yaml up -d
+# Ports 80 et 443 ouverts dans la liste de sécurité Oracle et dans iptables.
+services:
+  nautilink:
+    image: ghcr.io/gmoulard/nautilink-serveur:latest
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      NAUTILINK_ADRESSE: ":8080"
+      NAUTILINK_CHEMIN: "/nautilink"
+      NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
+      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}@base:5432/nautilink?sslmode=disable"
+      # Serveur d'envoi : plutôt réglé dans l'espace administrateur (D-205),
+      # qui l'emporte sur ces variables.
+      NAUTILINK_SMTP_HOTE: "${NAUTILINK_SMTP_HOTE:-}"
+      NAUTILINK_SMTP_PORT: "${NAUTILINK_SMTP_PORT:-587}"
+      NAUTILINK_SMTP_UTILISATEUR: "${NAUTILINK_SMTP_UTILISATEUR:-}"
+      NAUTILINK_SMTP_MOT_DE_PASSE: "${NAUTILINK_SMTP_MOT_DE_PASSE:-}"
+      NAUTILINK_EXPEDITEUR: "${NAUTILINK_EXPEDITEUR:-nautilink@moulard.org}"
+      NAUTILINK_GOOGLE_CLIENTS: "${NAUTILINK_GOOGLE_CLIENTS:-}"
+      NAUTILINK_APPLE_CLIENTS: "${NAUTILINK_APPLE_CLIENTS:-}"
+      NAUTILINK_GOOGLE_WEB_CLIENT: "${NAUTILINK_GOOGLE_WEB_CLIENT:-}"
+      NAUTILINK_GOOGLE_WEB_SECRET: "${NAUTILINK_GOOGLE_WEB_SECRET:-}"
+      NAUTILINK_APPLE_WEB_CLIENT: "${NAUTILINK_APPLE_WEB_CLIENT:-}"
+      NAUTILINK_APPLE_EQUIPE: "${NAUTILINK_APPLE_EQUIPE:-}"
+      NAUTILINK_APPLE_CLE_ID: "${NAUTILINK_APPLE_CLE_ID:-}"
+      NAUTILINK_APPLE_CLE: "${NAUTILINK_APPLE_CLE:-}"
+      NAUTILINK_NOMINATIM: "https://nominatim.openstreetmap.org"
+      NAUTILINK_ADMINS: "${NAUTILINK_ADMINS:-gmoulard@gmail.com}"
+      NAUTILINK_STRIPE_CLE: "${NAUTILINK_STRIPE_CLE:-}"
+      NAUTILINK_STRIPE_SECRET_RAPPEL: "${NAUTILINK_STRIPE_SECRET_RAPPEL:-}"
+      NAUTILINK_OCTOPUSH_LOGIN: "${NAUTILINK_OCTOPUSH_LOGIN:-}"
+      NAUTILINK_OCTOPUSH_CLE: "${NAUTILINK_OCTOPUSH_CLE:-}"
+      NAUTILINK_OCTOPUSH_EXPEDITEUR: "${NAUTILINK_OCTOPUSH_EXPEDITEUR:-NautiLink}"
+      NAUTILINK_OCTOPUSH_SIMULATION: "${NAUTILINK_OCTOPUSH_SIMULATION:-}"
+      NAUTILINK_OCTOPUSH_JETON: "${NAUTILINK_OCTOPUSH_JETON:-}"
+      NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
+      NAUTILINK_MISE_A_JOUR: "http://mise-a-jour:8080/v1/update"
+      NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.scope: "nautilink"
+    depends_on:
+      - base
+    networks:
+      - default
+      - base-interne
+    mem_limit: 256m
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # HTTPS (Let's Encrypt) et renvois d'adresses, à la place de Traefik.
+  web:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      NAUTILINK_DOMAINE: "${NAUTILINK_DOMAINE:-app.nautilink.org}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.oracle:/etc/caddy/Caddyfile:ro
+      - caddy-donnees:/data
+      - caddy-config:/config
+    depends_on:
+      - nautilink
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+
+  # Mise à jour automatique (RG-ADM-13, D-292), comme sur le Pi.
+  mise-a-jour:
+    image: nickfedor/watchtower:1.24.3
+    restart: unless-stopped
+    environment:
+      WATCHTOWER_HTTP_API_UPDATE: "true"
+      WATCHTOWER_HTTP_API_TOKEN: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCOPE: "nautilink"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_NO_STARTUP_MESSAGE: "true"
+    labels:
+      com.centurylinklabs.watchtower.scope: "nautilink"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 64m
+    security_opt:
+      - no-new-privileges:true
+
+  # PostgreSQL (D-130). Cache de 1536 Mo : la mémoire utilisée reste au-dessus
+  # de 20 % des 6 Go, seuil d'inactivité d'Oracle pour les machines gratuites.
+  base:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=1536MB", "-c", "effective_cache_size=3GB"]
+    shm_size: 2g
+    environment:
+      POSTGRES_USER: nautilink
+      POSTGRES_PASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+      POSTGRES_DB: nautilink
+    volumes:
+      - nautilink-base:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "nautilink", "-d", "nautilink"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    networks:
+      - base-interne
+      - base-admin
+    ports:
+      - "127.0.0.1:5432:5432"
+    mem_limit: 2560m
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  nautilink-base:
+  caddy-donnees:
+  caddy-config:
+
+networks:
+  base-interne:
+    internal: true
+  base-admin:

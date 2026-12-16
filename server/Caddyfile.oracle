@@ -1,0 +1,29 @@
+# Caddy de compose.oracle.yaml : mêmes adresses que les labels Traefik de
+# compose.yaml sur le Pi (D-204, D-312), pour le domaine NAUTILINK_DOMAINE
+# (app.nautilink.org par défaut). Certificat Let's Encrypt automatique.
+{$NAUTILINK_DOMAINE} {
+	encode zstd gzip
+
+	# robots.txt et security.txt, servis à la racine du domaine.
+	@fichiers path /robots.txt /.well-known/security.txt
+	handle @fichiers {
+		reverse_proxy nautilink:8080
+	}
+
+	# /nautilink et /nautilink-admin sans barre finale : ajoutée.
+	@sans_barre path /nautilink /nautilink-admin
+	handle @sans_barre {
+		redir {path}/{?query} 308
+	}
+
+	# Application web, API et espace administrateur.
+	@nautilink path /nautilink/* /nautilink-admin/*
+	handle @nautilink {
+		reverse_proxy nautilink:8080
+	}
+
+	# Toute autre adresse : renvoyée sous /nautilink/, sur le même domaine.
+	handle {
+		redir /nautilink{uri} 308
+	}
+}
