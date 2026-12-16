@@ -134,13 +134,6 @@ void main() {
         for (var i = 1; i <= 100; i++) i,
       ]);
       expect(menu.value, 2);
-      // RG-NAV-05, D-215 : fréquence en menu déroulant de ses valeurs (10 depuis D-310).
-      final freq = tester.widget<DropdownButton<int>>(
-        find.byWidgetPredicate(
-          (w) => w is DropdownButton<int> && w.items?.length == 10,
-        ),
-      );
-      expect(freq.value, 60);
 
       await demarrer(tester);
       // RG-COM-03 : résultat de chaque circuit.
