@@ -15,24 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : une première ligne « NautiLink <bateau> — <type d'envoi> à <heure>. », l'heure selon RG-PRM-07 (types : « début de navigation », « position », « note », « photo », « note vocale », « fin de navigation ») ; puis, selon le type : « Destination : <destination>. » au début ; « Position <latitude>, <longitude> : <lien Google Maps> » ou « GPS NON DISPONIBLE » pour le début, les positions et la fin ; « Note : <texte> » ; « Photo : <lien> » ou « Note vocale : <lien> » vers l'élément dans la page de la navigation ; « Suivre la navigation : <lien de la page> » au début. Dans la langue du navigateur (RG-PRM-04). Le second SMS SOS commence par « SOS <bateau> (suite). ».
 - Appliqué en attendant dans l'application (`app/lib/reel/sms_navigation.dart`, textes `sms…` de `app/lib/l10n/`).
 
-### <a id="q-105"></a>Q-105 — Avis avant la suppression d'un compte par défaut vide
-
-- Priorité : lancement (TODO-1.28, TODO-4.45).
-- Cas : [RG-CPT-25](02-regles-metier.md#rg-cpt-25) supprime un compte par défaut vide après 30 jours sans activité et prévient « 30 jours puis 7 jours avant » : pour un compte vide, le premier avis tombe donc dès sa création.
-- Proposition (non validée) : un seul avis, 7 jours avant, pour un compte vide ; 30 jours puis 7 jours avant pour les autres (supprimés après 1 an).
-
-### <a id="q-106"></a>Q-106 — SMS SOS du serveur à un ami qui a refusé les SMS
-
-- Priorité : lancement (TODO-1.29).
-- Cas : un ami décoche « Recevoir les SMS » dans son profil. [RG-SMS-01](02-regles-metier.md#rg-sms-01) ne vise que les SMS ordinaires et [RG-SOS-05](02-regles-metier.md#rg-sos-05) envoie le SOS à chaque ami qui a un numéro ; mais [RG-SMS-11](02-regles-metier.md#rg-sms-11) et le serveur (`amisAvecTelephone`) le privent aussi du SMS SOS et de l'alerte de retard. Le téléphone Android, lui, envoie le SOS.
-- Proposition (non validée) : le refus ne vaut que pour le début et la fin ; le SOS, l'alerte de retard et sa fin partent toujours.
-
-### <a id="q-107"></a>Q-107 — Alerte de retard en cours et clôture automatique
-
-- Priorité : lancement (TODO-1.30, TODO-4.49).
-- Cas : une alerte de retard est partie, puis la navigation est clôturée par épuisement du quota ([RG-ECO-05](02-regles-metier.md#rg-eco-05)). [RG-NOT-09](02-regles-metier.md#rg-not-09) dit que la fin de la navigation termine l'alerte ; le serveur n'envoie rien dans ce cas, et les amis restent sans nouvelles.
-- Proposition (non validée) : pas de « fin d'alerte », trompeuse puisque aucune position n'est revenue, mais un message qui dit que la navigation est clôturée sans nouvelles, avec la procédure à suivre.
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie

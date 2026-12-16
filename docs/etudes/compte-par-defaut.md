@@ -141,7 +141,7 @@ Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porte
 | Connexion à un compte existant sur un appareil qui a un compte par défaut (questions 15 et 23) | Compte par défaut vide : effacé sans question ; sinon, le navigateur choisit de le fusionner dans le compte existant ou de l'abandonner après avertissement | |
 | Google ou Apple (question 16) | Permis pour protéger le compte, comme à la connexion | |
 | Suivre et accepter une invitation (questions 20 et 24) | Oui aux deux : sans mot de passe, on peut suivre un ami dans l'application et accepter une invitation, le lien d'invitation servant de preuve | |
-| Prévenir avant la purge (question 19) | Notification push, 30 jours puis 7 jours avant | |
+| Prévenir avant la purge (question 19) | Notification push, 30 jours puis 7 jours avant | Aucun avis pour un compte vide ([D-349](../07-decisions.md#d-349)). |
 | Libellés (question 21) | « Protéger mon compte » ; au premier lancement, lien « Se connecter » | |
 | Bandeau (question 22) | « Compte sans mot de passe : perdu si vous changez de téléphone. Protéger mon compte » | Sur l'accueil et dans « Paramètres ». |
 | Application web (question 1, suite) | Compte créé au premier geste utile (« Démarrer navigation », « Ajouter un ami », SOS), avec défi anti-robot | Les simples visiteurs ne créent rien. |

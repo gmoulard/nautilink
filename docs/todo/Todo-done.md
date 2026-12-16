@@ -36,6 +36,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.21**: SMS de positions automatiques envoyés automatiquement, nouvelles tentatives pour les seuls SMS automatiques (2026-11-25, D-82).
 - [x] **TODO-1.26**: Positions automatiques sans permission d'envoi de SMS : envoyées seulement au serveur (2026-11-25, D-91).
 - [x] **TODO-1.27**: Notifications push du suiveur sur Android, les mêmes que sur iPhone (2026-11-25, D-92).
+- [x] **TODO-1.28**: Aucun avis avant la suppression d'un compte par défaut vide (2026-12-16, D-349).
+- [x] **TODO-1.29**: Refus des SMS sans effet sur le SOS, l'alerte de retard et sa fin (2026-12-16, D-347).
+- [x] **TODO-1.30**: Fin d'alerte de retard aussi après une clôture automatique (2026-12-16, D-348).
 - [x] **TODO-1.14**: Prix et paiement de l'abonnement : 15 € payés une seule fois pour 10 ans (2026-11-25, D-94).
 
 ## 2. Études techniques

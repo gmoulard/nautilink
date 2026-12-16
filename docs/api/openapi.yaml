@@ -69,7 +69,7 @@ x-traitements:
     description: 'APNs (iPhone) et FCM (Android) — SOS, début, fin, nouvelle photo, alerte de retard et sa fin (type `retard`, non désactivable comme le SOS, D-218, D-343). La notification « position en retard » (type `position_en_retard`, deux fois la fréquence, D-84) n''est plus envoyée depuis l''API 0.2.12.'
     x-regles: [RG-IOS-06, RG-AND-08, RG-NOT-02, RG-NOT-09]
   - nom: 'Alerte de retard'
-    description: 'Chaque minute : navigation en cours (ni terminée, ni close automatiquement) sans position reçue depuis 1 heure (D-343, avant l''API 0.2.30 : 10 minutes après l''échéance), comptée depuis la réception de la dernière position avec coordonnées (au début, celle du début) ; une position « GPS non disponible » ne compte pas. Une seule alerte jusqu''à la position suivante, qui envoie la fin d''alerte par les mêmes moyens, comme la fin de la navigation : e-mail aux amis cochés « E-mail » (destinataires de l''e-mail SOS), procédure à suivre en tête, copie au navigateur, notification push `retard` aux amis qui suivent la navigation.'
+    description: 'Chaque minute : navigation en cours (ni terminée, ni close automatiquement) sans position reçue depuis 1 heure (D-343, avant l''API 0.2.30 : 10 minutes après l''échéance), comptée depuis la réception de la dernière position avec coordonnées (au début, celle du début) ; une position « GPS non disponible » ne compte pas. Une seule alerte jusqu''à la position suivante : e-mail à tous les amis (destinataires de l''e-mail SOS), procédure à suivre en tête, copie au navigateur, SMS, notification push `retard` aux amis qui suivent la navigation. La position suivante, la fin de la navigation ou sa clôture automatique envoie la fin d''alerte par les mêmes moyens, à ceux qui ont reçu l''alerte et à eux seuls (D-343, D-348).'
     x-regles: [RG-NOT-09, RG-SOS-07, RG-SOS-17, RG-NOT-03, RG-NOT-08]
   - nom: 'Purge de la corbeille'
     description: 'Suppression définitive 30 jours après le passage dans la corbeille, avec le journal de bord, les positions et les fichiers ; les alertes SOS restent dans l''historique du bateau ; les accès de périmètre navigation sur elle sont retirés (RG-PAR-10).'
@@ -78,10 +78,10 @@ x-traitements:
     description: 'Navigations, journaux et positions sans limite ; journaux techniques 1 an ; journal des actions de l''administration 1 semaine ; sauvegarde quotidienne gardée 30 jours (pi-appliance pendant la bêta).'
     x-regles: [RG-NAV-18, RG-JRN-01, RG-DON-01, RG-DON-02]
   - nom: 'SMS du serveur'
-    description: 'Envoi par Octopush du SOS, de l''alerte de retard et de sa fin, du début et de la fin quand le téléphone ne l''a pas fait ; plafond de 20 par navigation hors SOS, essais répétés ; SOS seul pour un compte non validé (D-313, D-315).'
+    description: 'Envoi par Octopush du SOS, de l''alerte de retard et de sa fin, du début et de la fin quand le téléphone ne l''a pas fait ; plafond de 20 par navigation hors SOS, essais répétés ; SOS seul pour un compte non validé (D-313, D-315) ; un ami qui a refusé les SMS ne reçoit ni le début ni la fin, mais toujours les autres (D-347).'
     x-regles: [RG-SMS-11, RG-SMS-13, RG-SMS-15]
   - nom: 'Purge des comptes par défaut'
-    description: 'Suppression d''un compte par défaut resté sans activité.'
+    description: 'Suppression d''un compte par défaut resté sans activité : 30 jours s''il est vide, sans avis (D-349) ; 1 an sinon, avec un avis push 30 jours puis 7 jours avant.'
     x-regles: [RG-CPT-25]
   - nom: 'Pages de l''Application web et de l''espace administrateur'
     description: 'Pages HTML servies par le serveur, hors de cette API (formulaires, exports, forum, réglages de l''administration).'
