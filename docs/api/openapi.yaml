@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.31
+  version: 0.2.32
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -63,8 +63,8 @@ x-traitements:
     description: 'Relevée auprès de l''API de Météo-France au point de départ et d''arrivée (RG-NAV-28, RG-NAV-38).'
     x-regles: [RG-NAV-28]
   - nom: 'E-mails'
-    description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du navigateur ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
-    x-regles: [RG-NOT-01, RG-NOT-02, RG-NOT-03, RG-NOT-05, RG-NOT-08, RG-SOS-06, RG-SOS-15, RG-SOS-17, RG-SOS-18, RG-SOS-21, RG-PRM-04, RG-PAR-04]
+    description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du destinataire (D-227) ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
+    x-regles: [RG-NOT-01, RG-NOT-02, RG-NOT-03, RG-NOT-05, RG-NOT-06, RG-NOT-08, RG-NOT-10, RG-SOS-06, RG-SOS-15, RG-SOS-17, RG-SOS-18, RG-SOS-21, RG-PRM-04, RG-PAR-04]
   - nom: 'Notifications push des amis'
     description: 'APNs (iPhone) et FCM (Android) — SOS, début, fin, nouvelle photo, alerte de retard et sa fin (type `retard`, non désactivable comme le SOS, D-218, D-343). La notification « position en retard » (type `position_en_retard`, deux fois la fréquence, D-84) n''est plus envoyée depuis l''API 0.2.12.'
     x-regles: [RG-IOS-06, RG-AND-08, RG-NOT-02, RG-NOT-09]
@@ -77,6 +77,17 @@ x-traitements:
   - nom: 'Conservation'
     description: 'Navigations, journaux et positions sans limite ; journaux techniques 1 an ; journal des actions de l''administration 1 semaine ; sauvegarde quotidienne gardée 30 jours (pi-appliance pendant la bêta).'
     x-regles: [RG-NAV-18, RG-JRN-01, RG-DON-01, RG-DON-02]
+  - nom: 'SMS du serveur'
+    description: 'Envoi par Octopush du SOS, de l''alerte de retard et de sa fin, du début et de la fin quand le téléphone ne l''a pas fait ; plafond de 20 par navigation hors SOS, essais répétés ; SOS seul pour un compte non validé (D-313, D-315).'
+    x-regles: [RG-SMS-11, RG-SMS-13, RG-SMS-15]
+  - nom: 'Purge des comptes par défaut'
+    description: 'Suppression d''un compte par défaut resté sans activité.'
+    x-regles: [RG-CPT-25]
+  - nom: 'Pages de l''Application web et de l''espace administrateur'
+    description: 'Pages HTML servies par le serveur, hors de cette API (formulaires, exports, forum, réglages de l''administration).'
+    x-regles: [RG-WEB-02, RG-WEB-03, RG-WEB-04, RG-WEB-07, RG-WEB-08, RG-WEB-09, RG-WEB-10, RG-WEB-11, RG-WEB-12,
+      RG-WEB-14, RG-WEB-15, RG-WEB-16, RG-WEB-17, RG-WEB-18, RG-WEB-19, RG-WEB-20, RG-WEB-21,
+      RG-ADM-08, RG-ADM-10, RG-ADM-11, RG-ADM-13, RG-ADM-14, RG-ADM-15, RG-ADM-16, RG-ADM-17]
   - nom: 'Fin de l''abonnement'
     description: 'Retour à la version gratuite au bout des 10 ans.'
     x-regles: [RG-ECO-06]
@@ -86,7 +97,9 @@ x-regles-sans-serveur: [RG-CPT-03, RG-NAV-09, RG-NAV-12, RG-NAV-23, RG-NAV-24, R
   RG-GPS-03, RG-GPS-05, RG-GPS-06, RG-COM-02, RG-COM-03, RG-SMS-03, RG-SMS-04,
   RG-SOS-01, RG-SOS-07, RG-SOS-08, RG-SOS-16, RG-ECO-10, RG-PRM-05, RG-ADM-04, RG-ADM-05,
   RG-IOS-02, RG-IOS-04, RG-IOS-08, RG-IOS-09, RG-AND-01, RG-AND-02, RG-AND-03, RG-AND-04,
-  RG-AND-05, RG-AND-06, RG-AND-07, RG-COM-06, RG-SOS-22]
+  RG-AND-05, RG-AND-06, RG-AND-07, RG-COM-06, RG-SOS-22, RG-CPT-15, RG-CPT-26, RG-BAT-06, RG-NAV-32,
+  RG-NAV-43, RG-NAV-44, RG-NAV-46, RG-JRN-12, RG-GPS-07, RG-COM-07, RG-COM-08, RG-COM-09, RG-SOS-23,
+  RG-SOS-24, RG-PRM-09, RG-IOS-10, RG-AND-09]
 
 paths:
   /sante:
@@ -513,7 +526,7 @@ paths:
       tags: [Appareils et bateaux]
       summary: 'Enregistrer ou mettre à jour le téléphone de l''utilisateur (plateforme, jeton push).'
       description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : il est retiré des bateaux de l''ancien compte, dont le propriétaire est prévenu par e-mail (RG-BAT-04).'
-      x-regles: [RG-BAT-02, RG-BAT-04, RG-IOS-01, RG-IOS-06, RG-AND-08]
+      x-regles: [RG-BAT-02, RG-BAT-04, RG-BAT-05, RG-IOS-01, RG-IOS-06, RG-AND-08]
       requestBody:
         required: true
         content:
@@ -1979,11 +1992,18 @@ components:
       properties:
         code:
           type: string
+          description: 'Codes rendus par le serveur, contrôlés le 2026-12-16 sur `server/` (API 0.2.32 : 21 ajoutés ; `contact_sos_sans_telephone` et `deja_abonne`, plus rendus, retirés).'
           enum: [non_authentifie, avertissement_a_accepter, interdit, introuvable, invalide,
             pas_proprietaire, telephone_non_associe, navigation_en_cours, quota_epuise,
             evenement_different, evenement_non_modifiable, limite_photos, note_vocale_trop_longue,
-            contact_sos_sans_telephone, navigation_cloturee, invitation_deja_acceptee, deja_abonne,
-            email_deja_utilise, email_non_verifie, trop_d_essais, fournisseur_indisponible, service_indisponible, erreur_interne]
+            navigation_cloturee, invitation_deja_acceptee, email_deja_utilise, email_non_verifie,
+            trop_d_essais, fournisseur_indisponible, service_indisponible, erreur_interne,
+            achat_deja_utilise, achat_non_configure, ami_avec_compte, choix_requis, compte_a_proteger,
+            confirmation_requise, email_deja_utilise_lien_envoye, invitation_expiree,
+            lien_public_invalide, limite_compte_par_defaut, limite_forum, navigation_corbeille,
+            navigation_terminee, nom_requis, non_disponible, paiement_indisponible,
+            paiement_non_confirme, position_actuelle, sans_invitation, telephone_inconnu,
+            trop_de_comptes]
         message: {type: string, description: Texte dans la langue de l'utilisateur.}
         disponibleLe:
           type: string
@@ -2346,6 +2366,7 @@ components:
             navigateur: {$ref: '#/components/schemas/Personne'}
             chefDeBord: {type: string, description: 'Chef de bord saisi, sinon le nom du navigateur (RG-NAV-36).'}
             debutEnregistre: {type: string, format: date-time, description: 'Heure enregistrée par le téléphone, base du quota (RG-ECO-02).'}
+            adressePage: {type: string, format: uri, description: 'Adresse de la page de la navigation dans l''Application web (celle des e-mails et des SMS). Décrite par l''API 0.2.32.'}
             lienPublic: {type: string, format: uri, description: 'Lien public de la navigation, pour son navigateur seulement, tant qu''il est valable (RG-PAR-15, D-233) ; absent sans lien. Ajouté par l''API 0.2.15.'}
             finEnregistree: {type: [string, 'null'], format: date-time}
             frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
