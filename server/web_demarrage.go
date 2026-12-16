@@ -35,7 +35,7 @@ type donneesDemarrage struct {
 	PersonnesABord int
 	ChefDeBord     string
 	Personnes      []personneAlertee
-	Nombres        []int // 1 à personnesABordMax (RG-NAV-27, D-217)
+	Nombres        []int  // 1 à personnesABordMax (RG-NAV-27, D-217)
 	QuotaEpuise    string // RG-ECO-04 : explication et heure de disponibilité
 
 	// PositionChoisie : position du début choisie sur la carte, gardée
