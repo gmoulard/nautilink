@@ -1748,6 +1748,11 @@ paths:
     get:
       tags: [Données]
       summary: 'Export des données du compte en JSON.'
+      description: |
+        Fichier à enregistrer (`Content-Disposition: attachment`, `nautilink-export.json`) : `exporteLe`,
+        `compte` (Profil), `parametres`, `bateaux`, `amis` (Contact), `accesDonnes`, `accesRecus`,
+        `navigations` (navigations dont le compte est le navigateur, hors corbeille, chacune avec ses
+        `evenements`). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`).
       x-regles: [RG-DON-02]
       responses:
         '200':
@@ -1758,6 +1763,10 @@ paths:
     get:
       tags: [Données]
       summary: 'Traces GPX de toutes les navigations du compte.'
+      description: |
+        GPX 1.1, une trace (`trk`) par navigation dont le compte est le navigateur, hors corbeille, un
+        point par événement du journal qui porte une position, événements masqués exclus. Aussi depuis
+        « Mon compte » de l'Application web (`<chemin>/compte/traces.gpx`).
       x-regles: [RG-DON-02]
       responses:
         '200':

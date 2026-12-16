@@ -69,6 +69,7 @@ func (a *app) routeur() http.Handler {
 	a.routesWebPublic(mux, c)
 	a.routesWebExports(mux, c)
 	a.routesWebExportsLog(mux, c)
+	a.routesExportsCompte(mux, c+"/api/v1", c)
 	a.routesQuota(mux, c+"/api/v1")
 	a.routesAchats(mux, c+"/api/v1")
 	a.routesStripe(mux, c+"/api/v1")

@@ -38,6 +38,11 @@
 </form>
 </div>
 {{end}}
+<div class="carte" id="mes-donnees">
+<h2>{{t "Mes données"}}</h2>
+<p class="aide">{{t "Toutes les données de votre compte (compte, paramètres, bateaux, amis, accès, navigations et journaux de bord) dans un fichier JSON, et les traces de vos navigations dans un fichier GPX, lisible par les logiciels de navigation et de cartographie."}}</p>
+<p class="exports"><a class="bouton" href="{{$.Base}}/compte/export.json" download>{{t "Exporter mes données (JSON)"}}</a> <a class="bouton" href="{{$.Base}}/compte/traces.gpx" download>{{t "Exporter mes traces (GPX)"}}</a></p>
+</div>
 <div class="carte" id="suppression">
 <h2>{{t "Supprimer mon compte"}}</h2>
 <p>{{t "Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré."}}</p>

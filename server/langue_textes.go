@@ -770,6 +770,12 @@ var anglais = map[string]string{
 
 	// Blocage après 3 mots de passe faux (D-264).
 	"Trop d'essais. Réessayez dans 1 minute.": "Too many attempts. Try again in 1 minute.",
+
+	// Exports du compte depuis « Mon compte » (RG-DON-02).
+	"Mes données": "My data",
+	"Toutes les données de votre compte (compte, paramètres, bateaux, amis, accès, navigations et journaux de bord) dans un fichier JSON, et les traces de vos navigations dans un fichier GPX, lisible par les logiciels de navigation et de cartographie.": "All your account's data (account, settings, boats, friends, access, trips and logbooks) in a JSON file, and the tracks of your trips in a GPX file, readable by navigation and mapping software.",
+	"Exporter mes données (JSON)": "Export my data (JSON)",
+	"Exporter mes traces (GPX)":   "Export my tracks (GPX)",
 }
 
 // anglaisComposes : textes composés par le serveur avec une valeur (nom,
