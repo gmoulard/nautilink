@@ -182,6 +182,8 @@ var actionsRoutes = map[string]string{
 	// Paramètres.
 	"PATCH /parametres":                            "Paramètres modifiés",
 	"POST /parametres":                             "Paramètres modifiés",
+	"PUT /sites-meteo/{id}/choix":                  "Site météo choisi",
+	"POST /parametres/meteo":                       "Site météo choisi",
 	"PATCH /compte":                                "Compte modifié",
 	"POST /compte":                                 "Compte modifié",
 	"POST /compte/mot-de-passe":                    "Mot de passe changé",

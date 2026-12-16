@@ -2,26 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../theme.dart';
+import 'connexion.dart' show messageErreur;
 import 'pied.dart';
 
 DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
 
-/// « Météo » de l'écran de navigation (RG-NAV-45, D-338) : liste commune à
-/// tous les navigateurs, les sites les plus choisis en premier ; un toucher
-/// compte le choix et rend l'adresse à ouvrir. « Ajouter un site météo » :
-/// le serveur vérifie l'adresse (réponse 200) avant de l'enregistrer.
+/// « Météo » de « Paramètres » (RG-NAV-45, D-346) : site ouvert par le bouton
+/// « Météo » de l'écran de navigation, choisi dans la liste commune à tous les
+/// navigateurs, les plus choisis en premier. « Ajouter un site météo » : le
+/// serveur vérifie l'adresse (réponse 200) avant de l'enregistrer.
 class MeteoScreen extends StatefulWidget {
-  const MeteoScreen({super.key, this.position});
-
-  /// Dernière position connue de la navigation, pour les variables des
-  /// adresses.
-  final PositionGps? position;
+  const MeteoScreen({super.key});
 
   @override
   State<MeteoScreen> createState() => _MeteoScreenState();
@@ -31,6 +27,7 @@ class _MeteoScreenState extends State<MeteoScreen> {
   List<SiteMeteo>? sites;
   bool erreur = false;
   bool _demande = false;
+  bool _occupe = false;
 
   @override
   void didChangeDependencies() {
@@ -44,7 +41,7 @@ class _MeteoScreenState extends State<MeteoScreen> {
     final depot = _depot(context);
     List<SiteMeteo>? recus;
     try {
-      recus = await depot.sitesMeteo(widget.position);
+      recus = await depot.sitesMeteo(null);
     } catch (_) {
       recus = null;
     }
@@ -55,11 +52,19 @@ class _MeteoScreenState extends State<MeteoScreen> {
     });
   }
 
-  void _choisir(SiteMeteo s) {
-    // Le site s'ouvre sans attendre le serveur ; un choix non compté n'est
-    // pas réessayé.
-    unawaited(_depot(context).choisirSiteMeteo(s.id).catchError((_) {}));
-    Navigator.of(context).pop(s.lien);
+  Future<void> _choisir(SiteMeteo s) async {
+    if (_occupe || s.choisi) return;
+    setState(() => _occupe = true);
+    final l = AppLocalizations.of(context);
+    final messager = ScaffoldMessenger.of(context);
+    try {
+      await _depot(context).choisirSiteMeteo(s.id);
+      if (mounted) await _charger();
+    } catch (e) {
+      messager.showSnackBar(SnackBar(content: Text(messageErreur(l, e))));
+    } finally {
+      if (mounted) setState(() => _occupe = false);
+    }
   }
 
   Future<void> _ajouter() async {
@@ -92,20 +97,17 @@ class _MeteoScreenState extends State<MeteoScreen> {
               child: Text(l.retry),
             ),
             const SizedBox(height: 12),
-            if (liste == null)
-              OutlinedButton(
-                key: const Key('weather-fallback'),
-                onPressed: () => Navigator.of(context).pop(meteoMarineUrl),
-                child: Text(l.weatherMeteoFrance),
-              ),
           ] else if (liste == null)
             const Center(child: CircularProgressIndicator()),
           for (final s in liste ?? const <SiteMeteo>[])
             Card(
               child: ListTile(
                 key: Key('weather-site-${s.id}'),
+                selected: s.choisi,
                 leading: Icon(
-                  Icons.cloud_outlined,
+                  s.choisi
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
                   color: couleurIcone(context),
                 ),
                 title: Text(s.nom),
@@ -122,7 +124,7 @@ class _MeteoScreenState extends State<MeteoScreen> {
                     ],
                   ),
                 ),
-                onTap: () => _choisir(s),
+                onTap: _occupe ? null : () => _choisir(s),
               ),
             ),
           const SizedBox(height: 16),

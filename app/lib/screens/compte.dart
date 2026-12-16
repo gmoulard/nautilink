@@ -12,6 +12,7 @@ import '../reel/sms_navigation.dart';
 import '../theme.dart';
 import 'bateaux.dart';
 import 'compte_par_defaut.dart';
+import 'meteo.dart';
 import 'mon_compte.dart';
 import 'pied.dart';
 import 'connexion.dart';
@@ -816,8 +817,8 @@ const typesSms = [
 /// Paramètres généraux (RG-PRM-01, RG-PRM-02, RG-SMS-02), modifiés champ par
 /// champ (RG-COM-04) ; synchronisés avec le Web dans la vraie application.
 /// Vraie application (D-252) : une page à rubriques, « Mon compte » (l'ancien écran « Mon compte », D-239,
-/// D-241), « Bateaux » (RG-BAT-01), « Navigation et SMS », « Quand je suis
-/// une navigation », « Fond d'écran » (RG-PRM-08), « Supprimer mon
+/// D-241), « Bateaux » (RG-BAT-01), « Navigation et SMS », « Météo »
+/// (RG-NAV-45, D-346), « Quand je suis une navigation », « Fond d'écran » (RG-PRM-08), « Supprimer mon
 /// compte » (RG-CPT-14), puis « Langue » en dernier (D-255).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -943,6 +944,20 @@ class SettingsScreen extends StatelessWidget {
             ]),
           bloc(navigationSms),
           if (reel != null) ...[
+            // RG-NAV-45, D-346 : site ouvert par « Météo ».
+            Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: ListTile(
+                key: const Key('settings-weather'),
+                leading: const Icon(Icons.cloud_outlined),
+                title: Text(l.weatherButton),
+                subtitle: Text(l.weatherSettingHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MeteoScreen()),
+                ),
+              ),
+            ),
             // « Quand je suis une navigation » : e-mail du début et
             // notifications push (D-241, RG-IOS-06, RG-AND-08).
             if (reel.profil != null)

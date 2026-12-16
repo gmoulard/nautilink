@@ -54,6 +54,15 @@ class FauxServeurNautiLink {
       'adresse': 'https://meteofrance.com/recherche/{commune}',
       'lien': 'https://meteofrance.com/recherche/Lorient',
       'choix': 3,
+      'choisi': false,
+    },
+    {
+      'id': 'm2',
+      'nom': 'Météo-France Marine',
+      'adresse': 'https://meteofrance.com/meteo-marine',
+      'lien': 'https://meteofrance.com/meteo-marine',
+      'choix': 0,
+      'choisi': true,
     },
   ];
   final choixMeteo = <String>[];
@@ -391,10 +400,14 @@ class FauxServeurNautiLink {
         return reponse(204);
     }
     if (!ouvert) return erreur(401, 'non_authentifie', 'Connectez-vous.');
-    if (r.method == 'POST' &&
+    if (r.method == 'PUT' &&
         chemin.startsWith('/v1/sites-meteo/') &&
         chemin.endsWith('/choix')) {
-      choixMeteo.add(chemin.split('/')[3]);
+      final id = chemin.split('/')[3];
+      choixMeteo.add(id);
+      for (final s in sitesMeteo) {
+        s['choisi'] = s['id'] == id;
+      }
       return reponse(204);
     }
     if (chemin.startsWith('/v1/appareils/')) {
@@ -679,12 +692,13 @@ class FauxServeurNautiLink {
             'Ce site répond par le code 404 au lieu de 200 : il n\'a pas été enregistré.',
           );
         }
-        final s = {
+        final s = <String, Object?>{
           'id': 'm${sitesMeteo.length + 1}',
           'nom': m['nom'],
           'adresse': m['adresse'],
           'lien': m['adresse'],
           'choix': 0,
+          'choisi': false,
         };
         sitesMeteo.add(s);
         return reponse(201, s);

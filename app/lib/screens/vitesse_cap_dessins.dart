@@ -22,19 +22,20 @@ class CouleursVitesseCap {
     required this.texteAxe,
   });
 
-  /// Couleurs du mode jour.
-  static const jour = CouleursVitesseCap(
-    bord: Color(0xFF13A6AD),
-    cadran: Color(0xFFF2F5F7),
-    graduations: Color(0xFF2A3A48),
-    lettres: Color(0xFF082B46),
-    aiguille: Color(0xFFD94343),
+  /// Couleurs du mode jour ; grille, heures et nœuds du graphe de la couleur
+  /// [texte] des textes de l'écran, lisible sur son fond, clair ou sombre.
+  static CouleursVitesseCap jour(Color texte) => CouleursVitesseCap(
+    bord: const Color(0xFF13A6AD),
+    cadran: const Color(0xFFF2F5F7),
+    graduations: const Color(0xFF2A3A48),
+    lettres: const Color(0xFF082B46),
+    aiguille: const Color(0xFFD94343),
     disque: Colors.white,
-    chiffre: Color(0xFF082B46),
-    ligne: Color(0xFF7EDDE4),
-    aire: Color(0x337EDDE4),
-    grille: Color(0x66FFFFFF),
-    texteAxe: Color(0xCCFFFFFF),
+    chiffre: const Color(0xFF082B46),
+    ligne: const Color(0xFF7EDDE4),
+    aire: const Color(0x337EDDE4),
+    grille: texte.withValues(alpha: 0.25),
+    texteAxe: texte.withValues(alpha: 0.8),
   );
 
   /// Couleurs du mode nuit, avec le rouge [rouge].

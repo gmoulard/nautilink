@@ -993,10 +993,19 @@ class DepotReel extends Depot {
     json: {'nom': nom, 'adresse': adresse},
   );
 
-  /// Choix d'un site météo, compté une fois par navigateur
-  /// (`POST /v1/sites-meteo/{id}/choix`).
+  /// Site ouvert par « Météo », réglé dans « Paramètres » et gardé par le
+  /// serveur pour le compte (`PUT /v1/sites-meteo/{id}/choix`, D-346).
   Future<void> choisirSiteMeteo(String id) =>
-      api.appel('POST', '/v1/sites-meteo/$id/choix');
+      api.appel('PUT', '/v1/sites-meteo/$id/choix');
+
+  /// Adresse ouverte par « Météo » à [p] : le site du compte, null si le
+  /// serveur n'en donne pas. Lève [HorsConnexion] ou [ErreurApi].
+  Future<String?> lienMeteo(PositionGps? p) async {
+    for (final s in await sitesMeteo(p)) {
+      if (s.choisi) return s.lien;
+    }
+    return null;
+  }
 
   /// Version en vigueur de l'avertissement bêta (`GET /v1/avertissement`, RG-CPT-06).
   Future<String> versionAvertissement() async {
@@ -1626,6 +1635,7 @@ class SiteMeteo {
     required this.nom,
     required this.lien,
     required this.choix,
+    this.choisi = false,
   });
 
   /// Vide si l'adresse n'est pas celle d'un site Web.
@@ -1639,6 +1649,7 @@ class SiteMeteo {
       nom: nom,
       lien: lien,
       choix: choix is num ? choix.toInt() : 0,
+      choisi: j['choisi'] == true,
     );
   }
 
@@ -1650,6 +1661,9 @@ class SiteMeteo {
 
   /// Nombre de navigateurs qui l'ont choisi.
   final int choix;
+
+  /// Ouvert par « Météo » pour ce compte (D-346).
+  final bool choisi;
 
   /// Nom du site Web, affiché sous [nom].
   String get hote => Uri.parse(lien).host.replaceFirst(RegExp(r'^www\.'), '');

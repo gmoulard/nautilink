@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.30
+  version: 0.2.31
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -983,12 +983,22 @@ paths:
   /v1/sites-meteo/{id}/choix:
     post:
       tags: [Navigations]
-      summary: 'Compte le choix d''un site, une fois par navigateur. Ajouté par l''API 0.2.29.'
+      summary: 'Compte le choix d''un site, une fois par navigateur, sans changer le site de son bouton « Météo » (applications 0.6.7 à 0.6.9). Ajouté par l''API 0.2.29.'
       x-regles: [RG-NAV-45]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
         '204': {description: 'Choix compté, ou déjà compté.'}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '404': {description: Site inconnu.}
+    put:
+      tags: [Navigations]
+      summary: 'Choisit le site ouvert par « Météo » pour ce compte, et le compte une fois par navigateur. Ajouté par l''API 0.2.31.'
+      x-regles: [RG-NAV-45]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: 'Site enregistré.'}
         '401': {$ref: '#/components/responses/NonAuthentifie'}
         '404': {description: Site inconnu.}
   /v1/fond-ecran:
@@ -1953,6 +1963,7 @@ components:
         adresse: {type: string, description: 'Telle qu''enregistrée, variables {latitude}, {longitude} et {commune} comprises.'}
         lien: {type: string, format: uri, description: 'À ouvrir, variables remplacées.'}
         choix: {type: integer, description: 'Nombre de navigateurs qui l''ont choisi.'}
+        choisi: {type: boolean, description: 'Site ouvert par « Météo » pour ce compte : choisi dans « Paramètres », sinon le site par défaut (D-346). Ajouté par l''API 0.2.31.'}
     Erreur:
       type: object
       required: [code, message]

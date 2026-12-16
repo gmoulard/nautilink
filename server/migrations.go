@@ -686,6 +686,16 @@ var migrations = []string{
 	ALTER TABLE navigations ADD COLUMN retard_leve_le timestamptz;
 	UPDATE navigations n SET retard_leve_le = now() WHERE retard_push_le IS NOT NULL AND (fin_enregistree IS NOT NULL
 		OR EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id AND e.latitude IS NOT NULL AND e.recu_le > n.retard_push_le));`,
+	// 43 — RG-NAV-45, D-346 : site ouvert par « Météo », choisi dans
+	// « Paramètres » (null : le site par défaut, la météo marine de
+	// Météo-France) ; MétéoSuisse proposé, vérifié comme les sites de D-341.
+	`ALTER TABLE sites_meteo ADD COLUMN par_defaut boolean NOT NULL DEFAULT false;
+	INSERT INTO sites_meteo (nom, adresse, par_defaut) VALUES
+		('Météo-France Marine', 'https://meteofrance.com/meteo-marine', true)
+		ON CONFLICT (adresse) DO UPDATE SET par_defaut = true;
+	ALTER TABLE parametres ADD COLUMN site_meteo_id uuid REFERENCES sites_meteo ON DELETE SET NULL;
+	INSERT INTO sites_meteo_proposes (nom, adresse) VALUES
+		('MétéoSuisse', 'https://www.meteosuisse.admin.ch/') ON CONFLICT DO NOTHING;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

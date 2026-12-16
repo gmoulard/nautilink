@@ -1019,9 +1019,8 @@ void main() {
     expect(theme('Note').scaffoldBackgroundColor, isNot(Colors.black));
   });
 
-  testWidgets('« Météo » : liste commune, choix, ajout vérifié (RG-NAV-45)', (
-    tester,
-  ) async {
+  testWidgets('« Météo » : ouvre directement le site du compte, la météo '
+      'marine de Météo-France par défaut (RG-NAV-45, D-346)', (tester) async {
     final ouverts = <Uri>[];
     ouvrirLien = (u) async {
       ouverts.add(u);
@@ -1030,8 +1029,8 @@ void main() {
     addTearDown(() => ouvrirLien = (_) async => false);
     await naviguer(tester);
     await toucher(tester, 'Météo');
-    expect(find.text('Météo-France'), findsOneWidget);
-    expect(find.text('meteofrance.com'), findsOneWidget);
+    expect(ouverts, [Uri.parse('https://meteofrance.com/meteo-marine')]);
+    expect(find.text('Envoyer position'), findsOneWidget);
     expect(
       serveur.adresses
           .lastWhere((u) => u.path.endsWith('/v1/sites-meteo'))
@@ -1040,29 +1039,16 @@ void main() {
       containsAll(['latitude', 'longitude']),
     );
 
-    // Adresse refusée : message du serveur, saisie gardée ; puis acceptée.
-    await toucher(tester, 'Ajouter un site météo');
-    await toucher(tester, 'Vérifier et ajouter');
-    expect(find.text('Donnez un nom et une adresse.'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('weather-name')), 'Vent');
-    await tester.enterText(
-      find.byKey(const Key('weather-url')),
-      'https://absent.fr',
+    // Site changé dans « Paramètres ».
+    for (final s in serveur.sitesMeteo) {
+      s['choisi'] = s['id'] == 'm1';
+    }
+    await toucher(tester, 'Météo');
+    expect(
+      ouverts.last,
+      Uri.parse('https://meteofrance.com/recherche/Lorient'),
     );
-    await toucher(tester, 'Vérifier et ajouter');
-    expect(find.textContaining('code 404'), findsOneWidget);
-    expect(serveur.sitesMeteo, hasLength(1));
-    await tester.enterText(
-      find.byKey(const Key('weather-url')),
-      'https://vent.fr/',
-    );
-    await toucher(tester, 'Vérifier et ajouter');
-    expect(find.text('vent.fr'), findsOneWidget);
-
-    await toucher(tester, 'Vent');
-    expect(serveur.choixMeteo, ['m2']);
-    expect(ouverts, [Uri.parse('https://vent.fr/')]);
-    expect(find.text('Envoyer position'), findsOneWidget);
+    expect(serveur.choixMeteo, isEmpty);
   });
 
   testWidgets('« Météo » sans serveur : Météo-France proposée (RG-NAV-45)', (

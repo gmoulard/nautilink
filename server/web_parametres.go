@@ -10,7 +10,8 @@ import (
 
 type donneesParametres struct {
 	P         parametresJSON
-	FondPerso bool // fond d'écran personnel posé (RG-PRM-08)
+	FondPerso bool        // fond d'écran personnel posé (RG-PRM-08)
+	Sites     []siteMeteo // site ouvert par « Météo » (RG-NAV-45, D-346)
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».
@@ -32,6 +33,7 @@ func libelleFrequence(m int) string {
 
 func init() {
 	messages["langue"] = "Langue enregistrée."
+	messages["meteo"] = "Site météo enregistré."
 }
 
 // pageParametres : page « Paramètres », aussi rendue après un fond d'écran
@@ -42,6 +44,9 @@ func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session,
 		return err
 	}
 	donnees := donneesParametres{P: p, FondPerso: d.FondPerso}
+	if donnees.Sites, err = a.sitesMeteo(r.Context(), s.utilisateur, nil); err != nil {
+		return err
+	}
 	d.Titre, d.D = "Paramètres", donnees
 	a.rendre(w, "parametres.html", d)
 	return nil

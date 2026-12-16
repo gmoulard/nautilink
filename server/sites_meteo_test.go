@@ -107,7 +107,8 @@ func TestSitesMeteo(t *testing.T) {
 		t.Fatalf("liste sans session : %d", code)
 	}
 	_, l := e.liste("GET", "/sites-meteo", paul, nil)
-	if len(l) != 1 || l[0]["nom"] != "Météo-France" || l[0]["lien"] != "https://meteofrance.com/meteo-marine" || l[0]["choix"] != 0.0 {
+	if len(l) != 2 || l[0]["nom"] != "Météo-France" || l[0]["choisi"] != false || l[1]["nom"] != "Météo-France Marine" ||
+		l[1]["lien"] != "https://meteofrance.com/meteo-marine" || l[1]["choix"] != 0.0 || l[1]["choisi"] != true {
 		t.Fatalf("liste de départ : %v", l)
 	}
 	mf := l[0]["id"].(string)
@@ -142,9 +143,32 @@ func TestSitesMeteo(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, l = e.liste("GET", "/sites-meteo?latitude=47.701&longitude=-3.36", lea, nil)
-	if len(l) != 2 || l[0]["id"] != vent || l[0]["choix"] != 2.0 || l[0]["lien"] != "https://vent.fr/?p=47.7010,-3.3600" ||
-		l[1]["choix"] != 1.0 || l[1]["lien"] != "https://meteofrance.com/recherche/Lorient" {
+	if len(l) != 3 || l[0]["id"] != vent || l[0]["choix"] != 2.0 || l[0]["lien"] != "https://vent.fr/?p=47.7010,-3.3600" ||
+		l[1]["choix"] != 1.0 || l[1]["lien"] != "https://meteofrance.com/recherche/Lorient" ||
+		l[0]["choisi"] != false || l[2]["choisi"] != true { // POST …/choix compte sans changer le site du compte
 		t.Fatalf("liste rangée : %v", l)
+	}
+
+	// TS-NAV-52 : site choisi dans « Paramètres » (PUT), par compte.
+	for range 2 {
+		if code, _ := e.appelBrut("PUT", "/sites-meteo/"+mf+"/choix", lea, nil); code != 204 {
+			t.Fatalf("réglage : %d", code)
+		}
+	}
+	if code, _ := e.appelBrut("PUT", "/sites-meteo/00000000-0000-4000-8000-000000000000/choix", lea, nil); code != 404 {
+		t.Errorf("réglage d'un site inconnu : %d", code)
+	}
+	choisi := func(jeton string) (nom string) {
+		_, l := e.liste("GET", "/sites-meteo", jeton, nil)
+		for _, s := range l {
+			if s["choisi"] == true {
+				nom += s["nom"].(string)
+			}
+		}
+		return nom
+	}
+	if a, b := choisi(lea), choisi(paul); a != "Météo-France" || b != "Météo-France Marine" || e.compter("SELECT choix FROM sites_meteo WHERE id = $1", mf) != 2 {
+		t.Errorf("sites choisis : %q, %q", a, b)
 	}
 	if code, _ := e.appelBrut("GET", "/sites-meteo?latitude=NaN&longitude=1", lea, nil); code != 422 {
 		t.Errorf("position illisible : %d", code)
@@ -187,13 +211,13 @@ func TestSitesMeteo(t *testing.T) {
 	if rec := n.envoyer("POST", "/nautilink-admin/sites-meteo/"+vent+"/suppression", map[string]string{"confirmation": "oui"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("suppression : %d", rec.Code)
 	}
-	if e.compter("SELECT count(*) FROM sites_meteo") != 1 || e.compter("SELECT count(*) FROM sites_meteo_choix WHERE site_id = $1", vent) != 0 {
+	if e.compter("SELECT count(*) FROM sites_meteo") != 2 || e.compter("SELECT count(*) FROM sites_meteo_choix WHERE site_id = $1", vent) != 0 {
 		t.Error("site ou choix restant")
 	}
 }
 
-// TestPageMeteoWeb : RG-NAV-45 : page « Météo » d'une navigation en cours,
-// choix compté puis renvoi vers le site, ajout ; réservée à son navigateur.
+// TestPageMeteoWeb : RG-NAV-45, TS-NAV-52 : « Météo » d'une navigation en
+// cours renvoie au site du compte ; choix et ajout dans « Paramètres ».
 func TestPageMeteoWeb(t *testing.T) {
 	e := nouvelEssai(t)
 	code := 200
@@ -207,34 +231,55 @@ func TestPageMeteoWeb(t *testing.T) {
 	if p := n.envoyer("GET", chemin, nil).Body.String(); !strings.Contains(p, `href="`+chemin+`/meteo" target="_blank"`) || !strings.Contains(p, "</svg>Windy</a>") {
 		t.Fatal("boutons « Météo » et « Windy » absents")
 	}
-	id := e.texte("SELECT id::text FROM sites_meteo")
-	if p := n.envoyer("GET", chemin+"/meteo", nil).Body.String(); !strings.Contains(p, chemin+"/meteo/"+id) || !strings.Contains(p, "Météo-France") || !strings.Contains(p, "meteofrance.com") {
-		t.Fatalf("liste : %s", p)
-	}
-	for range 2 {
-		if rec := n.envoyer("GET", chemin+"/meteo/"+id, nil); rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), "https://meteofrance.com/") {
-			t.Fatalf("ouverture : %d %q", rec.Code, rec.Header().Get("Location"))
+	ouvre := func(attendu string) {
+		t.Helper()
+		if rec := n.envoyer("GET", chemin+"/meteo", nil); rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), attendu) {
+			t.Fatalf("ouverture : %d %q, attendu %q", rec.Code, rec.Header().Get("Location"), attendu)
 		}
 	}
-	if c := e.compter("SELECT choix FROM sites_meteo"); c != 1 {
-		t.Errorf("choix : %d", c)
+	ouvre("https://meteofrance.com/meteo-marine")
+	parametres := "/nautilink/parametres"
+	if p := n.envoyer("GET", parametres, nil).Body.String(); !strings.Contains(p, "selected>Météo-France Marine (0)</option>") || !strings.Contains(p, ">Météo-France (0)</option>") {
+		t.Fatalf("liste de « Paramètres » : %s", p)
 	}
 	code = 403
-	if rec := n.envoyer("POST", chemin+"/meteo", map[string]string{"nom": "Vent <b>", "adresse": "https://vent.fr/"}); rec.Code != 422 ||
+	if rec := n.envoyer("POST", parametres+"/meteo/ajout", map[string]string{"nom": "Vent <b>", "adresse": "https://vent.fr/"}); rec.Code != 422 ||
 		!strings.Contains(rec.Body.String(), "code 403") || !strings.Contains(rec.Body.String(), `value="Vent &lt;b&gt;"`) {
 		t.Fatalf("site refusé : %d %s", rec.Code, rec.Body.String())
 	}
 	code = 200
-	if rec := n.envoyer("POST", chemin+"/meteo", map[string]string{"nom": "Vent", "adresse": "https://vent.fr/"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", parametres+"/meteo/ajout", map[string]string{"nom": "Vent", "adresse": "https://vent.fr/?{latitude}"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("ajout : %d", rec.Code)
 	}
-	if p := n.envoyer("GET", chemin+"/meteo?ok=site_meteo", nil, "Accept-Language", "en").Body.String(); !strings.Contains(p, "Vent") || !strings.Contains(p, "vent.fr") {
-		t.Fatal("site ajouté absent")
+	ouvre("https://meteofrance.com/meteo-marine") // ajouté, pas choisi
+	vent := e.texte("SELECT id::text FROM sites_meteo WHERE nom = 'Vent'")
+	if rec := n.envoyer("POST", parametres+"/meteo", map[string]string{"site": vent}); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != parametres+"?ok=meteo#meteo" {
+		t.Fatalf("choix : %d", rec.Code)
 	}
+	if rec := n.envoyer("POST", parametres+"/meteo", map[string]string{"site": "x"}); rec.Code != http.StatusNotFound {
+		t.Errorf("site illisible : %d", rec.Code)
+	}
+	ouvre("https://vent.fr/")
+	ouvre("https://vent.fr/")
+	if p := n.envoyer("GET", parametres+"?ok=meteo", nil, "Accept-Language", "en").Body.String(); !strings.Contains(p, "selected>Vent (1)</option>") {
+		t.Fatal("site choisi absent de « Paramètres »")
+	}
+	// Enregistrer les autres paramètres garde le site.
+	n.envoyer("POST", parametres, map[string]string{"smsActifs": "on", "frequenceParDefaut": "30"})
+	ouvre("https://vent.fr/")
 	e.compte("lea@exemple.org", "Léa")
 	if rec := e.webConnecte("lea@exemple.org").envoyer("GET", chemin+"/meteo", nil); rec.Code != http.StatusNotFound {
 		t.Errorf("navigation d'un autre : %d", rec.Code)
 	}
+	// Site supprimé : retour au site par défaut, puis à la page de secours.
+	if _, err := e.a.b.pool.Exec(t.Context(), "DELETE FROM sites_meteo WHERE id = $1", vent); err != nil {
+		t.Fatal(err)
+	}
+	ouvre("https://meteofrance.com/meteo-marine")
+	if _, err := e.a.b.pool.Exec(t.Context(), "DELETE FROM sites_meteo"); err != nil {
+		t.Fatal(err)
+	}
+	ouvre("https://meteofrance.com/meteo-marine")
 }
 
 func (e *essai) texte(requete string, args ...any) (v string) {
@@ -245,7 +290,7 @@ func (e *essai) texte(requete string, args ...any) (v string) {
 	return v
 }
 
-// TestSitesMeteoProposes : D-341 : les 20 sites proposés entrent dans la
+// TestSitesMeteoProposes : D-341, D-346 : les 21 sites proposés entrent dans la
 // liste s'ils répondent 200, sont réessayés une heure plus tard sinon, et ne
 // reviennent pas après une suppression.
 func TestSitesMeteoProposes(t *testing.T) {
@@ -259,7 +304,7 @@ func TestSitesMeteoProposes(t *testing.T) {
 		return 200
 	})}
 	p, err := e.a.sitesProposes(t.Context())
-	if err != nil || len(p) != 20 {
+	if err != nil || len(p) != 21 {
 		t.Fatalf("%d sites proposés, %v", len(p), err)
 	}
 	for _, s := range p {
@@ -277,16 +322,16 @@ func TestSitesMeteoProposes(t *testing.T) {
 			t.Fatalf("%d sites, %d proposés, %d appels ; attendu %d, %d, %d", a, b, appels, sites, proposes, demandes)
 		}
 	}
-	verifier(20, 1, 20)
+	verifier(22, 1, 21)
 	if r := e.texte("SELECT raison FROM sites_meteo_proposes"); !strings.Contains(r, "code 403") {
 		t.Errorf("raison : %q", r)
 	}
-	verifier(20, 1, 0) // pas avant une heure
+	verifier(22, 1, 0) // pas avant une heure
 	if _, err := e.a.b.pool.Exec(t.Context(), "DELETE FROM sites_meteo WHERE nom = 'Yr'; UPDATE sites_meteo_proposes SET essai_le = now() - interval '61 minutes'"); err != nil {
 		t.Fatal(err)
 	}
 	refuse = ""
-	verifier(20, 0, 1)
+	verifier(22, 0, 1)
 	if e.compter("SELECT count(*) FROM sites_meteo WHERE nom = 'Yr'") != 0 {
 		t.Error("site supprimé revenu")
 	}

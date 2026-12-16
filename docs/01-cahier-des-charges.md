@@ -99,7 +99,7 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 ### 5.4 Écran de navigation en cours
 
 - un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
-- boutons « Météo », liste de sites météo commune à tous les navigateurs (RG-NAV-45), et « Windy » (RG-NAV-37) ;
+- boutons « Météo », site météo choisi dans « Paramètres » (RG-NAV-45), et « Windy » (RG-NAV-37) ;
 - **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
 - **Vitesse & cap**, à côté de « Envoyer position » : écran de la vitesse en nœuds, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
 - **NOTE** : note écrite (RG-JRN-02) ;
@@ -115,7 +115,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 
 ### 5.5 Autres écrans
 
-- **Paramètres** (menu ⋮) : page à rubriques « Mon compte », « Bateaux », « Navigation et SMS », « Quand je suis une navigation », « Fond d'écran », « Supprimer mon compte », puis « Langue » (deux drapeaux, [D-255](07-decisions.md#d-255)) ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-252](07-decisions.md#d-252)) ; paramètres généraux (RG-PRM-01, RG-SMS-02) ; bateaux : création et modification des fiches, photo, « Associer ce téléphone » ([RG-BAT-06](02-regles-metier.md#rg-bat-06)) ;
+- **Paramètres** (menu ⋮) : page à rubriques « Mon compte », « Bateaux », « Navigation et SMS », « Météo », « Quand je suis une navigation », « Fond d'écran », « Supprimer mon compte », puis « Langue » (deux drapeaux, [D-255](07-decisions.md#d-255)) ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-252](07-decisions.md#d-252)) ; paramètres généraux (RG-PRM-01, RG-SMS-02) ; bateaux : création et modification des fiches, photo, « Associer ce téléphone » ([RG-BAT-06](02-regles-metier.md#rg-bat-06)) ;
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;

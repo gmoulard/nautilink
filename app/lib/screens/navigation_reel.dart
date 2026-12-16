@@ -24,7 +24,6 @@ import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'home.dart';
-import 'meteo.dart';
 import 'mode_nuit.dart';
 import 'navigation.dart';
 import 'suivi_reel.dart';
@@ -1210,13 +1209,40 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     });
   }
 
-  /// « Météo » (RG-NAV-45) : choix dans la liste commune, puis ouverture.
-  Future<void> _meteo(PositionGps? position) async {
-    final lien = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => ThemeNuit(child: MeteoScreen(position: position)),
-      ),
-    );
+  bool _ouvreMeteo = false;
+
+  /// « Météo » (RG-NAV-45, D-346) : ouvre directement le site choisi dans
+  /// « Paramètres » ; sans réponse du serveur, propose la météo marine de
+  /// Météo-France.
+  Future<void> _meteo(DepotReel depot, PositionGps? position) async {
+    if (_ouvreMeteo) return;
+    _ouvreMeteo = true;
+    final l = AppLocalizations.of(context);
+    String? lien;
+    try {
+      lien = await depot.lienMeteo(position) ?? meteoMarineUrl;
+    } catch (_) {
+      if (!mounted) return;
+      lien = await showDialog<String>(
+        context: context,
+        builder: (c) => AlertDialog(
+          content: Text(l.weatherSitesError, key: const Key('weather-error')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(c).pop(),
+              child: Text(l.cancel),
+            ),
+            TextButton(
+              key: const Key('weather-fallback'),
+              onPressed: () => Navigator.of(c).pop(meteoMarineUrl),
+              child: Text(l.weatherMeteoFrance),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _ouvreMeteo = false;
+    }
     if (lien != null) await ouvrirLien(Uri.parse(lien));
   }
 
@@ -1472,8 +1498,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             ],
                           ),
                         ),
-                        // RG-NAV-45, D-338 : « Météo » (liste commune de
-                        // sites) ; RG-NAV-37, D-248 : « Windy » (prévision
+                        // RG-NAV-45, D-346 : « Météo » (site choisi dans
+                        // « Paramètres ») ; RG-NAV-37, D-248 : « Windy » (prévision
                         // AROME centrée sur la dernière position connue).
                         Row(
                           children: [
@@ -1483,7 +1509,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                                 icon: Icons.cloud_outlined,
                                 label: l.weatherButton,
                                 onPressed: () =>
-                                    _meteo(n.dernierePositionConnue),
+                                    _meteo(depot, n.dernierePositionConnue),
                               ),
                             ),
                             const SizedBox(width: 8),

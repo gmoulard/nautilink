@@ -1631,8 +1631,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weatherButton => 'Météo';
 
   @override
+  String get weatherSettingHint =>
+      'Choisir le site ouvert par le bouton « Météo »';
+
+  @override
   String get weatherSitesHelp =>
-      'Liste commune à tous les navigateurs, les sites les plus choisis en premier.';
+      'Le site choisi s\'ouvre avec le bouton « Météo » de l\'écran de navigation. Liste commune à tous les navigateurs, les sites les plus choisis en premier.';
 
   @override
   String get weatherSitesError =>

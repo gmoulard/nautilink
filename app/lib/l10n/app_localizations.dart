@@ -2799,16 +2799,22 @@ abstract class AppLocalizations {
   /// **'Météo marine'**
   String get weatherLink;
 
-  /// Bouton « Météo » de l'écran de navigation et titre de sa liste (RG-NAV-45, D-338).
+  /// Bouton « Météo » de l'écran de navigation et titre du choix du site (RG-NAV-45, D-346).
   ///
   /// In fr, this message translates to:
   /// **'Météo'**
   String get weatherButton;
 
+  /// Ligne « Météo » de « Paramètres » (RG-NAV-45, D-346).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le site ouvert par le bouton « Météo »'**
+  String get weatherSettingHint;
+
   /// No description provided for @weatherSitesHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Liste commune à tous les navigateurs, les sites les plus choisis en premier.'**
+  /// **'Le site choisi s\'ouvre avec le bouton « Météo » de l\'écran de navigation. Liste commune à tous les navigateurs, les sites les plus choisis en premier.'**
   String get weatherSitesHelp;
 
   /// No description provided for @weatherSitesError.
@@ -2865,7 +2871,7 @@ abstract class AppLocalizations {
   /// **'Choisi par {count} navigateurs'**
   String weatherChosenBy(int count);
 
-  /// Météo marine de Météo-France, proposée quand la liste des sites météo est injoignable (RG-NAV-45).
+  /// Météo marine de Météo-France, proposée quand le serveur est injoignable (RG-NAV-45).
   ///
   /// In fr, this message translates to:
   /// **'Météo-France'**

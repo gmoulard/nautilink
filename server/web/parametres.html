@@ -29,6 +29,28 @@
 </form>
 </div>
 {{end}}
+<section class="carte" id="meteo" aria-labelledby="titre-meteo">
+<h2 id="titre-meteo">{{t "Météo"}}</h2>
+<p class="aide">{{t "Le bouton « Météo » d'une navigation ouvre directement ce site, sur le Web et sur votre téléphone. Liste commune à tous les navigateurs, les sites les plus choisis en premier."}}</p>
+{{if .D.Sites}}<form method="post" action="{{.Base}}/parametres/meteo">
+  <label for="site-meteo">{{t "Site météo"}}</label>
+  <select id="site-meteo" name="site">
+    {{range .D.Sites}}<option value="{{.ID}}" {{if .Choisi}}selected{{end}}>{{.Nom}} ({{.Choix}})</option>
+    {{end}}
+  </select>
+  <button type="submit">{{t "Enregistrer"}}</button>
+</form>
+{{else}}<p>{{t "Aucun site pour l'instant."}}</p>{{end}}
+<h3 style="margin-top:20px">{{t "Ajouter un site météo"}}</h3>
+<form method="post" action="{{.Base}}/parametres/meteo/ajout">
+  <label for="nom-meteo">{{t "Nom du site"}}</label>
+  <input id="nom-meteo" name="nom" type="text" required maxlength="60" value="{{index .F "nom"}}">
+  <label for="adresse-meteo">{{t "Adresse (URL)"}}</label>
+  <input id="adresse-meteo" name="adresse" type="text" inputmode="url" autocapitalize="none" spellcheck="false" required maxlength="500" placeholder="https://" value="{{index .F "adresse"}}">
+  <p class="aide">{{t "L'adresse est vérifiée avant l'enregistrement : le site doit répondre. Pour l'ouvrir à l'endroit du bateau, mettez {latitude}, {longitude} ou {commune} dans l'adresse."}}</p>
+  <button type="submit">{{t "Vérifier et ajouter"}}</button>
+</form>
+</section>
 <section class="carte" id="fond-ecran" aria-labelledby="titre-fond">
 <h2 id="titre-fond">{{t "Fond d'écran"}}</h2>
 <p>{{if .D.FondPerso}}{{t "Votre image est le fond de l'Application web et de l'application mobile, sur ce compte."}}{{else}}{{t "Image par défaut : le voilier sur la mer. Vous pouvez la remplacer par votre propre image, sur le Web et dans l'application mobile."}}{{end}}</p>

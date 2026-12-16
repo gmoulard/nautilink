@@ -1621,8 +1621,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherButton => 'Weather';
 
   @override
+  String get weatherSettingHint =>
+      'Choose the site opened by the “Weather” button';
+
+  @override
   String get weatherSitesHelp =>
-      'List shared by all skippers, most chosen sites first.';
+      'The chosen site opens with the “Weather” button of the trip screen. List shared by all skippers, most chosen sites first.';
 
   @override
   String get weatherSitesError =>

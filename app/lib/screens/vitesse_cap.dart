@@ -137,7 +137,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     };
     final couleurs = _nuit
         ? CouleursVitesseCap.nuit(rougeNuit)
-        : CouleursVitesseCap.jour;
+        : CouleursVitesseCap.jour(texte);
     final paysage = MediaQuery.orientationOf(context) == Orientation.landscape;
     final moities = [
       Expanded(

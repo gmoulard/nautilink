@@ -76,6 +76,60 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('« Météo » de « Paramètres » : site choisi dans la liste '
+      'commune, ajout vérifié (RG-NAV-45, D-346)', (tester) async {
+    final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paramètres'));
+    await tester.pumpAndSettle();
+    await voir(tester, 'settings-weather');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-weather')));
+    await tester.pumpAndSettle();
+    bool choisi(String id) => tester
+        .widget<ListTile>(find.byKey(Key('weather-site-$id')))
+        .selected;
+    expect([choisi('m1'), choisi('m2')], [false, true]);
+
+    // Adresse refusée : message du serveur, saisie gardée ; puis acceptée.
+    await voir(tester, 'weather-add');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('weather-add')));
+    await tester.pumpAndSettle();
+    final verifier = find.byKey(const Key('weather-save'));
+    await tester.tap(verifier);
+    await tester.pumpAndSettle();
+    expect(find.text('Donnez un nom et une adresse.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('weather-name')), 'Vent');
+    await tester.enterText(
+      find.byKey(const Key('weather-url')),
+      'https://absent.fr',
+    );
+    await voir(tester, 'weather-save');
+    await tester.pumpAndSettle();
+    await tester.tap(verifier);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('code 404'), findsOneWidget);
+    expect(serveur.sitesMeteo, hasLength(2));
+    await tester.enterText(
+      find.byKey(const Key('weather-url')),
+      'https://vent.fr/',
+    );
+    await voir(tester, 'weather-save');
+    await tester.pumpAndSettle();
+    await tester.tap(verifier);
+    await tester.pumpAndSettle();
+    await voir(tester, 'weather-site-m3');
+    await tester.pumpAndSettle();
+    expect(choisi('m3'), isFalse);
+
+    await tester.tap(find.byKey(const Key('weather-site-m3')));
+    await tester.pumpAndSettle();
+    expect(serveur.choixMeteo, ['m3']);
+    expect([choisi('m2'), choisi('m3')], [false, true]);
+  });
+
   testWidgets('« Mon compte » dans « Paramètres » : e-mail, nom, langue, lien '
       'public, « Supprimer mon compte » (D-252)', (tester) async {
     final (serveur, session) = await ouvrir(tester, const Locale('fr', 'FR'));
