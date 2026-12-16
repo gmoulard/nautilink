@@ -18,7 +18,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-6 | Architecture, API et synchronisation | TODO-3.1, TODO-3.2, TODO-2.7, TODO-2.6, TODO-3.4, TODO-3.7, TODO-3.11 | LOT-4, LOT-5 | [~] |
 | LOT-7 | Maquettes, scénarios de tests et prototype | TODO-3.3, TODO-3.5, TODO-3.6, TODO-3.8, TODO-3.9, TODO-3.10, TODO-3.12, TODO-3.13, TODO-3.16 | aucun | [~] |
 | LOT-8 | Serveur : comptes, bateaux, contacts, paramètres | TODO-4.1, TODO-4.2, TODO-4.3, TODO-4.4 | LOT-1, LOT-6 | [~] |
-| LOT-9 | Serveur : navigations, quota, SOS, corbeille | TODO-4.5, TODO-4.6, TODO-4.7, TODO-4.8 | LOT-2, LOT-8 | [ ] |
+| LOT-9 | Serveur : navigations, quota, SOS, corbeille | TODO-4.5, TODO-4.6, TODO-4.7, TODO-4.8 | LOT-2, LOT-8 | [x] |
 | LOT-10 | Android : accueil, démarrage, positions, SOS | TODO-5.1, TODO-5.2, TODO-5.3, TODO-5.5 | LOT-7, LOT-9 | [~] |
 | LOT-11 | Android : journal, fin, contacts, abonnement | TODO-5.4, TODO-5.6, TODO-5.7, TODO-5.8 | LOT-10 | [~] |
 | LOT-12 | Web : consultation des navigations | TODO-6.1, TODO-6.2, TODO-6.3, TODO-6.4 | LOT-7, LOT-9 | [~] |
@@ -26,8 +26,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-14 | Administration | TODO-7.1, TODO-7.2 | LOT-3, LOT-8 | [~] |
 | LOT-15 | Marque et publication Android | TODO-3.15, TODO-8.1, TODO-8.2, TODO-8.3, TODO-8.4, TODO-8.5, TODO-8.6, TODO-8.7, TODO-8.8 | LOT-3, LOT-11 | [~] |
 | LOT-16 | Application iPhone | TODO-10.3, TODO-10.4, TODO-10.5, TODO-10.6, TODO-10.7, TODO-10.8, TODO-10.9, TODO-10.10, TODO-10.12 | LOT-11, LOT-13, LOT-15 ; repris le 2026-11-28 ([D-191](../07-decisions.md#d-191)) | [~] |
-| LOT-17 | Évolutions futures | TODO-9.1, TODO-9.2, TODO-9.3 | LOT-13, LOT-14 | [ ] |
-| LOT-18 | Demandes du 2026-11-26 : nom, pied de page, paramètres, chef de bord, incidents | TODO-3.17, TODO-3.19, TODO-4.9, TODO-5.10, TODO-5.11 | LOT-11 | [ ] |
+| LOT-17 | Évolutions futures | TODO-9.1, TODO-9.2, TODO-9.3 | LOT-13, LOT-14 | [~] |
+| LOT-18 | Demandes du 2026-11-26 : nom, pied de page, paramètres, chef de bord, incidents | TODO-3.17, TODO-3.19, TODO-4.9, TODO-5.10, TODO-5.11 | LOT-11 | [~] |
 | LOT-19 | Demandes du 2026-11-27 : amis, plusieurs téléphones, météo dans le monde | TODO-4.13, TODO-4.14, TODO-4.12 | aucun | [~] |
 | LOT-20 | Demandes du 2026-11-27 : Application web | TODO-6.14, TODO-6.15, TODO-6.16, TODO-6.17, TODO-6.18 | aucun | [~] |
 | LOT-21 | Demandes du 2026-11-27 : look et écrans de l'application mobile | TODO-3.21, TODO-5.14, TODO-5.15 | LOT-19 | [~] |
@@ -136,9 +136,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - La décision n° 258 (« Ajouter un ami » sans quitter « Démarrer navigation ») est citée par `server/web_demarrage.go`, `server/web/static/conduite.js` et `style.css`, mais absente des décisions : l'écrire, seul trou de la numérotation.
   - Questions closes encore citées par le code (39, 52, 94, 102) : citer la décision à la place. D-333 cite une action 5.76 qui n'existe pas.
   - Fait (2026-12-16) : règle des identifiants Octopush renumérotée [RG-ADM-17](../02-regles-metier.md#rg-adm-17) (placée après RG-ADM-16) et citée ainsi par D-314, TS-SMS-17, `docs/etudes/sms-serveur.md`, `server/web_reglages.go`, `server/web_reglages_sms.go` et `server/sms_serveur_test.go` ; [D-258](../07-decisions.md#d-258) écrite d'après ce qui est en service depuis le commit `259d80c` ; questions closes citées par le code remplacées par leur décision (39 : D-172, 52 : D-109, 94 : D-313, 102 : D-166) ; renvoi à l'action 5.76 inexistante retiré de D-333. Contrôle de CLAUDE.md sans écart, aucun identifiant défini deux fois, aucun trou dans les décisions ; le code ne cite plus que des identifiants définis. Commentaires seulement dans le code : pas de changement de version.
-- [ ] **TODO-3.35**: Relecture du 2026-12-16 : feuille de route à remettre d'aplomb. Dépend de : aucune.
+- [~] **TODO-3.35**: Relecture du 2026-12-16 : feuille de route à remettre d'aplomb. Dépend de : aucune.
   - Critères d'acceptation : états des lots en accord avec leurs actions ; plus de consigne contraire à une décision plus récente.
   - 197 actions sont en `[~]` : passer en `[x]` celles que l'utilisateur a constatées. LOT-9 et LOT-18 sont en `[ ]` alors que leurs actions sont faites. La section 10 dit encore l'iPhone « Bloqué » ([D-155](../07-decisions.md#d-155)), levé par [D-191](../07-decisions.md#d-191).
+  - Fait (2026-12-16) : LOT-9 passé à `[x]` (ses quatre actions sont réalisées et validées) ; LOT-18 et LOT-17 passés de `[ ]` à `[~]` (actions faites, certaines à constater) ; section 10 : le « Bloqué » de D-155 remplacé par la reprise de D-191 (IPA reconstruite, App Store, D-259). Reste : passer en `[x]` les actions `[~]` que l'utilisateur a constatées : lui seul peut le dire (question rendue à la session principale).
 
 ## 4. Étape 1 — Serveur
 
@@ -862,7 +863,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 Construite après l'application Android et le Web (D-33).
 
-**Bloqué ([D-155](../07-decisions.md#d-155))** : plus de construction de l'IPA tant que l'utilisateur ne demande pas explicitement l'iPhone. Les actions ci-dessous ne sont pas reprises d'ici là ; le code reste commun avec Android (D-58) et l'IPA déjà publiée reste sur le site.
+Reprise depuis le 2026-11-28 ([D-191](../07-decisions.md#d-191), qui lève le blocage de [D-155](../07-decisions.md#d-155)) : l'IPA est reconstruite à chaque changement de l'application (workflow « AppIphoneIPA ») et l'application est sur l'App Store ([D-259](../07-decisions.md#d-259)) ; le code reste commun avec Android (D-58).
 
 - [~] **TODO-10.2**: Étude : localisation en arrière-plan sur iPhone, batterie, règles de l'App Store ([Q-09](../06-questions-ouvertes.md#q-09), RG-IOS-09). Dépend de : aucune.
   - Critères d'acceptation : prototype qui enregistre une position toutes les 15 minutes pendant 8 heures, écran verrouillé, sur deux modèles d'iPhone ; autorisations et règles de l'App Store citées.
