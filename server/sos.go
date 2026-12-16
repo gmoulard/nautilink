@@ -767,7 +767,39 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i, fabriquer,
 		func(l string) string {
 			return enLangue(l, "Copie de l'e-mail de début envoyé à : ", "Copy of the start e-mail sent to: ")
-		})
+		}, nil)
+	return nil
+}
+
+// emailsFin : e-mail de fin de navigation, avec les règles de l'e-mail de
+// début : mêmes destinataires, même désinscription, même copie au
+// navigateur (RG-NOT-02, RG-NOT-03, RG-NOT-05, D-366).
+func (a *app) emailsFin(ctx context.Context, n navLigne) error {
+	if n.finEnr == nil {
+		return nil
+	}
+	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
+	if err != nil {
+		return err
+	}
+	i, err := a.infosDebut(ctx, n, nil)
+	if err != nil {
+		return err
+	}
+	fabriquer := func(l string) messageNL {
+		gras := []string{enLangue(l, "Bonjour,", "Hello,"),
+			enLangue(l, i.nom+" a terminé la navigation « "+n.nom+" » avec le bateau "+i.bateau.Nom+", le ",
+				i.nom+" has ended the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ") + heureEnvoyee(*n.finEnr, n.decalage, true) + "."}
+		if n.destination != nil && n.destination.Texte != "" {
+			gras = append(gras, enLangue(l, "Destination : ", "Destination: ")+n.destination.Texte)
+		}
+		return messageNL{langue: l, gras: gras, champs: champsBateau(l, i.bateau, &n.personnes, i.chef, i.pos, "", n.decalage)}
+	}
+	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i, fabriquer,
+		func(l string) string {
+			return enLangue(l, "Copie de l'e-mail de fin envoyé à : ", "Copy of the end-of-trip e-mail sent to: ")
+		},
+		func(l string) string { return enLangue(l, "Fin de navigation", "End of trip") })
 	return nil
 }
 
@@ -778,7 +810,7 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 // désabonner » ; puis copie au navigateur avec la liste des adresses, si un
 // ami au moins reçoit l'e-mail (RG-NOT-03, D-361).
 func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sansCompte []string, i infosDebut,
-	fabriquer func(l string) messageNL, introCopie func(l string) string) {
+	fabriquer func(l string) messageNL, introCopie func(l string) string, finTitre func(l string) string) {
 	finir := func(m messageNL, avecCompte bool) messageNL {
 		m.lien = a.lienVersNavigation(n) // RG-PAR-15
 		if avecCompte {
@@ -788,7 +820,11 @@ func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sans
 		return m
 	}
 	sujet := func(l string, copie bool) string {
-		return titreNavigation(l, copie, i.bateau.Nom, &n.debut, n.decalage, "")
+		fin := ""
+		if finTitre != nil {
+			fin = finTitre(l) // D-366
+		}
+		return titreNavigation(l, copie, i.bateau.Nom, &n.debut, n.decalage, fin)
 	}
 	a.limiterDestinataires(ctx, n.navigateur, &dests, &sansCompte) // RG-CPT-21
 	for _, x := range dests {
@@ -848,7 +884,7 @@ func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error
 	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i, fabriquer,
 		func(l string) string {
 			return enLangue(l, "Copie de l'e-mail météo du début envoyé à : ", "Copy of the start weather e-mail sent to: ")
-		})
+		}, nil)
 	return nil
 }
 

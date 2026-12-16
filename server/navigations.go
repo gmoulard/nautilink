@@ -859,12 +859,15 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 	if err := tx.Commit(ctx); err != nil {
 		return navigationJSON{}, err
 	}
-	a.notifierNavigation(ctx, id, "fin", e.HeureAcquisition) // RG-IOS-06
-	a.recapitulatifNavigation(ctx, id)                       // RG-NOT-06
-	a.noterAction(ctx, "Navigation terminée")                // RG-ADM-12
 	if n, err = a.navigation(ctx, a.b.pool, id); err != nil {
 		return navigationJSON{}, err
 	}
+	if err := a.emailsFin(ctx, n); err != nil { // RG-NOT-02, D-366
+		log.Printf("navigation %s : e-mails de fin : %v", id, err)
+	}
+	a.notifierNavigation(ctx, id, "fin", e.HeureAcquisition) // RG-IOS-06
+	a.recapitulatifNavigation(ctx, id)                       // RG-NOT-06, en dernier
+	a.noterAction(ctx, "Navigation terminée")                // RG-ADM-12
 	return a.detailler(ctx, n, "navigateur")
 }
 
