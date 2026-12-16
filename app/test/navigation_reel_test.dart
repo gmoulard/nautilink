@@ -46,10 +46,8 @@ void main() {
   Future<NavigationLocale> demarrer(
     DepotReel d, {
     String? destination,
-    int frequenceMinutes = 60,
   }) async => d.demarrer(
     bateau: (await d.bateauxDuTelephone()).first,
-    frequenceMinutes: frequenceMinutes,
     personnesABord: 3,
     personnesAlertees: ['c1'],
     destination: destination,
@@ -70,7 +68,7 @@ void main() {
       expect(contenu['bateauId'], 'b1');
       expect(contenu['appareilId'], await session.appareilId());
       expect(contenu['destination'], {'texte': 'Houat'});
-      expect(contenu['frequenceMinutes'], 60);
+      expect(contenu['frequenceMinutes'], 5); // RG-NAV-05, D-342
       expect(contenu['personnesABord'], 3);
       expect(contenu['personnesAlertees'], ['c1']);
       expect((contenu['parametres'] as Map)['frequenceParDefaut'], 60);
@@ -197,7 +195,6 @@ void main() {
       final b2 = d.bateaux.firstWhere((b) => b.id == 'b2');
       await d.demarrer(
         bateau: b2,
-        frequenceMinutes: 30,
         personnesABord: 1,
         personnesAlertees: const [],
       );
@@ -241,14 +238,14 @@ void main() {
       expect(c.enCours, isNotNull);
     });
 
-    test('fréquence de 15 minutes : une position par quart d\'heure, pas plus, envoyées dans l\'ordre (RG-NAV-05, D-310)', () async {
+    test('une position toutes les 5 minutes, pas plus, envoyées dans l\'ordre (RG-NAV-05, D-342)', () async {
       final d = await connecte();
-      await demarrer(d, frequenceMinutes: 15);
-      expect(gps.frequenceSuivie, const Duration(minutes: 15));
+      await demarrer(d);
+      expect(gps.frequenceSuivie, const Duration(minutes: 5));
       final c = d.conduite;
-      // Vérifications toutes les 5 minutes pendant 75 minutes : 5 positions.
-      for (var i = 0; i < 15; i++) {
-        heure = heure.add(const Duration(minutes: 5));
+      // Vérifications chaque minute pendant 25 minutes : 5 positions.
+      for (var i = 0; i < 25; i++) {
+        heure = heure.add(const Duration(minutes: 1));
         gps.position = positionEssai(heure);
         await c.verifierPositionAutomatique();
       }
@@ -264,14 +261,15 @@ void main() {
     test('position enregistrée à la fréquence de la navigation et envoyée au serveur (RG-GPS-02, RG-GPS-03)', () async {
       final d = await connecte();
       await demarrer(d);
-      expect(gps.frequenceSuivie, const Duration(minutes: 60)); // suivi lancé
+      expect(gps.frequenceSuivie, const Duration(minutes: 5)); // suivi lancé
       final c = d.conduite;
 
-      heure = heure.add(const Duration(minutes: 30));
+      heure = heure.add(const Duration(minutes: 4));
       await c.verifierPositionAutomatique();
       expect(evenements(), isEmpty); // pas encore due
 
-      heure = heure.add(const Duration(minutes: 29)); // tolérance d'une minute
+      // Tolérance de 15 secondes.
+      heure = heure.add(const Duration(seconds: 50));
       gps.position = positionEssai(heure);
       await c.verifierPositionAutomatique();
       await d.file.attendrePasse();
@@ -282,7 +280,7 @@ void main() {
       expect(e['origine'], 'android');
       expect((e['position'] as Map)['heureAcquisition'], heureRfc3339(heure));
       expect(c.enCours!.journal.last.type, 'position_automatique');
-      expect(c.prochaineAutomatique, heure.add(const Duration(hours: 1)));
+      expect(c.prochaineAutomatique, heure.add(const Duration(minutes: 5)));
       expect(c.enCours!.dernierEnvoi, heure); // RG-NAV-10, D-229
     });
 
@@ -316,31 +314,21 @@ void main() {
       },
     );
 
-    test('« Paramètres navigation » : hors connexion gardés et envoyés au retour, minuterie recalée, repris du serveur (RG-NAV-42, RG-COM-05)', () async {
+    test('« Paramètres navigation » : hors connexion gardés et envoyés au retour, repris du serveur (RG-NAV-42, RG-COM-05)', () async {
       final d = await connecte();
       final n = await demarrer(d);
       await Future<void>.delayed(Duration.zero);
-      expect(gps.frequenceSuivie, const Duration(minutes: 60));
       serveur.coupe = true;
       final refus = await d.changerParametres(
         personnesABord: 4,
-        frequenceMinutes: 15,
         destination: 'Houat',
       );
       expect(refus, isNull);
       expect(serveur.parametresRecus, isEmpty);
       expect(n.parametresEnAttente, {
         'personnesABord': 4,
-        'frequenceMinutes': 15,
         'destination': {'texte': 'Houat'},
       });
-      // Minuterie des positions automatiques recalée à la nouvelle fréquence.
-      expect(gps.frequenceSuivie, const Duration(minutes: 15));
-      expect(
-        d.conduite.prochaineAutomatique,
-        n.debut.add(const Duration(minutes: 15)),
-      );
-
       // Gardés après une fermeture forcée, envoyés au retour de la connexion.
       final d2 = serveur.depot(
         session,
@@ -352,7 +340,7 @@ void main() {
       expect(d2.conduite.enCours!.parametresEnAttente, isNotNull);
       serveur.coupe = false;
       await d2.actualiser();
-      expect(serveur.parametresRecus.last['frequenceMinutes'], 15);
+      expect(serveur.parametresRecus.last['personnesABord'], 4);
       expect(d2.conduite.enCours!.parametresEnAttente, isNull);
 
       // Changés sur l'Application web : repris à la relecture.
@@ -369,9 +357,9 @@ void main() {
       await d2.actualiser();
       final m = d2.conduite.enCours!;
       expect(m.personnesABord, 6);
-      expect(m.frequenceMinutes, 120);
       expect(m.recoitSms('c1'), isTrue);
-      expect(gps.frequenceSuivie, const Duration(minutes: 120));
+      // Fréquence d'une ancienne version : sans effet (D-342).
+      expect(gps.frequenceSuivie, const Duration(minutes: 5));
     });
 
     test('destination choisie sur une carte dans « Paramètres navigation », puis retirée (RG-NAV-04, D-221)', () async {
@@ -440,10 +428,10 @@ void main() {
       );
       gps.frequenceSuivie = null;
       await d2.ouvrir();
-      expect(gps.frequenceSuivie, const Duration(minutes: 60)); // suivi repris
+      expect(gps.frequenceSuivie, const Duration(minutes: 5)); // suivi repris
       expect(
         d2.conduite.prochaineAutomatique,
-        heure.add(const Duration(hours: 1)),
+        heure.add(const Duration(minutes: 5)),
       );
 
       serveur.coupe = false;
@@ -723,10 +711,9 @@ void main() {
       expect(d.navigationEnCours?.id, 'n1');
       final n = await d.reprendre();
       expect(n?.id, 'n1');
-      expect(n?.frequenceMinutes, 60);
       expect(n?.personnesABord, 3);
       expect(serveur.appels, contains('GET /v1/navigations/n1'));
-      expect(gps.frequenceSuivie, const Duration(minutes: 60));
+      expect(gps.frequenceSuivie, const Duration(minutes: 5));
       // La fin part pour cette navigation.
       await d.terminer();
       expect(serveur.elements.last.$1, 'fin');

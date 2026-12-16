@@ -63,12 +63,6 @@
           if (cible) { cible.innerHTML = p.innerHTML; }
         });
         if (ouvert && parametres.querySelector("details")) { parametres.querySelector("details").open = true; }
-        var f = reponse.headers.get("X-Frequence");
-        var auto = document.getElementById("positions-auto");
-        if (f && auto && auto.getAttribute("data-frequence") !== f) {
-          auto.setAttribute("data-frequence", f);
-          auto.dispatchEvent(new Event("frequence"));
-        }
         noter(reponse);
         if (annonce) {
           var anglais = document.documentElement.lang === "en"; // D-231

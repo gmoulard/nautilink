@@ -71,7 +71,6 @@ void main() {
     expect(bateau.id, session.bateauParDefautId);
     await d.demarrer(
       bateau: bateau,
-      frequenceMinutes: 30,
       personnesABord: 1,
       personnesAlertees: const [],
       parametres: d.parametres,

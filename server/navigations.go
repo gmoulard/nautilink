@@ -620,9 +620,6 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, err
 	}
 	d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
-	if !slices.Contains(frequences, d.FrequenceMinutes) {
-		return 0, navigationJSON{}, errInvalide("Fréquence invalide : 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
-	}
 	if d.PersonnesABord < 1 || d.PersonnesABord > personnesABordMax { // RG-NAV-27
 		return 0, navigationJSON{}, errPersonnesABord()
 	}
@@ -990,6 +987,7 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	case "ajout":
 	case "incident": // e-mail aux amis et copie, qui remplace la trace (RG-JRN-11, RG-NOT-06, D-224, D-227)
 		a.emailsIncident(ctx, navID, e)
+	case "position_automatique": // toutes les 5 minutes : sans e-mail de trace (D-342)
 	default:
 		a.traceEvenement(ctx, navID, e) // RG-NOT-06
 	}

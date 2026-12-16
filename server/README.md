@@ -124,7 +124,7 @@ Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 <utilisateur>@vdl.moulard.org`, puis 
 | `<chemin>/compte` | « Mon compte » : nom, téléphone, langue, e-mails et notifications |
 | `<chemin>/bateaux`, `<chemin>/bateaux/<id>` | Bateaux : liste, ajout, fiche, photo, téléphone associé |
 | `<chemin>/contacts`, `<chemin>/contacts/<id>` | Contacts, lien d'invitation, mes amis, navigateurs suivis |
-| `<chemin>/parametres` | Paramètres généraux : SMS envoyés aux amis, fréquence des positions |
+| `<chemin>/parametres` | Paramètres généraux : SMS envoyés aux amis |
 | `<chemin>/invitation?jeton=…` | Lien d'invitation : connexion ou création d'un compte, puis acceptation |
 | `<chemin>/navigations/<id>` | Page d'une navigation (TODO-6.2) : informations, carte, alertes SOS, journal, bateau, amis ; `…/direct` : partie relue toutes les 30 secondes pendant la navigation ; `…/amis/<id>/retrait`, `…/suppression` (navigateur) |
 | `<chemin>/navigations/<id>/modification`, `…/evenements/<id>`, `…/evenements/<id>/suppression`, `…/ajouts` | Formulaires du navigateur (TODO-6.3) : nom, destination, bateau, heures ; texte et suppression des notes, photos, notes vocales et ajouts ; ajout complémentaire (texte, photo, note vocale) |

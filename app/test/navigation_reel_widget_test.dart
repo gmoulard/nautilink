@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
+import 'package:nautilink/screens/mode_nuit.dart';
 import 'package:nautilink/screens/navigation_reel.dart';
-import 'package:nautilink/theme.dart' show SosButton;
+import 'package:nautilink/theme.dart' show SosButton, rougeNuit;
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -111,10 +112,8 @@ void main() {
       final bouton = tester.getTopLeft(find.byKey(const Key('start-send'))).dy;
       expect(bouton, lessThan(tester.getTopLeft(find.text('Amis alertés')).dy));
       expect(bouton, lessThan(tester.getTopLeft(find.text('Claire')).dy));
-      expect(
-        find.text('1 heure'),
-        findsOneWidget,
-      ); // fréquence des paramètres généraux
+      // Plus de fréquence à choisir (RG-NAV-05, D-342).
+      expect(find.text('Fréquence d\'envoi automatique'), findsNothing);
       await tester.enterText(
         find.byKey(const Key('start-destination')),
         'Houat',
@@ -392,12 +391,9 @@ void main() {
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
-      // Fréquence de 2 heures ; plus de case « Alerte seulement » (D-298).
+      // Plus de case « Alerte seulement » (D-298) ni de fréquence (D-342).
       expect(find.byKey(const Key('params-only-c1')), findsNothing);
-      await tester.tap(find.byKey(const Key('params-frequency')));
-      await attendre(tester);
-      await tester.tap(find.text('2 heures').last);
-      await attendre(tester);
+      expect(find.text('Fréquence d\'envoi automatique'), findsNothing);
       await reveal(tester, find.byKey(const Key('params-save')));
       await tester.tap(find.byKey(const Key('params-save')));
       await attendre(tester);
@@ -408,7 +404,7 @@ void main() {
         findsOneWidget,
       );
       final c = serveur.parametresRecus.single;
-      expect(c['frequenceMinutes'], 120);
+      expect(c.containsKey('frequenceMinutes'), isFalse);
       expect(c.containsKey('personnesABord'), isFalse); // inchangé
       final cases = (c['casesAmis'] as List).cast<Map>();
       expect(cases.single['alerteSeulement'], isTrue);
@@ -985,6 +981,49 @@ void main() {
       find.byKey(const Key('destination-validate')),
     );
     expect(valider.onPressed, isNull);
+  });
+
+  testWidgets('mode nuit de l\'écran de navigation, le même dans « Vitesse & '
+      'cap » et les boîtes de dialogue (RG-NAV-46, D-344)', (tester) async {
+    addTearDown(() => modeNuit.value = false);
+    await naviguer(tester);
+    Color? fondBouton() => tester
+        .widget<OutlinedButton>(find.byKey(const Key('mode-nuit')))
+        .style
+        ?.backgroundColor
+        ?.resolve(const {});
+    ThemeData theme(String texte) =>
+        Theme.of(tester.element(find.text(texte).first));
+    expect(fondBouton(), Colors.white);
+    expect(theme('Note').scaffoldBackgroundColor, isNot(Colors.black));
+
+    await tester.tap(find.byKey(const Key('mode-nuit')));
+    await attendre(tester);
+    expect(fondBouton(), Colors.black);
+    expect(theme('Note').scaffoldBackgroundColor, Colors.black);
+    expect(theme('Note').colorScheme.onSurface, rougeNuit);
+
+    // Boîte de dialogue de la note : noire aussi.
+    await toucher(tester, 'Note');
+    expect(
+      Theme.of(tester.element(find.byType(AlertDialog))).colorScheme.surface,
+      Colors.black,
+    );
+    Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+    await attendre(tester);
+
+    // « Vitesse & cap » s'ouvre en mode nuit ; le retour au jour vaut pour
+    // les deux écrans.
+    await toucher(tester, 'Vitesse & cap');
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
+      Colors.black,
+    );
+    await tester.tap(find.byKey(const Key('mode-nuit')));
+    await attendre(tester);
+    await toucher(tester, 'Retour aux messages');
+    expect(fondBouton(), Colors.white);
+    expect(theme('Note').scaffoldBackgroundColor, isNot(Colors.black));
   });
 
   testWidgets('« Météo » : liste commune, choix, ajout vérifié (RG-NAV-45)', (

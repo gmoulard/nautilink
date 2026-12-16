@@ -184,16 +184,30 @@ func TestSmsDuServeur(t *testing.T) {
 
 	// Alerte de retard : aux deux amis qui ont un numéro.
 	n0 := o.nombre()
-	horloge(e, t0.Add(45*time.Minute))
+	horloge(e, t0.Add(65*time.Minute))
 	if err := e.a.alertesDeRetard(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	jouer(45 * time.Minute)
+	jouer(65 * time.Minute)
 	if n := o.nombre() - n0; n != 2 {
 		t.Fatalf("retard : %d SMS, 2 attendus", n)
 	}
 	if l := o.pour("+33611111111"); len(l) != 1 || !strings.HasPrefix(l[0], "PAN PAN PAN NautiLink Alizé : aucune position de Navigateur depuis") {
 		t.Fatalf("SMS de retard : %v", l)
+	}
+	// Signal revenu : fin d'alerte par SMS aux mêmes (D-343).
+	p := position(uuid(t), t0.Add(66*time.Minute), 9, 47.2, -3.2)
+	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p); code != 201 {
+		t.Fatalf("position : %d %v", code, r)
+	}
+	e.sql("UPDATE evenements SET recu_le = $2 WHERE id = $1", p["id"], t0.Add(66*time.Minute))
+	horloge(e, t0.Add(67*time.Minute))
+	if err := e.a.alertesDeRetard(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	jouer(67 * time.Minute)
+	if l := o.pour("+33611111111"); len(l) != 2 || !strings.HasPrefix(l[1], "NautiLink Alizé : FIN D'ALERTE : ") || !strings.Contains(l[1], "q=47.20000,-3.20000") {
+		t.Fatalf("SMS de fin d'alerte : %v", l)
 	}
 
 	// Plafond : 20 SMS hors SOS déjà envoyés pour la navigation.
@@ -332,7 +346,7 @@ func TestSmsCompteNonValide(t *testing.T) {
 	if err := e.a.smsDuServeur(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	horloge(e, t0.Add(45*time.Minute))
+	horloge(e, t0.Add(65*time.Minute))
 	if err := e.a.alertesDeRetard(t.Context()); err != nil {
 		t.Fatal(err)
 	}

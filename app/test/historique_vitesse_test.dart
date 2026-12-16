@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/reel/historique_vitesse.dart';
+import 'package:nautilink/screens/vitesse_cap_dessins.dart';
 
 /// Graphe de la vitesse de « Vitesse & cap » (RG-NAV-44, D-333).
 void main() {
@@ -57,10 +58,44 @@ void main() {
       ouverture,
       ouverture.add(Duration(minutes: minutes)),
     ).map(heureMinute).toList();
-    expect(heures(15), ['14:10', '14:15', '14:20']);
-    expect(heures(37), ['14:10', '14:20', '14:30', '14:40']);
+    // Cinq premières minutes : les minutes passées.
+    expect(heures(1), ['14:06']);
+    expect(heures(3), ['14:06', '14:07', '14:08']);
+    expect(heures(5), ['14:06', '14:07', '14:08', '14:09', '14:10']);
+    expect(heures(15), ['14:06', '14:09', '14:12', '14:15', '14:18']);
+    expect(heures(37), hasLength(7));
     expect(heures(80), ['14:15', '14:30', '14:45', '15:00', '15:15']);
-    expect(heures(120), ['14:30', '15:00', '15:30', '16:00']);
+    expect(heures(120), [
+      '14:20',
+      '14:40',
+      '15:00',
+      '15:20',
+      '15:40',
+      '16:00',
+    ]);
     expect(heureMinute(DateTime(2026, 1, 1, 9, 5)), '09:05');
+  });
+
+  test('toujours 5 à 8 heures affichées après 5 minutes, jamais coupées ni '
+      'superposées (D-345)', () {
+    for (var s = 300; s <= 3 * 3600; s += 41) {
+      final h = HistoriqueVitesse(ouverture);
+      final fin = ouverture.add(Duration(seconds: s));
+      final debut = h.debut(fin);
+      final duree = fin.difference(debut).inMilliseconds;
+      final e = etiquettesHeures(
+        [
+          for (final g in HistoriqueVitesse.graduations(debut, fin))
+            (g, 4 + 326 * g.difference(debut).inMilliseconds / duree),
+        ],
+        4,
+        330,
+      );
+      expect(e.length, inInclusiveRange(5, 8), reason: 'à $s s');
+      for (var i = 0; i < e.length; i++) {
+        expect(e[i].$2, inInclusiveRange(20, 322));
+        if (i > 0) expect(e[i].$2 - e[i - 1].$2, greaterThan(34));
+      }
+    }
   });
 }

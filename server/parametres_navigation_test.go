@@ -67,9 +67,9 @@ func TestParametresNavigation(t *testing.T) {
 	// Changements : bateau, destination, personnes, fréquence, personnes alertées.
 	n0 := e.courrier.nombre()
 	code, r := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"bateauId": mistral,
-		"destination": map[string]any{"texte": "Belle-Île"}, "personnesABord": 3, "frequenceMinutes": 60,
+		"destination": map[string]any{"texte": "Belle-Île"}, "personnesABord": 3, "frequenceMinutes": 15,
 		"casesAmis": []map[string]any{{"contactId": lea, "sms": true}, {"contactId": marc, "alerteSeulement": false, "sms": false}}})
-	if code != 200 || r["personnesABord"] != 3.0 || r["frequenceMinutes"] != 60.0 || r["numero"] != 2.0 ||
+	if code != 200 || r["personnesABord"] != 3.0 || r["frequenceMinutes"] != 15.0 || r["numero"] != 2.0 ||
 		r["destination"].(map[string]any)["texte"] != "Belle-Île" || r["fiche"].(map[string]any)["nom"] != "Mistral" {
 		t.Fatalf("changement : %d %v", code, r)
 	}
@@ -78,7 +78,7 @@ func TestParametresNavigation(t *testing.T) {
 	}
 	l := journal()
 	attendus := []string{"Bateau : Alizé → Mistral", "Destination : Glénan → Belle-Île", "Personnes à bord : 2 → 3",
-		"Positions automatiques : 30 minutes → 1 heure",
+		"Positions automatiques : 30 minutes → 15 minutes",
 		"Amis alertés : Léa (E-mail, SMS), Marc (SOS seulement) → Léa (E-mail, SMS), Marc (E-mail)"}
 	if len(l) != 1+len(attendus) {
 		t.Fatalf("journal : %v", l)
@@ -128,7 +128,7 @@ func TestParametresNavigation(t *testing.T) {
 // navigation » sur la page de la navigation en cours de l'Application web
 // (RG-NAV-42, D-216, D-217) : formulaire sans JavaScript, changements
 // inscrits au journal, bateau déjà en navigation accepté, case SMS gardée,
-// refus affiché, positions automatiques de la page à la nouvelle fréquence.
+// refus affiché.
 func TestParametresNavigationWeb(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, alize, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
@@ -137,7 +137,7 @@ func TestParametresNavigationWeb(t *testing.T) {
 	_, k1 := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
 	lea := k1["id"].(string)
 	web := e.webConnecte("nav@exemple.org")
-	rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": mistral, "frequence": "60", "personnesABord": "1"})
+	rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": mistral, "personnesABord": "1"})
 	if rec.Code != 303 {
 		t.Fatalf("navigation de Mistral : %d %s", rec.Code, rec.Body.String())
 	}
@@ -157,16 +157,16 @@ func TestParametresNavigationWeb(t *testing.T) {
 			t.Fatalf("formulaire « Paramètres navigation » sans %q", m)
 		}
 	}
-	if rec := web.envoyer("POST", base+"/parametres", map[string]string{"bateauId": alize, "personnesABord": "101", "frequence": "60"}); rec.Code != 422 ||
+	if rec := web.envoyer("POST", base+"/parametres", map[string]string{"bateauId": alize, "personnesABord": "101"}); rec.Code != 422 ||
 		!strings.Contains(rec.Body.String(), "de 1 à 100") {
 		t.Fatalf("101 personnes à bord : %d", rec.Code)
 	}
 	if rec := web.envoyer("POST", base+"/parametres", map[string]string{"bateauId": mistral, "destination": "Groix", "personnesABord": "4",
-		"frequence": "15", "ami": lea, "email": lea}); rec.Code != 303 || !strings.HasSuffix(rec.Header().Get("Location"), "?ok=parametres#titre-journal") {
+		"ami": lea, "email": lea}); rec.Code != 303 || !strings.HasSuffix(rec.Header().Get("Location"), "?ok=parametres#titre-journal") {
 		t.Fatalf("paramètres : %d %s", rec.Code, rec.Body.String())
 	}
 	_, n := e.appel("GET", "/navigations/"+id, nav, nil)
-	if n["bateau"].(map[string]any)["id"] != mistral || n["numero"] != 2.0 || n["personnesABord"] != 4.0 || n["frequenceMinutes"] != 15.0 {
+	if n["bateau"].(map[string]any)["id"] != mistral || n["numero"] != 2.0 || n["personnesABord"] != 4.0 {
 		t.Fatalf("navigation : %v", n)
 	}
 	cases, _ := n["casesAmis"].([]any)
@@ -175,8 +175,7 @@ func TestParametresNavigationWeb(t *testing.T) {
 		t.Fatalf("cases : %v", n["casesAmis"])
 	}
 	page = web.envoyer("GET", base+"?ok=parametres", nil).Body.String()
-	for _, m := range []string{"Paramètres de la navigation enregistrés", "Bateau : Alizé → Mistral", "Destination : ", "Personnes à bord : ",
-		"Positions automatiques : 30 minutes → 15 minutes"} {
+	for _, m := range []string{"Paramètres de la navigation enregistrés", "Bateau : Alizé → Mistral", "Destination : ", "Personnes à bord : "} {
 		if !strings.Contains(page, m) {
 			t.Errorf("page après le changement sans %q", m)
 		}
@@ -184,21 +183,15 @@ func TestParametresNavigationWeb(t *testing.T) {
 	if !strings.Contains(e.courrier.dernier(t, "lea@exemple.org"), "a démarré la navigation") {
 		t.Error("Léa ajoutée aux e-mails : e-mail de début absent")
 	}
-	// Navigation menée depuis la page : positions automatiques à la
-	// nouvelle fréquence (RG-WEB-05).
-	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="60"`) {
-		t.Fatal("page de la navigation web : fréquence absente")
-	}
-	if rec := web.envoyer("POST", pageWeb+"/parametres", map[string]string{"bateauId": mistral, "personnesABord": "1", "frequence": "15"}); rec.Code != 303 {
-		t.Fatalf("fréquence : %d", rec.Code)
-	}
-	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="15"`) {
-		t.Fatal("positions automatiques de la page : ancienne fréquence")
+	// Navigation menée depuis la page : une position toutes les 5 minutes
+	// (RG-NAV-05, RG-WEB-05).
+	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="5"`) {
+		t.Fatal("page de la navigation web : fréquence de 5 minutes absente")
 	}
 	// D-220 : la partie en direct reprend les paramètres changés ailleurs,
-	// fréquence et formulaire compris.
-	if rec := web.envoyer("GET", pageWeb+"/direct?depuis=0&version=0", nil); rec.Code != 200 || rec.Header().Get("X-Frequence") != "15" ||
+	// formulaire compris.
+	if rec := web.envoyer("GET", pageWeb+"/direct?depuis=0&version=0", nil); rec.Code != 200 ||
 		!strings.Contains(rec.Body.String(), `data-partie="direct-parametres"`) || !strings.Contains(rec.Body.String(), "<summary>Paramètres navigation</summary>") {
-		t.Fatalf("partie en direct : %d %q", rec.Code, rec.Header().Get("X-Frequence"))
+		t.Fatalf("partie en direct : %d", rec.Code)
 	}
 }

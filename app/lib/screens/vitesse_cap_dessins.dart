@@ -79,14 +79,12 @@ class Boussole extends StatelessWidget {
     required this.routes,
     required this.chiffre,
     required this.couleurs,
-    required this.nuit,
   });
 
   /// Routes en degrés, chacune avec vrai si sa pointe est seulement bordée.
   final List<(double?, bool)> routes;
   final Widget chiffre;
   final CouleursVitesseCap couleurs;
-  final bool nuit;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +98,7 @@ class Boussole extends StatelessWidget {
             children: [
               CustomPaint(
                 size: Size.square(cote),
-                painter: _PeintreBoussole(routes, couleurs, nuit),
+                painter: _PeintreBoussole(routes, couleurs),
               ),
               SizedBox(
                 width: cote * _rayonDisque * 1.7,
@@ -116,11 +114,10 @@ class Boussole extends StatelessWidget {
 }
 
 class _PeintreBoussole extends CustomPainter {
-  _PeintreBoussole(this.routes, this.c, this.nuit);
+  _PeintreBoussole(this.routes, this.c);
 
   final List<(double?, bool)> routes;
   final CouleursVitesseCap c;
-  final bool nuit;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -133,26 +130,16 @@ class _PeintreBoussole extends CustomPainter {
       return centre + Offset(sin(a), -cos(a)) * rayon * k;
     }
 
+    // Bord fin, de la même épaisseur que celui du disque (D-345).
     canvas.drawCircle(centre, 146 * k, Paint()..color = c.bord);
-    canvas.drawCircle(centre, 134 * k, Paint()..color = c.cadran);
-    if (nuit) {
-      canvas.drawCircle(
-        centre,
-        134 * k,
-        Paint()
-          ..color = c.bord
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2 * k,
-      );
-    }
-
+    canvas.drawCircle(centre, 143 * k, Paint()..color = c.cadran);
     final trait = Paint()..color = c.graduations;
     for (var a = 0; a < 360; a += 5) {
       final long = a % 10 == 0;
       trait.strokeWidth = (long ? 1.6 : 1) * k;
       canvas.drawLine(
-        point(a * 1.0, 133),
-        point(a * 1.0, long ? 122 : 127),
+        point(a * 1.0, 142),
+        point(a * 1.0, long ? 131 : 136),
         trait,
       );
     }
@@ -181,11 +168,11 @@ class _PeintreBoussole extends CustomPainter {
 
     for (var a = 30; a < 360; a += 30) {
       if (a % 90 == 0) continue;
-      texte('$a', point(a * 1.0, 112), 11, c.graduations);
+      texte('$a', point(a * 1.0, 120), 12, c.graduations);
     }
     const lettres = {'N': 0.0, 'E': 90.0, 'S': 180.0, 'W': 270.0};
     lettres.forEach(
-      (l, a) => texte(l, point(a, 111), 19, c.lettres, serif: true),
+      (l, a) => texte(l, point(a, 118), 20, c.lettres, serif: true),
     );
 
     for (final (route, bordee) in routes) {
@@ -193,7 +180,7 @@ class _PeintreBoussole extends CustomPainter {
       final a = route * pi / 180;
       final dir = Offset(sin(a), -cos(a));
       final cote = Offset(cos(a), sin(a));
-      final pointe = centre + dir * 133 * k;
+      final pointe = centre + dir * 142 * k;
       final base = centre + dir * 92 * k;
       canvas.drawPath(
         Path()
@@ -323,12 +310,16 @@ class _PeintreGraphe extends CustomPainter {
     }
 
     final duree = fin.difference(debut).inMilliseconds;
-    for (final h in graduations) {
-      final xx = x(h.difference(debut).inMilliseconds / duree);
-      if (xx - x0 < 18 || x1 - xx < 18) continue;
+    final reperes = [
+      for (final h in graduations)
+        (h, x(h.difference(debut).inMilliseconds / duree)),
+    ];
+    for (final (_, xx) in reperes) {
       for (var yy = yHaut; yy < y0; yy += 5) {
         canvas.drawLine(Offset(xx, yy), Offset(xx, min(yy + 2, y0)), grille);
       }
+    }
+    for (final (h, xx) in etiquettesHeures(reperes, x0, x1)) {
       texte(heureMinute(h), Offset(xx, y0 + _bas / 2), centre: true);
     }
 
@@ -376,4 +367,19 @@ class _PeintreGraphe extends CustomPainter {
 
   @override
   bool shouldRepaint(_PeintreGraphe old) => true;
+}
+
+/// Places des heures sous l'axe du temps, entre [gauche] et [droite] : une
+/// heure coupée par un bord est retirée s'il en reste au moins 5, sinon
+/// écrite juste à côté de son trait (D-345).
+List<(DateTime, double)> etiquettesHeures(
+  List<(DateTime, double)> reperes,
+  double gauche,
+  double droite,
+) {
+  final mini = gauche + 16, maxi = droite - 8;
+  final l = [...reperes];
+  if (l.length > 5 && l.first.$2 < mini) l.removeAt(0);
+  if (l.length > 5 && l.last.$2 > maxi) l.removeLast();
+  return [for (final (h, x) in l) (h, x.clamp(mini, maxi))];
 }

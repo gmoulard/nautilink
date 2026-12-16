@@ -87,10 +87,8 @@ class DepotReel extends Depot {
       },
       pas: pasVerification == null ? null : const Duration(minutes: 2),
     );
-    // SMS de position automatique (RG-SMS-03) ; navigation en cours retenue
-    // pour la notification après un redémarrage (RG-NAV-12).
-    conduite.surPositionAutomatique = (n, e) =>
-        unawaited(sms.positionAutomatique(n, e, defaut: parametres));
+    // Navigation en cours retenue pour la notification après un redémarrage
+    // (RG-NAV-12).
     conduite.surEnCours = (v) => unawaited(session.marquerNavigationEnCours(v));
     achats?.surOuvert = () => unawaited(actualiser());
     // Jeton push renouvelé : remis au serveur.
@@ -485,7 +483,6 @@ class DepotReel extends Depot {
     String? destination,
     PositionGps? destinationPosition,
     int? personnesABord,
-    int? frequenceMinutes,
     List<Map<String, Object?>>? casesAmis,
   }) async {
     final ajoutes = await conduite.changerParametres(
@@ -493,7 +490,6 @@ class DepotReel extends Depot {
       destination: destination,
       destinationPosition: destinationPosition,
       personnesABord: personnesABord,
-      frequenceMinutes: frequenceMinutes,
       casesAmis: casesAmis,
     );
     final n = conduite.enCours;
@@ -622,7 +618,7 @@ class DepotReel extends Depot {
 
   /// « Reprendre la dernière navigation » (RG-NAV-12) : la navigation gardée
   /// sur le téléphone ; sinon celle que le serveur dit en cours, relue sur le
-  /// serveur (fréquence, personnes à bord) ou, hors connexion, d'après la
+  /// serveur (personnes à bord) ou, hors connexion, d'après la
   /// dernière liste reçue (D-140). Vide s'il n'y en a pas.
   /// [automatiques] faux : le téléphone la rejoint seulement, sans en
   /// envoyer les positions automatiques ni la fin (RG-NAV-39, D-184).
@@ -648,10 +644,6 @@ class DepotReel extends Depot {
         bateauId: r.bateauId ?? '',
         bateauNom: r.bateauNom ?? '',
         debut: r.debut,
-        frequenceMinutes:
-            (detail['frequenceMinutes'] as num?)?.toInt() ??
-            _parametres?.frequenceParDefaut ??
-            60,
         personnesABord:
             (detail['personnesABord'] as num?)?.toInt() ??
             session.dernierNombrePersonnes,
@@ -885,7 +877,6 @@ class DepotReel extends Depot {
   /// serveur le refusera, et le refus sera affiché (D-140).
   Future<NavigationLocale> demarrer({
     required BateauNl bateau,
-    required int frequenceMinutes,
     required int personnesABord,
     required List<String> personnesAlertees,
     List<String>? personnesSms,
@@ -913,7 +904,6 @@ class DepotReel extends Depot {
     }
     final n = await conduite.demarrer(
       bateau: bateau,
-      frequenceMinutes: frequenceMinutes,
       personnesABord: personnesABord,
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,

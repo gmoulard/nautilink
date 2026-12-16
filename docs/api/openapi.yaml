@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.29
+  version: 0.2.30
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -66,10 +66,10 @@ x-traitements:
     description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du navigateur ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
     x-regles: [RG-NOT-01, RG-NOT-02, RG-NOT-03, RG-NOT-05, RG-NOT-08, RG-SOS-06, RG-SOS-15, RG-SOS-17, RG-SOS-18, RG-SOS-21, RG-PRM-04, RG-PAR-04]
   - nom: 'Notifications push des amis'
-    description: 'APNs (iPhone) et FCM (Android) — SOS, début, fin, nouvelle photo, alerte de retard (type `retard`, non désactivable comme le SOS, D-218). La notification « position en retard » (type `position_en_retard`, deux fois la fréquence, D-84) n''est plus envoyée depuis l''API 0.2.12.'
+    description: 'APNs (iPhone) et FCM (Android) — SOS, début, fin, nouvelle photo, alerte de retard et sa fin (type `retard`, non désactivable comme le SOS, D-218, D-343). La notification « position en retard » (type `position_en_retard`, deux fois la fréquence, D-84) n''est plus envoyée depuis l''API 0.2.12.'
     x-regles: [RG-IOS-06, RG-AND-08, RG-NOT-02, RG-NOT-09]
   - nom: 'Alerte de retard'
-    description: 'Chaque minute : navigation en cours (ni terminée, ni close automatiquement) sans position reçue 10 minutes après l''échéance, heure de réception de la dernière position avec coordonnées (au début, celle du début) plus la fréquence en vigueur ; une position « GPS non disponible » ne compte pas. Une seule alerte jusqu''à la position suivante : e-mail aux amis cochés « E-mail » (destinataires de l''e-mail SOS), procédure à suivre en tête, copie au navigateur, notification push `retard` aux amis qui suivent la navigation.'
+    description: 'Chaque minute : navigation en cours (ni terminée, ni close automatiquement) sans position reçue depuis 1 heure (D-343, avant l''API 0.2.30 : 10 minutes après l''échéance), comptée depuis la réception de la dernière position avec coordonnées (au début, celle du début) ; une position « GPS non disponible » ne compte pas. Une seule alerte jusqu''à la position suivante, qui envoie la fin d''alerte par les mêmes moyens, comme la fin de la navigation : e-mail aux amis cochés « E-mail » (destinataires de l''e-mail SOS), procédure à suivre en tête, copie au navigateur, notification push `retard` aux amis qui suivent la navigation.'
     x-regles: [RG-NOT-09, RG-SOS-07, RG-SOS-17, RG-NOT-03, RG-NOT-08]
   - nom: 'Purge de la corbeille'
     description: 'Suppression définitive 30 jours après le passage dans la corbeille, avec le journal de bord, les positions et les fichiers ; les alertes SOS restent dans l''historique du bateau ; les accès de périmètre navigation sur elle sont retirés (RG-PAR-10).'
@@ -1175,7 +1175,7 @@ paths:
     patch:
       tags: [Navigations]
       summary: '« Paramètres navigation » : changer en cours de navigation le bateau, la destination, les personnes à bord, la fréquence et les personnes alertées (navigateur seulement). Ajouté par l''API 0.2.13.'
-      description: 'Seuls les champs envoyés changent ; les valeurs se lisent dans `GET /v1/navigations/{navigationId}` (`fiche`, `destination`, `personnesABord`, `frequenceMinutes`, `casesAmis`), que les autres téléphones de la navigation relisent. Chaque valeur changée est inscrite dans le journal de bord (événement `parametres`, « ancienne → nouvelle »), sans e-mail ni SMS ; les paramètres initiaux y sont inscrits au démarrage. Bateau : parmi ceux du navigateur, accepté même si le nouveau bateau a déjà une navigation en cours (RG-NAV-03) ; la navigation prend le numéro suivant du nouveau bateau ; le bateau associé au téléphone ne change pas. Personnes à bord : de 1 à 100. Fréquence : celle de RG-NAV-05, valable pour les positions automatiques suivantes et l''alerte de retard. Personnes alertées : `casesAmis` (et `personnesAlertees`, comme au démarrage) ; un ami qui entre dans les destinataires de l''e-mail de début le reçoit, avec la position actuelle, copie au navigateur. Navigation terminée : `navigation_terminee` (la page ou l''écran « Modification » s''en charge, RG-NAV-22).'
+      description: 'Seuls les champs envoyés changent ; les valeurs se lisent dans `GET /v1/navigations/{navigationId}` (`fiche`, `destination`, `personnesABord`, `frequenceMinutes`, `casesAmis`), que les autres téléphones de la navigation relisent. Chaque valeur changée est inscrite dans le journal de bord (événement `parametres`, « ancienne → nouvelle »), sans e-mail ni SMS ; les paramètres initiaux y sont inscrits au démarrage. Bateau : parmi ceux du navigateur, accepté même si le nouveau bateau a déjà une navigation en cours (RG-NAV-03) ; la navigation prend le numéro suivant du nouveau bateau ; le bateau associé au téléphone ne change pas. Personnes à bord : de 1 à 100. Fréquence : plus de choix depuis l''API 0.2.30 (D-342), voir `FrequenceMinutes`. Personnes alertées : `casesAmis` (et `personnesAlertees`, comme au démarrage) ; un ami qui entre dans les destinataires de l''e-mail de début le reçoit, avec la position actuelle, copie au navigateur. Navigation terminée : `navigation_terminee` (la page ou l''écran « Modification » s''en charge, RG-NAV-22).'
       x-regles: [RG-NAV-42, RG-NAV-03, RG-NAV-22, RG-NAV-25, RG-NAV-27, RG-NAV-40, RG-NAV-34, RG-NOT-09, RG-JRN-06]
       requestBody:
         required: true
@@ -2174,8 +2174,8 @@ components:
 
     FrequenceMinutes:
       type: integer
-      enum: [1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400]
-      description: 'RG-NAV-05. 1 minute (API 0.2.3, D-197) est retirée depuis l''API 0.2.25 (D-310) : encore acceptée des anciennes versions de l''application, elle est enregistrée et rendue comme 15 minutes.'
+      minimum: 0
+      description: 'RG-NAV-05 : 5 minutes pour toutes les navigations depuis l''API 0.2.30 (D-342). Les autres valeurs restent acceptées des anciennes versions de l''application : sous 15, 5 est enregistré et rendu ; au-dessus de 30, 30. `frequenceParDefaut` est toujours 5, une autre valeur envoyée est sans effet.'
 
     Parametres:
       type: object
@@ -2247,7 +2247,7 @@ components:
 
     DemarrageNavigation:
       type: object
-      required: [bateauId, appareilId, frequenceMinutes, personnesABord, debut]
+      required: [bateauId, appareilId, personnesABord, debut]
       properties:
         bateauId: {type: string, format: uuid}
         appareilId: {type: string, format: uuid, description: 'Téléphone associé au bateau (RG-BAT-02) ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}

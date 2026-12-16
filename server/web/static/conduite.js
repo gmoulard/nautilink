@@ -553,10 +553,7 @@
       var valeurVitesse = document.getElementById("vitesse-valeur");
       var valeurRoute = document.getElementById("route-valeur");
       var etat = document.getElementById("vitesse-etat");
-      var nuit = document.getElementById("vitesse-nuit");
       var retour = document.getElementById("vitesse-retour");
-      var lune = nuit.querySelector("path").getAttribute("d");
-      var soleil = "M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4";
       var suivi = null, horloge = null, verrou = null, avant = null, f = null;
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
@@ -628,7 +625,7 @@
         var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD).toFixed(1);
         valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
         valeurRoute.textContent = f.route
-          ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) + "°" : "—";
+          ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) : "—";
       }
 
       function garderAllume() {
@@ -682,14 +679,6 @@
         if (avant && avant.focus) { avant.focus(); }
       }
 
-      nuit.addEventListener("click", function () {
-        var oui = ecranVitesse.classList.toggle("nuit");
-        nuit.setAttribute("aria-pressed", String(oui));
-        var libelle = oui ? tr("Mode jour", "Day mode") : tr("Mode nuit", "Night mode");
-        nuit.setAttribute("aria-label", libelle);
-        nuit.title = libelle;
-        nuit.querySelector("path").setAttribute("d", oui ? soleil : lune);
-      });
       retour.addEventListener("click", fermer);
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }
@@ -700,7 +689,7 @@
   }
 
   var auto = document.getElementById("positions-auto");
-  var minutes =auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
+  var minutes = auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
   if (!auto || !window.fetch || !window.URLSearchParams || !(minutes > 0)) {
     return;
   }
@@ -740,20 +729,4 @@
   }
 
   minuterie = window.setInterval(envoyer, minutes * 60000);
-
-  // Fréquence changée par « Paramètres navigation », ici ou sur un autre
-  // support (RG-NAV-42, D-220) : reprise par static/navigation.js à la mise
-  // à jour en direct ; les positions suivantes partent à la nouvelle.
-  auto.addEventListener("frequence", function () {
-    var m = parseInt(auto.getAttribute("data-frequence"), 10);
-    if (!(m > 0) || m === minutes) { return; }
-    minutes = m;
-    window.clearInterval(minuterie);
-    minuterie = window.setInterval(envoyer, minutes * 60000);
-    var h = m % 1440 === 0 ? m / 1440 + (m === 1440 ? tr(" jour", " day") : tr(" jours", " days"))
-      : m % 60 === 0 ? m / 60 + (m === 60 ? tr(" heure", " hour") : tr(" heures", " hours"))
-      : m + (m === 1 ? " minute" : " minutes");
-    texte = texte.replace(/\([^)]*\)/, "(" + h + ")");
-    annoncer(tr("Fréquence changée : ", "Frequency changed: ") + h + ".");
-  });
 }());

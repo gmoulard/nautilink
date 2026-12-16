@@ -96,18 +96,15 @@ class HistoriqueVitesse {
     return morceaux;
   }
 
-  /// Heures rondes à écrire sous l'axe du temps entre [debut] et [fin] :
-  /// toutes les 5 minutes jusqu'à 20 minutes affichées, 10 jusqu'à une
-  /// heure, 15 jusqu'à une heure et demie, 30 au-delà.
+  /// Pas possibles entre deux heures écrites, en minutes.
+  static const _pas = [20, 15, 10, 5, 3, 2, 1];
+
+  /// Heures rondes à écrire sous l'axe du temps entre [debut] et [fin]
+  /// (D-345) : au moins 5, au plus 8, au plus grand pas qui le permet. Avant
+  /// 5 minutes affichées, une par minute ronde passée.
   static List<DateTime> graduations(DateTime debut, DateTime fin) {
     final minutes = fin.difference(debut).inSeconds / 60;
-    final pas = minutes <= 20
-        ? 5
-        : minutes <= 60
-        ? 10
-        : minutes <= 90
-        ? 15
-        : 30;
+    final pas = _pas.firstWhere((p) => minutes >= 5 * p, orElse: () => 1);
     final premiere = DateTime(
       debut.year,
       debut.month,
@@ -123,7 +120,9 @@ class HistoriqueVitesse {
     ) {
       if (!h.isBefore(debut)) resultat.add(h);
     }
-    return resultat;
+    // Trop serrées : une sur deux.
+    if (resultat.length < 9) return resultat;
+    return [for (var i = 0; i < resultat.length; i += 2) resultat[i]];
   }
 }
 

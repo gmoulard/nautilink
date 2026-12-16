@@ -451,6 +451,140 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
   );
 }
 
+/// Rouge du mode nuit : lisible dans le noir sans éblouir.
+const rougeNuit = Color(0xFFE00000);
+
+/// Rouge sombre des traits et des cadres du mode nuit.
+const _traitNuit = Color(0xFF7A0000);
+
+/// Vrai si [context] est affiché avec [themeNuit].
+bool estNuit(BuildContext context) =>
+    Theme.of(context).scaffoldBackgroundColor == Colors.black;
+
+/// Couleur des icônes turquoise, rouge en mode nuit.
+Color couleurIcone(BuildContext context) =>
+    estNuit(context) ? rougeNuit : NlColors.teal;
+
+/// Thème du mode nuit de l'écran de navigation (RG-NAV-46, D-344) : fond
+/// noir, textes et bords rouges, rien de blanc ni de clair (D-328).
+final ThemeData themeNuit = _themeNuit();
+
+ThemeData _themeNuit() {
+  final t = nlTheme(Brightness.dark, reel: true);
+  const noir = Colors.black;
+  const bord = BorderSide(color: _traitNuit);
+  ButtonStyle bouton(ButtonStyle? s) =>
+      (s ?? const ButtonStyle()).copyWith(
+        backgroundColor: const WidgetStatePropertyAll(noir),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (e) => e.contains(WidgetState.disabled) ? _traitNuit : rougeNuit,
+        ),
+        side: WidgetStateProperty.resolveWith(
+          (e) => BorderSide(
+            color: e.contains(WidgetState.disabled) ? _traitNuit : rougeNuit,
+          ),
+        ),
+        elevation: const WidgetStatePropertyAll(0),
+      );
+  OutlineInputBorder cadre(Color c) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(22),
+    borderSide: BorderSide(color: c),
+  );
+  const texteChamp = TextStyle(
+    fontFamily: kFont,
+    color: rougeNuit,
+    backgroundColor: noir,
+  );
+  return t.copyWith(
+    scaffoldBackgroundColor: noir,
+    canvasColor: noir,
+    dividerColor: _traitNuit,
+    iconTheme: const IconThemeData(color: rougeNuit),
+    colorScheme: t.colorScheme.copyWith(
+      primary: rougeNuit,
+      onPrimary: noir,
+      primaryContainer: noir,
+      onPrimaryContainer: rougeNuit,
+      secondary: rougeNuit,
+      onSecondary: noir,
+      secondaryContainer: noir,
+      onSecondaryContainer: rougeNuit,
+      tertiary: rougeNuit,
+      onTertiary: noir,
+      error: rougeNuit,
+      onError: noir,
+      surface: noir,
+      surfaceContainerLowest: noir,
+      surfaceContainerLow: noir,
+      surfaceContainer: noir,
+      surfaceContainerHigh: noir,
+      surfaceContainerHighest: noir,
+      onSurface: rougeNuit,
+      onSurfaceVariant: rougeNuit,
+      outline: _traitNuit,
+      outlineVariant: _traitNuit,
+      inverseSurface: noir,
+      onInverseSurface: rougeNuit,
+      inversePrimary: rougeNuit,
+    ),
+    textTheme: t.textTheme.apply(
+      bodyColor: rougeNuit,
+      displayColor: rougeNuit,
+    ),
+    appBarTheme: t.appBarTheme.copyWith(
+      backgroundColor: noir,
+      foregroundColor: rougeNuit,
+      titleTextStyle: displayStyle(18, color: rougeNuit),
+      shape: const Border(bottom: bord),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: bouton(t.filledButtonTheme.style),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: bouton(t.outlinedButtonTheme.style),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: t.textButtonTheme.style!.copyWith(
+        foregroundColor: const WidgetStatePropertyAll(rougeNuit),
+      ),
+    ),
+    cardTheme: t.cardTheme.copyWith(
+      color: noir,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: bord,
+      ),
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: rougeNuit,
+      textColor: rougeNuit,
+    ),
+    dialogTheme: t.dialogTheme.copyWith(
+      backgroundColor: noir,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: bord,
+      ),
+    ),
+    bottomSheetTheme: t.bottomSheetTheme.copyWith(backgroundColor: noir),
+    snackBarTheme: t.snackBarTheme.copyWith(
+      backgroundColor: noir,
+      contentTextStyle: const TextStyle(fontFamily: kFont, color: rougeNuit),
+      shape: const StadiumBorder(side: bord),
+    ),
+    inputDecorationTheme: t.inputDecorationTheme.copyWith(
+      fillColor: noir,
+      labelStyle: texteChamp,
+      floatingLabelStyle: texteChamp,
+      hintStyle: const TextStyle(fontFamily: kFont, color: _traitNuit),
+      border: cadre(_traitNuit),
+      enabledBorder: cadre(_traitNuit),
+      focusedBorder: cadre(rougeNuit),
+    ),
+  );
+}
+
 /// Fond des écrans (§15) : dégradé ciel et vagues en bas, derrière le contenu.
 /// Garde son ancien nom (décor « Radar de pluie » jusqu'à D-157).
 class RadarBackground extends StatelessWidget {
@@ -739,7 +873,8 @@ class _BoutonRouge extends StatelessWidget {
       return FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: theme.colorScheme.error,
-          foregroundColor: NlColors.white,
+          // Mode nuit : fond rouge, texte noir, rien de blanc (D-344).
+          foregroundColor: estNuit(context) ? Colors.black : NlColors.white,
           minimumSize: const Size.fromHeight(72),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           shape: RoundedRectangleBorder(
@@ -803,20 +938,24 @@ class CarteErreur extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: NlColors.white,
-    shape: RoundedRectangleBorder(
-      side: const BorderSide(color: NlColors.alert, width: 2),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: ListTileTheme.merge(
-      textColor: const Color(0xFF000000),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: Color(0xFF000000)),
-        child: child,
+  Widget build(BuildContext context) {
+    final nuit = estNuit(context); // noir et rouge (D-344)
+    final texte = nuit ? rougeNuit : const Color(0xFF000000);
+    return Card(
+      color: nuit ? Colors.black : NlColors.white,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: NlColors.alert, width: 2),
+        borderRadius: BorderRadius.circular(12),
       ),
-    ),
-  );
+      child: ListTileTheme.merge(
+        textColor: texte,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: texte),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 /// Version, build et commit de l'application (D-128, docs/09-versions.md),

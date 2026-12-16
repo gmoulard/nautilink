@@ -468,6 +468,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-5.78**: Demande du 2026-12-15 (conversation, [D-340](../07-decisions.md#d-340), [RG-NAV-44](../02-regles-metier.md#rg-nav-44)) : plus de vitesse maximale dans « Vitesse & cap ». Dépend de : aucune.
   - Critères d'acceptation : vitesse de plus de 25 nœuds affichée sur un téléphone.
   - Fait (2026-12-15) : application 0.6.8, `app/lib/reel/filtre_vitesse.dart`, essais dans `app/test/vitesse_cap_test.dart`.
+- [~] **TODO-5.79**: Demande du 2026-12-16 (conversation, [D-342](../07-decisions.md#d-342), [D-343](../07-decisions.md#d-343), [D-344](../07-decisions.md#d-344), [D-345](../07-decisions.md#d-345), [RG-NAV-05](../02-regles-metier.md#rg-nav-05), [RG-NOT-09](../02-regles-metier.md#rg-not-09), [RG-NAV-46](../02-regles-metier.md#rg-nav-46), [RG-NAV-44](../02-regles-metier.md#rg-nav-44)) : positions automatiques toutes les 5 minutes sans choix, alerte après 1 heure sans nouvelles et fin d'alerte, mode nuit de l'écran de navigation, boussole au bord fin et sans « ° », au moins 5 heures sous le graphe de vitesse. Dépend de : aucune.
+  - Critères d'acceptation : TS-NAV-05, TS-NAV-51, TS-NOT-07 et TS-NOT-13 constatés sur un téléphone et en production.
+  - Fait (2026-12-16) : serveur 0.2.100 (API 0.2.30), `server/retard.go`, migration 42, `server/web/static/nuit.js` ; application 0.6.9, `app/lib/screens/mode_nuit.dart`, `themeNuit` de `app/lib/theme.dart`, `app/lib/reel/historique_vitesse.dart`.
 
 ## 6. Étape 3 — Application web
 

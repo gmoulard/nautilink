@@ -26,10 +26,10 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 	if positionWeb(formulaireEssai(url.Values{"latitude": {""}}), h) != nil {
 		t.Error("sans position : position non nulle")
 	}
-	r = formulaireEssai(url.Values{"bateauId": {"b1"}, "frequence": {"30"}, "personnesABord": {"3"}, "destination": {" Glénan "},
+	r = formulaireEssai(url.Values{"bateauId": {"b1"}, "personnesABord": {"3"}, "destination": {" Glénan "},
 		"chefDeBord": {"Paul"}, "email": {"11111111-0000-4000-8000-000000000001", "pas-un-uuid", "11111111-0000-4000-8000-000000000001"}})
 	d := demarrageWeb(r, "Paul", h)
-	if !d.web || d.BateauID != "b1" || d.FrequenceMinutes != 30 || d.PersonnesABord != 3 || d.Destination.Texte != "Glénan" ||
+	if !d.web || d.BateauID != "b1" || d.FrequenceMinutes != 5 || d.PersonnesABord != 3 || d.Destination.Texte != "Glénan" ||
 		d.ChefDeBord != nil || len(*d.PersonnesAlertees) != 1 || d.Debut.Type != "debut" || d.Debut.Origine != "web" || d.Debut.Position != nil {
 		t.Errorf("demarrageWeb : %+v", d)
 	}
@@ -47,11 +47,11 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 // RG-SOS-14, RG-ECO-04) et formulaires de conduite (RG-WEB-05, RG-JRN-11).
 func TestRenduDemarrage(t *testing.T) {
 	dd := donneesDemarrage{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}, {ID: "b2", Nom: "Mistral"}}, BateauID: "b2",
-		Frequences: []optionFrequence{{30, "30 minutes", false}, {60, "1 heure", true}}, PersonnesABord: 2, ChefDeBord: "Paul",
+		PersonnesABord: 2, ChefDeBord: "Paul",
 		Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Sos: true, Cochee: true, SansEmail: true}}}
 	page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd})
 	for _, attendu := range []string{"<h1>Démarrer navigation</h1>", `class="avec-position"`, `name="latitude"`, `name="decalage"`,
-		`<option value="b2" selected>Mistral`, `<option value="60" selected>1 heure`, `value="Paul"`, `name="personnesABord"`,
+		`<option value="b2" selected>Mistral`, `value="Paul"`, `name="personnesABord"`,
 		`value="c2" checked data-sos`, "aucune adresse connue", `id="sans-sos" hidden`, "<summary>Ajouter un ami</summary>", "Amis alertés</h2>",
 		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "Aucun SMS ne part",
 		"tant que la page de la navigation reste ouverte", ">Début de navigation</button>", "/nautilink/static/conduite.js"} {
@@ -155,14 +155,14 @@ func TestDemarrageWeb(t *testing.T) {
 	if strings.Count(page, `name="email"`) != 2 { // les deux amis
 		t.Fatalf("écran de démarrage : personnes alertées : %s", page)
 	}
-	rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": bateau, "frequence": "30", "personnesABord": "3",
+	rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": bateau, "personnesABord": "3",
 		"chefDeBord": "Paul", "destination": "Glénan", "email": marc, "latitude": "47.7", "longitude": "-3.36", "precision": "15", "decalage": "60"})
 	if rec.Code != 303 || !strings.HasSuffix(rec.Header().Get("Location"), "?ok=demarree") {
 		t.Fatalf("démarrage : %d %s", rec.Code, rec.Body.String())
 	}
 	id := strings.TrimSuffix(strings.TrimPrefix(rec.Header().Get("Location"), "/nautilink/navigations/"), "?ok=demarree")
 	_, n := e.appel("GET", "/navigations/"+id, nav, nil)
-	if n["etat"] != "en_cours" || n["chefDeBord"] != "Paul" || n["personnesABord"] != 3.0 || n["frequenceMinutes"] != 30.0 || n["nom"] != "Alizé — Glénan" {
+	if n["etat"] != "en_cours" || n["chefDeBord"] != "Paul" || n["personnesABord"] != 3.0 || n["frequenceMinutes"] != 5.0 || n["nom"] != "Alizé — Glénan" {
 		t.Fatalf("navigation démarrée : %v", n)
 	}
 	if e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND appareil_id IS NULL AND decalage_minutes = 60 AND personnes_alertees = ARRAY[$2::uuid]", id, marc) != 1 {
@@ -172,7 +172,7 @@ func TestDemarrageWeb(t *testing.T) {
 		t.Fatal("début sans la position du navigateur Internet")
 	}
 	// Un bateau, une navigation en cours (RG-NAV-03).
-	if rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": bateau, "frequence": "30", "personnesABord": "1"}); rec.Code != 409 ||
+	if rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": bateau, "personnesABord": "1"}); rec.Code != 409 ||
 		!strings.Contains(rec.Body.String(), "déjà en cours") {
 		t.Fatalf("second démarrage : %d", rec.Code)
 	}
@@ -314,8 +314,7 @@ func TestAjoutAmiAuDemarrageWeb(t *testing.T) {
 	e.marin("nav@exemple.org", "Paul", "Alizé")
 	web := e.webConnecte("nav@exemple.org")
 	// Ni téléphone ni e-mail : refus affiché sur la page, saisie gardée.
-	rec := web.envoyer("POST", "/nautilink/demarrer/ami", map[string]string{"destination": "Groix", "frequence": "30",
-		"personnesABord": "3", "nouvelAmiNom": "Zoé"})
+	rec := web.envoyer("POST", "/nautilink/demarrer/ami", map[string]string{"destination": "Groix", "personnesABord": "3", "nouvelAmiNom": "Zoé"})
 	page := rec.Body.String()
 	if rec.Code != 422 || !strings.Contains(page, `<details class="ajout-ami" id="ajout-ami" open>`) || !strings.Contains(page, `value="Zoé"`) ||
 		!strings.Contains(page, `value="Groix"`) || !strings.Contains(page, `role="alert"`) {
@@ -324,14 +323,13 @@ func TestAjoutAmiAuDemarrageWeb(t *testing.T) {
 	if n := e.compter("SELECT count(*) FROM contacts"); n != 0 {
 		t.Fatalf("ami créé malgré le refus : %d", n)
 	}
-	rec = web.envoyer("POST", "/nautilink/demarrer/ami", map[string]string{"destination": "Groix", "frequence": "30",
-		"personnesABord": "3", "nouvelAmiNom": "Léa", "nouvelAmiEmail": "lea@exemple.org"})
+	rec = web.envoyer("POST", "/nautilink/demarrer/ami", map[string]string{"destination": "Groix", "personnesABord": "3", "nouvelAmiNom": "Léa", "nouvelAmiEmail": "lea@exemple.org"})
 	page = rec.Body.String()
 	var id string
 	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT id FROM contacts WHERE nom = 'Léa' AND invite").Scan(&id); err != nil {
 		t.Fatalf("ami non créé : %v", err)
 	}
-	for _, attendu := range []string{"Ami ajouté et coché : Léa.", `value="` + id + `" checked`, `value="Groix"`, `<option value="30" selected>`,
+	for _, attendu := range []string{"Ami ajouté et coché : Léa.", `value="` + id + `" checked`, `value="Groix"`,
 		`<details class="ajout-ami" id="ajout-ami" >`} {
 		if rec.Code != 200 || !strings.Contains(page, attendu) {
 			t.Fatalf("après l'ajout : %d, %q absent de %s", rec.Code, attendu, page)

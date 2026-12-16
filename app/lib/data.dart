@@ -178,8 +178,11 @@ String fmtDate(AppLocalizations l, DateTime t) =>
 String fmtTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-/// Fréquences possibles, en minutes (RG-NAV-05).
-/// Fréquences d'envoi automatique (RG-NAV-05 ; 1 minute retirée : D-310).
+/// Minutes entre deux positions automatiques de la vraie application, la
+/// même pour toutes les navigations (RG-NAV-05, D-342).
+const frequenceAutomatique = 5;
+
+/// Fréquences de la démonstration, figée (D-144).
 const frequencies = [15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400];
 
 String frequencyLabel(AppLocalizations l, int minutes) => minutes % 1440 == 0

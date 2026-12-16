@@ -30,7 +30,7 @@ class PiedDePage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Vagues au-dessus du pied de page (D-157, §15).
-            const Vagues(),
+            if (!estNuit(context)) const Vagues(),
             TextButton.icon(
               key: const Key('footer-memo'),
               icon: const Icon(Icons.health_and_safety_outlined),

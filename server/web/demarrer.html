@@ -23,8 +23,6 @@
 <select id="bateauId" name="bateauId" required>{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>{{end}}
 <label for="destination">{{t "Destination (facultative)"}}</label>
 <div class="champ-cible"><input id="destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">{{template "cible-destination" "destination"}}</div>
-<label for="frequence">{{t "Fréquence des positions"}}</label>
-<select id="frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select>
 <div class="grille">
 <div><label for="personnesABord">{{t "Personnes à bord"}}</label>
 <input id="personnesABord" name="personnesABord" type="number" min="1" max="999" required value="{{.PersonnesABord}}"></div>
@@ -60,7 +58,7 @@
 </section>
 <section class="carte" aria-labelledby="titre-position">
 <h2 id="titre-position">{{t "Position et SMS"}}</h2>
-<p class="aide">{{t "Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent à la fréquence choisie tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte."}}</p>
+<p class="aide">{{t "Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent toutes les 5 minutes tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte."}}</p>
 <p class="aide">{{t "Aucun SMS ne part de l'Application web : les réglages des SMS n'ont pas d'effet pour cette navigation."}}</p>
 <p class="aide" data-etat-position aria-live="polite"></p>
 {{if $.Erreur}}<p class="erreur" id="refus-demarrage" role="alert">{{$.Erreur}}</p>{{end}}

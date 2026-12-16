@@ -673,6 +673,19 @@ var migrations = []string{
 		('NOAA OPC Atlantique', 'https://ocean.weather.gov/Atl_tab.php'),
 		('PassageWeather', 'https://www.passageweather.com/'),
 		('PredictWind', 'https://www.predictwind.com/');`,
+	// 42 — RG-NAV-05, RG-NOT-09, D-342, D-343 : une position automatique
+	// toutes les 5 minutes pour tous. Navigations en cours : 5 minutes pour
+	// l'Application web, 30 au plus pour un téléphone, dont l'application
+	// n'est peut-être pas à jour (frequenceAdmise). retard_leve_le : fin de
+	// la dernière alerte de retard annoncée ; les alertes d'avant, suivies
+	// d'une position ou d'une fin, sont tenues pour levées, sans message.
+	`UPDATE parametres SET frequence_par_defaut = 5, version = version + 1, modifie_le = now()
+		WHERE frequence_par_defaut IS NOT NULL AND frequence_par_defaut <> 5;
+	UPDATE navigations SET frequence_minutes = CASE WHEN appareil_id IS NULL THEN 5 ELSE 30 END, version = version + 1, modifiee_le = now()
+		WHERE fin_enregistree IS NULL AND frequence_minutes > CASE WHEN appareil_id IS NULL THEN 5 ELSE 30 END;
+	ALTER TABLE navigations ADD COLUMN retard_leve_le timestamptz;
+	UPDATE navigations n SET retard_leve_le = now() WHERE retard_push_le IS NOT NULL AND (fin_enregistree IS NOT NULL
+		OR EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id AND e.latitude IS NOT NULL AND e.recu_le > n.retard_push_le));`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

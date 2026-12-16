@@ -16,7 +16,6 @@
   <p class="aide">{{t "Quels SMS partent :"}}</p>
   {{with .SmsParType}}
   <label class="case"><input type="checkbox" name="debut" {{if oui .Debut}}checked{{end}}><span>{{t "Début de navigation"}}</span></label>
-  <label class="case"><input type="checkbox" name="positionsAutomatiques" {{if oui .PositionsAutomatiques}}checked{{end}}><span>{{t "Positions automatiques"}}</span></label>
   <label class="case"><input type="checkbox" name="positionsManuelles" {{if oui .PositionsManuelles}}checked{{end}}><span>{{t "Positions envoyées à la main"}}</span></label>
   <label class="case"><input type="checkbox" name="notes" {{if oui .Notes}}checked{{end}}><span>{{t "Notes écrites"}}</span></label>
   <label class="case"><input type="checkbox" name="photos" {{if oui .Photos}}checked{{end}}><span>{{t "Photos"}}</span></label>
@@ -26,12 +25,6 @@
   {{end}}
   <label class="case"><input type="checkbox" name="photoEnMms" {{if oui .PhotoEnMms}}checked{{end}}><span>{{t "Joindre la photo au message (MMS)"}}</span></label>
   <p class="aide">{{t "Les SMS SOS partent toujours, quels que soient ces réglages."}}</p>
-  <h2 style="margin-top:20px">{{t "Positions"}}</h2>
-  <label for="frequence">{{t "Fréquence d'envoi automatique"}}</label>
-  <select id="frequence" name="frequenceParDefaut">
-    {{if not .FrequenceParDefaut}}<option value="" selected>{{t "À choisir"}}</option>{{end}}
-    {{range $.D.Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}
-  </select>
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>

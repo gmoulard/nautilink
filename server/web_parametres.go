@@ -8,16 +8,9 @@ import (
 // Page « Paramètres » (TODO-4.4) : paramètres généraux, les mêmes que sur le
 // téléphone (RG-PRM-01).
 
-type choixFrequence struct {
-	Minutes int
-	Libelle string
-	Choisie bool
-}
-
 type donneesParametres struct {
-	P          parametresJSON
-	Frequences []choixFrequence
-	FondPerso  bool // fond d'écran personnel posé (RG-PRM-08)
+	P         parametresJSON
+	FondPerso bool // fond d'écran personnel posé (RG-PRM-08)
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».
@@ -49,10 +42,6 @@ func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session,
 		return err
 	}
 	donnees := donneesParametres{P: p, FondPerso: d.FondPerso}
-	for _, m := range frequences {
-		donnees.Frequences = append(donnees.Frequences, choixFrequence{m, frequenceDans(d.langue(), m),
-			p.FrequenceParDefaut != nil && *p.FrequenceParDefaut == m})
-	}
 	d.Titre, d.D = "Paramètres", donnees
 	a.rendre(w, "parametres.html", d)
 	return nil
@@ -63,15 +52,8 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/parametres", a.web(true, page))
 	mux.HandleFunc("POST "+c+"/parametres", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		f := formulaireEnChamps(r, map[string]string{"smsActifs": "case", "photoEnMms": "case"})
-		f["smsParType"] = enJSON(formulaireEnChamps(r, map[string]string{"debut": "case", "positionsAutomatiques": "case",
+		f["smsParType"] = enJSON(formulaireEnChamps(r, map[string]string{"debut": "case",
 			"positionsManuelles": "case", "notes": "case", "photos": "case", "notesVocales": "case", "incidents": "case", "fin": "case"}))
-		if v := r.FormValue("frequenceParDefaut"); v != "" {
-			n, err := strconv.Atoi(v)
-			if err != nil {
-				n = -1
-			}
-			f["frequenceParDefaut"] = enJSON(n)
-		}
 		if _, err := a.modifierParametres(r.Context(), s.utilisateur, f); err != nil {
 			if d.Erreur, err = messageErreur(err); err != nil {
 				return err

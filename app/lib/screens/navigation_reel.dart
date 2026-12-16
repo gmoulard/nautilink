@@ -25,6 +25,7 @@ import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'home.dart';
 import 'meteo.dart';
+import 'mode_nuit.dart';
 import 'navigation.dart';
 import 'suivi_reel.dart';
 import 'vitesse_cap.dart';
@@ -53,20 +54,17 @@ List<String> lignesResultat(
 
 /// Explication de l'autorisation d'envoi de SMS, au démarrage d'une
 /// navigation et non au premier SOS (RG-AND-02, étude des autorisations
-/// § 4), quand un ami a un numéro ou que des SMS de positions automatiques
-/// sont prévus ; « Ouvrir les paramètres » mène à la page de l'application
+/// § 4), quand un ami a un numéro ou que le navigateur reçoit la copie
+/// des SMS ; « Ouvrir les paramètres » mène à la page de l'application
 /// dans les paramètres d'Android, sans demande à l'écran, qu'Android bloque
 /// pour une application installée hors Google Play (D-286).
-Future<void> demanderSms(
-  BuildContext context,
-  DepotReel depot, {
-  required bool positionsAutomatiques,
-}) async {
+Future<void> demanderSms(BuildContext context, DepotReel depot) async {
   final canal = depot.canalSms;
   // iPhone : aucune permission à demander (D-303).
   if (!canal.automatique || await canal.autorise()) return;
+  // Amis avec un numéro, ou copie des SMS au navigateur (RG-SMS-08).
   final utile =
-      positionsAutomatiques ||
+      (depot.profil?.telephone?.trim().isNotEmpty ?? false) ||
       depot.contacts.any((c) => c.telephone?.isNotEmpty ?? false);
   if (!utile || !context.mounted) return;
   final l = AppLocalizations.of(context);
@@ -187,7 +185,6 @@ class StartReelScreen extends StatefulWidget {
 
 class _StartReelScreenState extends State<StartReelScreen> {
   int bateau = 0;
-  int? frequence;
   int? personnes;
 
   /// Personnes cochées « E-mail » (alertes du serveur : e-mails et
@@ -244,7 +241,6 @@ class _StartReelScreenState extends State<StartReelScreen> {
 
   static const _typesSms = {
     'debut': SmsType.start,
-    'positionsAutomatiques': SmsType.autoPosition,
     'positionsManuelles': SmsType.manualPosition,
     'notes': SmsType.note,
     'photos': SmsType.photo,
@@ -408,19 +404,11 @@ class _StartReelScreenState extends State<StartReelScreen> {
     try {
       await _expliquerPosition();
       if (!mounted) return;
-      final p = _parametres(depot);
-      await demanderSms(
-        context,
-        depot,
-        positionsAutomatiques:
-            (p?.smsActifs ?? true) &&
-            p?.smsParType['positionsAutomatiques'] != false,
-      );
+      await demanderSms(context, depot);
       if (!mounted) return;
       await proposerBatterie(context, depot);
       final n = await depot.demarrer(
         bateau: await _bateauRenomme(depot),
-        frequenceMinutes: frequence!,
         personnesABord: personnes!,
         personnesAlertees: alertees!.toList(),
         personnesSms: depot.canalSms.disponible ? alerteesSms!.toList() : null,
@@ -516,8 +504,6 @@ class _StartReelScreenState extends State<StartReelScreen> {
     final depot = _depot(context);
     final l = AppLocalizations.of(context);
     final alertables = _alertables(depot);
-    frequence ??= depot.parametres?.frequenceParDefaut ?? 30;
-    if (!frequencies.contains(frequence)) frequence = 30;
     personnes ??= depot.session.dernierNombrePersonnes
         .clamp(1, maxPersonnesABord)
         .toInt();
@@ -652,25 +638,6 @@ class _StartReelScreenState extends State<StartReelScreen> {
                   ],
                   onChanged: (v) => setState(() => personnes = v ?? personnes),
                 ),
-                const SizedBox(height: 16),
-                // RG-NAV-05 : fréquence préremplie par les paramètres généraux,
-                // dans un menu déroulant de ses valeurs (D-215 ; 10 depuis D-310).
-                DropdownButtonFormField<int>(
-                  isExpanded: true,
-                  initialValue: frequence,
-                  decoration: InputDecoration(
-                    labelText: l.autoFrequency,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (final f in frequencies)
-                      DropdownMenuItem(
-                        value: f,
-                        child: Text(frequencyLabel(l, f)),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => frequence = v),
-                ),
                 const SizedBox(height: 20),
                 // TODO-5.13, TODO-5.14 : « Début de navigation » au-dessus des
                 // personnes alertées, puis « Paramètres de cette navigation ».
@@ -795,17 +762,28 @@ class _StartReelScreenState extends State<StartReelScreen> {
 
 /// Écran de navigation en cours (cahier des charges §5.4) de la vraie
 /// application. Aucune carte (RG-NAV-09).
-class NavigationReelScreen extends StatefulWidget {
+class NavigationReelScreen extends StatelessWidget {
   const NavigationReelScreen({super.key, this.resultat});
 
   /// Résultat du démarrage à afficher à l'ouverture (RG-COM-03).
   final (String, List<String>)? resultat;
 
+  /// Le thème de nuit est au-dessus de l'état de l'écran : ses boîtes de
+  /// dialogue le prennent aussi (RG-NAV-46).
   @override
-  State<NavigationReelScreen> createState() => _NavigationReelScreenState();
+  Widget build(BuildContext context) =>
+      ThemeNuit(child: _NavigationReel(resultat: resultat));
 }
 
-class _NavigationReelScreenState extends State<NavigationReelScreen> {
+class _NavigationReel extends StatefulWidget {
+  const _NavigationReel({this.resultat});
+  final (String, List<String>)? resultat;
+
+  @override
+  State<_NavigationReel> createState() => _NavigationReelScreenState();
+}
+
+class _NavigationReelScreenState extends State<_NavigationReel> {
   Timer? ticker;
   bool envoi = false;
   bool propositionOuverte = false;
@@ -1013,7 +991,8 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     if (choix == 'journal') {
       await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => NavigationSuivieScreen(navigationId: n.id),
+          builder: (_) =>
+              ThemeNuit(child: NavigationSuivieScreen(navigationId: n.id)),
         ),
       );
       return;
@@ -1234,7 +1213,9 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
   /// « Météo » (RG-NAV-45) : choix dans la liste commune, puis ouverture.
   Future<void> _meteo(PositionGps? position) async {
     final lien = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => MeteoScreen(position: position)),
+      MaterialPageRoute(
+        builder: (_) => ThemeNuit(child: MeteoScreen(position: position)),
+      ),
     );
     if (lien != null) await ouvrirLien(Uri.parse(lien));
   }
@@ -1364,6 +1345,8 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
+    // Mode nuit resté choisi depuis la dernière ouverture (RG-NAV-46).
+    if (modeNuit.value) unawaited(barresSysteme(true));
     final r = widget.resultat;
     if (r != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1375,6 +1358,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
   @override
   void dispose() {
     ticker?.cancel();
+    if (modeNuit.value) unawaited(barresSysteme(false));
     super.dispose();
   }
 
@@ -1411,7 +1395,10 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
         final refus = n.refus;
         _proposerFin(depot);
         return Scaffold(
-          appBar: AppBar(title: Text(n.bateauNom)),
+          appBar: AppBar(
+            title: Text(n.bateauNom),
+            actions: const [BoutonModeNuit(taille: 44), SizedBox(width: 12)],
+          ),
           body: Column(
             children: [
               const BandeauHorsConnexion(),
@@ -1586,8 +1573,9 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                             label: Text(l.voyageParams),
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) =>
-                                    const ParametresNavigationScreen(),
+                                builder: (_) => const ThemeNuit(
+                                  child: ParametresNavigationScreen(),
+                                ),
                               ),
                             ),
                           ),
@@ -1989,7 +1977,7 @@ class _SosReelScreenState extends State<SosReelScreen> {
     };
     return ListTile(
       dense: true,
-      leading: Icon(icone, color: couleur ?? NlColors.teal),
+      leading: Icon(icone, color: couleur ?? couleurIcone(context)),
       title: Text(s.destinataire.numero),
       subtitle: Text('${s.rang == 2 ? '2/2' : '1/2'} · $etat'),
     );
@@ -2020,7 +2008,7 @@ class _SosReelScreenState extends State<SosReelScreen> {
     }
     Widget ligne(IconData i, String titre, String? detail, {Color? couleur}) =>
         ListTile(
-          leading: Icon(i, color: couleur ?? NlColors.teal),
+          leading: Icon(i, color: couleur ?? couleurIcone(context)),
           title: Text(titre),
           subtitle: detail == null ? null : Text(detail),
         );
@@ -2329,7 +2317,10 @@ class EvenementTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
       trailing: onTap == null ? null : const Icon(Icons.more_vert),
-      leading: Icon(icone, color: enEvidence ? NlColors.alert : NlColors.teal),
+      leading: Icon(
+        icone,
+        color: enEvidence ? NlColors.alert : couleurIcone(context),
+      ),
       title: Text(
         '${fmtTime(e.heure)} · $titre',
         style: TextStyle(
@@ -2389,7 +2380,7 @@ class ChampDestination extends StatelessWidget {
         IconButton(
           key: cibleKey,
           tooltip: l.destinationOnMap,
-          color: NlColors.teal,
+          color: couleurIcone(context),
           icon: const Icon(Icons.gps_fixed),
           onPressed: () async {
             final nom = await Navigator.of(context).push<String>(
@@ -2534,7 +2525,7 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
                 else
                   Icon(
                     etat == _EtatNom.trouve ? Icons.place : Icons.info_outline,
-                    color: NlColors.teal,
+                    color: couleurIcone(context),
                   ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -2559,7 +2550,7 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
 // ------------------------------------------------- paramètres navigation
 
 /// « Paramètres navigation » (RG-NAV-42, D-216) : bateau, destination,
-/// personnes à bord, fréquence et personnes alertées avec leurs cases de la
+/// personnes à bord et personnes alertées avec leurs cases de la
 /// navigation en cours, changés par le serveur ; hors connexion, gardés sur
 /// le téléphone et envoyés au retour (RG-COM-05).
 class ParametresNavigationScreen extends StatefulWidget {
@@ -2574,7 +2565,6 @@ class _ParametresNavigationScreenState
     extends State<ParametresNavigationScreen> {
   String? bateauId;
   int personnes = 1;
-  int frequence = 60;
   final destination = TextEditingController();
 
   /// Destination choisie sur une carte (RG-NAV-04, D-221).
@@ -2592,7 +2582,6 @@ class _ParametresNavigationScreenState
     if (n == null) return;
     bateauId = n.bateauId;
     personnes = n.personnesABord.clamp(1, maxPersonnesABord).toInt();
-    frequence = n.frequenceMinutes;
     destination.text = n.destination ?? '';
     point = n.destinationPosition;
     for (final c in depot.contacts) {
@@ -2617,7 +2606,6 @@ class _ParametresNavigationScreenState
       destination: destination.text,
       destinationPosition: point,
       personnesABord: personnes,
-      frequenceMinutes: frequence,
       casesAmis: NavigationLocale.cases(
         [for (final c in depot.contacts) c.id],
         email: email,
@@ -2644,7 +2632,6 @@ class _ParametresNavigationScreenState
     final amis = depot.contacts;
     final smsCircuit = depot.canalSms.disponible;
     final petit = Theme.of(context).textTheme.bodySmall;
-    if (!frequencies.contains(frequence)) frequence = 60;
     Widget coche(String cle, Set<String> s, String id, bool possible) => Center(
       child: Checkbox(
         key: Key('params-$cle-$id'),
@@ -2701,21 +2688,6 @@ class _ParametresNavigationScreenState
                 DropdownMenuItem(value: i, child: Text('$i')),
             ],
             onChanged: (v) => setState(() => personnes = v ?? personnes),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<int>(
-            key: const Key('params-frequency'),
-            isExpanded: true,
-            initialValue: frequence,
-            decoration: InputDecoration(
-              labelText: l.autoFrequency,
-              border: const OutlineInputBorder(),
-            ),
-            items: [
-              for (final f in frequencies)
-                DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
-            ],
-            onChanged: (v) => setState(() => frequence = v ?? frequence),
           ),
           const SizedBox(height: 20),
           Text(

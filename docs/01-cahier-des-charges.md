@@ -91,7 +91,7 @@ L'accueil donne enfin accès au mémo sécurité en mer du site de présentation
 - nombre de personnes à bord (RG-NAV-27) ;
 - chef de bord, prérempli avec le nom du navigateur (RG-NAV-35, RG-NAV-36) ;
 - « Amis alertés », avec leurs cases « E-mail » et « SMS » cochées, et « Ajouter une personne » (RG-NAV-25, RG-NAV-26) ;
-- fréquence préremplie : de 15 minutes à 10 jours (RG-NAV-05) ;
+- pas de fréquence à choisir : une position automatique toutes les 5 minutes (RG-NAV-05) ;
 - bouton **Début de navigation** (RG-NAV-08), au-dessus des personnes alertées, puis le lien **Paramètres de cette navigation** pour adapter les réglages à cette navigation (RG-NAV-06) ; les personnes alertées viennent dessous, en tableau sans bordure à trois colonnes : nom, « E-mail », « SMS » (TODO-5.14).
 
 Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'explication et les choix possibles (RG-ECO-04).
@@ -108,7 +108,8 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 - **SOS - Mayday** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14), puis l'écran « Que faire maintenant » (RG-SOS-24) ;
 - **PAN - Incident** : bouton rouge à côté de « SOS - Mayday », saisie de l'incident ou de l'avarie (RG-JRN-11) ;
 - **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
-- **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, fréquence, personnes alertées, changés en cours de navigation (RG-NAV-42).
+- **Mode nuit**, bouton rond avec la lune ou le soleil : fond noir, textes rouges (RG-NAV-46).
+- **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, personnes alertées, changés en cours de navigation (RG-NAV-42).
 
 Chaque note, photo et note vocale est enregistrée dans le journal et transmise selon les paramètres de la navigation. Aucune carte n'est affichée (RG-NAV-09).
 

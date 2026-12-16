@@ -11,7 +11,7 @@ import (
 )
 
 // Trace au navigateur (RG-NOT-06, D-159) : un e-mail pour chaque élément
-// reçu de sa navigation, positions automatiques comprises, puis un
+// reçu de sa navigation, sauf les positions automatiques (D-342), puis un
 // récapitulatif avec tout le journal à la fin. Ne se désactive pas ; langue
 // du navigateur (RG-PRM-04).
 

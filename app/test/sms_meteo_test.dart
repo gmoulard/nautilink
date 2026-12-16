@@ -32,7 +32,6 @@ void main() {
     bateauId: 'b1',
     bateauNom: 'Alizé',
     debut: DateTime.utc(2026, 11, 26, 13, 30),
-    frequenceMinutes: 60,
     personnesABord: 2,
     personnesAlertees: const ['c1'],
     rejointe: rejointe,

@@ -159,11 +159,11 @@ func TestPagesAnglaises(t *testing.T) {
 	}
 	b.Reset()
 	if err := pagesDe("en").ExecuteTemplate(&b, "parametres.html", &donneesPage{Base: "/nautilink", Connecte: true, Langue: "en",
-		D: donneesParametres{Frequences: []choixFrequence{{60, frequenceDans("en", 60), true}}}}); err != nil {
+		D: donneesParametres{}}); err != nil {
 		t.Fatal(err)
 	}
 	if p := b.String(); !strings.Contains(p, `action="/nautilink/parametres/langue"`) || !strings.Contains(p, `<option value="en" lang="en" selected>English</option>`) ||
-		!strings.Contains(p, "Language") || !strings.Contains(p, ">1 hour</option>") {
+		!strings.Contains(p, "Language") {
 		t.Fatalf("choix « Langue » de « Paramètres » : %s", p)
 	}
 }

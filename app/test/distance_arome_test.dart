@@ -18,7 +18,6 @@ void main() {
     bateauId: 'b1',
     bateauNom: 'Canette',
     debut: DateTime(2026, 12, 5, 7, 52),
-    frequenceMinutes: 30,
     personnesABord: 2,
     journal: journal,
   );

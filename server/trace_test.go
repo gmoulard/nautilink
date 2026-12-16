@@ -21,6 +21,7 @@ func TestTraceNavigateur(t *testing.T) {
 	}
 	avant := e.courrier.nombre()
 	p := position(uuid(t), t0.Add(30*time.Minute), 2, 47.75, -3.95)
+	p["type"] = "position_manuelle"
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p); code != 201 {
 		t.Fatalf("position : %d", code)
 	}
@@ -30,7 +31,7 @@ func TestTraceNavigateur(t *testing.T) {
 		t.Fatalf("e-mails de trace : %d", e.courrier.nombre()-avant)
 	}
 	trace := e.courrier.dernier(t, "nav@exemple.org")
-	if !strings.Contains(trace, "Position automatique") || !strings.Contains(trace, "47.75000, -3.95000") ||
+	if !strings.Contains(trace, "Position envoyée") || !strings.Contains(trace, "47.75000, -3.95000") ||
 		!strings.Contains(trace, e.lienPublicDe(id)) { // lien public (D-247)
 		t.Fatalf("e-mail de trace : %s", trace)
 	}
@@ -42,7 +43,7 @@ func TestTraceNavigateur(t *testing.T) {
 		t.Fatalf("fin : %d %v", code, r)
 	}
 	recap := e.courrier.dernier(t, "nav@exemple.org")
-	for _, attendu := range []string{"Journal de bord", "Début de navigation", "Position automatique", "Cap au 270", "Fin de navigation", e.lienPublicDe(id)} {
+	for _, attendu := range []string{"Journal de bord", "Début de navigation", "Position envoyée", "Cap au 270", "Fin de navigation", e.lienPublicDe(id)} {
 		if !strings.Contains(recap, attendu) {
 			t.Fatalf("récapitulatif sans « %s » : %s", attendu, recap)
 		}

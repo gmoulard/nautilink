@@ -205,7 +205,7 @@ func TestNotificationsPush(t *testing.T) {
 	if f.nombre("POST /v1/projects/") != 2 || f.nombre("POST /3/device/") != 1 {
 		t.Fatalf("notification de photo : %v", f.requetes)
 	}
-	// Alerte de retard (RG-NOT-09) : aucune position reçue depuis 1 h 05, fréquence 30 minutes ; une seule fois.
+	// Alerte de retard (RG-NOT-09) : aucune position reçue depuis 1 h 05 ; une seule fois.
 	horloge(e, time.Now().Add(65*time.Minute))
 	if err := e.a.alertesDeRetard(t.Context()); err != nil {
 		t.Fatal(err)

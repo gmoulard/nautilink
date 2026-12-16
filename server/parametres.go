@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -18,20 +17,27 @@ import (
 // parametresNouveauCompte : paramètres d'un nouveau compte (RG-PRM-06,
 // D-148, D-154, D-304) : SMS activés, types cochés sauf position à la main,
 // note, photo et note vocale, photo jointe en MMS,
-// fréquence de 1 heure ; insérés avec le compte (CTE « u »).
+// fréquence de 5 minutes, la même pour tous (D-342) ; insérés avec le compte (CTE « u »).
 const parametresNouveauCompte = `INSERT INTO parametres (utilisateur_id, sms_actifs, sms_debut, sms_positions_automatiques,
 	sms_positions_manuelles, sms_notes, sms_photos, sms_notes_vocales, sms_fin, sms_incidents, photo_en_mms, frequence_par_defaut)
-	SELECT id, true, true, true, false, false, false, false, true, true, true, 60 FROM u`
+	SELECT id, true, true, true, false, false, false, false, true, true, true, 5 FROM u`
 
-var frequences = []int{15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400} // RG-NAV-05
+// frequenceAutomatique : minutes entre deux positions automatiques, la même
+// pour toutes les navigations (RG-NAV-05, D-342).
+const frequenceAutomatique = 5
 
-// frequenceAdmise : 1 minute, retirée des choix (D-310), devient 15 minutes
-// pour les anciennes versions de l'application qui l'envoient encore.
+// frequenceAncienneMax : une application d'avant la 0.6.9 garde la fréquence
+// choisie, ramenée à 30 minutes au plus pour que l'alerte de 1 heure sans
+// position (RG-NOT-09) reste juste.
+const frequenceAncienneMax = 30
+
+// frequenceAdmise : fréquence enregistrée pour une demande : 5 minutes, ou
+// 15 à 30 minutes pour une ancienne application.
 func frequenceAdmise(f int) int {
-	if f == 1 {
-		return 15
+	if f < 15 {
+		return frequenceAutomatique
 	}
-	return f
+	return min(f, frequenceAncienneMax)
 }
 
 type smsParTypeJSON struct {
@@ -120,17 +126,10 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 			}
 		}
 	}
-	if c.a("frequenceParDefaut") {
-		if err := c.lire("frequenceParDefaut", &p.FrequenceParDefaut); err != nil {
-			return p, err
-		}
-		if p.FrequenceParDefaut != nil {
-			*p.FrequenceParDefaut = frequenceAdmise(*p.FrequenceParDefaut)
-		}
-		if p.FrequenceParDefaut != nil && !slices.Contains(frequences, *p.FrequenceParDefaut) {
-			return p, errInvalide("Fréquence invalide : 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
-		}
-	}
+	// Plus de fréquence à choisir (D-342) : celle qu'envoie encore une
+	// ancienne application est ignorée.
+	f := frequenceAutomatique
+	p.FrequenceParDefaut = &f
 	t := &p.SmsParType
 	if _, err := tx.Exec(ctx, `UPDATE parametres SET sms_actifs = $2, sms_debut = $3, sms_positions_automatiques = $4,
 		sms_positions_manuelles = $5, sms_notes = $6, sms_photos = $7, sms_notes_vocales = $8, sms_fin = $9,

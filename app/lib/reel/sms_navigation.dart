@@ -229,15 +229,15 @@ class SmsNavigation {
   ];
 
   /// Destinataires d'un SMS de navigation : les amis si les paramètres
-  /// le prévoient (RG-SMS-01, RG-SMS-02), jamais pour une position
-  /// automatique (D-298), et toujours le navigateur, pour la trace, même
-  /// sans ami et même si ce type de SMS est désactivé (RG-SMS-08, D-159).
+  /// le prévoient (RG-SMS-01, RG-SMS-02), et toujours le navigateur, pour la
+  /// trace, même sans ami et même si ce type de SMS est désactivé
+  /// (RG-SMS-08, D-159).
   List<DestinataireSms> destinataires(
     NavigationLocale n,
     String type,
     ParametresGeneraux? defaut,
   ) => [
-    if (type != 'position_automatique' && prevu(n, type, defaut)) ...amisSms(n),
+    if (prevu(n, type, defaut)) ...amisSms(n),
     ?_copie,
   ];
 
@@ -253,7 +253,6 @@ class SmsNavigation {
   /// Clé des préférences par type (schéma `Parametres`, RG-SMS-02).
   static String? cleType(String type) => switch (type) {
     'debut' => 'debut',
-    'position_automatique' => 'positionsAutomatiques',
     'position_manuelle' => 'positionsManuelles',
     'note' => 'notes',
     'photo' => 'photos',
@@ -307,7 +306,6 @@ class SmsNavigation {
         : '$base#evenement-$evenementId';
     final avecPosition = const {
       'debut',
-      'position_automatique',
       'position_manuelle',
       'fin',
     }.contains(type);
@@ -493,29 +491,6 @@ class SmsNavigation {
       debugPrint('Invitation par SMS : $e');
       return (IssueSms.echec, 0);
     }
-  }
-
-  /// SMS de position automatique envoyé automatiquement (RG-SMS-03), avec
-  /// ses nouvelles tentatives (RG-SMS-07) ; sans permission, rien (D-91).
-  Future<IssueSms> positionAutomatique(
-    NavigationLocale n,
-    EvenementLocal e, {
-    ParametresGeneraux? defaut,
-  }) async {
-    if (!disponible || !canal.propose('position_automatique')) {
-      return IssueSms.aucun;
-    }
-    final dests = destinataires(n, 'position_automatique', defaut);
-    if (dests.isEmpty) {
-      return prevu(n, 'position_automatique', defaut)
-          ? IssueSms.sansDestinataire
-          : IssueSms.desactive;
-    }
-    if (!await canal.autorise()) return IssueSms.sansPermission;
-    await envois.envoyer('position:${e.id}', dests, [
-      texte(n, 'position_automatique', position: e.position, heure: e.heure),
-    ]);
-    return IssueSms.automatique;
   }
 
   /// Second SMS SOS (RG-SOS-08) : autres informations de la fiche bateau.

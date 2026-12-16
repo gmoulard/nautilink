@@ -24,7 +24,6 @@ void main() {
         bateauId: 'b1',
         bateauNom: 'Alizé',
         debut: DateTime(2026, 11, 26, 9),
-        frequenceMinutes: 60,
         personnesABord: 2,
         destination: 'Houat',
         personnesAlertees: const ['c1', 'c2', 'c3'],
@@ -232,7 +231,7 @@ void main() {
     expect(canal.preremplis.last.$1, ['+33600000000']);
   });
 
-  test('trace : sans ami, SMS au navigateur seul, positions automatiques comprises (D-159)', () async {
+  test('trace : sans ami, SMS au navigateur seul (D-159)', () async {
     canal.autorisee = true;
     final sansAmi = NavigationLocale(
       id: 'nav2',
@@ -240,7 +239,6 @@ void main() {
       bateauId: 'b1',
       bateauNom: 'Alizé',
       debut: DateTime(2026, 11, 26, 9),
-      frequenceMinutes: 60,
       personnesABord: 1,
       parametres: const ParametresGeneraux(
         smsActifs: false,
@@ -249,14 +247,8 @@ void main() {
         frequenceParDefaut: 60,
       ),
     );
-    final e = EvenementLocal(
-      id: 'e1',
-      type: 'position_automatique',
-      heure: DateTime(2026, 11, 26, 10),
-    );
-    expect(await sms.positionAutomatique(sansAmi, e), IssueSms.automatique);
     expect((await sms.ordinaire(sansAmi, 'fin')).$1, IssueSms.automatique);
-    expect(canal.envoyes.map((s) => s.$2), ['+33600000000', '+33600000000']);
+    expect(canal.envoyes.map((s) => s.$2), ['+33600000000']);
   });
 
   test('photo : MMS prévu, sinon SMS avec le lien (RG-SMS-05, D-49)', () async {
@@ -311,37 +303,9 @@ void main() {
     expect(canal.envoyes, isEmpty);
   });
 
-  test('position automatique : sans permission, rien (D-91) ; avec, envoi automatique (RG-SMS-03)', () async {
-    final e = EvenementLocal(
-      id: 'e1',
-      type: 'position_automatique',
-      heure: DateTime(2026, 11, 26, 10),
-    );
-    expect(
-      await sms.positionAutomatique(navigation(), e),
-      IssueSms.sansPermission,
-    );
-    expect(canal.envoyes, isEmpty);
-    canal.autorisee = true;
-    expect(
-      await sms.positionAutomatique(navigation(), e),
-      IssueSms.automatique,
-    );
-    // D-298 : aucun ami ne reçoit les positions automatiques ; copie au
-    // navigateur seule (RG-SMS-08).
-    expect(canal.envoyes.map((s) => s.$2), ['+33600000000']);
-    expect(canal.envoyes.first.$3, contains('GPS NON DISPONIBLE'));
-  });
-
-  test('positions automatiques jamais envoyées aux amis, les autres SMS selon « SMS » (RG-NAV-25, D-298)', () async {
+  test('SMS aux amis selon leur case « SMS », copie au navigateur (RG-NAV-25, D-298)', () async {
     canal.autorisee = true;
     final n = navigation();
-    expect(
-      sms
-          .destinataires(n, 'position_automatique', null)
-          .map((d) => d.contactId),
-      [null],
-    );
     // Note : Claire la reçoit (cochée « SMS »), avec la copie.
     expect(sms.destinataires(n, 'note', null).length, 2);
   });

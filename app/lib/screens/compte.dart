@@ -830,6 +830,7 @@ class SettingsScreen extends StatelessWidget {
     final theme = Theme.of(context);
     // Valeurs d'un nouveau compte tant que rien n'est reçu (RG-PRM-06).
     final p = depot.parametres ?? ParametresGeneraux.depuisJson(const {})!;
+    // Démonstration seulement (D-342).
     final frequence = frequencies.contains(p.frequenceParDefaut)
         ? p.frequenceParDefaut
         : 30;
@@ -852,24 +853,26 @@ class SettingsScreen extends StatelessWidget {
     final rouge = theme.colorScheme.error;
     final navigationSms = <Widget>[
       if (reel != null) titre(l.settingsVoyageSms, 'settings-voyage-sms'),
-      DropdownButtonFormField<int>(
-        key: ValueKey('frequence-$frequence'),
-        isExpanded: true,
-        initialValue: frequence,
-        decoration: InputDecoration(
-          labelText: l.defaultFrequency,
-          border: const OutlineInputBorder(),
+      if (demo) ...[
+        DropdownButtonFormField<int>(
+          key: ValueKey('frequence-$frequence'),
+          isExpanded: true,
+          initialValue: frequence,
+          decoration: InputDecoration(
+            labelText: l.defaultFrequency,
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            for (final f in frequencies)
+              DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
+          ],
+          onChanged: (v) {
+            if (v == null) return;
+            depot.modifierParametres({'frequenceParDefaut': v});
+          },
         ),
-        items: [
-          for (final f in frequencies)
-            DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
-        ],
-        onChanged: (v) {
-          if (v == null) return;
-          depot.modifierParametres({'frequenceParDefaut': v});
-        },
-      ),
-      const SizedBox(height: 16),
+        const SizedBox(height: 16),
+      ],
       // iPhone : SMS préremplis, sans positions automatiques ni MMS
       // (RG-IOS-10, D-303).
       if (!demo && _plateforme(depot) == 'ios')
@@ -887,16 +890,18 @@ class SettingsScreen extends StatelessWidget {
         onChanged: (v) => depot.modifierParametres({'smsActifs': v}),
       ),
       for (final (type, cle) in typesSms)
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(smsTypeLabel(l, type)),
-          value: p.smsParType[cle] ?? smsParDefaut(cle),
-          onChanged: p.smsActifs
-              ? (v) => depot.modifierParametres({
-                  'smsParType': {cle: v},
-                })
-              : null,
-        ),
+        // Positions automatiques : plus aucun SMS (RG-SMS-02, D-342).
+        if (demo || type != SmsType.autoPosition)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(smsTypeLabel(l, type)),
+            value: p.smsParType[cle] ?? smsParDefaut(cle),
+            onChanged: p.smsActifs
+                ? (v) => depot.modifierParametres({
+                    'smsParType': {cle: v},
+                  })
+                : null,
+          ),
       if (!demo)
         SwitchListTile(
           key: const Key('photo-mms'),

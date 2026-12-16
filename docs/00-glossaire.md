@@ -19,10 +19,10 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Navigation** | Période entre le démarrage et la fin d'une sortie en mer, effectuée avec un bateau et un téléphone associé, que d'autres téléphones du compte peuvent rejoindre ([RG-NAV-39](02-regles-metier.md#rg-nav-39)). États : *en cours*, *terminée*, *dans la corbeille*. |
 | **Log de nav** | Page d'accueil de l'Application web : navigations de chaque bateau, une ligne par navigation, avec son numéro pour le bateau ([D-156](07-decisions.md#d-156), [RG-NAV-40](02-regles-metier.md#rg-nav-40)). |
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
-| **Position automatique** | Position acquise et transmise à la fréquence de la navigation. |
+| **Position automatique** | Position acquise et transmise toutes les 5 minutes. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |
 | **Position choisie sur la carte** | Position choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position (« Envoyer position », début, SOS) ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
-| **Fréquence** | Intervalle entre deux positions automatiques : 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
+| **Fréquence** | Intervalle entre deux positions automatiques : 5 minutes, le même pour toutes les navigations ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, ajout complémentaire. |
 | **Incident - avarie** | Événement du journal de bord qui consigne un incident ou une avarie : texte, avec photo et note vocale facultatives ; il se crée par le bouton « PAN - Incident » ([RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
@@ -30,7 +30,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Chef de bord** | Personne responsable du bateau pendant la navigation, choisie sur l'écran de démarrage, par défaut le navigateur ; texte libre, modifiable ensuite ([RG-NAV-35](02-regles-metier.md#rg-nav-35), [RG-NAV-36](02-regles-metier.md#rg-nav-36)). |
 | **Note vocale** | Enregistrement de la voix, conservé sur le serveur et réécoutable, sans transcription ([D-71](07-decisions.md#d-71)). |
 | **Alerte SOS** | Alerte de détresse déclenchée depuis l'application mobile ou l'Application web ([RG-WEB-02](02-regles-metier.md#rg-web-02)) : SMS aux amis (Android seulement), enregistrement sur le serveur, e-mail aux amis. |
-| **Alerte de retard** | Alerte envoyée par le serveur aux amis, par e-mail et notification push, quand aucune position n'est reçue 10 minutes après l'échéance de la position automatique attendue ; une seule jusqu'à la position suivante ; remplace la notification « position en retard » ([RG-NOT-09](02-regles-metier.md#rg-not-09)). |
+| **Alerte de retard** | Alerte envoyée par le serveur aux amis, par e-mail, notification push et SMS, quand aucune position n'est reçue pendant 1 heure ; une seule jusqu'à la position suivante, qui donne une fin d'alerte ; remplace la notification « position en retard » ([RG-NOT-09](02-regles-metier.md#rg-not-09)). |
 | **Contact** | Synonyme d'*ami* : personne de la liste unique du navigateur, avec nom, téléphone et/ou e-mail, sans rôle à choisir ([RG-CTC-01](02-regles-metier.md#rg-ctc-01)). |
 | **Destinataire SMS** | Ami coché « SMS » pour une navigation et qui a un numéro de téléphone ; reçoit les SMS ordinaires de cette navigation ([RG-SMS-01](02-regles-metier.md#rg-sms-01)). |
 | ~~**Alerte seulement**~~ | Ancienne case de l'écran de démarrage ([D-210](07-decisions.md#d-210)), supprimée : aucun ami ne reçoit plus les positions automatiques, le SOS part à tous les amis ([D-298](07-decisions.md#d-298), [RG-NAV-25](02-regles-metier.md#rg-nav-25)). |
@@ -40,8 +40,8 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Mon compte** | Écran du profil de l'utilisateur dans l'Application web, et rubrique de « Paramètres » dans l'application mobile ([D-252](07-decisions.md#d-252)) : adresse e-mail, nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications, « Supprimer mon compte » ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-239](07-decisions.md#d-239), [D-241](07-decisions.md#d-241)). |
 | **Invitation** | Message (e-mail ou SMS) contenant un lien qui mène à la connexion ou à la création d'un compte, puis donne un accès. |
 | **Accès** | Droit d'un ami sur les navigations d'un navigateur. Périmètre *navigation* (une seule) ou *navigateur* (toutes, présentes et futures, tous bateaux confondus). |
-| **Paramètres généraux** | Réglages par défaut du navigateur (SMS, fréquence), synchronisés entre les applications mobiles et le Web. |
-| **Paramètres de navigation** | Copie des paramètres généraux modifiable au démarrage, valable pour cette seule navigation ; pendant la navigation, ses informations (bateau, destination, personnes à bord, fréquence, personnes alertées) se changent par « Paramètres navigation » ([RG-NAV-42](02-regles-metier.md#rg-nav-42)). |
+| **Paramètres généraux** | Réglages par défaut du navigateur (SMS), synchronisés entre les applications mobiles et le Web. |
+| **Paramètres de navigation** | Copie des paramètres généraux modifiable au démarrage, valable pour cette seule navigation ; pendant la navigation, ses informations (bateau, destination, personnes à bord, personnes alertées) se changent par « Paramètres navigation » ([RG-NAV-42](02-regles-metier.md#rg-nav-42)). |
 | **Avertissement bêta** | Texte sur la version bêta et la responsabilité, accepté à la création du compte ([RG-CPT-06](02-regles-metier.md#rg-cpt-06), [texte](textes/avertissement-beta.md)). |
 | **Circuit Internet** | Échanges entre les applications et le serveur par API HTTPS. |
 | **File d'attente** | Envois vers le serveur enregistrés sur le téléphone et pas encore reçus (démarrage, positions, notes, photos, notes vocales, fin, alertes SOS), envoyés dès que la connexion le permet ([RG-GPS-04](02-regles-metier.md#rg-gps-04)). |

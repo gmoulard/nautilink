@@ -25,9 +25,11 @@
    fin), RG-NAV-10, D-229, D-248. */}}
 <section class="conduite" aria-labelledby="titre-conduite">
 <h2 id="titre-conduite" class="cache">{{t "Pendant la navigation"}}</h2>
+<script src="{{$.Base}}/static/nuit.js"></script>
 <div class="chrono" id="chrono" data-debut="{{.N.Debut.Unix}}">
   <span class="aide">{{t "Depuis le début"}}</span>
   <strong id="chrono-valeur" aria-live="off">00:00:00</strong>
+  <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceMinutes}}">{{t "Dernier envoi"}} <span data-dernier-heure>{{.L.HeureD}}</span><span data-prochain hidden>, {{t "prochain prévu"}} <span data-prochain-heure></span></span></p>
 <p class="infos-nav">{{t "Distance parcourue"}} : {{.L.Distance}}</p>
@@ -36,7 +38,7 @@
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
 </div>
 {{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>
-{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">{{t "Positions automatiques à la fréquence de la navigation (%s) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille." .Frequence}}</p>{{end}}
+{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">{{t "Positions automatiques toutes les 5 minutes tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille."}}</p>{{end}}
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
   <div class="position-vitesse">
@@ -54,7 +56,7 @@
   </div>
   <p class="etat" id="vitesse-etat" role="status" aria-live="polite"></p>
   <div class="boutons">
-    <button type="button" class="nuit" id="vitesse-nuit" aria-pressed="false" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button type="button" class="mode-nuit" id="vitesse-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <button type="button" class="retour" id="vitesse-retour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>{{t "Retour aux messages"}}</button>
   </div>
 </div>
@@ -241,8 +243,6 @@
   <div class="grille">
   <div><label for="parametres-personnes">{{t "Personnes à bord"}}</label>
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
-  <div><label for="parametres-frequence">{{t "Fréquence des positions"}}</label>
-  <select id="parametres-frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
   </div>
   <h3>{{t "Amis alertés"}}</h3>
   {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, incidents, alerte de retard). Le SOS part toujours à tous les amis, cochés ou non ; les positions automatiques ne sont jamais envoyées aux amis. Aucun SMS ne part de l'Application web."}}</p>

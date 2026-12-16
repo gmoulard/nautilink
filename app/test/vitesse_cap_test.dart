@@ -6,6 +6,7 @@ import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/filtre_vitesse.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
 import 'package:nautilink/screens/vitesse_cap_dessins.dart';
+import 'package:nautilink/theme.dart' show rougeNuit;
 
 import 'faux_serveur.dart';
 
@@ -216,7 +217,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('6,2'), findsOneWidget);
-    expect(find.text('007°'), findsOneWidget);
+    expect(find.text('007'), findsOneWidget);
     final routes = tester.widget<Boussole>(find.byType(Boussole)).routes;
     expect(routes, hasLength(1));
     expect(routes.single.$1, closeTo(7, 0.001));
@@ -229,7 +230,7 @@ void main() {
       Colors.black,
     );
     expect(tester.widget<Text>(find.text('6,2')).style?.color, rougeNuit);
-    expect(tester.widget<Text>(find.text('007°')).style?.color, rougeNuit);
+    expect(tester.widget<Text>(find.text('007')).style?.color, rougeNuit);
     // Aucun blanc ni fond clair en mode nuit (D-328) : boutons noirs ou
     // rouges.
     for (final cle in ['lissage', 'retour-messages']) {
@@ -264,7 +265,7 @@ void main() {
       expect(find.byKey(Key(cle)), findsOneWidget);
     }
     expect(find.text('6,2'), findsNWidgets(2));
-    expect(find.text('007°'), findsNWidgets(2));
+    expect(find.text('007'), findsNWidgets(2));
     expect(find.text('Réactif'), findsNWidgets(2));
     expect(find.text('Stable'), findsNWidgets(2));
     // Deux courbes (« Stable » en pointillé) et deux pointes (D-333).

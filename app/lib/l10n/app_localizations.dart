@@ -761,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsIphone.
   ///
   /// In fr, this message translates to:
-  /// **'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ». Les réglages des positions automatiques et du MMS servent aux navigations menées depuis un téléphone Android.'**
+  /// **'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ». Le réglage du MMS sert aux navigations menées depuis un téléphone Android.'**
   String get settingsIphone;
 
   /// No description provided for @sosHistoryEmpty.
@@ -2370,7 +2370,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsPermissionExplain.
   ///
   /// In fr, this message translates to:
-  /// **'NautiLink envoie lui-même les SMS SOS et les SMS de positions automatiques à vos amis, même écran éteint. Dans les paramètres d\'Android, ouvrez « Autorisations », puis « SMS », et choisissez « Autoriser ». Si SMS est grisé, touchez d\'abord ⋮ en haut à droite, puis « Autoriser les paramètres restreints ». Sans cette autorisation, le SMS SOS s\'ouvrira prérempli et les positions automatiques partiront au serveur seulement.'**
+  /// **'NautiLink envoie lui-même les SMS SOS et les SMS de la navigation à vos amis, même écran éteint. Dans les paramètres d\'Android, ouvrez « Autorisations », puis « SMS », et choisissez « Autoriser ». Si SMS est grisé, touchez d\'abord ⋮ en haut à droite, puis « Autoriser les paramètres restreints ». Sans cette autorisation, le SMS SOS s\'ouvrira prérempli et les positions automatiques partiront au serveur seulement.'**
   String get smsPermissionExplain;
 
   /// No description provided for @smsPermissionOpen.

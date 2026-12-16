@@ -1,19 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/historique_vitesse.dart';
+import '../theme.dart' show rougeNuit;
+import 'mode_nuit.dart';
 import 'vitesse_cap_dessins.dart';
 
 /// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse en nœuds sur une
 /// moitié de l'écran, la route au fond en degrés sur l'autre, rafraîchies en
-/// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320, D-326). Un
-/// petit bouton rouge passe en mode nuit (fond noir, gros chiffres rouges,
+/// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320, D-326). Le
+/// bouton du mode nuit, le même que sur l'écran de navigation (D-344),
+/// passe en mode nuit (fond noir, gros chiffres rouges,
 /// boutons noirs bordés de rouge, barres du système masquées, D-328) et
 /// revient au mode jour ; le bouton « Réactif » / « Stable » / « Mixte »
 /// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour aux messages »
@@ -48,22 +50,6 @@ Future<void> garderEcranAllume(bool allume) async {
   }
 }
 
-/// Barres du système (heure, batterie, boutons de navigation d'Android)
-/// masquées en mode nuit, où rien ne doit être blanc ni clair (D-328) ; un
-/// glissement depuis le bord les fait réapparaître un instant.
-Future<void> barresSysteme(bool masquees) async {
-  try {
-    await SystemChrome.setEnabledSystemUIMode(
-      masquees ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
-    );
-  } catch (e) {
-    debugPrint('Barres du système : $e');
-  }
-}
-
-/// Rouge du mode nuit : lisible dans le noir sans éblouir.
-const rougeNuit = Color(0xFFE00000);
-
 class _VitesseCapScreenState extends State<VitesseCapScreen> {
   StreamSubscription<MesureVitesse>? _abonnement;
 
@@ -77,12 +63,15 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   late final _histStable = HistoriqueVitesse(_ouverture);
   final _ouverture = DateTime.now();
   Timer? _horloge;
-  bool _nuit = false;
+  bool get _nuit => modeNuit.value;
   Lissage _lissage = Lissage.reactif;
+
+  void _changerNuit() => setState(() {});
 
   @override
   void initState() {
     super.initState();
+    modeNuit.addListener(_changerNuit);
     unawaited(widget.ecranAllume(true));
     _abonnement = widget.positions.mesuresVitesse().listen(
       (m) => setState(() {
@@ -109,7 +98,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   @override
   void dispose() {
     unawaited(widget.ecranAllume(false));
-    if (_nuit) unawaited(barresSysteme(false));
+    modeNuit.removeListener(_changerNuit);
     _horloge?.cancel();
     _abonnement?.cancel();
     super.dispose();
@@ -133,7 +122,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       final r = f.valeurA(maintenant).routeDegres;
       return r == null
           ? '—'
-          : '${(r.round() % 360).toString().padLeft(3, '0')}°';
+          : (r.round() % 360).toString().padLeft(3, '0');
     }
 
     // Étiquette, filtre, suffixe des clés, historique, tracé du lissage
@@ -207,7 +196,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   (f.valeurA(maintenant).routeDegres, bordee),
               ],
               couleurs: couleurs,
-              nuit: _nuit,
               chiffre: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -248,27 +236,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(
                 children: [
-                  Tooltip(
-                    message: _nuit ? l.dayMode : l.nightMode,
-                    child: FilledButton(
-                      key: const Key('mode-nuit'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: rougeNuit,
-                        foregroundColor: Colors.black,
-                        shape: const CircleBorder(),
-                        minimumSize: const Size(56, 56),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: () {
-                        setState(() => _nuit = !_nuit);
-                        unawaited(barresSysteme(_nuit));
-                      },
-                      child: Icon(
-                        _nuit ? Icons.light_mode : Icons.dark_mode,
-                        semanticLabel: _nuit ? l.dayMode : l.nightMode,
-                      ),
-                    ),
-                  ),
+                  const BoutonModeNuit(taille: 56),
                   const SizedBox(width: 12),
                   OutlinedButton(
                     key: const Key('lissage'),

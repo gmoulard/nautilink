@@ -32,7 +32,6 @@ type donneesDemarrage struct {
 	Bateaux        []bateauJSON
 	BateauID       string
 	Destination    string
-	Frequences     []optionFrequence
 	PersonnesABord int
 	ChefDeBord     string
 	Personnes      []personneAlertee
@@ -48,12 +47,6 @@ type donneesDemarrage struct {
 	AmiAjoute string
 	ErreurAmi string
 	NouvelAmi struct{ Nom, Telephone, Email string }
-}
-
-type optionFrequence struct {
-	Minutes int
-	Libelle string
-	Choisie bool
 }
 
 func init() {
@@ -94,7 +87,7 @@ func positionWeb(r *http.Request, h time.Time) *positionJSON {
 func demarrageWeb(r *http.Request, nomNavigateur string, h time.Time) demarrageJSON {
 	d := demarrageJSON{web: true, BateauID: r.FormValue("bateauId"), Debut: evenementJSON{ID: nouvelUUID(), Type: "debut",
 		Origine: "web", HeureAcquisition: h, Position: positionWeb(r, h)}}
-	d.FrequenceMinutes, _ = strconv.Atoi(r.FormValue("frequence"))
+	d.FrequenceMinutes = frequenceAutomatique
 	d.PersonnesABord, _ = strconv.Atoi(r.FormValue("personnesABord"))
 	if dest := strings.TrimSpace(r.FormValue("destination")); dest != "" {
 		d.Destination = &destinationJSON{Texte: dest}
@@ -133,14 +126,6 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 	if d.Bateaux, err = a.bateaux(ctx, utilisateur); err != nil {
 		return d, err
 	}
-	p, err := a.parametres(ctx, utilisateur)
-	if err != nil {
-		return d, err
-	}
-	frequence := 60
-	if p.FrequenceParDefaut != nil {
-		frequence = *p.FrequenceParDefaut
-	}
 	d.PersonnesABord, d.ChefDeBord = 1, nom
 	if err := a.b.pool.QueryRow(ctx, `SELECT coalesce((SELECT personnes_a_bord FROM navigations WHERE navigateur_id = $1
 		ORDER BY debut_enregistre DESC LIMIT 1), 1)`, utilisateur).Scan(&d.PersonnesABord); err != nil {
@@ -148,7 +133,7 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 	}
 	var cochees []string
 	if saisie != nil {
-		d.BateauID, frequence, d.PersonnesABord = saisie.BateauID, saisie.FrequenceMinutes, saisie.PersonnesABord
+		d.BateauID, d.PersonnesABord = saisie.BateauID, saisie.PersonnesABord
 		if saisie.Destination != nil {
 			d.Destination = saisie.Destination.Texte
 		}
@@ -159,9 +144,6 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 		if p := saisie.Debut.Position; p != nil && p.ChoisieSurCarte {
 			d.PositionChoisie = p
 		}
-	}
-	for _, m := range frequences {
-		d.Frequences = append(d.Frequences, optionFrequence{Minutes: m, Libelle: frequenceDans(l, m), Choisie: m == frequence})
 	}
 	contacts, _, _, err := a.contacts(ctx, utilisateur, 0)
 	if err != nil {

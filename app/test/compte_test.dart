@@ -761,8 +761,9 @@ void main() {
       (tester) async {
         await ouvrir(tester, plateforme: 'ios');
         await menu(tester, 'Paramètres');
-        await reveal(tester, find.text('1 heure'));
-        expect(find.text('1 heure'), findsOneWidget);
+        // Ni fréquence ni SMS des positions automatiques (D-342).
+        expect(find.text('Fréquence par défaut'), findsNothing);
+        expect(find.text('Positions automatiques'), findsNothing);
         await reveal(tester, find.byKey(const Key('settings-iphone')));
         expect(find.byKey(const Key('settings-iphone')), findsOneWidget);
         final notes = find.widgetWithText(SwitchListTile, 'Notes écrites');

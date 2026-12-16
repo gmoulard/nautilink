@@ -321,15 +321,15 @@ func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
 	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, typ+":"+n.id, texte, reste)
 }
 
-// smsRetard : alerte de retard par SMS (RG-NOT-09, D-313), appelée par
-// alerteDeRetard ; [derniere] distingue deux alertes de la même navigation.
-func (a *app) smsRetard(ctx context.Context, n navLigne, d donneesSos, derniere time.Time, pos *derniereConnue) error {
+// smsRetard : alerte de retard, ou sa fin, par SMS à tous les amis qui ont
+// un numéro (RG-NOT-09, D-313, D-343) ; [cle] distingue deux alertes de la
+// même navigation.
+func (a *app) smsRetard(ctx context.Context, n navLigne, cle, texte string) error {
 	dests, err := a.amisAvecTelephone(ctx, n.navigateur, nil)
 	if err != nil || len(dests) == 0 {
 		return err
 	}
-	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", fmt.Sprintf("retard:%s:%d", n.id, derniere.Unix()),
-		texteSmsRetard(d, n, derniere, pos, a.cfg.AdressePublique), dests)
+	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", cle, texte, dests)
 }
 
 // ------------------------------------------------------------------ textes

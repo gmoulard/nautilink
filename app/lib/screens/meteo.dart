@@ -104,7 +104,10 @@ class _MeteoScreenState extends State<MeteoScreen> {
             Card(
               child: ListTile(
                 key: Key('weather-site-${s.id}'),
-                leading: const Icon(Icons.cloud_outlined, color: NlColors.teal),
+                leading: Icon(
+                  Icons.cloud_outlined,
+                  color: couleurIcone(context),
+                ),
                 title: Text(s.nom),
                 subtitle: Text(s.hote),
                 trailing: Semantics(

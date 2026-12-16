@@ -525,7 +525,6 @@ type parametresNav struct {
 	Destination    string
 	PersonnesABord int
 	Nombres        []int // 1 à personnesABordMax (D-217)
-	Frequences     []optionFrequence
 	Personnes      []personneAlertee
 }
 
@@ -564,9 +563,6 @@ func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLign
 	}
 	for i := 1; i <= personnesABordMax; i++ {
 		p.Nombres = append(p.Nombres, i)
-	}
-	for _, m := range frequences {
-		p.Frequences = append(p.Frequences, optionFrequence{Minutes: m, Libelle: frequenceDans(l, m), Choisie: m == n.frequence})
 	}
 	contacts, _, _, err := a.contacts(ctx, utilisateur, 0)
 	if err != nil {
@@ -609,11 +605,6 @@ func champsParametresWeb(r *http.Request, n navLigne) (champs, error) {
 		return nil, errPersonnesABord()
 	}
 	mettre("personnesABord", p)
-	f, err := strconv.Atoi(r.FormValue("frequence"))
-	if err != nil {
-		return nil, errInvalide("Choisissez la fréquence des positions automatiques.")
-	}
-	mettre("frequenceMinutes", f)
 	if amis := r.Form["ami"]; len(amis) > 0 {
 		alertees := []string{}
 		cases := []caseAmiJSON{}

@@ -30,7 +30,7 @@ Le parcours est décrit pour Android. Sur iPhone, il est identique, avec des SMS
 2. Si le quota est épuisé sans abonnement : message, proposition d'abonnement ou heure de disponibilité ; fin du parcours (RG-ECO-04).
 3. Choix du bateau, si le téléphone en sert plusieurs (RG-NAV-02).
 4. Destination facultative, en texte ou sur une carte (RG-NAV-04).
-5. Fréquence préremplie, modifiable (RG-NAV-05) ; chef de bord prérempli (RG-NAV-35) ; « Amis alertés » avec leurs cases « E-mail » et « SMS » (RG-NAV-25).
+5. Chef de bord prérempli (RG-NAV-35) ; « Amis alertés » avec leurs cases « E-mail » et « SMS » (RG-NAV-25).
 6. Facultatif : « Paramètres » pour adapter les réglages à cette navigation (RG-NAV-06).
 7. « Début de navigation » (RG-NAV-08) : position, envoi au serveur, SMS de début si prévu, positions automatiques activées.
 8. L'écran de navigation en cours s'affiche.
@@ -41,7 +41,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Envoyer une position** : « Envoyer position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
-**Vitesse et route** : « Vitesse & cap » → vitesse en nœuds sur son graphe et route en degrés au centre d'une boussole, en direct → petit bouton rouge pour le mode nuit si besoin → « Retour aux messages » (RG-NAV-44) ; de même, chiffres seuls, sur la page d'une navigation en cours de l'Application web ([D-334](07-decisions.md#d-334)).
+**Vitesse et route** : « Vitesse & cap » → vitesse en nœuds sur son graphe et route en degrés au centre d'une boussole, en direct → bouton du mode nuit si besoin (RG-NAV-46) → « Retour aux messages » (RG-NAV-44) ; de même, chiffres seuls, sur la page d'une navigation en cours de l'Application web ([D-334](07-decisions.md#d-334)).
 
 **Note écrite** : « Note » → saisie → validation → journal, serveur, SMS si prévu.
 
@@ -128,7 +128,7 @@ Page de la navigation → « Supprimer » → confirmation → corbeille ; resta
 
 ### 5.4 Configurer
 
-Paramètres généraux (interrupteur SMS, préférences par type, fréquence par défaut), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02). Nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications : dans « Mon compte », sur le Web comme sur l'application mobile (RG-CPT-15).
+Paramètres généraux (interrupteur SMS, préférences par type), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02). Nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications : dans « Mon compte », sur le Web comme sur l'application mobile (RG-CPT-15).
 
 ### 5.5 Quota et abonnement
 

@@ -340,9 +340,6 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		w.Header().Set("X-Etat", nav.N.Etat)
 		w.Header().Set("X-Curseur", strconv.FormatInt(nav.Curseur, 10))
 		w.Header().Set("X-Version", strconv.Itoa(nav.N.Version))
-		// Fréquence actuelle, pour les positions automatiques de la page
-		// (RG-WEB-05, RG-NAV-42, D-220).
-		w.Header().Set("X-Frequence", strconv.Itoa(nav.N.FrequenceMinutes))
 		origineSeulement(w)
 		a.rendre(w, "navigation-direct", d)
 		return nil
