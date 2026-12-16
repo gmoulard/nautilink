@@ -1352,7 +1352,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smsResultOff => 'SMS: turned off for this kind of message';
 
   @override
-  String get smsResultNoRecipient => 'SMS: no friend with a phone number';
+  String get smsResultNoRecipient => 'SMS: no ticked friend with a phone number';
 
   @override
   String get smsResultNoPermission =>
@@ -1903,7 +1903,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPhoneHint =>
-      'In international format, for example +33 6 12 34 56 78. It receives the copy of your text messages.';
+      'In international format, for example +33 6 12 34 56 78. It receives a copy of the text messages sent to your friends.';
 
   @override
   String get accountReceiveSms =>

@@ -2322,7 +2322,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsResultNoRecipient.
   ///
   /// In fr, this message translates to:
-  /// **'SMS : aucun ami avec un numéro de téléphone'**
+  /// **'SMS : aucun ami coché avec un numéro de téléphone'**
   String get smsResultNoRecipient;
 
   /// No description provided for @smsResultNoPermission.
@@ -3276,7 +3276,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPhoneHint.
   ///
   /// In fr, this message translates to:
-  /// **'Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.'**
+  /// **'Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie des SMS envoyés à vos amis.'**
   String get accountPhoneHint;
 
   /// No description provided for @accountReceiveSms.

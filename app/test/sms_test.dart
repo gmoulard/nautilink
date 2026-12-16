@@ -224,31 +224,55 @@ void main() {
         frequenceParDefaut: 60,
       ),
     );
-    // Type désactivé pour les amis : le navigateur reçoit quand même le
-    // SMS, pour la trace (RG-SMS-08, D-159).
+    // Type désactivé pour les amis : aucun SMS, pas même la copie au
+    // navigateur (RG-SMS-08, D-361).
     final r = await sms.ordinaire(off, 'incident', note: 'x');
-    expect(r.$1, IssueSms.prerempli);
-    expect(canal.preremplis.last.$1, ['+33600000000']);
+    expect(r, (IssueSms.desactive, 0));
+    expect(canal.preremplis.length, 1);
   });
 
-  test('trace : sans ami, SMS au navigateur seul (D-159)', () async {
-    canal.autorisee = true;
-    final sansAmi = NavigationLocale(
+  test('sans ami coché « SMS » : aucun SMS, pas de copie au navigateur (RG-SMS-08, D-361)', () async {
+    // Navigation dont tous les amis sont décochés « SMS » (RG-NAV-25).
+    NavigationLocale decochee() => NavigationLocale(
       id: 'nav2',
       nom: 'Solo',
       bateauId: 'b1',
       bateauNom: 'Alizé',
-      debut: DateTime(2026, 11, 26, 9),
+      debut: DateTime(2026, 12, 16, 9),
       personnesABord: 1,
-      parametres: const ParametresGeneraux(
-        smsActifs: false,
-        smsParType: {},
-        photoEnMms: false,
-        frequenceParDefaut: 60,
-      ),
+      personnesAlertees: const ['c1'],
+      personnesSms: const [],
     );
-    expect((await sms.ordinaire(sansAmi, 'fin')).$1, IssueSms.automatique);
-    expect(canal.envoyes.map((s) => s.$2), ['+33600000000']);
+    for (final autorisee in [true, false]) {
+      canal.autorisee = autorisee;
+      for (final type in ['debut', 'incident', 'fin']) {
+        expect(await sms.ordinaire(decochee(), type), (
+          IssueSms.sansDestinataire,
+          0,
+        ), reason: type);
+      }
+      // SMS de début d'un ami ajouté mais décoché « SMS » (RG-NAV-42).
+      expect(
+        (await sms.ordinaire(navigation(), 'debut', pour: {'c4'})).$1,
+        IssueSms.sansDestinataire,
+      );
+    }
+    // SMS météo du début : mêmes destinataires, donc personne (RG-SMS-10).
+    expect(sms.destinataires(decochee(), 'debut', null), isEmpty);
+    expect(canal.envoyes, isEmpty);
+    expect(canal.preremplis, isEmpty);
+    // Le SOS part toujours à tous les amis, copie comprise (RG-SOS-05).
+    canal.autorisee = true;
+    await sms.sos(
+      alerteId: 'a1',
+      navigation: decochee(),
+      premier: 'SOS 1',
+      second: 'SOS 2',
+    );
+    expect(
+      canal.envoyes.map((s) => s.$2),
+      containsAll(['+33611111111', '+33644444444', '+33600000000']),
+    );
   });
 
   test('photo : MMS prévu, sinon SMS avec le lien (RG-SMS-05, D-49)', () async {

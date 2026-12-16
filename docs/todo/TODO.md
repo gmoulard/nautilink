@@ -568,6 +568,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Fait (2026-12-16) : champ `smsParServeur` de `GET /v1/navigations/{id}` (API 0.2.34, serveur 0.2.108, essai Go) ; `SmsNavigation.ordinaire` (`recu`), ligne de résultat « NautiLink l'envoie à vos amis dans une dizaine de minutes » en français et en anglais, essai Flutter écrit (`app/test/sms_test.dart`). Application 0.6.17. Reste : `flutter analyze` et `flutter test`, lancés par GitHub à la publication ; essai sur un téléphone.
 - [ ] **TODO-5.86**: Application mobile en espagnol, italien et allemand ([D-356](../07-decisions.md#d-356)). Dépend de : TODO-9.2.
   - Critères d'acceptation : trois fichiers `app_es.arb`, `app_it.arb`, `app_de.arb` complets ; choix de la langue dans « Paramètres » et à la connexion ; mémo sécurité ; SMS et e-mails SOS relus ; aucun texte coupé sur un petit téléphone.
+- [~] **TODO-5.87**: Signalement du 2026-12-16 ([D-361](../07-decisions.md#d-361), [RG-SMS-08](../02-regles-metier.md#rg-sms-08), [RG-NOT-03](../02-regles-metier.md#rg-not-03), [RG-NOT-06](../02-regles-metier.md#rg-not-06)) : un SMS part encore quand « SMS » est décoché. Dépend de : aucune.
+  - Critères d'acceptation : TS-SMS-20 sur un téléphone Android ; TS-NOT-18 ; essais Go et Flutter.
+  - Fait (2026-12-16) : copie au navigateur seulement si un ami reçoit le message : `SmsNavigation.destinataires` et `ordinaire` (`app/lib/reel/sms_navigation.dart`), `amisParEmail` (`server/trace.go`), `envoyerAuxAmisDuDebut` (`server/sos.go`) ; textes du profil, de « Comment se désabonner » et du site ; essais `TestAucunAmiCocheEmail` et « sans ami coché « SMS » : aucun SMS ». Serveur 0.2.110, application 0.6.19, site 0.0.42. Reste : essais Flutter lancés par GitHub à la publication ; constat sur le téléphone, en regardant quel numéro reçoit un SMS s'il en part encore un.
 
 ## 6. Étape 3 — Application web
 

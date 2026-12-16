@@ -12,8 +12,16 @@ import (
 
 // Trace au navigateur (RG-NOT-06, D-159) : un e-mail pour chaque élément
 // reçu de sa navigation, sauf les positions automatiques (D-342), puis un
-// récapitulatif avec tout le journal à la fin. Ne se désactive pas ; langue
-// du navigateur (RG-PRM-04).
+// récapitulatif avec tout le journal à la fin ; aucun quand aucun ami n'est
+// coché « E-mail » (D-361). Langue du navigateur (RG-PRM-04).
+
+// amisParEmail : au moins un ami reçoit les e-mails de la navigation (coché
+// « E-mail », adresse connue, RG-NAV-25) ; sinon le navigateur ne reçoit ni
+// copie ni trace (RG-NOT-03, RG-NOT-06, D-361).
+func (a *app) amisParEmail(ctx context.Context, n navLigne) (bool, error) {
+	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, n.alertees)
+	return len(dests) > 0, err
+}
 
 func nomTypeTrace(l, typ string) string {
 	switch typ {
@@ -138,6 +146,12 @@ func (a *app) traceEvenement(ctx context.Context, navigation string, e evenement
 		}
 		return
 	}
+	if ok, err := a.amisParEmail(ctx, i.n); err != nil || !ok {
+		if err != nil {
+			log.Printf("trace %s : %v", navigation, err)
+		}
+		return
+	}
 	var lat, lon *float64
 	choisie := false
 	if e.Position != nil {
@@ -156,6 +170,12 @@ func (a *app) traceEvenement(ctx context.Context, navigation string, e evenement
 func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 	i, err := a.infosTrace(ctx, navigation)
 	if err != nil || i.email == "" {
+		if err != nil {
+			log.Printf("récapitulatif %s : %v", navigation, err)
+		}
+		return
+	}
+	if ok, err := a.amisParEmail(ctx, i.n); err != nil || !ok {
 		if err != nil {
 			log.Printf("récapitulatif %s : %v", navigation, err)
 		}
@@ -199,7 +219,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 // « PAN PAN PAN », fond rouge ; texte, tableau du bateau, lien vers la
 // navigation où se voient la photo ou la note vocale (pas de pièce jointe),
 // sans procédure. La copie au navigateur (RG-NOT-03, titre « COPIE ») part
-// toujours, même sans ami prévenu, et remplace l'e-mail de trace
+// si un ami au moins est prévenu (D-361) et remplace l'e-mail de trace
 // (RG-NOT-06).
 func (a *app) emailsIncident(ctx context.Context, navigation string, e evenementJSON) {
 	i, err := a.infosTrace(ctx, navigation)
@@ -249,7 +269,7 @@ func (a *app) emailsIncident(ctx context.Context, navigation string, e evenement
 		l := a.langueCompte(ctx, x, i.langue)
 		a.envoyerMessage(x, i.titre(l, false, "PAN PAN PAN"), fabriquer(l))
 	}
-	if i.email != "" {
+	if i.email != "" && len(dests) > 0 {
 		l := i.langue
 		m := avecListe(fabriquer(l), enLangue(l, "Copie de votre incident - avarie, envoyé par e-mail à : ", "Copy of your incident or damage report, sent by e-mail to: "), dests)
 		a.envoyerMessage(i.email, i.titre(l, true, "PAN PAN PAN"), m)

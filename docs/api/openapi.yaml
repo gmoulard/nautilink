@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.35
+  version: 0.2.36
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -63,7 +63,7 @@ x-traitements:
     description: 'Relevée auprès de l''API de Météo-France au point de départ et d''arrivée (RG-NAV-28, RG-NAV-38).'
     x-regles: [RG-NAV-28]
   - nom: 'E-mails'
-    description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du destinataire (D-227) ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
+    description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du destinataire (D-227) ; depuis l''API 0.2.36, ni copie du début, de la météo ou de l''incident, ni e-mail de trace, ni récapitulatif au navigateur quand aucun ami ne reçoit les e-mails de la navigation (D-361) ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
     x-regles: [RG-NOT-01, RG-NOT-02, RG-NOT-03, RG-NOT-05, RG-NOT-06, RG-NOT-08, RG-NOT-10, RG-SOS-06, RG-SOS-15, RG-SOS-17, RG-SOS-18, RG-SOS-21, RG-PRM-04, RG-PAR-04]
   - nom: 'Notifications push des amis'
     description: 'APNs (iPhone) et FCM (Android) — SOS, début, fin, nouvelle photo, alerte de retard et sa fin (type `retard`, non désactivable comme le SOS, D-218, D-343). La notification « position en retard » (type `position_en_retard`, deux fois la fréquence, D-84) n''est plus envoyée depuis l''API 0.2.12.'

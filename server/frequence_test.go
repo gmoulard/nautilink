@@ -34,6 +34,7 @@ func TestFrequenceFixe(t *testing.T) {
 	}
 	// Position automatique : au journal, sans e-mail de trace ; la position
 	// envoyée à la main garde le sien.
+	e.appel("POST", "/contacts", nav, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
 	avant := e.courrier.nombre()
 	p := position(uuid(t), time.Now(), 2, 47.1, -3.1)
 	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p); code != 201 {

@@ -111,8 +111,8 @@ class SmsMeteoDebut {
       List.unmodifiable(await _lire());
 
   /// Au démarrage d'une navigation sur Android, après le SMS de début : ses
-  /// destinataires (amis si le type « Début » est prévu, et la copie au
-  /// navigateur, RG-SMS-02, RG-SMS-08) recevront le SMS météo.
+  /// destinataires (amis si le type « Début » est prévu, et le navigateur en
+  /// copie, RG-SMS-02, RG-SMS-08) recevront le SMS météo ; aucun sans ami.
   Future<void> attendre(
     NavigationLocale n,
     List<DestinataireSms> destinataires,

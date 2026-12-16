@@ -775,8 +775,8 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 // RG-NOT-05, RG-NOT-10), chacun dans la langue de son compte, sinon celle
 // du navigateur (D-227), avec le lien vers la navigation, la façon de se
 // désinscrire pour un ami qui a un compte et le lien « Comment se
-// désabonner » ; puis copie au navigateur avec la liste des adresses
-// (RG-NOT-03).
+// désabonner » ; puis copie au navigateur avec la liste des adresses, si un
+// ami au moins reçoit l'e-mail (RG-NOT-03, D-361).
 func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sansCompte []string, i infosDebut,
 	fabriquer func(l string) messageNL, introCopie func(l string) string) {
 	finir := func(m messageNL, avecCompte bool) messageNL {
@@ -799,7 +799,7 @@ func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sans
 		l := a.langueCompte(ctx, x, i.l)
 		a.envoyerMessage(x, sujet(l, false), finir(fabriquer(l), false))
 	}
-	if i.email != "" {
+	if i.email != "" && len(dests)+len(sansCompte) > 0 {
 		m := avecListe(finir(fabriquer(i.l), true), introCopie(i.l), append(slices.Clone(dests), sansCompte...))
 		a.envoyerMessage(i.email, sujet(i.l, true), m)
 	}

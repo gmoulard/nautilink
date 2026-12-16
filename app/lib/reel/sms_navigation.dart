@@ -263,17 +263,19 @@ class SmsNavigation {
   ];
 
   /// Destinataires d'un SMS de navigation : les amis si les paramètres
-  /// le prévoient (RG-SMS-01, RG-SMS-02), et toujours le navigateur, pour la
-  /// trace, même sans ami et même si ce type de SMS est désactivé
-  /// (RG-SMS-08, D-159).
+  /// le prévoient (RG-SMS-01, RG-SMS-02), et le navigateur en copie ;
+  /// personne quand aucun ami ne reçoit ce SMS : amis décochés ou sans
+  /// numéro, type désactivé (RG-SMS-08, D-361).
   List<DestinataireSms> destinataires(
     NavigationLocale n,
     String type,
     ParametresGeneraux? defaut,
-  ) => [
-    if (prevu(n, type, defaut)) ...amisSms(n),
-    ?_copie,
-  ];
+  ) {
+    final amis = prevu(n, type, defaut)
+        ? amisSms(n)
+        : const <DestinataireSms>[];
+    return amis.isEmpty ? const [] : [...amis, ?_copie];
+  }
 
   /// Amis prévenus par SMS SOS : tous les amis qui ont un numéro, cochés
   /// ou non au démarrage (RG-SOS-05, RG-CTC-05, D-176, D-298). [n] : la
@@ -391,7 +393,8 @@ class SmsNavigation {
         if (pour == null || x.contactId == null || pour.contains(x.contactId))
           x,
     ];
-    if (dests.isEmpty) {
+    // Pas de copie au navigateur sans un ami qui reçoit ce SMS (D-361).
+    if (!dests.any((x) => x.contactId != null)) {
       return (
         prevu(n, type, defaut) ? IssueSms.sansDestinataire : IssueSms.desactive,
         0,

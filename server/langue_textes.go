@@ -192,8 +192,8 @@ var anglais = map[string]string{
 
 	// Mon compte, Paramètres
 	"(pas encore confirmée)": "(not confirmed yet)",
-	"Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.": "In international format, for example +33 6 12 34 56 78. It receives the copy of your text messages.",
-	"Recevoir les SMS des navigations que je suis":                                           "Receive the text messages of the trips I follow",
+	"Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie des SMS envoyés à vos amis.": "In international format, for example +33 6 12 34 56 78. It receives a copy of the text messages sent to your friends.",
+	"Recevoir les SMS des navigations que je suis":                                                           "Receive the text messages of the trips I follow",
 	"Langue": "Language",
 	"Langue des pages de l'Application web et des e-mails que vous recevez.": "Language of the web app pages and of the e-mails you receive.",
 	"Quand je suis une navigation":                                           "When I follow a trip",

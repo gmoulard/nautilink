@@ -1358,7 +1358,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get smsResultNoRecipient =>
-      'SMS : aucun ami avec un numéro de téléphone';
+      'SMS : aucun ami coché avec un numéro de téléphone';
 
   @override
   String get smsResultNoPermission =>
@@ -1911,7 +1911,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountPhoneHint =>
-      'Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.';
+      'Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie des SMS envoyés à vos amis.';
 
   @override
   String get accountReceiveSms =>
