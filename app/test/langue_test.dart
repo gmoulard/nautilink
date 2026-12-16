@@ -132,30 +132,35 @@ void main() {
     expect(langueParDefaut(null), 'en');
   });
 
-  testWidgets('téléphone en allemand : application en anglais (D-255)', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({
-      // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
-      'nautilink.compteEmail': 'ancien@exemple.fr',
+  for (final (nom, locale, bouton, code, libelle) in const [
+    ('allemand', Locale('de', 'DE'), 'Anmelden', 'de', 'Deutsch'),
+    ('portugais', Locale('pt', 'PT'), 'Sign in', 'en', 'English'),
+  ]) {
+    testWidgets('téléphone en $nom : application en « $libelle » (D-255, D-356)', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
+        'nautilink.compteEmail': 'ancien@exemple.fr',
+      });
+      tester.platformDispatcher.localeTestValue = locale;
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final serveur = FauxServeurNautiLink()..navigationEnCours = false;
+      setPhone(tester);
+      final session = await tester.runAsync(StockageSession.ouvrir);
+      await tester.pumpWidget(
+        NautiLinkApp(
+          depot: serveur.depot(session!, BaseMemoire()),
+          langueDuTelephone: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, bouton), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(Key('language-$code'))),
+        isSemantics(isButton: true, isSelected: true, label: libelle),
+      );
     });
-    tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
-    tester.platformDispatcher.localesTestValue = const [Locale('de', 'DE')];
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final serveur = FauxServeurNautiLink()..navigationEnCours = false;
-    setPhone(tester);
-    final session = await tester.runAsync(StockageSession.ouvrir);
-    await tester.pumpWidget(
-      NautiLinkApp(
-        depot: serveur.depot(session!, BaseMemoire()),
-        langueDuTelephone: true,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
-    expect(
-      tester.getSemantics(find.byKey(const Key('language-en'))),
-      isSemantics(isButton: true, isSelected: true, label: 'English'),
-    );
-  });
+  }
 }
