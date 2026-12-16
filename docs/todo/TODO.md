@@ -549,9 +549,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **TODO-5.83**: Relecture du 2026-12-16 : textes et réglages morts. Dépend de : aucune.
   - Critères d'acceptation : clés et textes inutilisés retirés, ou branchés ; `flutter analyze`, `flutter test`, `go test`.
   - 18 clés jamais utilisées de `app/lib/l10n/` : `aromeLink`, `aromeNote`, `followNoVoyage`, `followUpdated`, `followWebPage`, `homeFreeLeft`, `iphoneNoSmsInvite`, `languagePhone`, `limitReached`, `noBoatYet`, `noFriendChecked`, `noSosContact`, `onlineOnly`, `phoneRequired`, `smsAutoOffNotice`, `smsNotYet`, `sosPositionCurrent`, `weatherLink` ; 3 textes de `server/langue_textes.go` : « Écrivez un message. », « À choisir », « Supprimer ce contact ? ».
-- [ ] **TODO-5.84**: Relecture du 2026-12-16 : **priorité haute** : la déclaration du SMS SOS de l'iPhone est refusée par le serveur ([RG-SMS-12](../02-regles-metier.md#rg-sms-12), application 0.6.11, TODO-5.68). Dépend de : TODO-5.68.
+- [~] **TODO-5.84**: Relecture du 2026-12-16 : **priorité haute** : la déclaration du SMS SOS de l'iPhone est refusée par le serveur ([RG-SMS-12](../02-regles-metier.md#rg-sms-12), application 0.6.11, TODO-5.68). Dépend de : TODO-5.68.
   - Critères d'acceptation : « Envoyer » touché sur iPhone : statut enregistré par le serveur et aucun second SMS SOS ; essai Flutter qui vérifie `rang` ; TS-SMS-14 sur un vrai iPhone.
   - Constaté par un essai : l'application envoie le statut sans `rang` (`app/lib/reel/sms_navigation.dart`, SOS prérempli) ; `PUT /v1/alertes-sos/{id}/sms` répond 422 (« rang 1 ou 2 »). Le serveur croit donc le SMS non parti et l'envoie une seconde fois aux mêmes amis après 2 minutes. Correction : `'rang': 1`, celui que lit `smsSos` de `server/sms_serveur.go`.
+  - Fait (2026-12-16) : `'rang': 1` dans les statuts du SOS prérempli (`app/lib/reel/sms_navigation.dart`) ; essai Flutter « iPhone : « Envoyer » touché, SMS SOS déclarés avec le rang 1 » (`app/test/sms_test.dart`) ; application 0.6.12. Reste : TS-SMS-14 sur un vrai iPhone.
   - À décider en même temps : sur Android sans la permission d'envoi, les SMS de début et de fin préremplis ne sont pas déclarés ; s'ils ont été envoyés à la main, le serveur les envoie aussi après 10 minutes (doublon facturé).
 
 ## 6. Étape 3 — Application web

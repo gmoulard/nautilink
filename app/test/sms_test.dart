@@ -434,6 +434,27 @@ void main() {
     expect(canal.preremplis.single.$2, 'SOS 1\nSOS 2');
   });
 
+  test('iPhone : « Envoyer » touché, SMS SOS déclarés avec le rang 1 (RG-SMS-12)', () async {
+    canal
+      ..automatique = false
+      ..touche = true;
+    final (i, _) = await sms.sos(
+      alerteId: 'a4',
+      navigation: navigation(),
+      premier: 'SOS 1',
+      second: 'SOS 2',
+    );
+    expect(i, IssueSms.prerempli);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(statuts.single.$1, 'a4');
+    expect(statuts.single.$2, hasLength(3)); // les 3 amis, sans la copie
+    for (final s in statuts.single.$2) {
+      expect(s['rang'], 1);
+      expect(s['statut'], 'accepte_pour_envoi');
+    }
+  });
+
   test('second SMS SOS : fiche du bateau (RG-SOS-08)', () {
     const b = BateauNl(
       id: 'b1',

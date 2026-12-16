@@ -604,6 +604,8 @@ class SmsNavigation {
                 {
                   'contactId': x.contactId,
                   'telephone': x.numero,
+                  // Premier SMS : celui que le serveur regarde (RG-SMS-12).
+                  'rang': 1,
                   'statut': 'accepte_pour_envoi',
                   'essais': 1,
                 },
