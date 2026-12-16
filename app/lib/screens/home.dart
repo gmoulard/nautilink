@@ -136,7 +136,7 @@ class HomeScreen extends StatelessWidget {
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall,
       ),
-      // Lien vers les règles de sécurité, sous le SOS (Q-102).
+      // Lien vers les règles de sécurité, sous le SOS (D-166).
       if (!demo)
         TextButton.icon(
           key: const Key('home-memo'),
@@ -193,7 +193,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ],
-      // Pied de page en fin de page, mémo compris (Q-102).
+      // Pied de page en fin de page, mémo compris (D-166).
       const PiedDePage(),
     ];
     PopupMenuItem<String> entree(String v, IconData icone, String texte) =>

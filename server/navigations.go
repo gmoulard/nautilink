@@ -1586,7 +1586,7 @@ func lireTout(r *http.Request, taille int) ([]byte, error) {
 
 // apresDemarrage : traitements qui suivent le démarrage : e-mail de début
 // (RG-NOT-02, sos.go) et notification push (RG-IOS-06, push.go) ; la météo
-// n'est pas branchée (Q-39).
+// est relevée à part (meteo.go, RG-NAV-28, D-172).
 func (a *app) apresDemarrage(ctx context.Context, n navLigne) {
 	if err := a.emailsDebut(ctx, n); err != nil {
 		log.Printf("navigation %s : e-mails de début : %v", n.id, err)

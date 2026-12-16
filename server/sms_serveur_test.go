@@ -366,7 +366,7 @@ func TestSmsCompteNonValide(t *testing.T) {
 	}
 }
 
-// TestReglagesSmsAdmin : RG-ADM-14, D-314 : identifiants Octopush posés dans
+// TestReglagesSmsAdmin : RG-ADM-17, D-314 : identifiants Octopush posés dans
 // l'espace administrateur, vérifiés en simulation, prioritaires sur les
 // variables ; clé jamais réaffichée.
 func TestReglagesSmsAdmin(t *testing.T) {

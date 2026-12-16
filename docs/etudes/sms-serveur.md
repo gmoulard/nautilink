@@ -40,7 +40,7 @@ Les numéros des amis et le texte des SMS (position, SOS) passeraient par Octopu
 
 ## 6. Réglage du serveur (D-313)
 
-Module `server/sms_serveur.go`. Les identifiants se posent sur l'écran « Réglages » de l'espace administrateur, qui donne aussi l'adresse des accusés de réception et envoie un SMS d'essai ([D-314](../07-decisions.md#d-314), [RG-ADM-14](../02-regles-metier.md#rg-adm-14)) ; posés, ils l'emportent sur les variables du serveur (`server/compose.yaml`), qui servent de secours :
+Module `server/sms_serveur.go`. Les identifiants se posent sur l'écran « Réglages » de l'espace administrateur, qui donne aussi l'adresse des accusés de réception et envoie un SMS d'essai ([D-314](../07-decisions.md#d-314), [RG-ADM-17](../02-regles-metier.md#rg-adm-17)) ; posés, ils l'emportent sur les variables du serveur (`server/compose.yaml`), qui servent de secours :
 
 | Variable | Rôle |
 |---|---|

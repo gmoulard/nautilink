@@ -250,7 +250,7 @@ class SmsNavigation {
 
   /// Amis avec un numéro, qui reçoivent les SMS de la navigation
   /// (RG-SMS-01, D-176), sans ceux dont « SMS » est décoché au démarrage
-  /// (RG-NAV-25, Q-102).
+  /// (RG-NAV-25, D-166).
   List<DestinataireSms> amisSms(NavigationLocale n) => [
     for (final c in contacts())
       if (c.recevoirSms &&

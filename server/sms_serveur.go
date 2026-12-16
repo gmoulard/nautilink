@@ -18,7 +18,7 @@ import (
 )
 
 // SMS envoyés par le serveur (RG-SMS-11 à RG-SMS-14, D-313) : par l'API
-// d'Octopush (Q-94, docs/etudes/sms-serveur.md), seulement quand le
+// d'Octopush (D-313, docs/etudes/sms-serveur.md), seulement quand le
 // téléphone ne l'a pas fait :
 //
 //   - SOS : à tous les amis qui ont un numéro (RG-SOS-05), 2 minutes après

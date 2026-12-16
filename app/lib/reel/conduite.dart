@@ -135,12 +135,12 @@ class NavigationLocale {
   String? destination;
   List<String> personnesAlertees;
 
-  /// Personnes cochées « SMS » au démarrage (Q-102), gardées sur le
+  /// Personnes cochées « SMS » au démarrage (D-166), gardées sur le
   /// téléphone ; `null` pour une navigation d'avant ce choix : celles de
   /// [personnesAlertees].
   List<String>? personnesSms;
 
-  /// La personne [id] reçoit les SMS de cette navigation (RG-NAV-25, Q-102).
+  /// La personne [id] reçoit les SMS de cette navigation (RG-NAV-25, D-166).
   bool recoitSms(String id) => (personnesSms ?? personnesAlertees).contains(id);
 
   /// Cases de chaque personne [ids] pour le serveur (`casesAmis`,

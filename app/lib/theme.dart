@@ -1055,7 +1055,7 @@ class DemoBanner extends StatelessWidget {
 /// (figée, D-144), le pied de page [BuildFooterLine] reste fixé en bas de
 /// l'écran (D-128) ; dans la vraie application, il est intégré à la fin de
 /// chaque page, après les boutons, avec le lien vers le mémo sécurité en mer
-/// (`PiedDePage`, Q-102).
+/// (`PiedDePage`, D-166).
 /// Fond d'eau derrière tous les écrans de la vraie application
 /// (`assets/canette-mer.jpg`, copie réduite de docs/assets/canetteMer.png,
 /// choisi par l'utilisateur le 2026-11-30) ; les pages le laissent voir par

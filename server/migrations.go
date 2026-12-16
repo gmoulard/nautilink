@@ -139,7 +139,7 @@ var migrations = []string{
 		coalesce(navigation_id, '00000000-0000-0000-0000-000000000000'));
 	CREATE INDEX acces_suiveur ON acces (suiveur_id);`,
 
-	// 4 — TODO-4.4 : paramètres généraux ; null : jamais réglé (Q-52).
+	// 4 — TODO-4.4 : paramètres généraux ; null : jamais réglé (D-109).
 	`CREATE TABLE parametres (
 		utilisateur_id uuid PRIMARY KEY REFERENCES utilisateurs ON DELETE CASCADE,
 		sms_actifs boolean,

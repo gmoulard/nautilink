@@ -188,7 +188,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
 
   /// Personnes cochées « E-mail » (alertes du serveur : e-mails et
   /// notifications) et « SMS » (SMS du téléphone), toutes cochées au départ
-  /// (RG-NAV-25, Q-102).
+  /// (RG-NAV-25, D-166).
   Set<String>? alertees;
   Set<String>? alerteesSms;
 
@@ -788,7 +788,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   bool propositionOuverte = false;
 
   /// Fin confirmée, envoi en cours : l'écran dit « Navigation terminée, en
-  /// cours d'envoi » au lieu de « Aucune navigation en cours » (Q-102).
+  /// cours d'envoi » au lieu de « Aucune navigation en cours » (D-166).
   bool finEnCours = false;
 
   /// RG-NAV-24 : « Terminer la navigation » ou « Continuer » après 2 heures
@@ -2226,7 +2226,7 @@ class ConduiteApresSosScreen extends StatelessWidget {
 }
 
 /// Note vocale en cours d'enregistrement : 1 minute au plus, arrêt
-/// automatique (RG-JRN-04), sans mention de la limite à l'écran (Q-102,
+/// automatique (RG-JRN-04), sans mention de la limite à l'écran (D-166,
 /// proposition appliquée en attendant). Rend le fichier et la durée en
 /// secondes.
 class _EnregistrementVocal extends StatefulWidget {

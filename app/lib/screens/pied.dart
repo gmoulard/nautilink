@@ -8,7 +8,7 @@ import '../theme.dart';
 import 'memo.dart';
 import 'warning.dart';
 
-/// Pied de page de la vraie application (Q-102) : intégré à la fin de la
+/// Pied de page de la vraie application (D-166) : intégré à la fin de la
 /// page, après les boutons, et non plus fixé en bas de l'écran ; il porte le
 /// lien vers le mémo sécurité en mer (RG-SOS-22) sur toutes les pages, puis
 /// la ligne « Tous droits réservés · NautiLink · version » (D-128, D-149).

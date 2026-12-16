@@ -108,7 +108,7 @@ type donneesAdminReglages struct {
 	FinCle    time.Time        // date de fin de la clé d'API ; zéro sans date
 	SMTP      donneesSMTP      // serveur d'envoi des e-mails (RG-ADM-11)
 	MiseAJour donneesMiseAJour // mise à jour automatique (RG-ADM-13)
-	SMS       donneesOctopush  // SMS envoyés par le serveur (RG-ADM-14, D-314)
+	SMS       donneesOctopush  // SMS envoyés par le serveur (RG-ADM-17, D-314)
 }
 
 // FinProche : clé d'API qui expire dans moins de 30 jours.

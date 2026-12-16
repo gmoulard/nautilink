@@ -910,7 +910,7 @@ class _SosDialogState extends State<SosDialog> {
             key: const Key('sos-problem'),
             controller: problem,
             autofocus: modele?.isNotEmpty ?? false,
-            // Champ sur 3 lignes (Q-102, proposition appliquée en attendant).
+            // Champ sur 3 lignes (D-166, proposition appliquée en attendant).
             minLines: 3,
             maxLines: 3,
             decoration: InputDecoration(

@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Identifiants Octopush posés dans l'espace administrateur (RG-ADM-14,
+// Identifiants Octopush posés dans l'espace administrateur (RG-ADM-17,
 // D-314) : ils l'emportent sur les variables NAUTILINK_OCTOPUSH_… et restent
 // après une réinstallation qui garde les données. La clé de l'API n'est
 // jamais réaffichée ni écrite dans le journal.

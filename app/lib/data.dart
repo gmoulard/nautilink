@@ -633,7 +633,7 @@ String placeName(AppLocalizations l, Position p) {
   return bestNm < 0.5 ? best : l.nearPlace(bestNm.toStringAsFixed(1), best);
 }
 
-/// Météo de démonstration : en vrai, relevée par le serveur (RG-NAV-28, Q-39).
+/// Météo de démonstration : en vrai, relevée par le serveur (RG-NAV-28, D-172).
 /// Donnée d'exemple, comme les noms de bateaux et de lieux : non traduite.
 String demoWeather(Position p) {
   final r = Random(p.lat.hashCode ^ p.lon.hashCode);
@@ -642,7 +642,7 @@ String demoWeather(Position p) {
   return '${dirs[r.nextInt(dirs.length)]} ${8 + r.nextInt(12)} nœuds · ${seas[r.nextInt(seas.length)]} · ${1008 + r.nextInt(14)} hPa';
 }
 
-/// Météo marine de Météo-France, ouverte depuis l'écran de navigation (Q-102).
+/// Météo marine de Météo-France, ouverte depuis l'écran de navigation (D-166).
 const meteoMarineUrl = 'https://meteofrance.com/meteo-marine';
 
 /// « Prévision AROME » : modèle AROME de Météo-France sur Windy, centré sur la
