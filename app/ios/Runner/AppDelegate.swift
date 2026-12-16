@@ -78,6 +78,6 @@ final class SmsPrerempli: NSObject, MFMessageComposeViewControllerDelegate {
     controller.dismiss(animated: true)
     // « Envoyer » touché ou annulé : le SMS est déclaré au serveur s'il est
     // parti (RG-SMS-12, D-313).
-    canal?.invokeMethod("fin", ["envoye": result == .sent])
+    canal?.invokeMethod("fin", arguments: ["envoye": result == .sent])
   }
 }
