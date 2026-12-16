@@ -2,7 +2,7 @@
 <h1>{{t "PAN - Incident"}}</h1>
 {{with .D}}{{with .Navigation}}
 <div class="carte alertes">
-<p>{{t "L'incident ou l'avarie entre au journal de bord, mis en évidence, et part par e-mail à vos amis cochés « E-mail » de la navigation, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web."}}</p>
+<p>{{t "L'incident ou l'avarie entre au journal de bord, mis en évidence, et part par e-mail à vos amis cochés « E-mail » de la navigation, avec votre position si votre navigateur Internet la donne. Il ne part pas par SMS."}}</p>
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.ID}}/conduite" enctype="multipart/form-data">
   {{template "champs-position"}}
   <input type="hidden" name="type" value="incident">

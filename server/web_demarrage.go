@@ -35,7 +35,7 @@ type donneesDemarrage struct {
 	PersonnesABord int
 	ChefDeBord     string
 	Personnes      []personneAlertee
-	SansAmiAlerte  bool
+	Nombres        []int // 1 à personnesABordMax (RG-NAV-27, D-217)
 	QuotaEpuise    string // RG-ECO-04 : explication et heure de disponibilité
 
 	// PositionChoisie : position du début choisie sur la carte, gardée
@@ -149,14 +149,14 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 	if err != nil {
 		return d, err
 	}
-	// Tous les amis sont alertés, SOS compris (RG-NAV-25, D-176).
-	d.SansAmiAlerte = true
+	for i := 1; i <= personnesABordMax; i++ {
+		d.Nombres = append(d.Nombres, i)
+	}
+	// Tous les amis sont alertés, SOS compris, sans avertissement quand
+	// aucun n'est coché (RG-NAV-25, D-176, D-280).
 	for _, c := range contacts {
 		pa := personneAlertee{ID: c.ID, Nom: c.Nom, Sos: true, Cochee: saisie == nil || slices.Contains(cochees, c.ID),
 			SansEmail: c.Email == nil && c.UtilisateurID == nil}
-		if pa.Sos && pa.Cochee {
-			d.SansAmiAlerte = false
-		}
 		d.Personnes = append(d.Personnes, pa)
 	}
 	if err := a.verifierQuotaAuDemarrage(ctx, utilisateur); err != nil {

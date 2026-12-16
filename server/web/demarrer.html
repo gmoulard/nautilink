@@ -25,7 +25,7 @@
 <div class="champ-cible"><input id="destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">{{template "cible-destination" "destination"}}</div>
 <div class="grille">
 <div><label for="personnesABord">{{t "Personnes à bord"}}</label>
-<input id="personnesABord" name="personnesABord" type="number" min="1" max="999" required value="{{.PersonnesABord}}"></div>
+<select id="personnesABord" name="personnesABord" required>{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
 <div><label for="chefDeBord">{{t "Chef de bord"}}</label>
 <input id="chefDeBord" name="chefDeBord" type="text" maxlength="200" value="{{.ChefDeBord}}"></div>
 </div>
@@ -33,13 +33,12 @@
 <section class="carte" aria-labelledby="titre-alertees">
 <h2 id="titre-alertees">{{t "Amis alertés"}}</h2>
 {{if .Personnes}}
-<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, incidents, alerte de retard). Le SOS part toujours à tous les amis, cochés ou non ; les positions automatiques ne sont jamais envoyées aux amis. Aucun SMS ne part de l'Application web."}}</p>
+<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>
 <ul class="personnes alertees">
 {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
   <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}} {{if .Sos}}data-sos{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
 {{end}}</ul>
 {{else}}<p class="aide">{{t "Aucun ami dans votre liste."}}</p>{{end}}
-<p class="erreur" id="sans-sos" {{if not .SansAmiAlerte}}hidden{{end}}>{{t "Aucun ami coché : personne ne recevra votre alerte SOS."}}</p>
 {{if .AmiAjoute}}<p class="message" role="status">{{t "Ami ajouté et coché : %s." .AmiAjoute}}</p>{{end}}
 <details class="ajout-ami" id="ajout-ami" {{if .ErreurAmi}}open{{end}}>
 <summary>{{t "Ajouter un ami"}}</summary>
@@ -59,7 +58,7 @@
 <section class="carte" aria-labelledby="titre-position">
 <h2 id="titre-position">{{t "Position et SMS"}}</h2>
 <p class="aide">{{t "Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent toutes les 5 minutes tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte."}}</p>
-<p class="aide">{{t "Aucun SMS ne part de l'Application web : les réglages des SMS n'ont pas d'effet pour cette navigation."}}</p>
+<p class="aide">{{t "NautiLink envoie par SMS le début et la fin de cette navigation à vos amis qui ont un numéro, selon vos réglages des SMS, si votre compte est validé."}}</p>
 <p class="aide" data-etat-position aria-live="polite"></p>
 {{if $.Erreur}}<p class="erreur" id="refus-demarrage" role="alert">{{$.Erreur}}</p>{{end}}
 <div class="choix-position" id="choix-debut" {{if not .PositionChoisie}}hidden{{end}}>

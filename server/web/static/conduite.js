@@ -527,15 +527,6 @@
     }
   });
 
-  // RG-SOS-14 : avertissement quand plus aucun ami n'est coché.
-  var sansSos = document.getElementById("sans-sos");
-  var casesSos = document.querySelectorAll("input[data-sos]");
-  Array.prototype.forEach.call(casesSos, function (c) {
-    c.addEventListener("change", function () {
-      sansSos.hidden = Array.prototype.some.call(casesSos, function (x) { return x.checked; });
-    });
-  });
-
   // Écran « Vitesse & cap » (RG-NAV-44, D-334) : vitesse en nœuds et route
   // au fond en degrés lues sur la géolocalisation du navigateur Internet,
   // sans rien envoyer ; même filtre que l'application mobile

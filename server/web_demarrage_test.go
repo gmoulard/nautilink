@@ -47,13 +47,13 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 // RG-SOS-14, RG-ECO-04) et formulaires de conduite (RG-WEB-05, RG-JRN-11).
 func TestRenduDemarrage(t *testing.T) {
 	dd := donneesDemarrage{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}, {ID: "b2", Nom: "Mistral"}}, BateauID: "b2",
-		PersonnesABord: 2, ChefDeBord: "Paul",
+		PersonnesABord: 2, ChefDeBord: "Paul", Nombres: []int{1, 2, 3},
 		Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Sos: true, Cochee: true, SansEmail: true}}}
 	page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd})
 	for _, attendu := range []string{"<h1>Démarrer navigation</h1>", `class="avec-position"`, `name="latitude"`, `name="decalage"`,
-		`<option value="b2" selected>Mistral`, `value="Paul"`, `name="personnesABord"`,
-		`value="c2" checked data-sos`, "aucune adresse connue", `id="sans-sos" hidden`, "<summary>Ajouter un ami</summary>", "Amis alertés</h2>",
-		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "Aucun SMS ne part",
+		`<option value="b2" selected>Mistral`, `value="Paul"`, `<select id="personnesABord" name="personnesABord" required>`, `<option value="2" selected>2</option>`,
+		`value="c2" checked data-sos`, "aucune adresse connue", "<summary>Ajouter un ami</summary>", "Amis alertés</h2>",
+		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "NautiLink envoie par SMS le début et la fin", "Le SOS et l'alerte de retard partent toujours à tous les amis",
 		"tant que la page de la navigation reste ouverte", ">Début de navigation</button>", "/nautilink/static/conduite.js"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("démarrage : %q absent", attendu)
@@ -62,10 +62,10 @@ func TestRenduDemarrage(t *testing.T) {
 	if strings.Contains(page, " style=") || strings.Contains(page, "onclick") || strings.Contains(page, "<script>") {
 		t.Error("démarrage : script ou style en ligne, refusé par la politique de sécurité")
 	}
-	dd.SansAmiAlerte, dd.Personnes = true, nil
-	if page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd}); !strings.Contains(page, `<p class="erreur" id="sans-sos" >`) {
-		t.Error("sans ami : avertissement caché")
+	if strings.Contains(page, "Aucun SMS") || strings.Contains(page, "sans-sos") || strings.Contains(page, `max="999"`) {
+		t.Error("démarrage : « Aucun SMS » ou avertissement « Aucun ami coché » (D-280, D-313) ou champ libre des personnes à bord")
 	}
+	dd.Personnes = nil
 	if !strings.Contains(page, `id="choix-debut" hidden`) || strings.Contains(page, "refus-demarrage") {
 		t.Error("premier affichage : choix de la position ouvert ou refus affiché")
 	}

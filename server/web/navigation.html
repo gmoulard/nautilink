@@ -94,7 +94,7 @@
   <textarea id="conduite-texte" name="texte" rows="3" maxlength="4000"></textarea>
   <label for="conduite-fichier">{{t "Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative"}}</label>
   <input id="conduite-fichier" name="fichier" type="file" accept="image/jpeg,audio/mp4,audio/x-m4a,.m4a">
-  <p class="aide">{{t "L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web."}}</p>
+  <p class="aide">{{t "L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Il ne part pas par SMS."}}</p>
   <button type="submit">{{t "Envoyer"}}</button>
 </form>
 <div class="rangee pan-sos">
@@ -245,7 +245,7 @@
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
   </div>
   <h3>{{t "Amis alertés"}}</h3>
-  {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, incidents, alerte de retard). Le SOS part toujours à tous les amis, cochés ou non ; les positions automatiques ne sont jamais envoyées aux amis. Aucun SMS ne part de l'Application web."}}</p>
+  {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>
   <ul class="personnes alertees">
   {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
     <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
