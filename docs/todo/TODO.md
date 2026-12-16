@@ -53,6 +53,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-41 | Demandes du 2026-12-05 : étude et troisième atelier du look de l'application mobile, palette bleue partout | TODO-5.37, TODO-5.38, TODO-5.41, TODO-5.43, TODO-5.44, TODO-5.45 | aucun (D-232, D-235, D-240, D-242, D-243) | [~] TODO-5.37 fait ; TODO-5.38, TODO-5.41, TODO-5.43, TODO-5.44 et TODO-5.45 (annulation du thème clair de TODO-5.38) faits, à regarder sur le téléphone |
 | LOT-42 | Demande du 2026-12-05 : lien public d'une navigation, visible sans compte | TODO-4.32, TODO-5.39 | aucun (points tranchés le 2026-12-05, D-233) | [~] TODO-4.32 et TODO-5.39 faits, à vérifier en production |
 | LOT-43 | Demande du 2026-12-08 : compte par défaut, sans mot de passe | TODO-4.37, TODO-5.56, TODO-6.40, TODO-7.9 | aucun (D-265, D-266) | [~] TODO-4.37, TODO-5.56, TODO-6.40 et TODO-7.9 faits, à valider |
+| LOT-44 | Relecture de la documentation et du code du 2026-12-16 : défauts, priorité haute | TODO-4.44, TODO-4.45, TODO-4.46, TODO-5.82, TODO-5.84, TODO-6.53, TODO-8.14 | TODO-1.28 pour TODO-4.45 | [ ] |
+| LOT-45 | Relecture de la documentation et du code du 2026-12-16 : mise en accord des documents et de l'API | TODO-1.28, TODO-1.29, TODO-1.30, TODO-3.31, TODO-3.32, TODO-3.33, TODO-3.34, TODO-3.35, TODO-4.47, TODO-4.48, TODO-4.49, TODO-5.83 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -62,7 +64,14 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 
 Pour chaque action : critères d'acceptation communs — choix de l'utilisateur tracé en `D-nn`, règle écrite dans les règles métier, question retirée des questions ouvertes.
 
-Tout est réalisé : voir [Actions réalisées](Todo-done.md).
+Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-done.md).
+
+- [!] **TODO-1.28**: Relecture du 2026-12-16 : trancher [Q-105](../06-questions-ouvertes.md#q-105) : avis avant la suppression d'un compte par défaut vide ([RG-CPT-25](../02-regles-metier.md#rg-cpt-25)). Dépend de : réponse de l'utilisateur.
+  - Critères d'acceptation : communs (ci-dessus).
+- [!] **TODO-1.29**: Relecture du 2026-12-16 : trancher [Q-106](../06-questions-ouvertes.md#q-106) : un ami qui a refusé les SMS reçoit-il le SMS SOS et l'alerte de retard du serveur ([RG-SMS-11](../02-regles-metier.md#rg-sms-11), [RG-SOS-05](../02-regles-metier.md#rg-sos-05)) ? Dépend de : réponse de l'utilisateur.
+  - Critères d'acceptation : communs (ci-dessus).
+- [!] **TODO-1.30**: Relecture du 2026-12-16 : trancher [Q-107](../06-questions-ouvertes.md#q-107) : fin d'alerte de retard après une clôture automatique ([RG-NOT-09](../02-regles-metier.md#rg-not-09), [RG-ECO-05](../02-regles-metier.md#rg-eco-05)). Dépend de : réponse de l'utilisateur.
+  - Critères d'acceptation : communs (ci-dessus).
 
 ## 2. Études techniques
 
@@ -87,6 +96,7 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 
 - [ ] **TODO-3.11**: Vérifier que les sauvegardes de pi-appliance couvrent la base NautiLink, photos et notes vocales comprises, puis faire un essai de restauration ([D-86](../07-decisions.md#d-86), RG-DON-02). Dépend de : TODO-3.7.
   - Critères d'acceptation : sauvegarde de la nuit trouvée avec la base ; restauration essayée sur une base vide, navigation d'essai relue après restauration.
+  - Relecture du 2026-12-16 : **priorité haute**. Le service est en production et aucune sauvegarde de la base n'est dans le dépôt (`server/compose.yaml`) ni constatée (Q-85), alors que la politique de confidentialité en annonce une par jour.
 - [~] **TODO-3.17**: Demande du 2026-11-26 (boîte de réception) : renommer la « plateforme Web » en « Application web » ([D-147](../07-decisions.md#d-147)). Dépend de : aucune.
   - Critères d'acceptation : plus aucun « plateforme Web » affiché dans l'Application web (pages et e-mails du serveur), sur le site et dans l'application mobile (textes `app/lib/l10n/`, dont le message de RG-NAV-34), hors démonstration V0 figée (D-144) ; essais du serveur et de l'application à jour.
   - Fait (2026-11-26) : documents renommés (glossaire, cahier des charges, règles, architecture, API, scénarios, README), décisions passées laissées telles quelles. Reste : textes du serveur, du site et de l'application.
@@ -94,6 +104,40 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Relecture du 2026-12-03 : à corriger, l'application mobile affiche encore « L'ami, sur la plateforme Web » (`chooseFollowerTitle`) et « web platform » en anglais (`noBoatYet`) ; remplacer par « Application web » / « web app ».
 - [~] **TODO-3.30**: Demande du 2026-12-03 (conversation) : le site de présentation ne permet pas de changer la langue ([D-231](../07-decisions.md#d-231), [RG-PRM-09](../02-regles-metier.md#rg-prm-09)). Dépend de : aucune.
   - Critères d'acceptation : `site/en/index.html` et `site/en/memo.html` en anglais ; lien « English » / « Français » dans le menu de chaque page ; navigateur Internet en anglais renvoyé vers `/en/` à la première visite, choix gardé ensuite ; version, build et lien de l'App Store remplis dans les pages anglaises par le workflow « vitrine » ; traduction relue par l'utilisateur.
+- [ ] **TODO-3.31**: Relecture du 2026-12-16 : contradictions et restes d'anciennes décisions dans les [règles métier](../02-regles-metier.md). Dépend de : TODO-1.29 pour la ligne sur les SMS refusés.
+  - Critères d'acceptation : aucune règle n'en contredit une autre sur les points ci-dessous ; contrôle des identifiants de `CLAUDE.md` vide.
+  - SMS de position automatique, supprimés par [D-342](../07-decisions.md#d-342), encore cités : [RG-SMS-07](../02-regles-metier.md#rg-sms-07) (« positions, début… »), [RG-SMS-10](../02-regles-metier.md#rg-sms-10) (« comme les positions automatiques »), [RG-SOS-16](../02-regles-metier.md#rg-sos-16) (« comme les SMS de positions automatiques », demande de permission).
+  - SOS à tous les amis, cochés ou non ([D-298](../07-decisions.md#d-298), [RG-SOS-05](../02-regles-metier.md#rg-sos-05)) : [RG-SOS-14](../02-regles-metier.md#rg-sos-14) (« dès qu'au moins un ami coché « SMS » a un numéro ») et [RG-SOS-23](../02-regles-metier.md#rg-sos-23) (« aux amis cochés ayant un numéro ») disent le contraire ; case « Alerte seulement » supprimée encore citée par [RG-JRN-11](../02-regles-metier.md#rg-jrn-11).
+  - SMS du serveur ([D-313](../07-decisions.md#d-313)) : [RG-COM-01](../02-regles-metier.md#rg-com-01) dit « sans prestataire externe » ; [RG-WEB-01](../02-regles-metier.md#rg-web-01) et [RG-WEB-02](../02-regles-metier.md#rg-web-02) disent « aucun SMS » et des réglages SMS sans effet, alors que [RG-SMS-11](../02-regles-metier.md#rg-sms-11), [RG-SMS-12](../02-regles-metier.md#rg-sms-12) et [RG-NAV-25](../02-regles-metier.md#rg-nav-25) font partir le SOS, le début et la fin d'une navigation du Web.
+  - SMS préremplis de l'iPhone ([D-303](../07-decisions.md#d-303)) : [RG-SOS-04](../02-regles-metier.md#rg-sos-04) (« Android seulement »), [RG-PAR-05](../02-regles-metier.md#rg-par-05) et [RG-PAR-11](../02-regles-metier.md#rg-par-11) (« seul « Copier le lien » » sur iPhone) ; le code ouvre bien le SMS d'invitation prérempli.
+  - [RG-SMS-11](../02-regles-metier.md#rg-sms-11) prive du SMS SOS un ami qui a refusé les SMS ordinaires, contrairement à [RG-SOS-05](../02-regles-metier.md#rg-sos-05) et [RG-SMS-01](../02-regles-metier.md#rg-sms-01) : à écrire selon la réponse à [Q-106](../06-questions-ouvertes.md#q-106).
+  - « Météo » n'est plus une page ouverte depuis l'écran de navigation ([D-346](../07-decisions.md#d-346)) : la retirer des pages en mode nuit de [RG-NAV-46](../02-regles-metier.md#rg-nav-46).
+  - [RG-CPT-12](../02-regles-metier.md#rg-cpt-12) (« sans chiffrement matériel ») ne dit pas que l'iPhone garde aussi les jetons dans le trousseau ([RG-CPT-19](../02-regles-metier.md#rg-cpt-19), `app/lib/reel/stockage_session.dart`).
+  - Renvois faux de [RG-WEB-19](../02-regles-metier.md#rg-web-19) : suppression du compte = RG-CPT-14 (et non RG-CPT-11), fusion = RG-CPT-24 (et non RG-CPT-23) ; « {D} » resté dans [RG-ECO-07](../02-regles-metier.md#rg-eco-07) (D-265 attendue).
+  - [RG-NAV-26](../02-regles-metier.md#rg-nav-26) : « une page « Ajouter une personne » » vaut pour l'application mobile ; l'Application web a « Ajouter un ami », sans quitter la page (`server/web/demarrer.html`).
+  - [RG-COM-09](../02-regles-metier.md#rg-com-09) : « tant qu'aucune adresse e-mail de l'équipe n'est choisie », alors que `contact@nautilink.org` est l'adresse publique ([D-230](../07-decisions.md#d-230)) ; l'assistance mobile ouvre toujours GitHub (`assistanceUrl` de `app/lib/screens/compte.dart`) : mettre à jour la règle et l'application.
+- [ ] **TODO-3.32**: Relecture du 2026-12-16 : autres documents en retard sur les règles. Dépend de : TODO-3.31.
+  - Critères d'acceptation : chaque point ci-dessous corrigé ; liens internes tous valables.
+  - [Glossaire](../00-glossaire.md) : « SMS ordinaire » (prérempli sur Android, sauf la position automatique : contraire à [RG-SMS-03](../02-regles-metier.md#rg-sms-03)), « Circuit SMS » (« sans prestataire externe »), « Alerte SOS » (SMS « Android seulement »), « Événement » (sans « paramètres de la navigation »).
+  - [Cahier des charges](../01-cahier-des-charges.md) : §3 exclut un prestataire de SMS ([D-313](../07-decisions.md#d-313)) ; §4 adresse `nautilink.moulard.org` (au lieu de `app.nautilink.org`, [D-203](../07-decisions.md#d-203)) ; §5.6 iPhone « aucun SMS » et « SOS par Internet uniquement » ([D-303](../07-decisions.md#d-303)) ; §6.1 garde la description « avant D-156 » ; §7 ne cite pas RG-ADM-10 à RG-ADM-15.
+  - [Parcours](../03-parcours-utilisateur.md) : §3.8 iPhone sans SMS ; §5.3 « Supprimer » sur la page de la navigation (il est sur « Modification », [RG-WEB-12](../02-regles-metier.md#rg-web-12)) ; §5.5 heure de retour des minutes, retirée par [D-179](../07-decisions.md#d-179).
+  - [Modèle économique](../04-modele-economique.md) : « RG-ECO-01 à RG-ECO-09 » (il y en a 12). [Questions ouvertes](../06-questions-ouvertes.md) : Q-12 et Q-93 parlent encore des SMS de position automatique ; Q-30 (maquettes) à clore ou à garder.
+  - [Architecture](../08-architecture.md) : SMS « sans prestataire », contenu des notifications Android « non décidé » (décidé, [D-92](../07-decisions.md#d-92)), journaux d'administration « 3 ans » (une semaine, [RG-DON-02](../02-regles-metier.md#rg-don-02)), liens des SMS « jamais un accès sans compte » (lien public, [RG-PAR-15](../02-regles-metier.md#rg-par-15)), workflow « Serveur » (« webSite »), date du 2026-11-25.
+  - [Versions](../09-versions.md) §1 et §2 : noms `nautilink.apk` et `nautilink-ios-non-signe.ipa` (au lieu de `nautilink-android.apk` et `nautilink-iphone.ipa`, D-290), pied de page vers `gmoulard.github.io`, date du 2026-12-05.
+  - `README.md` et `README.en.md` : serveur « squelette, TODO-3.7 », API « proposition non validée » (validée par D-115), « un scénario au moins par règle » (faux, TODO-3.33). `app/README.md` : « aucun SMS sur iPhone », « Navigations enregistrées », « Contacts », menu « Mon compte », rappel de RG-NAV-23 abandonnée. `server/README.md` : workflow « Serveur ».
+  - Ancres cassées : `#61-tableau-de-bord` et `#15-identite-graphique-du-2026-11-26` (`07-decisions.md`, `Todo-done.md`), `#3-matrice-de-compatibilite` (`09-versions.md`) ; fichier vide `docs/tmp/toto.md` à supprimer.
+- [ ] **TODO-3.33**: Relecture du 2026-12-16 : [scénarios](../tests/scenarios-fonctionnels.md) périmés ou manquants. Dépend de : TODO-3.31.
+  - Critères d'acceptation : scénarios ci-dessous corrigés ; un scénario par règle, ou la raison de son absence.
+  - Contraires aux règles : TS-SMS-02, TS-SMS-03, TS-SMS-07, TS-SMS-08 (SMS de position automatique, D-342) ; TS-WEB-01, TS-WEB-02 (« aucun SMS ne part », D-313) ; TS-NAV-27 (SMS de l'alerte de retard oublié) ; TS-NOT-02 (mention « de vous décocher », retirée par D-227) ; TS-JRN-02 (types « incident » et « paramètres » oubliés) ; TS-SOS-21 (ancienne adresse du mémo).
+  - 39 règles en vigueur sans scénario : RG-ADM-07, RG-AND-09, RG-BAT-05, RG-COM-06 à RG-COM-09, RG-CPT-12, RG-CPT-15, RG-CPT-18 à RG-CPT-22, RG-CPT-24 à RG-CPT-27, RG-GPS-07, RG-IOS-10, RG-NAV-30, RG-NAV-32, RG-NAV-38, RG-NOT-05, RG-NOT-06, RG-PAR-09 à RG-PAR-11, RG-PRM-09, RG-SOS-18 à RG-SOS-21, RG-SOS-23, RG-WEB-17 à RG-WEB-21.
+- [ ] **TODO-3.34**: Relecture du 2026-12-16 : identifiants en double ou introuvables. Dépend de : aucune.
+  - Critères d'acceptation : aucun identifiant en double ; tout identifiant cité par les documents ou le code est défini.
+  - [RG-ADM-14](../02-regles-metier.md#rg-adm-14) désigne deux règles : listes triées et filtrées ([D-336](../07-decisions.md#d-336)) et identifiants Octopush ([D-314](../07-decisions.md#d-314)). Donner à la seconde le numéro suivant du domaine (17) et corriger `server/web_reglages.go`, `server/web_reglages_sms.go`, `server/sms_serveur_test.go`, TS-SMS-17, D-314 et `docs/etudes/sms-serveur.md`.
+  - La décision n° 258 (« Ajouter un ami » sans quitter « Démarrer navigation ») est citée par `server/web_demarrage.go`, `server/web/static/conduite.js` et `style.css`, mais absente des décisions : l'écrire, seul trou de la numérotation.
+  - Questions closes encore citées par le code (39, 52, 94, 102) : citer la décision à la place. D-333 cite une action 5.76 qui n'existe pas.
+- [ ] **TODO-3.35**: Relecture du 2026-12-16 : feuille de route à remettre d'aplomb. Dépend de : aucune.
+  - Critères d'acceptation : états des lots en accord avec leurs actions ; plus de consigne contraire à une décision plus récente.
+  - 197 actions sont en `[~]` : passer en `[x]` celles que l'utilisateur a constatées. LOT-9 et LOT-18 sont en `[ ]` alors que leurs actions sont faites. La section 10 dit encore l'iPhone « Bloqué » ([D-155](../07-decisions.md#d-155)), levé par [D-191](../07-decisions.md#d-191).
 
 ## 4. Étape 1 — Serveur
 
@@ -202,6 +246,26 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-4.36**: Demande du 2026-12-08 (conversation, [D-264](../07-decisions.md#d-264), [RG-CPT-17](../02-regles-metier.md#rg-cpt-17)) : « quand il y a 3 d'essais de mot de passe infructueux bloquer le compte 1 minute ».
   - Critères d'acceptation : 3 mots de passe faux pour un compte le bloquent 1 minute (429 `trop_d_essais`, « Trop d'essais. Réessayez dans 1 minute. », « Too many attempts. Try again in 1 minute. » en anglais) ; après la minute, les essais repartent de zéro ; Application web et application mobile affichent le message ; TS-CPT-16.
   - Fait (2026-12-08) : `nouveauLimiteurBlocage` (`server/securite.go`), `limConnexionEmail` à 3 essais et 1 minute (`server/app.go`), message au singulier (`errTropDEssais`, `server/langue_textes.go`) ; essais `TestLimiteurBlocage`, `TestEssaisRepetes`. Reste : passer `gofmt`, `go vet` et `go test` (Go absent du poste), constater sur l'Application web et le téléphone.
+- [ ] **TODO-4.44**: Relecture du 2026-12-16 : **priorité haute** : le SMS de fin envoyé par le serveur donne une ancienne position comme position de fin ([RG-SMS-04](../02-regles-metier.md#rg-sms-04)). Dépend de : aucune.
+  - Critères d'acceptation : fin reçue sans position : « GPS NON DISPONIBLE » dans le SMS ; essai Go.
+  - Constaté par un essai : navigation commencée 5 heures plus tôt, fin sans position, SMS « fin de navigation à 10:01 (…). Position 47,0000 N, 3,0000 O » avec la position du début, sans mention. Cause : `texteSmsNavigation` de `server/sms_serveur.go` prend `derniereDe` au lieu de la position de l'événement de fin (`positionDuType`).
+- [ ] **TODO-4.45**: Relecture du 2026-12-16 : **priorité haute** : avis de suppression des comptes par défaut ([RG-CPT-25](../02-regles-metier.md#rg-cpt-25)). Dépend de : TODO-1.28 ([Q-105](../06-questions-ouvertes.md#q-105)).
+  - Critères d'acceptation : aucun avis à la création d'un compte ; un compte redevenu actif est prévenu de nouveau avant une suppression ; essais Go.
+  - Constaté par un essai : un compte par défaut vide, créé depuis une minute, reçoit déjà l'avis « sera supprimé dans 30 jours » (son délai est justement de 30 jours) à la première purge de l'heure, s'il accepte les notifications.
+  - Constaté : `avis_purge` n'est jamais remis à zéro ; un compte prévenu, redevenu actif puis abandonné est supprimé sans nouvel avis (`purgerComptesParDefaut` de `server/comptes_par_defaut.go`).
+- [ ] **TODO-4.46**: Relecture du 2026-12-16 : **priorité haute** : le navigateur n'est pas prévenu de l'épuisement du quota ni de la clôture automatique ([RG-ECO-05](../02-regles-metier.md#rg-eco-05), [RG-ECO-12](../02-regles-metier.md#rg-eco-12)). Dépend de : aucune.
+  - Critères d'acceptation : à l'épuisement puis 1 heure avant la clôture : message à l'écran de navigation et notification du téléphone (Android, iPhone) ; essais Go et Flutter ; scénario.
+  - Constaté : `server/quota.go` note seulement l'action dans l'historique du compte, sans notification ; l'application mobile ne lit pas `clotureAutomatiqueLe`. Seule la page « Quota et abonnement » du Web l'affiche. TODO-4.6 est pourtant close.
+- [ ] **TODO-4.47**: Relecture du 2026-12-16 : exports décrits et jamais réalisés ([RG-DON-02](../02-regles-metier.md#rg-don-02)). Dépend de : aucune.
+  - Critères d'acceptation : export JSON du compte et traces GPX téléchargeables depuis « Mon compte » de l'Application web ; API et `docs/api/openapi.yaml` d'accord.
+  - Dans `openapi.yaml` et pas dans le serveur : `GET /v1/compte/export.json`, `GET /v1/compte/traces.gpx`, `GET /v1/navigations/{id}/trace.gpx`, `GET /v1/navigations/{id}/pdf` (le PDF n'existe que comme page Web). Le site demande d'écrire à l'équipe pour obtenir ces fichiers.
+- [ ] **TODO-4.48**: Relecture du 2026-12-16 : `docs/api/openapi.yaml` en retard sur le serveur. Dépend de : TODO-4.47.
+  - Critères d'acceptation : codes d'erreur, champs et règles complets ; contrôle refait sans écart.
+  - 20 codes d'erreur rendus et absents de `Erreur.code` : `achat_deja_utilise`, `achat_non_configure`, `ami_avec_compte`, `choix_requis`, `compte_a_proteger`, `confirmation_requise`, `email_deja_utilise_lien_envoye`, `invitation_expiree`, `lien_public_invalide`, `limite_compte_par_defaut`, `limite_forum`, `navigation_corbeille`, `navigation_terminee`, `nom_requis`, `non_disponible`, `paiement_indisponible`, `paiement_non_confirme`, `position_actuelle`, `sans_invitation`, `trop_de_comptes` ; deux codes que le serveur ne rend plus : `contact_sos_sans_telephone`, `deja_abonne`.
+  - Champ `adressePage` de `Navigation` non décrit ; langue des e-mails (celle du destinataire, [D-227](../07-decisions.md#d-227)) ; 59 règles absentes des trois listes où [l'architecture](../08-architecture.md) §4 dit qu'elles figurent toutes ; version encore dite « proposition » dans la [matrice](../09-versions.md).
+- [ ] **TODO-4.49**: Relecture du 2026-12-16 : destinataires de la fin d'alerte de retard ([RG-NOT-09](../02-regles-metier.md#rg-not-09), [RG-SMS-11](../02-regles-metier.md#rg-sms-11)). Dépend de : TODO-1.30 ([Q-107](../06-questions-ouvertes.md#q-107)).
+  - Critères d'acceptation : la fin d'alerte part aux adresses, numéros et téléphones qui ont reçu l'alerte, pas aux autres ; essai Go.
+  - Constaté à la lecture : `finAlerteDeRetard` et `smsRetard` recalculent la liste des amis ; un ami ajouté entre-temps reçoit une fin d'alerte sans alerte, un ami retiré ne reçoit pas la fin.
 
 ## 5. Étape 2 — Android
 
@@ -474,10 +538,20 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Fait (2026-12-16) : serveur 0.2.100 (API 0.2.30), `server/retard.go`, migration 42, `server/web/static/nuit.js` ; application 0.6.9, `app/lib/screens/mode_nuit.dart`, `themeNuit` de `app/lib/theme.dart`, `app/lib/reel/historique_vitesse.dart`.
 - [~] **TODO-5.80**: Demande du 2026-12-16 (conversation, [D-346](../07-decisions.md#d-346), [RG-NAV-45](../02-regles-metier.md#rg-nav-45)) : « Météo » ouvre directement le site choisi dans « Paramètres », la météo marine de Météo-France par défaut ; MétéoSuisse ajouté à la liste. Dépend de : TODO-5.77.
   - Critères d'acceptation : TS-NAV-36, TS-NAV-49 et TS-NAV-52 constatés en production ; « MétéoSuisse » accepté par la vérification du serveur.
-  - Fait (2026-12-16) : serveur 0.2.101 (API 0.2.31), migration 43, `server/sites_meteo.go`, cadre « Météo » de `server/web/parametres.html` (page `meteo.html` retirée), `go test` réussi avec PostgreSQL ; application 0.6.10, `app/lib/screens/meteo.dart`, `app/lib/screens/compte.dart`. Essais Flutter de « Météo » adaptés (`app/test/`). `flutter analyze` et `flutter test` pas lancés sur le poste (Flutter absent).
+  - Fait (2026-12-16) : serveur 0.2.101 (API 0.2.31), migration 43, `server/sites_meteo.go`, cadre « Météo » de `server/web/parametres.html` (page `meteo.html` retirée), `go test` réussi avec PostgreSQL ; application 0.6.10, `app/lib/screens/meteo.dart`, `app/lib/screens/compte.dart`. Essais Flutter de « Météo » adaptés (`app/test/`). `flutter analyze` et `flutter test` réussis dans les workflows du 2026-12-16 (build 669).
 - [~] **TODO-5.81**: Demande du 2026-12-16 (conversation, capture d'écran, [RG-NAV-44](../02-regles-metier.md#rg-nav-44)) : heures du graphe de « Vitesse & cap » invisibles en mode jour. Dépend de : aucune.
   - Critères d'acceptation : heures, nœuds et grille lisibles en mode jour sur le téléphone de l'utilisateur ; mode nuit inchangé.
-  - Fait (2026-12-16) : application 0.6.10, `CouleursVitesseCap.jour` de `app/lib/screens/vitesse_cap_dessins.dart` (blanc sur fond blanc, remplacé par la couleur des textes). `flutter analyze` et `flutter test` pas lancés sur le poste (Flutter absent).
+  - Fait (2026-12-16) : application 0.6.10, `CouleursVitesseCap.jour` de `app/lib/screens/vitesse_cap_dessins.dart` (blanc sur fond blanc, remplacé par la couleur des textes). `flutter analyze` et `flutter test` réussis dans les workflows du 2026-12-16 (build 669).
+- [ ] **TODO-5.82**: Relecture du 2026-12-16 : textes faux de l'application mobile sur les amis prévenus du SOS ([RG-SOS-05](../02-regles-metier.md#rg-sos-05), [D-298](../07-decisions.md#d-298)). Dépend de : aucune.
+  - Critères d'acceptation : textes français et anglais d'accord avec les règles ; `flutter analyze`, `flutter test`.
+  - `sosReelSmsNoContact` (« Aucun ami coché « SMS » avec un numéro ») : le SOS part à tous les amis qui ont un numéro ; `contactsFriends` (« vos alertes SOS par les canaux cochés au démarrage ») : le SOS ne dépend pas des cases.
+- [ ] **TODO-5.83**: Relecture du 2026-12-16 : textes et réglages morts. Dépend de : aucune.
+  - Critères d'acceptation : clés et textes inutilisés retirés, ou branchés ; `flutter analyze`, `flutter test`, `go test`.
+  - 18 clés jamais utilisées de `app/lib/l10n/` : `aromeLink`, `aromeNote`, `followNoVoyage`, `followUpdated`, `followWebPage`, `homeFreeLeft`, `iphoneNoSmsInvite`, `languagePhone`, `limitReached`, `noBoatYet`, `noFriendChecked`, `noSosContact`, `onlineOnly`, `phoneRequired`, `smsAutoOffNotice`, `smsNotYet`, `sosPositionCurrent`, `weatherLink` ; 3 textes de `server/langue_textes.go` : « Écrivez un message. », « À choisir », « Supprimer ce contact ? ».
+- [ ] **TODO-5.84**: Relecture du 2026-12-16 : **priorité haute** : la déclaration du SMS SOS de l'iPhone est refusée par le serveur ([RG-SMS-12](../02-regles-metier.md#rg-sms-12), application 0.6.11, TODO-5.68). Dépend de : TODO-5.68.
+  - Critères d'acceptation : « Envoyer » touché sur iPhone : statut enregistré par le serveur et aucun second SMS SOS ; essai Flutter qui vérifie `rang` ; TS-SMS-14 sur un vrai iPhone.
+  - Constaté par un essai : l'application envoie le statut sans `rang` (`app/lib/reel/sms_navigation.dart`, SOS prérempli) ; `PUT /v1/alertes-sos/{id}/sms` répond 422 (« rang 1 ou 2 »). Le serveur croit donc le SMS non parti et l'envoie une seconde fois aux mêmes amis après 2 minutes. Correction : `'rang': 1`, celui que lit `smsSos` de `server/sms_serveur.go`.
+  - À décider en même temps : sur Android sans la permission d'envoi, les SMS de début et de fin préremplis ne sont pas déclarés ; s'ils ont été envoyés à la main, le serveur les envoie aussi après 10 minutes (doublon facturé).
 
 ## 6. Étape 3 — Application web
 
@@ -665,6 +739,11 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-6.52**: Demande du 2026-12-15 (conversation, [D-341](../07-decisions.md#d-341), [RG-NAV-45](../02-regles-metier.md#rg-nav-45)) : 20 sites météo pour l'Europe et les Antilles dans la liste commune. Dépend de : TODO-5.77.
   - Critères d'acceptation : sites acceptés visibles dans « Météo » en production ; sites refusés vus dans « Sites météo » de l'administration et remplacés ou abandonnés ; Windguru, Windfinder et Buoyweather bien centrés sur le bateau.
   - Fait (2026-12-15) : serveur 0.2.99, migration 41, `proposerSitesMeteo` de `server/sites_meteo.go`.
+- [ ] **TODO-6.53**: Relecture du 2026-12-16 : **priorité haute** : textes faux de l'Application web sur le SOS et les SMS ([RG-SOS-05](../02-regles-metier.md#rg-sos-05), [RG-SMS-11](../02-regles-metier.md#rg-sms-11), [RG-NAV-25](../02-regles-metier.md#rg-nav-25)). Dépend de : aucune.
+  - Critères d'acceptation : pages « Démarrer navigation », « SOS », résultat du SOS, navigation et incident d'accord avec les règles, en français et en anglais ; essais Go.
+  - « Aucun ami coché : personne ne recevra votre alerte SOS. » (`server/web/demarrer.html`, `conduite.js`) : faux, le SOS part à tous les amis, cochés ou non ; l'avertissement devait disparaître (D-280). À garder seulement pour un navigateur sans aucun ami, si l'utilisateur le veut.
+  - « Aucun SMS ne part de l'Application web », « les réglages des SMS n'ont pas d'effet », « Aucun SMS n'est envoyé » après un SOS : le serveur envoie le SOS, le début et la fin par SMS, selon ces réglages pour le début et la fin (D-313). L'alerte de retard part à tous les amis, pas aux seuls cochés « E-mail » (D-301).
+  - Personnes à bord de « Démarrer navigation » : champ libre jusqu'à 999 (`max="999"`) au lieu du menu déroulant de 1 à 100 ([RG-NAV-27](../02-regles-metier.md#rg-nav-27)), que « Paramètres navigation » a déjà.
 
 ## 7. Étape 4 — Administration
 
@@ -749,6 +828,11 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-8.13**: Demande du 2026-12-14 (conversation, [D-332](../07-decisions.md#d-332)) : liens du site vers Google Play, pas encore actif, renvoyés vers `https://nautilink.org/#installer`. Dépend de : aucune.
   - Critères d'acceptation : sur le site en ligne (français et anglais), plus aucun lien vers `play.google.com` ; les liens et le badge de la carte « Android » ouvrent la section « Installer » dans la langue de la page.
   - Fait (2026-12-14, site 0.0.38) : `site/index.html`, `site/en/index.html`. Reste : vérification sur le site en ligne ; remettre les liens Google Play à l'ouverture de la fiche (TODO-8.4).
+- [ ] **TODO-8.14**: Relecture du 2026-12-16 : **priorité haute** : politique de confidentialité et textes du site en retard (`site/index.html` et `site/en/index.html`). Dépend de : aucune.
+  - Critères d'acceptation : textes français et anglais d'accord avec les règles et le serveur ; date de la politique mise à jour ; site en ligne vérifié ; relecture juridique : TODO-8.3.
+  - Confidentialité : **Octopush n'est pas cité**, alors qu'il reçoit les numéros des amis et le texte des SMS, position comprise ([D-313](../07-decisions.md#d-313), [étude](../etudes/sms-serveur.md)) ; journal d'administration annoncé « 3 ans » au lieu d'une semaine, compteurs d'activité (1 an) et historique des actions (30 jours) non cités ([RG-DON-02](../02-regles-metier.md#rg-don-02)) ; messages, photos et note du forum non cités ([RG-WEB-17](../02-regles-metier.md#rg-web-17) à [RG-WEB-21](../02-regles-metier.md#rg-web-21)) ; contact « en attendant une adresse e-mail dédiée » alors que `contact@nautilink.org` existe ([D-230](../07-decisions.md#d-230)).
+  - iPhone « sans SMS » et « SOS par Internet seulement » (accueil, « Installer », question « L'iPhone envoie-t-il des SMS ? », « À propos ») : SMS préremplis depuis [D-303](../07-decisions.md#d-303).
+  - « Installer » : « Pas encore ouverts : connexion par Google et Apple, notifications push, achat de l'abonnement » : à vérifier en production, puis corriger.
 - [ ] **TODO-8.4**: Publication sur Google Play. Dépend de : TODO-2.1, TODO-5.1 à TODO-5.8, TODO-8.3.
   - Critères d'acceptation : application acceptée par Google Play avec les autorisations SMS et localisation en arrière-plan.
   - Fait (2026-11-29) : mode d'emploi de la publication, partie 2 du [guide](../etudes/app-store.md#partie-2--google-play-android) (compte, clé de signature et AAB, déclarations, fiche, achat intégré et compte de service, essais et production), sommaire ajouté au guide. Reste : questions du § 20 du guide (type de compte, clé de signature, `SEND_SMS`, envoi par le workflow), puis toute la publication.
