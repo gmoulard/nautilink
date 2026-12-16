@@ -82,8 +82,8 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.110 (API 0.2.36) | “E-mail” unticked for every friend: no more trip e-mails, copy included (D-361); before: SOS alerts in the account's JSON export (D-360) |
-| Mobile app (Android, iPhone) | 0.6.19 | “SMS” unticked for every friend: no more trip text messages, copy included (D-361); before: Red warning on “Démarrer navigation” when the friend list is empty (D-359) |
+| Server (API, Web App, administrator area) | 0.2.111 (API 0.2.36) | End-of-trip e-mail to friends, with the same rules as the start e-mail (D-366); before: “E-mail” unticked for every friend: no more trip e-mails, copy included (D-361) |
+| Mobile app (Android, iPhone) | 0.6.20 | Server called at `app.nautilink.org` (Oracle machine, D-362); before: “SMS” unticked for every friend: no more trip text messages, copy included (D-361); before: Red warning on “Démarrer navigation” when the friend list is empty (D-359) |
 | Presentation website | 0.0.42 | Copy of messages to the skipper (D-361); before: Privacy policy: JSON export and GPX tracks from “My account” (RG-DON-02); before: Privacy policy updated (Octopush, RG-DON-02 retention periods, forum, `contact@nautilink.org`), pre-filled iPhone text messages (D-303); before: Positions sent every 5 minutes (D-342); before: Google Play links not yet active point to the “Install” section (D-332) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

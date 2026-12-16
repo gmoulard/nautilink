@@ -24,7 +24,7 @@ const ModeApplication kMode = _mode == 'reel'
 /// Adresse de l'API du serveur central (D-62, 08-architecture.md §4).
 const String kApiUrl = String.fromEnvironment(
   'NAUTILINK_API',
-  defaultValue: 'https://vdl.moulard.org/nautilink/api',
+  defaultValue: 'https://app.nautilink.org/nautilink/api',
 );
 
 /// Adresse de l'Application web, chemin compris, sans `/` final : base des

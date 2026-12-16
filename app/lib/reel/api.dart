@@ -77,7 +77,7 @@ class ClientApi {
   }) : base = base.endsWith('/') ? base.substring(0, base.length - 1) : base,
        _client = client ?? http.Client();
 
-  /// Point d'entrée, sans `/v1` (`https://vdl.moulard.org/nautilink/api`).
+  /// Point d'entrée, sans `/v1` (`https://app.nautilink.org/nautilink/api`).
   final String base;
   final StockageSession session;
   final http.Client _client;

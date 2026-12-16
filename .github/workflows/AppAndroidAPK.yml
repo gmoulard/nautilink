@@ -1,7 +1,7 @@
 name: AppAndroidAPK
 
 # Construit l'APK Android de l'application Flutter (app/) (D-214) :
-#   nautilink-android.apk  vraie application (NAUTILINK_MODE=reel, serveur vdl.moulard.org, D-129)
+#   nautilink-android.apk  vraie application (NAUTILINK_MODE=reel, serveur app.nautilink.org, D-129, D-362)
 #   nautilink-android-<version>-<commit court>.apk  la même, au nom qui porte sa
 #                       version (D-214, D-290, exemple nautilink-android-0.5.62-4365f91.apk)
 #   COMMITS.txt         « fichier commit version build » de chaque APK (artefact seulement)

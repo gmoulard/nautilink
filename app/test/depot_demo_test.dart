@@ -6,7 +6,7 @@ import 'package:nautilink/depot/depot_demo.dart';
 void main() {
   test('construction par défaut : mode démonstration (D-127)', () {
     expect(kMode, ModeApplication.demo);
-    expect(kApiUrl, 'https://vdl.moulard.org/nautilink/api');
+    expect(kApiUrl, 'https://app.nautilink.org/nautilink/api');
   });
 
   test(
