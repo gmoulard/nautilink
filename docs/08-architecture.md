@@ -79,7 +79,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; les dernie
 
 - Installation : [`server/compose.oracle.yaml`](../server/compose.oracle.yaml) et [`server/Caddyfile.oracle`](../server/Caddyfile.oracle), dans `~/nautilink` de l'utilisateur `ubuntu` ; Caddy obtient le certificat Let's Encrypt quand le DNS mène à la machine ; ports 80 et 443 ouverts dans la liste de sécurité d'Oracle et dans `iptables`.
 - Coût : nul tant que la machine reste dans l'offre « Always Free » ; compte en paiement à l'usage, pour ne pas être arrêté pour inactivité ; budget avec alerte au premier euro.
-- Application mobile : une nouvelle version appelle `https://app.nautilink.org/nautilink/api` (TODO-8.17) ; `vdl.moulard.org/nautilink/` renvoie vers Oracle tant que d'anciennes versions sont en service.
+- Application mobile : une nouvelle version appelle `https://app.nautilink.org/nautilink/api` (TODO-8.17) ; en attendant, le Pi relaie vers Oracle tout ce qui arrive sur `vdl.moulard.org/nautilink/` ([D-363](07-decisions.md#d-363), [`compose.relais.yaml`](../server/compose.relais.yaml)), envois compris, et `app.nautilink.org` tant que son DNS mène au Pi.
 
 ### 3.3 Notifications push
 

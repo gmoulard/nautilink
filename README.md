@@ -132,7 +132,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Texte de l'écran « Que faire maintenant » : conduite à tenir après un SOS, en français et en anglais (RG-SOS-24). |
 | [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/) ; captures de la fiche Google Play dans [`docs/assets/play-store/`](docs/assets/play-store/). |
 | [`app/`](app/) | Application mobile Flutter (Android, iPhone), voir son [README](app/README.md). |
-| [`server/`](server/) | Serveur central en Go (API, Application web, espace administrateur), image Docker, `compose.yaml` pour pi-appliance et `compose.oracle.yaml` pour la machine Oracle Cloud (D-362), voir son [README](server/README.md). |
+| [`server/`](server/) | Serveur central en Go (API, Application web, espace administrateur), image Docker, `compose.yaml` pour pi-appliance et `compose.oracle.yaml` pour la machine Oracle Cloud (D-362), `compose.relais.yaml` pour le relais du Pi (D-363), voir son [README](server/README.md). |
 | [`site/`](site/) | Site de présentation publié sur GitHub Pages (accueil, mémo sécurité en mer, avertissement), par le workflow « vitrine » (`.github/workflows/vitrine.yml`). |
 
 ## Statut des informations
