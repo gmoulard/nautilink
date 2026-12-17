@@ -146,7 +146,9 @@ button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-heig
 button.ouvre-log::after { content: "▾"; font-size: .9em; color: var(--sur-action); transition: transform .15s; }
 button.ouvre-log[aria-expanded="false"]::after { transform: rotate(-90deg); }
 .exports-log { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
-.exports-log .bouton { min-height: 40px; margin: 0; padding: 6px 14px; }
+.exports-log .bouton { flex: 1 1 0; min-width: 0; text-align: center; min-height: 40px; margin: 0; padding: 6px 14px; } /* largeur égale (RG-WEB-22) */
+.exports { display: flex; gap: 8px; }
+.exports .bouton { flex: 1 1 0; text-align: center; }
 ul.log[hidden] { display: none; }
 ul.log { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--filet); border-radius: 16px; box-shadow: var(--ombre); }
 ul.log li.navigation { position: relative; padding: 10px 16px; border-top: 1px solid var(--filet); white-space: nowrap; overflow: visible; }

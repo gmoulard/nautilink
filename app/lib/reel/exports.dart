@@ -124,21 +124,21 @@ class BarreExports extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 4,
+    return Row(
       children: [
         Text(l.exportLabel),
         for (final f in formatsExport)
-          Builder(
-            builder: (ctx) => TextButton(
-              key: Key('$prefixe-$f'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(44, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+          Expanded(
+            child: Builder(
+              builder: (ctx) => TextButton(
+                key: Key('$prefixe-$f'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                ),
+                onPressed: () => exporterAu(ctx, f),
+                child: Text(f == 'pol' ? l.exportPolar : f.toUpperCase()),
               ),
-              onPressed: () => exporterAu(ctx, f),
-              child: Text(f == 'pol' ? l.exportPolar : f.toUpperCase()),
             ),
           ),
       ],
