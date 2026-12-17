@@ -280,6 +280,18 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                 SegmentedButton<bool>(
                   key: const Key('polaire-direct-unite'),
                   showSelectedIcon: false,
+                  // Mode nuit : rien de clair (RG-NAV-46).
+                  style: nuit
+                      ? SegmentedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: rougeNuit,
+                          selectedBackgroundColor: rougeNuit.withValues(
+                            alpha: 0.3,
+                          ),
+                          selectedForegroundColor: rougeNuit,
+                          side: const BorderSide(color: rougeNuit),
+                        )
+                      : null,
                   segments: [
                     ButtonSegment(value: false, label: Text(l.polarKnots)),
                     ButtonSegment(value: true, label: Text(l.polarPercent)),

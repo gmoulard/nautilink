@@ -8,6 +8,7 @@ import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/polaire_calcul.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:nautilink/screens/polaire.dart';
+import 'package:nautilink/screens/mode_nuit.dart';
 import 'package:nautilink/screens/polaire_directe.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -245,6 +246,19 @@ void main() {
         expect(depot.lissage, 'stable');
         expect(Lissage.depuisCode(depot.lissage), Lissage.stable);
         expect(find.text('Stable'), findsOneWidget);
+
+        // Mode nuit : le choix « Nœuds » / « % du vent » sans rien de clair
+        // (RG-NAV-46).
+        modeNuit.value = true;
+        await tester.pump();
+        final choix = tester.widget<SegmentedButton<bool>>(
+          find.byKey(const Key('polaire-direct-unite')),
+        );
+        expect(
+          choix.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.black,
+        );
+        modeNuit.value = false;
 
         await tester.pumpWidget(const SizedBox());
         serveur.coupe = false;
