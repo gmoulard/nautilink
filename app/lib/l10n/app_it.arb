@@ -641,7 +641,7 @@
   "polarClassicForces": "Forze abituali",
   "polarVoyageForces": "Forze della navigazione",
   "polarAllSails": "Tutte le velature",
-  "polarNote": "Polare fatta con il vento previsto da Météo-France, salvo il vento inserito con «Vento», e con la velocità sul fondo: la corrente conta; i momenti a motore sono esclusi. {count} punti.",
+  "polarNote": "Polare fatta con il vento previsto da Météo-France, salvo il vento inserito con «Vento» o un file meteo importato, e con la velocità sul fondo: la corrente conta; i momenti a motore sono esclusi. {count} punti.",
   "polarEmpty": "Non ci sono ancora abbastanza punti per la polare.",
   "polarUnavailable": "Polare non disponibile per ora: controlla la connessione.",
   "polarTrueWind": "Vento reale",
@@ -655,5 +655,18 @@
   "pointBeam": "Traverso",
   "pointBroadReach": "Gran lasco",
   "pointRunning": "Poppa",
-  "exportPolar": "Polare"
+  "exportPolar": "Polare",
+  "weatherFiles": "File meteo",
+  "importWeatherFile": "Importa un file meteo",
+  "weatherFilesHelp": "File GRIB2 di vento a 10 m, per esempio un'esportazione AROME o ARPEGE di Météo-France (20 MB al massimo). Il suo vento serve alla polare, dopo il vento inserito con «Vento» e prima di quello di Météo-France, e si mostra durante la navigazione, anche senza rete.",
+  "weatherFileImported": "File meteo importato.",
+  "weatherFileWaiting": "In attesa di invio",
+  "weatherFileNotGrib": "Il file non è un GRIB2 che NautiLink sa leggere (griglia regolare in latitudine e longitudine, compressione semplice o CCSDS, come i file di Météo-France).",
+  "weatherFileNoWind": "Il file non contiene vento a 10 m (componenti U e V, o forza e direzione) con la sua ora.",
+  "weatherFileTooBig": "File meteo troppo grande (20 MB al massimo).",
+  "noWeatherFile": "Nessun file meteo.",
+  "weatherFileDetails": "{zone} · {heures} · importato il {date}",
+  "weatherFileDeleteOffline": "Impossibile eliminare senza rete: riprova con la rete.",
+  "weatherFileDelete": "Elimina",
+  "forecastWindGrib": "Vento previsto (GRIB): {vitesse} nodi da {direction}° alle {heure}"
 }

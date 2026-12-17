@@ -10,6 +10,7 @@ import 'package:nautilink/reel/achats.dart';
 import 'package:nautilink/reel/api.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/depot_reel.dart';
+import 'package:nautilink/reel/stockage_meteo.dart';
 import 'package:nautilink/reel/file_attente.dart';
 import 'package:nautilink/reel/medias.dart';
 import 'package:nautilink/reel/sms.dart';
@@ -150,6 +151,10 @@ class FauxServeurNautiLink {
   /// Paramètres des demandes de polaire ; polaire sans aucune case.
   final polairesDemandees = <Map<String, String>>[];
   bool polaireVide = false;
+
+  /// Fichiers météo reçus (RG-NAV-57) : description et contenu, par
+  /// identifiant ; noms reçus avec `?nom=`.
+  final fichiersMeteo = <String, (Map<String, Object?>, List<int>)>{};
 
   /// Navigations démarrées depuis le téléphone (identifiant → résumé).
   final demarrees = <String, Map<String, Object?>>{};
@@ -422,6 +427,42 @@ class FauxServeurNautiLink {
       }
       return reponse(204);
     }
+    // Fichiers météo du bateau (RG-NAV-57, D-377).
+    final meteo = RegExp(r'^/v1/bateaux/([^/]+)/fichiers-meteo(?:/([^/]+))?$')
+        .firstMatch(chemin);
+    if (meteo != null) {
+      final id = meteo.group(2);
+      switch ((r.method, id)) {
+        case ('GET', null):
+          return reponse(200, [for (final f in fichiersMeteo.values) f.$1]);
+        case ('GET', final String id):
+          final f = fichiersMeteo[id];
+          return f == null
+              ? erreur(404, 'introuvable', 'Introuvable.')
+              : http.Response.bytes(f.$2, 200);
+        case ('PUT', final String id):
+          fichiersMeteo[id] ??= (
+            {
+              'id': id,
+              'nom': r.url.queryParameters['nom'],
+              'taille': r.bodyBytes.length,
+              'debut': '2026-12-17T06:00:00Z',
+              'fin': '2026-12-17T09:00:00Z',
+              'latMin': 47.6,
+              'latMax': 47.8,
+              'lonMin': -3.5,
+              'lonMax': -3.3,
+              'importeLe': '2026-12-17T10:00:00Z',
+            },
+            r.bodyBytes,
+          );
+          return reponse(200, fichiersMeteo[id]!.$1);
+        case ('DELETE', final String id):
+          return fichiersMeteo.remove(id) == null
+              ? erreur(404, 'introuvable', 'Introuvable.')
+              : reponse(204);
+      }
+    }
     // Polaire des vitesses (RG-NAV-52, D-372) : questions reçues gardées.
     if (r.method == 'GET' &&
         RegExp(r'^/v1/(bateaux|navigations)/[^/]+/polaire$').hasMatch(chemin)) {
@@ -444,8 +485,16 @@ class FauxServeurNautiLink {
             ? []
             : [
                 {'forceNoeuds': 8, 'tribord': cases(1), 'babord': cases(0.95)},
-                {'forceNoeuds': 12, 'tribord': cases(1.5), 'babord': cases(1.5)},
-                {'forceNoeuds': 16, 'tribord': cases(1.8), 'babord': cases(1.85)},
+                {
+                  'forceNoeuds': 12,
+                  'tribord': cases(1.5),
+                  'babord': cases(1.5),
+                },
+                {
+                  'forceNoeuds': 16,
+                  'tribord': cases(1.8),
+                  'babord': cases(1.85),
+                },
               ],
       });
     }
@@ -968,6 +1017,7 @@ class FauxServeurNautiLink {
     Stream<bool>? reseau,
     AchatsAbonnement? achats,
     Future<(Uint8List, String)?> Function()? choisirImage,
+    Future<(String, Uint8List)?> Function()? choisirFichierMeteo,
   }) {
     final api = ClientApi(
       base: 'https://essai.example/nautilink/api',
@@ -988,6 +1038,8 @@ class FauxServeurNautiLink {
       reseau: reseau,
       achats: achats,
       choisirImage: choisirImage ?? () async => null,
+      choisirFichierMeteo: choisirFichierMeteo ?? () async => null,
+      stockageMeteo: StockageMeteoMemoire(),
       file: FileAttente(
         base: base,
         api: api,

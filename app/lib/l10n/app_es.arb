@@ -641,7 +641,7 @@
   "polarClassicForces": "Fuerzas habituales",
   "polarVoyageForces": "Fuerzas de la navegación",
   "polarAllSails": "Todos los velámenes",
-  "polarNote": "Polar hecha con el viento previsto por Météo-France, salvo el viento introducido con «Viento», y con la velocidad sobre el fondo: la corriente cuenta; los momentos a motor se descartan. {count} puntos.",
+  "polarNote": "Polar hecha con el viento previsto por Météo-France, salvo el viento introducido con «Viento» o un archivo meteorológico importado, y con la velocidad sobre el fondo: la corriente cuenta; los momentos a motor se descartan. {count} puntos.",
   "polarEmpty": "Aún no hay suficientes puntos para la polar.",
   "polarUnavailable": "Polar no disponible por ahora: compruebe la conexión.",
   "polarTrueWind": "Viento real",
@@ -655,5 +655,18 @@
   "pointBeam": "Través",
   "pointBroadReach": "Largo",
   "pointRunning": "Empopada",
-  "exportPolar": "Polar"
+  "exportPolar": "Polar",
+  "weatherFiles": "Archivos meteorológicos",
+  "importWeatherFile": "Importar un archivo meteorológico",
+  "weatherFilesHelp": "Archivo GRIB2 de viento a 10 m, por ejemplo una exportación AROME o ARPEGE de Météo-France (20 MB como máximo). Su viento sirve para la polar, después del viento introducido con «Viento» y antes del de Météo-France, y se muestra durante la navegación, incluso sin red.",
+  "weatherFileImported": "Archivo meteorológico importado.",
+  "weatherFileWaiting": "Pendiente de envío",
+  "weatherFileNotGrib": "El archivo no es un GRIB2 que NautiLink sepa leer (cuadrícula regular en latitud y longitud, compresión simple o CCSDS, como los archivos de Météo-France).",
+  "weatherFileNoWind": "El archivo no contiene viento a 10 m (componentes U y V, o fuerza y dirección) con su hora.",
+  "weatherFileTooBig": "Archivo meteorológico demasiado grande (20 MB como máximo).",
+  "noWeatherFile": "Ningún archivo meteorológico.",
+  "weatherFileDetails": "{zone} · {heures} · importado el {date}",
+  "weatherFileDeleteOffline": "No se puede eliminar sin red: inténtelo de nuevo con red.",
+  "weatherFileDelete": "Eliminar",
+  "forecastWindGrib": "Viento previsto (GRIB): {vitesse} nudos del {direction}° a las {heure}"
 }

@@ -20,6 +20,7 @@ import 'memo.dart';
 import 'navigation.dart';
 import 'navigation_reel.dart';
 import 'suivi_reel.dart';
+import 'fichiers_meteo.dart';
 import 'polaire.dart';
 
 /// Écran d'accueil de l'application mobile (cahier des charges §5.2).
@@ -646,6 +647,26 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                     depot: depot,
                     chemin:
                         '/v1/bateaux/${navigations.first.bateauId}/polaire',
+                  ),
+                ],
+              ),
+            // « Fichiers météo » de son bateau (RG-NAV-57, D-377), replié.
+            if (ouvert &&
+                depot is DepotReel &&
+                navigations.first.bateauId != null &&
+                !navigations.first.commeAmi)
+              ExpansionTile(
+                key: Key('meteo-$cle'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: Icon(Icons.air, color: couleurIcone(context)),
+                title: Text(l.weatherFiles),
+                children: [
+                  FichiersMeteoBateau(
+                    depot: depot,
+                    bateauId: navigations.first.bateauId!,
                   ),
                 ],
               ),

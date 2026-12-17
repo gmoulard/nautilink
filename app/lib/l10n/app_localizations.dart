@@ -3864,7 +3864,7 @@ abstract class AppLocalizations {
   /// No description provided for @polarNote.
   ///
   /// In fr, this message translates to:
-  /// **'Polaire faite avec le vent prévu par Météo-France, sauf vent saisi avec « Vent », et avec la vitesse sur le fond : le courant compte ; les moments au moteur sont écartés. {count} points.'**
+  /// **'Polaire faite avec le vent prévu par Météo-France, sauf vent saisi avec « Vent » ou fichier météo importé, et avec la vitesse sur le fond : le courant compte ; les moments au moteur sont écartés. {count} points.'**
   String polarNote(int count);
 
   /// No description provided for @polarEmpty.
@@ -3950,6 +3950,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Polaire'**
   String get exportPolar;
+
+  /// No description provided for @weatherFiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichiers météo'**
+  String get weatherFiles;
+
+  /// No description provided for @importWeatherFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer un fichier météo'**
+  String get importWeatherFile;
+
+  /// No description provided for @weatherFilesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (20 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.'**
+  String get weatherFilesHelp;
+
+  /// No description provided for @weatherFileImported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier météo importé.'**
+  String get weatherFileImported;
+
+  /// No description provided for @weatherFileWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'envoi'**
+  String get weatherFileWaiting;
+
+  /// No description provided for @weatherFileNotGrib.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier n\'est pas un GRIB2 que NautiLink sait lire (grille régulière en latitude et longitude, compression simple ou CCSDS, comme les fichiers de Météo-France).'**
+  String get weatherFileNotGrib;
+
+  /// No description provided for @weatherFileNoWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier ne contient pas de vent à 10 m (composantes U et V, ou force et direction) avec son heure.'**
+  String get weatherFileNoWind;
+
+  /// No description provided for @weatherFileTooBig.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier météo trop gros (20 Mo au plus).'**
+  String get weatherFileTooBig;
+
+  /// No description provided for @noWeatherFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun fichier météo.'**
+  String get noWeatherFile;
+
+  /// No description provided for @weatherFileDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'{zone} · {heures} · importé le {date}'**
+  String weatherFileDetails(String zone, String heures, String date);
+
+  /// No description provided for @weatherFileDeleteOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression impossible sans réseau : réessayez avec le réseau.'**
+  String get weatherFileDeleteOffline;
+
+  /// No description provided for @weatherFileDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get weatherFileDelete;
+
+  /// No description provided for @forecastWindGrib.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent prévu (GRIB) : {vitesse} nœuds du {direction}° à {heure}'**
+  String forecastWindGrib(String vitesse, String direction, String heure);
 }
 
 class _AppLocalizationsDelegate

@@ -269,6 +269,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
+      // RG-NAV-57, RG-NAV-58 : import d'un fichier météo ; sans fichier,
+      // pas de ligne « Vent prévu (GRIB) ».
+      expect(find.byKey(const Key('nav-meteo-importer')), findsOneWidget);
+      expect(find.byKey(const Key('vent-grib')), findsNothing);
       // D-248, D-338 : « Météo » et « Windy » côte à côte.
       expect(find.text('Météo'), findsOneWidget);
       // « Météo-France » seulement sous « Vent », vent de la prévision

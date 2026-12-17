@@ -2235,7 +2235,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String polarNote(int count) {
-    return 'Polare mit dem von Météo-France vorhergesagten Wind, außer mit „Wind“ eingegebenem Wind, und mit der Fahrt über Grund: die Strömung zählt; Zeiten unter Motor sind ausgeschlossen. $count Punkte.';
+    return 'Polare mit dem von Météo-France vorhergesagten Wind, außer mit „Wind“ eingegebenem Wind oder importierter Wetterdatei, und mit der Fahrt über Grund: die Strömung zählt; Zeiten unter Motor sind ausgeschlossen. $count Punkte.';
   }
 
   @override
@@ -2280,4 +2280,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportPolar => 'Polare';
+
+  @override
+  String get weatherFiles => 'Wetterdateien';
+
+  @override
+  String get importWeatherFile => 'Wetterdatei importieren';
+
+  @override
+  String get weatherFilesHelp =>
+      'GRIB2-Datei mit Wind in 10 m, zum Beispiel ein AROME- oder ARPEGE-Export von Météo-France (höchstens 20 MB). Ihr Wind dient der Polare, nach dem mit „Wind“ eingegebenen Wind und vor dem von Météo-France, und wird während der Fahrt angezeigt, auch ohne Netz.';
+
+  @override
+  String get weatherFileImported => 'Wetterdatei importiert.';
+
+  @override
+  String get weatherFileWaiting => 'Wartet auf Versand';
+
+  @override
+  String get weatherFileNotGrib =>
+      'Die Datei ist kein GRIB2, das NautiLink lesen kann (reguläres Gitter in Breite und Länge, einfache oder CCSDS-Kompression, wie die Dateien von Météo-France).';
+
+  @override
+  String get weatherFileNoWind =>
+      'Die Datei enthält keinen Wind in 10 m (Komponenten U und V, oder Stärke und Richtung) mit seiner Uhrzeit.';
+
+  @override
+  String get weatherFileTooBig => 'Wetterdatei zu groß (höchstens 20 MB).';
+
+  @override
+  String get noWeatherFile => 'Keine Wetterdatei.';
+
+  @override
+  String weatherFileDetails(String zone, String heures, String date) {
+    return '$zone · $heures · importiert am $date';
+  }
+
+  @override
+  String get weatherFileDeleteOffline =>
+      'Löschen ohne Netz nicht möglich: mit Netz erneut versuchen.';
+
+  @override
+  String get weatherFileDelete => 'Löschen';
+
+  @override
+  String forecastWindGrib(String vitesse, String direction, String heure) {
+    return 'Vorhergesagter Wind (GRIB): $vitesse Knoten aus $direction° um $heure';
+  }
 }

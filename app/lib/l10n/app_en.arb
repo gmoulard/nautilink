@@ -641,7 +641,7 @@
   "polarClassicForces": "Usual strengths",
   "polarVoyageForces": "Strengths of the trip",
   "polarAllSails": "All sails",
-  "polarNote": "Polar made with the wind forecast by Météo-France, except wind entered with “Wind”, and with the speed over ground: the current counts; times under engine are left out. {count} points.",
+  "polarNote": "Polar made with the wind forecast by Météo-France, except wind entered with “Wind” or an imported weather file, and with the speed over ground: the current counts; times under engine are left out. {count} points.",
   "polarEmpty": "Not enough points yet for the polar.",
   "polarUnavailable": "Polar unavailable for now: check the connection.",
   "polarTrueWind": "True wind",
@@ -655,5 +655,18 @@
   "pointBeam": "Beam",
   "pointBroadReach": "Broad reach",
   "pointRunning": "Running",
-  "exportPolar": "Polar"
+  "exportPolar": "Polar",
+  "weatherFiles": "Weather files",
+  "importWeatherFile": "Import a weather file",
+  "weatherFilesHelp": "GRIB2 file of 10 m wind, for example an AROME or ARPEGE export from Météo-France (20 MB at most). Its wind is used for the polar, after wind entered with “Wind” and before Météo-France's, and is shown during the trip, even without network.",
+  "weatherFileImported": "Weather file imported.",
+  "weatherFileWaiting": "Waiting to be sent",
+  "weatherFileNotGrib": "The file is not a GRIB2 that NautiLink can read (regular latitude and longitude grid, simple or CCSDS packing, like Météo-France files).",
+  "weatherFileNoWind": "The file holds no 10 m wind (U and V components, or speed and direction) with its time.",
+  "weatherFileTooBig": "Weather file too large (20 MB at most).",
+  "noWeatherFile": "No weather file.",
+  "weatherFileDetails": "{zone} · {heures} · imported on {date}",
+  "weatherFileDeleteOffline": "Cannot delete without network: try again with network.",
+  "weatherFileDelete": "Delete",
+  "forecastWindGrib": "Forecast wind (GRIB): {vitesse} knots from {direction}° at {heure}"
 }

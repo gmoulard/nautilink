@@ -57,6 +57,13 @@ Aucune question ouverte.
 
 ## 5. Évolutions futures
 
+### <a id="q-113"></a>Q-113 — Écran de polaire en direct pendant la navigation
+
+- Priorité : plus tard.
+- Demande de l'utilisateur du 2026-12-17 (messages), sans décision : « Peut-être que ça vaut le coup d'avoir un écran aussi avec la polaire de vitesse complètement dynamique comme la vitesse et le cap je ne sais pas bien » ; « Probablement il faut faire des nav pour avoir une bonne vision » ; « Après si la polaire calculée dans la loge est bonne ça vraiment intéressant ». Il note aussi qu'à vélo il a préféré « Réactif » à « Stable » sur « Vitesse & cap » ([RG-NAV-44](02-regles-metier.md#rg-nav-44)).
+- À voir : ce que l'écran montre (la polaire du bateau [RG-NAV-52](02-regles-metier.md#rg-nav-52) avec le point du moment, angle du vent réel et vitesse ; ou la polaire de la navigation en cours, recalculée à chaque position) ; d'où vient le vent du moment (vent saisi, fichier météo [RG-NAV-58](02-regles-metier.md#rg-nav-58), Météo-France) ; sans réseau ; si « Réactif » doit devenir le choix par défaut de « Vitesse & cap ».
+- Proposition (non validée) : attendre quelques navigations pour juger la polaire du log de nav ; puis un bouton « Polaire » à côté de « Vitesse & cap », qui montre la polaire du bateau (gardée sur le téléphone) et, par-dessus, le point du moment (vitesse filtrée « Réactif » et angle du vent réel), pour voir si le bateau va plus ou moins vite que d'habitude ; « Vitesse & cap » inchangé.
+
 ### <a id="q-109"></a>Q-109 — Polaire théorique en comparaison
 
 - Priorité : plus tard.

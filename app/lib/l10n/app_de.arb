@@ -641,7 +641,7 @@
   "polarClassicForces": "Übliche Stärken",
   "polarVoyageForces": "Stärken des Törns",
   "polarAllSails": "Alle Besegelungen",
-  "polarNote": "Polare mit dem von Météo-France vorhergesagten Wind, außer mit „Wind“ eingegebenem Wind, und mit der Fahrt über Grund: die Strömung zählt; Zeiten unter Motor sind ausgeschlossen. {count} Punkte.",
+  "polarNote": "Polare mit dem von Météo-France vorhergesagten Wind, außer mit „Wind“ eingegebenem Wind oder importierter Wetterdatei, und mit der Fahrt über Grund: die Strömung zählt; Zeiten unter Motor sind ausgeschlossen. {count} Punkte.",
   "polarEmpty": "Noch nicht genug Punkte für die Polare.",
   "polarUnavailable": "Polare im Moment nicht verfügbar: Verbindung prüfen.",
   "polarTrueWind": "Wahrer Wind",
@@ -655,5 +655,18 @@
   "pointBeam": "Halber Wind",
   "pointBroadReach": "Raumer Wind",
   "pointRunning": "Vor dem Wind",
-  "exportPolar": "Polare"
+  "exportPolar": "Polare",
+  "weatherFiles": "Wetterdateien",
+  "importWeatherFile": "Wetterdatei importieren",
+  "weatherFilesHelp": "GRIB2-Datei mit Wind in 10 m, zum Beispiel ein AROME- oder ARPEGE-Export von Météo-France (höchstens 20 MB). Ihr Wind dient der Polare, nach dem mit „Wind“ eingegebenen Wind und vor dem von Météo-France, und wird während der Fahrt angezeigt, auch ohne Netz.",
+  "weatherFileImported": "Wetterdatei importiert.",
+  "weatherFileWaiting": "Wartet auf Versand",
+  "weatherFileNotGrib": "Die Datei ist kein GRIB2, das NautiLink lesen kann (reguläres Gitter in Breite und Länge, einfache oder CCSDS-Kompression, wie die Dateien von Météo-France).",
+  "weatherFileNoWind": "Die Datei enthält keinen Wind in 10 m (Komponenten U und V, oder Stärke und Richtung) mit seiner Uhrzeit.",
+  "weatherFileTooBig": "Wetterdatei zu groß (höchstens 20 MB).",
+  "noWeatherFile": "Keine Wetterdatei.",
+  "weatherFileDetails": "{zone} · {heures} · importiert am {date}",
+  "weatherFileDeleteOffline": "Löschen ohne Netz nicht möglich: mit Netz erneut versuchen.",
+  "weatherFileDelete": "Löschen",
+  "forecastWindGrib": "Vorhergesagter Wind (GRIB): {vitesse} Knoten aus {direction}° um {heure}"
 }
