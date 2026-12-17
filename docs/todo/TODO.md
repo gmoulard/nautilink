@@ -901,6 +901,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : les trois boutons sous la polaire en direct, pour le navigateur seulement, plus sur la page de la navigation ; règle mise à jour ; essais Go ; page regardée dans un vrai navigateur.
 - [ ] **TODO-6.69**: Boutons identiques entre l'Application web et les applications mobiles : même organisation (mêmes boutons, ordre, regroupements, place) et, sur une même ligne, même largeur pour tous les boutons ; règle et décision à écrire, écrans existants à relever et à aligner. Demande de l'utilisateur du 2026-12-17, déjà dans `CLAUDE.md` (« Boutons de l'interface »). Dépend de : aucune.
   - Critères d'acceptation : règle `RG-…` et `D-nn` écrites ; liste des écarts Web / mobile relevés et corrigés ; largeurs égales par ligne (CSS et Flutter) ; essais Go et Flutter ; pages et écrans regardés.
+- [ ] **TODO-6.70**: Indication météo « dernier vent reçu » ([RG-NAV-55](../02-regles-metier.md#rg-nav-55)) déplacée juste sous le chronomètre, dans la zone blanche de l'écran de navigation en cours, sur l'application mobile (`app/lib/screens/navigation_reel.dart`) et, selon « Boutons de l'interface » de `CLAUDE.md`, au même endroit sur l'Application web. Demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : vent sous le chronomètre, dans la zone blanche, mobile et Web ; règle mise à jour ; essais Flutter et Go ; écrans regardés.
 
 ## 7. Étape 4 — Administration
 
