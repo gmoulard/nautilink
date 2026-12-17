@@ -37,6 +37,7 @@
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Dernier envoi"}} <span data-dernier-heure>{{.L.HeureD}}</span><span data-prochain hidden>, {{t "prochain prévu"}} <span data-prochain-heure></span></span></p>
 <p class="infos-nav">{{t "Distance parcourue"}} : {{.L.Distance}}</p>
+{{with .Bord}}{{if .VentGRIB}}<p class="infos-nav vent-grib" id="vent-grib">{{.VentGRIB}}</p>{{end}}{{end}}
 <div class="rangee">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>

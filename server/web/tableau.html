@@ -29,6 +29,10 @@
 <summary>{{t "Polaire du bateau"}}</summary>
 <iframe class="cadre-polaire" src="{{$.Base}}/log/{{$g.ID}}/polaire" loading="lazy" title="{{t "Polaire du bateau"}}"></iframe>
 </details>{{end}}
+{{if and $g.ID $g.Mien}}<details class="polaire-log">
+<summary>{{t "Fichiers météo"}}</summary>
+<iframe class="cadre-meteo" src="{{$.Base}}/log/{{$g.ID}}/fichiers-meteo" loading="lazy" title="{{t "Fichiers météo"}}"></iframe>
+</details>{{end}}
 </section>
 {{else}}<p class="aide">{{t "Aucune navigation."}}</p>{{end}}
 {{if .Suivant}}<p><a class="lien" href="{{$.Base}}/?curseur={{.Suivant}}">{{t "Navigations plus anciennes"}}</a></p>{{end}}

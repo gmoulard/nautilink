@@ -740,6 +740,26 @@ var migrations = []string{
 		releve_le timestamptz NOT NULL DEFAULT now(),
 		PRIMARY KEY (navigation_id, heure)
 	);`,
+
+	// 48 — RG-NAV-57, RG-NAV-58, D-377 : fichiers météo GRIB2 importés,
+	// rangés avec le bateau ; l'identifiant vient du téléphone pour qu'un
+	// envoi repris ne fasse pas de doublon.
+	`CREATE TABLE fichiers_meteo (
+		id uuid PRIMARY KEY,
+		bateau_id uuid NOT NULL REFERENCES bateaux(id) ON DELETE CASCADE,
+		nom text NOT NULL,
+		contenu bytea NOT NULL,
+		taille integer NOT NULL,
+		reference timestamptz,
+		debut timestamptz NOT NULL,
+		fin timestamptz NOT NULL,
+		lat_min double precision NOT NULL,
+		lat_max double precision NOT NULL,
+		lon_min double precision NOT NULL,
+		lon_max double precision NOT NULL,
+		importe_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE INDEX fichiers_meteo_bateau ON fichiers_meteo (bateau_id, fin);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

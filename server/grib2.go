@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"time"
 )
 
 // Lecture des fichiers GRIB2 de Météo-France (RG-NAV-28, TODO-4.10) :
@@ -22,6 +23,14 @@ type champGRIB struct {
 	Balayage                         byte    // drapeaux de balayage (modèle 3.0, octet 72)
 	Valeurs                          []float64
 	Present                          []bool // nil : tous les points ont une valeur
+	// Heure de validité (référence de la section 1 et échéance de la
+	// section 4) et niveau (type de surface, valeur en mètres pour une
+	// hauteur), pour les fichiers météo importés (RG-NAV-57) ; Heure nulle
+	// si le message ne la donne pas.
+	Heure        time.Time
+	Reference    time.Time // heure du calcul de la prévision (section 1)
+	TypeNiveau   int
+	ValeurNiveau float64
 }
 
 var errGRIBNonPris = errors.New("GRIB2 : forme non prise en charge")
@@ -61,6 +70,8 @@ func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
 	var sec5 []byte
 	var masque []bool
 	grilleLue := false
+	var reference, heure time.Time
+	niveau, valeurNiveau := 255, 0.0
 	for p := 16; p+4 <= len(m); {
 		if string(m[p:p+4]) == "7777" {
 			return champs, nil
@@ -74,6 +85,11 @@ func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
 		}
 		s := m[p : p+l]
 		switch s[4] {
+		case 1:
+			if len(s) >= 19 {
+				reference = time.Date(int(binary.BigEndian.Uint16(s[12:14])), time.Month(s[14]), int(s[15]),
+					int(s[16]), int(s[17]), int(s[18]), 0, time.UTC)
+			}
 		case 3:
 			g, err := lireGrille(s)
 			if err != nil {
@@ -85,6 +101,18 @@ func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
 				return nil, errors.New("GRIB2 : section 4 tronquée")
 			}
 			cat, num = int(s[9]), int(s[10])
+			heure, niveau, valeurNiveau = time.Time{}, 255, 0
+			// Modèles 4.0 à 4.15 : échéance et premier niveau aux mêmes
+			// octets (unité 18, échéance 19-22, surface 23-28).
+			if modele := binary.BigEndian.Uint16(s[7:9]); modele <= 15 && len(s) >= 28 && !reference.IsZero() {
+				if pas, ok := pasEcheance(s[17]); ok {
+					heure = reference.Add(time.Duration(signeGRIB(binary.BigEndian.Uint32(s[18:22]), 32)) * pas)
+				}
+				niveau = int(s[22])
+				if v := binary.BigEndian.Uint32(s[24:28]); v != math.MaxUint32 {
+					valeurNiveau = float64(signeGRIB(v, 32)) / math.Pow(10, float64(signeGRIB(uint32(s[23]), 8)))
+				}
+			}
 		case 5:
 			sec5 = s
 		case 6:
@@ -120,6 +148,7 @@ func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
 			}
 			c := grille
 			c.Discipline, c.Categorie, c.Parametre = discipline, cat, num
+			c.Heure, c.TypeNiveau, c.ValeurNiveau, c.Reference = heure, niveau, valeurNiveau, reference
 			n := c.Ni * c.Nj
 			c.Valeurs = make([]float64, n)
 			if masque == nil {
@@ -145,6 +174,27 @@ func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
 		p += l
 	}
 	return nil, errors.New("GRIB2 : fin de message « 7777 » absente")
+}
+
+// pasEcheance : durée d'une unité d'échéance (table 4.4).
+func pasEcheance(u byte) (time.Duration, bool) {
+	switch u {
+	case 0:
+		return time.Minute, true
+	case 1:
+		return time.Hour, true
+	case 2:
+		return 24 * time.Hour, true
+	case 10:
+		return 3 * time.Hour, true
+	case 11:
+		return 6 * time.Hour, true
+	case 12:
+		return 12 * time.Hour, true
+	case 13:
+		return time.Second, true
+	}
+	return 0, false
 }
 
 // signeGRIB : entier signé de la norme GRIB (bit de signe, puis valeur).

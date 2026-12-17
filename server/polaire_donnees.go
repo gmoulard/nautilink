@@ -213,7 +213,8 @@ const (
 
 // pointsDeNavigation : points de la polaire d'une navigation (RG-NAV-51,
 // RG-NAV-52), dans l'ordre du journal.
-func pointsDeNavigation(evts []evenementJSON, vents map[int64]ventHeure) []pointPolaire {
+// grib : vent des fichiers météo du bateau (RG-NAV-57), nil sans fichier.
+func pointsDeNavigation(evts []evenementJSON, vents map[int64]ventHeure, grib ventGRIB) []pointPolaire {
 	var pts []pointPolaire
 	var e etatPolaire
 	var prec *positionJSON
@@ -248,6 +249,8 @@ func pointsDeNavigation(evts []evenementJSON, vents map[int64]ventHeure) []point
 		var vent ventHeure
 		if e.vent != nil && p.HeureAcquisition.Sub(e.heureVent) <= dureeVentSaisi && !p.HeureAcquisition.Before(e.heureVent) {
 			vent = ventHeure{e.vent.VitesseNoeuds, e.vent.DirectionDegres}
+		} else if g, ok := ventDuFichier(grib, p); ok {
+			vent = g // fichier météo, avant Météo-France (RG-NAV-51, D-377)
 		} else if v, ok := vents[p.HeureAcquisition.UTC().Round(time.Hour).Unix()]; ok {
 			vent = v
 		} else {
@@ -269,7 +272,11 @@ func (a *app) pointsPolaireNavigation(ctx context.Context, n navLigne) ([]pointP
 	if err != nil {
 		return nil, err
 	}
-	return pointsDeNavigation(evts, vents), nil
+	grib, err := a.ventsFichiersBateau(ctx, n.bateau)
+	if err != nil {
+		return nil, err
+	}
+	return pointsDeNavigation(evts, vents, grib), nil
 }
 
 // pointsPolaireBateau : points de toutes les navigations terminées du log
