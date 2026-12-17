@@ -719,6 +719,21 @@ var migrations = []string{
 	ALTER TABLE evenements ADD COLUMN fichier_efface_le timestamptz;
 	UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL
 		WHERE fin_enregistree IS NULL AND epuise_le IS NOT NULL;`,
+
+	// 47 — RG-NAV-38, D-374 : cache des réponses de Météo-France (morceau
+	// de grille WCS, message GRIB2 de MFWAM) ; contenu nul : calcul pas
+	// encore publié, pas redemandé avant 10 minutes ; effacé après 7 jours.
+	`CREATE TABLE cache_meteo (
+		modele text NOT NULL,
+		donnee text NOT NULL,
+		calcul timestamptz NOT NULL,
+		heure timestamptz NOT NULL,
+		morceau text NOT NULL,
+		contenu bytea,
+		demande_le timestamptz NOT NULL,
+		PRIMARY KEY (modele, donnee, calcul, heure, morceau)
+	);
+	CREATE INDEX cache_meteo_demande ON cache_meteo (demande_le);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

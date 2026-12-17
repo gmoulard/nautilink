@@ -27,6 +27,26 @@ type fauxMeteoFrance struct {
 	jetonPerime bool   // le premier appel avec le premier jeton rend 401
 	cle         string // clé d'API acceptée, avec l'en-tête enteteCle
 	enteteCle   string // « apikey » (par défaut) ou « Authorization » (Bearer)
+	// valeur : valeur d'une couverture WCS à une heure (false : 404) ; nil :
+	// valeurs fixes (vent de l'est-nord-est de 6,1 nœuds).
+	valeur func(couverture string, h time.Time) (float64, bool)
+}
+
+// nombre : appels reçus dont l'adresse contient chaque partie.
+func (f *fauxMeteoFrance) nombre(parties ...string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	n := 0
+suivant:
+	for _, a := range f.appels {
+		for _, p := range parties {
+			if !strings.Contains(a, p) {
+				continue suivant
+			}
+		}
+		n++
+	}
+	return n
 }
 
 func (f *fauxMeteoFrance) serveur(t *testing.T) *httptest.Server {
@@ -79,27 +99,42 @@ func (f *fauxMeteoFrance) serveur(t *testing.T) *httptest.Server {
 				v, cat, num = -1, 2, 3
 			case strings.HasPrefix(id, "PRESSURE__MEAN_SEA_LEVEL"):
 				v, cat, num = 101643, 3, 1
+			case strings.HasPrefix(id, "WIND_SPEED_GUST__"):
+				v, cat, num = 5, 2, 22
 			default:
 				http.Error(w, "couverture inconnue", http.StatusNotFound)
 				return
 			}
-			vals := make([]float64, 9)
-			for i := range vals {
-				vals[i] = v
-			}
-			// grille de 3 × 3 points autour du centre de la zone demandée, au
-			// pas du modèle : AROME 0,01°, ARPEGE Europe 0,1°, ARPEGE Globe 0,25°
+			// grille qui couvre la zone demandée, au pas du modèle : AROME
+			// 0,01°, ARPEGE Europe 0,1°, ARPEGE Globe 0,25° (morceau de 11 × 11
+			// points, D-374)
 			pas := map[string]float64{"/arome": 0.01, "/arpege-europe": 0.1, "/arpege-globe": 0.25}[r.URL.Path]
-			la, lo := 47.55, -3.55
+			latMin, latMax, lonMin, lonMax := 47.535, 47.565, -3.565, -3.535
+			var heure time.Time
 			for _, sub := range q["subset"] {
 				var x, y float64
 				if n, _ := fmt.Sscanf(sub, "lat(%f,%f)", &x, &y); n == 2 {
-					la = (x + y) / 2
+					latMin, latMax = x, y
 				} else if n, _ := fmt.Sscanf(sub, "long(%f,%f)", &x, &y); n == 2 {
-					lo = (x + y) / 2
+					lonMin, lonMax = x, y
+				} else if strings.HasPrefix(sub, "time(") {
+					heure, _ = time.Parse(time.RFC3339, strings.TrimSuffix(strings.TrimPrefix(sub, "time("), ")"))
 				}
 			}
-			w.Write(grib2Simple(0, cat, num, 3, 3, la+pas, lo-pas, pas, vals, 0))
+			if f.valeur != nil {
+				x, ok := f.valeur(id[:strings.Index(id, "___")], heure)
+				if !ok {
+					http.Error(w, "couverture inconnue", http.StatusNotFound)
+					return
+				}
+				v = x
+			}
+			ni, nj := max(1, int(math.Round((lonMax-lonMin)/pas))), max(1, int(math.Round((latMax-latMin)/pas)))
+			vals := make([]float64, ni*nj)
+			for i := range vals {
+				vals[i] = v
+			}
+			w.Write(grib2Simple(0, cat, num, ni, nj, latMax-pas/2, lonMin+pas/2, pas, vals, 1))
 		case strings.HasPrefix(r.URL.Path, "/vagues/0.025/packages/SP1/productMFWAM"), strings.HasPrefix(r.URL.Path, "/vagues/0.1/packages/SP1/productMFWAM"):
 			if r.URL.Query().Get("format") != "grib2" || !strings.HasSuffix(r.URL.Query().Get("time"), "H") {
 				http.Error(w, "paramètres", http.StatusBadRequest)
@@ -151,13 +186,28 @@ func TestReleverMeteo(t *testing.T) {
 	if !strings.Contains(strings.Join(f.appels, "\n"), "subset=height%2810%29") {
 		t.Errorf("vent sans hauteur de 10 m : %v", f.appels)
 	}
-	// second relevé : calcul AROME connu essayé en premier, fichier MFWAM gardé en mémoire
+	// calcul de 21 h pas encore publié : demandé pour U seulement (marqué
+	// pour 10 minutes), puis celui de 18 h
+	if n := f.nombre("V_COMPONENT", "___2026-11-26T21.00.00Z") + f.nombre("PRESSURE", "___2026-11-26T21.00.00Z"); n != 0 {
+		t.Errorf("calcul de 21 h redemandé %d fois : %v", n, f.appels)
+	}
+	// second relevé dans le même morceau de grille (D-374) : tout vient du
+	// cache, aucun appel
 	n := len(f.appels)
 	if _, complet := m.relever(context.Background(), 47.56, -3.54, h, h); !complet {
 		t.Fatal("second relevé incomplet")
 	}
+	if got := len(f.appels) - n; got != 0 {
+		t.Errorf("second relevé, même morceau : %d appels, aucun attendu : %v", got, f.appels[n:])
+	}
+	// autre morceau : U, V et pression demandés, calcul de 18 h directement
+	// (21 h marqué non publié), fichier MFWAM gardé
+	n = len(f.appels)
+	if _, complet := m.relever(context.Background(), 47.66, -3.44, h, h); !complet {
+		t.Fatal("troisième relevé incomplet")
+	}
 	if got := len(f.appels) - n; got != 3 {
-		t.Errorf("second relevé : %d appels, 3 attendus (U, V, pression) : %v", got, f.appels[n:])
+		t.Errorf("autre morceau : %d appels, 3 attendus (U, V, pression) : %v", got, f.appels[n:])
 	}
 
 	// Météo-France en panne : relevé incomplet, rien d'obtenu
@@ -183,11 +233,11 @@ func TestReleverMeteoTroisDomaines(t *testing.T) {
 		lieu     string
 		lat, lon float64
 		chemin   string
-		demi     string // demi-largeur de la zone demandée : 1,5 pas de grille
+		demi     string // morceau demandé : carré aligné de 10 pas, plus un demi-pas (D-374)
 	}{
-		{"au large de Lorient", 47.55, -3.55, "/arome", "lat(47.535,47.565)"},
-		{"Méditerranée orientale", 34.5, 33.0, "/arpege-europe", "lat(34.350,34.650)"},
-		{"Antilles", 16.2, -61.5, "/arpege-globe", "lat(15.825,16.575)"},
+		{"au large de Lorient", 47.55, -3.55, "/arome", "lat(47.495,47.605)"},
+		{"Méditerranée orientale", 34.5, 33.0, "/arpege-europe", "lat(33.950,35.050)"},
+		{"Antilles", 16.2, -61.5, "/arpege-globe", "lat(14.875,17.625)"},
 	} {
 		f := &fauxMeteoFrance{runPublie: "2026-11-26T18.00.00Z"}
 		m := meteoEssai(t, f)
@@ -250,6 +300,7 @@ func TestRelevesMeteoBase(t *testing.T) {
 	e := nouvelEssai(t)
 	f := &fauxMeteoFrance{}
 	e.a.meteo = meteoEssai(t, f)
+	e.a.meteo.cache = cacheMeteoBase{e.a.b}
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 	t0 := time.Now().UTC().Truncate(time.Hour).Add(-20 * time.Minute)
 	f.runPublie = t0.Truncate(3 * time.Hour).Add(-3 * time.Hour).Format("2006-01-02T15.04.05Z")
@@ -281,7 +332,12 @@ func TestRelevesMeteoBase(t *testing.T) {
 
 	// fin, Météo-France en panne : rien avant 1 heure, puis « indisponible »
 	f.refuser = true
-	e.a.meteo.champVagues = nil // fichier MFWAM en mémoire oublié : panne complète
+	// panne complète : rien en mémoire ni dans le cache (même heure de
+	// prévision que le départ)
+	e.a.meteo.champVagues = nil
+	if _, err := e.a.b.pool.Exec(t.Context(), "DELETE FROM cache_meteo"); err != nil {
+		t.Fatal(err)
+	}
 	fin := t0.Add(30 * time.Minute)
 	horloge(e, fin.Add(time.Minute))
 	if c, x := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(fin)}); c != 200 {

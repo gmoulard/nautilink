@@ -92,6 +92,9 @@ func nouvelleApp(cfg config, b *base) *app {
 	a.stripe = nouveauStripe(cfg)
 	a.push = nouvelEnvoiPush(cfg)
 	a.meteo = nouvelleMeteoFrance(cfg)
+	if b != nil && b.pool != nil {
+		a.meteo.cache = cacheMeteoBase{b} // D-374 : cache gardé en base
+	}
 	a.dalles = nouveauxDalles()
 	return a
 }

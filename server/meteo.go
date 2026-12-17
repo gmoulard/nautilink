@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -67,22 +68,26 @@ type meteoFrance struct {
 	// Code d'accès (identifiant d'application encodé pour « Authorization:
 	// Basic ») : celui posé dans l'espace administrateur l'emporte sur la
 	// variable NAUTILINK_METEOFRANCE (RG-ADM-08, D-174).
-	muCode              sync.RWMutex
-	variable, reglage   string
-	jetonURL, aromeURL  string
-	arpegeEuropeURL     string
-	arpegeGlobeURL      string
-	vaguesURL           string
-	client              *http.Client
-	pause               time.Duration // entre deux appels (60 appels par minute au plus)
-	mu                  sync.Mutex
-	jeton, jetonPour    string // jetonPour : code qui a obtenu le jeton
-	jetonFin            time.Time
-	dernierPassage      time.Time
-	cacheVagues         string // adresse du dernier fichier MFWAM lu
-	champVagues         *champGRIB
-	runArome, runVagues time.Time // dernier calcul trouvé, essayé en premier
-	runArpege           map[string]time.Time
+	muCode             sync.RWMutex
+	variable, reglage  string
+	jetonURL, aromeURL string
+	arpegeEuropeURL    string
+	arpegeGlobeURL     string
+	vaguesURL          string
+	client             *http.Client
+	pause              time.Duration // entre deux appels (60 appels par minute au plus)
+	mu                 sync.Mutex
+	jeton, jetonPour   string // jetonPour : code qui a obtenu le jeton
+	jetonFin           time.Time
+	dernierPassage     time.Time
+	// Cache des réponses (meteo_cache.go, D-374) : en base pour le serveur,
+	// en mémoire sans base ; appels à Météo-France et données lues dans le
+	// cache, comptés pour le journal du serveur.
+	muCache     sync.Mutex
+	cache       cacheMeteo
+	appels, lus atomic.Int64
+	cleVagues   cleMeteo // hauteur des vagues décodée gardée en mémoire
+	champVagues *champGRIB
 }
 
 func nouvelleMeteoFrance(cfg config) *meteoFrance {
@@ -275,6 +280,7 @@ func (m *meteoFrance) obtenir(ctx context.Context, adresse string, limite int64)
 		}
 		req.Header.Set(nom, valeur)
 		req.Header.Set("User-Agent", "NautiLink/"+version)
+		m.appels.Add(1)
 		resp, err := m.client.Do(req)
 		if err != nil {
 			return nil, err
@@ -309,6 +315,8 @@ type modeleWCS struct {
 	adresse string        // point GetCoverage
 	pas     float64       // pas de la grille, en degrés
 	calcul  time.Duration // un nouveau calcul toutes les « calcul » heures
+	// domaine du modèle, en degrés (bornes des morceaux demandés)
+	latMin, latMax, lonMin, lonMax float64
 }
 
 // modeleVent : AROME dans son domaine, sinon ARPEGE Europe, sinon ARPEGE
@@ -316,11 +324,11 @@ type modeleWCS struct {
 func (m *meteoFrance) modeleVent(lat, lon float64) modeleWCS {
 	switch {
 	case dansArome(lat, lon):
-		return modeleWCS{"AROME", m.aromeURL, 0.01, 3 * time.Hour}
+		return modeleWCS{"AROME", m.aromeURL, 0.01, 3 * time.Hour, 37.5, 55.4, -12, 16}
 	case dansArpegeEurope(lat, lon):
-		return modeleWCS{"ARPEGE Europe", m.arpegeEuropeURL, 0.1, 6 * time.Hour}
+		return modeleWCS{"ARPEGE Europe", m.arpegeEuropeURL, 0.1, 6 * time.Hour, 20, 72, -32, 42}
 	}
-	return modeleWCS{"ARPEGE Globe", m.arpegeGlobeURL, 0.25, 6 * time.Hour}
+	return modeleWCS{"ARPEGE Globe", m.arpegeGlobeURL, 0.25, 6 * time.Hour, -90, 90, -180, 180}
 }
 
 // grilleVagues : grille MFWAM à 0,025° sur les côtes françaises (38° à 53°
@@ -333,43 +341,35 @@ func grilleVagues(lat, lon float64) string {
 }
 
 // calculs : heures de calcul à essayer, du plus récent au plus ancien, pour
-// une prévision à l'heure h (calculs toutes les « pas » heures, dont celui
-// déjà trouvé en premier).
-func calculs(h time.Time, pas time.Duration, nombre int, connu time.Time) []time.Time {
+// une prévision à l'heure h (calculs toutes les « pas » heures) ; un calcul
+// pas encore publié n'est redemandé qu'après 10 minutes (cache, D-374).
+func calculs(h time.Time, pas time.Duration, nombre int) []time.Time {
 	var l []time.Time
-	if !connu.IsZero() && !connu.After(h) && h.Sub(connu) <= 36*time.Hour {
-		l = append(l, connu)
-	}
 	r := h.Truncate(pas)
 	for i := 0; i < nombre; i++ {
-		if t := r.Add(-time.Duration(i) * pas); !t.Equal(connu) {
-			l = append(l, t)
-		}
+		l = append(l, r.Add(-time.Duration(i)*pas))
 	}
 	return l
 }
 
-// valeurWCS : une couverture du modèle au point, à l'heure h : petite
-// grille en GRIB2 autour du point (3 × 3 points), lue au point le plus
-// proche ; calculs cherchés en remontant, le dernier trouvé en premier.
-func (m *meteoFrance) valeurWCS(ctx context.Context, mod modeleWCS, couverture string, hauteur bool, lat, lon float64, h time.Time) (float64, error) {
-	var derniere error = errMeteoIntrouvable
-	connu := m.runArome
-	if mod.adresse != m.aromeURL {
-		connu = m.runArpege[mod.adresse]
-	}
-	demi := 1.5 * mod.pas
-	for _, run := range calculs(h, mod.calcul, 5, connu) {
+// valeurWCS : une couverture du modèle au point, à l'heure h : morceau de
+// grille en GRIB2 qui couvre le point (morceauWCS), lu au point le plus
+// proche ; calculs cherchés en remontant, du plus récent au plus ancien ;
+// morceaux pris dans le cache, Météo-France n'est appelé que pour une
+// donnée absente (D-374).
+func (m *meteoFrance) valeurWCS(ctx context.Context, mod modeleWCS, couverture string, hauteur bool, lat, lon float64, h, maintenant time.Time) (float64, error) {
+	latMin, latMax, lonMin, lonMax := mod.morceauWCS(lat, lon)
+	sousLat, sousLon := fmt.Sprintf("lat(%.3f,%.3f)", latMin, latMax), fmt.Sprintf("long(%.3f,%.3f)", lonMin, lonMax)
+	for _, run := range calculs(h, mod.calcul, 5) {
 		q := url.Values{"service": {"WCS"}, "version": {"2.0.1"},
 			"coverageid": {couverture + "___" + run.UTC().Format("2006-01-02T15.04.05Z")},
 			"format":     {"application/wmo-grib"},
-			"subset": {"time(" + h.UTC().Format(time.RFC3339) + ")",
-				fmt.Sprintf("lat(%.3f,%.3f)", lat-demi, lat+demi),
-				fmt.Sprintf("long(%.3f,%.3f)", lon-demi, lon+demi)}}
+			"subset":     {"time(" + h.UTC().Format(time.RFC3339) + ")", sousLat, sousLon}}
 		if hauteur {
 			q["subset"] = append(q["subset"], "height(10)")
 		}
-		b, err := m.obtenir(ctx, mod.adresse+"?"+q.Encode(), 1<<20)
+		cle := cleMeteo{modele: mod.nom, donnee: couverture, calcul: run, heure: h, morceau: sousLat + " " + sousLon}
+		b, err := m.obtenirEnCache(ctx, cle, mod.adresse+"?"+q.Encode(), 1<<20, maintenant, nil)
 		if errors.Is(err, errMeteoIntrouvable) {
 			continue
 		}
@@ -384,36 +384,33 @@ func (m *meteoFrance) valeurWCS(ctx context.Context, mod modeleWCS, couverture s
 		if !ok {
 			return 0, errors.New(mod.nom + " : point absent de la grille rendue")
 		}
-		if mod.adresse == m.aromeURL {
-			m.runArome = run
-		} else {
-			if m.runArpege == nil {
-				m.runArpege = map[string]time.Time{}
-			}
-			m.runArpege[mod.adresse] = run
-		}
 		return v, nil
 	}
-	return 0, derniere
+	return 0, errMeteoIntrouvable
 }
 
 // hauteurVagues : hauteur significative des vagues (SWH, discipline 10,
 // catégorie 0, paramètre 3) du modèle MFWAM, au point de mer le plus proche
 // (4 points autour au plus) ; ok false : point hors de la grille ou sans
-// mer assez près.
-func (m *meteoFrance) hauteurVagues(ctx context.Context, lat, lon float64, h time.Time) (float64, bool, error) {
+// mer assez près. Seul le message GRIB2 de la hauteur des vagues est gardé
+// dans le cache (le fichier entier fait plusieurs Mo), décodé une fois et
+// gardé en mémoire pour les points suivants.
+func (m *meteoFrance) hauteurVagues(ctx context.Context, lat, lon float64, h, maintenant time.Time) (float64, bool, error) {
 	grille := grilleVagues(lat, lon)
 	cible := h.Add(-time.Hour)
-	for _, run := range calculs(cible, 6*time.Hour, 4, m.runVagues) {
+	for _, run := range calculs(cible, 6*time.Hour, 4) {
 		echeance := int(h.Sub(run).Round(time.Hour) / time.Hour)
 		if echeance < 1 || echeance > 102 {
 			continue
 		}
-		adresse := m.vaguesURL + grille + "/packages/SP1/productMFWAM?" + url.Values{
-			"referencetime": {run.UTC().Format("2006-01-02T15:04:05Z")},
-			"time":          {fmt.Sprintf("%03dH", echeance)}, "format": {"grib2"}}.Encode()
-		if m.cacheVagues != adresse || m.champVagues == nil {
-			b, err := m.obtenir(ctx, adresse, 64<<20)
+		cle := cleMeteo{modele: "MFWAM", donnee: "SWH", calcul: run, heure: h, morceau: grille}
+		if m.champVagues == nil || m.cleVagues != cle {
+			adresse := m.vaguesURL + grille + "/packages/SP1/productMFWAM?" + url.Values{
+				"referencetime": {run.UTC().Format("2006-01-02T15:04:05Z")},
+				"time":          {fmt.Sprintf("%03dH", echeance)}, "format": {"grib2"}}.Encode()
+			b, err := m.obtenirEnCache(ctx, cle, adresse, 64<<20, maintenant, func(b []byte) ([]byte, error) {
+				return messageDuChamp(b, 10, 0, 3)
+			})
 			if errors.Is(err, errMeteoIntrouvable) {
 				continue
 			}
@@ -434,9 +431,8 @@ func (m *meteoFrance) hauteurVagues(ctx context.Context, lat, lon float64, h tim
 			if m.champVagues == nil {
 				return 0, false, errors.New("MFWAM : hauteur des vagues absente du fichier")
 			}
-			m.cacheVagues = adresse
+			m.cleVagues = cle
 		}
-		m.runVagues = run
 		v, ok := m.champVagues.valeurPres(lat, lon, 4)
 		return v, ok, nil
 	}
@@ -484,11 +480,11 @@ func (m *meteoFrance) relever(ctx context.Context, lat, lon float64, h time.Time
 	complet := true
 	// Vent et pression partout dans le monde : AROME, sinon ARPEGE (D-181).
 	mod := m.modeleVent(lat, lon)
-	u, err1 := m.valeurWCS(ctx, mod, "U_COMPONENT_OF_WIND__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND", true, lat, lon, h)
+	u, err1 := m.valeurWCS(ctx, mod, "U_COMPONENT_OF_WIND__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND", true, lat, lon, h, maintenant)
 	var v float64
 	var err2 error
 	if err1 == nil {
-		v, err2 = m.valeurWCS(ctx, mod, "V_COMPONENT_OF_WIND__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND", true, lat, lon, h)
+		v, err2 = m.valeurWCS(ctx, mod, "V_COMPONENT_OF_WIND__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND", true, lat, lon, h, maintenant)
 	}
 	if err := errors.Join(err1, err2); err != nil {
 		log.Printf("météo, vent : %v", err)
@@ -498,13 +494,13 @@ func (m *meteoFrance) relever(ctx context.Context, lat, lon float64, h time.Time
 		d := int(math.Round(math.Mod(math.Atan2(-u, -v)*180/math.Pi+360, 360))) % 360 // d'où vient le vent
 		r.VentDirectionDegres = &d
 	}
-	if p, err := m.valeurWCS(ctx, mod, "PRESSURE__MEAN_SEA_LEVEL", false, lat, lon, h); err != nil {
+	if p, err := m.valeurWCS(ctx, mod, "PRESSURE__MEAN_SEA_LEVEL", false, lat, lon, h, maintenant); err != nil {
 		log.Printf("météo, pression : %v", err)
 		complet = false
 	} else {
 		r.PressionHpa = arrondiA(p/100, 1)
 	}
-	if hv, ok, err := m.hauteurVagues(ctx, lat, lon, h); err != nil {
+	if hv, ok, err := m.hauteurVagues(ctx, lat, lon, h, maintenant); err != nil {
 		log.Printf("météo, vagues : %v", err)
 		complet = false
 	} else if ok {
@@ -543,6 +539,9 @@ func (a *app) relevesMeteo(ctx context.Context) error {
 		return nil
 	}
 	m.dernierPassage = now
+	if err := m.purgerCache(ctx, now); err != nil {
+		return err
+	}
 	type releve struct {
 		id, colonne string
 		heure       time.Time
