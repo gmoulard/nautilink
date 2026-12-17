@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/depot_reel.dart';
 
-/// Polaire des vitesses d'un bateau sous son « Log de nav de <navigateur>
-/// sur <bateau> » (RG-NAV-52, D-371, TODO-5.91) : lue dans l'API
+/// Polaire des vitesses d'un bateau sous son « Log de nav de `<navigateur>`
+/// sur `<bateau>` » (RG-NAV-52, D-371, TODO-5.91) : lue dans l'API
 /// (`GET /v1/bateaux/{bateauId}/polaire`, calculée par le serveur) et
 /// dessinée comme l'exemple choisi par l'utilisateur, avec la même géométrie
 /// que le PDF et l'Application web (`server/polaire.go`) : demi-cercle, vent
