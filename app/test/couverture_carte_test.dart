@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:nautilink/depot/depot.dart';
-import 'package:nautilink/depot/modeles.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/api.dart';
 import 'package:nautilink/reel/base_locale.dart';
