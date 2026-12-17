@@ -29,7 +29,7 @@ L'application NautiLink pour iPhone est sur l'[App Store](https://apps.apple.com
 |---|---|
 | Android (APK) | <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-android.apk> |
 | iPhone (IPA non signée) | <https://github.com/gmoulard/nautilink/releases/latest/download/nautilink-iphone.ipa> |
-| Empreintes SHA-256 | <https://github.com/gmoulard/nautilink/releases/latest/download/SHA256SUMS.txt> |
+
 
 **Version** : le titre de la release donne la version et le build (« Application 0.5.22 (build 470) »), ses notes le commit construit. Chaque release porte aussi les mêmes fichiers sous un nom qui porte la version et le commit court (`nautilink-android-<version>-<commit court>.apk` et `nautilink-iphone-<version>-<commit court>.ipa`, [D-214](docs/07-decisions.md#d-214), [D-290](docs/07-decisions.md#d-290)) ; les anciennes versions restent dans la [liste des releases](https://github.com/gmoulard/nautilink/releases). L'application affiche sa version en pied de page de chaque écran.
 
