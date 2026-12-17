@@ -395,9 +395,10 @@ type donneesSos struct {
 	decalage                  *int
 	bateau                    bateauJSON
 	nomNavigation             string
-	chef                      string     // chef de bord, pendant une navigation (RG-NAV-36)
-	debut                     *time.Time // début de la navigation, pour le titre (RG-NOT-10) ; nul hors navigation
-	lienPublic                string     // lien public valable de la navigation (RG-PAR-15), donné à la place du lien avec connexion
+	chef                      string      // chef de bord, pendant une navigation (RG-NAV-36)
+	debut                     *time.Time  // début de la navigation, pour le titre (RG-NOT-10) ; nul hors navigation
+	reseau                    *reseauMail // couverture du réseau mobile (RG-NOT-11) ; nul sans cartes
+	lienPublic                string      // lien public valable de la navigation (RG-PAR-15), donné à la place du lien avec connexion
 }
 
 // lienDe : lien de l'e-mail vers la navigation : le lien public s'il y en a
@@ -487,6 +488,9 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 		}
 		d.nomNavigation, d.chef, d.debut = n.nom, chefDeBord(n, d.navigateur), &n.debut
 		d.lienPublic = a.lienPublicValable(n)
+	}
+	if p := al.Position; p != nil && !p.ChoisieSurCarte && al.NaturePosition != "derniere_connue" { // RG-NOT-11
+		d.reseau = a.reseauPour(ctx, al.AppareilID, p.Latitude, p.Longitude, 0)
 	}
 	if strings.TrimSpace(d.navigateur) == "" { // compte par défaut sans nom (RG-CPT-20, D-266)
 		d.navigateur = signatureSansNom
@@ -662,7 +666,7 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	}
 	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
 	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
-		desabonnement: lienDesabonnement(adresse, l)}
+		suite: nilSiVide(d.reseau.ligneSos(l)), desabonnement: lienDesabonnement(adresse, l)}
 	if al.NavigationID != nil && adresse != "" {
 		m.lien = d.lienDe(adresse, *al.NavigationID)
 	}

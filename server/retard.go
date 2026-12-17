@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -150,12 +151,22 @@ func (a *app) donneesRetard(ctx context.Context, id string) (n navLigne, d donne
 	return
 }
 
+// reseauDeRetard : couverture du réseau mobile au dernier point connu de
+// l'alerte de retard (RG-NOT-11) ; nul sans cartes ni position.
+func (a *app) reseauDeRetard(ctx context.Context, n navLigne, pos *derniereConnue, derniere time.Time) *reseauMail {
+	if pos == nil || pos.choisie {
+		return nil
+	}
+	return a.reseauPour(ctx, n.appareil, pos.lat, pos.lon, a.rayonDeNavigation(ctx, n, derniere))
+}
+
 // alerteDeRetard : e-mails, SMS et notifications push d'une alerte.
 func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time) error {
 	n, d, pos, err := a.donneesRetard(ctx, id)
 	if err != nil {
 		return err
 	}
+	d.reseau = a.reseauDeRetard(ctx, n, pos, derniere)
 	// Comme le SOS : à tous les amis, cochés « E-mail » ou non (D-301).
 	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, nil)
 	if err != nil {
@@ -191,10 +202,10 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 		log.Printf("navigation %s : SMS de retard : %v", n.id, err)
 	}
 	h := heureEnvoyee(derniere, n.decalage, false)
-	bateau, qui := d.bateau.Nom, d.navigateur
+	bateau, qui, reseau := d.bateau.Nom, d.navigateur, d.reseau
 	a.notifierRetard(tels, n.id, func(l string) (string, string) {
 		return enLangue(l, "Retard — ", "Overdue — ") + bateau,
-			enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".", "Ninguna posición de "+qui+" desde las "+h+".", "Nessuna posizione di "+qui+" dalle "+h+".", "Keine Position von "+qui+" seit "+h+".")
+			strings.TrimSpace(enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".", "Ninguna posición de "+qui+" desde las "+h+".", "Nessuna posizione di "+qui+" dalle "+h+".", "Keine Position von "+qui+" seit "+h+".") + " " + reseau.phrasePush(l))
 	})
 	return nil
 }
@@ -374,6 +385,7 @@ func mailRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnu
 	personnes := n.personnes
 	m := messageNL{langue: l, rouge: true, gras: gras,
 		champs:        champsBateau(l, b, &personnes, d.chef, p, enLangue(l, "Dernière position connue", "Last known position"), d.decalage),
+		suite:         d.reseau.paragrapheRetard(l), // RG-NOT-11
 		desabonnement: lienDesabonnement(adresse, l)}
 	if adresse != "" {
 		m.lien = d.lienDe(adresse, n.id)
