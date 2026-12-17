@@ -23,6 +23,7 @@ import 'recapitulatif_reel.dart';
 import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
+import 'detail_reel.dart' show DetailNavigationScreen;
 import 'fichiers_meteo.dart';
 import 'home.dart';
 import 'mode_nuit.dart';
@@ -974,14 +975,18 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       nav.pop();
       return;
     }
+    // Fin reçue : l'écran d'une navigation ouverte depuis la liste
+    // (TODO-6.72) ; sinon, récapitulatif fait sur le téléphone (RG-NAV-14).
     await nav.pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => RecapitulatifScreen(
-          navigation: avant,
-          fin: fin,
-          positionFin: depot.conduite.derniereFin,
-          finRecue: etat.recu,
-        ),
+        builder: (_) => etat.recu
+            ? DetailNavigationScreen(navigationId: avant.id, apresFin: true)
+            : RecapitulatifScreen(
+                navigation: avant,
+                fin: fin,
+                positionFin: depot.conduite.derniereFin,
+                finRecue: etat.recu,
+              ),
       ),
     );
   }

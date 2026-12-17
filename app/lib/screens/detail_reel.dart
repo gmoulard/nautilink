@@ -28,8 +28,14 @@ class DetailNavigationScreen extends StatefulWidget {
     super.key,
     required this.navigationId,
     this.pas = const Duration(seconds: 30),
+    this.apresFin = false,
   });
   final String navigationId;
+
+  /// Ouvert par « Terminer la navigation » (TODO-6.72) : même écran que
+  /// depuis la liste des navigations, avec le retour à l'accueil (flèche de
+  /// la barre de titre et bouton en bas, D-190).
+  final bool apresFin;
 
   /// Relecture d'une navigation en cours ; vide : pas de minuterie (essais).
   final Duration? pas;
@@ -140,7 +146,18 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
         final modifiable =
             d.brut['role'] == 'navigateur' && d.brut['etat'] != 'corbeille';
         return Scaffold(
-          appBar: AppBar(title: Text(r.nom, key: const Key('detail-title'))),
+          appBar: AppBar(
+            leading: widget.apresFin
+                ? IconButton(
+                    key: const Key('recap-back'),
+                    icon: const Icon(Icons.arrow_back),
+                    tooltip: l.recapBackHome,
+                    onPressed: () =>
+                        Navigator.of(context).popUntil((r) => r.isFirst),
+                  )
+                : null,
+            title: Text(r.nom, key: const Key('detail-title')),
+          ),
           body: RefreshIndicator(
             onRefresh: s.recharger,
             child: ListView(
@@ -249,6 +266,15 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                         ),
                       ),
                     ),
+                  ),
+                ],
+                if (widget.apresFin) ...[
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    key: const Key('recap-home'),
+                    onPressed: () =>
+                        Navigator.of(context).popUntil((r) => r.isFirst),
+                    child: Text(l.recapBackHome),
                   ),
                 ],
                 const PiedDePage(),
