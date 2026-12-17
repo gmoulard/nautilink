@@ -57,6 +57,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | 2026-12-17 | 0.2.141 | 0.2.46 | 0.6.39 | 0.0.45 | Application web, constat local sur 1280 et 390 px : le bouton du mode nuit ne recouvre plus le chronomètre de la navigation en cours ; boutons d'export du log de nav de même largeur, « YAML » sur une seule ligne (RG-WEB-22). |
 | 2026-12-17 | 0.2.142 | 0.2.46 | 0.6.39 | 0.0.45 | Application web, carte de couverture : un clic pose un point, ses coordonnées et la couverture de chaque réseau disponible s'affichent. |
 | 2026-12-17 | 0.2.143 | 0.2.46 | 0.6.39 | 0.0.45 | Application web, carte de couverture : bouton bleu « Ma position ». |
+| 2026-12-17 | 0.2.144 | 0.2.46 | 0.6.39 | 0.0.45 | Application web : « Ma position » en pleine page avec retour, zoom et trait rouge du cap ; bouton « Retour » de « Vitesse & cap » à la taille de son texte, en bas à droite. |
 | 2026-12-17 | 0.2.138 | 0.2.46 | 0.6.38 | 0.0.45 | Angle du vent réel sur « Vitesse & cap » du Web ([RG-NAV-44](02-regles-metier.md#rg-nav-44), [D-394](07-decisions.md#d-394)). |
 | 2026-12-17 | 0.2.137 | 0.2.46 | 0.6.38 | 0.0.45 | Angle du vent réel sur « Vitesse & cap » de l'application, rose avec flèche ([RG-NAV-44](02-regles-metier.md#rg-nav-44), [D-394](07-decisions.md#d-394)). |
 | 2026-12-17 | 0.2.137 | 0.2.46 | 0.6.37 | 0.0.45 | Couverture : Orange par défaut quand l'opérateur est inconnu, page et carte du Web, carte de l'application ([RG-NAV-58](02-regles-metier.md#rg-nav-58), [D-391](07-decisions.md#d-391)). |
