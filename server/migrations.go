@@ -743,6 +743,12 @@ var migrations = []string{
 	ALTER TABLE evenements ADD COLUMN vent_cherche_le timestamptz;
 	CREATE INDEX evenements_sans_vent ON evenements (recu_le)
 		WHERE type = 'position_automatique' AND vent_cherche_le IS NULL AND latitude IS NOT NULL;`,
+
+	// 49 — RG-NAV-51, D-371 : vitesse (m/s) et route (degrés) données par le
+	// GPS avec une position automatique ; nulles pour les positions d'avant
+	// cette version (vitesse et route sur le fond calculées pour la polaire).
+	`ALTER TABLE evenements ADD COLUMN vitesse_ms double precision;
+	ALTER TABLE evenements ADD COLUMN route_degres double precision;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

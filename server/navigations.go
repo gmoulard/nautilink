@@ -32,6 +32,11 @@ type positionJSON struct {
 	// ChoisieSurCarte : position choisie sur la carte de l'Application
 	// web, faute de position du navigateur Internet (RG-WEB-05, D-212).
 	ChoisieSurCarte bool `json:"choisieSurCarte,omitempty"`
+	// VitesseMetresSeconde, RouteDegres : vitesse et route données par le
+	// GPS à l'acquisition d'une position automatique, pour la polaire des
+	// vitesses (RG-NAV-51, D-371) ; absentes si le GPS ne les donne pas.
+	VitesseMetresSeconde *float64 `json:"vitesseMetresSeconde,omitempty"`
+	RouteDegres          *float64 `json:"routeDegres,omitempty"`
 }
 
 func (p *positionJSON) valider() error {
@@ -44,6 +49,14 @@ func (p *positionJSON) valider() error {
 	}
 	if p.HeureAcquisition.IsZero() {
 		return errInvalide("Heure d'acquisition de la position manquante.")
+	}
+	// Vitesse ou route que le GPS ne donne pas (valeur négative, comme -1
+	// sur iPhone) : ignorée, la position est gardée.
+	if v := p.VitesseMetresSeconde; v != nil && (math.IsNaN(*v) || math.IsInf(*v, 0) || *v < 0) {
+		p.VitesseMetresSeconde = nil
+	}
+	if r := p.RouteDegres; r != nil && (math.IsNaN(*r) || math.IsInf(*r, 0) || *r < 0 || *r >= 360) {
+		p.RouteDegres = nil
 	}
 	return nil
 }
@@ -793,12 +806,13 @@ func errCloturee() error {
 }
 
 func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evenementJSON) error {
-	var lat, lon, prec *float64
+	var lat, lon, prec, vitesse, route *float64
 	var hp *time.Time
 	choisie := false
 	if e.Position != nil {
 		lat, lon, prec, hp = &e.Position.Latitude, &e.Position.Longitude, e.Position.PrecisionMetres, &e.Position.HeureAcquisition
 		choisie = e.Position.ChoisieSurCarte
+		vitesse, route = e.Position.VitesseMetresSeconde, e.Position.RouteDegres // RG-NAV-51
 	}
 	var ft *string
 	var taille, duree *int
@@ -806,10 +820,11 @@ func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evene
 		ft, taille, duree = &e.Fichier.TypeMedia, e.Fichier.TailleOctets, e.Fichier.DureeSecondes
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO evenements (id, navigation_id, type, heure_acquisition, numero_ordre, latitude, longitude,
-		precision_metres, heure_position, gps_disponible, texte, fichier_type, fichier_taille, fichier_duree, origine, alerte_sos_id, empreinte, position_choisie)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18)`,
+		precision_metres, heure_position, gps_disponible, texte, fichier_type, fichier_taille, fichier_duree, origine, alerte_sos_id, empreinte, position_choisie,
+		vitesse_ms, route_degres)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18, $19, $20)`,
 		e.ID, navigation, e.Type, e.HeureAcquisition, e.NumeroOrdre, lat, lon, prec, hp, e.GpsDisponible, e.Texte,
-		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie)
+		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie, vitesse, route)
 	if estDoublon(err) {
 		return errEvenementDifferent()
 	}
@@ -885,7 +900,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
-	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie, vent`
+	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie, vent, vitesse_ms, route_degres`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
@@ -895,8 +910,9 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var taille, duree *int
 	var recu, efface, choisie bool
 	var vent []byte
+	var vitesse, route *float64
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vent)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vent, &vitesse, &route)
 	if vent != nil {
 		var v ventJSON
 		if json.Unmarshal(vent, &v) == nil {
@@ -904,7 +920,8 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 		}
 	}
 	if lat != nil && lon != nil {
-		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie}
+		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie,
+			VitesseMetresSeconde: vitesse, RouteDegres: route}
 		if hp != nil {
 			e.Position.HeureAcquisition = *hp
 		}

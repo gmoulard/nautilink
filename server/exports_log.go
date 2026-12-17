@@ -245,6 +245,7 @@ func exportLogPDF(navs []navigationExport, fond func(*carte) []byte, v construct
 	c := cadrer(trace, marques, largeurCarte, hauteurCarte, true)
 	if c == nil {
 		doc.paragraphe("Aucune position reçue.", 10, false, 0)
+		polairePDF(doc, navs)
 		return doc.octets()
 	}
 	x0, y0 := margePDF, doc.y+6
@@ -278,7 +279,17 @@ func exportLogPDF(navs []navigationExport, fond func(*carte) []byte, v construct
 	} else {
 		doc.texte(margePDF, doc.y, 8, false, "Fond de carte indisponible pour l'instant : la carte complète est sur l'Application web.")
 	}
+	polairePDF(doc, navs)
 	return doc.octets()
+}
+
+// polairePDF : polaire des vitesses du bateau, sous la carte (RG-WEB-14,
+// RG-NAV-52).
+func polairePDF(doc *docPDF, navs []navigationExport) {
+	doc.espace(16)
+	doc.besoin(60)
+	doc.paragraphe("Polaire des vitesses", 13, true, 0)
+	dessinerPolairePDF(doc, calculerPolaire(navs[0].Bateau.ID, navs), 0.9)
 }
 
 // routesExportsLog : exports du log de nav d'un bateau par l'API

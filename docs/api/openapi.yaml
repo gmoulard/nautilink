@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.40
+  version: 0.2.41
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -636,13 +636,30 @@ paths:
       summary: 'Log de nav du bateau en PDF.'
       description: |
         Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
-        celles qu''il suit comme ami), dans l''ordre du log. Tableau des navigations, avec les informations du CSV, et carte de toutes leurs traces ; en-tête et pied de page des écrans.
-      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+        celles qu''il suit comme ami), dans l''ordre du log. Tableau des navigations, avec les informations du CSV, carte de toutes leurs traces et, depuis l''API 0.2.41, polaire des vitesses du bateau avec la mention de ses limites (RG-NAV-52) ; en-tête et pied de page des écrans.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14, RG-NAV-52]
       responses:
         '200':
           description: 'Fichier `log-de-nav-<bateau>.pdf` à enregistrer.'
           content:
             application/pdf: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/polaire:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Polaire des vitesses du bateau, sous son log de nav.'
+      description: |
+        Calculée sur les navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
+        celles qu''il suit comme ami) : pour chaque position automatique avec un vent (`Evenement.vent`), angle entre la route du bateau et la direction du vent réel (0° à 180°, bâbord et tribord confondus), en cases de 10° ; vitesse et route du GPS (`Position.vitesseMetresSeconde`, `Position.routeDegres`), sinon sur le fond entre la position automatique précédente et celle-ci ; positions masquées, « GPS non disponible » et choisies sur la carte écartées. Pas d''export propre : la polaire est dans `log.pdf`. Ajouté par l''API 0.2.41.
+      x-regles: [RG-NAV-51, RG-NAV-52]
+      responses:
+        '200':
+          description: 'Polaire ; sans courbe tant qu''aucune case n''a 3 points.'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Polaire'}
         '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/log.gpx:
     parameters:
@@ -2376,6 +2393,8 @@ components:
         precisionMetres: {type: number}
         heureAcquisition: {type: string, format: date-time}
         choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
+        vitesseMetresSeconde: {type: number, minimum: 0, description: 'Position automatique : vitesse donnée par le GPS à l''acquisition, en m/s, pour la polaire des vitesses (RG-NAV-51) ; absente si le GPS ne la donne pas (une valeur négative est ignorée). Ajoutée par l''API 0.2.41.'}
+        routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Position automatique : route donnée par le GPS à l''acquisition, en degrés vrais (RG-NAV-51) ; absente si le GPS ne la donne pas (valeur hors de 0 à 360 ignorée). Ajoutée par l''API 0.2.41.'}
 
     Lieu:
       type: object
@@ -2411,6 +2430,31 @@ components:
         source: {type: string, description: '« Météo-France ».'}
         modele: {type: string, description: 'AROME, ARPEGE Europe ou ARPEGE Globe.'}
         releveLe: {type: string, format: date-time, description: 'Heure du relevé par le serveur.'}
+
+    Polaire:
+      type: object
+      description: 'RG-NAV-52, D-371 : polaire des vitesses d''un bateau : une courbe par force de vent (6, 8, 10, 12, 16, 20 et 25 nœuds ; un vent compte pour la force la plus proche, de 5 à 27,5 nœuds, Q-111) qui a au moins une case ; valeur d''une case : 90e centile des vitesses, 3 points au moins. À dessiner comme RG-NAV-52, avec la mention de ses limites.'
+      required: [bateauId, nombrePoints, courbes]
+      properties:
+        bateauId: {type: string, format: uuid}
+        nombrePoints: {type: integer, description: 'Positions comptées dans la polaire.'}
+        courbes:
+          type: array
+          items:
+            type: object
+            required: [forceNoeuds, points]
+            properties:
+              forceNoeuds: {type: integer, enum: [6, 8, 10, 12, 16, 20, 25]}
+              points:
+                type: array
+                description: 'Cases dessinées, par angle croissant ; une case absente coupe la courbe.'
+                items:
+                  type: object
+                  required: [angleDegres, vitesseNoeuds, nombre]
+                  properties:
+                    angleDegres: {type: integer, description: 'Milieu de la case de 10° (5, 15 … 175) : angle au vent réel.'}
+                    vitesseNoeuds: {type: number, description: '90e centile des vitesses de la case, en nœuds, à une décimale.'}
+                    nombre: {type: integer, minimum: 3, description: 'Points de la case.'}
 
     CaseAmi:
       type: object

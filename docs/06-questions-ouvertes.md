@@ -8,7 +8,12 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-Aucune question ouverte.
+### <a id="q-111"></a>Q-111 — Polaire : force retenue pour un vent entre deux forces
+
+- Priorité : lancement.
+- Question : la polaire des vitesses a une courbe par force de vent de 6, 8, 10, 12, 16, 20 et 25 nœuds ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-371](07-decisions.md#d-371)) ; on ne sait pas pour quelle courbe compte un vent de 9 nœuds, ni ce que deviennent les vents de moins de 6 nœuds et de plus de 25 nœuds.
+- Proposition (non validée, prise par le serveur 0.2.122 en attendant, TODO-4.53) : la force la plus proche, bornes à mi-chemin entre deux forces (7, 9, 11, 14, 18 et 22,5 nœuds), et d'un demi-écart au-delà des forces extrêmes : les vents de moins de 5 nœuds et de 27,5 nœuds ou plus ne comptent pas.
+- Autres choix possibles : la force inférieure (un vent de 9 nœuds compte pour 8) ; tous les vents comptés, ceux de moins de 6 nœuds pour 6 et ceux de plus de 25 nœuds pour 25.
 
 ## 2. Études techniques
 
