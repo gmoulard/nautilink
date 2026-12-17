@@ -99,4 +99,31 @@ void main() {
     expect(find.text('Pas de réseau : rien n\'a été exporté.'), findsOneWidget);
     expect(partages, hasLength(1));
   });
+
+  testWidgets('écran de détail : exports d\'une navigation terminée seulement', (
+    tester,
+  ) async {
+    await ouvrirLog(tester);
+    await tapText(tester, 'Alizé — Belle-Île');
+    final barre = find.byKey(const Key('detail-exports'));
+    expect(barre, findsOneWidget);
+    for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
+      expect(find.descendant(of: barre, matching: find.text(f)), findsOneWidget);
+    }
+    await toucher(tester, find.byKey(const Key('export-detail-csv')));
+    expect(serveur.appels, contains('GET /v1/navigations/n0/export.csv'));
+    await toucher(tester, find.byKey(const Key('export-detail-gpx')));
+    expect(serveur.appels, contains('GET /v1/navigations/n0/trace.gpx'));
+    expect(partages, [
+      ('export-export.csv', 'text/csv'),
+      ('export-trace.gpx', 'application/gpx+xml'),
+    ]);
+
+    // Navigation en cours : aucun bouton d'export (D-260).
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Alizé — Houat');
+    expect(find.byKey(const Key('detail')), findsOneWidget);
+    expect(find.byKey(const Key('detail-exports')), findsNothing);
+  });
 }

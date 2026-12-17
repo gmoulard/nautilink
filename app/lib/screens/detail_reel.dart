@@ -6,6 +6,7 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/depot_reel.dart';
+import '../reel/exports.dart';
 import '../reel/medias.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
@@ -181,6 +182,20 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     l.infoDistance,
                     l.distanceNm(fmtMilles(l, r.distanceMetres!)),
                   ),
+                // RG-NAV-50 : exports une fois la navigation terminée (D-260).
+                if (!r.enCours) ...[
+                  const SizedBox(height: 8),
+                  BarreExports(
+                    key: const Key('detail-exports'),
+                    prefixe: 'export-detail',
+                    exporterAu: (ctx, f) => exporter(
+                      ctx,
+                      DepotScope.of(context) as DepotReel,
+                      cheminExportNavigation(r.id, f),
+                      f,
+                    ),
+                  ),
+                ],
                 if (s.trace.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   SizedBox(
