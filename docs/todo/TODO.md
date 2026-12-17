@@ -903,6 +903,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : règle `RG-…` et `D-nn` écrites ; liste des écarts Web / mobile relevés et corrigés ; largeurs égales par ligne (CSS et Flutter) ; essais Go et Flutter ; pages et écrans regardés.
 - [ ] **TODO-6.70**: Indication météo « dernier vent reçu » ([RG-NAV-55](../02-regles-metier.md#rg-nav-55)) déplacée juste sous le chronomètre, dans la zone blanche de l'écran de navigation en cours, sur l'application mobile (`app/lib/screens/navigation_reel.dart`) et, selon « Boutons de l'interface » de `CLAUDE.md`, au même endroit sur l'Application web. Demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
   - Critères d'acceptation : vent sous le chronomètre, dans la zone blanche, mobile et Web ; règle mise à jour ; essais Flutter et Go ; écrans regardés.
+- [ ] **TODO-6.71**: Écran de navigation en cours, mobile et Web (« Boutons de l'interface » de `CLAUDE.md`) : dans le chronomètre, après « HH:mm:ss », ajouter la distance parcourue « x,x milles » (une décimale) ; enlever le texte au-dessus du bouton « Météo ». Demande de l'utilisateur du 2026-12-17. Dépend de : aucune ; à faire avec TODO-6.70.
+  - Critères d'acceptation : « 01:23:45 12,3 milles » dans le chronomètre (format des nombres selon la langue) ; plus de texte au-dessus du bouton « Météo » ; règle mise à jour ; textes dans les cinq langues ; essais Flutter et Go ; écrans regardés.
 
 ## 7. Étape 4 — Administration
 
