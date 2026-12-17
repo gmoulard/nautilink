@@ -7,7 +7,8 @@
 # chaque fichier (HEAD suivi des redirections). Demande l'accès à data.arcep.fr et
 # à arcep.s3.rbx.io.cloud.ovh.net. 4G « data » : trimestre de last/ ; voix (2G,
 # 2G3G) : dernier trimestre qui en a, last/ n'en ayant pas toujours.
-# Reprojection, grille et dalles : étapes suivantes de TODO-4.57, non écrites.
+# Reprojection, grille et dalles : outils/couverture-grille.py (essayé sur un fichier
+# d'outre-mer le 2026-12-17 ; la métropole, de 120 à 349 Mo par fichier, n'a pas été essayée).
 set -eu
 BASE="https://data.arcep.fr/mobile/couvertures_theoriques"
 DEST=""
