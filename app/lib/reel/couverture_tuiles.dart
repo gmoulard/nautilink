@@ -7,8 +7,7 @@ import 'couverture_tuiles_web.dart'
     as impl;
 
 /// Dalles de la couverture du réseau mobile (RG-NAV-58, D-380, D-381) :
-/// dalles PNG de l'Arcep préparées par le serveur, `<racine>/couverture/
-/// {operateur}/{usage}/{z}/{x}/{y}.png` (`usage` : `internet` ou `sms`), aux
+/// dalles PNG de l'Arcep préparées par le serveur, `racine/couverture/operateur/usage/z/x/y.png` (`usage` : `internet` ou `sms`), aux
 /// zooms [zoomMin] à [zoomMax]. Sans session, avec un cache d'un mois ; ce
 /// sont celles de NautiLink, pas d'OpenStreetMap : leur garde sur le
 /// téléphone est permise.

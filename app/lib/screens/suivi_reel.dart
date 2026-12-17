@@ -423,7 +423,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
                   'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
-            if (couche && depot != null && operateur != null)
+            if (couche && depot != null)
               Opacity(
                 key: const Key('coverage-layer'),
                 opacity: .7,
@@ -454,7 +454,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
                     points: t.points,
                     strokeWidth: 3.5,
                     color: NlColors.ink,
-                    pattern: const StrokePattern.dashed(segments: [8, 8]),
+                    pattern: StrokePattern.dashed(segments: const [8, 8]),
                   )
                 else
                   Polyline(
