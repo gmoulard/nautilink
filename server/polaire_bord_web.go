@@ -113,4 +113,3 @@ func (a *app) routesWebBord(mux *http.ServeMux, c string, echec func(http.Respon
 		}))
 	}
 }
-

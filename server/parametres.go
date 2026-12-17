@@ -77,9 +77,9 @@ type parametresJSON struct {
 	FrequenceParDefaut *int           `json:"frequenceParDefaut"`
 	// FrequenceSecondes : fréquence par défaut des positions automatiques
 	// (RG-PRM-10, D-372) : 30, 60, 120 ou 300.
-	FrequenceSecondes int `json:"frequenceSecondes"`
-	ModifieLe          *time.Time     `json:"modifieLe,omitempty"`
-	FondEcranVersion   string         `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
+	FrequenceSecondes int        `json:"frequenceSecondes"`
+	ModifieLe         *time.Time `json:"modifieLe,omitempty"`
+	FondEcranVersion  string     `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
 }
 
 func (p *parametresJSON) types() map[string]**bool {

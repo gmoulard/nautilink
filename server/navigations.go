@@ -598,19 +598,19 @@ func (a *app) amisQuiSuivent(ctx context.Context, n navLigne) ([]personneJSON, e
 // ------------------------------------------------------------------ démarrage
 
 type demarrageJSON struct {
-	BateauID          string           `json:"bateauId"`
-	AppareilID        string           `json:"appareilId"`
-	Destination       *destinationJSON `json:"destination"`
-	FrequenceMinutes  int              `json:"frequenceMinutes"`
+	BateauID         string           `json:"bateauId"`
+	AppareilID       string           `json:"appareilId"`
+	Destination      *destinationJSON `json:"destination"`
+	FrequenceMinutes int              `json:"frequenceMinutes"`
 	// FrequenceSecondes : 30, 60, 120 ou 300 (RG-NAV-05, D-372) ; absente
 	// (ancienne application) : celle en minutes.
 	FrequenceSecondes int             `json:"frequenceSecondes,omitempty"`
-	Parametres        json.RawMessage  `json:"parametres"`
-	PersonnesABord    int              `json:"personnesABord"`
-	PersonnesAlertees *[]string        `json:"personnesAlertees"`
-	CasesAmis         *[]caseAmiJSON   `json:"casesAmis"`
-	ChefDeBord        *string          `json:"chefDeBord"`
-	Debut             evenementJSON    `json:"debut"`
+	Parametres        json.RawMessage `json:"parametres"`
+	PersonnesABord    int             `json:"personnesABord"`
+	PersonnesAlertees *[]string       `json:"personnesAlertees"`
+	CasesAmis         *[]caseAmiJSON  `json:"casesAmis"`
+	ChefDeBord        *string         `json:"chefDeBord"`
+	Debut             evenementJSON   `json:"debut"`
 	// DeclareSms : le téléphone déclarera les SMS de début et de fin qu'il
 	// envoie (PUT /v1/navigations/{id}/sms) ; sans déclaration 10 minutes
 	// après, le serveur les envoie (RG-SMS-12, D-313). Faux pour une

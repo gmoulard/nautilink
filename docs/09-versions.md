@@ -1,6 +1,6 @@
 # NautiLink — Versions et compatibilité
 
-Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-16.
+Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-17.
 
 ## 1. Composants et numéro de version
 
@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.119 | 0.2.40 | 0.6.25 | 0.0.43 | Polaire des vitesses ([D-372](07-decisions.md#d-372)) : vitesse et route du GPS avec les positions (`Position.vitesseNoeuds`, `routeDegres`), fréquence de 30 s, 1, 2 ou 5 minutes (`frequenceSecondes` au démarrage, dans « Paramètres » et « Paramètres navigation »), voiles de la fiche bateau, « Moteur », « Voilure » et « Vent » (`PATCH /v1/navigations/{id}/parametres`, événements `parametres` avec `etat`), polaire du bateau et d'une navigation (`GET …/polaire`, export `polaire.pol`), polaire dans le PDF du log de nav ; Application web : polaire sous le log de nav et sur la page d'une navigation terminée, boutons de bord, choix de la fréquence, voiles dans la fiche (migration 47 ; [RG-NAV-51](02-regles-metier.md#rg-nav-51) à [RG-NAV-54](02-regles-metier.md#rg-nav-54)). Vent de Météo-France relevé par heure de navigation en attendant celui de chaque position (TODO-4.54, [D-373](07-decisions.md#d-373)). Les applications d'avant marchent : `frequenceMinutes` reste rendu.
 | 2026-12-17 | 0.2.118 | 0.2.39 | 0.6.25 | 0.0.43 | Espace administrateur : « Continuer avec Google » sur la page de connexion ; adresse garantie par Google et dans `NAUTILINK_ADMINS`, la liste blanche, sinon refus ; compte créé s'il n'existe pas ([RG-ADM-07](02-regles-metier.md#rg-adm-07), [D-375](07-decisions.md#d-375)). Rien ne change pour l'API. |
 | 2026-12-17 | 0.2.117 | 0.2.39 | 0.6.25 | 0.0.43 | Écran de détail d'une navigation terminée de l'application mobile : « Export : CSV PDF GPX YAML », les fichiers de la page Web, proposés au partage du téléphone ; absent pendant la navigation ([RG-NAV-50](02-regles-metier.md#rg-nav-50), [D-370](07-decisions.md#d-370)). Rien ne change pour le serveur. |
 | 2026-12-17 | 0.2.117 | 0.2.39 | 0.6.24 | 0.0.43 | Log de nav de l'application mobile : « Export : CSV PDF GPX YAML » sur la ligne de chaque titre, fichier demandé à l'API puis proposé au partage du téléphone ; sans réseau, un message ([RG-NAV-48](02-regles-metier.md#rg-nav-48), [D-369](07-decisions.md#d-369)). Rien ne change pour le serveur. |
