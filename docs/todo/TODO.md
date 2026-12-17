@@ -905,6 +905,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : vent sous le chronomètre, dans la zone blanche, mobile et Web ; règle mise à jour ; essais Flutter et Go ; écrans regardés.
 - [ ] **TODO-6.71**: Écran de navigation en cours, mobile et Web (« Boutons de l'interface » de `CLAUDE.md`) : dans le chronomètre, après « HH:mm:ss », ajouter la distance parcourue « x,x milles » (une décimale) ; enlever le texte au-dessus du bouton « Météo ». Demande de l'utilisateur du 2026-12-17. Dépend de : aucune ; à faire avec TODO-6.70.
   - Critères d'acceptation : « 01:23:45 12,3 milles » dans le chronomètre (format des nombres selon la langue) ; plus de texte au-dessus du bouton « Météo » ; règle mise à jour ; textes dans les cinq langues ; essais Flutter et Go ; écrans regardés.
+- [ ] **TODO-6.72**: Log affiché à la fin d'une navigation : même format et mêmes informations que la page d'une navigation ouverte depuis la liste des navigations (log de nav), sur l'Application web et sur les applications mobiles (« Boutons de l'interface » de `CLAUDE.md`). Demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : écarts relevés entre l'écran de fin et la consultation d'une navigation terminée, puis supprimés (de préférence un seul gabarit ou widget partagé) ; règle mise à jour ; essais Go et Flutter ; écrans regardés.
 
 ## 7. Étape 4 — Administration
 
