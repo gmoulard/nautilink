@@ -626,6 +626,7 @@
   "sails": "Velamen",
   "sailsState": "Velamen: {sails}",
   "noSail": "ninguna vela",
+  "defaultSails": "Vela mayor,Génova,Spinnaker simétrico,Spinnaker asimétrico,Foque",
   "otherSail": "Otra vela",
   "noSailsInSheet": "Añada las velas del barco a su ficha para marcarlas aquí.",
   "saveSails": "Guardar el velamen",

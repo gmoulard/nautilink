@@ -85,7 +85,13 @@ class BoutonsBord extends StatelessWidget {
 
   Future<void> _voilure(BuildContext context) async {
     final bateau = depot.bateaux.where((b) => b.id == n.bateauId).firstOrNull;
-    final voiles = <String>[...?bateau?.voiles];
+    // Sans voile sur la fiche : voilure par défaut (RG-BAT-01, TODO-6.67).
+    final fiche = bateau?.voiles ?? const <String>[];
+    final voiles = <String>[
+      ...fiche.isNotEmpty
+          ? fiche
+          : AppLocalizations.of(context).defaultSails.split(','),
+    ];
     for (final v in n.voilure) {
       if (!voiles.any((x) => x.toLowerCase() == v.toLowerCase())) voiles.add(v);
     }

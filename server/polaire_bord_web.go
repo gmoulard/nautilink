@@ -43,6 +43,7 @@ func (a *app) bordDe(ctx context.Context, n navLigne, evts []evenementJSON, l st
 	if err := a.b.pool.QueryRow(ctx, "SELECT voiles FROM bateaux WHERE id = $1", n.bateau).Scan(&voiles); err != nil {
 		return nil, err
 	}
+	voiles = slices.Clone(voilesOuDefaut(l, voiles))
 	for _, v := range e.voilure {
 		if !slices.ContainsFunc(voiles, func(x string) bool { return strings.EqualFold(x, v) }) {
 			voiles = append(voiles, v)

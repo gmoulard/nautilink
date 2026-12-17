@@ -723,6 +723,8 @@
   "sailsState": "Voilure : {sails}",
   "@sailsState": {"placeholders": {"sails": {"type": "String"}}},
   "noSail": "aucune voile",
+  "defaultSails": "Grand-voile,Génois,Spinnaker symétrique,Spinnaker asymétrique,Foc",
+  "@defaultSails": {"description": "Voilure par défaut proposée quand le bateau n'a aucune voile, séparée par des virgules (RG-BAT-01, TODO-6.67)."},
   "otherSail": "Autre voile",
   "noSailsInSheet": "Ajoutez les voiles du bateau à sa fiche pour les cocher ici.",
   "saveSails": "Enregistrer la voilure",

@@ -626,6 +626,7 @@
   "sails": "Besegelung",
   "sailsState": "Besegelung: {sails}",
   "noSail": "kein Segel",
+  "defaultSails": "Großsegel,Genua,Symmetrischer Spinnaker,Asymmetrischer Spinnaker,Fock",
   "otherSail": "Anderes Segel",
   "noSailsInSheet": "Tragen Sie die Segel des Boots in sein Datenblatt ein, um sie hier anzukreuzen.",
   "saveSails": "Besegelung speichern",

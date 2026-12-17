@@ -2178,6 +2178,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noSail => 'nessuna vela';
 
   @override
+  String get defaultSails =>
+      'Randa,Genoa,Spinnaker simmetrico,Spinnaker asimmetrico,Fiocco';
+
+  @override
   String get otherSail => 'Altra vela';
 
   @override
@@ -2372,5 +2376,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get compassPoints => 'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
+  String get compassPoints =>
+      'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
 }

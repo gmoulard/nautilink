@@ -2179,6 +2179,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noSail => 'kein Segel';
 
   @override
+  String get defaultSails =>
+      'Großsegel,Genua,Symmetrischer Spinnaker,Asymmetrischer Spinnaker,Fock';
+
+  @override
   String get otherSail => 'Anderes Segel';
 
   @override
@@ -2372,5 +2376,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get compassPoints => 'N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW';
+  String get compassPoints =>
+      'N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW';
 }

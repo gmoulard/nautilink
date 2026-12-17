@@ -17,6 +17,15 @@ func TestPolaireWeb(t *testing.T) {
 	nav, bateau, _ := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 	web := e.webConnecte("nav@exemple.org")
 
+	// Sans voile, la fiche propose la voilure par défaut (RG-BAT-01, TODO-6.67).
+	if corps := web.envoyer("GET", "/nautilink/bateaux/"+bateau, nil).Body.String(); !strings.Contains(corps,
+		"Grand-voile\nGénois\nSpinnaker symétrique\nSpinnaker asymétrique\nFoc\n") {
+		t.Errorf("fiche sans voilure par défaut")
+	}
+	if got := voilesOuDefaut("en", nil); strings.Join(got, ",") != "Mainsail,Genoa,Symmetric spinnaker,Asymmetric spinnaker,Jib" {
+		t.Errorf("voilure par défaut en anglais : %v", got)
+	}
+
 	// Voiles de la fiche, une par ligne (RG-BAT-01).
 	if rec := web.envoyer("POST", "/nautilink/bateaux/"+bateau, map[string]string{"nom": "Alizé", "type": "voilier",
 		"voiles": "Grand-voile\r\nGénois\r\n\r\nSpi"}); rec.Code != 303 {
