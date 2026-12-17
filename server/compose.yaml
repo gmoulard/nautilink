@@ -24,8 +24,10 @@
 # défaut, remplaçable par NAUTILINK_BASE_MOT_DE_PASSE dans .env (lettres et
 # chiffres seulement : il entre tel quel dans l'URL ; fixé à la création du
 # volume, le changer ensuite demande ALTER USER dans la base).
-# Administrateur (RG-ADM-07) : gmoulard@gmail.com par défaut, remplaçable par
-# NAUTILINK_ADMINS dans .env ; son compte doit exister, adresse confirmée.
+# Administrateurs (RG-ADM-07, D-375) : gmoulard@gmail.com et
+# tomtomone247@gmail.com par défaut, remplaçables par NAUTILINK_ADMINS dans
+# .env ; par mot de passe, le compte doit exister, adresse confirmée ; par
+# Google, l'adresse garantie par Google suffit.
 # Connexion par Google ou par Apple : identifiants clients OAuth (pas des
 # secrets) à poser dans .env ; vides, ces connexions sont désactivées.
 services:
@@ -67,7 +69,7 @@ services:
       # Noms des lieux (géocodage inverse, D-96) ; vide : coordonnées seules.
       NAUTILINK_NOMINATIM: "https://nominatim.openstreetmap.org"
       # Administrateur (RG-ADM-07) ; remplaçable par NAUTILINK_ADMINS dans .env.
-      NAUTILINK_ADMINS: "${NAUTILINK_ADMINS:-gmoulard@gmail.com}"
+      NAUTILINK_ADMINS: "${NAUTILINK_ADMINS:-gmoulard@gmail.com,tomtomone247@gmail.com}"
       # Paiement Web par Stripe (RG-ECO-11) : clé secrète et secret des avis,
       # dans .env seulement ; vides : achat fermé.
       NAUTILINK_STRIPE_CLE: "${NAUTILINK_STRIPE_CLE:-}"

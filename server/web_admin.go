@@ -21,6 +21,7 @@ type donneesAdmin struct {
 	Rubrique        string // entrée du menu de la page ouverte, en turquoise foncé (D-207)
 	F               map[string]string
 	D               any
+	ConnexionGoogle bool // « Continuer avec Google » sur la page de connexion (D-375)
 }
 
 var messagesAdmin = map[string]string{
@@ -61,11 +62,17 @@ type pageAdmin func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *
 // webAdmin : enveloppe des pages : base prête, session administrateur (renvoi
 // vers la connexion de l'espace administrateur), refus des formulaires venus
 // d'un autre site, cookie prolongé.
+// donneesAdminDe : données communes des pages de l'espace administrateur.
+func (a *app) donneesAdminDe(r *http.Request) *donneesAdmin {
+	return &donneesAdmin{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Version: constructionServeur(), Message: messagesAdmin[r.URL.Query().Get("ok")],
+		Recherche: r.URL.Query().Get("recherche"), F: map[string]string{},
+		Rubrique:        rubriqueAdminDe(strings.TrimPrefix(r.URL.Path, a.cfg.cheminAdmin())),
+		ConnexionGoogle: a.fournisseursWeb["google"] != nil}
+}
+
 func (a *app) webAdmin(connecte bool, p pageAdmin) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesAdmin{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Version: constructionServeur(), Message: messagesAdmin[r.URL.Query().Get("ok")],
-			Recherche: r.URL.Query().Get("recherche"), F: map[string]string{},
-			Rubrique: rubriqueAdminDe(strings.TrimPrefix(r.URL.Path, a.cfg.cheminAdmin()))}
+		d := a.donneesAdminDe(r)
 		w.Header().Set("X-Robots-Tag", "noindex")
 		if !a.b.prete() {
 			w.WriteHeader(http.StatusServiceUnavailable)

@@ -210,12 +210,18 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			return
 		}
 		retour := a.retourSur(r.URL.Query().Get("retour"))
+		suiteDepart := url.Values{"retour": {retour}}
+		// Départ de la page de connexion de l'espace administrateur (D-375) :
+		// même adresse de retour chez Google, repère dans le cookie d'état.
+		if r.URL.Query().Get("admin") != "" && f.nom == "google" {
+			retour, suiteDepart = retourAdmin, url.Values{"admin": {"1"}}
+		}
 		// Le fournisseur revient sur l'adresse publique (adresseRetourOIDC) :
 		// parti d'une autre adresse du même serveur (nautilink.vdl… au lieu
 		// de app.nautilink.org), le cookie d'état ne reviendrait pas. Le
 		// départ repasse donc d'abord par l'adresse publique (D-306).
 		if hote := hotePublic(a.cfg.AdressePublique); hote != "" && !strings.EqualFold(r.Host, hote) {
-			http.Redirect(w, r, a.cfg.AdressePublique+"/connexion/"+f.nom+"?"+url.Values{"retour": {retour}}.Encode(), http.StatusSeeOther)
+			http.Redirect(w, r, a.cfg.AdressePublique+"/connexion/"+f.nom+"?"+suiteDepart.Encode(), http.StatusSeeOther)
 			return
 		}
 		etat, nonce := nouveauJeton(), nouveauJeton()
@@ -257,7 +263,12 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			return
 		}
 		adresseRetour, _ := url.QueryUnescape(parties[2])
+		admin := adresseRetour == retourAdmin
 		adresseRetour = a.retourSur(adresseRetour)
+		if admin {
+			// Une erreur s'affiche sur la page de connexion de l'espace administrateur.
+			suite = func(att connexionEnAttente) { a.pageConnexionAdmin(w, r, http.StatusUnauthorized, att.erreur) }
+		}
 		if r.FormValue("error") != "" || r.FormValue("code") == "" {
 			log.Printf("connexion %s depuis le Web (IP %s) : annulée chez le fournisseur : erreur %q %q, code reçu : %t",
 				f.nom, adresseClient(r), r.FormValue("error"), r.FormValue("error_description"), r.FormValue("code") != "")
@@ -265,12 +276,17 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			return
 		}
 		jeton, err := f.echangerCode(r.Context(), r.FormValue("code"), a.adresseRetourOIDC(f))
+		var idt identiteExterne
 		if err == nil {
-			err = a.verifierNonce(r.Context(), f.nom, jeton, parties[1])
+			idt, err = a.verifierNonce(r.Context(), f.nom, jeton, parties[1])
 		}
 		if err != nil {
 			log.Printf("connexion %s depuis le Web : %v", f.nom, err)
 			suite(connexionEnAttente{retour: adresseRetour, erreur: "La connexion par " + f.libelle + " n'a pas abouti : recommencez ou connectez-vous par e-mail."})
+			return
+		}
+		if admin {
+			a.connexionAdminFournisseur(w, r, f, jeton, idt)
 			return
 		}
 		att := connexionEnAttente{jeton: jeton, retour: adresseRetour, nom: nomApple(r.FormValue("user"))}
@@ -356,10 +372,10 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 
 // verifierNonce : jeton d'identité valable pour ce fournisseur et portant le
 // nonce tiré au départ (rejeu d'un ancien jeton refusé).
-func (a *app) verifierNonce(ctx context.Context, fournisseur, jeton, nonce string) error {
+func (a *app) verifierNonce(ctx context.Context, fournisseur, jeton, nonce string) (identiteExterne, error) {
 	v, ok := a.verificateurs[fournisseur]
 	if !ok {
-		return errJetonIdentite
+		return identiteExterne{}, errJetonIdentite
 	}
 	idt, err := v.verifier(ctx, jeton)
 	if err != nil {
@@ -372,12 +388,12 @@ func (a *app) verifierNonce(ctx context.Context, fournisseur, jeton, nonce strin
 		if p := strings.Split(jeton, "."); len(p) == 3 {
 			_ = decoderPartie(p[1], &r)
 		}
-		return fmt.Errorf("jeton %s (émetteur %s, destinataire %s, clients attendus %v) : %w", fournisseur, r.Iss, r.Aud, v.clients, err)
+		return identiteExterne{}, fmt.Errorf("jeton %s (émetteur %s, destinataire %s, clients attendus %v) : %w", fournisseur, r.Iss, r.Aud, v.clients, err)
 	}
 	if subtle.ConstantTimeCompare([]byte(idt.Nonce), []byte(nonce)) != 1 {
-		return fmt.Errorf("jeton %s : nonce différent : %w", fournisseur, errJetonIdentite)
+		return identiteExterne{}, fmt.Errorf("jeton %s : nonce différent : %w", fournisseur, errJetonIdentite)
 	}
-	return nil
+	return idt, nil
 }
 
 // ouvrirSessionWeb : session de l'Application web, « Rester connecté »

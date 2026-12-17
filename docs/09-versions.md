@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.118 | 0.2.39 | 0.6.25 | 0.0.43 | Espace administrateur : « Continuer avec Google » sur la page de connexion ; adresse garantie par Google et dans `NAUTILINK_ADMINS`, la liste blanche, sinon refus ; compte créé s'il n'existe pas ([RG-ADM-07](02-regles-metier.md#rg-adm-07), [D-375](07-decisions.md#d-375)). Rien ne change pour l'API. |
 | 2026-12-17 | 0.2.117 | 0.2.39 | 0.6.25 | 0.0.43 | Écran de détail d'une navigation terminée de l'application mobile : « Export : CSV PDF GPX YAML », les fichiers de la page Web, proposés au partage du téléphone ; absent pendant la navigation ([RG-NAV-50](02-regles-metier.md#rg-nav-50), [D-370](07-decisions.md#d-370)). Rien ne change pour le serveur. |
 | 2026-12-17 | 0.2.117 | 0.2.39 | 0.6.24 | 0.0.43 | Log de nav de l'application mobile : « Export : CSV PDF GPX YAML » sur la ligne de chaque titre, fichier demandé à l'API puis proposé au partage du téléphone ; sans réseau, un message ([RG-NAV-48](02-regles-metier.md#rg-nav-48), [D-369](07-decisions.md#d-369)). Rien ne change pour le serveur. |
 | 2026-12-17 | 0.2.117 | 0.2.39 | 0.6.23 | 0.0.43 | Page d'une navigation de l'Application web : « Exporter en GPX » à côté de PDF, CSV et YAML, pour le navigateur et les amis qui la suivent ([RG-WEB-09](02-regles-metier.md#rg-web-09), [D-370](07-decisions.md#d-370)). Rien ne change pour l'API. |

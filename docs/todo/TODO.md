@@ -862,6 +862,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : sur pi-appliance, TS-ADM-14 ; l'adresse de l'ami corrigée chez ce compte ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
   - Fait (2026-12-14) : serveur 0.2.97 (route `POST /nautilink-admin/contacts/{id}` de `server/web_admin.go`, `modifierContactRattache` de `server/contacts.go`, formulaire dans `server/web/admin/admin-comptes.html`, essai `TestAdminModifieAmi`). Reste : déployer, corriger l'adresse depuis la fiche, constater TS-ADM-14.
 
+- [~] **TODO-7.12**: Demande du 2026-12-17 (conversation, [D-375](../07-decisions.md#d-375), [RG-ADM-07](../02-regles-metier.md#rg-adm-07)) : « met le sso google sur la page admin » et « fait en sorte que mon email soit admin ». Dépend de : TODO-6.22.
+  - Critères d'acceptation : sur `app.nautilink.org`, « Continuer avec Google » de `/nautilink-admin/connexion` ouvre l'espace administrateur avec `tomtomone247@gmail.com` ; une adresse hors de `NAUTILINK_ADMINS` est refusée ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
+  - Fait (2026-12-17) : serveur 0.2.118 (`server/web_admin_google.go`, repère `admin=1` du départ dans `server/web_identites.go`, `ouvrirSessionAdmin` de `server/admin.go`, bouton dans `server/web/admin/admin-cadre.html`, essai `TestConnexionAdminGoogle`) ; `tomtomone247@gmail.com` ajoutée à la valeur par défaut de `NAUTILINK_ADMINS` dans `server/compose.yaml` et `server/compose.oracle.yaml`. Reste : constater en production ; si le `.env` du serveur pose `NAUTILINK_ADMINS`, y ajouter l'adresse.
+
 ## 8. Lancement
 
 - [~] **TODO-8.2**: Disponibilité du nom, domaines, réseaux sociaux ([Q-26](../06-questions-ouvertes.md#q-26)). Dépend de : aucune.

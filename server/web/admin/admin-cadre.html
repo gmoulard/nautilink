@@ -61,10 +61,22 @@
 <div class="carte"><p><a class="lien" href="{{.BaseAdmin}}/">Retour au tableau de bord</a></p></div>
 {{template "admin-bas" .}}{{end}}
 
+{{/* Fin de « Continuer avec Google » (D-375) : le cookie de l'espace
+administrateur (SameSite=Strict) n'est pas envoyé au bout d'une suite de
+redirections partie de Google ; cette page repart du site lui-même. */}}
+{{define "admin-entree.html"}}<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url={{.BaseAdmin}}/"><title>Espace administrateur · NautiLink</title></head>
+<body><p>Connecté. <a href="{{.BaseAdmin}}/">Ouvrir l'espace administrateur</a></p></body></html>{{end}}
+
 {{define "admin-connexion.html"}}{{template "admin-haut" .}}
 <h1>Espace administrateur</h1>
 <div class="carte">
 <p>Réservé à l'équipe NautiLink. Connectez-vous avec votre compte NautiLink : son adresse e-mail doit être confirmée et autorisée comme administrateur.</p>
+{{if .ConnexionGoogle}}<div class="fournisseurs">
+<a class="bouton fournisseur google" href="{{.Base}}/connexion/google?admin=1">Continuer avec Google</a>
+</div>
+<p class="separateur"><span>ou</span></p>{{end}}
 <form method="post" action="{{.BaseAdmin}}/connexion">
   <label for="email">Adresse e-mail</label>
   <input id="email" name="email" type="email" required autocomplete="username" value="{{index .F "email"}}">

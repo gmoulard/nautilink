@@ -64,6 +64,13 @@ func (a *app) connexionAdmin(ctx context.Context, r *http.Request, email, mdp st
 	if err != nil && err != errAvertissement {
 		return "", err
 	}
+	return a.ouvrirSessionAdmin(ctx, id, persistante)
+}
+
+// ouvrirSessionAdmin : session de l'espace administrateur pour un compte
+// déjà authentifié (mot de passe ou Google, RG-ADM-07) ; refusée si le compte
+// n'est pas administrateur ou si son adresse n'est pas confirmée.
+func (a *app) ouvrirSessionAdmin(ctx context.Context, id string, persistante bool) (string, error) {
 	adresse, ok, err := a.adminValide(ctx, id)
 	if err != nil {
 		return "", err
