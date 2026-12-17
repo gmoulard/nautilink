@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -58,5 +59,88 @@ func TestExportsLogDeNav(t *testing.T) {
 		if rec := web.envoyer("GET", "/nautilink/log/"+b+"/csv", nil); rec.Code != http.StatusNotFound {
 			t.Errorf("bateau %s : %d", b, rec.Code)
 		}
+	}
+}
+
+// TestExportsAPI : avec PostgreSQL : RG-NAV-49, D-369 : log de nav d'un
+// bateau et navigation seule par l'API, en CSV, PDF, GPX, YAML et GeoJSON,
+// avec les droits du log de nav : l'ami n'a que ce qu'il suit, un autre
+// compte rien.
+func TestExportsAPI(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Paul", "Petit Pingouin")
+	t0 := time.Now().Add(-30 * time.Hour).Truncate(time.Second)
+	fin1 := t0.Add(2 * time.Hour)
+	n1, _, _ := e.naviguer(nav, bateau, tel, t0.Add(-time.Hour), nil)
+	p := uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+n1+"/evenements/"+p, nav, position(p, t0, 2, 47.5, -3.5)); code != 201 {
+		t.Fatalf("position : %d %v", code, r)
+	}
+	if c, x := e.appel("PUT", "/navigations/"+n1+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(fin1)}); c != 200 {
+		t.Fatalf("fin : %d %v", c, x)
+	}
+	n2, _, _ := e.naviguer(nav, bateau, tel, t0.Add(5*time.Hour), nil)
+	for _, ext := range []string{"csv", "pdf", "gpx", "yaml", "geojson"} {
+		code, corps := e.appelBrut("GET", "/bateaux/"+bateau+"/log."+ext, nav, nil)
+		if code != 200 || len(corps) == 0 {
+			t.Fatalf("log.%s : %d %s", ext, code, corps)
+		}
+	}
+	_, g := e.appelBrut("GET", "/bateaux/"+bateau+"/log.geojson", nav, nil)
+	var fc struct {
+		Type     string
+		Features []struct {
+			Geometry   *struct{ Type string }
+			Properties map[string]any
+		}
+	}
+	if err := json.Unmarshal(g, &fc); err != nil || fc.Type != "FeatureCollection" {
+		t.Fatalf("GeoJSON : %v %s", err, g)
+	}
+	lignes, points := 0, 0
+	for _, f := range fc.Features {
+		switch {
+		case f.Geometry != nil && f.Geometry.Type == "LineString":
+			lignes++
+		case f.Geometry != nil && f.Geometry.Type == "Point":
+			points++
+			if f.Properties["type"] == nil || !strings.HasSuffix(f.Properties["heure"].(string), "Z") {
+				t.Errorf("point sans type ni heure UTC : %v", f.Properties)
+			}
+		}
+	}
+	if lignes != 1 || points != 3 {
+		t.Errorf("GeoJSON : %d lignes, %d points : %s", lignes, points, g)
+	}
+	_, x := e.appelBrut("GET", "/bateaux/"+bateau+"/log.gpx", nav, nil)
+	if strings.Count(string(x), "<trk>") != 2 {
+		t.Errorf("GPX du log : %s", x)
+	}
+	_, x = e.appelBrut("GET", "/bateaux/"+bateau+"/log.pdf", nav, nil)
+	if !strings.HasPrefix(string(x), "%PDF") {
+		t.Errorf("PDF du log : %.40q", x)
+	}
+	for _, nom := range []string{"export.csv", "export.yaml", "trace.gpx", "trace.geojson", "pdf"} {
+		if code, corps := e.appelBrut("GET", "/navigations/"+n1+"/"+nom, nav, nil); code != 200 || len(corps) == 0 {
+			t.Errorf("navigation %s : %d", nom, code)
+		}
+	}
+	// Ami qui ne suit que n1 : son log de nav n'a qu'elle ; n2 lui est
+	// introuvable ; le GPX de n1 lui est ouvert (D-369).
+	ami := e.compte("ami@exemple.org", "Léa")
+	e.confirmerEmail("ami@exemple.org")
+	e.suivre(nav, ami, "ami@exemple.org", "navigation", n1)
+	if _, x := e.appelBrut("GET", "/bateaux/"+bateau+"/log.gpx", ami, nil); strings.Count(string(x), "<trk>") != 1 {
+		t.Errorf("GPX du log de l'ami : %s", x)
+	}
+	if code, _ := e.appelBrut("GET", "/navigations/"+n1+"/trace.gpx", ami, nil); code != 200 {
+		t.Errorf("GPX de n1 pour l'ami : %d", code)
+	}
+	if code, _ := e.appelBrut("GET", "/navigations/"+n2+"/trace.geojson", ami, nil); code != http.StatusNotFound {
+		t.Errorf("GeoJSON de n2 pour l'ami : %d", code)
+	}
+	autre, _, _ := e.marin("autre@exemple.org", "Autre", "Mistral")
+	if code, _ := e.appelBrut("GET", "/bateaux/"+bateau+"/log.csv", autre, nil); code != http.StatusNotFound {
+		t.Errorf("log d'un autre : %d", code)
 	}
 }

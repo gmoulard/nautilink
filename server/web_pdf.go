@@ -58,13 +58,8 @@ func piedPDF(v construction) func(doc *docPDF, p int) {
 	}
 }
 
-// exportPDF : le document, avec les photos du journal déjà lues
-// (identifiant de l'événement → JPEG) ; fond : image JPEG du fond de la
-// carte (nil : fond uni).
-func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]byte, fond func(*carte) []byte, v construction) []byte {
-	n := d.N
-	doc := nouveauPDF(piedPDF(v))
-	// En-tête : logo, nom et signature, comme les écrans.
+// enTetePDF : logo, nom et signature, comme les écrans.
+func enTetePDF(doc *docPDF, v construction) {
 	if logo := logoPDF(); logo != nil {
 		if h, err := doc.image(logo, margePDF, doc.y, 44, 44); err == nil {
 			doc.lien(margePDF, doc.y, 44, h, v.Site())
@@ -74,6 +69,15 @@ func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]by
 	doc.texte(margePDF+54, doc.y+38, 9.5, false, "Your sea, your safety, your story.")
 	doc.y += 44
 	doc.espace(14)
+}
+
+// exportPDF : le document, avec les photos du journal déjà lues
+// (identifiant de l'événement → JPEG) ; fond : image JPEG du fond de la
+// carte (nil : fond uni).
+func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]byte, fond func(*carte) []byte, v construction) []byte {
+	n := d.N
+	doc := nouveauPDF(piedPDF(v))
+	enTetePDF(doc, v)
 	doc.paragraphe(n.Nom, 18, true, 0)
 	etat := "Navigation terminée"
 	if d.EnCours {

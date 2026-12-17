@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.38
+  version: 0.2.39
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -609,6 +609,86 @@ paths:
         '403': {$ref: '#/components/responses/Interdit'}
         '404': {$ref: '#/components/responses/Introuvable'}
         '409': {description: 'confirmation_requise (le bateau a des navigations) ou navigation_en_cours.'}
+  /v1/bateaux/{bateauId}/log.csv:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Log de nav du bateau en CSV.'
+      description: |
+        Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
+        celles qu''il suit comme ami), dans l''ordre du log. Une ligne par navigation : numéro, nom, état, début et fin (heure locale, puis UTC), lieux de départ et d''arrivée, destination, durée en minutes, distance en milles et en mètres ; séparé par des points-virgules.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+      responses:
+        '200':
+          description: 'Fichier `log-de-nav-<bateau>.csv` à enregistrer.'
+          content:
+            text/csv: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/log.pdf:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Log de nav du bateau en PDF.'
+      description: |
+        Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
+        celles qu''il suit comme ami), dans l''ordre du log. Tableau des navigations, avec les informations du CSV, et carte de toutes leurs traces ; en-tête et pied de page des écrans.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+      responses:
+        '200':
+          description: 'Fichier `log-de-nav-<bateau>.pdf` à enregistrer.'
+          content:
+            application/pdf: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/log.gpx:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Log de nav du bateau en GPX.'
+      description: |
+        Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
+        celles qu''il suit comme ami), dans l''ordre du log. GPX 1.1, une trace par navigation, événements masqués exclus.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+      responses:
+        '200':
+          description: 'Fichier `log-de-nav-<bateau>.gpx` à enregistrer.'
+          content:
+            application/gpx+xml: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/log.yaml:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Log de nav du bateau en YAML.'
+      description: |
+        Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
+        celles qu''il suit comme ami), dans l''ordre du log. Les informations du CSV, heures en UTC, sans photo ni note vocale.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+      responses:
+        '200':
+          description: 'Fichier `log-de-nav-<bateau>.yaml` à enregistrer.'
+          content:
+            application/yaml: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/log.geojson:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Log de nav du bateau en GeoJSON.'
+      description: |
+        Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
+        celles qu''il suit comme ami), dans l''ordre du log. GeoJSON (RFC 7946) : par navigation, une `Feature` `LineString` de ses positions, puis un `Point` par événement situé avec `type` et `heure` (UTC) ; événements masqués exclus. Par l''API seulement.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+      responses:
+        '200':
+          description: 'Fichier `log-de-nav-<bateau>.geojson` à enregistrer.'
+          content:
+            application/geo+json: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/photo:
     parameters:
       - {$ref: '#/components/parameters/BateauId'}
@@ -1328,7 +1408,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Export PDF (navigateur et amis).'
-      x-regles: [RG-NAV-19, RG-PAR-08]
+      x-regles: [RG-NAV-19, RG-NAV-48, RG-NAV-49, RG-PAR-08]
       responses:
         '200':
           description: 'Document PDF.'
@@ -1338,14 +1418,58 @@ paths:
     parameters:
       - {$ref: '#/components/parameters/NavigationId'}
     get:
-      tags: [Données]
-      summary: 'Trace GPX de la navigation (navigateur).'
-      x-regles: [RG-DON-02]
+      tags: [Navigations]
+      summary: 'Trace GPX de la navigation (navigateur et amis qui la suivent).'
+      description: 'GPX 1.1, une trace, événements masqués exclus ; le même fichier que « Exporter en GPX » de la page de la navigation.'
+      x-regles: [RG-NAV-19, RG-NAV-48, RG-NAV-49, RG-WEB-09, RG-DON-02]
       responses:
         '200':
-          description: 'Trace.'
+          description: 'Fichier à enregistrer.'
           content:
             application/gpx+xml: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/export.csv:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Export CSV de la navigation (navigateur et amis qui la suivent).'
+      description: 'Le même fichier que « Exporter en CSV » de la page de la navigation : une ligne par événement, séparée par des points-virgules.'
+      x-regles: [RG-NAV-19, RG-NAV-48, RG-NAV-49, RG-WEB-09]
+      responses:
+        '200':
+          description: 'Fichier à enregistrer.'
+          content:
+            text/csv: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/export.yaml:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Export YAML de la navigation (navigateur et amis qui la suivent).'
+      description: 'Le même fichier que « Exporter en YAML » de la page de la navigation, photos et notes vocales comprises.'
+      x-regles: [RG-NAV-19, RG-NAV-48, RG-NAV-49, RG-WEB-09]
+      responses:
+        '200':
+          description: 'Fichier à enregistrer.'
+          content:
+            application/yaml: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/trace.geojson:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Navigation en GeoJSON (navigateur et amis qui la suivent), par l''API seulement.'
+      description: 'GeoJSON (RFC 7946) : une `Feature` `LineString` des positions (géométrie nulle avec moins de deux positions), puis un `Point` par événement situé, avec `type` et `heure` (UTC) ; événements masqués exclus ; coordonnées [longitude, latitude].'
+      x-regles: [RG-NAV-19, RG-NAV-48, RG-NAV-49]
+      responses:
+        '200':
+          description: 'Fichier à enregistrer.'
+          content:
+            application/geo+json: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
 
   # ------------------------------------------------------- Journal de bord
   /v1/navigations/{navigationId}/evenements:

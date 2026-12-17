@@ -2,7 +2,8 @@ package main
 
 // Exports du compte (RG-DON-02, D-46, TODO-4.47) : données du compte en
 // JSON et traces en GPX, depuis l'API et depuis « Mon compte » de
-// l'Application web ; trace GPX et PDF d'une navigation depuis l'API.
+// l'Application web ; PDF d'une navigation depuis l'API (les autres exports
+// d'une navigation : exports_log.go).
 
 import (
 	"bytes"
@@ -192,23 +193,6 @@ func (a *app) routesExportsCompte(mux *http.ServeMux, v, c string) {
 	fichier("export.json", "application/json; charset=utf-8", a.exportJSON)
 	fichier("traces.gpx", "application/gpx+xml; charset=utf-8", a.tracesGPX)
 
-	// Trace GPX d'une navigation, pour son navigateur.
-	mux.HandleFunc("GET "+v+"/navigations/{navigationId}/trace.gpx", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		n, err := a.navigationDuNavigateur(r.Context(), s.utilisateur, r.PathValue("navigationId"))
-		if err != nil {
-			return err
-		}
-		nav, err := a.donneesVues(r.Context(), n, "navigateur", s.utilisateur, heureWeb, "fr")
-		if err != nil {
-			return err
-		}
-		evts, _, _, err := a.journalDeBord(r.Context(), n, 0)
-		if err != nil {
-			return err
-		}
-		envoyerExport(w, nav, "gpx", "application/gpx+xml; charset=utf-8", gpx([]navigationExport{{nav.N, evts}}))
-		return nil
-	}))
 	// PDF d'une navigation, pour son navigateur et ses amis : le même que
 	// celui de la page de l'Application web (RG-NAV-19, RG-PAR-08).
 	mux.HandleFunc("GET "+v+"/navigations/{navigationId}/pdf", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
