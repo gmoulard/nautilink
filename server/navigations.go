@@ -37,6 +37,17 @@ type positionJSON struct {
 	// vitesses (RG-NAV-51, D-371) ; absentes si le GPS ne les donne pas.
 	VitesseMetresSeconde *float64 `json:"vitesseMetresSeconde,omitempty"`
 	RouteDegres          *float64 `json:"routeDegres,omitempty"`
+	// ArriveeEnRetard : reçue par le serveur plus de 10 minutes après son
+	// acquisition (RG-NAV-59, D-380) : tracé en pointillé jusqu'à elle.
+	ArriveeEnRetard bool `json:"arriveeEnRetard,omitempty"`
+}
+
+// retardReseau : au-delà, une position est « arrivée en retard » (RG-NAV-59).
+const retardReseau = 10 * time.Minute
+
+// arriveeEnRetard : position reçue plus de 10 minutes après son acquisition.
+func arriveeEnRetard(acquisition, recu time.Time) bool {
+	return recu.Sub(acquisition) > retardReseau
 }
 
 func (p *positionJSON) valider() error {
@@ -925,6 +936,7 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 		if hp != nil {
 			e.Position.HeureAcquisition = *hp
 		}
+		e.Position.ArriveeEnRetard = arriveeEnRetard(e.Position.HeureAcquisition, e.RecuLe) // RG-NAV-59
 	}
 	if ft != nil {
 		e.Fichier = &fichierJSON{TypeMedia: *ft, TailleOctets: taille, DureeSecondes: duree, Recu: recu, Efface: efface && !recu}
