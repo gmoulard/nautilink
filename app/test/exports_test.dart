@@ -126,17 +126,12 @@ void main() {
     expect(find.byKey(const Key('polaire-dessin')), findsOneWidget);
   });
 
-  testWidgets('log de nav : « Fichiers météo » de son bateau, repliés (RG-NAV-61)', (
+  testWidgets('log de nav : pas de « Fichiers météo » (D-398)', (
     tester,
   ) async {
     await ouvrirLog(tester);
-    final tuile = find.byKey(const Key('meteo-navigateur|Alizé'));
-    expect(tuile, findsOneWidget);
-    expect(serveur.appels, isNot(contains('GET /v1/bateaux/b1/fichiers-meteo')));
-    await toucher(tester, tuile);
-    expect(serveur.appels, contains('GET /v1/bateaux/b1/fichiers-meteo'));
-    expect(find.text('Aucun fichier météo.'), findsOneWidget);
-    expect(find.byKey(const Key('meteo-importer')), findsOneWidget);
+    expect(find.byKey(const Key('meteo-navigateur|Alizé')), findsNothing);
+    expect(find.byKey(const Key('meteo-importer')), findsNothing);
   });
 
   testWidgets('écran de détail : exports d\'une navigation terminée seulement', (

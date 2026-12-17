@@ -743,7 +743,7 @@
   var minuterie;
 
   function annoncer(s) {
-    auto.textContent = texte + " " + s;
+    auto.textContent = texte ? texte + " " + s : s;
   }
 
   function envoyer() {

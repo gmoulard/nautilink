@@ -241,8 +241,9 @@ func TestFichiersMeteoWeb(t *testing.T) {
 	}
 	web := e.webConnecte("gribweb@exemple.org")
 	cadre := "/nautilink/log/" + bateau + "/fichiers-meteo"
-	if rec := web.envoyer("GET", "/nautilink/", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), `src="/nautilink/log/`+bateau+`/fichiers-meteo"`) {
-		t.Fatalf("tableau de bord : cadre « Fichiers météo » absent (%d)", rec.Code)
+	// Plus de cadre « Fichiers météo » sous le log de nav (D-398).
+	if rec := web.envoyer("GET", "/nautilink/", nil); rec.Code != 200 || strings.Contains(rec.Body.String(), `/fichiers-meteo"`) {
+		t.Fatalf("tableau de bord : cadre « Fichiers météo » encore là (%d)", rec.Code)
 	}
 	if rec := web.envoyerFichier(cadre, nil, []byte("pas un GRIB")); rec.Code != 422 || !strings.Contains(rec.Body.String(), "pas un GRIB2") {
 		t.Fatalf("fichier illisible : %d %s", rec.Code, rec.Body.String())

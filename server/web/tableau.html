@@ -25,10 +25,6 @@
 <ul class="log" id="liste-log-{{$i}}">
 {{range $g.Lignes}}{{template "ligne-navigation" (ligne $.Base .)}}{{end}}
 </ul>
-{{if and $g.ID $g.Mien}}<details class="polaire-log">
-<summary>{{t "Fichiers météo"}}</summary>
-<iframe class="cadre-meteo" src="{{$.Base}}/log/{{$g.ID}}/fichiers-meteo" loading="lazy" title="{{t "Fichiers météo"}}"></iframe>
-</details>{{end}}
 {{if $g.ID}}<details class="polaire-log">
 <summary>{{t "Polaire du bateau"}}</summary>
 <iframe class="cadre-polaire" src="{{$.Base}}/log/{{$g.ID}}/polaire" loading="lazy" title="{{t "Polaire du bateau"}}"></iframe>

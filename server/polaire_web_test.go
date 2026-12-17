@@ -117,10 +117,6 @@ func TestPolaireWeb(t *testing.T) {
 	if !strings.Contains(tableau, `src="/nautilink/log/`+bateau+`/polaire"`) {
 		t.Error("log de nav sans la polaire du bateau")
 	}
-	// « Polaire du bateau » est le dernier élément du log de nav (TODO-6.65).
-	if i, j := strings.Index(tableau, `/fichiers-meteo"`), strings.Index(tableau, `/polaire"`); i < 0 || j < i {
-		t.Error("« Polaire du bateau » n'est pas après « Fichiers météo »")
-	}
 	// Bouton « Polaire » sous le dessin, plus dans « Export : » du log de nav (TODO-6.66).
 	if i, j := strings.Index(tableau, `/yaml" download>YAML</a></p>`), strings.Index(tableau, `/polaire.pol" download>`); i < 0 || j < strings.Index(tableau, `class="cadre-polaire"`) {
 		t.Error("bouton « Polaire » pas sous la polaire du bateau")
