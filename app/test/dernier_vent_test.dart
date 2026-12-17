@@ -12,7 +12,7 @@ void main() {
         'directionDegres': 123,
         'heurePrevision': heure,
         'source': 'Météo-France',
-        if (modele != null) 'modele': modele,
+        'modele': ?modele,
       };
 
   test('français : deux lignes, Arome, 17 déc 21:40', () {

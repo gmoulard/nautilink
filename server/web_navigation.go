@@ -424,9 +424,9 @@ func pointsCardinaux(l string) []string {
 	return strings.Split("N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO", ",")
 }
 
-// moisCourts : mois abrégés dans la langue [l], pour « 17 déc 21:40 »
+// moisAbreges : mois abrégés dans la langue [l], pour « 17 déc 21:40 »
 // (mêmes textes que monthsShort de l'application mobile, D-401).
-func moisCourts(l string) []string {
+func moisAbreges(l string) []string {
 	switch l {
 	case "en":
 		return strings.Split("jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec", ",")
@@ -448,7 +448,7 @@ func jourMoisHeure(l string, t time.Time, decalage *int) string {
 		z, suffixe = time.FixedZone("", *decalage*60), ""
 	}
 	t = t.In(z)
-	return fmt.Sprintf("%d %s %s%s", t.Day(), moisCourts(l)[t.Month()-1], t.Format("15:04"), suffixe)
+	return fmt.Sprintf("%d %s %s%s", t.Day(), moisAbreges(l)[t.Month()-1], t.Format("15:04"), suffixe)
 }
 
 // nomModele : modèle de Météo-France tel qu'affiché, « Arome », « Arpège
