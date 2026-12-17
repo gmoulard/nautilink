@@ -34,6 +34,25 @@ type dalleCarte struct {
 	X, Y         float64 // coin haut gauche, en pixels de la carte
 	Fond, Balise string  // adresses des images
 	Chemin       string  // « /zoom/x/y.png », pour le fond du PDF (dalles.go)
+	Couv, Trous  string  // couches « Couverture » : dalles de l'opérateur et des trous de réseau (RG-NAV-58, RG-NAV-60) ; vides : couche absente
+}
+
+// couvrir : ajoute à la carte la couche « Couverture » de [reseau] pour
+// [usage] (vide : pas de réseau) et, avec [trous], celle des trous de réseau
+// vécus. [base] : début des adresses du serveur.
+func (c *carte) couvrir(base, reseau, usage string, trous bool) {
+	if c == nil {
+		return
+	}
+	for i := range c.Dalles {
+		d := &c.Dalles[i]
+		if reseau != "" {
+			d.Couv = base + "/couverture/" + reseau + "/" + usage + d.Chemin
+		}
+		if trous {
+			d.Trous = base + "/couverture/trous" + d.Chemin
+		}
+	}
 }
 
 // carte : ce que dessine le gabarit « carte ».

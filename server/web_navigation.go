@@ -59,6 +59,8 @@ type donneesNavigation struct {
 	Destination        string
 	Frequence          string
 	Carte              *carte
+	Operateur          string // réseau du téléphone de la navigation (RG-PRM-10), « orange »… ; vide : inconnu
+	Couverture         bool   // couche « Couverture » affichée sur la carte (RG-NAV-58)
 	Journal            []ligneJournal
 	Alertes            []ligneAlerte
 	Curseur            int64
@@ -233,6 +235,11 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	}
 	d.Navigateur, d.EnCours, d.Corbeille = role == "navigateur", d.N.Etat == "en_cours", d.N.Etat == "corbeille"
 	d.AvecTelephone = n.appareil != ""
+	if d.AvecTelephone {
+		var op string
+		_ = a.b.pool.QueryRow(ctx, "SELECT operateur FROM appareils WHERE id::text = $1", n.appareil).Scan(&op)
+		d.Operateur = reseauDe(op)
+	}
 	if d.Corbeille {
 		d.Suppression = dateDans(l, *d.N.SupprimeeDefinitivementLe, n.decalage)
 	}
@@ -331,6 +338,10 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 			base := d.Base + "/navigations/" + n.N.ID
 			n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
 		}
+		n.Couverture = r.URL.Query().Get("couverture") == "1"
+		if n.Couverture { // RG-NAV-58 : désactivée par défaut
+			n.Carte.couvrir(d.Base, n.Operateur, usageInternet, true)
+		}
 		d.Titre, d.D = n.N.Nom, n
 		origineSeulement(w)
 		a.rendre(w, "navigation.html", d)
@@ -375,6 +386,9 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, n.id, d.langue())
 		if err != nil {
 			return err
+		}
+		if nav.Couverture = q.Get("couverture") == "1"; nav.Couverture {
+			nav.Carte.couvrir(d.Base, nav.Operateur, usageInternet, true)
 		}
 		d.D = nav
 		w.Header().Set("X-Etat", nav.N.Etat)

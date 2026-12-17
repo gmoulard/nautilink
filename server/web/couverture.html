@@ -1,0 +1,32 @@
+{{template "haut" .}}
+{{with .D}}
+<h1>{{t "Couverture du réseau mobile : %s" .N.Nom}}</h1>
+<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
+<section class="carte" aria-labelledby="titre-couverture">
+<h2 id="titre-couverture">{{t "Carte de couverture"}}</h2>
+<form method="get" action="{{$.Base}}/navigations/{{.N.ID}}/couverture" class="choix-couverture">
+  <input type="hidden" name="vue" value="1">
+  <div><label for="operateur">{{t "Opérateur"}}</label>
+  <select id="operateur" name="operateur">
+    <option value="aucun"{{if not .Choix.Operateur}} selected{{end}}>{{t "Aucun opérateur"}}</option>
+    {{range .Choix.Operateurs}}<option value="{{.ID}}"{{if eq .ID $.D.Choix.Operateur}} selected{{end}}>{{.Nom}}</option>{{end}}
+  </select></div>
+  <div><label for="usage">{{t "Usage"}}</label>
+  <select id="usage" name="usage">
+    <option value="internet"{{if eq .Choix.Usage "internet"}} selected{{end}}>{{t "Internet"}}</option>
+    <option value="sms"{{if eq .Choix.Usage "sms"}} selected{{end}}>{{t "Appels et SMS"}}</option>
+  </select></div>
+  <label class="case"><input type="checkbox" name="trous" value="1" {{if .Choix.Trous}}checked{{end}}><span>{{t "Trous de réseau vécus"}}</span></label>
+  <button type="submit">{{t "Afficher"}}</button>
+</form>
+{{if .Choix.Inconnu}}<p class="aide">{{t "L'opérateur du téléphone de cette navigation n'est pas connu : choisissez-en un pour voir sa couverture."}}</p>{{end}}
+{{if .Carte}}
+{{template "carte" .Carte}}
+<p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille derniere"></span> {{t "dernière position"}}{{if .Choix.Operateur}} · <span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : pas de couverture"}}{{end}}{{if .Choix.Trous}} · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}{{end}}</p>
+{{else}}<p class="aide">{{t "Aucune position reçue pour l'instant."}}</p>{{end}}
+<p class="aide source">{{if .Choix.Trimestre}}{{t "Source : Arcep, Mon réseau mobile, %s" .Choix.Trimestre}}{{else}}{{t "Source : Arcep, Mon réseau mobile"}}{{end}} · <a href="https://monreseaumobile.arcep.fr">{{t "Mon réseau mobile"}}</a></p>
+<p class="aide">{{t "Carte théorique de l'Arcep, qui ne garantit rien."}}</p>
+<p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
+</section>
+{{end}}
+{{template "bas" .}}

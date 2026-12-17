@@ -13,7 +13,7 @@
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
-{{if not .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
+{{if not .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}"{{if .Couverture}} data-couverture="1"{{end}}>
 {{template "navigation-haut" $}}
 </div>{{end}}
 {{with .Polaire}}<section class="carte" id="polaire" aria-labelledby="titre-polaire">
@@ -210,7 +210,7 @@
 {{template "navigation-journal" $}}
 </div>
 {{if .EnNav}}<div id="direct-parametres">{{template "navigation-parametres" $}}</div>{{end}}
-{{if .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
+{{if .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}"{{if .Couverture}} data-couverture="1"{{end}}>
 {{template "navigation-carte" $}}
 </div>{{end}}
 
@@ -298,6 +298,8 @@
 <h2 id="titre-carte">{{t "Carte"}}</h2>
 {{if .Carte}}
 {{template "carte" .Carte}}
+<p class="exports">{{if .Couverture}}<a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Masquer la couverture"}}</a>{{else}}<a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}?couverture=1">{{t "Couverture"}}</a>{{end}} <a class="bouton secondaire" href="{{$.Base}}/navigations/{{.N.ID}}/couverture">{{t "Page de couverture du réseau mobile"}}</a></p>
+{{if .Couverture}}<p class="aide legende"><span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}</p>{{end}}
 <p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille {{if .EnCours}}derniere{{else}}arrivee{{end}}"></span> {{if .EnCours}}{{t "dernière position"}}{{else}}{{t "arrivée"}}{{end}} · <span class="pastille evenement"></span> {{t "note, photo ou note vocale"}} · <span class="pastille incident"></span> {{t "incident ou avarie"}} · <span class="pastille sos"></span> {{t "alerte SOS. Survolez un point pour son heure."}}</p>
 <p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
 {{else}}<p class="aide">{{t "Aucune position reçue pour l'instant."}}</p>{{end}}

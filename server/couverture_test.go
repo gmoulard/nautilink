@@ -97,3 +97,19 @@ func TestGrilleIllisible(t *testing.T) {
 		t.Error("erreur attendue")
 	}
 }
+
+// TestCarteCouvrir : couches « Couverture » ajoutées aux dalles (RG-NAV-58, RG-NAV-60).
+func TestCarteCouvrir(t *testing.T) {
+	c := cadrer([]pointCarte{{Latitude: 47.7, Longitude: -3.4}}, nil, 800, 500, true)
+	c.couvrir("/nautilink", "orange", usageSms, true)
+	d := c.Dalles[0]
+	if d.Couv != "/nautilink/couverture/orange/sms"+d.Chemin || d.Trous != "/nautilink/couverture/trous"+d.Chemin {
+		t.Fatalf("%+v", d)
+	}
+	c2 := cadrer([]pointCarte{{Latitude: 47.7, Longitude: -3.4}}, nil, 800, 500, true)
+	c2.couvrir("", "", usageInternet, false)
+	if c2.Dalles[0].Couv != "" || c2.Dalles[0].Trous != "" {
+		t.Fatalf("couches posées sans demande : %+v", c2.Dalles[0])
+	}
+	(*carte)(nil).couvrir("", "orange", usageInternet, true)
+}

@@ -41,7 +41,8 @@
       return;
     }
     var adresse = zone.getAttribute("data-adresse") + "?depuis=" + encodeURIComponent(zone.getAttribute("data-curseur")) +
-      "&version=" + encodeURIComponent(zone.getAttribute("data-version"));
+      "&version=" + encodeURIComponent(zone.getAttribute("data-version")) +
+      (zone.getAttribute("data-couverture") ? "&couverture=1" : "");
     window.fetch(adresse, { credentials: "same-origin", cache: "no-store" }).then(function (reponse) {
       if (reponse.status === 204) {
         noter(reponse);

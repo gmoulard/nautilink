@@ -157,7 +157,11 @@ func (a *app) reseauDeRetard(ctx context.Context, n navLigne, pos *derniereConnu
 	if pos == nil || pos.choisie {
 		return nil
 	}
-	return a.reseauPour(ctx, n.appareil, pos.lat, pos.lon, a.rayonDeNavigation(ctx, n, derniere))
+	r := a.reseauPour(ctx, n.appareil, pos.lat, pos.lon, a.rayonDeNavigation(ctx, n, derniere))
+	if r != nil && a.cfg.AdressePublique != "" { // page « couverture » de la navigation (RG-NAV-58)
+		r.lienCarte = a.cfg.AdressePublique + a.cfg.Chemin + "/navigations/" + n.id + "/couverture"
+	}
+	return r
 }
 
 // alerteDeRetard : e-mails, SMS et notifications push d'une alerte.

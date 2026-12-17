@@ -557,3 +557,9 @@ div.polaire svg { display: block; width: 100%; max-width: 760px; height: auto; m
 .conduite .rangee.bord details[open] { grid-column: 1 / -1; }
 .conduite .rangee.bord details form { display: flex; flex-direction: column; gap: 6px; padding: 10px 4px; }
 .conduite button.compact.actif { box-shadow: inset 0 0 0 3px var(--sur-action); }
+/* Couverture du réseau mobile (RG-NAV-58, RG-NAV-60) : teintes lisibles par les daltoniens (vert, bleu, jaune) */
+.pastille.tres-bonne { background: #1B7F3B; }
+.pastille.bonne { background: #5DB8E6; }
+.pastille.limitee { background: #F2C14E; }
+.pastille.reseau-absent { background: #D62828; opacity: .6; }
+.choix-couverture { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }

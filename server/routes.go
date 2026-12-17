@@ -64,6 +64,7 @@ func (a *app) routeur() http.Handler {
 	a.routesWebCorbeille(mux, c)
 	a.routesWebAlertes(mux, c)
 	a.routesWebNavigations(mux, c)
+	a.routesWebCouverture(mux, c)
 	a.routesWebJournal(mux, c)
 	a.routesWebConduite(mux, c)
 	a.routesWebDemarrage(mux, c)

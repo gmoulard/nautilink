@@ -1,0 +1,91 @@
+package main
+
+import "net/http"
+
+// Page « couverture » d'une navigation (TODO-6.61, RG-NAV-58, D-380) : lien
+// des alertes (RG-NOT-11), mêmes droits que la page de la navigation. Tracé,
+// dernier point, couche de l'opérateur du téléphone de la navigation, choix
+// des autres opérateurs et d'« Internet » ou « Appels et SMS », trous de
+// réseau vécus (RG-NAV-60), légende, source et lien vers « Mon réseau mobile ».
+
+type choixOperateur struct{ ID, Nom string }
+
+type choixCouverture struct {
+	Operateur  string // réseau affiché ; vide : aucun
+	Usage      string
+	Trous      bool
+	Inconnu    bool // opérateur du téléphone inconnu (Q-119)
+	Trimestre  string
+	Operateurs []choixOperateur
+}
+
+type donneesCouverture struct {
+	donneesNavigation
+	Choix choixCouverture
+}
+
+func init() {
+	for fr, en := range map[string]string{
+		"Couverture du réseau mobile : %s": "Mobile network coverage: %s",
+		"Couverture du réseau mobile":      "Mobile network coverage",
+		"Carte de couverture":              "Coverage map",
+		"Opérateur":                        "Operator",
+		"Aucun opérateur":                  "No operator",
+		"Usage":                            "Use",
+		"Internet":                         "Internet",
+		"Appels et SMS":                    "Calls and SMS",
+		"Trous de réseau vécus":            "Network gaps experienced",
+		"Afficher":                         "Show",
+		"L'opérateur du téléphone de cette navigation n'est pas connu : choisissez-en un pour voir sa couverture.": "The operator of this navigation's phone is not known: pick one to see its coverage.",
+		"très bonne couverture":                              "very good coverage",
+		"bonne couverture":                                   "good coverage",
+		"couverture limitée":                                 "limited coverage",
+		"transparent : pas de couverture":                    "transparent: no coverage",
+		"Réseau souvent absent (positions des utilisateurs)": "Network often missing (users' positions)",
+		"Source : Arcep, Mon réseau mobile, %s":              "Source: Arcep, Mon réseau mobile, %s",
+		"Source : Arcep, Mon réseau mobile":                  "Source: Arcep, Mon réseau mobile",
+		"Mon réseau mobile":                                  "Mon réseau mobile",
+		"Carte théorique de l'Arcep, qui ne garantit rien.":  "Theoretical Arcep map, which guarantees nothing.",
+		"Masquer la couverture":                              "Hide coverage",
+		"Couverture":                                         "Coverage",
+		"Page de couverture du réseau mobile":                "Mobile network coverage page",
+		"Réseau mobile":                                      "Mobile network",
+		"Contribuer à la carte des trous de réseau":          "Contribute to the network gaps map",
+		"Quand c'est coché, les positions de vos navigations arrivées en retard (pas de réseau) servent à la carte des trous de réseau, sans votre nom : le serveur ne garde que des comptes par case de 100 m. Décoché, elles ne comptent plus.": "When ticked, the positions of your navigations that arrived late (no network) feed the network gaps map, without your name: the server only keeps counts per 100 m square. Unticked, they no longer count.",
+	} {
+		if _, ok := anglais[fr]; !ok {
+			anglais[fr] = en
+		}
+	}
+}
+
+func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
+	mux.HandleFunc("GET "+c+"/navigations/{id}/couverture", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
+		if err != nil {
+			return err
+		}
+		q := r.URL.Query()
+		ch := choixCouverture{Usage: usageInternet, Trous: true}
+		if q.Get("vue") == "" { // ouverture : l'opérateur du téléphone, s'il est connu (Q-119)
+			ch.Operateur = n.Operateur
+		} else {
+			ch.Operateur, ch.Trous = reseauDe(q.Get("operateur")), q.Get("trous") != ""
+		}
+		if q.Get("usage") == usageSms {
+			ch.Usage = usageSms
+		}
+		ch.Inconnu = n.Operateur == ""
+		if a.couv != nil {
+			ch.Trimestre = a.couv.trimestre
+		}
+		for _, r := range reseauxCouverture {
+			ch.Operateurs = append(ch.Operateurs, choixOperateur{ID: r, Nom: nomsReseaux[r]})
+		}
+		n.Carte.couvrir(d.Base, ch.Operateur, ch.Usage, ch.Trous)
+		d.Titre, d.D = "Couverture du réseau mobile", donneesCouverture{n, ch}
+		origineSeulement(w)
+		a.rendre(w, "couverture.html", d)
+		return nil
+	}))
+}
