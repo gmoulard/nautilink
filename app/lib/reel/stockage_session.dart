@@ -232,6 +232,22 @@ class StockageSession {
   Future<void> choisirUniteVitesse(String code) =>
       _p.setString(_uniteVitesse, code);
 
+  /// « Réseau de mon téléphone » (RG-PRM-10, D-379) : `orange`, `sfr`,
+  /// `bouygues`, `free` ou vide (« Je ne sais pas ») ; absent tant que rien
+  /// n'est réglé ni détecté. Gardé aussi sur le serveur, pour ce téléphone ;
+  /// [reseauEnvoye] est faux tant que le réglage n'est pas parti (hors
+  /// connexion, RG-COM-04).
+  static const _reseauTelephone = 'nautilink.reseauTelephone';
+  static const _reseauEnvoye = 'nautilink.reseauTelephoneEnvoye';
+  String? get reseauTelephone => _p.getString(_reseauTelephone);
+  bool get reseauEnvoye => _p.getBool(_reseauEnvoye) ?? true;
+  Future<void> choisirReseauTelephone(String code) async {
+    await _p.setString(_reseauTelephone, code);
+    await _p.setBool(_reseauEnvoye, false);
+  }
+
+  Future<void> reseauTelephoneEnvoye() => _p.setBool(_reseauEnvoye, true);
+
   /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
   /// RG-NAV-63) : reactif, stable ou mixte, gardé sur le téléphone ; vide :
   /// reactif.

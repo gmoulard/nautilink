@@ -13,6 +13,8 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.telephony.SmsManager
+import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -31,7 +33,8 @@ import java.io.File
  * - `fr.nautilink/telephone` : exclusion de l'optimisation de la batterie et
  *   marque du téléphone (RG-GPS-05), autorisation des notifications
  *   (Android 13 et plus), navigation en cours pour la notification après un
- *   redémarrage (RG-NAV-12, D-51).
+ *   redémarrage (RG-NAV-12, D-51), opérateur de la carte SIM des SMS
+ *   (RG-PRM-10).
  */
 class MainActivity : FlutterActivity() {
     private var sms: MethodChannel? = null
@@ -125,6 +128,7 @@ class MainActivity : FlutterActivity() {
                 "batterieExclue" -> resultat.success(batterieExclue())
                 "demanderExclusionBatterie" -> resultat.success(demanderExclusionBatterie())
                 "fabricant" -> resultat.success(Build.MANUFACTURER ?: "")
+                "operateurSim" -> resultat.success(operateurSim())
                 "notificationsAutorisees" -> resultat.success(
                     Build.VERSION.SDK_INT < 33 || accordee(Manifest.permission.POST_NOTIFICATIONS),
                 )
@@ -210,6 +214,24 @@ class MainActivity : FlutterActivity() {
         } catch (e: Exception) {
             false
         }
+    }
+
+    /**
+     * MCC+MNC de la carte SIM des SMS (RG-PRM-10, RG-AND-07) : sur un
+     * téléphone à deux cartes, celle choisie pour les SMS. Aucune
+     * autorisation : `getSimOperator` n'en demande pas.
+     */
+    private fun operateurSim(): String = try {
+        var tm = getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        if (Build.VERSION.SDK_INT >= 24) {
+            val id = SubscriptionManager.getDefaultSmsSubscriptionId()
+            if (id != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                tm = tm.createForSubscriptionId(id)
+            }
+        }
+        tm.simOperator ?: ""
+    } catch (_: Exception) {
+        ""
     }
 
     private fun batterieExclue(): Boolean {

@@ -4112,6 +4112,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO'**
   String get compassPoints;
+
+  /// No description provided for @phoneNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseau de mon téléphone'**
+  String get phoneNetwork;
+
+  /// No description provided for @phoneNetworkChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir mon opérateur'**
+  String get phoneNetworkChoose;
+
+  /// No description provided for @phoneNetworkHelpAndroid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposé d\'après la carte SIM des SMS. Gardé pour ce téléphone seulement : il sert à la couverture du réseau mobile dans les alertes et sur les cartes.'**
+  String get phoneNetworkHelpAndroid;
+
+  /// No description provided for @phoneNetworkHelpIphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'iPhone ne donne pas l\'opérateur aux applications : choisissez-le. Gardé pour ce téléphone seulement : il sert à la couverture du réseau mobile dans les alertes et sur les cartes.'**
+  String get phoneNetworkHelpIphone;
+
+  /// No description provided for @networkUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne sais pas'**
+  String get networkUnknown;
 }
 
 class _AppLocalizationsDelegate

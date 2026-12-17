@@ -791,5 +791,10 @@
   "latestWind": "Dernier vent reçu : {wind} ({cardinal}), prévision de {time} — {source}",
   "@latestWind": {"placeholders": {"wind": {"type": "String"}, "cardinal": {"type": "String"}, "time": {"type": "String"}, "source": {"type": "String"}}},
   "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO",
-  "@compassPoints": {"description": "Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56)."}
+  "@compassPoints": {"description": "Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56)."},
+  "phoneNetwork": "Réseau de mon téléphone",
+  "phoneNetworkChoose": "Choisir mon opérateur",
+  "phoneNetworkHelpAndroid": "Proposé d'après la carte SIM des SMS. Gardé pour ce téléphone seulement : il sert à la couverture du réseau mobile dans les alertes et sur les cartes.",
+  "phoneNetworkHelpIphone": "L'iPhone ne donne pas l'opérateur aux applications : choisissez-le. Gardé pour ce téléphone seulement : il sert à la couverture du réseau mobile dans les alertes et sur les cartes.",
+  "networkUnknown": "Je ne sais pas"
 }

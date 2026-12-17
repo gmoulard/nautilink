@@ -2383,4 +2383,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get compassPoints =>
       'N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW';
+
+  @override
+  String get phoneNetwork =>
+      'Netz meines Telefons';
+
+  @override
+  String get phoneNetworkChoose =>
+      'Meinen Anbieter wählen';
+
+  @override
+  String get phoneNetworkHelpAndroid =>
+      'Vorgeschlagen anhand der SIM-Karte für SMS. Gilt nur für dieses Telefon: Es dient der Mobilfunkabdeckung in Warnmeldungen und auf Karten.';
+
+  @override
+  String get phoneNetworkHelpIphone =>
+      'Das iPhone gibt Apps den Anbieter nicht bekannt: Wählen Sie ihn selbst. Gilt nur für dieses Telefon: Er dient der Mobilfunkabdeckung in Warnmeldungen und auf Karten.';
+
+  @override
+  String get networkUnknown =>
+      'Ich weiß es nicht';
 }

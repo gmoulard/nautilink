@@ -15,6 +15,7 @@ import 'package:nautilink/reel/file_attente.dart';
 import 'package:nautilink/reel/medias.dart';
 import 'package:nautilink/reel/sms.dart';
 import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/reel/telephone.dart';
 
 http.Response reponse(int statut, [Object? corps]) => http.Response.bytes(
   corps == null ? const [] : utf8.encode(jsonEncode(corps)),
@@ -1031,6 +1032,7 @@ class FauxServeurNautiLink {
     AchatsAbonnement? achats,
     Future<(Uint8List, String)?> Function()? choisirImage,
     Future<(String, Uint8List)?> Function()? choisirFichierMeteo,
+    TelephoneAndroid? telephone,
   }) {
     final api = ClientApi(
       base: 'https://essai.example/nautilink/api',
@@ -1042,6 +1044,7 @@ class FauxServeurNautiLink {
       session: session,
       base: base,
       plateforme: plateforme,
+      telephone: telephone,
       nomAppareil: 'Essai',
       positions: positions,
       horloge: horloge,

@@ -16,6 +16,7 @@ import 'compte_par_defaut.dart';
 import 'meteo.dart';
 import 'mon_compte.dart';
 import 'pied.dart';
+import 'reseau_reglages.dart';
 import 'connexion.dart';
 import 'langue.dart';
 import 'memo.dart';
@@ -1004,6 +1005,10 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
             ]),
+            // RG-PRM-10, D-379 : opérateur du téléphone, pour la couverture
+            // du réseau mobile.
+            if (reel.plateforme != null)
+              bloc([ReglageReseauTelephone(depot: reel)]),
             // « Quand je suis une navigation » : e-mail du début et
             // notifications push (D-241, RG-IOS-06, RG-AND-08).
             if (reel.profil != null)

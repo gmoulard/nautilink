@@ -2383,4 +2383,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
+
+  @override
+  String get phoneNetwork =>
+      'Rete del mio telefono';
+
+  @override
+  String get phoneNetworkChoose =>
+      'Scegliere il mio operatore';
+
+  @override
+  String get phoneNetworkHelpAndroid =>
+      'Proposto in base alla SIM degli SMS. Valido solo per questo telefono: serve alla copertura della rete mobile negli avvisi e sulle mappe.';
+
+  @override
+  String get phoneNetworkHelpIphone =>
+      'L\'iPhone non comunica l\'operatore alle applicazioni: lo scelga lei. Valido solo per questo telefono: serve alla copertura della rete mobile negli avvisi e sulle mappe.';
+
+  @override
+  String get networkUnknown =>
+      'Non lo so';
 }

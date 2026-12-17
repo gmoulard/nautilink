@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.31 | 0.0.45 | Application mobile : « Réseau de mon téléphone » dans « Paramètres », envoyé avec l'appareil (`operateur` de `PUT /v1/appareils/{id}`, API 0.2.45 ou plus ; un serveur plus ancien l'ignore) ([RG-PRM-10](02-regles-metier.md#rg-prm-10), [D-379](07-decisions.md#d-379)). |
 | 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.30 | 0.0.45 | Réglage « Contribuer à la carte des trous de réseau » dans « Paramètres » de l'Application web ([RG-PRM-11](02-regles-metier.md#rg-prm-11)) ; site : politique de confidentialité complétée (carte des trous de réseau, [RG-DON-04](02-regles-metier.md#rg-don-04)). |
 | 2026-12-17 | 0.2.133 | 0.2.46 | 0.6.30 | 0.0.44 | Page « couverture » d'une navigation (`/navigations/{id}/couverture` : opérateur, Internet ou Appels et SMS, trous de réseau, légende, source Arcep), bouton « Couverture » sur la carte de la navigation, lien dans l'e-mail de l'alerte de retard ([RG-NAV-58](02-regles-metier.md#rg-nav-58), [RG-NAV-60](02-regles-metier.md#rg-nav-60), [RG-NOT-11](02-regles-metier.md#rg-not-11)). |
 | 2026-12-17 | 0.2.132 | 0.2.46 | 0.6.30 | 0.0.44 | Application web, écran de navigation en cours : même ordre de boutons que le mobile (« Vitesse & cap » et « Polaire en direct » en bleu, puis « Position », « Note », « Photo », « Vocal » sur une ligne de quatre boutons égaux) (TODO-6.69). |

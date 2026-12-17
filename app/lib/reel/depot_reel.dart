@@ -28,6 +28,7 @@ import 'stockage_session.dart';
 import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
 import 'telephone.dart';
+import 'reseau_telephone.dart';
 
 /// Dépôt de la vraie application (D-127) : données relues sur le serveur,
 /// gardées dans la base locale pour l'usage hors connexion (RG-COM-06),
@@ -112,6 +113,9 @@ class DepotReel extends Depot {
       if (!connecte || _etat != EtatSession.connecte) return;
       unawaited(this.file.relancer());
       unawaited(actualiser());
+      // Réseau du téléphone choisi hors connexion : envoyé au retour
+      // (RG-PRM-10, RG-COM-04).
+      if (!session.reseauEnvoye) unawaited(associerTelephone());
     });
     // Photo ou note vocale déposée : sa copie locale n'est plus utile.
     // Fichiers météo du bateau (RG-NAV-61, RG-NAV-62).
@@ -1562,6 +1566,8 @@ class DepotReel extends Depot {
     erreurAssociation = null;
     try {
       final id = await session.appareilId();
+      await _proposerReseau();
+      final reseau = session.reseauTelephone;
       await api.appel(
         'PUT',
         '/v1/appareils/$id',
@@ -1570,8 +1576,12 @@ class DepotReel extends Depot {
           'nom': ?nomAppareil,
           'versionApplication': versionApplication,
           'jetonPush': ?await notifications?.jeton(),
+          'operateur': ?reseau,
         },
       );
+      if (reseau != null && !session.reseauEnvoye) {
+        await session.reseauTelephoneEnvoye();
+      }
       final bateaux = _liste(
         await api.appel('GET', '/v1/bateaux'),
         BateauNl.depuisJson,
@@ -1590,6 +1600,44 @@ class DepotReel extends Depot {
   }
 
   // ------------------------------------------------------------ bateaux
+
+  // ------------------------------------------------ réseau du téléphone
+
+  /// « Réseau de mon téléphone » (RG-PRM-10, D-379) : le choix gardé sur ce
+  /// téléphone ; vide tant que rien n'est réglé (iPhone) ni détecté
+  /// (Android).
+  ReseauTelephone? get reseauTelephone => session.reseauTelephone == null
+      ? null
+      : ReseauTelephone.depuisCode(session.reseauTelephone);
+
+  /// Réglage choisi dans « Paramètres » : gardé tout de suite, envoyé avec
+  /// le téléphone (`operateur` de `PUT /v1/appareils/{id}`), au retour du
+  /// réseau s'il n'y en a pas (RG-COM-04).
+  Future<void> choisirReseauTelephone(ReseauTelephone reseau) async {
+    await session.choisirReseauTelephone(reseau.code);
+    _notifier();
+    if (_etat == EtatSession.connecte && !_horsConnexion) {
+      await associerTelephone();
+    }
+  }
+
+  /// Android : l'opérateur de la carte SIM des SMS est proposé d'office, une
+  /// seule fois, tant que rien n'est choisi (RG-PRM-10, RG-AND-07) ; sans
+  /// carte SIM ni opérateur connu, rien n'est proposé. iPhone : le
+  /// navigateur choisit.
+  Future<void> _proposerReseau() async {
+    final t = telephone;
+    if (t == null || session.reseauTelephone != null) return;
+    try {
+      final r = ReseauTelephone.depuisMccMnc(await t.operateurSim());
+      if (r != ReseauTelephone.inconnu) {
+        await session.choisirReseauTelephone(r.code);
+        _notifier();
+      }
+    } catch (e) {
+      debugPrint('Opérateur de la carte SIM : $e');
+    }
+  }
 
   /// Identifiant de ce téléphone, pour « Ce téléphone » des bateaux.
   Future<String> appareilCourant() => session.appareilId();

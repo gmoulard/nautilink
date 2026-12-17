@@ -20,6 +20,11 @@ class TelephoneAndroid {
   Future<String> fabricant() async =>
       (await _canal.invokeMethod<String>('fabricant') ?? '').toLowerCase();
 
+  /// Code MCC+MNC de la carte SIM des SMS (RG-AND-07, « 20801 » pour
+  /// Orange), sans autorisation : vide sans carte SIM ou sans réseau.
+  Future<String> operateurSim() async =>
+      await _canal.invokeMethod<String>('operateurSim') ?? '';
+
   Future<bool> notificationsAutorisees() async =>
       await _canal.invokeMethod<bool>('notificationsAutorisees') ?? true;
 

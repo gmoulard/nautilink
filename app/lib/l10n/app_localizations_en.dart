@@ -2373,4 +2373,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW';
+
+  @override
+  String get phoneNetwork =>
+      'My phone\'s network';
+
+  @override
+  String get phoneNetworkChoose =>
+      'Choose my operator';
+
+  @override
+  String get phoneNetworkHelpAndroid =>
+      'Suggested from the SIM card used for text messages. Kept for this phone only: it is used for the mobile network coverage in alerts and on maps.';
+
+  @override
+  String get phoneNetworkHelpIphone =>
+      'The iPhone does not give apps its operator: choose it yourself. Kept for this phone only: it is used for the mobile network coverage in alerts and on maps.';
+
+  @override
+  String get networkUnknown =>
+      'I don\'t know';
 }

@@ -684,5 +684,10 @@
   "forecastWindGrib": "Viento previsto (GRIB): {vitesse} nudos del {direction}° a las {heure}",
   "forecastWavesGrib": "Olas previstas (GRIB): {m} m",
   "latestWind": "Último viento recibido: {wind} ({cardinal}), previsión de las {time} — {source}",
-  "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO"
+  "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO",
+  "phoneNetwork": "Red de mi teléfono",
+  "phoneNetworkChoose": "Elegir mi operador",
+  "phoneNetworkHelpAndroid": "Propuesto según la tarjeta SIM de los SMS. Se guarda solo para este teléfono: sirve para la cobertura de la red móvil en las alertas y en los mapas.",
+  "phoneNetworkHelpIphone": "El iPhone no da el operador a las aplicaciones: elíjalo usted. Se guarda solo para este teléfono: sirve para la cobertura de la red móvil en las alertas y en los mapas.",
+  "networkUnknown": "No lo sé"
 }
