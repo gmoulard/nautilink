@@ -15,18 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée, prise par le serveur 0.2.122 en attendant, TODO-4.53) : la force la plus proche, bornes à mi-chemin entre deux forces (7, 9, 11, 14, 18 et 22,5 nœuds), et d'un demi-écart au-delà des forces extrêmes : les vents de moins de 5 nœuds et de 27,5 nœuds ou plus ne comptent pas.
 - Autres choix possibles : la force inférieure (un vent de 9 nœuds compte pour 8) ; tous les vents comptés, ceux de moins de 6 nœuds pour 6 et ceux de plus de 25 nœuds pour 25.
 
-### <a id="q-114"></a>Q-114 — Couverture sur les cartes, avant et après la navigation
-
-- Priorité : lancement.
-- Question : où montrer la couverture en dehors des alertes ? Couche « Couverture » sur quelles cartes, active ou non par défaut ; aperçu avant « Démarrer navigation » ; dalles gardées sur le téléphone ; tronçons dont les positions sont arrivées en retard ([étude, § 5 à § 7](etudes/couverture-reseau.md#5-carte-de-couverture-u2)).
-- Proposition (non validée) :
-  - page Web « couverture » de la navigation, cible du lien des alertes ([D-378](07-decisions.md#d-378)), avec les mêmes droits que la page de la navigation ;
-  - couche « Couverture » désactivée par défaut, à activer, sur la page de la navigation et sur les cartes de l'application ; légende et mention « Source : Arcep, Mon réseau mobile, <trimestre> » ;
-  - au démarrage, dalles de couverture de l'opérateur gardées sur le téléphone dans un rayon de 30 km autour du départ ;
-  - positions reçues avec plus de 10 minutes de retard marquées par le serveur, tronçons en pointillé sur toutes les cartes, légende « Positions arrivées en retard (pas de réseau ?) » ;
-  - pas d'avertissement au démarrage.
-- Autres choix possibles : couche active par défaut ; avertissement au démarrage quand la zone autour du départ est mal couverte ; pas de cache.
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
@@ -65,7 +53,7 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 - Priorité : plus tard.
 - Question : les positions arrivées en retard montrent où le réseau a manqué ([étude, § 7](etudes/couverture-reseau.md#7-trous-de-réseau-mesurés-u4)). Réunies pour tous les utilisateurs, elles feraient une carte de la couverture vécue, utile en mer si l'Arcep n'y dit rien. Ce sont des données de position : consentement, anonymat, durée de conservation.
-- Proposition (non validée) : pas pour la première version ; seulement le tracé de chaque navigation (Q-114). Plus tard : cases d'1 km, comptées seulement à partir de 5 navigations de 3 comptes différents, sans heure ni compte, avec un réglage pour refuser d'y contribuer.
+- Proposition (non validée) : pas pour la première version ; seulement le tracé de chaque navigation ([RG-NAV-59](02-regles-metier.md#rg-nav-59)). Plus tard : cases d'1 km, comptées seulement à partir de 5 navigations de 3 comptes différents, sans heure ni compte, avec un réglage pour refuser d'y contribuer.
 
 ## 4. Marque et interface
 
