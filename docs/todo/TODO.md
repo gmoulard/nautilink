@@ -897,6 +897,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **TODO-6.67**: Voilure par défaut de la fiche bateau : grand-voile, génois, spinnaker symétrique, spinnaker asymétrique, foc, proposés d'office dans la liste des voiles ([RG-BAT-01](../02-regles-metier.md#rg-bat-01), [RG-NAV-53](../02-regles-metier.md#rg-nav-53)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
   - Choix de l'utilisateur (2026-12-17) : liste par défaut quand le bateau n'a aucune voile, y compris les bateaux existants sans voile ; un bateau qui a déjà des voiles garde les siennes.
   - Critères d'acceptation : un bateau sans voile propose ces cinq voiles (Web, application mobile, serveur) ; textes dans les cinq langues ; règle et décision écrites ; essais Go et Flutter.
+- [ ] **TODO-6.68**: Boutons « Moteur », « Voilure » et « Vent » déplacés de la page de la navigation en cours vers la fenêtre « Polaire en direct » de l'Application web (`server/web/polaire-direct.html`, [RG-NAV-53](../02-regles-metier.md#rg-nav-53), [RG-NAV-63](../02-regles-metier.md#rg-nav-63), comme sur l'application mobile, [D-387](../07-decisions.md#d-387)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : les trois boutons sous la polaire en direct, pour le navigateur seulement, plus sur la page de la navigation ; règle mise à jour ; essais Go ; page regardée dans un vrai navigateur.
 
 ## 7. Étape 4 — Administration
 
