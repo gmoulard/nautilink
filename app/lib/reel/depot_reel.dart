@@ -610,14 +610,15 @@ class DepotReel extends Depot {
       if (r.id != n.id) continue;
       if (r.enCours) {
         await conduite.nommer(r.nom);
-        if (n.parametresEnAttente == null) {
-          try {
-            await conduite.reprendreParametres(
-              await api.appelObjet('GET', '/v1/navigations/${n.id}'),
-            );
-          } catch (e) {
-            debugPrint('Paramètres de la navigation : $e');
+        try {
+          final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
+          // Dernier vent de Météo-France (RG-NAV-56).
+          await conduite.dernierVentRecu(d);
+          if (n.parametresEnAttente == null) {
+            await conduite.reprendreParametres(d);
           }
+        } catch (e) {
+          debugPrint('Paramètres de la navigation : $e');
         }
         // Événements « paramètres » du journal, écrits par le serveur (D-221).
         try {

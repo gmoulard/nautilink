@@ -680,5 +680,7 @@
   "weatherFileDetails": "{zone}\n{heures}\nimported on {date}",
   "weatherFileDeleteOffline": "Cannot delete without network: try again with network.",
   "weatherFileDelete": "Delete",
-  "forecastWindGrib": "Forecast wind (GRIB): {vitesse} knots from {direction}° at {heure}"
+  "forecastWindGrib": "Forecast wind (GRIB): {vitesse} knots from {direction}° at {heure}",
+  "latestWind": "Latest wind received: {wind} ({cardinal}), forecast for {time} — {source}",
+  "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW"
 }

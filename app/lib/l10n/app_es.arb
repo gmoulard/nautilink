@@ -680,5 +680,7 @@
   "weatherFileDetails": "{zone}\n{heures}\nimportado el {date}",
   "weatherFileDeleteOffline": "No se puede eliminar sin red: inténtelo de nuevo con red.",
   "weatherFileDelete": "Eliminar",
-  "forecastWindGrib": "Viento previsto (GRIB): {vitesse} nudos del {direction}° a las {heure}"
+  "forecastWindGrib": "Viento previsto (GRIB): {vitesse} nudos del {direction}° a las {heure}",
+  "latestWind": "Último viento recibido: {wind} ({cardinal}), previsión de las {time} — {source}",
+  "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO"
 }

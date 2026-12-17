@@ -4088,6 +4088,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vent prévu (GRIB) : {vitesse} nœuds du {direction}° à {heure}'**
   String forecastWindGrib(String vitesse, String direction, String heure);
+
+  /// No description provided for @latestWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier vent reçu : {wind} ({cardinal}), prévision de {time} — {source}'**
+  String latestWind(String wind, String cardinal, String time, String source);
+
+  /// Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56).
+  ///
+  /// In fr, this message translates to:
+  /// **'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO'**
+  String get compassPoints;
 }
 
 class _AppLocalizationsDelegate

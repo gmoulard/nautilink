@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette — angle du vent réel sur « Vitesse &amp; cap » (RG-NAV-56, D-373)</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:24px;background:#eef2f6;color:#0b2540}
+ h1{font-size:20px} p.note{max-width:900px}
+ .rang{display:flex;gap:32px;flex-wrap:wrap}
+ .tel{width:300px;border:10px solid #222;border-radius:28px;padding:18px;background:#fff;text-align:center}
+ .tel.nuit{background:#000;color:#d00;border-color:#400}
+ .gros{font-size:52px;font-weight:700} .moyen{font-size:30px;font-weight:600} .pet{font-size:14px;opacity:.8}
+ h2{font-size:16px}
+</style>
+</head>
+<body>
+<h1>Maquette — angle du vent réel par rapport à la route, écran « Vitesse &amp; cap »</h1>
+<p class="note">Maquette statique à montrer avant le code (D-373, TODO-5.92, TODO-6.59). Exemple : route 200° (GPS), dernier vent reçu de Météo-France 250°, 12 nœuds, rafales 18 nœuds, prévision de 10:25. Angle = direction d'où vient le vent − route = 50°, vent venant de tribord. Trois présentations possibles : choisir une, ou en demander une autre. Rien n'est codé.</p>
+<div class="rang">
+ <div>
+  <h2>A. Texte seul</h2>
+  <div class="tel">
+   <div class="pet">Vitesse</div><div class="gros">6,2 nd</div>
+   <div class="pet">Cap</div><div class="moyen">200°</div>
+   <hr>
+   <div class="pet">Vent réel</div><div class="moyen">50° tribord</div>
+   <div class="pet">12 nd, rafales 18 nd, du 250° — Météo-France, 10:25</div>
+  </div>
+ </div>
+ <div>
+  <h2>B. Rose avec flèche (bateau vers le haut)</h2>
+  <div class="tel">
+   <div class="pet">Vitesse</div><div class="gros">6,2 nd</div>
+   <div class="pet">Cap 200°</div>
+   <svg width="200" height="200" viewBox="-100 -100 200 200" aria-label="Rose, vent à 50° tribord">
+    <circle r="90" fill="none" stroke="#0b2540" stroke-width="2"/>
+    <text y="-72" text-anchor="middle" font-size="12">0°</text>
+    <path d="M0,-40 L14,25 L0,15 L-14,25 Z" fill="#7a8ca0"/>
+    <g transform="rotate(50)"><line x1="0" y1="-88" x2="0" y2="-50" stroke="#c03" stroke-width="5"/><path d="M-9,-60 L0,-45 L9,-60 Z" fill="#c03"/></g>
+   </svg>
+   <div class="moyen">50° tribord</div>
+   <div class="pet">12 nd, rafales 18 nd — Météo-France, 10:25</div>
+  </div>
+ </div>
+ <div>
+  <h2>B en mode nuit</h2>
+  <div class="tel nuit">
+   <div class="pet">Vitesse</div><div class="gros">6,2 nd</div>
+   <div class="pet">Cap 200°</div>
+   <svg width="200" height="200" viewBox="-100 -100 200 200">
+    <circle r="90" fill="none" stroke="#d00" stroke-width="2"/>
+    <path d="M0,-40 L14,25 L0,15 L-14,25 Z" fill="#600"/>
+    <g transform="rotate(50)"><line x1="0" y1="-88" x2="0" y2="-50" stroke="#d00" stroke-width="5"/><path d="M-9,-60 L0,-45 L9,-60 Z" fill="#d00"/></g>
+   </svg>
+   <div class="moyen">50° tribord</div>
+   <div class="pet">12 nd, rafales 18 nd — Météo-France, 10:25</div>
+  </div>
+ </div>
+ <div>
+  <h2>C. Allure nommée</h2>
+  <div class="tel">
+   <div class="pet">Vitesse</div><div class="gros">6,2 nd</div>
+   <div class="pet">Cap</div><div class="moyen">200°</div>
+   <hr>
+   <div class="pet">Vent réel</div><div class="moyen">Près, tribord amures</div>
+   <div class="pet">50° · 12 nd, rafales 18 nd — Météo-France, 10:25</div>
+  </div>
+ </div>
+</div>
+<p class="note">Questions : présentation A, B ou C ? Que montrer sans vent reçu, ou quand le dernier vent est ancien ? « Tribord / bâbord » ou angle signé (−180° à +180°) ?</p>
+</body>
+</html>

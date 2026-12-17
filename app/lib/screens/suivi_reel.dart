@@ -51,6 +51,30 @@ String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
   return s == null || s.isEmpty ? t : '$t — $s';
 }
 
+/// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373) : « Dernier
+/// vent reçu : Vent 12 nœuds, rafales 18 nœuds, 250° (OSO), prévision de
+/// 10:25 — Météo-France » ; null sans vent.
+String? texteDernierVent(AppLocalizations l, Object? v) {
+  if (v is! Map) return null;
+  final m = Map<String, Object?>.from(v);
+  final d = m['directionDegres'] as num?;
+  final h = DateTime.tryParse('${m['heurePrevision']}');
+  final f = m['vitesseNoeuds'] as num?;
+  if (f == null || d == null || h == null) return null;
+  final r = m['rafalesNoeuds'] as num?;
+  final vent = r == null
+      ? l.weatherLogWindNoGusts('${f.round()}', '${d.round()}')
+      : l.weatherLogWind('${f.round()}', '${r.round()}', '${d.round()}');
+  final points = l.compassPoints.split(',');
+  final cardinal = points[((d % 360) / 22.5).round() % points.length];
+  return l.latestWind(
+    vent,
+    cardinal,
+    fmtTime(h.toLocal()),
+    (m['source'] as String?) ?? 'Météo-France',
+  );
+}
+
 /// Vue ami de la vraie application, sur Android et iPhone (RG-IOS-05,
 /// RG-AND-09) : page d'une navigation avec la carte, en lecture seule
 /// (§6.2, §6.4, RG-PAR-07, RG-PAR-08), ouverte depuis « Navigations
@@ -164,6 +188,11 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                   ),
                 if (d.personnesABord != null)
                   Text(info(l.personsOnBoard, '${d.personnesABord}')),
+                // RG-NAV-56 : dernier vent reçu, pour les amis aussi.
+                if (r.enCours)
+                  if (texteDernierVent(l, d.brut['dernierVent'])
+                      case final t?)
+                    Text(t, key: const Key('follow-latest-wind')),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 260,

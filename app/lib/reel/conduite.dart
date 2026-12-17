@@ -110,6 +110,7 @@ class NavigationLocale {
     this.moteur = false,
     List<String>? voilure,
     this.ventSaisi,
+    this.dernierVent,
   }) : journal = journal ?? [],
        voilure = voilure ?? [];
 
@@ -125,6 +126,11 @@ class NavigationLocale {
   /// Dernier vent saisi : force en nœuds, direction d'où il vient, heure de
   /// la saisie ; il vaut 1 heure au plus (RG-NAV-53).
   VentSaisi? ventSaisi;
+
+  /// Dernier vent de Météo-France reçu du serveur (`dernierVent`,
+  /// RG-NAV-56) : gardé sur le téléphone, affiché avec son heure sans
+  /// réseau.
+  Map<String, Object?>? dernierVent;
 
   /// Destination choisie sur une carte (RG-NAV-04), changeable par
   /// « Paramètres navigation » (D-221).
@@ -273,6 +279,7 @@ class NavigationLocale {
     if (moteur) 'moteur': true,
     if (voilure.isNotEmpty) 'voilure': voilure,
     'ventSaisi': ?ventSaisi?.versJson(),
+    'dernierVent': ?dernierVent,
   };
 
   static DateTime? _h(Object? v) =>
@@ -327,6 +334,9 @@ class NavigationLocale {
           if (v is String) v,
       ],
       ventSaisi: VentSaisi.depuisJson(j['ventSaisi']),
+      dernierVent: j['dernierVent'] is Map
+          ? Map<String, Object?>.from(j['dernierVent'] as Map)
+          : null,
     );
   }
 
@@ -614,6 +624,22 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Paramètres relus du serveur, changés sur l'Application web ou un autre
   /// téléphone (RG-NAV-42, RG-NAV-39) ; ignorés tant que des changements de
   /// ce téléphone attendent.
+  /// Dernier vent de la navigation relu du serveur (RG-NAV-56) ; absent de
+  /// la réponse : le dernier vent reçu reste affiché.
+  Future<void> dernierVentRecu(Map<String, Object?> d) async {
+    final n = _nav;
+    final v = d['dernierVent'];
+    if (n == null || d['id'] != n.id || v is! Map) return;
+    final m = Map<String, Object?>.from(v);
+    if (n.dernierVent?['heurePrevision'] == m['heurePrevision'] &&
+        n.dernierVent?['releveLe'] == m['releveLe']) {
+      return;
+    }
+    n.dernierVent = m;
+    await _garder();
+    _notifier();
+  }
+
   Future<void> reprendreParametres(Map<String, Object?> d) async {
     final n = _nav;
     if (n == null || d['id'] != n.id) return;

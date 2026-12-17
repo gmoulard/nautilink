@@ -680,5 +680,7 @@
   "weatherFileDetails": "{zone}\n{heures}\nimportiert am {date}",
   "weatherFileDeleteOffline": "Löschen ohne Netz nicht möglich: mit Netz erneut versuchen.",
   "weatherFileDelete": "Löschen",
-  "forecastWindGrib": "Vorhergesagter Wind (GRIB): {vitesse} Knoten aus {direction}° um {heure}"
+  "forecastWindGrib": "Vorhergesagter Wind (GRIB): {vitesse} Knoten aus {direction}° um {heure}",
+  "latestWind": "Zuletzt empfangener Wind: {wind} ({cardinal}), Vorhersage für {time} — {source}",
+  "compassPoints": "N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW"
 }

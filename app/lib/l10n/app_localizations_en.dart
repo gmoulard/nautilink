@@ -2355,4 +2355,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String forecastWindGrib(String vitesse, String direction, String heure) {
     return 'Forecast wind (GRIB): $vitesse knots from $direction° at $heure';
   }
+
+  @override
+  String latestWind(String wind, String cardinal, String time, String source) {
+    return 'Latest wind received: $wind ($cardinal), forecast for $time — $source';
+  }
+
+  @override
+  String get compassPoints => 'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW';
 }

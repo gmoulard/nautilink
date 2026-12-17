@@ -783,5 +783,9 @@
   "weatherFileDeleteOffline": "Suppression impossible sans réseau : réessayez avec le réseau.",
   "weatherFileDelete": "Supprimer",
   "forecastWindGrib": "Vent prévu (GRIB) : {vitesse} nœuds du {direction}° à {heure}",
-  "@forecastWindGrib": {"placeholders": {"vitesse": {"type": "String"}, "direction": {"type": "String"}, "heure": {"type": "String"}}}
+  "@forecastWindGrib": {"placeholders": {"vitesse": {"type": "String"}, "direction": {"type": "String"}, "heure": {"type": "String"}}},
+  "latestWind": "Dernier vent reçu : {wind} ({cardinal}), prévision de {time} — {source}",
+  "@latestWind": {"placeholders": {"wind": {"type": "String"}, "cardinal": {"type": "String"}, "time": {"type": "String"}, "source": {"type": "String"}}},
+  "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO",
+  "@compassPoints": {"description": "Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56)."}
 }

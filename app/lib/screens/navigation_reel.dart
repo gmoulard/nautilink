@@ -1549,6 +1549,13 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           ),
                           key: const Key('distance-travelled'),
                         ),
+                        // RG-NAV-56, D-373 : dernier vent de Météo-France
+                        // reçu, gardé sans réseau avec son heure.
+                        if (texteDernierVent(l, n.dernierVent) case final t?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(t, key: const Key('latest-wind')),
+                          ),
                         // RG-NAV-62, D-383 : vent du fichier météo du
                         // bateau à la dernière position, maintenant.
                         if (n.dernierePositionConnue case final p?)
