@@ -23,6 +23,7 @@ import 'recapitulatif_reel.dart';
 import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
+import 'detail_reel.dart' show DetailNavigationScreen;
 import 'fichiers_meteo.dart';
 import 'home.dart';
 import 'mode_nuit.dart';
@@ -974,14 +975,18 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       nav.pop();
       return;
     }
+    // Fin reçue : l'écran d'une navigation ouverte depuis la liste
+    // (TODO-6.72) ; sinon, récapitulatif fait sur le téléphone (RG-NAV-14).
     await nav.pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => RecapitulatifScreen(
-          navigation: avant,
-          fin: fin,
-          positionFin: depot.conduite.derniereFin,
-          finRecue: etat.recu,
-        ),
+        builder: (_) => etat.recu
+            ? DetailNavigationScreen(navigationId: avant.id, apresFin: true)
+            : RecapitulatifScreen(
+                navigation: avant,
+                fin: fin,
+                positionFin: depot.conduite.derniereFin,
+                finRecue: etat.recu,
+              ),
       ),
     );
   }
@@ -2555,13 +2560,16 @@ class EvenementTile extends StatelessWidget {
       'fin',
     }.contains(e.type);
     final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
+    // Position automatique sur une seule ligne : heure, position
+    // (TODO-6.74 ; le nom du lieu vient du serveur).
+    final auto = e.type == 'position_automatique' && p != null;
     final details = [
       ?meteo,
       if (e.texte != null && e.texte!.isNotEmpty) e.texte!,
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
-      if (p != null)
+      if (p != null && !auto)
         '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
-      else if (positionnable)
+      else if (p == null && positionnable)
         l.gpsUnavailable,
     ];
     final sos = e.type == 'sos';
@@ -2576,7 +2584,9 @@ class EvenementTile extends StatelessWidget {
         color: enEvidence ? NlColors.alert : couleurIcone(context),
       ),
       title: Text(
-        '${fmtTime(e.heure)} · $titre',
+        auto
+            ? '${fmtTime(e.heure)} · ${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
+            : '${fmtTime(e.heure)} · $titre',
         style: TextStyle(
           fontWeight: FontWeight.w600,
           color: enEvidence ? NlColors.alert : null,

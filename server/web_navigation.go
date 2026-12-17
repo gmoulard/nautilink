@@ -39,6 +39,10 @@ type ligneJournal struct {
 	Photo, Vocal       bool
 	Modifiable, Masque bool
 	Meteo              string // vent d'un élément « Météo » (RG-NAV-57)
+	// Position automatique sur une seule ligne : heure, lieu, position
+	// (TODO-6.74) ; Lieu y garde seulement le nom du lieu.
+	Auto        bool
+	Coordonnees string
 }
 
 type ligneAlerte struct {
@@ -115,6 +119,14 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 			j.Lieu = lieuDans(lng, &lieuJSON{Nom: e.Lieu, Position: e.Position})
 			if e.Position.ChoisieSurCarte { // RG-WEB-05, D-212
 				j.Lieu += " (" + marqueChoisie(lng) + ")"
+			}
+			if e.Type == "position_automatique" {
+				j.Auto = true
+				j.Coordonnees = coordonneesDans(lng, *e.Position)
+				j.Lieu = ""
+				if e.Lieu != nil {
+					j.Lieu = *e.Lieu
+				}
 			}
 		}
 		if e.Fichier != nil {

@@ -43,6 +43,7 @@ func (a *app) bordDe(ctx context.Context, n navLigne, evts []evenementJSON, l st
 	if err := a.b.pool.QueryRow(ctx, "SELECT voiles FROM bateaux WHERE id = $1", n.bateau).Scan(&voiles); err != nil {
 		return nil, err
 	}
+	voiles = slices.Clone(voilesOuDefaut(l, voiles))
 	for _, v := range e.voilure {
 		if !slices.ContainsFunc(voiles, func(x string) bool { return strings.EqualFold(x, v) }) {
 			voiles = append(voiles, v)
@@ -120,7 +121,12 @@ func (a *app) routesWebBord(mux *http.ServeMux, c string, echec func(http.Respon
 			if _, err := a.changerParametres(r.Context(), s.utilisateur, id, ch); err != nil {
 				return echec(w, r, s, d, err)
 			}
-			http.Redirect(w, r, page(id, "parametres")+"#titre-journal", http.StatusSeeOther)
+			// Retour à « Polaire en direct », où sont les boutons (TODO-6.68).
+			retour := c + "/navigations/" + id + "/polaire-direct"
+			if r.FormValue("unite") == "pourcentage" {
+				retour += "?unite=pourcentage"
+			}
+			http.Redirect(w, r, retour, http.StatusSeeOther)
 			return nil
 		}))
 	}

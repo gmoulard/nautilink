@@ -626,6 +626,7 @@
   "sails": "Sails",
   "sailsState": "Sails: {sails}",
   "noSail": "no sail",
+  "defaultSails": "Mainsail,Genoa,Symmetric spinnaker,Asymmetric spinnaker,Jib",
   "otherSail": "Other sail",
   "noSailsInSheet": "Add the boat's sails to its details to tick them here.",
   "saveSails": "Save the sails",

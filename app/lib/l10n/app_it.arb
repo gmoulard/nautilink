@@ -626,6 +626,7 @@
   "sails": "Velatura",
   "sailsState": "Velatura: {sails}",
   "noSail": "nessuna vela",
+  "defaultSails": "Randa,Genoa,Spinnaker simmetrico,Spinnaker asimmetrico,Fiocco",
   "otherSail": "Altra vela",
   "noSailsInSheet": "Aggiungi le vele della barca alla sua scheda per spuntarle qui.",
   "saveSails": "Salva la velatura",

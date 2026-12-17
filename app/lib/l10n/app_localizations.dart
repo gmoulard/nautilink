@@ -3759,6 +3759,12 @@ abstract class AppLocalizations {
   /// **'aucune voile'**
   String get noSail;
 
+  /// Voilure par défaut proposée quand le bateau n'a aucune voile, séparée par des virgules (RG-BAT-01, TODO-6.67).
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand-voile,Génois,Spinnaker symétrique,Spinnaker asymétrique,Foc'**
+  String get defaultSails;
+
   /// No description provided for @otherSail.
   ///
   /// In fr, this message translates to:

@@ -790,7 +790,7 @@ void main() {
   );
 
   testWidgets(
-    '« Terminer la navigation » : confirmation, résultat, récapitulatif dans l\'application, retour à l\'accueil (TODO-5.16, RG-NAV-13, D-190)',
+    '« Terminer la navigation » : confirmation, résultat, écran de la navigation comme depuis la liste, retour à l\'accueil (TODO-5.16, TODO-6.72, RG-NAV-13, D-190)',
     (tester) async {
       final liens = <Uri>[];
       ouvrirLien = (u) async {
@@ -813,25 +813,30 @@ void main() {
       expect(serveur.elements.where((e) => e.$1 == 'fin'), hasLength(1));
       // Aucun navigateur Internet : le récapitulatif reste dans l'application.
       expect(liens, isEmpty);
-      expect(find.byKey(const Key('recap')), findsOneWidget);
-      expect(find.text('Alizé — Houat'), findsOneWidget);
-      expect(find.text('Bateau : Alizé'), findsOneWidget);
-      expect(find.text('Personnes à bord : 1'), findsOneWidget);
-      expect(find.text('Chef de bord : Marin'), findsOneWidget);
-      expect(find.text('Lieu de départ : Port-Haliguen'), findsOneWidget);
+      // TODO-6.72 : même écran que depuis la liste des navigations.
+      expect(find.byKey(const Key('detail')), findsOneWidget);
+      expect(find.byKey(const Key('recap')), findsNothing);
+      expect(find.byKey(const Key('recap-back')), findsOneWidget);
+      expect(find.text('Bateau : Alizé', findRichText: true), findsOneWidget);
       expect(
-        find.text('Météo au départ : vent 12 nœuds (270°) · mer peu agitée'),
+        find.text('Personnes à bord : 1', findRichText: true),
         findsOneWidget,
       );
-      expect(find.text('Durée : 1 h 35 min'), findsOneWidget);
-      expect(find.text('Distance : 6,0 milles'), findsOneWidget);
+      expect(
+        find.text('Chef de bord : Marin', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Lieu de départ : Port-Haliguen', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('follow-map')), findsOneWidget);
-      expect(find.byKey(const Key('map-attribution')), findsOneWidget);
-      expect(find.byKey(const Key('recap-offline')), findsNothing);
       await reveal(tester, find.text('Bouée verte'));
       expect(find.text('Bouée verte'), findsOneWidget);
-      await toucher(tester, 'Retour à l\'accueil');
-      expect(find.byKey(const Key('recap')), findsNothing);
+      await reveal(tester, find.byKey(const Key('recap-home')));
+      await tester.tap(find.byKey(const Key('recap-home')));
+      await attendre(tester);
+      expect(find.byKey(const Key('detail')), findsNothing);
       expect(find.text('Démarrer navigation'), findsOneWidget);
     },
   );

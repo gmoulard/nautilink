@@ -20,18 +20,19 @@
 <section class="log" aria-labelledby="log-{{$i}}">
 <div class="tete-log">
 <h2 id="log-{{$i}}"><button class="ouvre-log" type="button" aria-expanded="{{if $g.Ouvert}}true{{else}}false{{end}}" aria-controls="liste-log-{{$i}}">{{if $g.Navigateur}}{{t "Log de nav de %s sur %s" $g.Navigateur $g.Nom}}{{else}}{{t "Log de nav de %s" $g.Nom}}{{end}}</button></h2>
-{{if $g.ID}}<p class="exports-log">{{t "Export :"}} <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/csv" download>CSV</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/pdf" download>PDF</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/gpx" download>GPX</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/yaml" download>YAML</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/polaire.pol" download>{{t "Polaire"}}</a></p>{{end}}
+{{if $g.ID}}<p class="exports-log">{{t "Export :"}} <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/csv" download>CSV</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/pdf" download>PDF</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/gpx" download>GPX</a> <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/yaml" download>YAML</a></p>{{end}}
 </div>
 <ul class="log" id="liste-log-{{$i}}">
 {{range $g.Lignes}}{{template "ligne-navigation" (ligne $.Base .)}}{{end}}
 </ul>
-{{if $g.ID}}<details class="polaire-log">
-<summary>{{t "Polaire du bateau"}}</summary>
-<iframe class="cadre-polaire" src="{{$.Base}}/log/{{$g.ID}}/polaire" loading="lazy" title="{{t "Polaire du bateau"}}"></iframe>
-</details>{{end}}
 {{if and $g.ID $g.Mien}}<details class="polaire-log">
 <summary>{{t "Fichiers météo"}}</summary>
 <iframe class="cadre-meteo" src="{{$.Base}}/log/{{$g.ID}}/fichiers-meteo" loading="lazy" title="{{t "Fichiers météo"}}"></iframe>
+</details>{{end}}
+{{if $g.ID}}<details class="polaire-log">
+<summary>{{t "Polaire du bateau"}}</summary>
+<iframe class="cadre-polaire" src="{{$.Base}}/log/{{$g.ID}}/polaire" loading="lazy" title="{{t "Polaire du bateau"}}"></iframe>
+<p class="exports-log">{{t "Export :"}} <a class="bouton" href="{{$.Base}}/log/{{$g.ID}}/polaire.pol" download>{{t "Polaire"}}</a></p>
 </details>{{end}}
 </section>
 {{else}}<p class="aide">{{t "Aucune navigation."}}</p>{{end}}
