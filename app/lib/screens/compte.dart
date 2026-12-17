@@ -903,8 +903,8 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
       ],
-      // iPhone : SMS préremplis, sans positions automatiques ni MMS
-      // (RG-IOS-10, D-303).
+      // iPhone : SMS préremplis, sans positions automatiques (RG-IOS-10,
+      // D-303) ; aucun MMS nulle part (D-388).
       if (!demo && _plateforme(depot) == 'ios')
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -932,16 +932,6 @@ class SettingsScreen extends StatelessWidget {
                   })
                 : null,
           ),
-      if (!demo)
-        SwitchListTile(
-          key: const Key('photo-mms'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l.photoAsMms),
-          value: p.photoEnMms,
-          onChanged: p.smsActifs
-              ? (v) => depot.modifierParametres({'photoEnMms': v})
-              : null,
-        ),
       const SizedBox(height: 8),
       Text(l.sosAlwaysSent),
     ];

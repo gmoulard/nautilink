@@ -361,15 +361,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Invito per SMS impossibile offline: il link viene dal server.';
 
   @override
-  String get photoAsMms => 'Allega la foto in MMS';
-
-  @override
   String get settingsSynced =>
       'Impostazioni sincronizzate con il Web; offline, la modifica viene inviata al ritorno della connessione.';
 
   @override
   String get settingsIphone =>
-      'Su iPhone, gli SMS si aprono precompilati e lei tocca «Invia». L\'impostazione MMS vale per le navigazioni condotte da un telefono Android.';
+      'Su iPhone, gli SMS si aprono precompilati e lei tocca «Invia».';
 
   @override
   String get sosHistoryEmpty => 'Nessuna allerta SOS.';
@@ -1376,14 +1373,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get smsResultPrefilled =>
       'SMS: precompilato nella messaggistica, tocchi «Invia»';
-
-  @override
-  String get smsResultMms =>
-      'MMS: precompilato con la foto nella messaggistica';
-
-  @override
-  String get smsResultMmsFailed =>
-      'MMS impossibile: al suo posto, SMS precompilato con il link della foto';
 
   @override
   String get smsResultOff => 'SMS: disattivato per questo tipo di messaggio';

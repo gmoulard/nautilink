@@ -53,7 +53,6 @@ class FauxServeurCompte extends FauxServeurNautiLink {
   final parametres = <String, Object?>{
     'smsActifs': true,
     'smsParType': <String, Object?>{'debut': true, 'notes': true},
-    'photoEnMms': false,
     'frequenceParDefaut': 60,
   };
   List<Object?> alertes = [];
@@ -799,12 +798,9 @@ void main() {
         expect(serveur.corps['PATCH /v1/parametres'], {
           'smsParType': {'notes': false},
         });
-        await tapKey(tester, 'photo-mms');
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
-        await tester.pumpAndSettle();
-        expect(serveur.corps['PATCH /v1/parametres'], {'photoEnMms': true});
+        // D-388 : plus de réglage « Joindre la photo en MMS ».
+        expect(find.byKey(const Key('photo-mms')), findsNothing);
+        expect(find.textContaining('MMS'), findsNothing);
       },
     );
 

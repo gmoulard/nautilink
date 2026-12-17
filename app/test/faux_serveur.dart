@@ -1153,7 +1153,7 @@ class FauxSms implements CanalSms {
   EtatSms? reponse = EtatSms.acceptePourEnvoi;
   bool ouvre = true;
   final envoyes = <(String id, String numero, String texte)>[];
-  final preremplis = <(List<String> numeros, String texte, String? image)>[];
+  final preremplis = <(List<String> numeros, String texte)>[];
   final _flux = StreamController<StatutRecu>.broadcast();
 
   @override
@@ -1180,12 +1180,8 @@ class FauxSms implements CanalSms {
   Stream<StatutRecu> get statuts => _flux.stream;
 
   @override
-  Future<bool> ouvrirPrerempli(
-    List<String> numeros,
-    String texte, {
-    String? image,
-  }) async {
-    preremplis.add((numeros, texte, image));
+  Future<bool> ouvrirPrerempli(List<String> numeros, String texte) async {
+    preremplis.add((numeros, texte));
     return ouvre;
   }
 

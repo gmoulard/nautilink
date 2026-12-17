@@ -420,7 +420,6 @@ class ParametresGeneraux {
   const ParametresGeneraux({
     required this.smsActifs,
     required this.smsParType,
-    required this.photoEnMms,
     required this.frequenceParDefaut,
     this.frequenceSecondes = 300,
   });
@@ -429,7 +428,6 @@ class ParametresGeneraux {
   /// Clés de `smsParType` : debut, positionsAutomatiques, positionsManuelles,
   /// notes, photos, notesVocales, fin.
   final Map<String, bool> smsParType;
-  final bool photoEnMms;
   final int frequenceParDefaut;
 
   /// Fréquence des positions automatiques par défaut, en secondes : 30, 60,
@@ -448,8 +446,6 @@ class ParametresGeneraux {
     return ParametresGeneraux(
       smsActifs: j['smsActifs'] != false,
       smsParType: types,
-      // Décoché par défaut : MMS abandonnés (D-388, RG-PRM-06).
-      photoEnMms: j['photoEnMms'] == true,
       frequenceParDefaut: (j['frequenceParDefaut'] as num?)?.toInt() ?? 5,
       frequenceSecondes: switch ((j['frequenceSecondes'] as num?)?.toInt()) {
         final s? when const [30, 60, 120, 300].contains(s) => s,
@@ -461,7 +457,6 @@ class ParametresGeneraux {
   Map<String, Object?> versJson() => {
     'smsActifs': smsActifs,
     'smsParType': smsParType,
-    'photoEnMms': photoEnMms,
     'frequenceParDefaut': frequenceParDefaut,
     'frequenceSecondes': frequenceSecondes,
   };

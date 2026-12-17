@@ -59,14 +59,10 @@ abstract class CanalSms {
   /// de réception, s'il existe), échec.
   Stream<StatutRecu> get statuts;
 
-  /// Ouvre l'application SMS préremplie (texte et destinataires). Avec
-  /// [image], une photo jointe (MMS, RG-SMS-05) quand l'application SMS du
-  /// téléphone l'accepte. Rend faux si rien ne s'est ouvert.
-  Future<bool> ouvrirPrerempli(
-    List<String> numeros,
-    String texte, {
-    String? image,
-  });
+  /// Ouvre l'application SMS préremplie (texte et destinataires). Aucun MMS :
+  /// une photo part par SMS, avec son lien (RG-SMS-05, D-388). Rend faux si
+  /// rien ne s'est ouvert.
+  Future<bool> ouvrirPrerempli(List<String> numeros, String texte);
 
   /// Après un [ouvrirPrerempli] réussi, vrai quand le navigateur a touché
   /// « Envoyer » dans la fenêtre de message (iPhone, RG-SMS-12) ; faux quand
@@ -93,11 +89,8 @@ class SmsIndisponible implements CanalSms {
   @override
   Stream<StatutRecu> get statuts => const Stream.empty();
   @override
-  Future<bool> ouvrirPrerempli(
-    List<String> numeros,
-    String texte, {
-    String? image,
-  }) async => false;
+  Future<bool> ouvrirPrerempli(List<String> numeros, String texte) async =>
+      false;
   @override
   Future<bool> envoiTouche() async => false;
 }
@@ -153,26 +146,8 @@ class SmsAndroid implements CanalSms {
   Stream<StatutRecu> get statuts => _flux.stream;
 
   @override
-  Future<bool> ouvrirPrerempli(
-    List<String> numeros,
-    String texte, {
-    String? image,
-  }) async {
-    if (image != null) {
-      try {
-        final ok = await _canal.invokeMethod<bool>('ouvrirMms', {
-          'numeros': numeros,
-          'texte': texte,
-          'image': image,
-        });
-        if (ok == true) return true;
-      } catch (e) {
-        debugPrint('MMS : $e');
-      }
-      return false;
-    }
-    return ouvrirSmsPrerempli(numeros, texte);
-  }
+  Future<bool> ouvrirPrerempli(List<String> numeros, String texte) =>
+      ouvrirSmsPrerempli(numeros, texte);
 
   /// L'application SMS d'Android ne dit pas si le SMS est parti.
   @override
@@ -226,11 +201,7 @@ class SmsIPhone implements CanalSms {
   @override
   Stream<StatutRecu> get statuts => const Stream.empty();
   @override
-  Future<bool> ouvrirPrerempli(
-    List<String> numeros,
-    String texte, {
-    String? image,
-  }) async {
+  Future<bool> ouvrirPrerempli(List<String> numeros, String texte) async {
     final precedente = _fin;
     if (precedente != null && !precedente.isCompleted) {
       precedente.complete(false);

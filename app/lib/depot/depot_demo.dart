@@ -99,7 +99,6 @@ class DepotDemo extends Depot {
     smsParType: {
       for (final e in state.smsByType.entries) _typesSms[e.key]!: e.value,
     },
-    photoEnMms: false,
     frequenceParDefaut: state.defaultFrequency,
   );
 

@@ -676,7 +676,7 @@ void main() {
         find.text('Serveur : alerte reçue, e-mails envoyés à vos amis'),
         findsOneWidget,
       );
-      final (numeros, texte, _) = sms.preremplis.single;
+      final (numeros, texte) = sms.preremplis.single;
       expect(numeros, ['+33612345678']);
       expect(texte, contains('SOS Alizé'));
       // D-245 : longueur en pieds, largeur en mètres.

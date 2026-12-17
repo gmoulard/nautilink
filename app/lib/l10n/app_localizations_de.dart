@@ -362,15 +362,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einladung per SMS offline nicht möglich: Der Link kommt vom Server.';
 
   @override
-  String get photoAsMms => 'Foto als MMS anhängen';
-
-  @override
   String get settingsSynced =>
       'Einstellungen mit dem Web abgeglichen; offline wird die Änderung gesendet, sobald Sie wieder online sind.';
 
   @override
   String get settingsIphone =>
-      'Auf dem iPhone öffnen sich SMS vorausgefüllt und Sie tippen auf „Senden“. Die MMS-Einstellung gilt für Törns, die von einem Android-Telefon aus geführt werden.';
+      'Auf dem iPhone öffnen sich SMS vorausgefüllt und Sie tippen auf „Senden“.';
 
   @override
   String get sosHistoryEmpty => 'Kein SOS-Alarm.';
@@ -1376,14 +1373,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get smsResultPrefilled =>
       'SMS: in der Nachrichten-App vorausgefüllt, tippen Sie auf „Senden“';
-
-  @override
-  String get smsResultMms =>
-      'MMS: mit dem Foto in der Nachrichten-App vorausgefüllt';
-
-  @override
-  String get smsResultMmsFailed =>
-      'MMS nicht möglich: stattdessen SMS mit dem Link zum Foto vorausgefüllt';
 
   @override
   String get smsResultOff => 'SMS: für diese Art von Nachricht deaktiviert';

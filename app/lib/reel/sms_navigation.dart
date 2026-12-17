@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../data.dart';
 import '../depot/depot.dart';
@@ -27,21 +25,11 @@ enum IssueSms {
   /// Envoyé automatiquement, avec la permission d'envoi de SMS (RG-SMS-03, D-158).
   automatique,
 
-  /// Envoyé automatiquement avec le lien, et MMS prérempli avec la photo
-  /// ouvert en plus (RG-SMS-05).
-  automatiqueEtMms,
-
   /// Laissé au serveur, qui envoie le début et la fin (RG-SMS-12, D-350).
   parServeur,
 
   /// Ouvert prérempli dans l'application SMS (RG-SMS-03).
   prerempli,
-
-  /// MMS ouvert prérempli avec la photo (RG-SMS-05).
-  mms,
-
-  /// MMS impossible : SMS avec le lien prérempli à la place (D-49).
-  mmsRemplace,
 
   /// Sans permission d'envoi : positions automatiques au serveur seulement (D-91).
   sansPermission,
@@ -57,12 +45,8 @@ String? ligneSms(AppLocalizations l, IssueSms i, {int nombre = 0}) =>
       IssueSms.desactive => l.smsResultOff,
       IssueSms.sansDestinataire => l.smsResultNoRecipient,
       IssueSms.automatique => l.smsResultAuto(nombre),
-      IssueSms.automatiqueEtMms =>
-        '${l.smsResultAuto(nombre)} · ${l.smsResultMms}',
       IssueSms.parServeur => l.smsResultServer,
       IssueSms.prerempli => l.smsResultPrefilled,
-      IssueSms.mms => l.smsResultMms,
-      IssueSms.mmsRemplace => l.smsResultMmsFailed,
       IssueSms.sansPermission => l.smsResultNoPermission,
       IssueSms.echec => l.smsResultFailed,
     };
@@ -74,7 +58,7 @@ String coordonnees(PositionGps p) =>
 String lienCarte(PositionGps p) =>
     'https://maps.google.com/?q=${p.latitude.toStringAsFixed(5)},${p.longitude.toStringAsFixed(5)}';
 
-/// Heure d'un SMS ou d'un MMS (RG-PRM-07, D-146) : heure locale du
+/// Heure d'un SMS (RG-PRM-07, D-146) : heure locale du
 /// téléphone, puis UTC entre parenthèses, « 14:32 (13:32 UTC) » ; avec
 /// [avecDate], la date locale en tête et la date UTC dans la parenthèse quand
 /// elle diffère. [decalage] : celui du téléphone, sauf dans les essais.
@@ -258,24 +242,6 @@ class SmsNavigation {
     );
   }
 
-  /// Copie de la photo pour le MMS, faite à la prise de vue : elle reste
-  /// lisible par l'application SMS après le dépôt de la photo sur le serveur,
-  /// qui efface l'original ; remplacée dans les essais.
-  Future<String?> Function(String chemin) copierPhoto = _copierPhoto;
-
-  static Future<String?> _copierPhoto(String chemin) async {
-    try {
-      final d = await getTemporaryDirectory();
-      final cible =
-          '${d.path}/mms-${DateTime.now().millisecondsSinceEpoch}.jpg';
-      await File(chemin).copy(cible);
-      return cible;
-    } catch (e) {
-      debugPrint('Copie de la photo du MMS : $e');
-      return null;
-    }
-  }
-
   AppLocalizations get _l => lookupAppLocalizations(
     Locale(
       AppLocalizations.supportedLocales.any((x) => x.languageCode == langue())
@@ -407,7 +373,7 @@ class SmsNavigation {
 
   /// SMS ordinaire envoyé automatiquement avec la permission d'envoi de SMS
   /// (D-158), sinon ouvert prérempli (RG-SMS-03) : début, position manuelle,
-  /// note, photo (MMS si prévu, RG-SMS-05), note vocale, incident ou avarie
+  /// note, photo (SMS avec le lien, jamais de MMS, RG-SMS-05, D-388), note vocale, incident ou avarie
   /// (RG-JRN-11), fin ; adressé aux
   /// amis de la navigation et au navigateur (copie, RG-SMS-08). [recu] : le
   /// serveur a reçu ce début ou cette fin ; sans la permission, il l'envoie
@@ -419,7 +385,6 @@ class SmsNavigation {
     PositionGps? position,
     String? note,
     String? evenementId,
-    String? photo,
     Set<String>? pour,
     bool recu = false,
   }) async {
@@ -451,10 +416,6 @@ class SmsNavigation {
       note: note,
       evenementId: evenementId,
     );
-    final mms =
-        type == 'photo' &&
-        photo != null &&
-        (n.parametres ?? defaut)?.photoEnMms == true;
     // D-158 : avec la permission, le SMS part automatiquement (3 essais puis
     // « Réessayer », RG-SMS-07) ; la photo, avec son lien (RG-SMS-05).
     // Début et fin déclarés au serveur (RG-SMS-12) : sur Android, chaque SMS
@@ -479,15 +440,6 @@ class SmsNavigation {
                     s.destinataire.numero,
               ]),
       );
-      if (mms) {
-        try {
-          if (await canal.ouvrirPrerempli(numeros, t, image: photo)) {
-            return (IssueSms.automatiqueEtMms, numeros.length);
-          }
-        } catch (e) {
-          debugPrint('MMS : $e');
-        }
-      }
       return (IssueSms.automatique, numeros.length);
     }
     // D-350 : sur Android sans la permission, le téléphone ne sait pas si le
@@ -503,15 +455,6 @@ class SmsNavigation {
       return (IssueSms.parServeur, amis.length);
     }
     try {
-      if (mms) {
-        if (await canal.ouvrirPrerempli(numeros, t, image: photo)) {
-          return (IssueSms.mms, numeros.length);
-        }
-        // MMS impossible : SMS avec le lien vers la photo hébergée (D-49).
-        return await canal.ouvrirPrerempli(numeros, t)
-            ? (IssueSms.mmsRemplace, numeros.length)
-            : (IssueSms.echec, 0);
-      }
       if (await canal.ouvrirPrerempli(numeros, t)) {
         if (declare) _siEnvoye(() => _declarer(n.id, type, amis));
         return (IssueSms.prerempli, numeros.length);

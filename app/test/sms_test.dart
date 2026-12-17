@@ -38,7 +38,6 @@ void main() {
                 'photos': true,
                 'notesVocales': true,
               },
-              photoEnMms: false,
               frequenceParDefaut: 60,
             ),
       );
@@ -220,7 +219,6 @@ void main() {
       parametres: const ParametresGeneraux(
         smsActifs: true,
         smsParType: {'incidents': false},
-        photoEnMms: false,
         frequenceParDefaut: 60,
       ),
     );
@@ -275,30 +273,22 @@ void main() {
     );
   });
 
-  test('photo : MMS prévu, sinon SMS avec le lien (RG-SMS-05, D-49)', () async {
-    final mms = navigation(
+  test('photo : jamais de MMS, SMS préremplis avec le lien vers la photo (RG-SMS-05, D-388)', () async {
+    final n = navigation(
       parametres: const ParametresGeneraux(
         smsActifs: true,
         smsParType: {'photos': true},
-        photoEnMms: true,
         frequenceParDefaut: 60,
       ),
     );
-    var r = await sms.ordinaire(
-      mms,
-      'photo',
-      evenementId: 'e1',
-      photo: '/tmp/p.jpg',
+    var r = await sms.ordinaire(n, 'photo', evenementId: 'e1');
+    expect(r.$1, IssueSms.prerempli);
+    expect(
+      canal.preremplis.last.$2,
+      contains('Photo : https://essai.example/navigations/nav1#evenement-e1'),
     );
-    expect(r.$1, IssueSms.mms);
-    expect(canal.preremplis.last.$3, '/tmp/p.jpg');
     canal.ouvre = false;
-    r = await sms.ordinaire(
-      mms,
-      'photo',
-      evenementId: 'e1',
-      photo: '/tmp/p.jpg',
-    );
+    r = await sms.ordinaire(n, 'photo', evenementId: 'e1');
     expect(r.$1, IssueSms.echec);
   });
 
@@ -307,7 +297,6 @@ void main() {
       parametres: const ParametresGeneraux(
         smsActifs: true,
         smsParType: {},
-        photoEnMms: true,
         frequenceParDefaut: 60,
       ),
     );
@@ -318,7 +307,6 @@ void main() {
           reglagesParDefaut,
           t,
           evenementId: 'e1',
-          photo: '/tmp/p.jpg',
         );
         expect(r, (IssueSms.aucun, 0), reason: t);
       }
@@ -533,28 +521,22 @@ void main() {
     expect(canal.envoyes.first.$3, contains('Note : Cap au 270'));
   });
 
-  test('photo avec la permission : SMS automatique avec le lien, MMS prérempli en plus si prévu (RG-SMS-05, D-158)', () async {
+  test('photo avec la permission : SMS automatique avec le lien, aucun MMS (RG-SMS-05, D-158, D-388)', () async {
     canal.autorisee = true;
-    final mms = navigation(
+    final n = navigation(
       parametres: const ParametresGeneraux(
         smsActifs: true,
         smsParType: {'photos': true},
-        photoEnMms: true,
         frequenceParDefaut: 60,
       ),
     );
-    final r = await sms.ordinaire(
-      mms,
-      'photo',
-      evenementId: 'e7',
-      photo: '/tmp/p.jpg',
-    );
-    expect(r.$1, IssueSms.automatiqueEtMms);
+    final r = await sms.ordinaire(n, 'photo', evenementId: 'e7');
+    expect(r.$1, IssueSms.automatique);
     expect(
       canal.envoyes.first.$3,
       contains('Photo : https://essai.example/navigations/nav1#evenement-e7'),
     );
-    expect(canal.preremplis.single.$3, '/tmp/p.jpg');
+    expect(canal.preremplis, isEmpty);
   });
 
   test('invitation par SMS : automatique avec la permission, sinon préremplie (RG-PAR-11, D-158)', () async {

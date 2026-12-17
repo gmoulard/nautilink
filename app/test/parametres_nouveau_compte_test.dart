@@ -8,7 +8,6 @@ void main() {
   test('paramètres d\'un nouveau compte tant que rien n\'est reçu', () {
     final p = ParametresGeneraux.depuisJson(const {})!;
     expect(p.smsActifs, isTrue);
-    expect(p.photoEnMms, isFalse);
     expect(p.frequenceSecondes, 300);
     for (final cle in ['debut', 'positionsAutomatiques', 'incidents', 'fin']) {
       expect(p.smsParType[cle] ?? smsParDefaut(cle), isTrue, reason: cle);
@@ -18,8 +17,8 @@ void main() {
     }
   });
 
-  test('valeur reçue du serveur gardée', () {
+  test('photoEnMms reçu du serveur : sans effet, jamais renvoyé (D-388)', () {
     final p = ParametresGeneraux.depuisJson(const {'photoEnMms': true})!;
-    expect(p.photoEnMms, isTrue);
+    expect(p.versJson().containsKey('photoEnMms'), isFalse);
   });
 }

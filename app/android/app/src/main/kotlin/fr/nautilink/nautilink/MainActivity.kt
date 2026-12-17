@@ -17,17 +17,15 @@ import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import java.io.File
 
 /**
  * Canaux natifs de la vraie application :
  * - `fr.nautilink/sms` : SMS envoyés automatiquement par la carte SIM (SMS SOS
  *   et SMS de positions automatiques, RG-SOS-16, RG-SMS-03), avec l'accusé
- *   d'envoi et l'accusé de réception (RG-SOS-12) ; MMS prérempli (RG-SMS-05).
+ *   d'envoi et l'accusé de réception (RG-SOS-12) ; aucun MMS (D-388).
  *   Les SMS partent par la SIM choisie pour les SMS dans les réglages du
  *   téléphone (RG-AND-07).
  * - `fr.nautilink/telephone` : exclusion de l'optimisation de la batterie et
@@ -111,13 +109,6 @@ class MainActivity : FlutterActivity() {
                     } catch (e: Exception) {
                         resultat.error("envoi", e.message, null)
                     }
-                    "ouvrirMms" -> resultat.success(
-                        ouvrirMms(
-                            appel.argument<List<String>>("numeros") ?: emptyList(),
-                            appel.argument<String>("texte") ?: "",
-                            appel.argument<String>("image")!!,
-                        ),
-                    )
                     else -> resultat.notImplemented()
                 }
             }
@@ -194,25 +185,6 @@ class MainActivity : FlutterActivity() {
             g.sendTextMessage(numero, null, texte, envois[0], receptions[0])
         } else {
             g.sendMultipartTextMessage(numero, null, parties, envois, receptions)
-        }
-    }
-
-    /** MMS prérempli : photo jointe, texte et destinataires (RG-SMS-05). */
-    private fun ouvrirMms(numeros: List<String>, texte: String, image: String): Boolean {
-        return try {
-            val uri: Uri = FileProvider.getUriForFile(this, "$packageName.fichiers", File(image))
-            val i = Intent(Intent.ACTION_SEND).apply {
-                type = "image/jpeg"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra("sms_body", texte)
-                putExtra("address", numeros.joinToString(";"))
-                putExtra(Intent.EXTRA_TEXT, texte)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(Intent.createChooser(i, null))
-            true
-        } catch (e: Exception) {
-            false
         }
     }
 

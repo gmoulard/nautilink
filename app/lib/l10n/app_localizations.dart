@@ -728,11 +728,6 @@ abstract class AppLocalizations {
   /// **'Invitation par SMS impossible hors connexion : le lien vient du serveur.'**
   String get smsInviteOffline;
 
-  /// No description provided for @photoAsMms.
-  ///
-  /// In fr, this message translates to:
-  /// **'Joindre la photo en MMS'**
-  String get photoAsMms;
 
   /// No description provided for @settingsSynced.
   ///
@@ -743,7 +738,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsIphone.
   ///
   /// In fr, this message translates to:
-  /// **'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ». Le réglage du MMS sert aux navigations menées depuis un téléphone Android.'**
+  /// **'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ».'**
   String get settingsIphone;
 
   /// No description provided for @sosHistoryEmpty.
@@ -2367,17 +2362,7 @@ abstract class AppLocalizations {
   /// **'SMS : prérempli dans l\'application SMS, appuyez sur « Envoyer »'**
   String get smsResultPrefilled;
 
-  /// No description provided for @smsResultMms.
-  ///
-  /// In fr, this message translates to:
-  /// **'MMS : prérempli avec la photo dans l\'application SMS'**
-  String get smsResultMms;
 
-  /// No description provided for @smsResultMmsFailed.
-  ///
-  /// In fr, this message translates to:
-  /// **'MMS impossible : SMS avec le lien vers la photo prérempli à la place'**
-  String get smsResultMmsFailed;
 
   /// No description provided for @smsResultOff.
   ///

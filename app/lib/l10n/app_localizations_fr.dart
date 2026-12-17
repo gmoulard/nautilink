@@ -361,15 +361,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Invitation par SMS impossible hors connexion : le lien vient du serveur.';
 
   @override
-  String get photoAsMms => 'Joindre la photo en MMS';
-
-  @override
   String get settingsSynced =>
       'Réglages synchronisés avec le Web ; hors connexion, la modification part au retour.';
 
   @override
   String get settingsIphone =>
-      'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ». Le réglage du MMS sert aux navigations menées depuis un téléphone Android.';
+      'Sur iPhone, les SMS s\'ouvrent préremplis et vous appuyez sur « Envoyer ».';
 
   @override
   String get sosHistoryEmpty => 'Aucune alerte SOS.';
@@ -1376,14 +1373,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get smsResultPrefilled =>
       'SMS : prérempli dans l\'application SMS, appuyez sur « Envoyer »';
-
-  @override
-  String get smsResultMms =>
-      'MMS : prérempli avec la photo dans l\'application SMS';
-
-  @override
-  String get smsResultMmsFailed =>
-      'MMS impossible : SMS avec le lien vers la photo prérempli à la place';
 
   @override
   String get smsResultOff => 'SMS : désactivés pour ce type d\'envoi';

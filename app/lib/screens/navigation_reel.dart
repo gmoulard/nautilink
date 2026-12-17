@@ -240,7 +240,6 @@ class _StartReelScreenState extends State<StartReelScreen> {
     return ParametresGeneraux(
       smsActifs: smsActifs ?? p?.smsActifs ?? true,
       smsParType: {...?p?.smsParType, ...?smsParType},
-      photoEnMms: p?.photoEnMms ?? false,
       frequenceParDefaut: p?.frequenceParDefaut ?? 30,
     );
   }
@@ -866,9 +865,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   Future<void> _envoyer(
     String titre,
     String type,
-    Future<EtatEnvoi?> Function() f, {
-    String? Function()? photo,
-  }) async {
+    Future<EtatEnvoi?> Function() f,
+  ) async {
     if (envoi) return;
     final l = AppLocalizations.of(context);
     final depot = _depot(context);
@@ -893,7 +891,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           position: e.position,
           note: e.texte,
           evenementId: e.id,
-          photo: photo?.call(),
         );
       }
     } catch (e) {
@@ -1375,21 +1372,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               onPressed: envoi || medias == null
                   ? null
                   : () {
-                      String? chemin;
                       _envoyer(l.photoSent, 'photo', () async {
                         final id = depot.file.nouvelId();
                         final f = await medias.photo(id);
                         if (f == null) return null;
-                        // Copie pour le MMS : la photo du téléphone est
-                        // effacée après son dépôt sur le serveur.
-                        final p = c.enCours?.parametres ?? depot.parametres;
-                        // Pas de MMS sur iPhone : SMS avec le lien (D-303).
-                        if (depot.canalSms.automatique &&
-                            p?.photoEnMms == true) {
-                          chemin = await depot.sms.copierPhoto(f.chemin);
-                        }
                         return c.photo(id, f.chemin, f.tailleOctets);
-                      }, photo: () => chemin);
+                      });
                     },
             ),
           ),

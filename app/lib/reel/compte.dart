@@ -149,9 +149,6 @@ class GestionCompte {
             ? m.champs['smsActifs'] as bool
             : base.smsActifs,
         smsParType: types,
-        photoEnMms: m.champs['photoEnMms'] is bool
-            ? m.champs['photoEnMms'] as bool
-            : base.photoEnMms,
         frequenceParDefaut: m.champs['frequenceParDefaut'] is int
             ? m.champs['frequenceParDefaut'] as int
             : base.frequenceParDefaut,
