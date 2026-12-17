@@ -15,6 +15,7 @@ import 'pied.dart';
 import 'recapitulatif_reel.dart' show texteMeteo;
 import 'suivi_reel.dart' show CarteSuivi, EvenementSuiviTile;
 import 'polaire.dart';
+import 'polaire_directe.dart';
 
 /// Écran de détail d'une navigation du navigateur, ouvert depuis
 /// « Navigations enregistrées » (RG-NAV-41, D-200) : en lecture seule,
@@ -232,6 +233,22 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     depot: DepotScope.of(context) as DepotReel,
                     chemin: '/v1/navigations/${r.id}/polaire',
                     titre: l.voyagePolar,
+                  ),
+                  // « Rejouer la polaire » (RG-NAV-59).
+                  OutlinedButton.icon(
+                    key: const Key('detail-rejouer-polaire'),
+                    icon: const Icon(Icons.replay),
+                    label: Text(l.replayPolar),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => PolaireDirecteScreen(
+                          depot: DepotScope.of(context) as DepotReel,
+                          navigationId: r.id,
+                          enCours: false,
+                          rejouer: true,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
                 const PiedDePage(),

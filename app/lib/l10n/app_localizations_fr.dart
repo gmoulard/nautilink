@@ -2240,6 +2240,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get polarEmpty => 'Pas encore assez de points pour la polaire.';
 
   @override
+  String get livePolar => 'Polaire en direct';
+
+  @override
+  String get replay => 'Rejouer';
+
+  @override
+  String get replayPolar => 'Rejouer la polaire';
+
+  @override
+  String get livePolarHelp =>
+      'La polaire se met à jour toutes les 5 secondes avec le GPS du téléphone, même sans réseau. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent.';
+
+  @override
+  String get replayPolarHelp =>
+      '« Rejouer » montre comment la polaire s\'est construite.';
+
+  @override
+  String polarPoints(int count) {
+    return '$count points.';
+  }
+
+  @override
   String get polarUnavailable =>
       'Polaire indisponible pour l\'instant : vérifiez la connexion.';
 
@@ -2287,7 +2309,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get weatherFilesHelp =>
-      'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (20 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.';
+      'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (80 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.';
 
   @override
   String get weatherFileImported => 'Fichier météo importé.';
@@ -2304,7 +2326,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier ne contient pas de vent à 10 m (composantes U et V, ou force et direction) avec son heure.';
 
   @override
-  String get weatherFileTooBig => 'Fichier météo trop gros (20 Mo au plus).';
+  String get weatherFileTooBig => 'Fichier météo trop gros (80 Mo au plus).';
 
   @override
   String get noWeatherFile => 'Aucun fichier météo.';

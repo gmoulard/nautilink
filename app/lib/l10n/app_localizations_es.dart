@@ -2242,6 +2242,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get polarEmpty => 'Aún no hay suficientes puntos para la polar.';
 
   @override
+  String get livePolar => 'Polar en directo';
+
+  @override
+  String get replay => 'Reproducir';
+
+  @override
+  String get replayPolar => 'Reproducir la polar';
+
+  @override
+  String get livePolarHelp =>
+      'La polar se actualiza cada 5 segundos con el GPS del teléfono, incluso sin red. Los puntos de los últimos 10 minutos se atenúan con el tiempo; el punto rojo es el momento presente.';
+
+  @override
+  String get replayPolarHelp =>
+      '«Reproducir» muestra cómo se construyó la polar.';
+
+  @override
+  String polarPoints(int count) {
+    return '$count puntos.';
+  }
+
+  @override
   String get polarUnavailable =>
       'Polar no disponible por ahora: compruebe la conexión.';
 
@@ -2289,7 +2311,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weatherFilesHelp =>
-      'Archivo GRIB2 de viento a 10 m, por ejemplo una exportación AROME o ARPEGE de Météo-France (20 MB como máximo). Su viento sirve para la polar, después del viento introducido con «Viento» y antes del de Météo-France, y se muestra durante la navegación, incluso sin red.';
+      'Archivo GRIB2 de viento a 10 m, por ejemplo una exportación AROME o ARPEGE de Météo-France (80 MB como máximo). Su viento sirve para la polar, después del viento introducido con «Viento» y antes del de Météo-France, y se muestra durante la navegación, incluso sin red.';
 
   @override
   String get weatherFileImported => 'Archivo meteorológico importado.';
@@ -2307,7 +2329,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weatherFileTooBig =>
-      'Archivo meteorológico demasiado grande (20 MB como máximo).';
+      'Archivo meteorológico demasiado grande (80 MB como máximo).';
 
   @override
   String get noWeatherFile => 'Ningún archivo meteorológico.';

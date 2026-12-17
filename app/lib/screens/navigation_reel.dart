@@ -29,6 +29,7 @@ import 'bord.dart';
 import 'mode_nuit.dart';
 import 'navigation.dart';
 import 'suivi_reel.dart';
+import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
 
 /// Écrans de la navigation de la vraie application (D-127) : mêmes écrans que
@@ -1293,6 +1294,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                   builder: (_) => VitesseCapScreen(
                     positions: depot.positions,
                     unite: depot.uniteVitesse,
+                    lissage: Lissage.depuisCode(depot.lissage),
+                    surLissage: (v) => unawaited(depot.choisirLissage(v.name)),
                   ),
                 ),
               ),
@@ -1300,6 +1303,23 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           ),
         ],
       ),
+      // RG-NAV-59 : polaire en direct, traînée, rejeu ; sur sa ligne, sous
+      // « Vitesse & cap » : trois boutons côte à côte rapetisseraient le
+      // texte de tous (D-339).
+      if (c.enCours case final n?) ...[
+        const SizedBox(height: 12),
+        BoutonCompact(
+          key: const Key('polaire-direct-ouvrir'),
+          icon: Icons.track_changes,
+          label: l.livePolar,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) =>
+                  PolaireDirecteScreen(depot: depot, navigationId: n.id),
+            ),
+          ),
+        ),
+      ],
       // « Moteur », « Voilure », « Vent » (RG-NAV-53) : navigateur seulement.
       if (c.enCours case final n? when !n.rejointe) ...[
         const SizedBox(height: 12),

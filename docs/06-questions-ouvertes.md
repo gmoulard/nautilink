@@ -49,21 +49,14 @@ Aucune question ouverte.
 - Décidé (D-87) : le nom NautiLink est gardé, sous réserve des vérifications ci-dessous.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
 
-### <a id="q-112"></a>Q-112 — Fichier météo GRIB2 : taille, point de grille, heures, recouvrement
+### <a id="q-112"></a>Q-112 — Fichier météo GRIB2 : point de grille, heures, recouvrement
 
 - Priorité : lancement.
-- Question : pour le fichier météo importé ([RG-NAV-57](02-regles-metier.md#rg-nav-57), [D-377](07-decisions.md#d-377)), l'utilisateur n'a pas fixé la taille admise, la distance au point de grille, l'écart admis entre deux heures du fichier, ni le fichier retenu quand plusieurs couvrent une position. Les fichiers GRIB2 lus sont ceux en compression simple ou CCSDS (Météo-France) ; ceux en JPEG 2000 (GFS de la NOAA) ou en GRIB1 sont refusés.
-- Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; il est refusé à 20 Mo. Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
-- Proposition (non validée, appliquée en attendant) : 20 Mo au plus ; point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
+- Question : pour le fichier météo importé ([RG-NAV-57](02-regles-metier.md#rg-nav-57), [D-377](07-decisions.md#d-377)), l'utilisateur n'a pas fixé la distance au point de grille, l'écart admis entre deux heures du fichier, ni le fichier retenu quand plusieurs couvrent une position. Les fichiers GRIB2 lus sont ceux en compression simple ou CCSDS (Météo-France) ; ceux en JPEG 2000 (GFS de la NOAA) ou en GRIB1 sont refusés.
+- Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; la taille admise est passée à 80 Mo ([D-381](07-decisions.md#d-381)). Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
+- Proposition (non validée, appliquée en attendant) : point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
 
 ## 5. Évolutions futures
-
-### <a id="q-113"></a>Q-113 — Écran de polaire en direct pendant la navigation
-
-- Priorité : plus tard.
-- Demande de l'utilisateur du 2026-12-17 (messages), sans décision : « Peut-être que ça vaut le coup d'avoir un écran aussi avec la polaire de vitesse complètement dynamique comme la vitesse et le cap je ne sais pas bien » ; « Probablement il faut faire des nav pour avoir une bonne vision » ; « Après si la polaire calculée dans la loge est bonne ça vraiment intéressant ». Il note aussi qu'à vélo il a préféré « Réactif » à « Stable » sur « Vitesse & cap » ([RG-NAV-44](02-regles-metier.md#rg-nav-44)).
-- À voir : ce que l'écran montre (la polaire du bateau [RG-NAV-52](02-regles-metier.md#rg-nav-52) avec le point du moment, angle du vent réel et vitesse ; ou la polaire de la navigation en cours, recalculée à chaque position) ; d'où vient le vent du moment (vent saisi, fichier météo [RG-NAV-58](02-regles-metier.md#rg-nav-58), Météo-France) ; sans réseau ; si « Réactif » doit devenir le choix par défaut de « Vitesse & cap ».
-- Proposition (non validée) : attendre quelques navigations pour juger la polaire du log de nav ; puis un bouton « Polaire » à côté de « Vitesse & cap », qui montre la polaire du bateau (gardée sur le téléphone) et, par-dessus, le point du moment (vitesse filtrée « Réactif » et angle du vent réel), pour voir si le bateau va plus ou moins vite que d'habitude ; « Vitesse & cap » inchangé.
 
 ### <a id="q-109"></a>Q-109 — Polaire théorique en comparaison
 

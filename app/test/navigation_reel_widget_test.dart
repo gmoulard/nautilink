@@ -160,21 +160,22 @@ void main() {
     },
   );
 
-  testWidgets('sans aucun ami : avertissement sur « Démarrer navigation » (D-359)', (
-    tester,
-  ) async {
-    serveur.sansAmi = true;
-    await connecter(tester);
-    await toucher(tester, 'Démarrer navigation');
-    expect(find.byKey(const Key('start-no-friend')), findsOneWidget);
-    expect(
-      find.text(
-        'Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('start-add-person')), findsOneWidget);
-  });
+  testWidgets(
+    'sans aucun ami : avertissement sur « Démarrer navigation » (D-359)',
+    (tester) async {
+      serveur.sansAmi = true;
+      await connecter(tester);
+      await toucher(tester, 'Démarrer navigation');
+      expect(find.byKey(const Key('start-no-friend')), findsOneWidget);
+      expect(
+        find.text(
+          'Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('start-add-person')), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'autorisation d\'envoi de SMS : paramètres d\'Android ouverts (D-286)',
@@ -273,6 +274,8 @@ void main() {
       // pas de ligne « Vent prévu (GRIB) ».
       expect(find.byKey(const Key('nav-meteo-importer')), findsOneWidget);
       expect(find.byKey(const Key('vent-grib')), findsNothing);
+      // RG-NAV-59 : « Polaire en direct » à côté de « Vitesse & cap ».
+      expect(find.byKey(const Key('polaire-direct-ouvrir')), findsOneWidget);
       // D-248, D-338 : « Météo » et « Windy » côte à côte.
       expect(find.text('Météo'), findsOneWidget);
       // « Météo-France » seulement sous « Vent », vent de la prévision
@@ -1171,6 +1174,7 @@ void main() {
         'Windy',
         'Envoyer position',
         'Vitesse & cap',
+        'Polaire en direct',
         'Note',
         'Photo',
         'Vocal',
@@ -1188,8 +1192,7 @@ void main() {
         );
         // Taille vraiment affichée : celle du texte, réduction comprise.
         final affichee = tester.getRect(f).height / p.size.height;
-        tailles[b] =
-            p.textScaler.scale(p.text.style!.fontSize!) * affichee;
+        tailles[b] = p.textScaler.scale(p.text.style!.fontSize!) * affichee;
       }
       final premiere = tailles.values.first;
       for (final e in tailles.entries) {

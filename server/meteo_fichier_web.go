@@ -68,9 +68,9 @@ func (a *app) routesWebFichiersMeteo(mux *http.ServeMux, c string) {
 		f, h, err := r.FormFile("fichier")
 		if err != nil {
 			var trop *http.MaxBytesError
-			msg := "Choisissez un fichier GRIB2 (20 Mo au plus)."
+			msg := "Choisissez un fichier GRIB2 (80 Mo au plus)."
 			if errors.As(err, &trop) {
-				msg = "Fichier météo trop gros (20 Mo au plus)."
+				msg = "Fichier météo trop gros (80 Mo au plus)."
 			}
 			return page(w, r, s, d, traduire(d.Langue, msg))
 		}
@@ -100,7 +100,7 @@ func (a *app) routesWebFichiersMeteo(mux *http.ServeMux, c string) {
 }
 
 // requeteFichierMeteo : envoi d'un fichier météo par le formulaire, qui
-// a droit à 20 Mo (RG-NAV-57).
+// a droit à 80 Mo (RG-NAV-57).
 func requeteFichierMeteo(chemin string) bool {
 	return strings.HasSuffix(chemin, "/fichiers-meteo")
 }

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.41
+  version: 0.2.42
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -659,6 +659,20 @@ paths:
           content:
             application/json: {schema: {$ref: '#/components/schemas/Polaire'}}
         '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/polaire/points:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Points de la polaire de la navigation, avec leur heure.'
+      description: 'Pour son navigateur et ses amis, pendant la navigation aussi : « Polaire en direct » et « Rejouer la polaire » (RG-NAV-59, D-380). Points retenus comme pour la polaire (RG-NAV-51), dans l''ordre du journal. Ajouté par l''API 0.2.42.'
+      x-regles: [RG-NAV-51, RG-NAV-59]
+      responses:
+        '200':
+          description: Points.
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/PointsPolaire'}}
+        '404': {$ref: '#/components/responses/Introuvable'}
   /v1/navigations/{navigationId}/polaire.pol:
     parameters:
       - {$ref: '#/components/parameters/NavigationId'}
@@ -799,7 +813,7 @@ paths:
       - {name: fichierId, in: path, required: true, description: 'UUID choisi par l''application : un envoi repris rend le fichier déjà reçu, sans doublon.', schema: {type: string, format: uuid}}
     put:
       tags: [Appareils et bateaux]
-      summary: 'Importer un fichier météo GRIB2 (vent à 10 m, 20 Mo au plus ; propriétaire seulement).'
+      summary: 'Importer un fichier météo GRIB2 (vent à 10 m, 80 Mo au plus ; propriétaire seulement).'
       description: 'Corps : le fichier tel quel. Seul le vent à 10 m est lu (composantes U et V, ou force et direction) ; un fichier sans ce vent, ou dans une forme que le serveur ne lit pas, est refusé (422) avec un message qui dit pourquoi. Son vent sert à la polaire, après le vent saisi et avant Météo-France (RG-NAV-51). Ajouté par l''API 0.2.41.'
       x-regles: [RG-NAV-57, RG-NAV-51]
       parameters:
@@ -2498,6 +2512,27 @@ components:
         vitesseNoeuds: {type: number, minimum: 0, maximum: 100}
         directionDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'D''où vient le vent.'}
 
+    PointsPolaire:
+      type: object
+      description: 'Points de la polaire d''une navigation (RG-NAV-59). Ajouté par l''API 0.2.42.'
+      required: [debut, fin, enCours, points]
+      properties:
+        debut: {type: string, format: date-time}
+        fin: {type: [string, 'null'], format: date-time, description: 'Nulle pendant la navigation.'}
+        enCours: {type: boolean}
+        points:
+          type: array
+          items:
+            type: object
+            required: [heure, angleDegres, tribord, ventNoeuds, directionVentDegres, vitesseNoeuds, voilure]
+            properties:
+              heure: {type: string, format: date-time, description: 'Heure de la position.'}
+              angleDegres: {type: number, minimum: 0, maximum: 180, description: 'Angle du vent réel.'}
+              tribord: {type: boolean, description: 'Vent reçu à tribord (tribord amures).'}
+              ventNoeuds: {type: number, description: 'Force du vent réel retenu (saisi, fichier météo ou Météo-France).'}
+              directionVentDegres: {type: number, description: 'Direction d''où vient ce vent.'}
+              vitesseNoeuds: {type: number}
+              voilure: {type: string, description: 'Voiles envoyées, séparées par « , » ; vide si inconnues.'}
     Polaire:
       type: object
       description: 'Polaire des vitesses (RG-NAV-52, D-372) : par force de vent, la vitesse du bateau (90e centile, 3 points au moins) par tranche de 10° d''angle du vent réel, de 0 à 180°, de chaque côté.'

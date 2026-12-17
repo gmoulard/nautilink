@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Polaire des vitesses (RG-NAV-51 à RG-NAV-54, D-371, D-372) : vitesse du
@@ -20,6 +21,11 @@ type pointPolaire struct {
 	Vent    float64 // force du vent réel, en nœuds
 	Vitesse float64 // vitesse du bateau, en nœuds
 	Voilure string  // voiles envoyées, « » si inconnues
+	// Heure de la position et direction d'où vient le vent, pour la
+	// polaire en direct (RG-NAV-59) ; zéro dans les essais qui n'en ont pas
+	// besoin.
+	Heure     time.Time
+	Direction float64
 }
 
 // angleVentReel : angle entre la direction d'où vient le vent et la route du
@@ -66,6 +72,9 @@ type optionsPolaire struct {
 	Pourcentage      bool
 	ForcesNavigation bool   // forces rencontrées, arrondies au nœud pair
 	Voilure          string // « » : toutes les voilures
+	// Echelle : valeur du cercle extérieur, fixée pour que l'échelle ne
+	// change pas pendant l'animation de la polaire ; 0 : selon les valeurs.
+	Echelle float64
 }
 
 // forcePolaire : force à laquelle va un point.
@@ -265,33 +274,52 @@ func pasGraduation(max float64, pourcentage bool) float64 {
 // svgPolaire : dessin de RG-NAV-52, cercle entier, vent réel en haut,
 // tribord amures à droite, bâbord amures à gauche. SVG autonome, sans
 // bibliothèque ni JavaScript, comme les cartes.
+// Dimensions du dessin de la polaire, aussi utilisées par la polaire en
+// direct pour placer la traînée (RG-NAV-59).
+const (
+	largeurPolaire, hauteurPolaire = 760.0, 600.0
+	cxPolaire, cyPolaire           = 380.0, 300.0
+	rayonPolaire                   = 230.0
+)
+
+// echelleDessin : valeur du cercle extérieur quand la plus grande valeur
+// dessinée est max : un nombre entier de pas de graduation.
+func echelleDessin(max float64, pourcentage bool) float64 {
+	pas := pasGraduation(max, pourcentage)
+	return pas * math.Ceil(max/pas)
+}
+
+// xyPolaire : place d'une valeur v à l'angle donné, pour une échelle.
+func xyPolaire(angle, v, echelle float64, tribord bool) (float64, float64) {
+	a := angle * math.Pi / 180
+	r := v / echelle * rayonPolaire
+	x := r * math.Sin(a)
+	if !tribord {
+		x = -x
+	}
+	return cxPolaire + x, cyPolaire - r*math.Cos(a)
+}
+
 func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
 	const (
-		largeur, hauteur = 760.0, 600.0
-		cx, cy           = 380.0, 300.0
-		rayon            = 230.0
+		largeur, hauteur = largeurPolaire, hauteurPolaire
+		cx, cy           = cxPolaire, cyPolaire
+		rayon            = rayonPolaire
 	)
 	var b strings.Builder
 	// Attributs de présentation plutôt qu'une feuille de style : la page
 	// n'accepte pas de style dans le document (Content-Security-Policy).
 	fmt.Fprintf(&b, `<svg class="polaire" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" role="img" aria-label="%s" font-family="Inter, Arial, sans-serif" font-size="12" fill="#0E2A47">`, largeur, hauteur, echapperXML(t.VentReel))
 	fmt.Fprintf(&b, `<rect width="%g" height="%g" fill="#ffffff"/>`, largeur, hauteur)
-	max := p.maximum()
+	max := math.Max(p.maximum(), o.Echelle)
 	if max <= 0 {
 		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%g"/><text x="%g" y="%g" text-anchor="middle" fill="#5b6b7a">%s</text></svg>`, cx, cy, rayon, cx, cy, echapperXML(t.Vide))
 		return b.String()
 	}
 	pas := pasGraduation(max, p.Pourcentage)
-	echelle := pas * math.Ceil(max/pas)
+	echelle := echelleDessin(max, p.Pourcentage)
 	r := func(v float64) float64 { return v / echelle * rayon }
-	xy := func(angle, v float64, tribord bool) (float64, float64) {
-		a := angle * math.Pi / 180
-		x := r(v) * math.Sin(a)
-		if !tribord {
-			x = -x
-		}
-		return cx + x, cy - r(v)*math.Cos(a)
-	}
+	xy := func(angle, v float64, tribord bool) (float64, float64) { return xyPolaire(angle, v, echelle, tribord) }
 	// Cercles de vitesse gradués.
 	for v := pas; v <= echelle+1e-9; v += pas {
 		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%.1f"/>`, cx, cy, r(v))

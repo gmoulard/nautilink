@@ -19,7 +19,9 @@
 {{with .Polaire}}<section class="carte" id="polaire" aria-labelledby="titre-polaire">
 <h2 id="titre-polaire">{{t "Polaire de la navigation"}}</h2>
 {{template "polaire-bloc" .}}
+{{if not $.D.Public}}<p><a class="bouton" id="rejouer-la-polaire" href="{{$.Base}}/navigations/{{$.D.N.ID}}/polaire-direct">{{t "Rejouer la polaire"}}</a></p>{{end}}
 </section>{{end}}
+{{if and .EnCours (not .Edition) (not .Navigateur) (not .Public)}}<p><a class="bouton" id="polaire-direct-ami" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct">{{t "Polaire en direct"}}</a></p>{{end}}
 {{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">{{t "La page se met à jour toute seule pendant la navigation."}}</p>
 <noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
 
@@ -71,6 +73,8 @@
   {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js,
      qui lit la géolocalisation du navigateur Internet. */}}
   <button class="compact" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
+  {{/* « Polaire en direct » (RG-NAV-59) */}}
+  <a class="bouton compact" id="ouvrir-polaire-direct" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12c3-4 5-5 7-5M12 12c-3-4-5-5-7-5"/></svg>{{t "Polaire en direct"}}</a>
   </div>
   <p class="aide" data-etat-position aria-live="polite"></p>
 </form>

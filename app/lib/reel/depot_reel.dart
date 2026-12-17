@@ -25,6 +25,7 @@ import 'sms_meteo.dart';
 import 'sms_navigation.dart';
 import 'stockage_meteo.dart';
 import 'stockage_session.dart';
+import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
 import 'telephone.dart';
 
@@ -819,6 +820,20 @@ class DepotReel extends Depot {
     await session.choisirUniteVitesse(unite.code);
     _notifier();
   }
+
+  /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
+  /// RG-NAV-59, D-380) : reactif, stable ou mixte.
+  String get lissage => session.lissage ?? 'reactif';
+
+  Future<void> choisirLissage(String code) async {
+    await session.choisirLissage(code);
+    _notifier();
+  }
+
+  /// Points de « Polaire en direct » pris par le GPS du téléphone, par
+  /// navigation en cours (RG-NAV-59) : gardés en mémoire tant que
+  /// l'application reste ouverte, jamais envoyés.
+  final pointsPolaireTelephone = <String, List<PointPolaire>>{};
 
   /// Langue choisie dans les paramètres ; vide : langue du téléphone (RG-PRM-03).
   String? get langueChoisie => session.langue;

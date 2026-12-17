@@ -14,7 +14,7 @@ import (
 
 // Réglages en attendant Q-112.
 const (
-	tailleMaxFichierMeteo = 20 << 20      // 20 Mo
+	tailleMaxFichierMeteo = 80 << 20      // 80 Mo (D-381)
 	ecartMaxHeuresMeteo   = 6 * time.Hour // entre deux heures du fichier
 )
 
@@ -178,7 +178,7 @@ func (f *ventFichier) ventAu(lat, lon float64, t time.Time) (ventPrevu, bool) {
 
 const msEnNoeuds = 3600.0 / 1852
 
-// Vent des fichiers lus, gardé en mémoire (lire un fichier de 20 Mo prend
+// Vent des fichiers lus, gardé en mémoire (lire un fichier de 80 Mo prend
 // du temps) ; les plus anciens sortent au-delà de 4.
 var cacheVentsFichiers = struct {
 	sync.Mutex

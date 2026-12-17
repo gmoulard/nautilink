@@ -301,9 +301,17 @@ class DessinPolaire extends StatelessWidget {
     super.key,
     required this.polaire,
     required this.forcesNavigation,
+    this.echelleFixe,
+    this.trainee = const [],
+    this.moment,
+    this.horloge,
   });
   final DonneesPolaire polaire;
   final bool forcesNavigation;
+  final double? echelleFixe;
+  final List<PointTrace> trainee;
+  final PointTrace? moment;
+  final String? horloge;
 
   @override
   Widget build(BuildContext context) {
@@ -338,11 +346,19 @@ class DessinPolaire extends StatelessWidget {
               ? rougeNuit.withValues(alpha: 0.35)
               : texte.withValues(alpha: 0.18),
           nuit: nuit,
+          echelleFixe: echelleFixe,
+          trainee: trainee,
+          moment: moment,
+          horloge: horloge,
         ),
       ),
     );
   }
 }
+
+/// Point posé sur la polaire en direct (RG-NAV-59) : traînée et point du
+/// moment ; [age] de 0 (maintenant) à 1 (il y a 10 minutes).
+typedef PointTrace = ({double angle, double valeur, bool tribord, double age});
 
 typedef TextesPolaire = ({
   String ventReel,
@@ -361,8 +377,19 @@ class PeintrePolaire extends CustomPainter {
     required this.trait,
     required this.nuit,
     this.police = const TextStyle(),
+    this.echelleFixe,
+    this.trainee = const [],
+    this.moment,
+    this.horloge,
   });
   final DonneesPolaire polaire;
+
+  /// Polaire en direct (RG-NAV-59) : échelle gardée pendant l'animation,
+  /// points des 10 dernières minutes, point du moment en rouge, heure.
+  final double? echelleFixe;
+  final List<PointTrace> trainee;
+  final PointTrace? moment;
+  final String? horloge;
 
   /// Police du thème de l'application.
   final TextStyle police;
@@ -379,7 +406,7 @@ class PeintrePolaire extends CustomPainter {
     final cote = size.shortestSide;
     final centre = size.center(Offset.zero) + Offset(0, cote * 0.02);
     final rayon = cote * 0.32;
-    final plusGrand = polaire.maximum;
+    final plusGrand = max(polaire.maximum, echelleFixe ?? 0);
     if (plusGrand <= 0) return;
     final pas = pasGraduation(plusGrand, polaire.pourcentage);
     final echelle = pas * (plusGrand / pas).ceil();
@@ -484,6 +511,49 @@ class PeintrePolaire extends CustomPainter {
         }
       }
     }
+
+    // Polaire en direct : traînée, plus pâle avec l'âge, puis le point du
+    // moment (RG-NAV-59).
+    final encre = nuit ? rougeNuit : texte;
+    for (final p in trainee) {
+      canvas.drawCircle(
+        xy(p.angle, p.valeur, p.tribord),
+        4,
+        Paint()..color = encre.withValues(alpha: 0.1 + 0.7 * (1 - p.age)),
+      );
+    }
+    if (moment case final m?) {
+      final o = xy(m.angle, m.valeur, m.tribord);
+      final rouge = nuit ? rougeNuit : const Color(0xFFEC4647);
+      canvas.drawCircle(o, 12, Paint()..color = rouge.withValues(alpha: 0.25));
+      canvas.drawCircle(o, 6, Paint()..color = rouge);
+      canvas.drawCircle(
+        o,
+        6,
+        Paint()
+          ..color = nuit ? Colors.black : Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+    if (horloge case final h?) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: h,
+          style: police.copyWith(
+            color: texte,
+            fontSize: taille * 2,
+            fontWeight: FontWeight.bold,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(
+        canvas,
+        Offset(size.width - tp.width - 2, size.height - tp.height - 2),
+      );
+    }
   }
 
   @override
@@ -491,7 +561,11 @@ class PeintrePolaire extends CustomPainter {
       old.polaire != polaire ||
       old.forcesNavigation != forcesNavigation ||
       old.texte != texte ||
-      old.nuit != nuit;
+      old.nuit != nuit ||
+      old.echelleFixe != echelleFixe ||
+      old.trainee != trainee ||
+      old.moment != moment ||
+      old.horloge != horloge;
 }
 
 /// Suites de cases consécutives qui ont une valeur.

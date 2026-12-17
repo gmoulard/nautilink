@@ -44,6 +44,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.33**: Vent de Météo-France à chaque position, affiché pendant la navigation (2026-12-17, D-373).
 - [x] **TODO-1.34**: Polaire des vitesses précisée (deux côtés, % du vent, polaire de chaque navigation, moteur, voilure, vent saisi, export « Polaire ») et fréquence des positions automatiques de nouveau réglable (2026-12-17, D-372).
 - [x] **TODO-1.35**: Fichier météo GRIB2 importé (2026-12-17, [D-377](../07-decisions.md#d-377) ; réglages techniques : [Q-112](../06-questions-ouvertes.md#q-112)).
+- [x] **TODO-1.36**: Écran « Polaire en direct » avec traînée et rejeu, partout (2026-12-17, [D-380](../07-decisions.md#d-380)) ; fichier météo de 80 Mo au plus (2026-12-17, [D-381](../07-decisions.md#d-381) ; reste de [Q-112](../06-questions-ouvertes.md#q-112) ouvert).
 - [x] **TODO-1.14**: Prix et paiement de l'abonnement : 15 € payés une seule fois pour 10 ans (2026-11-25, D-94).
 
 ## 2. Études techniques

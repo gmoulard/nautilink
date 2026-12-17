@@ -46,12 +46,12 @@ func nomFichierMeteo(nom string) string {
 	return nom
 }
 
-// lireFichierMeteo : contenu d'un envoi, 20 Mo au plus.
+// lireFichierMeteo : contenu d'un envoi, 80 Mo au plus.
 func lireFichierMeteo(r io.Reader) ([]byte, error) {
 	b, err := io.ReadAll(io.LimitReader(r, tailleMaxFichierMeteo+1))
 	var trop *http.MaxBytesError
 	if errors.As(err, &trop) || len(b) > tailleMaxFichierMeteo {
-		return nil, &erreurAPI{http.StatusRequestEntityTooLarge, "invalide", "Fichier météo trop gros (20 Mo au plus).", 0}
+		return nil, &erreurAPI{http.StatusRequestEntityTooLarge, "invalide", "Fichier météo trop gros (80 Mo au plus).", 0}
 	}
 	if err != nil {
 		return nil, errInvalide("Fichier illisible.")

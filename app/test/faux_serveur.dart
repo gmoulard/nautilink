@@ -152,6 +152,10 @@ class FauxServeurNautiLink {
   final polairesDemandees = <Map<String, String>>[];
   bool polaireVide = false;
 
+  /// Points de « Polaire en direct » (RG-NAV-59), schéma `PointsPolaire`.
+  List<Map<String, Object?>> pointsPolaire = [];
+  DateTime? finPointsPolaire;
+
   /// Fichiers météo reçus (RG-NAV-57) : description et contenu, par
   /// identifiant ; noms reçus avec `?nom=`.
   final fichiersMeteo = <String, (Map<String, Object?>, List<int>)>{};
@@ -462,6 +466,15 @@ class FauxServeurNautiLink {
               ? erreur(404, 'introuvable', 'Introuvable.')
               : reponse(204);
       }
+    }
+    if (r.method == 'GET' &&
+        RegExp(r'^/v1/navigations/[^/]+/polaire/points$').hasMatch(chemin)) {
+      return reponse(200, {
+        'debut': pointsPolaire.firstOrNull?['heure'] ?? '2026-12-17T09:00:00Z',
+        'fin': finPointsPolaire?.toUtc().toIso8601String(),
+        'enCours': finPointsPolaire == null,
+        'points': pointsPolaire,
+      });
     }
     // Polaire des vitesses (RG-NAV-52, D-372) : questions reçues gardées.
     if (r.method == 'GET' &&

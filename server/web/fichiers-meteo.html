@@ -9,7 +9,7 @@
 </head>
 <body class="cadre-polaire">
 {{with .D}}
-<p class="aide">{{t "Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (20 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s'affiche pendant la navigation."}}</p>
+<p class="aide">{{t "Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (80 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s'affiche pendant la navigation."}}</p>
 {{if .Erreur}}<p class="erreur" role="alert">{{.Erreur}}</p>{{end}}
 {{if .Importe}}<p class="succes" role="status">{{t "Fichier météo importé."}}</p>{{end}}
 <form class="import-meteo" method="post" action="{{.Action}}" enctype="multipart/form-data">

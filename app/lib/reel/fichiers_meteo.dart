@@ -117,7 +117,7 @@ class FichiersMeteo extends ChangeNotifier {
   static const _cle = 'fichiers_meteo';
 
   /// Taille la plus grande d'un fichier (Q-112).
-  static const tailleMax = 20 << 20;
+  static const tailleMax = 80 << 20; // D-381
 
   List<FichierMeteo>? _fichiers;
   final _lus = <String, VentFichier>{};
@@ -170,7 +170,7 @@ class FichiersMeteo extends ChangeNotifier {
   ) async {
     if (octets.length > tailleMax) {
       throw const ErreurFichierMeteo(
-        'Fichier météo trop gros (20 Mo au plus).',
+        'Fichier météo trop gros (80 Mo au plus).',
       );
     }
     final v = await lireVent(octets);

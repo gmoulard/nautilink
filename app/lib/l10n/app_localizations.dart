@@ -3873,6 +3873,42 @@ abstract class AppLocalizations {
   /// **'Pas encore assez de points pour la polaire.'**
   String get polarEmpty;
 
+  /// No description provided for @livePolar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire en direct'**
+  String get livePolar;
+
+  /// No description provided for @replay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejouer'**
+  String get replay;
+
+  /// No description provided for @replayPolar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejouer la polaire'**
+  String get replayPolar;
+
+  /// No description provided for @livePolarHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'La polaire se met à jour toutes les 5 secondes avec le GPS du téléphone, même sans réseau. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent.'**
+  String get livePolarHelp;
+
+  /// No description provided for @replayPolarHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Rejouer » montre comment la polaire s\'est construite.'**
+  String get replayPolarHelp;
+
+  /// No description provided for @polarPoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} points.'**
+  String polarPoints(int count);
+
   /// No description provided for @polarUnavailable.
   ///
   /// In fr, this message translates to:
@@ -3966,7 +4002,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherFilesHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (20 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.'**
+  /// **'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (80 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.'**
   String get weatherFilesHelp;
 
   /// No description provided for @weatherFileImported.
@@ -3996,7 +4032,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherFileTooBig.
   ///
   /// In fr, this message translates to:
-  /// **'Fichier météo trop gros (20 Mo au plus).'**
+  /// **'Fichier météo trop gros (80 Mo au plus).'**
   String get weatherFileTooBig;
 
   /// No description provided for @noWeatherFile.

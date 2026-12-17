@@ -33,9 +33,16 @@ class VitesseCapScreen extends StatefulWidget {
     required this.positions,
     this.unite = UniteVitesse.noeuds,
     this.ecranAllume = garderEcranAllume,
+    this.lissage = Lissage.reactif,
+    this.surLissage,
   });
 
   final SourcePosition positions;
+
+  /// Lissage à l'ouverture, et choix à garder : le même pour « Polaire en
+  /// direct » (RG-NAV-44, RG-NAV-59).
+  final Lissage lissage;
+  final void Function(Lissage)? surLissage;
 
   /// Unité de la vitesse affichée (RG-NAV-47).
   final UniteVitesse unite;
@@ -81,7 +88,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   _Page _page = _Page.deux;
   Timer? _horloge;
   bool get _nuit => modeNuit.value;
-  Lissage _lissage = Lissage.reactif;
+  late Lissage _lissage = widget.lissage;
 
   void _changerNuit() => setState(() {});
 
@@ -162,9 +169,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
 
     String routeDe(FiltreVitesseRoute f) {
       final r = f.valeurA(maintenant).routeDegres;
-      return r == null
-          ? '—'
-          : (r.round() % 360).toString().padLeft(3, '0');
+      return r == null ? '—' : (r.round() % 360).toString().padLeft(3, '0');
     }
 
     // Étiquette, filtre, suffixe des clés, historiques de la vitesse et de
@@ -174,9 +179,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       Lissage.reactif => [
         ('', _reactif, '', _histReactif, _routesReactif, false),
       ],
-      Lissage.stable => [
-        ('', _stable, '', _histStable, _routesStable, false),
-      ],
+      Lissage.stable => [('', _stable, '', _histStable, _routesStable, false)],
       Lissage.mixte => [
         (
           l.smoothingReactive,
@@ -372,18 +375,19 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                       side: _nuit ? const BorderSide(color: rougeNuit) : null,
                       minimumSize: const Size(0, 56),
                     ),
-                    onPressed: () => setState(
-                      () => _lissage = Lissage
-                          .values[(_lissage.index + 1) % Lissage.values.length],
-                    ),
-                    child: Text(
-                      switch (_lissage) {
-                        Lissage.reactif => l.smoothingReactive,
-                        Lissage.stable => l.smoothingStable,
-                        Lissage.mixte => l.smoothingMixed,
-                      },
-                      style: texteBouton,
-                    ),
+                    onPressed: () {
+                      setState(
+                        () => _lissage =
+                            Lissage.values[(_lissage.index + 1) %
+                                Lissage.values.length],
+                      );
+                      widget.surLissage?.call(_lissage);
+                    },
+                    child: Text(switch (_lissage) {
+                      Lissage.reactif => l.smoothingReactive,
+                      Lissage.stable => l.smoothingStable,
+                      Lissage.mixte => l.smoothingMixed,
+                    }, style: texteBouton),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -422,7 +426,15 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
 
 /// Lissage affiché par « Vitesse & cap » : l'un des deux, ou les deux côte
 /// à côte (« Mixte », D-329).
-enum Lissage { reactif, stable, mixte }
+enum Lissage {
+  reactif,
+  stable,
+  mixte;
+
+  /// Lissage gardé sur le téléphone ; inconnu : « Réactif ».
+  static Lissage depuisCode(String? code) =>
+      values.where((l) => l.name == code).firstOrNull ?? reactif;
+}
 
 /// Style des gros chiffres, réduits ensuite pour tenir dans leur place.
 const _styleChiffre = TextStyle(
