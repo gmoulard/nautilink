@@ -13,6 +13,7 @@ type donneesParametres struct {
 	FondPerso  bool             // fond d'écran personnel posé (RG-PRM-08)
 	Sites      []siteMeteo      // site ouvert par « Météo » (RG-NAV-45, D-346)
 	Frequences []choixFrequence // fréquence par défaut (RG-PRM-12)
+	Trous      bool             // « Contribuer à la carte des trous de réseau » (RG-PRM-11)
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».
@@ -45,6 +46,11 @@ func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session,
 		return err
 	}
 	donnees := donneesParametres{P: p, FondPerso: d.FondPerso, Frequences: choixFrequences(d.langue())}
+	if pr, err := a.profil(r.Context(), s.utilisateur); err == nil {
+		donnees.Trous = pr.ContribuerTrousReseau
+	} else {
+		return err
+	}
 	if donnees.Sites, err = a.sitesMeteo(r.Context(), s.utilisateur, nil); err != nil {
 		return err
 	}
@@ -63,7 +69,11 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 		if fs, err := strconv.Atoi(r.FormValue("frequenceSecondes")); err == nil {
 			f["frequenceSecondes"] = enJSON(fs)
 		}
-		if _, err := a.modifierParametres(r.Context(), s.utilisateur, f); err != nil {
+		_, err := a.modifierParametres(r.Context(), s.utilisateur, f)
+		if err == nil { // RG-PRM-11 : réglage du compte
+			_, err = a.modifierProfil(r.Context(), s.utilisateur, champs{"contribuerTrousReseau": enJSON(r.FormValue("contribuerTrousReseau") != "")})
+		}
+		if err != nil {
 			if d.Erreur, err = messageErreur(err); err != nil {
 				return err
 			}
