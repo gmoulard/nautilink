@@ -4095,6 +4095,12 @@ abstract class AppLocalizations {
   /// **'Vent prévu (GRIB) : {vitesse} nœuds du {direction}° à {heure}'**
   String forecastWindGrib(String vitesse, String direction, String heure);
 
+  /// No description provided for @forecastWavesGrib.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vagues prévues (GRIB) : {m} m'**
+  String forecastWavesGrib(String m);
+
   /// No description provided for @latestWind.
   ///
   /// In fr, this message translates to:

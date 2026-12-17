@@ -2369,6 +2369,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String forecastWavesGrib(String m) {
+    return 'Vagues prévues (GRIB) : $m m';
+  }
+
+  @override
   String latestWind(String wind, String cardinal, String time, String source) {
     return 'Dernier vent reçu : $wind ($cardinal), prévision de $time — $source';
   }

@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.130 | 0.2.45 | 0.6.30 | 0.0.44 | Hauteur significative des vagues lue dans le fichier météo GRIB2 (10.0.3) et ligne « Vagues prévues (GRIB) » sous le vent prévu, sur l'Application web et l'application mobile ([RG-NAV-61](02-regles-metier.md#rg-nav-61), [RG-NAV-62](02-regles-metier.md#rg-nav-62), [D-390](07-decisions.md#d-390)). |
 | 2026-12-17 | 0.2.129 | 0.2.45 | 0.6.29 | 0.0.44 | Champ `operateur` de l'appareil, couverture au point et dans un rayon, dalles servies d'après les grilles de `NAUTILINK_COUVERTURE` ([RG-PRM-10](02-regles-metier.md#rg-prm-10), [RG-NAV-58](02-regles-metier.md#rg-nav-58)). |
 | 2026-12-17 | 0.2.128 | 0.2.44 | 0.6.29 | 0.0.44 | Positions reçues plus de 10 minutes après leur acquisition marquées `enRetard` dans l'API ([RG-NAV-59](02-regles-metier.md#rg-nav-59)). |
 | 2026-12-17 | 0.2.127 | 0.2.43 | 0.6.29 | 0.0.44 | Dernier vent de Météo-France reçu affiché sur la page de la navigation en cours de l'Application web, pour le navigateur et ses amis, mis à jour en direct, textes dans les cinq langues ([RG-NAV-56](02-regles-metier.md#rg-nav-56), [D-373](07-decisions.md#d-373)). |

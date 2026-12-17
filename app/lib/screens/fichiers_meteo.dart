@@ -184,13 +184,25 @@ class LigneVentGrib extends StatelessWidget {
         if (v == null) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            l.forecastWindGrib(
-              v.vitesseNoeuds.round().toString(),
-              (v.directionDegres.round() % 360).toString().padLeft(3, '0'),
-              fmtTime(v.heure.toLocal()),
-            ),
-            key: const Key('vent-grib'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.forecastWindGrib(
+                  v.vitesseNoeuds.round().toString(),
+                  (v.directionDegres.round() % 360).toString().padLeft(3, '0'),
+                  fmtTime(v.heure.toLocal()),
+                ),
+                key: const Key('vent-grib'),
+              ),
+              if (v.hauteurVaguesM != null)
+                Text(
+                  l.forecastWavesGrib(
+                    v.hauteurVaguesM!.toStringAsFixed(1).replaceAll('.', ','),
+                  ),
+                  key: const Key('vagues-grib'),
+                ),
+            ],
           ),
         );
       },

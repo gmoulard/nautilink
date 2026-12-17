@@ -465,8 +465,17 @@ List<int> _decoderAec(
 
 /// Vent prévu par un fichier en un point et à une heure (RG-NAV-62).
 class VentPrevu {
-  const VentPrevu(this.vitesseNoeuds, this.directionDegres, this.heure);
+  const VentPrevu(
+    this.vitesseNoeuds,
+    this.directionDegres,
+    this.heure, [
+    this.hauteurVaguesM,
+  ]);
   final double vitesseNoeuds;
+
+  /// Hauteur significative des vagues en mètres ; null si le fichier n'en
+  /// contient pas (D-390).
+  final double? hauteurVaguesM;
   final double directionDegres;
 
   /// Heure du fichier la plus proche.
@@ -483,6 +492,7 @@ class _PasVent {
 class VentFichier {
   VentFichier._(this._pas);
   final List<_PasVent> _pas;
+  final List<ChampGrib> _vagues = [];
   DateTime? reference;
   double latMin = 90, latMax = -90, lonMin = 360, lonMax = -360;
 
@@ -501,7 +511,8 @@ class VentFichier {
       // température, pluie, rafales, etc.
       champs = lireGrib2(
         b,
-        garder: (d, c, n) => d == 0 && c == 2 && n >= 0 && n <= 3,
+        garder: (d, c, n) =>
+            (d == 0 && c == 2 && n >= 0 && n <= 3) || (d == 10 && c == 0 && n == 3),
       );
     } on _Illisible {
       throw ErreurFichierMeteo.pasGrib;
@@ -509,8 +520,16 @@ class VentFichier {
       throw ErreurFichierMeteo.pasGrib;
     }
     final parHeure = <DateTime, Map<int, ChampGrib>>{};
+    final vagues = <ChampGrib>[];
     for (final c in champs) {
       final h = c.heure;
+      if (c.discipline == 10 &&
+          c.categorie == 0 &&
+          c.parametre == 3 &&
+          h != null) {
+        vagues.add(c);
+        continue;
+      }
       if (c.discipline != 0 || c.categorie != 2 || h == null) continue;
       if (c.typeNiveau != 255 &&
           !(c.typeNiveau == 103 && (c.valeurNiveau - 10).abs() < 0.01)) {
@@ -551,6 +570,8 @@ class VentFichier {
     }
     if (f._pas.isEmpty) throw ErreurFichierMeteo.sansVent;
     f._pas.sort((a, b) => a.heure.compareTo(b.heure));
+    vagues.sort((a, b) => a.heure!.compareTo(b.heure!));
+    f._vagues.addAll(vagues);
     return f;
   }
 
@@ -615,6 +636,34 @@ class VentFichier {
       (math.sqrt(u * u + v * v) * msEnNoeuds * 10).round() / 10,
       dir.roundToDouble() % 360,
       proche,
+      _vaguesAu(lat, lon, t),
     );
+  }
+
+  /// Hauteur significative des vagues (m, au dixième) au point de grille le
+  /// plus proche, entre les deux heures qui entourent [t] ; null si le
+  /// fichier n'en a pas ou ne couvre pas ce point (D-390).
+  double? _vaguesAu(double lat, double lon, DateTime t) {
+    final i = _vagues.indexWhere((c) => !c.heure!.isBefore(t));
+    ChampGrib a, b;
+    if (i >= 0 && _vagues[i].heure!.isAtSameMomentAs(t)) {
+      a = b = _vagues[i];
+    } else if (i <= 0) {
+      return null;
+    } else {
+      a = _vagues[i - 1];
+      b = _vagues[i];
+      if (b.heure!.difference(a.heure!) > ecartMax) return null;
+    }
+    final h0 = a.valeurPres(lat, lon, 1);
+    final h1 = b.valeurPres(lat, lon, 1);
+    if (h0 == null || h1 == null) return null;
+    if (h0 < 0 || h1 < 0 || h0 > 100 || h1 > 100) return null;
+    var x = 0.0;
+    final d = b.heure!.difference(a.heure!);
+    if (d > Duration.zero) {
+      x = t.difference(a.heure!).inMicroseconds / d.inMicroseconds;
+    }
+    return ((h0 + (h1 - h0) * x) * 10).round() / 10;
   }
 }
