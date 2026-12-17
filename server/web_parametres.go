@@ -9,11 +9,10 @@ import (
 // téléphone (RG-PRM-01).
 
 type donneesParametres struct {
-	P          parametresJSON
-	FondPerso  bool             // fond d'écran personnel posé (RG-PRM-08)
-	Sites      []siteMeteo      // site ouvert par « Météo » (RG-NAV-45, D-346)
-	Frequences []choixFrequence // fréquence par défaut (RG-PRM-12)
-	Trous      bool             // « Contribuer à la carte des trous de réseau » (RG-PRM-11)
+	P         parametresJSON
+	FondPerso bool        // fond d'écran personnel posé (RG-PRM-08)
+	Sites     []siteMeteo // site ouvert par « Météo » (RG-NAV-45, D-346)
+	Trous     bool        // « Contribuer à la carte des trous de réseau » (RG-PRM-11)
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».
@@ -45,7 +44,7 @@ func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session,
 	if err != nil {
 		return err
 	}
-	donnees := donneesParametres{P: p, FondPerso: d.FondPerso, Frequences: choixFrequences(d.langue())}
+	donnees := donneesParametres{P: p, FondPerso: d.FondPerso}
 	if pr, err := a.profil(r.Context(), s.utilisateur); err == nil {
 		donnees.Trous = pr.ContribuerTrousReseau
 	} else {
@@ -66,9 +65,6 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 		f := formulaireEnChamps(r, map[string]string{"smsActifs": "case"})
 		f["smsParType"] = enJSON(formulaireEnChamps(r, map[string]string{"debut": "case",
 			"positionsManuelles": "case", "notes": "case", "photos": "case", "notesVocales": "case", "incidents": "case", "fin": "case"}))
-		if fs, err := strconv.Atoi(r.FormValue("frequenceSecondes")); err == nil {
-			f["frequenceSecondes"] = enJSON(fs)
-		}
 		_, err := a.modifierParametres(r.Context(), s.utilisateur, f)
 		if err == nil { // RG-PRM-11 : réglage du compte
 			_, err = a.modifierProfil(r.Context(), s.utilisateur, champs{"contribuerTrousReseau": enJSON(r.FormValue("contribuerTrousReseau") != "")})

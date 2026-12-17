@@ -130,7 +130,7 @@ class HistoriqueVitesse {
 }
 
 /// Routes filtrées des [dureeRoute] dernières minutes, pour la courbe de cap
-/// derrière la boussole en pleine page (RG-NAV-44, D-368). Les routes sont
+/// derrière la boussole (RG-NAV-44, D-368). Les routes sont
 /// déroulées : en passant par le nord, 359° est suivi de 361° et non de 1°,
 /// et la courbe ne traverse pas tout le graphe.
 class HistoriqueRoute extends HistoriqueVitesse {
@@ -143,10 +143,16 @@ class HistoriqueRoute extends HistoriqueVitesse {
 
   /// Ajoute la route [degres] (0 à 360) vue à l'heure [heure].
   void ajouterRoute(DateTime heure, double degres) {
-    final d = _derniere;
-    final r = d == null ? degres : d + (degres - d + 180) % 360 - 180;
+    final r = deroulee(degres);
     _derniere = r;
     ajouter(heure, r);
+  }
+
+  /// Route [degres] (0 à 360) déroulée au plus près de la dernière ajoutée,
+  /// sans l'ajouter : pour placer les barres de la route (D-368).
+  double deroulee(double degres) {
+    final d = _derniere;
+    return d == null ? degres : d + (degres - d + 180) % 360 - 180;
   }
 }
 

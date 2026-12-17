@@ -258,6 +258,8 @@ void main() {
       'Paramètres',
       'Offre et abonnement',
       'Alertes SOS',
+      // Carte publique de la couverture du réseau mobile (D-408).
+      'Couverture réseau',
       'Assistance',
     ]) {
       expect(find.text(m), findsOneWidget);

@@ -57,9 +57,42 @@ func init() {
 			anglais[fr] = en
 		}
 	}
+	// Carte publique « Couverture réseau » (RG-NAV-64, D-408).
+	anglais["Couverture réseau"] = "Network coverage"
+	anglais["Cartes de couverture de l'Arcep par opérateur, et trous de réseau vécus par les utilisateurs de NautiLink et de Roadlink."] = "Arcep coverage maps by operator, and network gaps experienced by NautiLink and Roadlink users."
+	anglais["Faites glisser la carte pour la déplacer ; + et − pour zoomer."] = "Drag the map to move it; + and − to zoom."
+	anglais["La carte a besoin de JavaScript."] = "The map needs JavaScript."
+	anglais["Zoomer"] = "Zoom in"
+	anglais["Dézoomer"] = "Zoom out"
+	anglais["Ma position"] = "My position"
+	anglais["Position indisponible."] = "Position unavailable."
+}
+
+// donneesCarteCouverture : page publique « Couverture réseau » (RG-NAV-64,
+// D-408), sans navigation : la carte se déplace, choix de l'opérateur, de
+// l'usage et des trous de réseau vécus.
+type donneesCarteCouverture struct {
+	Choix choixCouverture
 }
 
 func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
+	// Carte publique (RG-NAV-64, D-408), ouverte par le menu de l'Application
+	// web et des applications mobiles NautiLink et Roadlink, avec ou sans
+	// compte. Opérateur : Orange au départ (D-391) ; dalles des routes
+	// publiques …/couverture/… (couverture.go, couverture_trous.go).
+	mux.HandleFunc("GET "+c+"/couverture", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		ch := choixCouverture{Operateur: reseauParDefaut(""), Usage: usageInternet, Trous: true}
+		if a.couv != nil {
+			ch.Trimestre = a.couv.trimestre
+		}
+		for _, r := range reseauxCouverture {
+			ch.Operateurs = append(ch.Operateurs, choixOperateur{ID: r, Nom: nomsReseaux[r]})
+		}
+		d.Titre, d.D = "Couverture du réseau mobile", donneesCarteCouverture{ch}
+		origineSeulement(w)
+		a.rendre(w, "couverture-carte.html", d)
+		return nil
+	}))
 	mux.HandleFunc("GET "+c+"/navigations/{id}/couverture", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
 		if err != nil {

@@ -819,6 +819,10 @@ var migrations = []string{
 		comptes integer NOT NULL,
 		PRIMARY KEY (ligne, colonne)
 	);`,
+	// 60 — fréquence par défaut des positions : 5 minutes pour tous, plus de
+	// choix dans « Paramètres » (RG-PRM-12, D-409).
+	`UPDATE parametres SET frequence_secondes_defaut = NULL, version = version + 1, modifie_le = now()
+		WHERE frequence_secondes_defaut IS NOT NULL;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

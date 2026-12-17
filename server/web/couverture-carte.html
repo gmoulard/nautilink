@@ -1,0 +1,35 @@
+{{template "haut" .}}
+{{/* « Couverture réseau » (RG-NAV-64, D-408) : carte publique de la
+   couverture de l'Arcep par opérateur et des trous de réseau vécus,
+   déplaçable (static/couverture.js). */}}
+{{with .D}}
+<h1>{{t "Couverture du réseau mobile"}}</h1>
+<p class="aide">{{t "Cartes de couverture de l'Arcep par opérateur, et trous de réseau vécus par les utilisateurs de NautiLink et de Roadlink."}}</p>
+<section class="carte" aria-labelledby="titre-couverture">
+<h2 id="titre-couverture">{{t "Carte de couverture"}}</h2>
+<form class="choix-couverture" id="choix-couverture">
+  <div><label for="operateur">{{t "Opérateur"}}</label>
+  <select id="operateur" name="operateur">
+    <option value="">{{t "Aucun opérateur"}}</option>
+    {{range .Choix.Operateurs}}<option value="{{.ID}}"{{if eq .ID $.D.Choix.Operateur}} selected{{end}}>{{.Nom}}</option>{{end}}
+  </select></div>
+  <div><label for="usage">{{t "Usage"}}</label>
+  <select id="usage" name="usage">
+    <option value="internet" selected>{{t "Internet"}}</option>
+    <option value="sms">{{t "Appels et SMS"}}</option>
+  </select></div>
+  <label class="case"><input type="checkbox" id="trous" name="trous" value="1" checked><span>{{t "Trous de réseau vécus"}}</span></label>
+  <button type="button" class="secondaire" id="ma-position">{{t "Ma position"}}</button>
+</form>
+<div class="carte-couverture" id="carte-couverture" data-base="{{$.Base}}" data-latitude="46.6" data-longitude="2.4" data-zoom="6"
+  data-zoomer="{{t "Zoomer"}}" data-dezoomer="{{t "Dézoomer"}}" data-sans-position="{{t "Position indisponible."}}"
+  role="region" aria-label="{{t "Carte de couverture"}}"><noscript><p class="aide">{{t "La carte a besoin de JavaScript."}}</p></noscript></div>
+<p class="aide">{{t "Faites glisser la carte pour la déplacer ; + et − pour zoomer."}}</p>
+<p class="aide legende"><span id="legende-couverture"><span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : zone inconnue de l'Arcep"}}</span><span id="legende-trous"> · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}</span></p>
+<p class="aide source">{{if .Choix.Trimestre}}{{t "Source : Arcep, Mon réseau mobile, %s" .Choix.Trimestre}}{{else}}{{t "Source : Arcep, Mon réseau mobile"}}{{end}} · <a href="https://monreseaumobile.arcep.fr">{{t "Mon réseau mobile"}}</a></p>
+<p class="aide">{{t "Carte théorique de l'Arcep, qui ne garantit rien."}}</p>
+<p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
+</section>
+<script src="{{$.Base}}/static/couverture.js"></script>
+{{end}}
+{{template "bas" .}}

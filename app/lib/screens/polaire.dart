@@ -407,7 +407,18 @@ class PeintrePolaire extends CustomPainter {
     final centre = size.center(Offset.zero) + Offset(0, cote * 0.02);
     final rayon = cote * 0.32;
     final plusGrand = max(polaire.maximum, echelleFixe ?? 0);
-    if (plusGrand <= 0) return;
+    if (plusGrand <= 0) {
+      // Sans point : le cercle seul, comme sur l'Application web.
+      canvas.drawCircle(
+        centre,
+        rayon,
+        Paint()
+          ..color = trait
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+      return;
+    }
     final pas = pasGraduation(plusGrand, polaire.pourcentage);
     final echelle = pas * (plusGrand / pas).ceil();
     double r(double v) => v / echelle * rayon;

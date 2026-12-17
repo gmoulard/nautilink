@@ -236,6 +236,21 @@ void main() {
     expect(barreVitesse.longueur, barreGps.longueur * 2);
     expect(find.text('GPS 6,2'), findsOneWidget);
     expect(find.text('Vitesse 6,2'), findsOneWidget);
+
+    // Courbe de cap derrière la boussole avec les deux moitiés aussi, avec
+    // les mêmes barres « GPS » et « Route » et leur légende (D-368).
+    expect(find.byType(GrapheRoute), findsOneWidget);
+    final barresRoute = tester
+        .widget<GrapheRoute>(find.byType(GrapheRoute))
+        .barres;
+    expect(barresRoute, hasLength(2));
+    expect(barresRoute.singleWhere((b) => b.gps).degres, closeTo(7, 0.001));
+    expect(
+      barresRoute.singleWhere((b) => !b.gps).longueur,
+      barresRoute.singleWhere((b) => b.gps).longueur * 2,
+    );
+    expect(find.text('GPS 007'), findsOneWidget);
+    expect(find.text('Route 007'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('6,2')).style?.fontWeight,
       FontWeight.bold,
@@ -249,7 +264,7 @@ void main() {
     expect(find.byType(Boussole), findsNothing);
     await tester.tap(find.byKey(const Key('moitie-vitesse')));
     await tester.pump();
-    expect(find.byType(GrapheRoute), findsNothing);
+    expect(find.byType(GrapheRoute), findsOneWidget);
     await tester.tap(find.byKey(const Key('moitie-route')));
     await tester.pump();
     expect(find.byType(GrapheVitesse), findsNothing);

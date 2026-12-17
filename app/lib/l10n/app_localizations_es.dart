@@ -230,6 +230,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuAssistance => 'Ayuda';
 
   @override
+  String get menuCoverage => 'Cobertura de red';
+
+  @override
   String get contactAdd => 'Añadir un contacto';
 
   @override

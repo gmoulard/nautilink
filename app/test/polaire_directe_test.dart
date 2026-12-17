@@ -207,6 +207,8 @@ void main() {
         );
         await tester.pump();
         expect(find.byKey(const Key('polaire-direct-vide')), findsOneWidget);
+        // D-407 : le cercle de la polaire est dessiné même sans point.
+        expect(find.byKey(const Key('polaire-direct')), findsOneWidget);
         // D-387 : « Moteur », « Voilure », « Vent » dans cet écran.
         for (final k in ['bord-moteur', 'bord-voilure', 'bord-vent']) {
           expect(find.byKey(Key(k)), findsOneWidget);

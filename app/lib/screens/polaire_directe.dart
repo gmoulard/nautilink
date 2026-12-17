@@ -322,26 +322,31 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
               ],
             ),
             const SizedBox(height: 8),
-            if (polaire.courbes.isEmpty && trainee.isEmpty && moment == null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 48),
-                child: Text(
-                  l.polarEmpty,
-                  key: const Key('polaire-direct-vide'),
-                  textAlign: TextAlign.center,
-                  style: petit,
+            // Sans point, le cercle de la polaire reste dessiné, avec le
+            // texte au centre, comme sur l'Application web.
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                DessinPolaire(
+                  key: const Key('polaire-direct'),
+                  polaire: polaire,
+                  forcesNavigation: false,
+                  echelleFixe: echelle,
+                  trainee: trainee,
+                  moment: moment == null ? null : trace(moment),
+                  horloge: fmtTime(t),
                 ),
-              )
-            else
-              DessinPolaire(
-                key: const Key('polaire-direct'),
-                polaire: polaire,
-                forcesNavigation: false,
-                echelleFixe: echelle,
-                trainee: trainee,
-                moment: moment == null ? null : trace(moment),
-                horloge: fmtTime(t),
-              ),
+                if (polaire.courbes.isEmpty &&
+                    trainee.isEmpty &&
+                    moment == null)
+                  Text(
+                    l.polarEmpty,
+                    key: const Key('polaire-direct-vide'),
+                    textAlign: TextAlign.center,
+                    style: petit,
+                  ),
+              ],
+            ),
             // D-387 : « Moteur », « Voilure », « Vent » (RG-NAV-53), sous la
             // polaire, pour le navigateur de la navigation en cours.
             if (e.enCours)

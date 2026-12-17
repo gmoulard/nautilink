@@ -102,9 +102,11 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 	non := false
 	p.PhotoEnMms = &non
 	if errors.Is(err, pgx.ErrNoRows) {
-		p.FrequenceSecondes = frequenceSecondesParDefaut
 		err = nil
 	}
+	// Fréquence par défaut : 5 minutes pour tous, plus de choix dans
+	// « Paramètres » (RG-PRM-12, D-409).
+	p.FrequenceSecondes = frequenceSecondesParDefaut
 	if err != nil {
 		return p, err
 	}
@@ -154,17 +156,12 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 		}
 	}
 	// frequenceParDefaut, en minutes, d'une ancienne application : ignorée
-	// (D-342) ; la fréquence se règle en secondes (RG-PRM-12, D-372).
+	// (D-342). frequenceSecondes d'une application d'avant D-409 : ignorée
+	// aussi, la fréquence par défaut est 5 minutes pour tous (RG-PRM-12) ;
+	// elle se change pour une navigation dans « Paramètres navigation ».
 	f := frequenceAutomatique
 	p.FrequenceParDefaut = &f
-	if c.a("frequenceSecondes") {
-		if err := c.lire("frequenceSecondes", &p.FrequenceSecondes); err != nil {
-			return p, err
-		}
-		if !frequenceSecondesValide(p.FrequenceSecondes) {
-			return p, errFrequence()
-		}
-	}
+	p.FrequenceSecondes = frequenceSecondesParDefaut
 	t := &p.SmsParType
 	if _, err := tx.Exec(ctx, `UPDATE parametres SET sms_actifs = $2, sms_debut = $3, sms_positions_automatiques = $4,
 		sms_positions_manuelles = $5, sms_notes = $6, sms_photos = $7, sms_notes_vocales = $8, sms_fin = $9,

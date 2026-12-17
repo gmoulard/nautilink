@@ -24,11 +24,7 @@
   <label class="case"><input type="checkbox" name="fin" {{if oui .Fin}}checked{{end}}><span>{{t "Fin de navigation"}}</span></label>
   {{end}}
   <p class="aide">{{t "Les SMS SOS partent toujours, quels que soient ces réglages."}}</p>
-  <h2>{{t "Positions automatiques"}}</h2>
-  {{/* Fréquence par défaut (RG-PRM-12, D-372) */}}
-  <label for="frequence-defaut">{{t "Fréquence des positions"}}</label>
-  <select id="frequence-defaut" name="frequenceSecondes">{{$f := .FrequenceSecondes}}{{range $.D.Frequences}}<option value="{{.Secondes}}"{{if eq .Secondes $f}} selected{{end}}>{{.Libelle}}</option>{{end}}</select>
-  <p class="aide">{{t "Plus les positions sont rapprochées, plus la polaire des vitesses est précise, mais plus la batterie du téléphone s'use."}}</p>
+  {{/* Plus de fréquence par défaut : 5 minutes pour tous (RG-PRM-12, D-409). */}}
   <h2>{{t "Réseau mobile"}}</h2>
   {{/* RG-PRM-11, D-382 */}}
   <label class="case"><input type="checkbox" name="contribuerTrousReseau" {{if $.D.Trous}}checked{{end}}><span>{{t "Contribuer à la carte des trous de réseau"}}</span></label>

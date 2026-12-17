@@ -578,3 +578,13 @@ div.polaire svg { display: block; width: 100%; max-width: 760px; height: auto; m
 .pastille.limitee { background: #F2C14E; }
 .pastille.reseau-absent { background: #D62828; opacity: .6; }
 .choix-couverture { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+
+/* Carte publique « Couverture réseau » (RG-NAV-64, D-408) : dalles posées par static/couverture.js. */
+.carte-couverture { position: relative; overflow: hidden; height: 65vh; min-height: 320px; margin: 12px 0; border-radius: 8px; background: #dfe9f0; touch-action: none; cursor: grab; user-select: none; }
+.carte-couverture.glisse { cursor: grabbing; }
+.carte-couverture .dalles { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.carte-couverture .dalles img { position: absolute; max-width: none; pointer-events: none; }
+.carte-couverture .dalles img.couv { opacity: .7; }
+.carte-couverture .zoom { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; flex-direction: column; gap: 6px; }
+.carte-couverture .zoom button { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; line-height: 1; }
+.carte-couverture .ici { position: absolute; z-index: 1; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #D94343; border: 2px solid #fff; }

@@ -26,8 +26,10 @@ import 'vitesse_cap_dessins.dart';
 /// ramène à l'écran de navigation. Derrière la vitesse, son graphe depuis
 /// l'ouverture de l'écran (deux heures au plus) ; la route au centre d'une
 /// boussole fixe dont une pointe rouge montre la route (D-333). Toucher la
-/// vitesse ou la boussole l'affiche en pleine page, la courbe derrière ;
-/// toucher de nouveau ramène aux deux (D-368). L'écran
+/// vitesse ou la boussole l'affiche en pleine page ; toucher de nouveau
+/// ramène aux deux (D-368). Derrière la boussole, la courbe de la route des
+/// dix dernières minutes, avec les deux moitiés comme en pleine page, et
+/// les barres « GPS » et « Route » comme celles de la vitesse. L'écran
 /// reste allumé tant qu'il est ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
   const VitesseCapScreen({
@@ -152,6 +154,18 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     return m.metresParSeconde * 3600 / 1852;
   }
 
+  /// Route mesurée par le GPS, sans filtre ; vide si elle manque ou si elle
+  /// a plus de 15 s.
+  double? _routeGps(DateTime maintenant) {
+    final m = _gps;
+    if (m == null ||
+        m.degres < 0 ||
+        maintenant.difference(m.heure) > FiltreVitesseRoute.delaiPeremption) {
+      return null;
+    }
+    return m.degres % 360;
+  }
+
   void _toucher(_Page page) =>
       setState(() => _page = _page == page ? _Page.deux : page);
 
@@ -175,10 +189,11 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         vitesse(f.valeurA(maintenant).vitesseNoeuds);
     final gps = _vitesseGps(maintenant);
 
-    String routeDe(FiltreVitesseRoute f) {
-      final r = f.valeurA(maintenant).routeDegres;
-      return r == null ? '—' : (r.round() % 360).toString().padLeft(3, '0');
-    }
+    String route(double? r) =>
+        r == null ? '—' : (r.round() % 360).toString().padLeft(3, '0');
+    String routeDe(FiltreVitesseRoute f) =>
+        route(f.valeurA(maintenant).routeDegres);
+    final routeGps = _routeGps(maintenant);
 
     // Étiquette, filtre, suffixe des clés, historiques de la vitesse et de
     // la route, tracé du lissage « Stable » en « Mixte » (pointillé, pointe
@@ -223,6 +238,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       indication: _page == _Page.vitesse ? l.fullScreenClose : l.fullScreenOpen,
       onTap: () => _toucher(_Page.vitesse),
       pied: _Legende(
+        cle: 'legende',
         gps: 'GPS ${vitesse(gps)}',
         vitesse:
             '${l.speedLabel} '
@@ -282,7 +298,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
             (f.valeurA(maintenant).routeDegres, bordee),
         ],
         couleurs: couleurs,
-        transparente: pleineRoute,
+        transparente: true,
         chiffre: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -313,8 +329,11 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       nuit: _nuit,
       indication: pleineRoute ? l.fullScreenClose : l.fullScreenOpen,
       onTap: () => _toucher(_Page.route),
-      pied: pleineRoute
-          ? Text(
+      pied: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (pleineRoute)
+            Text(
               l.courseLastMinutes,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -322,30 +341,46 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                 fontSize: 14,
                 fontWeight: _nuit ? FontWeight.w400 : FontWeight.w600,
               ),
-            )
-          : null,
-      child: pleineRoute
-          ? Stack(
-              fit: StackFit.expand,
-              children: [
-                GrapheRoute(
-                  historiques: [
-                    for (final (_, _, _, _, r, pointille) in filtres)
-                      (r, pointille),
-                  ],
-                  maintenant: maintenant,
-                  couleurs: couleurs,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                    right: margeDroiteGraphe,
-                    bottom: margeBasGraphe,
-                  ),
-                  child: boussole,
-                ),
-              ],
-            )
-          : boussole,
+            ),
+          _Legende(
+            cle: 'legende-route',
+            gps: 'GPS ${route(routeGps)}',
+            vitesse:
+                '${l.courseLabel} '
+                '${[for (final (_, f, _, _, _, _) in filtres) routeDe(f)].join(' / ')}',
+            couleur: texte,
+            couleurs: couleurs,
+            nuit: _nuit,
+          ),
+        ],
+      ),
+      // Courbe de cap derrière la boussole, avec les deux moitiés comme en
+      // pleine page, et ses barres comme celles de la vitesse (D-368).
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          GrapheRoute(
+            historiques: [
+              for (final (_, _, _, _, r, pointille) in filtres) (r, pointille),
+            ],
+            maintenant: maintenant,
+            couleurs: couleurs,
+            barres: [
+              for (final (_, f, _, _, _, bordee) in filtres)
+                if (f.valeurA(maintenant).routeDegres case final r?)
+                  BarreRoute(r, bordee: bordee),
+              if (routeGps != null) BarreRoute(routeGps, gps: true),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              right: margeDroiteGraphe + BarreVitesse.longueurVitesse,
+              bottom: margeBasGraphe,
+            ),
+            child: boussole,
+          ),
+        ],
+      ),
     );
     final moities = [
       if (_page != _Page.route) Expanded(child: moitieVitesse),
@@ -523,20 +558,25 @@ class _Mesure extends StatelessWidget {
 
 /// Sous le graphe de la vitesse (D-368) : « GPS » et la vitesse mesurée,
 /// l'unité au milieu, « Vitesse » et la vitesse pondérée, chacune avec sa
-/// barre.
+/// barre ; de même sous la boussole, « GPS » et « Route », sans unité.
 class _Legende extends StatelessWidget {
   const _Legende({
+    required this.cle,
     required this.gps,
     required this.vitesse,
-    required this.unite,
+    this.unite,
     required this.couleur,
     required this.couleurs,
     required this.nuit,
   });
 
+  /// Début des clés des deux textes : `<cle>-gps`, `<cle>-vitesse`.
+  final String cle;
   final String gps;
   final String vitesse;
-  final String unite;
+
+  /// Unité écrite au milieu ; aucune pour la route.
+  final String? unite;
   final Color couleur;
   final CouleursVitesseCap couleurs;
   final bool nuit;
@@ -554,7 +594,7 @@ class _Legende extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               texte,
-              key: Key(estGps ? 'legende-gps' : 'legende-vitesse'),
+              key: Key(estGps ? '$cle-gps' : '$cle-vitesse'),
               style: TextStyle(
                 color: couleur,
                 fontSize: 14,
@@ -572,7 +612,7 @@ class _Legende extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text(
-            unite,
+            unite ?? '',
             style: TextStyle(
               color: couleur,
               fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,

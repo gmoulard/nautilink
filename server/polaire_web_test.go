@@ -35,7 +35,8 @@ func TestPolaireWeb(t *testing.T) {
 		t.Fatalf("voiles : %d %v", code, b["voiles"])
 	}
 
-	// Fréquence par défaut dans « Paramètres » (RG-PRM-12), reprise au démarrage web.
+	// Fréquence par défaut : 5 minutes pour tous, celle envoyée par un ancien
+	// formulaire est ignorée (RG-PRM-12, D-409) ; reprise au démarrage web.
 	if rec := web.envoyer("POST", "/nautilink/parametres", map[string]string{"frequenceSecondes": "60"}); rec.Code != 303 {
 		t.Fatalf("paramètres : %d %s", rec.Code, rec.Body.String())
 	}
@@ -46,11 +47,11 @@ func TestPolaireWeb(t *testing.T) {
 	}
 	page := strings.SplitN(rec.Header().Get("Location"), "?", 2)[0]
 	id := page[strings.LastIndex(page, "/")+1:]
-	if code, n := e.appel("GET", "/navigations/"+id, nav, nil); code != 200 || n["frequenceSecondes"] != 60.0 {
+	if code, n := e.appel("GET", "/navigations/"+id, nav, nil); code != 200 || n["frequenceSecondes"] != 300.0 {
 		t.Fatalf("fréquence au démarrage : %d %v", code, n["frequenceSecondes"])
 	}
 	corps := web.envoyer("GET", page, nil).Body.String()
-	for _, m := range []string{`data-frequence="60"`, `name="frequenceSecondes"`} {
+	for _, m := range []string{`data-frequence="300"`, `name="frequenceSecondes"`} {
 		if !strings.Contains(corps, m) {
 			t.Errorf("écran de navigation sans %q", m)
 		}

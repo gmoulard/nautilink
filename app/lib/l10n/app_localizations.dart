@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'Assistance'**
   String get menuAssistance;
 
+  /// No description provided for @menuCoverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couverture réseau'**
+  String get menuCoverage;
+
   /// No description provided for @contactAdd.
   ///
   /// In fr, this message translates to:

@@ -218,6 +218,15 @@ class HomeScreen extends StatelessWidget {
           depot.deconnecter();
           return;
         }
+        if (v == 'couverture') {
+          // Carte publique de la couverture du réseau mobile, ouverte dans
+          // le navigateur Internet (RG-NAV-64, D-408).
+          launchUrl(
+            Uri.parse(carteCouvertureUrl),
+            mode: LaunchMode.externalApplication,
+          );
+          return;
+        }
         if (v == 'connexion') {
           // Connexion à un compte existant, puis fusion ou mise de côté du
           // compte sans mot de passe (RG-CPT-22, RG-CPT-23, D-293).
@@ -249,6 +258,7 @@ class HomeScreen extends StatelessWidget {
           // enregistrées » (RG-IOS-05, RG-AND-09, D-234).
           entree('sos', Icons.warning_amber_rounded, l.menuSosHistory),
           // « Mon compte » est une rubrique de « Paramètres » (D-252).
+          entree('couverture', Icons.signal_cellular_alt, l.menuCoverage),
           entree('assistance', Icons.help_outline, l.menuAssistance),
           // Compte sans mot de passe : pas de déconnexion, qui le perdrait ;
           // « Se connecter » ouvre la connexion (RG-CPT-22, D-281, D-293).
@@ -691,6 +701,10 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
 /// Page d'une navigation sur l'Application web (`<chemin>/navigations/<id>`,
 /// TODO-6.2), sur le domaine de l'Application web (D-237).
 String voyagePageUrl(String id) => '$kWebUrl/navigations/$id';
+
+/// Carte publique « Couverture réseau » de l'Application web : couverture
+/// de l'Arcep par opérateur et trous de réseau vécus (RG-NAV-64, D-408).
+const carteCouvertureUrl = '$kWebUrl/couverture';
 
 Future<void> openStart(BuildContext context) async {
   final state = AppScope.of(context);

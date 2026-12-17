@@ -24,15 +24,15 @@ func TestPolaireAPI(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 
-	// Paramètres : fréquence par défaut 5 minutes, réglable (RG-PRM-12).
+	// Paramètres : fréquence par défaut 5 minutes pour tous ; celle d'une
+	// ancienne application est ignorée (RG-PRM-12, D-409).
 	if code, p := e.appel("GET", "/parametres", nav, nil); code != 200 || p["frequenceSecondes"] != 300.0 {
 		t.Fatalf("paramètres : %d %v", code, p)
 	}
-	if code, p := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceSecondes": 30}); code != 200 || p["frequenceSecondes"] != 30.0 {
-		t.Fatalf("fréquence 30 s : %d %v", code, p)
-	}
-	if code, _ := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceSecondes": 45}); code != 422 {
-		t.Fatalf("fréquence 45 s acceptée : %d", code)
+	for _, f := range []int{30, 45} {
+		if code, p := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceSecondes": f}); code != 200 || p["frequenceSecondes"] != 300.0 {
+			t.Fatalf("fréquence %d s : %d %v", f, code, p)
+		}
 	}
 
 	// Voiles de la fiche bateau (RG-BAT-01).

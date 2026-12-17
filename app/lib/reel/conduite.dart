@@ -980,9 +980,11 @@ class ConduiteNavigation extends ChangeNotifier {
     // RG-NAV-35, RG-NAV-36 : chef de bord ; vide, le serveur prend le
     // nom du navigateur.
     final chef = chefDeBord?.trim();
-    // Fréquence par défaut des paramètres généraux (RG-PRM-12, D-372) ;
-    // `frequenceMinutes` reste pour un serveur d'avant.
-    final frequenceS = frequenceAdmise(parametres?.frequenceSecondes);
+    // Fréquence par défaut : 5 minutes pour tous, plus de choix dans
+    // « Paramètres » (RG-PRM-12, D-409) ; elle se change ensuite dans
+    // « Paramètres navigation ». `frequenceMinutes` reste pour un serveur
+    // d'avant.
+    const frequenceS = frequenceParDefautSecondes;
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),

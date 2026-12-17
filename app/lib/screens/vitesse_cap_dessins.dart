@@ -275,6 +275,16 @@ class BarreVitesse {
   double get longueur => gps ? longueurGps : longueurVitesse;
 }
 
+/// Petite barre au bord droit de la courbe de cap, à la hauteur de la
+/// route [degres] (0 à 360) : les mêmes que celles de la vitesse (D-368),
+/// « GPS », la route mesurée par le GPS, et « Route », la route filtrée de
+/// la boussole.
+class BarreRoute extends BarreVitesse {
+  const BarreRoute(double degres, {super.gps, super.bordee}) : super(degres);
+
+  double get degres => noeuds;
+}
+
 /// Graphe de la vitesse derrière le chiffre (D-333) : temps en abscisse,
 /// heures rondes en hh:mm, depuis l'ouverture de l'écran (deux heures au
 /// plus) ; vitesse en ordonnée, dans l'unité choisie (RG-NAV-47) ; une
@@ -351,21 +361,24 @@ class GrapheVitesse extends StatelessWidget {
   }
 }
 
-/// Graphe de la route des dix dernières minutes, derrière la boussole en
-/// pleine page (D-368) : temps en abscisse, route en degrés sur trois
-/// chiffres en ordonnée ; une courbe par historique de [historiques] (en
-/// pointillé pour le lissage « Stable » en « Mixte »).
+/// Graphe de la route des dix dernières minutes, derrière la boussole, avec
+/// les deux moitiés comme en pleine page (D-368) : temps en abscisse, route
+/// en degrés sur trois chiffres en ordonnée ; une courbe par historique de
+/// [historiques] (en pointillé pour le lissage « Stable » en « Mixte ») et
+/// les petites barres [barres], placées près de la fin de la courbe.
 class GrapheRoute extends StatelessWidget {
   const GrapheRoute({
     super.key,
     required this.historiques,
     required this.maintenant,
     required this.couleurs,
+    this.barres = const [],
   });
 
   final List<(HistoriqueRoute, bool)> historiques;
   final DateTime maintenant;
   final CouleursVitesseCap couleurs;
+  final List<BarreRoute> barres;
 
   @override
   Widget build(BuildContext context) {
@@ -374,10 +387,16 @@ class GrapheRoute extends StatelessWidget {
       for (final (h, pointille) in historiques)
         (h.courbe(debut, maintenant), pointille),
     ];
+    // Routes des barres déroulées comme la courbe : pas de saut au nord.
+    final reference = historiques.first.$1;
+    final barresDeroulees = [
+      for (final b in barres) (b, reference.deroulee(b.degres)),
+    ];
     final (mini, maxi, pas) = echelleRoute([
       for (final (courbe, _) in courbes)
         for (final morceau in courbe)
           for (final (_, v) in morceau) v,
+      for (final (_, v) in barresDeroulees) v,
     ]);
     return CustomPaint(
       size: Size.infinite,
@@ -390,7 +409,7 @@ class GrapheRoute extends StatelessWidget {
         maxi: maxi,
         pas: pas,
         libelle: (v) => (v.round() % 360).toString().padLeft(3, '0'),
-        barres: const [],
+        barres: barresDeroulees,
         trait: couleurs.bord,
         aire: false,
         c: couleurs,
