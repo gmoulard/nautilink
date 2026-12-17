@@ -808,6 +808,17 @@ var migrations = []string{
 	// 58 — opérateur du téléphone (MCC+MNC), pour la couverture du réseau
 	// mobile des alertes (RG-PRM-10, D-379) ; vide : inconnu.
 	`ALTER TABLE appareils ADD COLUMN operateur text NOT NULL DEFAULT '';`,
+	// 59 — carte des trous de réseau vécus (RG-NAV-60, RG-DON-04, RG-PRM-11,
+	// D-382) : réglage du compte (activé par défaut) et cases de 100 m
+	// marquées, sans heure ni identifiant.
+	`ALTER TABLE utilisateurs ADD COLUMN trous_reseau boolean NOT NULL DEFAULT true;
+	CREATE TABLE trous_reseau (
+		ligne integer NOT NULL,
+		colonne integer NOT NULL,
+		navigations integer NOT NULL,
+		comptes integer NOT NULL,
+		PRIMARY KEY (ligne, colonne)
+	);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

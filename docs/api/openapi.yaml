@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.45
+  version: 0.2.46
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2390,6 +2390,7 @@ components:
         langue: {$ref: '#/components/schemas/Langue'}
         emailsDebut: {type: boolean, description: E-mails de début de navigation (RG-NOT-02).}
         lienPublic: {type: boolean, description: '« Lien public pour mes nouvelles navigations » (RG-PAR-15, D-233) ; vrai par défaut. Ajouté par l''API 0.2.15.'}
+        contribuerTrousReseau: {type: boolean, description: '« Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382) ; vrai par défaut : désactivé, les positions arrivées en retard du compte ne comptent plus dans la carte (RG-NAV-60). Dalles PNG des cases marquées, sans session : `<chemin>/couverture/trous/{z}/{x}/{y}.png` (cases de 100 m, à partir du zoom 8). Ajouté par l''API 0.2.46.'}
         push:
           type: object
           description: 'Types de notifications push de l''ami ; le SOS n''est pas désactivable (RG-IOS-06, RG-AND-08).'

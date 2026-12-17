@@ -55,6 +55,7 @@ type app struct {
 	// Dernière demande au service de mise à jour (mise_a_jour.go, D-292).
 	miseAJour etatMiseAJour
 	dalles    *fournisseurDalles // fond de carte du PDF (dalles.go)
+	trousLe   time.Time          // dernier recomptage des trous de réseau (couverture_trous.go)
 	couv      *couvertures       // couverture du réseau mobile (couverture.go) ; nil : pas de carte
 
 	// Vérification des sites météo (sites_meteo.go), remplacé dans les essais.

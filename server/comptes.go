@@ -462,7 +462,8 @@ type profilJSON struct {
 	RecevoirSms                  bool      `json:"recevoirSms"`
 	Langue                       string    `json:"langue"`
 	EmailsDebut                  bool      `json:"emailsDebut"`
-	LienPublic                   bool      `json:"lienPublic"` // RG-PAR-15 : lien public des nouvelles navigations
+	LienPublic                   bool      `json:"lienPublic"`            // RG-PAR-15 : lien public des nouvelles navigations
+	ContribuerTrousReseau        bool      `json:"contribuerTrousReseau"` // RG-PRM-11 : positions comptées dans la carte des trous de réseau
 	Push                         pushJSON  `json:"push"`
 	AvertissementVersionAcceptee string    `json:"avertissementVersionAcceptee"`
 	AvertissementAccepteLe       time.Time `json:"avertissementAccepteLe"`
@@ -476,10 +477,10 @@ func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 	var verifie *time.Time
 	err := a.b.pool.QueryRow(ctx, `SELECT id, email, email_verifie_le, mot_de_passe <> '', nom, telephone, recevoir_sms, langue,
 		emails_debut, push_debut, push_fin, push_photo, push_position_en_retard, push_tout_va_bien,
-		avertissement_version, avertissement_accepte_le, lien_public, par_defaut, coalesce(libelle, '') FROM utilisateurs WHERE id = $1`, id).Scan(
+		avertissement_version, avertissement_accepte_le, lien_public, par_defaut, coalesce(libelle, ''), trous_reseau FROM utilisateurs WHERE id = $1`, id).Scan(
 		&p.ID, &p.Email, &verifie, &p.AvecMotDePasse, &p.Nom, &p.Telephone, &p.RecevoirSms, &p.Langue, &p.EmailsDebut,
 		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard, &p.Push.ToutVaBien,
-		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle)
+		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle, &p.ContribuerTrousReseau)
 	p.EmailVerifie = verifie != nil
 	if err == nil && p.ParDefaut {
 		n := a.emailsRestants(ctx, id)
@@ -545,6 +546,11 @@ func (a *app) modifierProfil(ctx context.Context, id string, c champs) (profilJS
 			return p, err
 		}
 	}
+	if c.a("contribuerTrousReseau") {
+		if err := c.lire("contribuerTrousReseau", &p.ContribuerTrousReseau); err != nil {
+			return p, err
+		}
+	}
 	if c.a("push") {
 		var push champs
 		if err := c.lire("push", &push); err != nil {
@@ -561,9 +567,9 @@ func (a *app) modifierProfil(ctx context.Context, id string, c champs) (profilJS
 	}
 	_, err = a.b.pool.Exec(ctx, `UPDATE utilisateurs SET nom = $2, telephone = $3, recevoir_sms = $4, langue = $5,
 		emails_debut = $6, push_debut = $7, push_fin = $8, push_photo = $9, push_position_en_retard = $10,
-		lien_public = $11, push_tout_va_bien = $12
+		lien_public = $11, push_tout_va_bien = $12, trous_reseau = $13
 		WHERE id = $1`, id, p.Nom, p.Telephone, p.RecevoirSms, p.Langue, p.EmailsDebut,
-		p.Push.Debut, p.Push.Fin, p.Push.Photo, p.Push.PositionEnRetard, p.LienPublic, p.Push.ToutVaBien)
+		p.Push.Debut, p.Push.Fin, p.Push.Photo, p.Push.PositionEnRetard, p.LienPublic, p.Push.ToutVaBien, p.ContribuerTrousReseau)
 	return p, err
 }
 
