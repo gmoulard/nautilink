@@ -54,9 +54,9 @@ String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
   return s == null || s.isEmpty ? t : '$t — $s';
 }
 
-/// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373) : « Dernier
-/// vent reçu : Vent 12 nœuds, rafales 18 nœuds, 250° (OSO), prévision de
-/// 10:25 — Météo-France » ; null sans vent.
+/// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373, D-401), sur
+/// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (OSO) » puis
+/// « prévision de Météo-France Arome 17déc 10:25 » ; null sans vent.
 String? texteDernierVent(AppLocalizations l, Object? v) {
   if (v is! Map) return null;
   final m = Map<String, Object?>.from(v);
@@ -70,13 +70,22 @@ String? texteDernierVent(AppLocalizations l, Object? v) {
       : l.weatherLogWind('${f.round()}', '${r.round()}', '${d.round()}');
   final points = l.compassPoints.split(',');
   final cardinal = points[((d % 360) / 22.5).round() % points.length];
+  final local = h.toLocal();
+  final mois = l.monthsShort.split(',')[local.month - 1];
+  final source = (m['source'] as String?) ?? 'Météo-France';
+  final modele = nomModele((m['modele'] as String?) ?? '');
   return l.latestWind(
     vent,
     cardinal,
-    fmtTime(h.toLocal()),
-    (m['source'] as String?) ?? 'Météo-France',
+    '${local.day}$mois ${fmtTime(local)}',
+    modele.isEmpty ? source : '$source $modele',
   );
 }
+
+/// Nom du modèle de Météo-France tel qu'affiché : « Arome », « Arpège
+/// Europe » (D-401).
+String nomModele(String m) =>
+    m.replaceAll('AROME', 'Arome').replaceAll('ARPEGE', 'Arpège');
 
 /// Vue ami de la vraie application, sur Android et iPhone (RG-IOS-05,
 /// RG-AND-09) : page d'une navigation avec la carte, en lecture seule

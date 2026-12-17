@@ -33,7 +33,6 @@
 <h2 id="titre-conduite" class="cache">{{t "Pendant la navigation"}}</h2>
 <script src="{{$.Base}}/static/nuit.js"></script>
 <div class="chrono" id="chrono" data-debut="{{.N.Debut.Unix}}">
-  <span class="aide">{{t "Depuis le début"}}</span>
   <span class="chrono-ligne"><strong id="chrono-valeur" aria-live="off">00:00:00</strong> <span class="chrono-distance" id="chrono-distance">{{.DistanceChrono}}</span></span>
   <span class="dernier-vent" id="chrono-vent">{{template "chrono-vent" .}}</span>
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>

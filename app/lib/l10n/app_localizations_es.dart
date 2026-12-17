@@ -2368,7 +2368,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String latestWind(String wind, String cardinal, String time, String source) {
-    return 'Último viento recibido: $wind ($cardinal), previsión de las $time — $source';
+    return '$wind ($cardinal)\nprevisión de $source $time';
   }
 
   @override
@@ -2392,6 +2392,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
+
+  @override
+  String get monthsShort => 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic';
 
   @override
   String get phoneNetwork =>

@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"math"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Page d'une navigation (TODO-6.2, cahier des charges 6.2) : informations
@@ -245,7 +247,7 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 		d.Suppression = dateDans(l, *d.N.SupprimeeDefinitivementLe, n.decalage)
 	}
 	if d.EnCours {
-		d.DernierVent = dernierVentDans(l, d.N.DernierVent, h, n.decalage)
+		d.DernierVent = dernierVentDans(l, d.N.DernierVent, n.decalage)
 		d.VentReel = ventReelDans(l, d.N.DernierVent, h, n.decalage)
 		d.DistanceChrono = millesChronoDans(l, d.N.DistanceMetres)
 	}
@@ -422,10 +424,43 @@ func pointsCardinaux(l string) []string {
 	return strings.Split("N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO", ",")
 }
 
-// dernierVentDans : « Dernier vent reçu : Vent 12 nœuds, rafales 18 nœuds,
-// 250° (OSO), prévision de 10:25 — Météo-France » (RG-NAV-56, D-373) ;
-// vide sans vent.
-func dernierVentDans(l string, brut json.RawMessage, h formatHeure, decalage *int) string {
+// moisCourts : mois abrégés dans la langue [l], pour « 17déc 21:40 »
+// (mêmes textes que monthsShort de l'application mobile, D-401).
+func moisCourts(l string) []string {
+	switch l {
+	case "en":
+		return strings.Split("jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec", ",")
+	case "de":
+		return strings.Split("Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez", ",")
+	case "es":
+		return strings.Split("ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic", ",")
+	case "it":
+		return strings.Split("gen,feb,mar,apr,mag,giu,lug,ago,set,ott,nov,dic", ",")
+	}
+	return strings.Split("janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc", ",")
+}
+
+// jourMoisHeure : « 17déc 21:40 » à l'heure du téléphone du navigateur ;
+// sans fuseau connu, en UTC avec la mention (RG-PRM-07, D-401).
+func jourMoisHeure(l string, t time.Time, decalage *int) string {
+	z, suffixe := time.UTC, " UTC"
+	if decalage != nil {
+		z, suffixe = time.FixedZone("", *decalage*60), ""
+	}
+	t = t.In(z)
+	return fmt.Sprintf("%d%s %s%s", t.Day(), moisCourts(l)[t.Month()-1], t.Format("15:04"), suffixe)
+}
+
+// nomModele : modèle de Météo-France tel qu'affiché, « Arome », « Arpège
+// Europe » (D-401).
+func nomModele(m string) string {
+	return strings.NewReplacer("AROME", "Arome", "ARPEGE", "Arpège").Replace(m)
+}
+
+// dernierVentDans : dernier vent reçu, sur deux lignes : « Vent 12 nœuds,
+// rafales 18 nœuds, 250° (OSO) » puis « prévision de Météo-France Arome
+// 17déc 10:25 » (RG-NAV-56, D-373, D-401) ; vide sans vent.
+func dernierVentDans(l string, brut json.RawMessage, decalage *int) string {
 	var v ventJSON
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
 		return ""
@@ -439,7 +474,14 @@ func dernierVentDans(l string, brut json.RawMessage, h formatHeure, decalage *in
 	}
 	p := pointsCardinaux(l)
 	c := p[int(math.Round(float64(((v.DirectionDegres%360)+360)%360)/22.5))%16]
-	return traduire(l, "Dernier vent reçu : %s (%s), prévision de %s — %s", s, c, h(v.HeurePrevision, decalage), v.Source)
+	source := v.Source
+	if source == "" {
+		source = "Météo-France"
+	}
+	if m := nomModele(v.Modele); m != "" {
+		source += " " + m
+	}
+	return traduire(l, "%s (%s)\nprévision de %s %s", s, c, source, jourMoisHeure(l, v.HeurePrevision, decalage))
 }
 
 // ventReelAffiche : dernier vent donné à « Vitesse & cap » du Web, qui en tire

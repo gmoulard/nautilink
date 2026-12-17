@@ -146,7 +146,7 @@ void main() {
       expect(find.text('Serveur : envoyé'), findsOneWidget);
       await toucher(tester, 'OK');
       expect(find.text('Alizé — Houat'), findsOneWidget);
-      expect(find.text('Depuis le début'), findsOneWidget);
+      expect(find.text('Depuis le début'), findsNothing); // D-402
       expect(find.textContaining('Début de navigation'), findsWidgets);
       final c = serveur.elements.single.$3 as Map;
       expect(c['personnesABord'], 2);
@@ -247,7 +247,7 @@ void main() {
       );
       // Écran de navigation : un seul chronomètre (D-229), dernier envoi et
       // prochain prévu, météo, « Position ».
-      expect(find.text('Depuis le début'), findsOneWidget);
+      expect(find.text('Depuis le début'), findsNothing); // D-402
       expect(find.text('Depuis le dernier envoi position'), findsNothing);
       expect(
         find.byWidgetPredicate(

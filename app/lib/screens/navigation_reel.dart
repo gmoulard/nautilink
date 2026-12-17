@@ -1869,9 +1869,9 @@ class BoutonCompact extends StatelessWidget {
   );
 }
 
-/// Le chronomètre de l'écran de navigation (RG-NAV-10, D-229) :
-/// « Depuis le début », et dessous le dernier vent reçu (RG-NAV-56,
-/// TODO-6.70).
+/// Le chronomètre de l'écran de navigation (RG-NAV-10, D-229) : durée
+/// depuis le début et distance parcourue, à la même taille, sans intitulé
+/// (D-402), et dessous le dernier vent reçu (RG-NAV-56, TODO-6.70).
 class Chronos extends StatelessWidget {
   const Chronos({
     super.key,
@@ -1890,15 +1890,13 @@ class Chronos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final petit = Theme.of(context).textTheme.bodySmall;
     const chiffres = [FontFeature.tabularFigures()];
+    const taille = 28.0; // durée et distance à la même taille (D-402)
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Text(l.sinceStart, style: petit),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.end,
@@ -1909,23 +1907,20 @@ class Chronos extends StatelessWidget {
                   key: const Key('since-start'),
                   style: const TextStyle(
                     fontFamily: kMonoFont,
-                    fontSize: 34,
+                    fontSize: taille,
                     fontWeight: FontWeight.w600,
                     fontFeatures: chiffres,
                   ),
                 ),
                 if (distance case final d?)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      d,
-                      key: const Key('distance-travelled'),
-                      style: const TextStyle(
-                        fontFamily: kMonoFont,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: chiffres,
-                      ),
+                  Text(
+                    d,
+                    key: const Key('distance-travelled'),
+                    style: const TextStyle(
+                      fontFamily: kMonoFont,
+                      fontSize: taille,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: chiffres,
                     ),
                   ),
               ],
