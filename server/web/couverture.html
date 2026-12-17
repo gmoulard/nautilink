@@ -22,7 +22,7 @@
 {{if .Choix.Inconnu}}<p class="aide">{{t "L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée, choisissez-en un autre si besoin."}}</p>{{end}}
 {{if .Carte}}
 {{template "carte" .Carte}}
-<p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille derniere"></span> {{t "dernière position"}}{{if .Choix.Operateur}} · <span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : pas de couverture"}}{{end}}{{if .Choix.Trous}} · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}{{end}}</p>
+<p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille derniere"></span> {{t "dernière position"}}{{if .Choix.Operateur}} · <span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : zone inconnue de l'Arcep"}}{{end}}{{if .Choix.Trous}} · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}{{end}}</p>
 {{else}}<p class="aide">{{t "Aucune position reçue pour l'instant."}}</p>{{end}}
 <p class="aide source">{{if .Choix.Trimestre}}{{t "Source : Arcep, Mon réseau mobile, %s" .Choix.Trimestre}}{{else}}{{t "Source : Arcep, Mon réseau mobile"}}{{end}} · <a href="https://monreseaumobile.arcep.fr">{{t "Mon réseau mobile"}}</a></p>
 <p class="aide">{{t "Carte théorique de l'Arcep, qui ne garantit rien."}}</p>

@@ -80,7 +80,7 @@ func niveauEnClair(l, niveau string) string {
 	case "aucune":
 		return enLangue(l, "pas de couverture", "no coverage", "sin cobertura", "nessuna copertura", "keine Abdeckung")
 	}
-	return enLangue(l, "pas de carte", "no map", "sin mapa", "nessuna mappa", "keine Karte")
+	return enLangue(l, "zone inconnue de l'Arcep", "area unknown to Arcep", "zona desconocida para la Arcep", "zona sconosciuta all'Arcep", "der Arcep unbekanntes Gebiet")
 }
 
 func nomReseau(r string) string { return nomsReseaux[r] }

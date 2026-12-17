@@ -806,7 +806,7 @@
   "coverageVeryGood": "très bonne couverture",
   "coverageGood": "bonne couverture",
   "coverageLimited": "couverture limitée",
-  "coverageNone": "transparent : pas de couverture",
+  "coverageNone": "transparent : zone inconnue de l'Arcep",
   "coverageSource": "Source : Arcep, Mon réseau mobile, {quarter}",
   "@coverageSource": {"placeholders": {"quarter": {"type": "String"}}},
   "coverageSourceNoQuarter": "Source : Arcep, Mon réseau mobile",

@@ -2433,7 +2433,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coverageNone =>
-      'trasparente: nessuna copertura';
+      "trasparente: zona sconosciuta all'Arcep";
 
   @override
   String coverageSource(String quarter) {

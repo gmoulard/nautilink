@@ -2423,7 +2423,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coverageNone =>
-      'transparent: no coverage';
+      "transparent: area unknown to Arcep";
 
   @override
   String coverageSource(String quarter) {

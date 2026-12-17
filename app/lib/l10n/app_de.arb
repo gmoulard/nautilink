@@ -699,7 +699,7 @@
   "coverageVeryGood": "sehr gute Abdeckung",
   "coverageGood": "gute Abdeckung",
   "coverageLimited": "eingeschränkte Abdeckung",
-  "coverageNone": "transparent: keine Abdeckung",
+  "coverageNone": "transparent: der Arcep unbekanntes Gebiet",
   "coverageSource": "Quelle: Arcep, Mon réseau mobile, {quarter}",
   "coverageSourceNoQuarter": "Quelle: Arcep, Mon réseau mobile",
   "coverageDisclaimer": "Theoretische Karte der Arcep, die nichts garantiert.",

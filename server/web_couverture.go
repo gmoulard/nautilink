@@ -40,7 +40,7 @@ func init() {
 		"très bonne couverture":                              "very good coverage",
 		"bonne couverture":                                   "good coverage",
 		"couverture limitée":                                 "limited coverage",
-		"transparent : pas de couverture":                    "transparent: no coverage",
+		"transparent : zone inconnue de l'Arcep":             "transparent: area unknown to Arcep",
 		"Réseau souvent absent (positions des utilisateurs)": "Network often missing (users' positions)",
 		"Source : Arcep, Mon réseau mobile, %s":              "Source: Arcep, Mon réseau mobile, %s",
 		"Source : Arcep, Mon réseau mobile":                  "Source: Arcep, Mon réseau mobile",

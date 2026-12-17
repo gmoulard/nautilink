@@ -37,7 +37,7 @@ func TestParagrapheReseauRetard(t *testing.T) {
 	// Opérateur inconnu : une ligne par réseau.
 	inconnu := &reseauMail{c: c.couvertureDe("", 43.0995, 5.9015, 0)}
 	l := inconnu.paragrapheRetard("fr")
-	if n := strings.Count(strings.Join(l, "\n"), "pas de carte"); n < 3 {
+	if n := strings.Count(strings.Join(l, "\n"), "zone inconnue de l'Arcep"); n < 3 {
 		t.Errorf("trois réseaux sans carte attendus : %v", l)
 	}
 	var nul *reseauMail
