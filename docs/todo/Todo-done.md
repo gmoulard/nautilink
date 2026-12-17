@@ -249,6 +249,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 
 ## 9. Évolutions futures
 
+- [x] **TODO-9.1**: Données gratuites du SHOM sur la carte du Web ([D-354](../07-decisions.md#d-354), [RG-NAV-29](../02-regles-metier.md#rg-nav-29)). Clos le 2026-12-17 : licence lue ([étude](../etudes/shom-cartes.md), §3 bis) ; le service WMTS est « soumis à abonnement » (`otherRestrictions`), sans licence ouverte pour la couche `EPAVES_PYR-PNG_WLD_3857_WMTS` : non ajoutée, selon D-354. Demande d'autorisation : [Q-118](../06-questions-ouvertes.md#q-118).
 - [x] **TODO-9.4**: ~~Application iOS.~~ Retiré le 2026-11-24 : l'application iPhone entre dans le périmètre (D-31), voir la section 10 du TODO.
 - [x] **TODO-9.5**: ~~Serveur et plateforme Web installables depuis la marketplace de pi-appliance.~~ Tranché le 2026-11-24 (D-62) : le serveur central lui-même est sur pi-appliance, voir TODO-3.7.
 

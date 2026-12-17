@@ -21,6 +21,11 @@
 - Certaines données du SHOM sont diffusées sous la licence ouverte Etalab 2.0, avec une mention de source (par exemple « © Shom-IGN, 2021 » pour la limite terre-mer) ; **la licence de chaque couche retenue est à vérifier** dans sa fiche de métadonnées avant de l'afficher.
 - Le balisage est déjà affiché par OpenSeaMap ; les épaves et la réglementation de la navigation seraient les ajouts les plus utiles à un suiveur.
 
+## 3 bis. Licence de la couche « Épaves et obstructions » (constat du 2026-12-17)
+
+- GetCapabilities du service WMTS (`https://services.data.shom.fr/INSPIRE/wmts`), lu le 2026-12-17 : titre « Service de consultation WMTS des données du SHOM », `Fees` = « Soumis à abonnement », `AccessConstraints` = `otherRestrictions`, contact `data-support@shom.fr`. La couche `EPAVES_PYR-PNG_WLD_3857_WMTS` (« Épaves et obstructions », monde, 3857, PNG, aucune licence ni mention de source dans sa description) n'y déclare aucune licence ouverte (Etalab) ; sa fiche de métadonnées n'est pas servie par le catalogue (404).
+- Conclusion : le service se déclare payant et restreint ; réutilisation par une application publique non autorisée par ce constat. Couche **non ajoutée** (D-354 : seulement si la licence le permet). Demande au SHOM : [Q-118](../06-questions-ouvertes.md#q-118).
+
 ## 4. Faisabilité
 
 - La carte de la page d'une navigation assemble déjà des dalles Web Mercator (OpenStreetMap, puis OpenSeaMap par-dessus) : une couche WMTS du SHOM s'ajoute de la même façon, avec sa mention de source dans la légende ([RG-NAV-29](../02-regles-metier.md#rg-nav-29)).

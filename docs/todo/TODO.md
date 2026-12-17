@@ -26,7 +26,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-14 | Administration | TODO-7.1, TODO-7.2 | LOT-3, LOT-8 | [~] |
 | LOT-15 | Marque et publication Android | TODO-3.15, TODO-8.1, TODO-8.2, TODO-8.3, TODO-8.4, TODO-8.5, TODO-8.6, TODO-8.7, TODO-8.8 | LOT-3, LOT-11 | [~] |
 | LOT-16 | Application iPhone | TODO-10.3, TODO-10.4, TODO-10.5, TODO-10.6, TODO-10.7, TODO-10.8, TODO-10.9, TODO-10.10, TODO-10.12 | LOT-11, LOT-13, LOT-15 ; repris le 2026-11-28 ([D-191](../07-decisions.md#d-191)) | [~] |
-| LOT-17 | Évolutions futures | TODO-9.1, TODO-9.2, TODO-9.3 | LOT-13, LOT-14 | [~] |
+| LOT-17 | Évolutions futures | TODO-9.2, TODO-9.3 | LOT-13, LOT-14 | [~] |
 | LOT-18 | Demandes du 2026-11-26 : nom, pied de page, paramètres, chef de bord, incidents | TODO-3.17, TODO-3.19, TODO-4.9, TODO-5.10, TODO-5.11 | LOT-11 | [~] |
 | LOT-19 | Demandes du 2026-11-27 : amis, plusieurs téléphones, météo dans le monde | TODO-4.13, TODO-4.14, TODO-4.12 | aucun | [~] |
 | LOT-20 | Demandes du 2026-11-27 : Application web | TODO-6.14, TODO-6.15, TODO-6.16, TODO-6.17, TODO-6.18 | aucun | [~] TODO-6.14 à TODO-6.17 faits ; reste TODO-6.18 : PDF relu avec les vraies dalles OpenStreetMap et OpenSeaMap sur le serveur déployé |
@@ -1035,9 +1035,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 ## 9. Évolutions futures
 
-- [~] **TODO-9.1**: Données gratuites du SHOM sur la carte du Web (priorité lancement depuis D-79) ([D-354](../07-decisions.md#d-354), [RG-NAV-29](../02-regles-metier.md#rg-nav-29)). Dépend de : TODO-6.2.
-  - Critères d'acceptation : licence vérifiée, faisabilité et coût chiffrés.
-  - Fait (2026-11-27) : [étude](../etudes/shom-cartes.md) : licence des cartes marines lue (payante, contrat pour une réutilisation commerciale), couches thématiques servies sans clé, faisabilité (dalles WMTS en Web Mercator comme OpenStreetMap) ; proposition retenue le 2026-12-16 : couche « Épaves et obstructions », pas de cartes marines. Reste : lire la licence et les limites d'usage de la couche `EPAVES_PYR-PNG_WLD_3857_WMTS` ; si elles le permettent, l'ajouter aux cartes de l'Application web avec sa mention de source ; sinon clore l'action.
 - [~] **TODO-9.2**: Autres langues : espagnol, italien et allemand ([D-356](../07-decisions.md#d-356)). Dépend de : aucune.
   - Critères d'acceptation : textes des interfaces séparés du code dès le départ ; une deuxième langue essayée.
   - Fait dans le prototype : textes des écrans en fichiers ARB (`app/lib/l10n/`), essai en anglais, test associé. Tranché le 2026-11-25 (D-90) : français et anglais, langue du téléphone par défaut et réglable, messages dans la langue du navigateur (RG-PRM-03, RG-PRM-04). Langue par défaut sur le Web tranchée (D-93). Fait le 2026-11-25 : textes de `app/lib/data.dart` (types d'événements, fréquences, dates, durées, préférences SMS, lieux) et SMS SOS (RG-PRM-04) passés dans les fichiers ARB, test en anglais ; seules les données d'exemple (bateaux, lieux, notes, météo simulée) restent en français. Reste : relecture de la traduction anglaise par l'utilisateur.

@@ -279,7 +279,6 @@ Total : 217 actions ; Documents / CI : 92, En ligne : 88, Téléphone : 37.
 
 ### Documents / CI (3)
 
-- [ ] **TODO-9.1** : Données gratuites du SHOM sur la carte du Web (priorité lancement depuis D-79) (D-354, RG-NAV-29). Dépend de : TODO-6.2.
 - [ ] **TODO-9.2** : Autres langues : espagnol, italien et allemand (D-356). Dépend de : aucune.
 - [ ] **TODO-9.3** : Plusieurs versions de l'application Web (D-355, RG-ADM-05). Dépend de : TODO-7.1.
 
