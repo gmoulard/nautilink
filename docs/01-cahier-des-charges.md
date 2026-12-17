@@ -92,7 +92,7 @@ L'accueil donne enfin accès au mémo sécurité en mer du site de présentation
 - nombre de personnes à bord (RG-NAV-27) ;
 - chef de bord, prérempli avec le nom du navigateur (RG-NAV-35, RG-NAV-36) ;
 - « Amis alertés », avec leurs cases « E-mail » et « SMS » cochées, et « Ajouter une personne » (RG-NAV-25, RG-NAV-26) ;
-- pas de fréquence à choisir : une position automatique toutes les 5 minutes (RG-NAV-05) ;
+- fréquence des positions automatiques : celle de « Paramètres », 5 minutes par défaut, changée ensuite dans « Paramètres navigation » (RG-NAV-05, RG-PRM-10) ;
 - bouton **Début de navigation** (RG-NAV-08), au-dessus des personnes alertées, puis le lien **Paramètres de cette navigation** pour adapter les réglages à cette navigation (RG-NAV-06) ; les personnes alertées viennent dessous, en tableau sans bordure à trois colonnes : nom, « E-mail », « SMS » (TODO-5.14).
 
 Le démarrage est toujours gratuit (RG-ECO-13).
@@ -110,7 +110,8 @@ Le démarrage est toujours gratuit (RG-ECO-13).
 - **PAN - Incident** : bouton rouge à côté de « SOS - Mayday », saisie de l'incident ou de l'avarie (RG-JRN-11) ;
 - **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
 - **Mode nuit**, bouton rond avec la lune ou le soleil : fond noir, textes rouges (RG-NAV-46).
-- **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, personnes alertées, changés en cours de navigation (RG-NAV-42).
+- **Moteur**, **Voilure** et **Vent** : moteur en marche ou à l'arrêt, voiles envoyées, vent réel saisi, pour la polaire (RG-NAV-53) ;
+- **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, personnes alertées, fréquence des positions automatiques, changés en cours de navigation (RG-NAV-42).
 
 Chaque note, photo et note vocale est enregistrée dans le journal et transmise selon les paramètres de la navigation. Aucune carte n'est affichée (RG-NAV-09).
 
@@ -136,14 +137,15 @@ Hors session, la page d'accueil est l'écran « Se connecter » (connexion par e
 
 ### 6.1 Log de nav
 
-Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes bateaux d'abord puis ceux de mes amis ([D-257](07-decisions.md#d-257)), sans filtre ([D-249](07-decisions.md#d-249)), sous un bouton « Log de nav de <navigateur> sur <bateau> » qui l'ouvre ou la ferme, avec « Export : CSV YAML » à droite ([RG-WEB-15](02-regles-metier.md#rg-web-15), [RG-WEB-14](02-regles-metier.md#rg-web-14)), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), navigations en cours d'abord ; au survol, une fenêtre donne le détail et l'aperçu.
+Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.md#d-23), [D-156](07-decisions.md#d-156)) : une liste par bateau, mes bateaux d'abord puis ceux de mes amis ([D-257](07-decisions.md#d-257)), sans filtre ([D-249](07-decisions.md#d-249)), sous un bouton « Log de nav de <navigateur> sur <bateau> » qui l'ouvre ou la ferme, avec « Export : CSV PDF GPX YAML Polaire » à droite ([RG-WEB-15](02-regles-metier.md#rg-web-15), [RG-WEB-14](02-regles-metier.md#rg-web-14), [RG-NAV-54](02-regles-metier.md#rg-nav-54)), une ligne par navigation, précédée de son numéro pour le bateau ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), navigations en cours d'abord ; au survol, une fenêtre donne le détail et l'aperçu.
 
 Sous chaque log de nav, la polaire des vitesses du bateau ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-371](07-decisions.md#d-371)).
 
 ### 6.2 Page d'une navigation
 
 - informations générales et fiche du bateau (RG-NAV-16, RG-PAR-08) ;
-- export PDF, CSV, GPX et YAML, pour le navigateur et ses amis, aussi sur l'écran de détail de l'application mobile (RG-NAV-19, RG-WEB-09, RG-NAV-50) ;
+- export PDF, CSV, GPX et YAML, pour le navigateur et ses amis, aussi sur l'écran de détail de l'application mobile (RG-NAV-19, RG-WEB-09, RG-NAV-50), et « Polaire » (RG-NAV-54) ;
+- « Polaire de la navigation », navigation terminée, aussi sur l'écran de détail de l'application mobile (RG-NAV-52) ;
 - carte : dernière position, positions successives, tracé, dates et heures, événements ;
 - pendant la navigation, dernier vent de Météo-France, et vent de chaque position dans le journal de bord (RG-NAV-55, RG-NAV-56) ;
 - journal de bord chronologique avec photos et notes vocales lisibles (RG-JRN-02, RG-JRN-03) ;
