@@ -2521,13 +2521,16 @@ class EvenementTile extends StatelessWidget {
       'fin',
     }.contains(e.type);
     final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
+    // Position automatique sur une seule ligne : heure, position
+    // (TODO-6.74 ; le nom du lieu vient du serveur).
+    final auto = e.type == 'position_automatique' && p != null;
     final details = [
       ?meteo,
       if (e.texte != null && e.texte!.isNotEmpty) e.texte!,
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
-      if (p != null)
+      if (p != null && !auto)
         '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
-      else if (positionnable)
+      else if (p == null && positionnable)
         l.gpsUnavailable,
     ];
     final sos = e.type == 'sos';
@@ -2542,7 +2545,9 @@ class EvenementTile extends StatelessWidget {
         color: enEvidence ? NlColors.alert : couleurIcone(context),
       ),
       title: Text(
-        '${fmtTime(e.heure)} · $titre',
+        auto
+            ? '${fmtTime(e.heure)} · ${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
+            : '${fmtTime(e.heure)} · $titre',
         style: TextStyle(
           fontWeight: FontWeight.w600,
           color: enEvidence ? NlColors.alert : null,

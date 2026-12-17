@@ -351,7 +351,7 @@
 <ol class="journal">
 {{range .Journal}}
 <li class="evenement {{.E.Type}}" id="evenement-{{.E.ID}}">
-  <p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>
+  {{if .Auto}}<p class="entete">{{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}} · {{.Coordonnees}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>{{else}}<p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>{{end}}
   {{if .Meteo}}<p class="texte">{{.Meteo}}</p>{{end}}
   {{if .E.Texte}}<p class="texte">{{.E.Texte}}</p>{{end}}
   {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}"><img class="photo" src="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}" alt="{{t "Photo du journal, %s" .Heure}}" loading="lazy"></a></p>
