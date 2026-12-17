@@ -61,16 +61,20 @@ func TestCacheMeteoBase(t *testing.T) {
 		t.Errorf("après redémarrage : %d appels, aucun attendu : %v %+v", len(f.appels)-n, f.appels[n:], r)
 	}
 
-	// calcul de 21 h pas encore publié : pas redemandé avant 10 minutes
+	// calcul de 21 h pas encore publié : demandé une fois par donnée (U, V,
+	// pression), pas redemandé avant 10 minutes, même pour un autre morceau
+	if c := f.nombre("___2026-11-26T21.00.00Z"); c != 3 {
+		t.Errorf("calcul de 21 h demandé %d fois, 3 attendues", c)
+	}
 	if _, complet := m2.relever(ctx, 47.66, -3.44, h, h.Add(5*time.Minute)); !complet {
 		t.Fatal("autre morceau incomplet")
 	}
-	if c := f.nombre("___2026-11-26T21.00.00Z"); c != 1 {
-		t.Errorf("calcul de 21 h demandé %d fois avant 10 minutes, 1 attendue", c)
+	if c := f.nombre("___2026-11-26T21.00.00Z"); c != 3 {
+		t.Errorf("calcul de 21 h redemandé avant 10 minutes : %d appels", c-3)
 	}
 	m2.relever(ctx, 47.76, -3.34, h, h.Add(11*time.Minute))
-	if c := f.nombre("___2026-11-26T21.00.00Z"); c != 2 {
-		t.Errorf("calcul de 21 h demandé %d fois après 10 minutes, 2 attendues", c)
+	if c := f.nombre("___2026-11-26T21.00.00Z"); c != 6 {
+		t.Errorf("calcul de 21 h demandé %d fois après 10 minutes, 6 attendues", c)
 	}
 
 	// calcul de 21 h publié : redemandé (au plus tôt 10 minutes après) et pris

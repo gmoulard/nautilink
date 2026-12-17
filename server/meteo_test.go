@@ -186,10 +186,10 @@ func TestReleverMeteo(t *testing.T) {
 	if !strings.Contains(strings.Join(f.appels, "\n"), "subset=height%2810%29") {
 		t.Errorf("vent sans hauteur de 10 m : %v", f.appels)
 	}
-	// calcul de 21 h pas encore publié : demandé pour U seulement (marqué
+	// calcul de 21 h pas encore publié : demandé une fois par donnée (marqué
 	// pour 10 minutes), puis celui de 18 h
-	if n := f.nombre("V_COMPONENT", "___2026-11-26T21.00.00Z") + f.nombre("PRESSURE", "___2026-11-26T21.00.00Z"); n != 0 {
-		t.Errorf("calcul de 21 h redemandé %d fois : %v", n, f.appels)
+	if n := f.nombre("V_COMPONENT", "___2026-11-26T21.00.00Z") + f.nombre("PRESSURE", "___2026-11-26T21.00.00Z"); n != 2 {
+		t.Errorf("calcul de 21 h demandé %d fois pour V et la pression, 2 attendues : %v", n, f.appels)
 	}
 	// second relevé dans le même morceau de grille (D-374) : tout vient du
 	// cache, aucun appel

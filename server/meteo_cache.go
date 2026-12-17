@@ -32,8 +32,9 @@ const (
 )
 
 // cleMeteo : clé d'une entrée du cache. Une entrée sans contenu marque un
-// calcul pas encore publié (donnée et morceau vides : valable pour toutes
-// les données de ce calcul à cette heure).
+// calcul pas encore publié pour cette donnée à cette heure (morceau vide :
+// valable pour tous les morceaux ; par donnée, pour qu'une couverture
+// absente d'un modèle, comme les rafales, ne cache pas les autres).
 type cleMeteo struct {
 	modele, donnee string
 	calcul, heure  time.Time
@@ -46,7 +47,7 @@ func (c cleMeteo) String() string {
 
 // marque : clé de la marque « calcul pas encore publié » de cette clé.
 func (c cleMeteo) marque() cleMeteo {
-	return cleMeteo{modele: c.modele, calcul: c.calcul, heure: c.heure}
+	return cleMeteo{modele: c.modele, donnee: c.donnee, calcul: c.calcul, heure: c.heure}
 }
 
 // entreeMeteo : contenu gardé (nil : calcul pas encore publié) et heure de

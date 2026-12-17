@@ -80,6 +80,9 @@ type evenementJSON struct {
 	Masque           bool          `json:"masque"`
 	RecuLe           time.Time     `json:"recuLe"`
 	AlerteSosID      *string       `json:"alerteSosId"`
+	// Vent : vent de Météo-France relevé par le serveur pour une position
+	// automatique (RG-NAV-55) ; jamais lu dans un envoi du téléphone.
+	Vent *ventJSON `json:"vent,omitempty"`
 }
 
 // empreinte : contenu envoyé par le téléphone, pour reconnaître un renvoi
@@ -343,6 +346,7 @@ type navigationJSON struct {
 	PersonnesABord            int              `json:"personnesABord,omitempty"`
 	MeteoDepart               json.RawMessage  `json:"meteoDepart,omitempty"`
 	MeteoArrivee              json.RawMessage  `json:"meteoArrivee,omitempty"`
+	DernierVent               json.RawMessage  `json:"dernierVent,omitempty"` // RG-NAV-55, RG-NAV-56 : vent de la dernière position
 	ClotureAutomatiqueLe      *time.Time       `json:"clotureAutomatiqueLe,omitempty"`
 	Fiche                     *bateauJSON      `json:"fiche,omitempty"`
 	AppareilID                string           `json:"appareilId,omitempty"`         // téléphone qui l'a démarrée (RG-NAV-39), pour son navigateur
@@ -468,6 +472,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	r.FrequenceMinutes = n.frequence
 	r.PersonnesABord = n.personnes
 	r.MeteoDepart, r.MeteoArrivee = n.meteoDepart, n.meteoArrivee // RG-NAV-28, RG-NAV-38 : Météo-France
+	if r.DernierVent, err = a.dernierVent(ctx, n.id); err != nil {
+		return r, err
+	}
 	r.ClotureAutomatiqueLe = n.cloture
 	var p personneJSON
 	if err := a.b.pool.QueryRow(ctx, "SELECT id, nom, telephone, email FROM utilisateurs WHERE id = $1", n.navigateur).
@@ -878,7 +885,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
-	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie`
+	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie, vent`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
@@ -887,8 +894,15 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var ft *string
 	var taille, duree *int
 	var recu, efface, choisie bool
+	var vent []byte
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vent)
+	if vent != nil {
+		var v ventJSON
+		if json.Unmarshal(vent, &v) == nil {
+			e.Vent = &v
+		}
+	}
 	if lat != nil && lon != nil {
 		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie}
 		if hp != nil {

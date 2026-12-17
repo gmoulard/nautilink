@@ -16,7 +16,8 @@ import (
 // tachesDeFond : traitements faits par le serveur seul (x-traitements de
 // docs/api/openapi.yaml), chaque minute :
 // relance des e-mails SOS en échec (TODO-4.7, RG-SOS-18), purge de la
-// corbeille (TODO-4.8), météo du départ et de l'arrivée (TODO-4.10), purge
+// corbeille (TODO-4.8), météo du départ et de l'arrivée (TODO-4.10), vent
+// de chaque position automatique (TODO-4.54, RG-NAV-55), purge
 // du journal des actions de l'espace administrateur (TODO-7.3), consommation
 // du système (TODO-7.4), effacement des photos et des notes vocales quand
 // le disque se remplit (D-367), mise à jour automatique (D-292), SMS envoyés par
@@ -54,7 +55,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto}
+	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto}
 }
 
 // ------------------------------------------------------------------ lieux

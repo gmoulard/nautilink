@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.39
+  version: 0.2.40
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -57,8 +57,11 @@ x-traitements:
     description: 'Géocodage inverse par Nominatim avec cache (D-96) pour le lieu de départ, d''arrivée et de chaque position ; distance = somme des distances entre positions successives.'
     x-regles: [RG-NAV-16, RG-NAV-31, RG-JRN-10]
   - nom: 'Météo de début et de fin'
-    description: 'Relevée auprès de l''API de Météo-France au point de départ et d''arrivée (RG-NAV-28, RG-NAV-38).'
-    x-regles: [RG-NAV-28]
+    description: 'Relevée auprès de l''API de Météo-France au point de départ et d''arrivée (RG-NAV-28, RG-NAV-38) ; réponses de Météo-France gardées en cache par le serveur, une même donnée demandée une seule fois (D-374).'
+    x-regles: [RG-NAV-28, RG-NAV-38]
+  - nom: 'Vent de chaque position automatique'
+    description: 'Chaque minute, le serveur relève auprès de Météo-France le vent (force, rafales, direction) au point et à l''heure de chaque position automatique encore sans vent, calculé entre les deux prévisions horaires qui entourent son heure, les positions les plus récemment reçues d''abord, puis celles des navigations enregistrées avant ; gardé avec la position (`Evenement.vent`, `Navigation.dernierVent`), la position modifiée (`depuis`). Météo-France ne donne pas cette heure : position gardée sans vent ; sans réponse, nouvel essai pendant 1 heure. Pour tous ; SMS et e-mails inchangés (RG-NAV-55, D-373, API 0.2.40).'
+    x-regles: [RG-NAV-55]
   - nom: 'E-mails'
     description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du destinataire (D-227) ; depuis l''API 0.2.36, ni copie du début, de la météo ou de l''incident, ni e-mail de trace, ni récapitulatif au navigateur quand aucun ami ne reçoit les e-mails de la navigation (D-361) ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
     x-regles: [RG-NOT-01, RG-NOT-02, RG-NOT-03, RG-NOT-05, RG-NOT-06, RG-NOT-08, RG-NOT-10, RG-SOS-06, RG-SOS-15, RG-SOS-17, RG-SOS-18, RG-SOS-21, RG-PRM-04, RG-PAR-04]
@@ -1234,7 +1237,7 @@ paths:
       summary: 'Page d''une navigation (navigateur ou ami ayant accès).'
       description: 'Comprend la fiche du bateau et les amis du navigateur (RG-PAR-08, D-176). Introuvable pour un ami quand elle est dans la corbeille ou quand son accès est retiré.'
       x-regles: [RG-NAV-16, RG-NAV-27, RG-NAV-28, RG-PAR-01, RG-PAR-07, RG-PAR-08, RG-NAV-20, RG-PAR-06,
-        RG-ECO-08, RG-IOS-05]
+        RG-ECO-08, RG-IOS-05, RG-NAV-56]
       responses:
         '200':
           description: 'Navigation.'
@@ -2396,6 +2399,19 @@ components:
         etatMer: {type: string, description: 'Terme de l''échelle de Douglas pour cette hauteur (« peu agitée »…).'}
         modele: {type: string, description: 'Modèle du vent et de la pression (AROME, ARPEGE Europe, ARPEGE Globe), MFWAM si seul l''état de la mer est obtenu ; absent pour un relevé fait avant le serveur 0.2.19. Cité dans le SMS météo du début (RG-SMS-10) et l''e-mail météo (RG-NOT-07), que l''application Android envoie dès que meteoDepart apparaît, sauf indisponible.'}
 
+    Vent:
+      type: object
+      description: 'RG-NAV-55, D-373 : vent de Météo-France au point et à l''heure d''une position automatique, à 10 m, du modèle AROME, sinon ARPEGE, calculé entre les deux prévisions horaires qui entourent l''heure de la position.'
+      required: [vitesseNoeuds, directionDegres, heurePrevision, source, modele, releveLe]
+      properties:
+        vitesseNoeuds: {type: number, description: 'Force du vent, en nœuds, à une décimale.'}
+        rafalesNoeuds: {type: number, description: 'Rafales, en nœuds, à une décimale ; absentes si le modèle ne les donne pas.'}
+        directionDegres: {type: integer, minimum: 0, maximum: 359, description: 'D''où vient le vent, en degrés.'}
+        heurePrevision: {type: string, format: date-time, description: 'Heure pour laquelle le vent est calculé : celle de la position, à la minute.'}
+        source: {type: string, description: '« Météo-France ».'}
+        modele: {type: string, description: 'AROME, ARPEGE Europe ou ARPEGE Globe.'}
+        releveLe: {type: string, format: date-time, description: 'Heure du relevé par le serveur.'}
+
     CaseAmi:
       type: object
       required: [contactId]
@@ -2495,6 +2511,7 @@ components:
             personnesABord: {type: integer}
             meteoDepart: {$ref: '#/components/schemas/Meteo'}
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
+            dernierVent: {$ref: '#/components/schemas/Vent', description: 'Dans `GET /v1/navigations/{navigationId}` : vent de la dernière position qui en a un, affiché pendant la navigation (RG-NAV-56) ; absent sans vent. Ajouté par l''API 0.2.40.'}
             clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, pour une navigation clôturée avant l''API 0.2.38 (RG-ECO-12).'}
             fiche: {$ref: '#/components/schemas/Bateau'}
             telephonesRejoints:
@@ -2546,6 +2563,7 @@ components:
         masque: {type: boolean, readOnly: true, description: Hors de la plage modifiée (RG-NAV-22).}
         recuLe: {type: string, format: date-time, readOnly: true}
         alerteSosId: {type: [string, 'null'], format: uuid}
+        vent: {$ref: '#/components/schemas/Vent', readOnly: true, description: 'Position automatique : vent de Météo-France relevé par le serveur (RG-NAV-55) ; absent tant qu''il n''est pas relevé, ou si Météo-France ne l''a pas donné. Ajouté par l''API 0.2.40.'}
 
     AlerteSos:
       type: object

@@ -734,6 +734,15 @@ var migrations = []string{
 		PRIMARY KEY (modele, donnee, calcul, heure, morceau)
 	);
 	CREATE INDEX cache_meteo_demande ON cache_meteo (demande_le);`,
+
+	// 48 — RG-NAV-55, D-373 : vent de Météo-France gardé avec chaque
+	// position automatique ; vent_cherche_le : relevé fait ou abandonné
+	// (Météo-France ne donne pas cette heure, ou ne répond pas depuis 1
+	// heure). Positions d'avant cette version : vent cherché ensuite.
+	`ALTER TABLE evenements ADD COLUMN vent jsonb;
+	ALTER TABLE evenements ADD COLUMN vent_cherche_le timestamptz;
+	CREATE INDEX evenements_sans_vent ON evenements (recu_le)
+		WHERE type = 'position_automatique' AND vent_cherche_le IS NULL AND latitude IS NOT NULL;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
