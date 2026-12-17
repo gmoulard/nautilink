@@ -329,6 +329,8 @@
   "savedOffline": "Sin conexión: última lista recibida el {date}",
   "noSavedVoyages": "Ninguna navegación guardada.",
   "pageOffline": "La página de la navegación estará disponible cuando vuelva la conexión.",
+  "exportLabel": "Exportar:",
+  "exportOffline": "Sin red: no se ha exportado nada.",
   "serverQueued": "Servidor: en espera, enviado cuando vuelva la conexión",
   "voyageStarted": "Navegación iniciada",
   "startRefused": "Inicio rechazado",

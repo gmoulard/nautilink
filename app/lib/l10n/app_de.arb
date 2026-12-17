@@ -329,6 +329,8 @@
   "savedOffline": "Offline: letzte am {date} empfangene Liste",
   "noSavedVoyages": "Keine gespeicherten Törns.",
   "pageOffline": "Die Seite des Törns ist verfügbar, sobald die Verbindung zurück ist.",
+  "exportLabel": "Export:",
+  "exportOffline": "Kein Netz: Es wurde nichts exportiert.",
   "serverQueued": "Server: wartet, gesendet, sobald die Verbindung zurück ist",
   "voyageStarted": "Törn gestartet",
   "startRefused": "Start abgelehnt",

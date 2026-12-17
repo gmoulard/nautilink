@@ -417,6 +417,21 @@ class FauxServeurNautiLink {
       }
       return reponse(204);
     }
+    // Exports du log de nav et d'une navigation (RG-NAV-48, RG-NAV-50).
+    if (r.method == 'GET' &&
+        RegExp(
+          r'^/v1/(bateaux/[^/]+/log\.\w+|'
+          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx))$',
+        ).hasMatch(chemin)) {
+      return http.Response.bytes(
+        utf8.encode('fichier $chemin'),
+        200,
+        headers: {
+          'content-disposition':
+              'attachment; filename="export-${chemin.split('/').last}"',
+        },
+      );
+    }
     if (chemin.startsWith('/v1/appareils/')) {
       return reponse(200, {...c as Map, 'id': chemin.split('/').last});
     }

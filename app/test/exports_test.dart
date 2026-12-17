@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/main.dart';
+import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/reel/exports.dart';
+import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/dashboard.dart' show SeaMap;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'faux_serveur.dart';
+import 'reel_widget_test.dart' show reveal, setPhone, tapText;
+
+/// Exports du log de nav (RG-NAV-48, D-369) et de l'écran de détail d'une
+/// navigation (RG-NAV-50, D-370) : fichier demandé à l'API (RG-NAV-49) puis
+/// proposé au partage du téléphone ; sans réseau, un message et rien
+/// d'autre.
+void main() {
+  test('chemins de l\'API et nom du fichier', () {
+    expect(cheminExportLog('b1', 'gpx'), '/v1/bateaux/b1/log.gpx');
+    expect(cheminExportNavigation('n1', 'csv'), '/v1/navigations/n1/export.csv');
+    expect(cheminExportNavigation('n1', 'yaml'), '/v1/navigations/n1/export.yaml');
+    expect(cheminExportNavigation('n1', 'pdf'), '/v1/navigations/n1/pdf');
+    expect(cheminExportNavigation('n1', 'gpx'), '/v1/navigations/n1/trace.gpx');
+    expect(
+      nomDuFichier('attachment; filename="log-de-nav-alize.csv"', 'x.csv'),
+      'log-de-nav-alize.csv',
+    );
+    expect(nomDuFichier(null, 'x.csv'), 'x.csv');
+    expect(nomDuFichier('attachment; filename="../a"', 'x.csv'), 'x.csv');
+    expect(formatsExport, ['csv', 'pdf', 'gpx', 'yaml']);
+  });
+
+  late FauxServeurNautiLink serveur;
+  late List<(String, String)> partages;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({
+      'nautilink.compteEmail': 'ancien@exemple.fr',
+    });
+    serveur = FauxServeurNautiLink();
+    SeaMap.tilesEnabled = false;
+    partages = [];
+    partageExports = (octets, nom, type, origine) async {
+      partages.add((nom, type));
+    };
+  });
+
+  Future<void> ouvrirLog(WidgetTester tester) async {
+    setPhone(tester);
+    final session = await tester.runAsync(StockageSession.ouvrir);
+    await tester.pumpWidget(
+      NautiLinkApp(depot: serveur.depot(session!, BaseMemoire())),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'marin@example.org',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login-password')),
+      'secret123',
+    );
+    await tapText(tester, 'Se connecter');
+    await tapText(tester, 'Log de nav');
+  }
+
+  Future<void> toucher(WidgetTester tester, Finder f) async {
+    await reveal(tester, f);
+    await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('log de nav : « Export : CSV PDF GPX YAML » puis partage', (
+    tester,
+  ) async {
+    await ouvrirLog(tester);
+    final barre = find.byKey(const Key('exports-navigateur|Alizé'));
+    expect(barre, findsOneWidget);
+    expect(
+      find.descendant(of: barre, matching: find.text('Export :')),
+      findsOneWidget,
+    );
+    for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
+      expect(find.descendant(of: barre, matching: find.text(f)), findsOneWidget);
+    }
+    await toucher(
+      tester,
+      find.descendant(of: barre, matching: find.byKey(const Key('export-log-gpx'))),
+    );
+    expect(serveur.appels, contains('GET /v1/bateaux/b1/log.gpx'));
+    expect(partages, [('export-log.gpx', 'application/gpx+xml')]);
+
+    // Sans réseau : un message, rien n'est partagé.
+    serveur.coupe = true;
+    await toucher(
+      tester,
+      find.descendant(of: barre, matching: find.byKey(const Key('export-log-pdf'))),
+    );
+    expect(find.text('Pas de réseau : rien n\'a été exporté.'), findsOneWidget);
+    expect(partages, hasLength(1));
+  });
+}

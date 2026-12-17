@@ -329,6 +329,8 @@
   "savedOffline": "Offline: last list received on {date}",
   "noSavedVoyages": "No saved voyages.",
   "pageOffline": "The voyage page will be available when the connection is back.",
+  "exportLabel": "Export:",
+  "exportOffline": "No network: nothing was exported.",
   "serverQueued": "Server: waiting, sent when the connection is back",
   "voyageStarted": "Voyage started",
   "startRefused": "Start refused",

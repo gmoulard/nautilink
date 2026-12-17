@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../main.dart';
 import '../reel/achats.dart';
 import '../reel/depot_reel.dart';
+import '../reel/exports.dart';
 import '../theme.dart';
 import 'pied.dart';
 import 'compte.dart';
@@ -591,10 +592,32 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(switch (navigations.first.nomNavigateur) {
-                        final String n => l.logOfSkipperBoat(n, bateau),
-                        null => l.logOfBoat(bateau),
-                      }, style: Theme.of(context).textTheme.titleMedium),
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(switch (navigations.first.nomNavigateur) {
+                            final String n => l.logOfSkipperBoat(n, bateau),
+                            null => l.logOfBoat(bateau),
+                          }, style: Theme.of(context).textTheme.titleMedium),
+                          // RG-NAV-48 : « Export : CSV PDF GPX YAML ».
+                          if (depot is DepotReel &&
+                              navigations.first.bateauId != null)
+                            BarreExports(
+                              key: Key('exports-$cle'),
+                              prefixe: 'export-log',
+                              exporterAu: (ctx, f) => exporter(
+                                ctx,
+                                depot,
+                                cheminExportLog(
+                                  navigations.first.bateauId!,
+                                  f,
+                                ),
+                                f,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     Icon(ouvert ? Icons.expand_less : Icons.expand_more),
                   ],

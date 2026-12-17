@@ -1993,6 +1993,18 @@ abstract class AppLocalizations {
   /// **'La page de la navigation sera disponible au retour de la connexion.'**
   String get pageOffline;
 
+  /// No description provided for @exportLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Export :'**
+  String get exportLabel;
+
+  /// No description provided for @exportOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau : rien n'a été exporté.'**
+  String get exportOffline;
+
   /// No description provided for @serverQueued.
   ///
   /// In fr, this message translates to:

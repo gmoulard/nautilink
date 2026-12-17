@@ -329,6 +329,8 @@
   "savedOffline": "Offline: ultimo elenco ricevuto il {date}",
   "noSavedVoyages": "Nessuna navigazione salvata.",
   "pageOffline": "La pagina della navigazione sarà disponibile al ritorno della connessione.",
+  "exportLabel": "Esporta:",
+  "exportOffline": "Nessuna rete: non è stato esportato nulla.",
   "serverQueued": "Server: in attesa, inviato al ritorno della connessione",
   "voyageStarted": "Navigazione avviata",
   "startRefused": "Avvio rifiutato",

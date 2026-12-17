@@ -1119,6 +1119,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Seite des Törns ist verfügbar, sobald die Verbindung zurück ist.';
 
   @override
+  String get exportLabel => 'Export:';
+
+  @override
+  String get exportOffline => 'Kein Netz: Es wurde nichts exportiert.';
+
+  @override
   String get serverQueued =>
       'Server: wartet, gesendet, sobald die Verbindung zurück ist';
 

@@ -1119,6 +1119,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'La pagina della navigazione sarà disponibile al ritorno della connessione.';
 
   @override
+  String get exportLabel => 'Esporta:';
+
+  @override
+  String get exportOffline => 'Nessuna rete: non è stato esportato nulla.';
+
+  @override
   String get serverQueued =>
       'Server: in attesa, inviato al ritorno della connessione';
 

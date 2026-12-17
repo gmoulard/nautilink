@@ -1116,6 +1116,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The voyage page will be available when the connection is back.';
 
   @override
+  String get exportLabel => 'Export:';
+
+  @override
+  String get exportOffline => 'No network: nothing was exported.';
+
+  @override
   String get serverQueued =>
       'Server: waiting, sent when the connection is back';
 
