@@ -292,6 +292,12 @@ func millesDans(l string, metres float64) string {
 	return strconv.Itoa(n) + " miles"
 }
 
+// millesChronoDans : « 12,3 milles » (« 12.3 nautical miles »), toujours
+// avec une décimale, pour le chronomètre (RG-NAV-10, TODO-6.71).
+func millesChronoDans(l string, metres float64) string {
+	return decimalDans(l, metres/1852, 1) + " " + traduire(l, "milles")
+}
+
 // frequenceSecondesDans : 30 → « 30 secondes », 120 → « 2 minutes »
 // (RG-NAV-05, D-372).
 func frequenceSecondesDans(l string, s int) string {

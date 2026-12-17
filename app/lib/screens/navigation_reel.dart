@@ -1530,6 +1530,11 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                         // heure, sous le chronomètre.
                         Chronos(
                           depuisDebut: maintenant.difference(n.debut),
+                          // RG-NAV-10, D-232, TODO-6.71 : distance
+                          // parcourue après le temps écoulé.
+                          distance: l.distanceNm(
+                            fmtMilles(l, n.distanceParcourue),
+                          ),
                           vent: texteDernierVent(l, n.dernierVent),
                         ),
                         if (refus == null &&
@@ -1546,15 +1551,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             key: const Key('next-auto-position'),
                           ),
                         ],
-                        // RG-NAV-10, D-232 : distance parcourue, avec le
-                        // dernier envoi.
-                        const SizedBox(height: 4),
-                        Text(
-                          l.distanceTravelled(
-                            fmtMilles(l, n.distanceParcourue),
-                          ),
-                          key: const Key('distance-travelled'),
-                        ),
                         // RG-NAV-62, D-383 : vent du fichier météo du
                         // bateau à la dernière position, maintenant.
                         if (n.dernierePositionConnue case final p?)
@@ -1882,9 +1878,17 @@ class BoutonCompact extends StatelessWidget {
 /// « Depuis le début », et dessous le dernier vent reçu (RG-NAV-56,
 /// TODO-6.70).
 class Chronos extends StatelessWidget {
-  const Chronos({super.key, required this.depuisDebut, this.vent});
+  const Chronos({
+    super.key,
+    required this.depuisDebut,
+    this.distance,
+    this.vent,
+  });
 
   final Duration depuisDebut;
+
+  /// Distance parcourue, « 12,3 milles » (TODO-6.71) ; `null` : rien.
+  final String? distance;
 
   /// Dernier vent reçu, déjà mis en texte ; `null` sans vent.
   final String? vent;
@@ -1900,15 +1904,36 @@ class Chronos extends StatelessWidget {
         child: Column(
           children: [
             Text(l.sinceStart, style: petit),
-            Text(
-              fmtClock(depuisDebut),
-              key: const Key('since-start'),
-              style: const TextStyle(
-                fontFamily: kMonoFont,
-                fontSize: 34,
-                fontWeight: FontWeight.w600,
-                fontFeatures: chiffres,
-              ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 12,
+              children: [
+                Text(
+                  fmtClock(depuisDebut),
+                  key: const Key('since-start'),
+                  style: const TextStyle(
+                    fontFamily: kMonoFont,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: chiffres,
+                  ),
+                ),
+                if (distance case final d?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      d,
+                      key: const Key('distance-travelled'),
+                      style: const TextStyle(
+                        fontFamily: kMonoFont,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: chiffres,
+                      ),
+                    ),
+                  ),
+              ],
             ),
             if (vent case final v?)
               Text(

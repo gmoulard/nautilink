@@ -34,12 +34,11 @@
 <script src="{{$.Base}}/static/nuit.js"></script>
 <div class="chrono" id="chrono" data-debut="{{.N.Debut.Unix}}">
   <span class="aide">{{t "Depuis le début"}}</span>
-  <strong id="chrono-valeur" aria-live="off">00:00:00</strong>
+  <span class="chrono-ligne"><strong id="chrono-valeur" aria-live="off">00:00:00</strong> <span class="chrono-distance" id="chrono-distance">{{.DistanceChrono}}</span></span>
   <span class="dernier-vent" id="chrono-vent">{{template "chrono-vent" .}}</span>
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Dernier envoi"}} <span data-dernier-heure>{{.L.HeureD}}</span><span data-prochain hidden>, {{t "prochain prévu"}} <span data-prochain-heure></span></span></p>
-<p class="infos-nav">{{t "Distance parcourue"}} : {{.L.Distance}}</p>
 {{with .Bord}}{{if .VentGRIB}}<p class="infos-nav vent-grib" id="vent-grib">{{.VentGRIB}}</p>{{end}}{{end}}
 <div class="rangee">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
@@ -258,7 +257,7 @@
    pour son navigateur : journal de bord puis carte (D-261). */}}
 {{define "navigation-direct"}}<div data-partie="direct">{{if .D.EnNav}}{{template "navigation-carte" .}}{{else}}{{template "navigation-haut" .}}{{end}}</div>
 <div data-partie="direct-journal">{{template "navigation-journal" .}}</div>
-{{if .D.EnNav}}<div data-partie="chrono-vent">{{template "chrono-vent" .D}}</div>{{end}}
+{{if .D.EnNav}}<div data-partie="chrono-vent">{{template "chrono-vent" .D}}</div><div data-partie="chrono-distance">{{.D.DistanceChrono}}</div>{{end}}
 {{if .D.Parametres}}<div data-partie="direct-parametres">{{template "navigation-parametres" .}}</div>{{end}}{{end}}
 
 {{/* « Paramètres navigation » (RG-NAV-42), repris à la mise à jour en

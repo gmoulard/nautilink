@@ -264,7 +264,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Text &&
-              RegExp(r'^Distance parcourue : \d+,\d milles$')
+              RegExp(r'^\d+,\d milles$')
                   .hasMatch(w.data ?? ''),
         ),
         findsOneWidget,

@@ -22,6 +22,7 @@ var textesAutres = []traduction{
 	{" depuis ", " desde las ", " dalle ", " seit "},
 	{" depuis le bateau ", " desde el barco ", " dalla barca ", " vom Boot "},
 	{" sur le bateau ", " en el barco ", " sulla barca ", " auf dem Boot "},
+	{"milles", "millas náuticas", "miglia nautiche", "Seemeilen"},
 	{"aucun", "ninguno", "nessuno", "keine"},
 	{"aucune", "ninguna", "nessuna", "keine"},
 	{"Version bêta", "Versión beta", "Versione beta", "Beta-Version"},

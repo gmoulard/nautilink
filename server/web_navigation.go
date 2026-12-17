@@ -71,6 +71,7 @@ type donneesNavigation struct {
 	LienPublicFin      string            // fin de validité du lien public d'une navigation terminée
 	SmsServeur         []ligneSmsServeur // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
 	DernierVent        string            // dernier vent reçu, navigation en cours (RG-NAV-56) ; vide sans vent
+	DistanceChrono     string            // « 12,3 milles » dans le chronomètre (RG-NAV-10, TODO-6.71)
 }
 
 // ligneSmsServeur : SMS envoyé par le serveur, sur la page de la
@@ -225,6 +226,7 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	}
 	if d.EnCours {
 		d.DernierVent = dernierVentDans(l, d.N.DernierVent, h, n.decalage)
+		d.DistanceChrono = millesChronoDans(l, d.N.DistanceMetres)
 	}
 	if d.L, err = a.ligneDeAvec(ctx, d.N, h, l); err != nil {
 		return d, err

@@ -501,6 +501,7 @@ var anglais = map[string]string{
 	"Dernier envoi":      "Last sent",
 	"prochain prévu":     "next planned",
 	"Distance parcourue": "Distance travelled",
+	"milles":             "nautical miles",
 	"Le téléphone associé au bateau envoie les positions automatiques de cette navigation.":                                                              "The phone linked to the boat sends this trip's automatic positions.",
 	"Positions automatiques toutes les 5 minutes tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille.": "Automatic positions every 5 minutes while this page stays open: they stop if you close it or if the screen goes to sleep.",
 	"Envoyer position":                 "Send position",
