@@ -248,6 +248,14 @@ class StockageSession {
 
   Future<void> reseauTelephoneEnvoye() => _p.setBool(_reseauEnvoye, true);
 
+  /// Trimestre des cartes de l'Arcep, lu avec la couverture (« 2026 T2 »),
+  /// gardé pour la mention « Source : Arcep, Mon réseau mobile, … » des
+  /// cartes sans réseau (RG-NAV-58).
+  static const _trimestreCouverture = 'nautilink.trimestreCouverture';
+  String? get trimestreCouverture => _p.getString(_trimestreCouverture);
+  Future<void> retenirTrimestreCouverture(String t) =>
+      _p.setString(_trimestreCouverture, t);
+
   /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
   /// RG-NAV-63) : reactif, stable ou mixte, gardé sur le téléphone ; vide :
   /// reactif.

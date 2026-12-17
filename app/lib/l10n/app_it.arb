@@ -689,5 +689,16 @@
   "phoneNetworkChoose": "Scegliere il mio operatore",
   "phoneNetworkHelpAndroid": "Proposto in base alla SIM degli SMS. Valido solo per questo telefono: serve alla copertura della rete mobile negli avvisi e sulle mappe.",
   "phoneNetworkHelpIphone": "L'iPhone non comunica l'operatore alle applicazioni: lo scelga lei. Valido solo per questo telefono: serve alla copertura della rete mobile negli avvisi e sulle mappe.",
-  "networkUnknown": "Non lo so"
+  "networkUnknown": "Non lo so",
+  "coverageButton": "Copertura",
+  "coverageHide": "Nascondere la copertura",
+  "coverageVeryGood": "copertura ottima",
+  "coverageGood": "buona copertura",
+  "coverageLimited": "copertura limitata",
+  "coverageNone": "trasparente: nessuna copertura",
+  "coverageSource": "Fonte: Arcep, Mon réseau mobile, {quarter}",
+  "coverageSourceNoQuarter": "Fonte: Arcep, Mon réseau mobile",
+  "coverageDisclaimer": "Mappa teorica dell'Arcep, che non garantisce nulla.",
+  "coverageNoOperator": "La rete del suo telefono è sconosciuta: la scelga in «Impostazioni» per vedere la copertura.",
+  "lateSegments": "Posizioni arrivate in ritardo (nessuna rete?)"
 }

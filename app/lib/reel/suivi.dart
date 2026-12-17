@@ -22,6 +22,7 @@ class EvenementSuivi {
     this.fichierEfface = false,
     this.masque = false,
     this.vent,
+    this.enRetard = false,
   });
 
   final String id;
@@ -43,6 +44,10 @@ class EvenementSuivi {
   /// Vent d'un élément « Météo » (schéma `Vent`, RG-NAV-57).
   final Map<String, Object?>? vent;
 
+  /// Position reçue par le serveur plus de 10 minutes après son acquisition,
+  /// prise sans réseau peut-être (RG-NAV-59).
+  final bool enRetard;
+
   static EvenementSuivi? depuisJson(Object? j) {
     if (j is! Map || j['id'] is! String || j['type'] is! String) return null;
     final h = j['heureAcquisition'] is String
@@ -62,6 +67,7 @@ class EvenementSuivi {
       fichierRecu: f is Map && f['recu'] == true,
       fichierEfface: f is Map && f['efface'] == true,
       masque: j['masque'] == true,
+      enRetard: j['enRetard'] == true,
       vent: j['vent'] is Map
           ? Map<String, Object?>.from(j['vent'] as Map)
           : null,
@@ -214,6 +220,19 @@ class SuiviNavigation extends ChangeNotifier {
     for (final e in journal)
       if (e.position != null) e.position!,
   ];
+
+  /// Rangs, dans [trace], des positions arrivées en retard (RG-NAV-59) : le
+  /// tronçon qui y mène est dessiné en pointillé.
+  Set<int> get indicesEnRetard {
+    final retards = <int>{};
+    var rang = 0;
+    for (final e in journal) {
+      if (e.position == null) continue;
+      if (e.enRetard) retards.add(rang);
+      rang++;
+    }
+    return retards;
+  }
 
   void _notifier() {
     if (!_ferme) notifyListeners();

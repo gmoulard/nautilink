@@ -28,6 +28,7 @@ import 'stockage_session.dart';
 import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
 import 'telephone.dart';
+import 'couverture_tuiles.dart';
 import 'reseau_telephone.dart';
 
 /// Dépôt de la vraie application (D-127) : données relues sur le serveur,
@@ -55,6 +56,7 @@ class DepotReel extends Depot {
     this.choisirImage = choisirImageDansGalerie,
     this.choisirFichierMeteo = choisirFichierMeteoDuTelephone,
     StockageMeteo? stockageMeteo,
+    this.tuilesCouverture = const TuilesAbsentes(),
   }) : positions = positions ?? const PositionsIndisponibles(),
        canalSms = canalSms ?? const SmsIndisponible() {
     this.file =
@@ -63,6 +65,7 @@ class DepotReel extends Depot {
     // Premier lancement sans Internet : la file attend le compte (D-266).
     this.file.pret ??= () => session.ouverte;
     api.surSessionPerdue = _sessionPerdue;
+    unawaited(tuilesCouverture.preparer());
     conduite = ConduiteNavigation(
       file: this.file,
       base: base,
@@ -160,6 +163,9 @@ class DepotReel extends Depot {
           ? const TelephoneAndroid()
           : null,
       notifications: push,
+      tuilesCouverture: TuilesCouverture.telephone(
+        kApiUrl.replaceFirst(RegExp(r'/api$'), ''),
+      ),
       achats: plateformeDuTelephone() == null
           ? null
           : AchatsMagasin(
@@ -230,6 +236,10 @@ class DepotReel extends Depot {
 
   /// Réglages du téléphone Android (batterie, notifications) ; vide ailleurs.
   final TelephoneAndroid? telephone;
+
+  /// Dalles de la couverture du réseau mobile gardées sur le téléphone
+  /// (RG-NAV-58).
+  final TuilesCouverture tuilesCouverture;
 
   /// Adresse de la page d'une navigation sur l'Application web.
   final String Function(String navigationId) pageNavigation;
@@ -1100,7 +1110,60 @@ class DepotReel extends Depot {
     );
     await session.retenirNombrePersonnes(personnesABord);
     unawaited(actualiser());
+    // RG-NAV-58 : couverture de l'opérateur gardée autour du départ.
+    unawaited(garderCouverture(n.journal.firstOrNull?.position));
     return n;
+  }
+
+  // ------------------------------------------------ couverture du réseau
+
+  /// Trimestre des cartes de l'Arcep, lu au dernier accès au serveur.
+  String? get trimestreCouverture => session.trimestreCouverture;
+
+  /// Au démarrage d'une navigation, avec Internet : garde sur le téléphone
+  /// la couverture de l'opérateur réglé ([ReseauTelephone]) dans un rayon de
+  /// 30 km autour du départ, pour l'afficher ensuite sans réseau (RG-NAV-58,
+  /// D-380). Rien sans opérateur connu ni sans position ; aucun
+  /// avertissement, même dans une zone mal couverte.
+  Future<void> garderCouverture(PositionGps? depart) async {
+    final reseau = reseauTelephone;
+    if (depart == null ||
+        reseau == null ||
+        reseau == ReseauTelephone.inconnu ||
+        _horsConnexion) {
+      return;
+    }
+    try {
+      await lireTrimestreCouverture(depart.latitude, depart.longitude);
+      await tuilesCouverture.preparer();
+      await tuilesCouverture.garder(
+        operateur: reseau.code,
+        usage: usageInternet,
+        latitude: depart.latitude,
+        longitude: depart.longitude,
+      );
+    } catch (e) {
+      debugPrint('Couverture autour du départ : $e');
+    }
+  }
+
+  /// Trimestre des cartes, lu par `GET /v1/couverture` ; hors connexion, le
+  /// dernier connu reste.
+  Future<void> lireTrimestreCouverture(double latitude, double longitude) async {
+    try {
+      final r = await api.appelObjet(
+        'GET',
+        '/v1/couverture',
+        parametres: {'latitude': '$latitude', 'longitude': '$longitude'},
+      );
+      final t = r['trimestre'];
+      if (t is String && t.isNotEmpty && t != session.trimestreCouverture) {
+        await session.retenirTrimestreCouverture(t);
+        _notifier();
+      }
+    } catch (e) {
+      debugPrint('Trimestre de la couverture : $e');
+    }
   }
 
   /// Contacts relus avec le curseur `depuis`, qui ne rend que les changements (RG-CTC-03).

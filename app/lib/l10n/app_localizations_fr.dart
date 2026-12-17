@@ -2401,4 +2401,49 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get networkUnknown =>
       'Je ne sais pas';
+
+  @override
+  String get coverageButton =>
+      'Couverture';
+
+  @override
+  String get coverageHide =>
+      'Masquer la couverture';
+
+  @override
+  String get coverageVeryGood =>
+      'très bonne couverture';
+
+  @override
+  String get coverageGood =>
+      'bonne couverture';
+
+  @override
+  String get coverageLimited =>
+      'couverture limitée';
+
+  @override
+  String get coverageNone =>
+      'transparent : pas de couverture';
+
+  @override
+  String coverageSource(String quarter) {
+    return 'Source : Arcep, Mon réseau mobile, $quarter';
+  }
+
+  @override
+  String get coverageSourceNoQuarter =>
+      'Source : Arcep, Mon réseau mobile';
+
+  @override
+  String get coverageDisclaimer =>
+      'Carte théorique de l\'Arcep, qui ne garantit rien.';
+
+  @override
+  String get coverageNoOperator =>
+      'Réseau de votre téléphone inconnu : choisissez-le dans « Paramètres » pour voir sa couverture.';
+
+  @override
+  String get lateSegments =>
+      'Positions arrivées en retard (pas de réseau ?)';
 }

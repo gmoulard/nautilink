@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -9,7 +10,9 @@ import 'package:path_provider/path_provider.dart';
 import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/couverture_tuiles.dart';
 import '../reel/depot_reel.dart';
+import '../reel/reseau_telephone.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
 import 'photo_plein_ecran.dart';
@@ -196,7 +199,11 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 260,
-                  child: CarteSuivi(trace: s.trace, enCours: r.enCours),
+                  child: CarteSuivi(
+                    trace: s.trace,
+                    enCours: r.enCours,
+                    retards: s.indicesEnRetard,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 // RG-PAR-08 : fiche du bateau et amis.
@@ -276,16 +283,100 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
   }
 }
 
+/// Tronçon du tracé, en trait plein ou en pointillé (RG-NAV-59).
+typedef TraitTrace = ({List<LatLng> points, bool enRetard});
+
+/// Découpe le tracé en tronçons : celui qui mène à une position arrivée en
+/// retard ([retards] : rangs de ces positions dans [pts], RG-NAV-59) est en
+/// pointillé, les autres en trait plein ; les tronçons voisins du même style
+/// sont réunis.
+List<TraitTrace> traitsDuTrace(List<LatLng> pts, Set<int> retards) {
+  final traits = <TraitTrace>[];
+  var depart = 0;
+  bool? style;
+  for (var i = 1; i < pts.length; i++) {
+    final tard = retards.contains(i);
+    if (style != null && tard != style) {
+      traits.add((points: pts.sublist(depart, i), enRetard: style));
+      depart = i - 1;
+    }
+    style = tard;
+  }
+  if (style != null) {
+    traits.add((points: pts.sublist(depart), enRetard: style));
+  }
+  return traits;
+}
+
+/// Teintes des niveaux de la couche « Couverture » (légende de la carte du
+/// Web : `style.css`, `.pastille.tres-bonne`, `.bonne`, `.limitee`).
+const couleurTresBonne = Color(0xFF1B7F3B);
+const couleurBonne = Color(0xFF5DB8E6);
+const couleurLimitee = Color(0xFFF2C14E);
+
 /// Carte de la navigation : tracé, dernière position (cahier des charges §6.2),
-/// fonds OpenStreetMap et OpenSeaMap.
-class CarteSuivi extends StatelessWidget {
-  const CarteSuivi({super.key, required this.trace, required this.enCours});
+/// fonds OpenStreetMap et OpenSeaMap. Le bouton « Couverture » ajoute la
+/// couverture du réseau mobile de l'opérateur du téléphone, d'après les
+/// cartes théoriques de l'Arcep (RG-NAV-58) ; masquée à chaque ouverture.
+/// Le tronçon qui mène à une position arrivée en retard est en pointillé,
+/// avec sa légende (RG-NAV-59).
+class CarteSuivi extends StatefulWidget {
+  const CarteSuivi({
+    super.key,
+    required this.trace,
+    required this.enCours,
+    this.retards = const {},
+  });
   final List<PositionGps> trace;
   final bool enCours;
+
+  /// Rangs, dans [trace], des positions arrivées en retard.
+  final Set<int> retards;
+
+  @override
+  State<CarteSuivi> createState() => _CarteSuiviState();
+}
+
+class _CarteSuiviState extends State<CarteSuivi> {
+  bool couche = false;
+  TileProvider? _fournisseur;
+  String? _operateurDuFournisseur;
+
+  /// Dépôt de la vraie application ; vide dans la démonstration. [ecoute] :
+  /// la carte est redessinée quand le dépôt change (opérateur choisi,
+  /// trimestre lu).
+  DepotReel? _depot({bool ecoute = false}) {
+    final d = ecoute
+        ? context.dependOnInheritedWidgetOfExactType<DepotScope>()?.notifier
+        : context.getInheritedWidgetOfExactType<DepotScope>()?.notifier;
+    return d is DepotReel ? d : null;
+  }
+
+  void _basculer() {
+    setState(() => couche = !couche);
+    final p = widget.trace.lastOrNull;
+    if (couche && p != null) {
+      unawaited(_depot()?.lireTrimestreCouverture(p.latitude, p.longitude));
+    }
+  }
+
+  /// Fournisseur de dalles de la couche, gardé tant que l'opérateur ne
+  /// change pas (un nouveau fournisseur rechargerait toutes les dalles).
+  TileProvider _dalles(DepotReel depot, String operateur) {
+    if (_fournisseur == null || _operateurDuFournisseur != operateur) {
+      _fournisseur = depot.tuilesCouverture.fournisseur(
+        operateur,
+        usageInternet,
+      );
+      _operateurDuFournisseur = operateur;
+    }
+    return _fournisseur!;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final trace = widget.trace;
     final pts = [for (final p in trace) LatLng(p.latitude, p.longitude)];
     if (pts.isEmpty) {
       return Center(child: Text(l.followNoPosition));
@@ -300,6 +391,12 @@ class CarteSuivi extends StatelessWidget {
         border: anneau ? Border.all(color: NlColors.white, width: 4) : null,
       ),
     );
+    final depot = _depot(ecoute: true);
+    final reseau = depot?.reseauTelephone;
+    final operateur = reseau != null && reseau != ReseauTelephone.inconnu
+        ? reseau
+        : null;
+    final retards = widget.retards;
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: FlutterMap(
@@ -323,10 +420,38 @@ class CarteSuivi extends StatelessWidget {
                   'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
+            if (couche && depot != null && operateur != null)
+              Opacity(
+                key: const Key('coverage-layer'),
+                opacity: .7,
+                child: TileLayer(
+                  urlTemplate: depot.tuilesCouverture.modele(
+                    operateur.code,
+                    usageInternet,
+                  ),
+                  tileProvider: _dalles(depot, operateur.code),
+                  userAgentPackageName: 'fr.nautilink.nautilink',
+                  minNativeZoom: zoomMin,
+                  maxNativeZoom: zoomMax,
+                ),
+              ),
           ],
           PolylineLayer(
             polylines: [
-              Polyline(points: pts, strokeWidth: 3.5, color: NlColors.ink),
+              for (final t in traitsDuTrace(pts, retards))
+                if (t.enRetard)
+                  Polyline(
+                    points: t.points,
+                    strokeWidth: 3.5,
+                    color: NlColors.ink,
+                    pattern: const StrokePattern.dashed(segments: [8, 8]),
+                  )
+                else
+                  Polyline(
+                    points: t.points,
+                    strokeWidth: 3.5,
+                    color: NlColors.ink,
+                  ),
             ],
           ),
           MarkerLayer(
@@ -342,14 +467,129 @@ class CarteSuivi extends StatelessWidget {
                 width: 22,
                 height: 22,
                 child: point(
-                  enCours ? NlColors.alert : NlColors.accent,
+                  widget.enCours ? NlColors.alert : NlColors.accent,
                   anneau: true,
                 ),
               ),
             ],
           ),
+          if (couche || retards.isNotEmpty)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 32),
+                child: _LegendeCarte(
+                  couche: couche,
+                  operateur: operateur,
+                  enRetard: retards.isNotEmpty,
+                  trimestre: depot?.trimestreCouverture,
+                ),
+              ),
+            ),
           const MentionCarte(),
+          if (depot != null)
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: FilledButton.tonalIcon(
+                  key: const Key('coverage-toggle'),
+                  onPressed: _basculer,
+                  icon: const Icon(Icons.signal_cellular_alt, size: 18),
+                  label: Text(couche ? l.coverageHide : l.coverageButton),
+                ),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// Légende de la carte (RG-NAV-58, RG-NAV-59) : niveaux de la couverture,
+/// source de l'Arcep et mise en garde quand la couche est affichée ; tronçons
+/// en retard en pointillé.
+class _LegendeCarte extends StatelessWidget {
+  const _LegendeCarte({
+    required this.couche,
+    required this.operateur,
+    required this.enRetard,
+    required this.trimestre,
+  });
+  final bool couche;
+  final ReseauTelephone? operateur;
+  final bool enRetard;
+  final String? trimestre;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    const style = TextStyle(fontSize: 10, color: NlColors.ink);
+    Widget pastille(Color c) => Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+    );
+    Widget niveau(Color c, String texte) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        pastille(c),
+        const SizedBox(width: 3),
+        Text(texte, style: style),
+      ],
+    );
+    return DecoratedBox(
+      key: const Key('map-legend'),
+      decoration: BoxDecoration(
+        color: NlColors.white.withValues(alpha: .85),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (couche && operateur != null) ...[
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                children: [
+                  niveau(couleurTresBonne, l.coverageVeryGood),
+                  niveau(couleurBonne, l.coverageGood),
+                  niveau(couleurLimitee, l.coverageLimited),
+                  Text(l.coverageNone, style: style),
+                ],
+              ),
+              Text(
+                trimestre == null || trimestre!.isEmpty
+                    ? l.coverageSourceNoQuarter
+                    : l.coverageSource(trimestre!),
+                key: const Key('coverage-source'),
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+              Text(
+                l.coverageDisclaimer,
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+            ],
+            if (couche && operateur == null)
+              Text(
+                l.coverageNoOperator,
+                key: const Key('coverage-no-operator'),
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+            if (enRetard)
+              Text(
+                '┄┄ ${l.lateSegments}',
+                key: const Key('late-legend'),
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -175,7 +175,11 @@ class _RecapitulatifScreenState extends State<RecapitulatifScreen> {
             const SizedBox(height: 12),
             SizedBox(
               height: 260,
-              child: CarteSuivi(trace: trace, enCours: false),
+              child: CarteSuivi(
+                trace: trace,
+                enCours: false,
+                retards: s?.indicesEnRetard ?? const {},
+              ),
             ),
           ],
           const SizedBox(height: 16),

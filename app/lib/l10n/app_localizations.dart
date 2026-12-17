@@ -4142,6 +4142,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Je ne sais pas'**
   String get networkUnknown;
+
+  /// No description provided for @coverageButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couverture'**
+  String get coverageButton;
+
+  /// No description provided for @coverageHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer la couverture'**
+  String get coverageHide;
+
+  /// No description provided for @coverageVeryGood.
+  ///
+  /// In fr, this message translates to:
+  /// **'très bonne couverture'**
+  String get coverageVeryGood;
+
+  /// No description provided for @coverageGood.
+  ///
+  /// In fr, this message translates to:
+  /// **'bonne couverture'**
+  String get coverageGood;
+
+  /// No description provided for @coverageLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'couverture limitée'**
+  String get coverageLimited;
+
+  /// No description provided for @coverageNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'transparent : pas de couverture'**
+  String get coverageNone;
+
+  /// No description provided for @coverageSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source : Arcep, Mon réseau mobile, {quarter}'**
+  String coverageSource(String quarter);
+
+  /// No description provided for @coverageSourceNoQuarter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source : Arcep, Mon réseau mobile'**
+  String get coverageSourceNoQuarter;
+
+  /// No description provided for @coverageDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte théorique de l\'Arcep, qui ne garantit rien.'**
+  String get coverageDisclaimer;
+
+  /// No description provided for @coverageNoOperator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseau de votre téléphone inconnu : choisissez-le dans « Paramètres » pour voir sa couverture.'**
+  String get coverageNoOperator;
+
+  /// No description provided for @lateSegments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Positions arrivées en retard (pas de réseau ?)'**
+  String get lateSegments;
 }
 
 class _AppLocalizationsDelegate

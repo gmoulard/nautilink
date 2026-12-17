@@ -689,5 +689,16 @@
   "phoneNetworkChoose": "Choose my operator",
   "phoneNetworkHelpAndroid": "Suggested from the SIM card used for text messages. Kept for this phone only: it is used for the mobile network coverage in alerts and on maps.",
   "phoneNetworkHelpIphone": "The iPhone does not give apps its operator: choose it yourself. Kept for this phone only: it is used for the mobile network coverage in alerts and on maps.",
-  "networkUnknown": "I don't know"
+  "networkUnknown": "I don't know",
+  "coverageButton": "Coverage",
+  "coverageHide": "Hide coverage",
+  "coverageVeryGood": "very good coverage",
+  "coverageGood": "good coverage",
+  "coverageLimited": "limited coverage",
+  "coverageNone": "transparent: no coverage",
+  "coverageSource": "Source: Arcep, Mon réseau mobile, {quarter}",
+  "coverageSourceNoQuarter": "Source: Arcep, Mon réseau mobile",
+  "coverageDisclaimer": "Theoretical Arcep map, which guarantees nothing.",
+  "coverageNoOperator": "Your phone's network is not known: choose it in “Settings” to see its coverage.",
+  "lateSegments": "Positions that arrived late (no network?)"
 }
