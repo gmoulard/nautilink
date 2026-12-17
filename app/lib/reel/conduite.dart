@@ -105,7 +105,12 @@ class NavigationLocale {
     this.smsParServeur = false,
     this.curseurJournal,
     this.destinationPosition,
+    this.dernierVent,
   }) : journal = journal ?? [];
+
+  /// Dernier vent reçu du serveur (schéma `Vent`, RG-NAV-55), affiché sur
+  /// l'écran de navigation, gardé sans réseau avec son heure (RG-NAV-56).
+  Map<String, Object?>? dernierVent;
 
   /// Destination choisie sur une carte (RG-NAV-04), changeable par
   /// « Paramètres navigation » (D-221).
@@ -250,6 +255,7 @@ class NavigationLocale {
     if (smsParServeur) 'smsParServeur': true,
     'curseurJournal': ?curseurJournal,
     'destinationPosition': ?destinationPosition?.versJson(),
+    'dernierVent': ?dernierVent,
   };
 
   static DateTime? _h(Object? v) =>
@@ -295,6 +301,9 @@ class NavigationLocale {
       smsParServeur: j['smsParServeur'] == true,
       curseurJournal: j['curseurJournal'] as String?,
       destinationPosition: PositionGps.depuisJson(j['destinationPosition']),
+      dernierVent: j['dernierVent'] is Map
+          ? Map<String, Object?>.from(j['dernierVent'] as Map)
+          : null,
     );
   }
 
@@ -545,6 +554,17 @@ class ConduiteNavigation extends ChangeNotifier {
     final n = _nav;
     if (n == null || d['id'] != n.id) return;
     var change = false;
+    // Dernier vent reçu (RG-NAV-56) : sans vent dans la réponse, le dernier
+    // reçu est gardé.
+    final vent = d['dernierVent'];
+    if (vent is Map) {
+      final v = Map<String, Object?>.from(vent);
+      if (v['releveLe'] != n.dernierVent?['releveLe'] ||
+          v['heurePrevision'] != n.dernierVent?['heurePrevision']) {
+        n.dernierVent = v;
+        change = true;
+      }
+    }
     // Chef de bord (RG-NAV-36), pour le premier SMS SOS (D-221).
     final chef = (d['chefDeBord'] as String?)?.trim();
     if (chef != null && chef.isNotEmpty && chef != n.chefDeBord) {

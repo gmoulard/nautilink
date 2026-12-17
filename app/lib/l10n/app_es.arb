@@ -545,6 +545,8 @@
   "detailDeleteConfirm": "¿Eliminar esta navegación? Va a la papelera de la Aplicación web, donde se puede restaurar durante 30 días; sus amigos ya no tienen acceso a ella.",
   "detailDeleted": "Navegación movida a la papelera.",
   "distanceTravelled": "Distancia recorrida: {distance} millas náuticas",
+  "windNow": "Viento {force} nudos, rachas {gusts} nudos, {direction}° ({cardinal}), previsión de las {time} — {source}",
+  "windNowNoGusts": "Viento {force} nudos, {direction}° ({cardinal}), previsión de las {time} — {source}",
   "publicLinkTitle": "Enlace público",
   "publicLinkHelp": "Quien tenga este enlace ve esta página sin cuenta, en solo lectura, sin la lista de amigos.",
   "publicLinkSetting": "Enlace público para mis nuevas navegaciones",

@@ -1918,6 +1918,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String windNow(String force, String gusts, String direction, String cardinal, String time, String source) {
+    return 'Viento $force nudos, rachas $gusts nudos, $direction° ($cardinal), previsión de las $time — $source';
+  }
+
+  @override
+  String windNowNoGusts(String force, String direction, String cardinal, String time, String source) {
+    return 'Viento $force nudos, $direction° ($cardinal), previsión de las $time — $source';
+  }
+
+  @override
   String get publicLinkTitle => 'Enlace público';
 
   @override

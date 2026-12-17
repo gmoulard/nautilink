@@ -3291,6 +3291,18 @@ abstract class AppLocalizations {
   /// **'Distance parcourue : {distance} milles'**
   String distanceTravelled(String distance);
 
+  /// Dernier vent reçu pendant la navigation (RG-NAV-56).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nœuds, rafales {gusts} nœuds, {direction}° ({cardinal}), prévision de {time} — {source}'**
+  String windNow(String force, String gusts, String direction, String cardinal, String time, String source);
+
+  /// Dernier vent reçu sans rafales (RG-NAV-56).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nœuds, {direction}° ({cardinal}), prévision de {time} — {source}'**
+  String windNowNoGusts(String force, String direction, String cardinal, String time, String source);
+
   /// No description provided for @publicLinkTitle.
   ///
   /// In fr, this message translates to:

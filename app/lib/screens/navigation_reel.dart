@@ -1501,6 +1501,17 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           l.distanceTravelled(fmtMilles(l, n.distanceParcourue)),
                           key: const Key('distance-travelled'),
                         ),
+                        // RG-NAV-56, D-373 : dernier vent reçu, gardé sans réseau
+                        // avec son heure.
+                        if (texteVentEnCours(
+                              l,
+                              n.dernierVent,
+                              Localizations.localeOf(context).languageCode,
+                            )
+                            case final vent?) ...[
+                          const SizedBox(height: 4),
+                          Text(vent, key: const Key('current-wind')),
+                        ],
                         // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
                         ListenableBuilder(
                           listenable: depot.envoisSms,

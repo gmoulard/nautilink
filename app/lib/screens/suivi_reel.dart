@@ -10,6 +10,7 @@ import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/depot_reel.dart';
+import '../reel/sms_navigation.dart' show directionVent;
 import '../reel/suivi.dart';
 import '../theme.dart';
 import 'photo_plein_ecran.dart';
@@ -36,6 +37,31 @@ import 'navigation.dart' show fmtSeconds;
       'meteo' => (Icons.air, l.eventWeather),
       _ => (Icons.circle_outlined, type),
     };
+
+/// Dernier vent reçu pendant la navigation (RG-NAV-56) : force et rafales
+/// en nœuds, direction en degrés et en points cardinaux, heure de la
+/// prévision, « Météo-France » ; null sans vent.
+String? texteVentEnCours(
+  AppLocalizations l,
+  Map<String, Object?>? v,
+  String langue,
+) {
+  final f = v?['vitesseNoeuds'] as num?;
+  final d = (v?['directionDegres'] as num?)?.round();
+  final h = v?['heurePrevision'] is String
+      ? DateTime.tryParse(v!['heurePrevision'] as String)
+      : null;
+  if (f == null || d == null || h == null) return null;
+  final r = v!['rafalesNoeuds'] as num?;
+  final source = (v['source'] as String?)?.trim();
+  final s = source == null || source.isEmpty ? 'Météo-France' : source;
+  final cardinal = directionVent(d, langue: langue);
+  final force = f.toStringAsFixed(f == f.roundToDouble() ? 0 : 1);
+  final heure = fmtTime(h.toLocal());
+  return r == null
+      ? l.windNowNoGusts(force, '$d', cardinal, heure, s)
+      : l.windNow(force, r.toStringAsFixed(r == r.roundToDouble() ? 0 : 1), '$d', cardinal, heure, s);
+}
 
 /// Vent d'un élément « Météo » du journal (RG-NAV-57) : « Vent 12 nœuds,
 /// rafales 18 nœuds, 250° — Météo-France » ; null sans vent.
@@ -121,6 +147,15 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
         final r = d.resume;
         String info(String t, String? v) => '$t : ${v ?? '—'}';
         final fiche = d.fiche;
+        final vent = r.enCours
+            ? texteVentEnCours(
+                l,
+                d.brut['dernierVent'] is Map<String, Object?>
+                    ? d.brut['dernierVent'] as Map<String, Object?>
+                    : null,
+                Localizations.localeOf(context).languageCode,
+              )
+            : null;
         return Scaffold(
           appBar: AppBar(title: Text(r.nom)),
           body: RefreshIndicator(
@@ -139,6 +174,7 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                     ),
                   ),
                 Text(info(l.boat, r.bateauNom)),
+                if (vent != null) Text(vent, key: const Key('follow-wind')),
                 Text(info(l.infoNavigator, d.navigateur?.nom)),
                 Text(info(l.infoDeparture, fmtDate(l, r.debut.toLocal()))),
                 Text(info(l.infoDeparturePlace, d.lieuDepart)),

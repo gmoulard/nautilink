@@ -545,6 +545,8 @@
   "detailDeleteConfirm": "Delete this trip? It goes to the trash of the web app, where it can be restored for 30 days; your friends no longer have access to it.",
   "detailDeleted": "Trip moved to the trash.",
   "distanceTravelled": "Distance travelled: {distance} nautical miles",
+  "windNow": "Wind {force} knots, gusts {gusts} knots, {direction}° ({cardinal}), forecast for {time} — {source}",
+  "windNowNoGusts": "Wind {force} knots, {direction}° ({cardinal}), forecast for {time} — {source}",
   "publicLinkTitle": "Public link",
   "publicLinkHelp": "Anyone with this link sees this page without an account, read-only, without the list of friends.",
   "publicLinkSetting": "Public link for my new trips",

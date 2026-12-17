@@ -545,6 +545,8 @@
   "detailDeleteConfirm": "Diesen Törn löschen? Er kommt in den Papierkorb der Web-App, wo er 30 Tage lang wiederhergestellt werden kann; Ihre Freunde haben keinen Zugriff mehr darauf.",
   "detailDeleted": "Törn in den Papierkorb verschoben.",
   "distanceTravelled": "Zurückgelegte Strecke: {distance} Seemeilen",
+  "windNow": "Wind {force} Knoten, Böen {gusts} Knoten, {direction}° ({cardinal}), Vorhersage für {time} — {source}",
+  "windNowNoGusts": "Wind {force} Knoten, {direction}° ({cardinal}), Vorhersage für {time} — {source}",
   "publicLinkTitle": "Öffentlicher Link",
   "publicLinkHelp": "Wer diesen Link hat, sieht diese Seite ohne Konto, nur lesend, ohne die Liste der Freunde.",
   "publicLinkSetting": "Öffentlicher Link für meine neuen Törns",

@@ -545,6 +545,8 @@
   "detailDeleteConfirm": "Eliminare questa navigazione? Va nel cestino dell'Applicazione web, dove può essere ripristinata per 30 giorni; i suoi amici non vi hanno più accesso.",
   "detailDeleted": "Navigazione spostata nel cestino.",
   "distanceTravelled": "Distanza percorsa: {distance} miglia nautiche",
+  "windNow": "Vento {force} nodi, raffiche {gusts} nodi, {direction}° ({cardinal}), previsione delle {time} — {source}",
+  "windNowNoGusts": "Vento {force} nodi, {direction}° ({cardinal}), previsione delle {time} — {source}",
   "publicLinkTitle": "Link pubblico",
   "publicLinkHelp": "Chi ha questo link vede questa pagina senza account, in sola lettura, senza l'elenco degli amici.",
   "publicLinkSetting": "Link pubblico per le mie nuove navigazioni",
