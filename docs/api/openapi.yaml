@@ -1268,7 +1268,7 @@ paths:
     get:
       tags: [Paramètres]
       summary: 'Paramètres généraux du navigateur.'
-      description: 'Récupérés par l''application mobile au lancement ; la dernière version reçue sert hors connexion. Valeurs d''un nouveau compte : SMS activés, tous les types, photo jointe en MMS, 1 heure (RG-PRM-06, D-148).'
+      description: 'Récupérés par l''application mobile au lancement ; la dernière version reçue sert hors connexion. Valeurs d''un nouveau compte : SMS activés, tous les types, 1 heure (RG-PRM-06, D-148).'
       x-regles: [RG-PRM-01, RG-PRM-02, RG-PRM-06, RG-SMS-02, RG-NAV-05]
       responses:
         '200':
@@ -2589,7 +2589,7 @@ components:
             notesVocales: {type: [boolean, 'null']}
             incidents: {type: [boolean, 'null'], description: 'Incidents et avaries (RG-JRN-11, D-154).'}
             fin: {type: [boolean, 'null']}
-        photoEnMms: {type: [boolean, 'null'], description: Joindre la photo en MMS (RG-SMS-05).}
+        photoEnMms: {type: [boolean, 'null'], description: 'Sans effet : MMS abandonnés (D-388, RG-SMS-05).'}
         frequenceParDefaut:
           oneOf:
             - {$ref: '#/components/schemas/FrequenceMinutes'}

@@ -46,7 +46,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Incident ou avarie** : bouton rouge « PAN - Incident », à côté de « SOS - Mayday » → saisie (texte prérempli, photo ou note vocale facultative) → validation → journal, serveur, SMS et e-mail aux amis (RG-JRN-11).
 
-**Photo** : « Photo » → prise ou sélection → validation → serveur et journal ; MMS si prévu (RG-SMS-05).
+**Photo** : « Photo » → prise ou sélection → validation → serveur et journal ; SMS avec le lien, sans MMS (RG-SMS-05).
 
 **Note vocale** : « Vocal » → enregistrement de la voix → réécoute possible → validation → l'enregistrement part au serveur et au journal ; le SMS éventuel donne un lien pour l'écouter (RG-JRN-04, RG-SMS-06).
 

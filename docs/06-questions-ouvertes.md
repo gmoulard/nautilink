@@ -26,13 +26,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Reste : lire la page officielle de Google Play et vérifier que l'exception existe et couvre NautiLink. Si elle est refusée, revenir vers l'utilisateur.
 - Étude documentaire : [sms-mms-android.md](etudes/sms-mms-android.md) (voies possibles §3).
 
-### <a id="q-13"></a>Q-13 — MMS
-
-- Priorité : lancement.
-- Décidé (D-49) : en cas d'échec, SMS avec le lien vers la photo.
-- Reste : taille maximale des pièces jointes et compatibilité des opérateurs, à mesurer.
-- Étude documentaire : [sms-mms-android.md](etudes/sms-mms-android.md#5-mms-todo-24).
-
 ## 3. Données, sécurité, conformité
 
 Aucune question ouverte.

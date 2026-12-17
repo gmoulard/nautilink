@@ -3,11 +3,10 @@ Liste tirée de [TODO.md](TODO.md), regroupée par étape puis par type de const
 Types : **Documents / CI** : à relire, ou vérifié par les essais automatiques ; **En ligne** : à voir sur le site, l'Application web ou un e-mail ; **Téléphone** : demande un vrai téléphone Android ou iPhone.
 Total : 217 actions ; Documents / CI : 92, En ligne : 88, Téléphone : 37.
 
-## 2. Études techniques (4)
+## 2. Études techniques (3)
 
-### Documents / CI (2)
+### Documents / CI (1)
 
-- [ ] **TODO-2.4** : MMS : taille, opérateurs, repli (Q-13, RG-SMS-05). Dépend de : TODO-2.1.
 - [ ] **TODO-2.7** : File d'attente des envois et doublons (RG-GPS-04, RG-COM-05). Dépend de : TODO-3.2.
 
 ### En ligne (1)
