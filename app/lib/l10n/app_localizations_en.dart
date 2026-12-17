@@ -2428,6 +2428,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Calls and SMS';
 
   @override
+  String get mapMyPosition =>
+      'My position';
+
+  @override
   String get coverageHide =>
       'Hide coverage';
 

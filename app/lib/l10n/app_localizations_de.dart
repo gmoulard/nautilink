@@ -2438,6 +2438,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anrufe und SMS';
 
   @override
+  String get mapMyPosition =>
+      'Mein Standort';
+
+  @override
   String get coverageHide =>
       'Abdeckung ausblenden';
 

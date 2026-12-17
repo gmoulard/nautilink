@@ -701,6 +701,7 @@
   "coverageLevelNone": "none",
   "coverageUseInternet": "Internet",
   "coverageUseSms": "Calls and SMS",
+  "mapMyPosition": "My position",
   "coverageHide": "Hide coverage",
   "coverageVeryGood": "very good coverage",
   "coverageGood": "good coverage",

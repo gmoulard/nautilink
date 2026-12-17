@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:path_provider/path_provider.dart';
@@ -351,6 +352,8 @@ class CarteSuivi extends StatefulWidget {
 
 class _CarteSuiviState extends State<CarteSuivi> {
   bool couche = false;
+  final _carte = MapController();
+  LatLng? _moi;
   TileProvider? _fournisseur;
   String? _operateurDuFournisseur;
 
@@ -396,6 +399,25 @@ class _CarteSuiviState extends State<CarteSuivi> {
     'limitee' => l.coverageLimited,
     _ => l.coverageLevelNone,
   };
+
+  /// Centre la carte sur la position du téléphone et la marque.
+  Future<void> _maPosition() async {
+    try {
+      var a = await Geolocator.checkPermission();
+      if (a == LocationPermission.denied) {
+        a = await Geolocator.requestPermission();
+      }
+      if (a == LocationPermission.denied ||
+          a == LocationPermission.deniedForever) {
+        return;
+      }
+      final p = await Geolocator.getCurrentPosition();
+      if (!mounted) return;
+      final q = LatLng(p.latitude, p.longitude);
+      setState(() => _moi = q);
+      _carte.move(q, _carte.camera.zoom < 12 ? 12 : _carte.camera.zoom);
+    } catch (_) {}
+  }
 
   void _basculer() {
     setState(() => couche = !couche);
@@ -446,6 +468,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
       borderRadius: BorderRadius.circular(14),
       child: FlutterMap(
         key: const Key('follow-map'),
+        mapController: _carte,
         options: MapOptions(
           initialCameraFit: CameraFit.bounds(
             bounds: bounds,
@@ -524,6 +547,13 @@ class _CarteSuiviState extends State<CarteSuivi> {
                   anneau: true,
                 ),
               ),
+              if (_moi != null)
+                Marker(
+                  point: _moi!,
+                  width: 18,
+                  height: 18,
+                  child: point(const Color(0xFF1A73E8), anneau: true),
+                ),
               if (_choisi != null)
                 Marker(
                   point: _choisi!,
@@ -597,19 +627,35 @@ class _CarteSuiviState extends State<CarteSuivi> {
                 ),
               ),
             ),
-          if (depot != null)
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: FilledButton.tonalIcon(
-                  key: const Key('coverage-toggle'),
-                  onPressed: _basculer,
-                  icon: const Icon(Icons.signal_cellular_alt, size: 18),
-                  label: Text(couche ? l.coverageHide : l.coverageButton),
-                ),
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (depot != null)
+                    FilledButton.tonalIcon(
+                      key: const Key('coverage-toggle'),
+                      onPressed: _basculer,
+                      icon: const Icon(Icons.signal_cellular_alt, size: 18),
+                      label: Text(couche ? l.coverageHide : l.coverageButton),
+                    ),
+                  FilledButton.icon(
+                    key: const Key('my-position'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF1A73E8),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: _maPosition,
+                    icon: const Icon(Icons.my_location, size: 18),
+                    label: Text(l.mapMyPosition),
+                  ),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );

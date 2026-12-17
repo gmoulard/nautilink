@@ -4194,6 +4194,12 @@ abstract class AppLocalizations {
   /// **'Appels et SMS'**
   String get coverageUseSms;
 
+  /// No description provided for @mapMyPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma position'**
+  String get mapMyPosition;
+
   /// No description provided for @coverageHide.
   ///
   /// In fr, this message translates to:
