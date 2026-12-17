@@ -525,7 +525,7 @@ html.nuit svg.carte, html.nuit .choix-carte-vue, html.nuit main img, html.nuit h
 html.nuit footer a { color: #E00000; }
 
 /* Polaire des vitesses (RG-NAV-52, D-372) */
-ul.log[hidden] + details.polaire-log { display: none; }
+ul.log[hidden] ~ details.polaire-log { display: none; }
 details.polaire-log { margin: 8px 0 0; }
 details.polaire-log summary { cursor: pointer; color: var(--action, #0E6BA8); padding: 6px 0; }
 iframe.cadre-polaire { display: block; width: 100%; height: 820px; border: 1px solid var(--filet); border-radius: 16px; background: var(--surface); }
