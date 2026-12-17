@@ -10,7 +10,7 @@ import '../main.dart';
 import '../theme.dart';
 import 'navigation.dart';
 
-/// Tableau de bord de la plateforme Web (cahier des charges §6.1).
+/// Tableau de bord de l'Application web (cahier des charges §6.1).
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, this.onlyMine = false});
   final bool onlyMine;

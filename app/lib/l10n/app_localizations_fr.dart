@@ -101,7 +101,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'application mobile : démarrer une navigation, envoyer sa position, noter, déclencher un SOS.';
 
   @override
-  String get chooseFollowerTitle => 'L\'ami, sur la plateforme Web';
+  String get chooseFollowerTitle => 'L\'ami, sur l\'Application web';
 
   @override
   String get chooseFollowerText =>

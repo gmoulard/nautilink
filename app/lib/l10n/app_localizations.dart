@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseFollowerTitle.
   ///
   /// In fr, this message translates to:
-  /// **'L\'ami, sur la plateforme Web'**
+  /// **'L\'ami, sur l\'Application web'**
   String get chooseFollowerTitle;
 
   /// No description provided for @chooseFollowerText.

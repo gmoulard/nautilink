@@ -32,7 +32,7 @@
   "chooseQuestion": "What would you like to try?",
   "chooseNavigatorTitle": "The skipper on board",
   "chooseNavigatorText": "The mobile app: start a voyage, send your position, take notes, trigger an SOS.",
-  "chooseFollowerTitle": "The friend, on the web platform",
+  "chooseFollowerTitle": "The friend, in the web app",
   "chooseFollowerText": "The dashboard: current and past voyages, track map, logbook.",
 
   "warningTitle": "Warning",
