@@ -894,6 +894,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : le cadre « Polaire du bateau » est le dernier élément de chaque log de nav ; règle RG-NAV-52 ou RG-WEB-14 mise à jour ; essais Go.
 - [ ] **TODO-6.66**: Bouton d'export « Polaire » (`polaire.pol`) déplacé de la ligne « Export : » du log de nav vers le dessous de la polaire, visible seulement quand « Polaire du bateau » est ouverte (`server/web/tableau.html`, [RG-NAV-54](../02-regles-metier.md#rg-nav-54)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune ; à faire avec TODO-6.65.
   - Critères d'acceptation : « Export : » du log de nav sans « Polaire » ; bouton « Polaire » sous le dessin de la polaire ; règle mise à jour ; essais Go.
+- [ ] **TODO-6.67**: Voilure par défaut de la fiche bateau : grand-voile, génois, spinnaker symétrique, spinnaker asymétrique, foc, proposés d'office dans la liste des voiles ([RG-BAT-01](../02-regles-metier.md#rg-bat-01), [RG-NAV-53](../02-regles-metier.md#rg-nav-53)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : un nouveau bateau a ces cinq voiles (Web, application mobile, serveur) ; à décider : ajout aux bateaux existants ou non, voiles retirables ; textes dans les cinq langues ; règle et décision écrites ; essais Go et Flutter.
 
 ## 7. Étape 4 — Administration
 
