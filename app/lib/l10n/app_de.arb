@@ -261,6 +261,11 @@
 
   "me": "Ich",
   "eventStart": "Beginn des Törns",
+  "eventWeather": "Wetter",
+  "weatherLogWind": "Wind {force} Knoten, Böen {gusts} Knoten, {direction}°",
+  "@weatherLogWind": {"placeholders": {"force": {"type": "String"}, "gusts": {"type": "String"}, "direction": {"type": "String"}}},
+  "weatherLogWindNoGusts": "Wind {force} Knoten, {direction}°",
+  "@weatherLogWindNoGusts": {"placeholders": {"force": {"type": "String"}, "direction": {"type": "String"}}},
   "eventAutoPosition": "Automatische Position",
   "eventManualPosition": "Position gesendet",
   "eventNote": "Notiz",

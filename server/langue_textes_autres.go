@@ -186,6 +186,10 @@ var textesAutres = []traduction{
 	{"%d nd", "%d nd", "%d nd", "%d kn"},
 	{"%d nds", "%d nd", "%d nd", "%d kn"},
 	{"%d nœuds", "%d nudos", "%d nodi", "%d Knoten"},
+	// Météo du journal de bord (RG-NAV-57, TODO-6.60)
+	{"Météo", "Meteo", "Meteo", "Wetter"},
+	{"Vent %d nœuds, rafales %d nœuds, %d°", "Viento %d nudos, rachas %d nudos, %d°", "Vento %d nodi, raffiche %d nodi, %d°", "Wind %d Knoten, Böen %d Knoten, %d°"},
+	{"Vent %d nœuds, %d°", "Viento %d nudos, %d°", "Vento %d nodi, %d°", "Wind %d Knoten, %d°"},
 	{mentionPolaire, "Polar calculada con el viento previsto por Météo-France y la velocidad sobre el fondo, motor incluido.", "Polare calcolata con il vento previsto da Météo-France e la velocità sul fondo, motore compreso.", "Polardiagramm berechnet mit dem von Météo-France vorhergesagten Wind und der Geschwindigkeit über Grund, Motor eingeschlossen."},
 }
 
@@ -197,6 +201,7 @@ func init() {
 	for fr, en := range map[string]string{"Polaire des vitesses": "Speed polar", "Vent réel": "True wind",
 		"Près serré": "Hard on the wind", "Près": "Close-hauled", "Bon plein": "Close reach", "Petit largue": "Reach",
 		"Vent de travers": "Beam reach", "Grand largue": "Broad reach", "Vent arrière": "Running",
+		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°",
 		"%d nd": "%d kn", "%d nds": "%d kn", "%d nœuds": "%d knots",
 		mentionPolaire: "Polar computed with the wind forecast by Météo-France and the speed over ground, engine included."} {
 		anglais[fr] = en

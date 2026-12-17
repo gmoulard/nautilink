@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"math"
 	"net/http"
 	"strconv"
 )
@@ -25,7 +26,7 @@ var libellesEvenement = map[string]string{
 	"debut": "Début de navigation", "position_automatique": "Position automatique",
 	"position_manuelle": "Position manuelle", "note": "Note écrite", "photo": "Photo", "note_vocale": "Note vocale",
 	"sos": "Alerte SOS", "fin": "Fin de navigation", "ajout": "Ajout complémentaire", "incident": "Incident - avarie",
-	"parametres": "Paramètres navigation",
+	"parametres": "Paramètres navigation", "meteo": "Météo",
 }
 
 // ligneJournal : un événement du journal de bord.
@@ -35,6 +36,7 @@ type ligneJournal struct {
 	Lieu               string
 	Photo, Vocal       bool
 	Modifiable, Masque bool
+	Meteo              string // vent d'un élément « Météo » (RG-NAV-57)
 }
 
 type ligneAlerte struct {
@@ -111,6 +113,9 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 		}
 		if e.Fichier != nil {
 			j.Photo, j.Vocal = e.Fichier.TypeMedia == "image/jpeg", e.Fichier.TypeMedia == "audio/mp4"
+		}
+		if e.Type == "meteo" {
+			j.Meteo = meteoDans(lng, e.Vent)
 		}
 		switch e.Type {
 		case "note", "photo", "note_vocale", "ajout", "incident", "parametres":
@@ -351,4 +356,25 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		http.Redirect(w, r, c+"/navigations/"+r.PathValue("id")+"/modification?ok=retire", http.StatusSeeOther)
 		return nil
 	}))
+}
+
+// meteoDans : vent d'un élément « Météo » du journal (RG-NAV-57) dans la
+// langue [l] : « Vent 12 nœuds, rafales 18 nœuds, 250° — Météo-France
+// (AROME) » ; vide sans vent.
+func meteoDans(l string, v *ventJSON) string {
+	if v == nil {
+		return ""
+	}
+	f := int(math.Round(v.VitesseNoeuds))
+	var s string
+	if v.RafalesNoeuds != nil {
+		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, int(math.Round(*v.RafalesNoeuds)), v.DirectionDegres)
+	} else {
+		s = traduire(l, "Vent %d nœuds, %d°", f, v.DirectionDegres)
+	}
+	s += " — " + v.Source
+	if v.Modele != "" {
+		s += " (" + v.Modele + ")"
+	}
+	return s
 }

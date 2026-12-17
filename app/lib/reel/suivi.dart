@@ -21,6 +21,7 @@ class EvenementSuivi {
     this.fichierRecu = false,
     this.fichierEfface = false,
     this.masque = false,
+    this.vent,
   });
 
   final String id;
@@ -38,6 +39,9 @@ class EvenementSuivi {
 
   /// Hors de la plage modifiée par le navigateur (RG-NAV-22) : non affiché.
   final bool masque;
+
+  /// Vent d'un élément « Météo » (schéma `Vent`, RG-NAV-57).
+  final Map<String, Object?>? vent;
 
   static EvenementSuivi? depuisJson(Object? j) {
     if (j is! Map || j['id'] is! String || j['type'] is! String) return null;
@@ -58,6 +62,9 @@ class EvenementSuivi {
       fichierRecu: f is Map && f['recu'] == true,
       fichierEfface: f is Map && f['efface'] == true,
       masque: j['masque'] == true,
+      vent: j['vent'] is Map
+          ? Map<String, Object?>.from(j['vent'] as Map)
+          : null,
     );
   }
 }

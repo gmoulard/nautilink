@@ -320,6 +320,7 @@
 {{range .Journal}}
 <li class="evenement {{.E.Type}}" id="evenement-{{.E.ID}}">
   <p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>
+  {{if .Meteo}}<p class="texte">{{.Meteo}}</p>{{end}}
   {{if .E.Texte}}<p class="texte">{{.E.Texte}}</p>{{end}}
   {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}"><img class="photo" src="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}" alt="{{t "Photo du journal, %s" .Heure}}" loading="lazy"></a></p>
   <p class="aide">{{t "Touchez la photo pour l'afficher en grand."}}</p>{{else}}<p class="aide">{{if .E.Fichier.Efface}}{{t "Photo effacée du serveur : plus de 7 jours, version gratuite."}}{{else}}{{t "Photo en cours d'envoi depuis le téléphone."}}{{end}}</p>{{end}}{{end}}

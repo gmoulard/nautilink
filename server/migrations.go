@@ -749,6 +749,10 @@ var migrations = []string{
 	// cette version (vitesse et route sur le fond calculées pour la polaire).
 	`ALTER TABLE evenements ADD COLUMN vitesse_ms double precision;
 	ALTER TABLE evenements ADD COLUMN route_degres double precision;`,
+
+	// 50 — RG-NAV-57, D-377 : heure du dernier relevé de la météo du
+	// journal de bord d'une navigation en cours (toutes les 5 minutes).
+	`ALTER TABLE navigations ADD COLUMN meteo_journal_le timestamptz;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

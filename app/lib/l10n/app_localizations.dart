@@ -1580,6 +1580,24 @@ abstract class AppLocalizations {
   /// **'Début de navigation'**
   String get eventStart;
 
+  /// Élément « Météo » du journal de bord (RG-NAV-57).
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo'**
+  String get eventWeather;
+
+  /// Vent d'un élément « Météo » du journal (RG-NAV-57).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nœuds, rafales {gusts} nœuds, {direction}°'**
+  String weatherLogWind(String force, String gusts, String direction);
+
+  /// Vent d'un élément « Météo » du journal, sans rafales (RG-NAV-57).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nœuds, {direction}°'**
+  String weatherLogWindNoGusts(String force, String direction);
+
   /// No description provided for @eventAutoPosition.
   ///
   /// In fr, this message translates to:

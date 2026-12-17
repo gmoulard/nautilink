@@ -19,17 +19,22 @@ class EvenementLocal {
     this.position,
     this.texte,
     this.dureeSecondes,
+    this.vent,
   });
 
   final String id;
 
   /// debut, position_automatique, position_manuelle, note, photo,
-  /// note_vocale, sos, fin (RG-JRN-02).
+  /// note_vocale, sos, fin (RG-JRN-02) ; meteo, écrit par le serveur
+  /// (RG-NAV-57).
   final String type;
   final DateTime heure;
   final PositionGps? position;
   final String? texte;
   final int? dureeSecondes;
+
+  /// Vent d'un élément « Météo » (schéma `Vent`, RG-NAV-57).
+  final Map<String, Object?>? vent;
 
   Map<String, Object?> versJson() => {
     'id': id,
@@ -38,6 +43,7 @@ class EvenementLocal {
     'position': position?.versJson(),
     'texte': texte,
     'dureeSecondes': dureeSecondes,
+    'vent': ?vent,
   };
 
   static EvenementLocal? depuisJson(Object? j) {
@@ -51,6 +57,9 @@ class EvenementLocal {
       position: PositionGps.depuisJson(j['position']),
       texte: j['texte'] as String?,
       dureeSecondes: (j['dureeSecondes'] as num?)?.toInt(),
+      vent: j['vent'] is Map
+          ? Map<String, Object?>.from(j['vent'] as Map)
+          : null,
     );
   }
 }
@@ -598,9 +607,10 @@ class ConduiteNavigation extends ChangeNotifier {
     _notifier();
   }
 
-  /// Événements « paramètres » écrits par le serveur (RG-NAV-42, D-221),
-  /// relus avec le curseur `depuis` et rangés à leur heure dans le journal
-  /// du téléphone ; les autres événements sont déjà sur le téléphone.
+  /// Événements « paramètres » (RG-NAV-42, D-221) et « meteo » (RG-NAV-57)
+  /// écrits par le serveur, relus avec le curseur `depuis` et rangés à leur
+  /// heure dans le journal du téléphone ; les autres événements sont déjà
+  /// sur le téléphone.
   Future<void> journalServeur(
     String navigationId,
     Map<String, Object?> r,
@@ -613,7 +623,9 @@ class ConduiteNavigation extends ChangeNotifier {
     };
     final recus = <EvenementLocal>[];
     for (final e in (r['evenements'] as List?) ?? const []) {
-      if (e is! Map || e['type'] != 'parametres' || e['id'] is! String) {
+      if (e is! Map ||
+          !_typesServeur.contains(e['type']) ||
+          e['id'] is! String) {
         continue;
       }
       final h = DateTime.tryParse('${e['heureAcquisition']}');
@@ -621,16 +633,19 @@ class ConduiteNavigation extends ChangeNotifier {
       recus.add(
         EvenementLocal(
           id: e['id'] as String,
-          type: 'parametres',
+          type: e['type'] as String,
           heure: h.toLocal(),
           texte: e['texte'] as String?,
+          vent: e['vent'] is Map
+              ? Map<String, Object?>.from(e['vent'] as Map)
+              : null,
         ),
       );
     }
     final ids = {for (final e in recus) e.id};
     n.journal.removeWhere(
       (e) =>
-          e.type == 'parametres' &&
+          _typesServeur.contains(e.type) &&
           (supprimes.contains(e.id) || ids.contains(e.id)),
     );
     for (final e in recus) {
@@ -641,6 +656,9 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
     if (recus.isNotEmpty || supprimes.isNotEmpty) _notifier();
   }
+
+  /// Types d'événements écrits par le serveur seul.
+  static const _typesServeur = {'parametres', 'meteo'};
 
   /// Distance en mètres entre deux positions (haversine).
   static double distanceMetres(PositionGps a, PositionGps b) {

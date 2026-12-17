@@ -182,7 +182,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		return
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT type, heure_acquisition, latitude, longitude, position_choisie, lieu, texte FROM evenements
-		WHERE navigation_id = $1 AND supprime_le IS NULL ORDER BY heure_acquisition, numero_ordre NULLS LAST`, navigation)
+		WHERE navigation_id = $1 AND supprime_le IS NULL AND type <> 'meteo' ORDER BY heure_acquisition, numero_ordre NULLS LAST`, navigation)
 	if err != nil {
 		log.Printf("récapitulatif %s : %v", navigation, err)
 		return

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.41
+  version: 0.2.42
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2587,8 +2587,8 @@ components:
         id: {type: string, format: uuid, description: Tiré par le téléphone (ou le Web) à la création ; clé contre les doublons.}
         type:
           type: string
-          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres]
-          description: 'RG-JRN-02. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
+          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo]
+          description: 'RG-JRN-02. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
         heureAcquisition: {type: string, format: date-time}
         numeroOrdre: {type: integer, description: Rang de création sur le téléphone pour cette navigation (08-architecture.md §5).}
         position: {$ref: '#/components/schemas/Position'}
@@ -2607,7 +2607,7 @@ components:
         masque: {type: boolean, readOnly: true, description: Hors de la plage modifiée (RG-NAV-22).}
         recuLe: {type: string, format: date-time, readOnly: true}
         alerteSosId: {type: [string, 'null'], format: uuid}
-        vent: {$ref: '#/components/schemas/Vent', readOnly: true, description: 'Position automatique : vent de Météo-France relevé par le serveur (RG-NAV-55) ; absent tant qu''il n''est pas relevé, ou si Météo-France ne l''a pas donné. Ajouté par l''API 0.2.40.'}
+        vent: {$ref: '#/components/schemas/Vent', readOnly: true, description: 'Position automatique : vent de Météo-France relevé par le serveur (RG-NAV-55) ; absent tant qu''il n''est pas relevé, ou si Météo-France ne l''a pas donné. Ajouté par l''API 0.2.40. Élément `meteo` : vent relevé toutes les 5 minutes (RG-NAV-57), depuis l''API 0.2.42.'}
 
     AlerteSos:
       type: object

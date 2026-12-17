@@ -261,6 +261,11 @@
 
   "me": "Me",
   "eventStart": "Voyage start",
+  "eventWeather": "Weather",
+  "weatherLogWind": "Wind {force} knots, gusts {gusts} knots, {direction}°",
+  "@weatherLogWind": {"placeholders": {"force": {"type": "String"}, "gusts": {"type": "String"}, "direction": {"type": "String"}}},
+  "weatherLogWindNoGusts": "Wind {force} knots, {direction}°",
+  "@weatherLogWindNoGusts": {"placeholders": {"force": {"type": "String"}, "direction": {"type": "String"}}},
   "eventAutoPosition": "Automatic position",
   "eventManualPosition": "Position sent",
   "eventNote": "Note",
