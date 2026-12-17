@@ -12,7 +12,7 @@
 <body{{if .FondPerso}} class="fond-perso"{{end}}>
 <header>
   <div class="ligne">
-    <a class="marque" href="{{.Base}}/"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="" width="36" height="36">NautiLink</a>
+    {{/* Logo : site vitrine (D-405) ; « NautiLink » : accueil. */}}<span class="marque"><a class="vers-site" href="https://nautilink.org/{{if eq .Langue "en"}}en/{{end}}" title="nautilink.org"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="nautilink.org" width="36" height="36"></a><a href="{{.Base}}/">NautiLink</a></span>
     <span class="signature">Your sea, your safety, your story.</span>
     <button class="menu-bouton secondaire" type="button" aria-expanded="false" aria-controls="menu" hidden>{{t "Menu"}}</button>
     <nav id="menu" aria-label="{{t "Menu principal"}}">

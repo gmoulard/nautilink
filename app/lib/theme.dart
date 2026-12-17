@@ -692,14 +692,26 @@ class BandeauPhoto extends StatelessWidget {
             top: haut + 16,
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    'assets/logo-nautilink.png',
-                    key: const Key('brand-logo'),
-                    width: 56,
-                    height: 56,
-                    excludeFromSemantics: true,
+                // Logo : ouvre le site vitrine (D-405).
+                Semantics(
+                  link: true,
+                  label: 'nautilink.org',
+                  child: GestureDetector(
+                    key: const Key('brand-logo-site'),
+                    onTap: () => launchUrl(
+                      Uri.parse(siteUrl),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/logo-nautilink.png',
+                        key: const Key('brand-logo'),
+                        width: 56,
+                        height: 56,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
