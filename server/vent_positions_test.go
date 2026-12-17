@@ -107,6 +107,17 @@ func TestVentsDesPositionsBase(t *testing.T) {
 		}
 		return pid
 	}
+	// Au lancement, avant toute position automatique : vent du début, dernier
+	// vent de la navigation (D-403).
+	if err := e.a.ventsDesPositions(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := e.compter("SELECT count(*) FROM evenements WHERE navigation_id = $1 AND type = 'debut' AND vent IS NOT NULL", id); n != 1 {
+		t.Errorf("début sans vent : %v", f.appels)
+	}
+	if _, r := e.appel("GET", "/navigations/"+id, nav, nil); r["dernierVent"] == nil {
+		t.Error("dernierVent absent au lancement")
+	}
 	p1 := envoyer(h0.Add(15*time.Minute), 47.55, -3.55)
 	_, j := e.appel("GET", "/navigations/"+id+"/evenements", nav, nil)
 	curseur, _ := j["curseur"].(string)

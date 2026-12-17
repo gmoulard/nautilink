@@ -96,7 +96,9 @@ func (m *meteoFrance) releverVent(ctx context.Context, lat, lon float64, t, main
 }
 
 // ventsDesPositions : tâche de fond (RG-NAV-55, RG-NAV-51) : vent de chaque
-// position automatique encore sans vent, les plus récemment reçues d'abord
+// position automatique encore sans vent, et du début de la navigation dès
+// son lancement, pour le dernier vent reçu (D-403), les plus récemment
+// reçues d'abord
 // (une position arrivée plus tard reçoit le sien à son arrivée, celles des
 // navigations enregistrées avant ensuite). Météo-France ne donne pas ces
 // heures-là : position gardée sans vent ; Météo-France ne répond pas :
@@ -118,7 +120,7 @@ func (a *app) ventsDesPositions(ctx context.Context) error {
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT e.id, e.latitude, e.longitude, coalesce(e.heure_position, e.heure_acquisition), e.recu_le
 		FROM evenements e JOIN navigations n ON n.id = e.navigation_id
-		WHERE e.type = 'position_automatique' AND e.vent_cherche_le IS NULL AND e.latitude IS NOT NULL
+		WHERE e.type IN ('position_automatique', 'debut') AND e.vent_cherche_le IS NULL AND e.latitude IS NOT NULL
 		AND e.supprime_le IS NULL AND n.supprimee_le IS NULL
 		ORDER BY e.recu_le DESC LIMIT $1`, positionsParPassage)
 	if err != nil {
