@@ -665,7 +665,7 @@
   "weatherFileNoWind": "The file holds no 10 m wind (U and V components, or speed and direction) with its time.",
   "weatherFileTooBig": "Weather file too large (20 MB at most).",
   "noWeatherFile": "No weather file.",
-  "weatherFileDetails": "{zone} · {heures} · imported on {date}",
+  "weatherFileDetails": "{zone}\n{heures}\nimported on {date}",
   "weatherFileDeleteOffline": "Cannot delete without network: try again with network.",
   "weatherFileDelete": "Delete",
   "forecastWindGrib": "Forecast wind (GRIB): {vitesse} knots from {direction}° at {heure}"

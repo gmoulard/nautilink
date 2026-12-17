@@ -765,7 +765,7 @@
   "weatherFileNoWind": "Le fichier ne contient pas de vent à 10 m (composantes U et V, ou force et direction) avec son heure.",
   "weatherFileTooBig": "Fichier météo trop gros (20 Mo au plus).",
   "noWeatherFile": "Aucun fichier météo.",
-  "weatherFileDetails": "{zone} · {heures} · importé le {date}",
+  "weatherFileDetails": "{zone}\n{heures}\nimporté le {date}",
   "@weatherFileDetails": {"placeholders": {"zone": {"type": "String"}, "heures": {"type": "String"}, "date": {"type": "String"}}},
   "weatherFileDeleteOffline": "Suppression impossible sans réseau : réessayez avec le réseau.",
   "weatherFileDelete": "Supprimer",

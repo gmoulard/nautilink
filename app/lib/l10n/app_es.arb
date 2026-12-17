@@ -665,7 +665,7 @@
   "weatherFileNoWind": "El archivo no contiene viento a 10 m (componentes U y V, o fuerza y dirección) con su hora.",
   "weatherFileTooBig": "Archivo meteorológico demasiado grande (20 MB como máximo).",
   "noWeatherFile": "Ningún archivo meteorológico.",
-  "weatherFileDetails": "{zone} · {heures} · importado el {date}",
+  "weatherFileDetails": "{zone}\n{heures}\nimportado el {date}",
   "weatherFileDeleteOffline": "No se puede eliminar sin red: inténtelo de nuevo con red.",
   "weatherFileDelete": "Eliminar",
   "forecastWindGrib": "Viento previsto (GRIB): {vitesse} nudos del {direction}° a las {heure}"

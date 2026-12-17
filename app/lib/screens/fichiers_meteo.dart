@@ -40,6 +40,12 @@ Future<void> importerFichierMeteo(
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
+/// « 17 déc. 2026, 10:00 → 16:00 », la date de fin seulement si elle change.
+String _heures(AppLocalizations l, DateTime debut, DateTime fin) =>
+    debut.year == fin.year && debut.month == fin.month && debut.day == fin.day
+    ? '${fmtDate(l, debut)} → ${fmtTime(fin)}'
+    : '${fmtDate(l, debut)} → ${fmtDate(l, fin)}';
+
 String _coord(double v, String plus, String moins) =>
     '${v.abs().toStringAsFixed(1)}° ${v < 0 ? moins : plus}';
 
@@ -106,11 +112,10 @@ class _FichiersMeteoBateauState extends State<FichiersMeteoBateau> {
                     [
                       l.weatherFileDetails(
                         '${_coord(f.latMin, 'N', 'S')} – '
-                            '${_coord(f.latMax, 'N', 'S')}, '
-                            '${_coord(f.lonMin, 'E', 'W')} – '
-                            '${_coord(f.lonMax, 'E', 'W')}',
-                        '${fmtDate(l, f.debut.toLocal())} → '
-                            '${fmtDate(l, f.fin.toLocal())}',
+                        '${_coord(f.latMax, 'N', 'S')}, '
+                        '${_coord(f.lonMin, 'E', 'W')} – '
+                        '${_coord(f.lonMax, 'E', 'W')}',
+                        _heures(l, f.debut.toLocal(), f.fin.toLocal()),
                         fmtDate(l, f.importeLe.toLocal()),
                       ),
                       if (!f.envoye) l.weatherFileWaiting,

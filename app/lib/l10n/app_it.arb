@@ -665,7 +665,7 @@
   "weatherFileNoWind": "Il file non contiene vento a 10 m (componenti U e V, o forza e direzione) con la sua ora.",
   "weatherFileTooBig": "File meteo troppo grande (20 MB al massimo).",
   "noWeatherFile": "Nessun file meteo.",
-  "weatherFileDetails": "{zone} · {heures} · importato il {date}",
+  "weatherFileDetails": "{zone}\n{heures}\nimportato il {date}",
   "weatherFileDeleteOffline": "Impossibile eliminare senza rete: riprova con la rete.",
   "weatherFileDelete": "Elimina",
   "forecastWindGrib": "Vento previsto (GRIB): {vitesse} nodi da {direction}° alle {heure}"

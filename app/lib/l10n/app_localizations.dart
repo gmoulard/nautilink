@@ -4008,7 +4008,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherFileDetails.
   ///
   /// In fr, this message translates to:
-  /// **'{zone} · {heures} · importé le {date}'**
+  /// **'{zone}\n{heures}\nimporté le {date}'**
   String weatherFileDetails(String zone, String heures, String date);
 
   /// No description provided for @weatherFileDeleteOffline.

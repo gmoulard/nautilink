@@ -2304,7 +2304,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String weatherFileDetails(String zone, String heures, String date) {
-    return '$zone · $heures · imported on $date';
+    return '$zone\n$heures\nimported on $date';
   }
 
   @override
