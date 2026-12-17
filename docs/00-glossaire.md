@@ -18,14 +18,12 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Téléphone associé** | Téléphone Android ou iPhone enregistré pour un bateau. Un bateau a au plus un téléphone associé ; un téléphone peut être associé à plusieurs bateaux du même compte. |
 | **Navigation** | Période entre le démarrage et la fin d'une sortie en mer, effectuée avec un bateau et un téléphone associé, que d'autres téléphones du compte peuvent rejoindre ([RG-NAV-39](02-regles-metier.md#rg-nav-39)). États : *en cours*, *terminée*, *dans la corbeille*. |
 | **Log de nav** | Page d'accueil de l'Application web : navigations de chaque bateau, une ligne par navigation, avec son numéro pour le bateau ([D-156](07-decisions.md#d-156), [RG-NAV-40](02-regles-metier.md#rg-nav-40)). |
-| **Polaire des vitesses** | Graphique en cercle de la vitesse du bateau selon l'angle du vent réel (de 0° à 180°, tribord amures à droite, bâbord amures à gauche) et la force du vent, une courbe par force de vent, en nœuds ou en % du vent, mesuré sur les navigations du log de nav (polaire du bateau) ou sur une navigation ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-371](07-decisions.md#d-371), [D-372](07-decisions.md#d-372)). |
-| **Angle du vent réel** | Écart, de 0° à 180°, entre la direction d'où vient le vent et la route du bateau, avec son côté : tribord ou bâbord amures ([RG-NAV-51](02-regles-metier.md#rg-nav-51)). |
-| **Voilure** | Voiles envoyées à un moment de la navigation, cochées parmi celles de la fiche bateau avec « Voilure » ([RG-NAV-53](02-regles-metier.md#rg-nav-53)). |
+| **Polaire des vitesses** | Graphique en demi-cercle de la vitesse du bateau selon l'angle du vent réel (de 0° à 180°) et la force du vent, une courbe par force de vent, mesuré sur les navigations du log de nav ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-371](07-decisions.md#d-371)). |
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
-| **Position automatique** | Position acquise et transmise à la fréquence choisie, 5 minutes par défaut ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
+| **Position automatique** | Position acquise et transmise toutes les 5 minutes. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |
 | **Position choisie sur la carte** | Position choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position (« Envoyer position », début, SOS) ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
-| **Fréquence** | Intervalle entre deux positions automatiques : 30 secondes, 1 minute, 2 minutes ou 5 minutes (par défaut), choisi dans « Paramètres » et changé pendant la navigation ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
+| **Fréquence** | Intervalle entre deux positions automatiques : 5 minutes, le même pour toutes les navigations ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, paramètres de la navigation, ajout complémentaire ([RG-JRN-02](02-regles-metier.md#rg-jrn-02)). |
 | **Incident - avarie** | Événement du journal de bord qui consigne un incident ou une avarie : texte, avec photo et note vocale facultatives ; il se crée par le bouton « PAN - Incident » ([RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
