@@ -64,7 +64,7 @@ class PointPolaire {
 
 const _largeurCase = 10;
 const _nombreCases = 18;
-const _pointsMinParCase = 3;
+const _pointsMinParCase = 1;
 const _centilePolaire = 0.9;
 
 /// Force à laquelle va un point.

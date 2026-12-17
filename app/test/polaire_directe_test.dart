@@ -37,7 +37,7 @@ void main() {
   final t0 = DateTime.utc(2026, 12, 17, 9);
 
   group('calcul', () {
-    test('centile, 3 points au moins par case, comme le serveur', () {
+    test('centile, case dessinée dès 1 point, comme le serveur (D-393)', () {
       expect(centile([1, 2, 3, 4, 5], 0.9), closeTo(4.6, 1e-9));
       expect(centile([7], 0.9), 7);
       expect(centile([], 0.9), isNaN);
@@ -45,12 +45,12 @@ void main() {
         point(t0, 92, 5),
         point(t0, 95, 6),
         point(t0, 99, 7),
-        point(t0, 45, 4), // seul dans sa case : pas dessiné
+        point(t0, 45, 4), // seul dans sa case : dessiné (D-393)
       ]);
       expect(p.points, 4);
       expect(p.courbes.single.force, 12);
       expect(p.courbes.single.tribord[9], closeTo(6.8, 1e-9));
-      expect(p.courbes.single.tribord[4], isNull);
+      expect(p.courbes.single.tribord[4], 4);
     });
 
     test('% du vent, forces classiques et de la navigation', () {

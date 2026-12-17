@@ -47,12 +47,12 @@ var forcesClassiques = []float64{6, 8, 10, 12, 16, 20, 25}
 const (
 	largeurCase      = 10 // degrés
 	nombreCases      = 18 // de 0 à 180°
-	pointsMinParCase = 3
+	pointsMinParCase = 1
 	centilePolaire   = 0.9
 )
 
 // courbePolaire : valeur de chaque case de 10° pour une force de vent ;
-// NaN quand la case a moins de 3 points.
+// NaN quand la case a aucun point (D-393).
 type courbePolaire struct {
 	Force   float64
 	Tribord [nombreCases]float64

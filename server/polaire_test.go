@@ -48,7 +48,7 @@ func TestCalculerPolaireCentileEtMinimum(t *testing.T) {
 	for v := 1.0; v <= 10; v++ {
 		pts = append(pts, pointPolaire{Angle: 45, Tribord: true, Vent: 12, Vitesse: v})
 	}
-	// Case 90-100°, bâbord : deux points seulement, pas de valeur.
+	// Case 90-100°, bâbord : deux points, la case est dessinée dès 1 point (D-393).
 	pts = append(pts, pointPolaire{Angle: 95, Vent: 12, Vitesse: 6}, pointPolaire{Angle: 95, Vent: 12, Vitesse: 6})
 	p := calculerPolaire(pts, optionsPolaire{})
 	if len(p.Courbes) != 1 || p.Courbes[0].Force != 12 || p.Points != 12 {
@@ -57,8 +57,8 @@ func TestCalculerPolaireCentileEtMinimum(t *testing.T) {
 	if v := p.Courbes[0].Tribord[4]; math.Abs(v-9.1) > 1e-9 {
 		t.Errorf("90e centile = %g, attendu 9,1", v)
 	}
-	if v := p.Courbes[0].Babord[9]; !math.IsNaN(v) {
-		t.Errorf("case de 2 points = %g, attendu vide", v)
+	if v := p.Courbes[0].Babord[9]; v != 6 {
+		t.Errorf("case de 2 points = %g, attendu 6", v)
 	}
 	if v := p.Courbes[0].Tribord[9]; !math.IsNaN(v) {
 		t.Errorf("tribord 90° = %g, attendu vide (côtés séparés)", v)
