@@ -202,7 +202,7 @@ func TestVentsDesPositionsBase(t *testing.T) {
 		t.Error("heure que Météo-France ne donne plus : position pas gardée sans vent")
 	}
 
-	// exports CSV, YAML et PDF de la navigation : vent de la position
+	// exports CSV et YAML de la navigation : vent de la position
 	web := e.webConnecte("nav@exemple.org")
 	csv := web.envoyer("GET", "/nautilink/navigations/"+id+"/csv", nil).Body.String()
 	if !strings.Contains(csv, ";Vent (nœuds);Rafales (nœuds);Direction du vent (°)") || !strings.Contains(csv, ";4.6;11.7;72") {
@@ -213,9 +213,9 @@ func TestVentsDesPositionsBase(t *testing.T) {
 		t.Errorf("YAML : %s", yml)
 	}
 	pdf := textePDF(t, web.envoyer("GET", "/nautilink/navigations/"+id+"/pdf", nil).Body.Bytes())
-	if !strings.Contains(pdf, string(winAnsi("Vent 5 nœuds, rafales 12 nœuds, d'est-nord-est \\(72°\\) — prévision Météo-France, modèle AROME"))) {
-		i := strings.Index(pdf, "Vent")
-		t.Errorf("PDF : vent de la position absent du journal : %q", pdf[max(0, i-200):min(len(pdf), i+400)])
+	// RG-NAV-57, D-377 : le PDF n'écrit plus le vent sur chaque position, seulement sur les éléments « Météo »
+	if strings.Contains(pdf, string(winAnsi("Vent 5 nœuds, rafales 12 nœuds"))) {
+		t.Error("PDF : vent écrit sur une position du journal")
 	}
 	if e.courrier.nombre() != courriers {
 		t.Error("e-mail envoyé avec le vent des positions")
