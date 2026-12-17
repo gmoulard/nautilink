@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -318,6 +319,20 @@ List<TraitTrace> traitsDuTrace(List<LatLng> pts, Set<int> retards) {
   return traits;
 }
 
+TileProvider? _fonds;
+
+/// Fournisseur de dalles des fonds de carte, avec cache disque gardé 30 jours
+/// (jusqu'à 500 Mo) : les dalles déjà vues ne sont pas retéléchargées. Sur le
+/// Web, c'est le cache du navigateur.
+TileProvider fondsEnCache() => _fonds ??= NetworkTileProvider(
+  cachingProvider: kIsWeb
+      ? null
+      : BuiltInMapCachingProvider.getOrCreateInstance(
+          overrideFreshAge: const Duration(days: 30),
+          maxCacheSize: 500 * 1024 * 1024,
+        ),
+);
+
 /// Teintes des niveaux de la couche « Couverture » (légende de la carte du
 /// Web : `style.css`, `.pastille.tres-bonne`, `.bonne`, `.limitee`).
 const couleurTresBonne = Color(0xFF1B7F3B);
@@ -465,11 +480,13 @@ class _CarteSuiviState extends State<CarteSuivi> {
           if (SeaMap.tilesEnabled) ...[
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+ tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             TileLayer(
               urlTemplate:
                   'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+ tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             if (couche && depot != null)
@@ -999,11 +1016,13 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
               if (SeaMap.tilesEnabled) ...[
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+ tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
                 TileLayer(
                   urlTemplate:
                       'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+ tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
               ],
