@@ -204,3 +204,54 @@ func TestPointsVitesseCalculee(t *testing.T) {
 		t.Errorf("position choisie sur la carte retenue : %+v", pts)
 	}
 }
+
+// TestVentsPolaire : RG-NAV-51 : vent de Météo-France relevé pour chaque
+// heure de la navigation, au point du bateau, une seule fois ; Météo-France
+// en panne : nouvel essai, puis l'heure est notée indisponible.
+func TestVentsPolaire(t *testing.T) {
+	e := nouvelEssai(t)
+	f := &fauxMeteoFrance{}
+	e.a.meteo = meteoEssai(t, f)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	t0 := time.Now().UTC().Truncate(time.Hour).Add(-2 * time.Hour)
+	f.runPublie = t0.Truncate(3 * time.Hour).Add(-3 * time.Hour).Format("2006-01-02T15.04.05Z")
+	horloge(e, t0.Add(time.Minute))
+	id, code, _ := e.naviguer(nav, bateau, tel, t0, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d", code)
+	}
+	for i, m := range []int{55, 65, 125} {
+		p := position(uuid(t), t0.Add(time.Duration(m)*time.Minute), 2+i, 47.62, -3.5)
+		if c, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p); c != 201 {
+			t.Fatalf("position : %d %v", c, r)
+		}
+	}
+	horloge(e, t0.Add(2*time.Hour+10*time.Minute))
+	if err := e.a.ventsPolaire(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if n := e.compter("SELECT count(*) FROM vents_navigation WHERE navigation_id = $1 AND NOT indisponible AND vitesse_noeuds IS NOT NULL", id); n != 3 {
+		t.Fatalf("%d heures relevées, 3 attendues (t0, t0+1 h, t0+2 h) ; appels : %v", n, f.appels)
+	}
+	avant := len(f.appels)
+	if err := e.a.ventsPolaire(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.appels) != avant {
+		t.Errorf("vent relevé deux fois : %d appels de plus", len(f.appels)-avant)
+	}
+	// Heure suivante, Météo-France en panne : rien, puis indisponible après 6 heures.
+	f.refuser = true
+	p := position(uuid(t), t0.Add(3*time.Hour), 9, 47.62, -3.5)
+	e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p)
+	horloge(e, t0.Add(3*time.Hour+time.Minute))
+	e.a.ventsPolaire(t.Context())
+	if n := e.compter("SELECT count(*) FROM vents_navigation WHERE navigation_id = $1", id); n != 3 {
+		t.Errorf("heure en panne écrite trop tôt : %d", n)
+	}
+	horloge(e, t0.Add(9*time.Hour+time.Minute))
+	e.a.ventsPolaire(t.Context())
+	if n := e.compter("SELECT count(*) FROM vents_navigation WHERE navigation_id = $1 AND indisponible", id); n != 1 {
+		t.Errorf("heure en panne non notée indisponible : %d", n)
+	}
+}
