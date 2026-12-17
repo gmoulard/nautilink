@@ -448,8 +448,8 @@ class ParametresGeneraux {
     return ParametresGeneraux(
       smsActifs: j['smsActifs'] != false,
       smsParType: types,
-      // Absent (rien reçu) : valeur d'un nouveau compte, cochée (RG-PRM-06).
-      photoEnMms: j['photoEnMms'] != false,
+      // Décoché par défaut : MMS abandonnés (D-388, RG-PRM-06).
+      photoEnMms: j['photoEnMms'] == true,
       frequenceParDefaut: (j['frequenceParDefaut'] as num?)?.toInt() ?? 5,
       frequenceSecondes: switch ((j['frequenceSecondes'] as num?)?.toInt()) {
         final s? when const [30, 60, 120, 300].contains(s) => s,
