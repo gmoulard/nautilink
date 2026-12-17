@@ -6,7 +6,7 @@
 - « Tu peux intégrer la couverture réseau dans l'application ? » (NautiLink et Fil de Route)
 - « Dans les messages d'alerte, peux-tu indiquer quel est le taux de couverture, où trouver l'info et, par exemple, donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ? »
 
-L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; les autres choix sont les questions [Q-113](../06-questions-ouvertes.md#q-113) à [Q-116](../06-questions-ouvertes.md#q-116) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
+L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les autres choix sont les questions [Q-114](../06-questions-ouvertes.md#q-114) à [Q-116](../06-questions-ouvertes.md#q-116) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
 
 > **État** : rédigé le 2026-12-17 à partir de la documentation des données de l'Arcep (`documentation_couverture.md`, mise à jour le 2026-06-01), des pages de l'Arcep sur « Mon réseau mobile » et du code de NautiLink (serveur 0.2.124, application 0.6.27). **Rien n'est codé.** Les points marqués **à vérifier** sont listés au § 9 (TODO-2.86).
 
@@ -79,7 +79,7 @@ Les cartes sont par opérateur de réseau. Le serveur, qui écrit l'alerte, doit
 - **Opérateurs virtuels** (MVNO : La Poste Mobile, Prixtel, Lebara, etc.) : ils utilisent le réseau d'Orange, de SFR ou de Bouygues Telecom. Le code de leur SIM n'est pas toujours celui du réseau : il faut une table « code SIM → réseau » ou laisser le navigateur choisir. **À vérifier** : codes des principaux MVNO.
 - **Itinérance** : en métropole, Free peut passer par le réseau d'Orange en 2G et 3G ; le champ `operateur_commercial` des fichiers l'indique.
 
-Proposition ([Q-113](../06-questions-ouvertes.md#q-113), non validée) : un réglage « Réseau de mon téléphone » dans « Paramètres » : « Orange », « SFR », « Bouygues Telecom », « Free », « Je ne sais pas ». Sur Android, la valeur détectée est proposée ; sur iPhone, le navigateur choisit. Le choix est gardé **par appareil** sur le serveur (nouveau champ `operateur` de l'appareil, MCC+MNC), car c'est la SIM du téléphone qui compte. « Je ne sais pas » ou rien de connu : l'alerte donne la couverture des quatre opérateurs.
+**Tranché le 2026-12-17** ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)), proposition retenue telle quelle : un réglage « Réseau de mon téléphone » dans « Paramètres » : « Orange », « SFR », « Bouygues Telecom », « Free », « Je ne sais pas ». Sur Android, la valeur détectée est proposée ; sur iPhone, le navigateur choisit. Le choix est gardé **par appareil** sur le serveur (nouveau champ `operateur` de l'appareil, MCC+MNC), car c'est la SIM du téléphone qui compte. « Je ne sais pas » ou rien de connu : l'alerte donne la couverture des quatre opérateurs.
 
 ## 4. Alerte de retard renseignée (U1)
 
@@ -122,7 +122,7 @@ Vérifier sur le site de l'Arcep : https://monreseaumobile.arcep.fr
 Carte théorique, qui ne garantit rien : suivez la procédure ci-dessus.
 ```
 
-Opérateur inconnu : une ligne par opérateur (« Orange : limitée ; SFR : aucune ; Bouygues Telecom : bonne ; Free : aucune »), proposition liée à [Q-113](../06-questions-ouvertes.md#q-113).
+Opérateur inconnu : une ligne par opérateur (« Orange : limitée ; SFR : aucune ; Bouygues Telecom : bonne ; Free : aucune »), retenu ([D-379](../07-decisions.md#d-379)).
 
 ### 4.3 Autres messages
 
@@ -207,7 +207,7 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 | Action | Contenu | Dépend de |
 |--------|---------|-----------|
 | TODO-2.86 | Points à vérifier du § 9 | aucune |
-| TODO-1.34 | Décisions : alertes tranchées ([D-378](../07-decisions.md#d-378)) ; [Q-113](../06-questions-ouvertes.md#q-113) à [Q-115](../06-questions-ouvertes.md#q-115) | TODO-2.86 pour Q-115 |
+| TODO-1.34 | Décisions : alertes et opérateur tranchés ([D-378](../07-decisions.md#d-378), [D-379](../07-decisions.md#d-379)) ; [Q-114](../06-questions-ouvertes.md#q-114), [Q-115](../06-questions-ouvertes.md#q-115) | TODO-2.86 pour Q-115 |
 | TODO-4.57 | Préparation trimestrielle : grille et dalles (§ 8.1) | TODO-1.34 |
 | TODO-4.58 | Opérateur de l'appareil, couverture au point, dalles servies (§ 8.2) | TODO-4.57 |
 | TODO-4.59 | Alerte de retard et e-mail SOS selon [RG-NOT-11](../02-regles-metier.md#rg-not-11) | TODO-4.58 |

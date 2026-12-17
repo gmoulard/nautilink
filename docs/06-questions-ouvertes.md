@@ -15,13 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée, prise par le serveur 0.2.122 en attendant, TODO-4.53) : la force la plus proche, bornes à mi-chemin entre deux forces (7, 9, 11, 14, 18 et 22,5 nœuds), et d'un demi-écart au-delà des forces extrêmes : les vents de moins de 5 nœuds et de 27,5 nœuds ou plus ne comptent pas.
 - Autres choix possibles : la force inférieure (un vent de 9 nœuds compte pour 8) ; tous les vents comptés, ceux de moins de 6 nœuds pour 6 et ceux de plus de 25 nœuds pour 25.
 
-### <a id="q-113"></a>Q-113 — Opérateur du téléphone
-
-- Priorité : bloquant (pour TODO-4.58 et TODO-5.94).
-- Question : les cartes de couverture sont par opérateur. Comment le serveur connaît-il celui du téléphone du navigateur ? Sur iPhone, l'opérateur ne se lit plus (à vérifier) ; les opérateurs virtuels utilisent le réseau d'un autre ([étude, § 3](etudes/couverture-reseau.md#3-lopérateur-du-téléphone)).
-- Proposition (non validée) : réglage « Réseau de mon téléphone » dans « Paramètres » (« Orange », « SFR », « Bouygues Telecom », « Free », « Je ne sais pas ») ; valeur détectée proposée sur Android (SIM des SMS, [RG-AND-07](02-regles-metier.md#rg-and-07)), choix du navigateur sur iPhone ; gardé par appareil sur le serveur ; sans opérateur connu, l'alerte donne les quatre opérateurs. Dans l'Application web (navigation démarrée sur le Web), le même réglage, par compte.
-- Autre choix possible : demander l'opérateur au démarrage de chaque navigation.
-
 ### <a id="q-114"></a>Q-114 — Couverture sur les cartes, avant et après la navigation
 
 - Priorité : lancement.
