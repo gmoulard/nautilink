@@ -87,12 +87,11 @@ func TestEnAnglaisModeles(t *testing.T) {
 		"Champ « nom » invalide.":                   "Invalid field “nom”.",
 		"Modification — Groix":                      "Edit — Groix",
 		"Continuer avec Google":                     "Continue with Google",
-		texteQuotaEpuise(&erreurQuota{&erreurAPI{http.StatusConflict, "quota_epuise", "Votre quota gratuit de 24 heures sur 7 jours est épuisé. Abonnez-vous, ou attendez que des minutes redeviennent disponibles.", 0}, mustTemps("2026-12-04T10:00:00Z")}): "Your free quota of 24 hours over 7 days is used up. Subscribe, or wait for minutes to become available again. Minutes will be available again on 2026-12-04 10:00 UTC.",
-		messageSansPosition("delai"):            "Position unavailable. Timed out: your position was not found in time. You can also choose the position on the map.",
-		modeleDetresse("Alizé"):                 "Distress on Alizé: ",
-		"le Havre":                              "le Havre",
-		"Les 3 jours":                           "Les 3 jours",
-		"heure locale du téléphone (UTC+01:00)": "phone local time (UTC+01:00)",
+		messageSansPosition("delai"):                "Position unavailable. Timed out: your position was not found in time. You can also choose the position on the map.",
+		modeleDetresse("Alizé"):                     "Distress on Alizé: ",
+		"le Havre":                                  "le Havre",
+		"Les 3 jours":                               "Les 3 jours",
+		"heure locale du téléphone (UTC+01:00)":     "phone local time (UTC+01:00)",
 	} {
 		if got := traduire("en", fr); got != en {
 			t.Errorf("%q : %q, attendu %q", fr, got, en)
@@ -106,7 +105,7 @@ func TestEnAnglaisModeles(t *testing.T) {
 	if sansModele(ptr("Distress on Alizé:"), modeleDetresse("Alizé")) != nil || sansModele(ptr("Détresse sur Alizé :"), modeleDetresse("Alizé")) != nil {
 		t.Fatal("modèle du problème rencontré envoyé")
 	}
-	if got := traduire("en", "Version gratuite : %s de navigation disponibles", "3 h 05"); got != "Free version: 3 h 05 of trips available" {
+	if got := traduire("en", "est actif jusqu'au %s.", "2036-12-17"); got != "is active until 2036-12-17." {
 		t.Fatal(got)
 	}
 }

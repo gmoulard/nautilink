@@ -217,7 +217,6 @@ type donneesTableau struct {
 	Bateaux             []groupeBateau
 	Suivant             int        // décalage de la page suivante de l'historique, 0 sans suite
 	Quota               *quotaJSON // résumé du quota (RG-ECO-09)
-	Disponible          string
 }
 
 // traceDe : positions non masquées d'une navigation, dans l'ordre
@@ -334,7 +333,7 @@ func (a *app) pageTableau(w http.ResponseWriter, r *http.Request, s *session, d 
 	if err != nil {
 		return err
 	}
-	t.Quota, t.Disponible = &q, dureeDans(d.langue(), q.DisponibleMinutes)
+	t.Quota = &q
 	d.Titre, d.D = "Log de nav", t
 	origineSeulement(w) // dalles des aperçus (D-180)
 	a.rendre(w, "tableau.html", d)

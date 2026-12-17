@@ -101,9 +101,10 @@ func TestAucunAmiCocheEmail(t *testing.T) {
 		t.Fatalf("« E-mail » décochée : %d e-mails à l'ami, %d au navigateur, aucun attendu", l, n)
 	}
 	// Cochée : début et incident à l'ami ; leurs copies, la position, la
-	// note et le récapitulatif au navigateur.
-	if l, n := naviguer(true); l != 2 || n != 5 {
-		t.Fatalf("« E-mail » cochée : %d e-mails à l'ami, %d au navigateur, 2 et 5 attendus", l, n)
+	// note, la copie de l'e-mail de fin (D-366) et le récapitulatif au
+	// navigateur.
+	if l, n := naviguer(true); l != 2 || n != 6 {
+		t.Fatalf("« E-mail » cochée : %d e-mails à l'ami, %d au navigateur, 2 et 6 attendus", l, n)
 	}
 }
 

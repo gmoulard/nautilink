@@ -256,7 +256,7 @@ void main() {
     for (final m in [
       'Mes amis',
       'Paramètres',
-      'Quota et abonnement',
+      'Offre et abonnement',
       'Alertes SOS',
       'Assistance',
     ]) {

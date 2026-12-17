@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuQuota.
   ///
   /// In fr, this message translates to:
-  /// **'Quota et abonnement'**
+  /// **'Offre et abonnement'**
   String get menuQuota;
 
   /// No description provided for @menuDashboard.
@@ -455,20 +455,8 @@ abstract class AppLocalizations {
   /// No description provided for @quotaHeading.
   ///
   /// In fr, this message translates to:
-  /// **'Navigation gratuite : 24 h sur les 7 derniers jours glissants'**
+  /// **'Navigation gratuite, sans limite de temps'**
   String get quotaHeading;
-
-  /// No description provided for @quotaUsed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Consommé : {duration}'**
-  String quotaUsed(String duration);
-
-  /// No description provided for @quotaLeft.
-  ///
-  /// In fr, this message translates to:
-  /// **'Disponible : {duration}'**
-  String quotaLeft(String duration);
 
   /// No description provided for @subscriptionTitle.
   ///
@@ -479,8 +467,20 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionText.
   ///
   /// In fr, this message translates to:
-  /// **'Navigation sans limite : 15 € pour 10 ans, sans renouvellement automatique. Suivre et consulter l\'historique restent gratuits.'**
+  /// **'15 € pour 10 ans, sans renouvellement automatique : photos et notes vocales gardées sans limite, et SMS envoyés par NautiLink quand votre téléphone ne l'a pas fait (SOS, alerte de retard, début, fin).'**
   String get subscriptionText;
+
+  /// No description provided for @freeOfferText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos et notes vocales : gardées au moins 7 jours, puis les plus anciennes peuvent être effacées du serveur si la place manque. NautiLink n'envoie aucun SMS depuis son serveur, même pour un SOS : il part par e-mail, par notification et par les SMS de votre téléphone.'**
+  String get freeOfferText;
+
+  /// No description provided for @mediaErased.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier effacé du serveur : plus de 7 jours, version gratuite.'**
+  String get mediaErased;
 
   /// No description provided for @subscriptionMore.
   ///
@@ -1908,12 +1908,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Se déconnecter'**
   String get logout;
-
-  /// No description provided for @quotaUnknown.
-  ///
-  /// In fr, this message translates to:
-  /// **'Quota pas encore reçu du serveur'**
-  String get quotaUnknown;
 
   /// No description provided for @quotaAsOf.
   ///

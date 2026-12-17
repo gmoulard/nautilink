@@ -175,7 +175,7 @@ void main() {
       await reveal(tester, find.text('Version gratuite'));
       await tester.tap(find.text('Version gratuite'));
       await tester.pumpAndSettle();
-      expect(find.text('Quota et abonnement'), findsOneWidget);
+      expect(find.text('Offre et abonnement'), findsOneWidget);
       expect(find.text('Tous droits réservés · '), findsOneWidget);
       await reveal(tester, find.text('En savoir plus sur l\'abonnement'));
       expect(find.text('En savoir plus sur l\'abonnement'), findsOneWidget);

@@ -37,10 +37,6 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 	if d := demarrageWeb(r, "Paul", h); d.ChefDeBord == nil || *d.ChefDeBord != "Léa" || len(*d.PersonnesAlertees) != 0 {
 		t.Errorf("chef de bord et aucune personne cochée : %+v", d)
 	}
-	q := &erreurQuota{&erreurAPI{message: "Quota épuisé."}, h}
-	if s := texteQuotaEpuise(q); !strings.Contains(s, "Quota épuisé.") || !strings.Contains(s, "2026-11-26 10:00 UTC") {
-		t.Errorf("quota : %s", s)
-	}
 }
 
 // TestRenduDemarrage : écran de démarrage (RG-NAV-25, RG-NAV-27, RG-NAV-35,
@@ -88,11 +84,6 @@ func TestRenduDemarrage(t *testing.T) {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("démarrage refusé : %q absent", attendu)
 		}
-	}
-	dd.QuotaEpuise = "Quota épuisé."
-	if page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd}); !strings.Contains(page, "Quota épuisé.") ||
-		!strings.Contains(page, "/nautilink/quota") || strings.Contains(page, "Début de navigation") {
-		t.Error("quota épuisé : démarrage proposé")
 	}
 	if page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: donneesDemarrage{}}); !strings.Contains(page, "Aucun bateau dans votre compte") {
 		t.Error("sans bateau : message absent")

@@ -158,7 +158,7 @@ class HomeScreen extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       // RG-ECO-10 : « Version gratuite » ou « Version abonné », vers
-      // « Quota et abonnement » (D-131).
+      // « Offre et abonnement » (D-131).
       Center(
         child: TextButton(
           key: const Key('home-version'),
@@ -713,8 +713,8 @@ class SmsSettings extends StatelessWidget {
   }
 }
 
-/// Quota et abonnement (RG-ECO-09) : temps consommé, temps disponible et
-/// abonnement, sans les prochaines minutes récupérables (D-179).
+/// Offre et abonnement (RG-ECO-09, D-367) : navigation gratuite sans limite,
+/// ce qui est limité sans abonnement, abonnement.
 class QuotaScreen extends StatelessWidget {
   const QuotaScreen({super.key});
 
@@ -722,11 +722,6 @@ class QuotaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final depot = DepotScope.of(context);
     final q = depot.quota;
-    final used = q?.consommeMinutes ?? 0;
-    final left = q?.disponibleMinutes ?? 0;
-    final ratio = q == null || used + left == 0
-        ? 0.0
-        : (used / (used + left)).clamp(0.0, 1.0);
     final l = AppLocalizations.of(context);
     final recu = q?.recuLe;
     return Scaffold(
@@ -739,19 +734,9 @@ class QuotaScreen extends StatelessWidget {
               l.quotaHeading,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 16),
-            LinearProgressIndicator(
-              value: ratio,
-              minHeight: 14,
-              borderRadius: BorderRadius.circular(7),
-            ),
             const SizedBox(height: 12),
-            if (q == null)
-              Text(l.quotaUnknown)
-            else ...[
-              Text(l.quotaUsed(fmtHeuresMinutes(l, Duration(minutes: used)))),
-              Text(l.quotaLeft(fmtHeuresMinutes(l, Duration(minutes: left)))),
-            ],
+            // RG-ECO-13 à RG-ECO-15 : limites de l'offre gratuite.
+            if (q?.abonnementActif != true) Text(l.freeOfferText),
             const SizedBox(height: 8),
             // Dernier état reçu, avec son heure (RG-COM-06).
             if (!depot.demonstration && recu != null)

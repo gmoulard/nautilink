@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"strings"
 	"testing"
 	"time"
@@ -24,57 +25,127 @@ func (e *essai) naviguer(jeton, bateau, tel string, debut time.Time, fin *time.T
 
 func horloge(e *essai, t time.Time) { e.a.maintenant = func() time.Time { return t } }
 
-// Exemple du modèle économique : 10 h le lundi à partir de 9 h, 14 h le
-// mercredi ; quota épuisé le mercredi soir ; les minutes du lundi
-// redeviennent disponibles le lundi suivant à partir de 9 h.
-func TestQuotaGlissant(t *testing.T) {
+// Navigation gratuite sans limite (RG-ECO-13, D-367) : 60 heures de suite,
+// puis une autre navigation, sans abonnement ; GET /quota reste lisible par
+// les applications installées et n'est jamais épuisé.
+func TestNavigationSansLimite(t *testing.T) {
 	e := nouvelEssai(t)
-	paris := time.FixedZone("Paris", 3600)
-	lundi := time.Date(2026, 11, 16, 9, 0, 0, 0, paris)
-	mercredi := time.Date(2026, 11, 18, 8, 0, 0, 0, paris)
+	debut := time.Date(2026, 12, 18, 8, 0, 0, 0, time.UTC)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
-	horloge(e, lundi)
-	f1 := lundi.Add(10 * time.Hour)
-	e.naviguer(nav, bateau, tel, lundi, &f1)
-	horloge(e, mercredi)
-	f2 := mercredi.Add(14 * time.Hour)
-	e.naviguer(nav, bateau, tel, mercredi, &f2)
-
-	horloge(e, mercredi.Add(14*time.Hour+30*time.Minute))
+	horloge(e, debut)
+	id, code, r := e.naviguer(nav, bateau, tel, debut, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	fin := debut.Add(60 * time.Hour)
+	horloge(e, fin)
+	if err := e.a.alertesDeRetard(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, n := e.appel("GET", "/navigations/"+id, nav, nil); n["etat"] != "en_cours" {
+		t.Fatalf("navigation après 60 heures : %v", n)
+	}
 	_, q := e.appel("GET", "/quota", nav, nil)
-	prochaines := q["prochainesMinutes"].([]any)
-	if q["consommeMinutes"] != 1440.0 || q["disponibleMinutes"] != 0.0 || q["epuise"] != true || len(prochaines) != 2 ||
-		prochaines[0].(map[string]any)["minutes"] != 600.0 || prochaines[0].(map[string]any)["disponiblesLe"] != "2026-11-23T08:00:00Z" {
-		t.Fatalf("quota épuisé : %v", q)
+	if q["consommeMinutes"] != 0.0 || q["disponibleMinutes"] != 1440.0 || q["epuise"] != false || q["clotureAutomatiqueLe"] != nil ||
+		len(q["prochainesMinutes"].([]any)) != 0 || q["abonnement"].(map[string]any)["actif"] != false {
+		t.Fatalf("quota : %v", q)
 	}
-	// Page Web : temps consommé et disponible, sans les prochaines minutes
-	// récupérables (D-179).
-	if page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/quota", nil).Body.String(); !strings.Contains(page, "Quota épuisé") ||
-		!strings.Contains(page, "Consommé sur 7 jours") || strings.Contains(page, "récupérables") {
-		t.Fatalf("page « Quota et abonnement » : %s", page)
+	if c, x := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(fin)}); c != 200 {
+		t.Fatalf("fin : %d %v", c, x)
 	}
-	// Démarrage refusé, avec l'heure du retour des minutes (RG-ECO-04).
-	_, code, r := e.naviguer(nav, bateau, tel, mercredi.Add(15*time.Hour), nil)
-	if code != 409 || r["code"] != "quota_epuise" || r["disponibleLe"] != "2026-11-23T08:00:00Z" {
-		t.Fatalf("démarrage, quota épuisé : %d %v", code, r)
+	if _, code, r := e.naviguer(nav, bateau, tel, fin.Add(time.Hour), nil); code != 201 {
+		t.Fatalf("seconde navigation : %d %v", code, r)
 	}
-	// Lundi suivant 9 h 30 : minutes de 9 h à 9 h 30 revenues, minute par minute.
-	horloge(e, lundi.Add(7*24*time.Hour+30*time.Minute))
-	if _, q = e.appel("GET", "/quota", nav, nil); q["disponibleMinutes"] != 31.0 || q["epuise"] != false {
-		t.Fatalf("minutes revenues : %v", q)
+	page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/quota", nil).Body.String()
+	for _, x := range []string{"Offre et abonnement", "Version gratuite", "Navigation gratuite, sans limite de temps.", "gardées au moins 7 jours", "même pour un SOS"} {
+		if !strings.Contains(page, x) {
+			t.Errorf("page « Offre et abonnement » sans %q : %s", x, page)
+		}
 	}
-	// Changer les heures ne change pas le quota (RG-ECO-02).
-	horloge(e, mercredi.Add(15*time.Hour))
-	_, l := e.appel("GET", "/navigations", nav, nil)
-	id := l["navigations"].([]any)[0].(map[string]any)["id"].(string)
-	e.appel("PATCH", "/navigations/"+id, nav, map[string]any{"debut": heure(mercredi.Add(10 * time.Hour))})
-	if _, q = e.appel("GET", "/quota", nav, nil); q["consommeMinutes"] != 1440.0 {
-		t.Fatalf("quota après changement d'heures : %v", q)
-	}
-	// Un abonnement actif lève la limite (RG-ECO-06).
 	e.abonner("nav@exemple.org")
-	if _, code, r := e.naviguer(nav, bateau, tel, mercredi.Add(15*time.Hour), nil); code != 201 {
-		t.Fatalf("démarrage avec abonnement : %d %v", code, r)
+	page = e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/quota", nil).Body.String()
+	if !strings.Contains(page, "Version abonné") || strings.Contains(page, "même pour un SOS") {
+		t.Errorf("page d'un abonné : %s", page)
+	}
+}
+
+// fichierEssai : photo du journal déposée à l'heure [recu].
+func (e *essai) fichierEssai(jeton, nav string, recu time.Time) string {
+	e.t.Helper()
+	id := uuid(e.t)
+	if code, r := e.appel("PUT", "/navigations/"+nav+"/evenements/"+id, jeton, map[string]any{"id": id, "type": "photo",
+		"heureAcquisition": heure(recu), "fichier": map[string]any{"typeMedia": "image/jpeg"}}); code != 201 {
+		e.t.Fatalf("photo : %d %v", code, r)
+	}
+	contenu := make([]byte, 100<<10) // au hasard : PostgreSQL ne le comprime pas, comme un JPEG
+	_, _ = rand.Read(contenu)
+	e.sql("INSERT INTO fichiers (evenement_id, type_media, contenu, recu_le) VALUES ($1, 'image/jpeg', $2, $3)",
+		id, contenu, recu)
+	return id
+}
+
+// Photos effacées quand le disque se remplit (RG-ECO-14, D-367) : plus de 7
+// jours, sans abonnement, pas celles d'avant la règle, les plus anciennes
+// d'abord et jamais plus que la place demandée.
+func TestEffacementMedias(t *testing.T) {
+	e := nouvelEssai(t)
+	t0 := time.Now().Add(-30 * 24 * time.Hour)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	abo, bateau2, tel2 := e.marin("abo@exemple.org", "Abonné", "Brise")
+	e.abonner("abo@exemple.org")
+	horloge(e, t0)
+	id, _, _ := e.naviguer(nav, bateau, tel, t0, nil)
+	id2, _, _ := e.naviguer(abo, bateau2, tel2, t0, nil)
+	garde := e.fichierEssai(nav, id, t0)
+	e.sql("UPDATE fichiers SET a_garder = true WHERE evenement_id = $1", garde)
+	vieille := e.fichierEssai(nav, id, t0.Add(time.Hour))
+	abonnee := e.fichierEssai(abo, id2, t0)
+	suivante := e.fichierEssai(nav, id, t0.Add(2*time.Hour))
+	maintenant := t0.Add(20 * 24 * time.Hour)
+	recente := e.fichierEssai(nav, id, maintenant.Add(-6*24*time.Hour))
+	horloge(e, maintenant)
+	presents := func(quand string, attendus ...string) {
+		t.Helper()
+		if n := e.compter("SELECT count(*) FROM fichiers"); n != len(attendus) {
+			t.Fatalf("%s : %d fichiers, %d attendus", quand, n, len(attendus))
+		}
+		for _, x := range attendus {
+			if e.compter("SELECT count(*) FROM fichiers WHERE evenement_id = '"+x+"'") != 1 {
+				t.Fatalf("%s : fichier %s effacé", quand, x)
+			}
+		}
+	}
+	avant := margeMedias
+	t.Cleanup(func() { margeMedias = avant })
+	jouer := func(part float64, marge int64) {
+		t.Helper()
+		e.a.systeme.disque = func(string) (float64, error) { return part, nil }
+		margeMedias = marge
+		if err := e.a.effacerMedias(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var libre int64
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT pg_total_relation_size('fichiers') - (sum(octet_length(contenu)) * 1.05)::bigint FROM fichiers").Scan(&libre); err != nil {
+		t.Fatal(err)
+	}
+	libre = max(0, libre)
+	jouer(84, 1<<30)
+	presents("sous le seuil", garde, vieille, abonnee, suivante, recente)
+	jouer(90, libre+50<<10)
+	presents("un peu de place", garde, abonnee, suivante, recente)
+	jouer(90, libre+50<<10)
+	presents("place déjà libre dans la table", garde, abonnee, suivante, recente)
+	jouer(90, 1<<30)
+	presents("beaucoup de place", garde, abonnee, recente)
+	if code, _ := e.appel("GET", "/fichiers/"+vieille, nav, nil); code != 404 {
+		t.Fatalf("fichier effacé : %d", code)
+	}
+	if e.compter("SELECT count(*) FROM evenements WHERE id = '"+vieille+"' AND fichier_efface_le IS NOT NULL AND supprime_le IS NULL") != 1 {
+		t.Fatal("événement du journal perdu ou non marqué")
+	}
+	if page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/navigations/"+id, nil).Body.String(); !strings.Contains(page, "Photo effacée du serveur") {
+		t.Fatal("effacement non dit sur la page de la navigation")
 	}
 }
 
@@ -86,64 +157,11 @@ func (e *essai) abonner(email string) {
 	}
 }
 
-// Clôture automatique 24 heures après l'épuisement (RG-ECO-05) ; envois
-// acquis après la clôture refusés (RG-ECO-12) ; annulée par un abonnement.
-func TestClotureAutomatique(t *testing.T) {
-	e := nouvelEssai(t)
-	utc := time.UTC
-	lundi := time.Date(2026, 11, 16, 8, 0, 0, 0, utc)
-	mercredi := time.Date(2026, 11, 18, 7, 0, 0, 0, utc)
-	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
-	horloge(e, lundi)
-	f1 := lundi.Add(10 * time.Hour)
-	e.naviguer(nav, bateau, tel, lundi, &f1)
-	horloge(e, mercredi)
-	id, _, _ := e.naviguer(nav, bateau, tel, mercredi, nil)
+const routeFCM = "POST /v1/projects/nautilink-essai/messages:send"
 
-	horloge(e, mercredi.Add(14*time.Hour+30*time.Minute))
-	if err := e.a.cloturesAutomatiques(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	epuise := mercredi.Add(14 * time.Hour)
-	if _, q := e.appel("GET", "/quota", nav, nil); q["clotureAutomatiqueLe"] != heure(epuise.Add(24*time.Hour)) {
-		t.Fatalf("heure de clôture annoncée : %v", q)
-	}
-	// La navigation continue jusqu'à 24 heures après l'épuisement.
-	horloge(e, epuise.Add(23*time.Hour))
-	e.a.cloturesAutomatiques(t.Context())
-	if _, n := e.appel("GET", "/navigations/"+id, nav, nil); n["etat"] != "en_cours" {
-		t.Fatalf("navigation avant la clôture : %v", n)
-	}
-	horloge(e, epuise.Add(24*time.Hour+5*time.Minute))
-	e.a.cloturesAutomatiques(t.Context())
-	cloture := epuise.Add(24 * time.Hour)
-	if _, n := e.appel("GET", "/navigations/"+id, nav, nil); n["etat"] != "terminee" || n["clotureAutomatiqueLe"] != heure(cloture) || n["fin"] != heure(cloture) {
-		t.Fatalf("navigation clôturée : %v", n)
-	}
-	avant, apres := uuid(t), uuid(t)
-	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+avant, nav, position(avant, cloture.Add(-time.Hour), 7, 47, -3)); code != 201 {
-		t.Fatalf("position acquise avant la clôture : %d", code)
-	}
-	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+apres, nav, position(apres, cloture.Add(time.Minute), 8, 47, -3)); code != 409 || r["code"] != "navigation_cloturee" {
-		t.Fatalf("position acquise après la clôture : %d %v", code, r)
-	}
-	if code, r := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin",
-		"heureAcquisition": heure(cloture.Add(2 * time.Minute))}); code != 409 || r["code"] != "navigation_cloturee" {
-		t.Fatalf("fin acquise après la clôture : %d %v", code, r)
-	}
-
-	// Abonnement souscrit pendant les 24 heures : clôture annulée.
-	nav2, bateau2, tel2 := e.marin("nav2@exemple.org", "Navigateur 2", "Brise")
-	horloge(e, lundi)
-	e.naviguer(nav2, bateau2, tel2, lundi, &f1)
-	horloge(e, mercredi)
-	id2, _, _ := e.naviguer(nav2, bateau2, tel2, mercredi, nil)
-	horloge(e, mercredi.Add(15*time.Hour))
-	e.a.cloturesAutomatiques(t.Context())
-	e.abonner("nav2@exemple.org")
-	horloge(e, mercredi.Add(40*time.Hour))
-	e.a.cloturesAutomatiques(t.Context())
-	if _, n := e.appel("GET", "/navigations/"+id2, nav2, nil); n["etat"] != "en_cours" {
-		t.Fatalf("clôture annulée par l'abonnement : %v", n)
+func (e *essai) telephonePush(jeton, plateforme, push string) {
+	e.t.Helper()
+	if code, r := e.appel("PUT", "/appareils/"+uuid(e.t), jeton, map[string]any{"plateforme": plateforme, "jetonPush": push}); code != 200 && code != 201 {
+		e.t.Fatalf("téléphone : %d %v", code, r)
 	}
 }

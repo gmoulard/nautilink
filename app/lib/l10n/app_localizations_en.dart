@@ -150,7 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuSettings => 'Settings';
 
   @override
-  String get menuQuota => 'Quota and subscription';
+  String get menuQuota => 'Plan and subscription';
 
   @override
   String get menuDashboard => 'Dashboard (Web)';
@@ -201,24 +201,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smsEnabled => 'Text messages on';
 
   @override
-  String get quotaHeading => 'Free sailing: 24 h over the last 7 rolling days';
-
-  @override
-  String quotaUsed(String duration) {
-    return 'Used: $duration';
-  }
-
-  @override
-  String quotaLeft(String duration) {
-    return 'Available: $duration';
-  }
+  String get quotaHeading => 'Free sailing, with no time limit';
 
   @override
   String get subscriptionTitle => 'Subscription';
 
   @override
   String get subscriptionText =>
-      'Unlimited sailing: €15 for 10 years, no automatic renewal. Following and viewing history remain free.';
+      '€15 for 10 years, no automatic renewal: photos and voice notes kept with no time limit, and text messages sent by NautiLink when your phone did not send them (SOS, overdue alert, start, end).';
+
+  @override
+  String get freeOfferText =>
+      'Photos and voice notes: kept for at least 7 days, then the oldest may be erased from the server if space runs out. NautiLink sends no text message from its server, even for an SOS: it goes by e-mail, by notification and by your phone\'s text messages.';
+
+  @override
+  String get mediaErased =>
+      'File erased from the server: more than 7 days old, free version.';
 
   @override
   String get subscriptionMore => 'Learn more about the subscription';
@@ -1060,9 +1058,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logout => 'Sign out';
-
-  @override
-  String get quotaUnknown => 'Quota not yet received from the server';
 
   @override
   String quotaAsOf(String date) {

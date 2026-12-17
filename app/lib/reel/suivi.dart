@@ -19,6 +19,7 @@ class EvenementSuivi {
     this.typeMedia,
     this.dureeSecondes,
     this.fichierRecu = false,
+    this.fichierEfface = false,
     this.masque = false,
   });
 
@@ -31,6 +32,9 @@ class EvenementSuivi {
   final String? typeMedia;
   final int? dureeSecondes;
   final bool fichierRecu;
+
+  /// Effacé du serveur : plus de 7 jours, sans abonnement (RG-ECO-14).
+  final bool fichierEfface;
 
   /// Hors de la plage modifiée par le navigateur (RG-NAV-22) : non affiché.
   final bool masque;
@@ -52,6 +56,7 @@ class EvenementSuivi {
       typeMedia: f is Map ? f['typeMedia'] as String? : null,
       dureeSecondes: f is Map ? (f['dureeSecondes'] as num?)?.toInt() : null,
       fichierRecu: f is Map && f['recu'] == true,
+      fichierEfface: f is Map && f['efface'] == true,
       masque: j['masque'] == true,
     );
   }

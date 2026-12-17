@@ -152,7 +152,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuSettings => 'Ajustes';
 
   @override
-  String get menuQuota => 'Cuota y suscripción';
+  String get menuQuota => 'Oferta y suscripción';
 
   @override
   String get menuDashboard => 'Panel (Web)';
@@ -203,25 +203,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smsEnabled => 'SMS activados';
 
   @override
-  String get quotaHeading =>
-      'Navegación gratuita: 24 h en los últimos 7 días móviles';
-
-  @override
-  String quotaUsed(String duration) {
-    return 'Usado: $duration';
-  }
-
-  @override
-  String quotaLeft(String duration) {
-    return 'Disponible: $duration';
-  }
+  String get quotaHeading => 'Navegación gratuita, sin límite de tiempo';
 
   @override
   String get subscriptionTitle => 'Suscripción';
 
   @override
   String get subscriptionText =>
-      'Navegación ilimitada: 15 € por 10 años, sin renovación automática. El seguimiento y la consulta del historial siguen siendo gratuitos.';
+      '15 € por 10 años, sin renovación automática: fotos y notas de voz guardadas sin límite, y SMS enviados por NautiLink cuando su teléfono no lo ha hecho (SOS, alerta de retraso, inicio, fin).';
+
+  @override
+  String get freeOfferText =>
+      'Fotos y notas de voz: guardadas al menos 7 días; después, las más antiguas pueden borrarse del servidor si falta espacio. NautiLink no envía ningún SMS desde su servidor, ni siquiera para un SOS: sale por correo electrónico, por notificación y por los SMS de su teléfono.';
+
+  @override
+  String get mediaErased =>
+      'Archivo borrado del servidor: más de 7 días, versión gratuita.';
 
   @override
   String get subscriptionMore => 'Más información sobre la suscripción';
@@ -1066,9 +1063,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get logout => 'Cerrar sesión';
-
-  @override
-  String get quotaUnknown => 'Cuota todavía no recibida del servidor';
 
   @override
   String quotaAsOf(String date) {

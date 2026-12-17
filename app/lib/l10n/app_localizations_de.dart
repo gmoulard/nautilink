@@ -153,7 +153,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuSettings => 'Einstellungen';
 
   @override
-  String get menuQuota => 'Kontingent und Abonnement';
+  String get menuQuota => 'Angebot und Abonnement';
 
   @override
   String get menuDashboard => 'Übersicht (Web)';
@@ -204,25 +204,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get smsEnabled => 'SMS aktiviert';
 
   @override
-  String get quotaHeading =>
-      'Kostenlos segeln: 24 h in den letzten 7 gleitenden Tagen';
-
-  @override
-  String quotaUsed(String duration) {
-    return 'Verbraucht: $duration';
-  }
-
-  @override
-  String quotaLeft(String duration) {
-    return 'Verfügbar: $duration';
-  }
+  String get quotaHeading => 'Kostenlos segeln, ohne Zeitlimit';
 
   @override
   String get subscriptionTitle => 'Abonnement';
 
   @override
   String get subscriptionText =>
-      'Unbegrenzt segeln: 15 € für 10 Jahre, ohne automatische Verlängerung. Mitverfolgen und Ansehen des Verlaufs bleiben kostenlos.';
+      '15 € für 10 Jahre, ohne automatische Verlängerung: Fotos und Sprachnotizen unbegrenzt gespeichert, und SMS von NautiLink, wenn Ihr Telefon sie nicht gesendet hat (SOS, Verspätungsalarm, Beginn, Ende).';
+
+  @override
+  String get freeOfferText =>
+      'Fotos und Sprachnotizen: mindestens 7 Tage gespeichert; danach können die ältesten vom Server gelöscht werden, wenn der Platz knapp wird. NautiLink sendet keine SMS von seinem Server, auch nicht bei einem SOS: Er geht per E-Mail, per Benachrichtigung und per SMS Ihres Telefons raus.';
+
+  @override
+  String get mediaErased =>
+      'Datei vom Server gelöscht: älter als 7 Tage, kostenlose Version.';
 
   @override
   String get subscriptionMore => 'Mehr über das Abonnement';
@@ -1063,9 +1060,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logout => 'Abmelden';
-
-  @override
-  String get quotaUnknown => 'Kontingent noch nicht vom Server erhalten';
 
   @override
   String quotaAsOf(String date) {

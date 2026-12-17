@@ -130,7 +130,7 @@
   <div><label for="fin">{{t "Fin"}}</label>
   <input id="fin" name="fin" type="datetime-local" required value="{{.Fin}}"></div>
   </div>
-  <p class="aide">{{t "Heures en %s. Changer les heures ne change pas votre quota ; les positions en dehors des nouvelles heures sont gardées mais n'apparaissent plus sur le tracé." (t .Zone)}}</p>
+  <p class="aide">{{t "Heures en %s. Les positions en dehors des nouvelles heures sont gardées mais n'apparaissent plus sur le tracé." (t .Zone)}}</p>
   {{else}}
   <p class="aide">{{t "La destination, le bateau et les heures se modifient une fois la navigation terminée."}}</p>
   {{end}}
@@ -209,7 +209,7 @@
 <section class="carte" aria-labelledby="titre-supprimer">
 <h2 id="titre-supprimer">{{t "Supprimer la navigation"}}</h2>
 <form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/suppression">
-  <p class="aide">{{t "La navigation passe dans la corbeille : vous pouvez la restaurer pendant 30 jours, puis elle est supprimée définitivement. Vos amis n'y ont plus accès. Son temps reste décompté de votre quota."}}</p>
+  <p class="aide">{{t "La navigation passe dans la corbeille : vous pouvez la restaurer pendant 30 jours, puis elle est supprimée définitivement. Vos amis n'y ont plus accès."}}</p>
   <label class="case"><input type="checkbox" name="confirmation" required><span>{{t "Je confirme la suppression de cette navigation"}}</span></label>
   <button class="danger" type="submit">{{t "Supprimer"}}</button>
 </form>
@@ -245,7 +245,7 @@
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
   </div>
   <h3>{{t "Amis alertés"}}</h3>
-  {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>
+  {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et, avec l'abonnement, par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>
   <ul class="personnes alertees">
   {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
     <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
@@ -303,7 +303,7 @@
 {{if .SmsServeur}}
 <section class="carte" aria-labelledby="titre-sms-serveur">
 <h2 id="titre-sms-serveur">{{t "SMS envoyés par NautiLink"}}</h2>
-<p class="aide">{{t "SMS que votre téléphone n'a pas envoyés : NautiLink les a envoyés à sa place."}}</p>
+<p class="aide">{{t "SMS que votre téléphone n'a pas envoyés : NautiLink les envoie à sa place, avec l'abonnement."}}</p>
 <ul>
 {{range .SmsServeur}}<li><strong>{{.Type}}</strong> · {{.Heure}} · {{.Ami}} · {{.Statut}}</li>
 {{end}}</ul>
@@ -322,8 +322,8 @@
   <p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>
   {{if .E.Texte}}<p class="texte">{{.E.Texte}}</p>{{end}}
   {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}"><img class="photo" src="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}" alt="{{t "Photo du journal, %s" .Heure}}" loading="lazy"></a></p>
-  <p class="aide">{{t "Touchez la photo pour l'afficher en grand."}}</p>{{else}}<p class="aide">{{t "Photo en cours d'envoi depuis le téléphone."}}</p>{{end}}{{end}}
-  {{if .Vocal}}{{if .E.Fichier.Recu}}<audio controls preload="none" src="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}">{{t "Votre navigateur ne lit pas les notes vocales."}}</audio>{{else}}<p class="aide">{{t "Note vocale en cours d'envoi depuis le téléphone."}}</p>{{end}}{{end}}
+  <p class="aide">{{t "Touchez la photo pour l'afficher en grand."}}</p>{{else}}<p class="aide">{{if .E.Fichier.Efface}}{{t "Photo effacée du serveur : plus de 7 jours, version gratuite."}}{{else}}{{t "Photo en cours d'envoi depuis le téléphone."}}{{end}}</p>{{end}}{{end}}
+  {{if .Vocal}}{{if .E.Fichier.Recu}}<audio controls preload="none" src="{{$.Base}}{{$.D.Fichiers}}{{.E.ID}}">{{t "Votre navigateur ne lit pas les notes vocales."}}</audio>{{else}}<p class="aide">{{if .E.Fichier.Efface}}{{t "Note vocale effacée du serveur : plus de 7 jours, version gratuite."}}{{else}}{{t "Note vocale en cours d'envoi depuis le téléphone."}}{{end}}</p>{{end}}{{end}}
   {{if and .Modifiable $.D.Edition}}<details class="modifier"><summary>{{t "Modifier ou supprimer"}}</summary>
     <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/evenements/{{.E.ID}}">
       <label for="texte-{{.E.ID}}">{{t "Texte"}}</label>

@@ -35,8 +35,7 @@ type donneesDemarrage struct {
 	PersonnesABord int
 	ChefDeBord     string
 	Personnes      []personneAlertee
-	Nombres        []int  // 1 à personnesABordMax (RG-NAV-27, D-217)
-	QuotaEpuise    string // RG-ECO-04 : explication et heure de disponibilité
+	Nombres        []int // 1 à personnesABordMax (RG-NAV-27, D-217)
 
 	// PositionChoisie : position du début choisie sur la carte, gardée
 	// quand le serveur refuse le démarrage (RG-WEB-05) ; nulle sinon.
@@ -159,21 +158,7 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 			SansEmail: c.Email == nil && c.UtilisateurID == nil}
 		d.Personnes = append(d.Personnes, pa)
 	}
-	if err := a.verifierQuotaAuDemarrage(ctx, utilisateur); err != nil {
-		var q *erreurQuota
-		if !errors.As(err, &q) {
-			return d, err
-		}
-		d.QuotaEpuise = texteQuotaEpuise(q)
-	}
 	return d, nil
-}
-
-// texteQuotaEpuise : RG-ECO-04 : explication et heure à laquelle des minutes
-// redeviennent disponibles (en UTC : le fuseau du navigateur Internet n'est
-// pas encore connu à l'affichage).
-func texteQuotaEpuise(q *erreurQuota) string {
-	return q.message + " Des minutes redeviennent disponibles le " + heureWeb(q.disponibleLe, nil) + "."
 }
 
 func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
@@ -227,10 +212,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 		if e := (*erreurAPI)(nil); errors.As(err, &e) {
 			statut = e.statut
 		}
-		var q *erreurQuota
-		if errors.As(err, &q) {
-			d.Erreur = texteQuotaEpuise(q)
-		} else if d.Erreur, err = messageErreur(err); err != nil {
+		if d.Erreur, err = messageErreur(err); err != nil {
 			return err
 		}
 		w.WriteHeader(statut)

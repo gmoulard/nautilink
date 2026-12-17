@@ -143,7 +143,7 @@ func (e *essai) jouerRetard(t time.Time) {
 	e.t.Helper()
 	horloge(e, t)
 	for range 2 {
-		for _, f := range []func(context.Context) error{e.a.cloturesAutomatiques, e.a.alertesDeRetard, e.a.smsDuServeur} {
+		for _, f := range []func(context.Context) error{e.a.alertesDeRetard, e.a.smsDuServeur} {
 			if err := f(e.t.Context()); err != nil {
 				e.t.Fatal(err)
 			}
@@ -160,6 +160,7 @@ func navigationEnRetard(t *testing.T) (e *essai, o *octopushEssai, f *fauxServic
 	o = avecOctopush(t, e)
 	var bateau, tel string
 	nav, bateau, tel = e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	e.abonner("nav@exemple.org") // SMS du serveur (RG-ECO-15)
 	anne = e.compte("anne@exemple.org", "Anne")
 	e.suivre(nav, anne, "anne@exemple.org", "navigateur", "")
 	e.appel("PUT", "/appareils/"+uuid(t), anne, map[string]any{"plateforme": "ios", "jetonPush": "apns-anne"})
@@ -243,12 +244,12 @@ func TestFinAlerteSmsNonParti(t *testing.T) {
 // qu'une position est revenue.
 func TestFinAlerteClotureAutomatique(t *testing.T) {
 	e, o, f, nav, id, _, t0 := navigationEnRetard(t)
-	e.sql("UPDATE navigations SET epuise_le = $2 WHERE id = $1", id, t0.Add(2*time.Hour))
 	e.jouerRetard(t0.Add(25 * time.Hour))
 	if len(e.courrier.fins("lea@exemple.org")) != 0 {
 		t.Fatal("fin d'alerte avant la clôture")
 	}
-	cloture := t0.Add(26 * time.Hour)
+	cloture := t0.Add(26 * time.Hour) // faite par un serveur d'avant D-367
+	e.sql("UPDATE navigations SET fin_enregistree = $2, fin = $2, cloture_automatique_le = $2 WHERE id = $1", id, cloture)
 	e.jouerRetard(cloture.Add(time.Minute))
 	if e.compter("SELECT count(*) FROM navigations WHERE cloture_automatique_le IS NOT NULL") != 1 {
 		t.Fatal("navigation non clôturée")

@@ -349,7 +349,7 @@ void main() {
         find.textContaining('Quota de navigation gratuite épuisé'),
         findsOneWidget,
       );
-      await toucher(tester, 'Quota et abonnement');
+      await toucher(tester, 'Offre et abonnement');
       expect(find.text('En savoir plus sur l\'abonnement'), findsOneWidget);
       // D-179 : plus de prochaines minutes récupérables sur l'écran.
       expect(find.textContaining('récupérables'), findsNothing);

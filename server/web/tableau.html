@@ -15,7 +15,7 @@
 </div>
 {{end}}
 {{with .D}}
-{{with .Quota}}<p><a class="lien" href="{{$.Base}}/quota">{{if .Abonnement.Actif}}{{t "Version abonné"}}{{else}}{{t "Version gratuite : %s de navigation disponibles" $.D.Disponible}}{{if .Epuise}} — {{t "quota épuisé"}}{{end}}{{end}}</a></p>{{end}}
+{{with .Quota}}<p><a class="lien" href="{{$.Base}}/quota">{{if .Abonnement.Actif}}{{t "Version abonné"}}{{else}}{{t "Version gratuite"}}{{end}}</a></p>{{end}}
 {{range $i, $g := .Bateaux}}
 <section class="log" aria-labelledby="log-{{$i}}">
 <div class="tete-log">

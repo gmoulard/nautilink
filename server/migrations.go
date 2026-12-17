@@ -710,6 +710,15 @@ var migrations = []string{
 	`ALTER TABLE navigations ADD COLUMN retard_destinataires jsonb;
 	UPDATE navigations SET retard_leve_le = retard_push_le WHERE retard_push_le IS NOT NULL
 		AND cloture_automatique_le IS NOT NULL AND (retard_leve_le IS NULL OR retard_leve_le < retard_push_le);`,
+
+	// 46 — RG-ECO-13, RG-ECO-14, D-367 : photos et notes vocales effacées
+	// quand le disque se remplit ; celles d'avant cette version sont gardées.
+	// Plus de quota : clôtures annoncées annulées.
+	`ALTER TABLE fichiers ADD COLUMN a_garder boolean NOT NULL DEFAULT true;
+	ALTER TABLE fichiers ALTER COLUMN a_garder SET DEFAULT false;
+	ALTER TABLE evenements ADD COLUMN fichier_efface_le timestamptz;
+	UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL
+		WHERE fin_enregistree IS NULL AND epuise_le IS NOT NULL;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

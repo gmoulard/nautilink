@@ -412,6 +412,7 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
       if (p != null)
         '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}',
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
+      if (e.type == 'note_vocale' && e.fichierEfface) l.mediaErased,
     ];
     final sos = e.type == 'sos';
     return Column(
@@ -461,7 +462,7 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
                           ),
                         ),
                 )
-              : Text(l.followFileMissing),
+              : Text(e.fichierEfface ? l.mediaErased : l.followFileMissing),
       ],
     );
   }

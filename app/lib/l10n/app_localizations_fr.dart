@@ -152,7 +152,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuSettings => 'Paramètres';
 
   @override
-  String get menuQuota => 'Quota et abonnement';
+  String get menuQuota => 'Offre et abonnement';
 
   @override
   String get menuDashboard => 'Tableau de bord (Web)';
@@ -203,25 +203,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smsEnabled => 'SMS activés';
 
   @override
-  String get quotaHeading =>
-      'Navigation gratuite : 24 h sur les 7 derniers jours glissants';
-
-  @override
-  String quotaUsed(String duration) {
-    return 'Consommé : $duration';
-  }
-
-  @override
-  String quotaLeft(String duration) {
-    return 'Disponible : $duration';
-  }
+  String get quotaHeading => 'Navigation gratuite, sans limite de temps';
 
   @override
   String get subscriptionTitle => 'Abonnement';
 
   @override
   String get subscriptionText =>
-      'Navigation sans limite : 15 € pour 10 ans, sans renouvellement automatique. Suivre et consulter l\'historique restent gratuits.';
+      '15 € pour 10 ans, sans renouvellement automatique : photos et notes vocales gardées sans limite, et SMS envoyés par NautiLink quand votre téléphone ne l\'a pas fait (SOS, alerte de retard, début, fin).';
+
+  @override
+  String get freeOfferText =>
+      'Photos et notes vocales : gardées au moins 7 jours, puis les plus anciennes peuvent être effacées du serveur si la place manque. NautiLink n\'envoie aucun SMS depuis son serveur, même pour un SOS : il part par e-mail, par notification et par les SMS de votre téléphone.';
+
+  @override
+  String get mediaErased =>
+      'Fichier effacé du serveur : plus de 7 jours, version gratuite.';
 
   @override
   String get subscriptionMore => 'En savoir plus sur l\'abonnement';
@@ -1063,9 +1060,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get logout => 'Se déconnecter';
-
-  @override
-  String get quotaUnknown => 'Quota pas encore reçu du serveur';
 
   @override
   String quotaAsOf(String date) {

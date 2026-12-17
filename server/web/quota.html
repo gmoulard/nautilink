@@ -1,22 +1,23 @@
 {{template "haut" .}}
-<h1>{{t "Quota et abonnement"}}</h1>
+<h1>{{t "Offre et abonnement"}}</h1>
 {{with .D}}
 <div class="carte">
 <h2>{{if .Q.Abonnement.Actif}}{{t "Version abonné"}}{{else}}{{t "Version gratuite"}}{{end}}</h2>
 {{if .Q.Abonnement.Actif}}
-<p>{{t "Votre abonnement"}}{{if .Canal}} ({{t .Canal}}){{end}} {{t "lève la limite du quota jusqu'au %s." .FinAbonnement}}</p>
+<p>{{t "Votre abonnement"}}{{if .Canal}} ({{t .Canal}}){{end}} {{t "est actif jusqu'au %s." .FinAbonnement}}</p>
+<p>{{t "L'abonnement garde vos photos et vos notes vocales sans limite de durée, et NautiLink envoie par SMS à vos amis ce que votre téléphone n'a pas envoyé : SOS, alerte de retard, début et fin de navigation."}}</p>
 {{else}}
-<dl class="resume">
-  <dt>{{t "Consommé sur 7 jours"}}</dt><dd>{{.Consomme}}</dd>
-  <dt>{{t "Disponible"}}</dt><dd>{{t "%s sur 24 h" .Disponible}}</dd>
-</dl>
-{{if .Q.Epuise}}<p class="erreur">{{t "Quota épuisé : vous ne pouvez pas démarrer de navigation avant le retour de minutes, sauf avec un abonnement. Le SOS reste toujours disponible."}}</p>{{end}}
-{{if .Cloture}}<p class="erreur">{{t "La navigation en cours sera clôturée automatiquement le %s, sauf abonnement." .Cloture}}</p>{{end}}
+<ul>
+<li>{{t "Navigation gratuite, sans limite de temps."}}</li>
+<li>{{t "Photos et notes vocales : gardées au moins 7 jours. Ensuite, si la place manque sur le serveur, les plus anciennes sont effacées ; le reste du journal de bord est gardé. Enregistrez celles auxquelles vous tenez."}}</li>
+<li>{{t "SMS : NautiLink n'en envoie aucun depuis son serveur, même pour un SOS ou une alerte de retard, qui partent alors par e-mail et par notification. Les SMS de votre téléphone partent comme avant."}}</li>
+</ul>
 {{end}}
 </div>
 {{if not .Q.Abonnement.Actif}}
 <div class="carte">
 <h2>{{t "Souscrire l'abonnement"}}</h2>
+<p>{{t "L'abonnement garde vos photos et vos notes vocales sans limite de durée, et NautiLink envoie par SMS à vos amis ce que votre téléphone n'a pas envoyé : SOS, alerte de retard, début et fin de navigation."}}</p>
 <p>{{t "15 € payés une seule fois, pour 10 ans, sans renouvellement automatique. Paiement par carte bancaire avec Stripe ; l'abonnement s'ouvre quand le paiement est confirmé."}}</p>
 {{if .StripeOuvert}}
 <form method="post" action="{{$.Base}}/quota/abonnement"><button type="submit">{{t "Souscrire l'abonnement"}}</button></form>

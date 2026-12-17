@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NautiLink</title>
-<meta name="description" content="NautiLink, le compagnon connecté du navigateur : partagez votre position en mer avec vos proches, tenez votre journal de bord, déclenchez une alerte SOS. Version bêta.">
+<meta name="description" content="NautiLink, le compagnon connecté du navigateur, gratuit (free) et sans limite de temps : partagez votre position en mer avec vos proches, tenez votre journal de bord, déclenchez une alerte SOS. Version bêta.">
 <link rel="icon" href="assets/logo-nautilink.png">
 <link rel="alternate" hreflang="fr" href="https://nautilink.org/">
 <link rel="alternate" hreflang="en" href="https://nautilink.org/en/">
@@ -60,6 +60,7 @@
     <h1 id="titre"><span>Naviguez en sécurité.</span><span>Partagez vos logs de navigation.</span></h1>
     <div class="bar" aria-hidden="true"></div>
     <p class="slogan">Your sea, your safety, your story.</p>
+    <a class="ruban" href="#tarifs"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span><b>Gratuit · Free</b> : naviguez sans limite de temps</span></a>
     <a class="ruban" href="#offre-beta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg><span><b>Offre bêta</b> : 10 ans d'abonnement offerts aux 20 premiers navigateurs</span></a>
     <a class="button large" href="#fonctions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>Découvrir NautiLink</a>
     <!-- Badges de téléchargement, en haut à droite de l'accueil (D-322) -->
@@ -235,7 +236,7 @@
             <li>compte, connexion, fiches de vos bateaux (création, modification, photo) et association du téléphone ;</li>
             <li>démarrage d'une navigation (destination en texte ou sur une carte, personnes à bord, personnes alertées, « Ajouter une personne »), positions automatiques écran éteint, position, NOTE, Photo, Vocal, fin de navigation ;</li>
             <li>SMS par la carte SIM sur Android, envoyés automatiquement une fois l'envoi de SMS autorisé : SOS, positions, notes, photos (avec le lien, et le MMS prérempli si vous le voulez), notes vocales, début, fin et invitations ; sans autorisation, ils s'ouvrent préremplis dans l'application SMS ;</li>
-            <li>alerte SOS : e-mails envoyés par le serveur, SMS SOS envoyés par le téléphone Android, préremplis sur iPhone (vous touchez « Envoyer »), et par le serveur aux amis que le téléphone n'a pas prévenus ;</li>
+            <li>alerte SOS : e-mails envoyés par le serveur, SMS SOS envoyés par le téléphone Android, préremplis sur iPhone (vous touchez « Envoyer »), et, avec l'abonnement, par le serveur aux amis que le téléphone n'a pas prévenus ;</li>
             <li>trace pour vous : vous recevez la copie des SMS (Android) et des e-mails envoyés à vos amis, et le journal complet par e-mail à la fin de la navigation ;</li>
             <li>« Mes amis », invitations, paramètres, langue, historique des alertes SOS ;</li>
             <li>navigations de vos amis dans « Log de nav », sous « Mes amis en mer » : page de la navigation avec la carte, le journal, les photos et les notes vocales.</li>
@@ -254,14 +255,14 @@
       <div class="head">
         <span class="kicker">Offre bêta · 20 places</span>
         <h2 id="h-offre-beta">Testez NautiLink : votre abonnement de 10 ans est offert</h2>
-        <p class="muted">Les 20 premiers navigateurs qui rejoignent la bêta reçoivent l'abonnement NautiLink (15 €, 10 ans de navigation sans limite), sans rien payer. Il reste valable après la bêta.</p>
+        <p class="muted">Les 20 premiers navigateurs qui rejoignent la bêta reçoivent l'abonnement NautiLink (15 € pour 10 ans), sans rien payer. Il reste valable après la bêta.</p>
       </div>
       <div class="features">
         <div class="feature">
           <span class="kicker">Ce que vous recevez</span>
           <span class="big">10 ans</span>
-          <p>d'abonnement offert : naviguez sans limite de temps, avec le partage de position, le log de nav, la météo et l'alerte SOS.</p>
-          <p class="muted">Une offre par compte, pour le compte qui navigue. Suivre les navigations de vos proches reste gratuit pour tous.</p>
+          <p>d'abonnement offert : photos et notes vocales gardées sans limite, et SMS envoyés par NautiLink quand votre téléphone ne l'a pas fait.</p>
+          <p class="muted">Une offre par compte, pour le compte qui navigue. Naviguer et suivre vos proches sont gratuits pour tous.</p>
         </div>
         <div class="feature">
           <span class="kicker">Comment participer</span>
@@ -288,43 +289,41 @@
   <section id="tarifs">
     <div class="wrap">
       <div class="head">
-        <span class="kicker">Version gratuite - abonnement</span>
-        <h2>Naviguer gratuitement, ou sans limite</h2>
-        <p class="muted">NautiLink est gratuit pour découvrir et pour naviguer de temps en temps. Seul le temps passé à naviguer au-delà du quota gratuit demande un abonnement. Suivre vos proches et consulter votre historique restent toujours gratuits.</p>
+        <span class="kicker">Gratuit · Free</span>
+        <h2>Naviguer est gratuit, sans limite</h2>
+        <p class="muted">Naviguez aussi longtemps et aussi souvent que vous voulez, sans payer. Seul ce qui coûte à NautiLink est limité sans abonnement : garder les photos et les notes vocales, et envoyer des SMS depuis le serveur.</p>
       </div>
       <div class="quota">
         <div class="feature">
           <span class="kicker">Version gratuite</span>
-          <span class="big">24 h</span>
-          <p>de navigation cumulées sur les 7 derniers jours glissants, par compte, tous bateaux confondus.</p>
-          <p class="muted">Chaque minute utilisée redevient disponible 7 jours plus tard. Il n'y a pas de remise à zéro à date fixe.</p>
+          <span class="big">0 €</span>
+          <ul class="free">
+            <li>Naviguer, sans limite de temps ni de durée : positions, trace, log de nav, météo.</li>
+            <li>Suivre la navigation d'un proche.</li>
+            <li>Photos et notes vocales, gardées au moins 7 jours ; ensuite, si la place manque sur le serveur, les plus anciennes sont effacées.</li>
+            <li>Alerte SOS par e-mail, par notification et par les SMS de votre téléphone. <b>Aucun SMS n'est envoyé par le serveur</b>, même pour un SOS.</li>
+          </ul>
         </div>
         <div class="feature">
           <span class="kicker">Abonnement</span>
-          <span class="big">Sans limite</span>
-          <p>Une seule formule : 15 € payés une fois, pour 10 ans, qui lèvent la limite de navigation pour votre compte.</p>
-          <p class="muted">Pas de période d'essai : la version gratuite en tient lieu. Pas de renouvellement automatique : au bout de 10 ans, retour à la version gratuite. Achat sur Google Play, sur l'App Store ou sur le site Web (carte bancaire) ; un seul abonnement reconnu partout.</p>
+          <span class="big">15 € pour 10 ans</span>
+          <p>Une seule formule, payée une fois :</p>
+          <ul class="free">
+            <li>photos et notes vocales gardées sans limite de durée ;</li>
+            <li>SMS envoyés par NautiLink quand votre téléphone ne l'a pas fait : SOS, alerte de retard, début et fin de navigation.</li>
+          </ul>
+          <p class="muted">Pas de renouvellement automatique : au bout de 10 ans, retour à la version gratuite. Achat sur Google Play, sur l'App Store ou sur le site Web (carte bancaire) ; un seul abonnement reconnu partout.</p>
         </div>
       </div>
       <div class="stack">
         <p class="note">Pendant la bêta, aucun paiement n'est demandé. <a href="#offre-beta">Offre bêta</a> : l'abonnement de 10 ans est offert aux 20 premiers navigateurs.</p>
         <div class="legal">
           <span class="kicker">Bon à savoir</span>
-          <h3>Ce qui reste toujours gratuit</h3>
-          <ul class="free">
-            <li>Suivre la navigation d'un proche : gratuit, sans limite de durée.</li>
-            <li>Consulter vos navigations, traces, photos, notes et journaux de bord : gratuit, pour toujours.</li>
-            <li>Déclencher un SOS : toujours possible, quota épuisé ou non.</li>
-          </ul>
+          <h3>Mes photos déjà enregistrées ?</h3>
+          <p>Celles enregistrées avant ce changement de décembre 2026 sont gardées, avec ou sans abonnement. Une photo effacée du serveur laisse sa ligne au journal de bord, avec l'heure, la position et le texte.</p>
 
-          <h3>Quand le quota gratuit est épuisé</h3>
-          <ul class="free">
-            <li><b>Avant de partir</b> : vous ne pouvez pas démarrer une nouvelle navigation. Vous pouvez vous abonner, ou attendre que des minutes redeviennent disponibles ; l'application indique à quelle heure.</li>
-            <li><b>En pleine navigation</b> : elle continue encore 24 heures au plus. Vous êtes prévenu à l'épuisement puis une heure avant la clôture automatique, qui est annulée si vous vous abonnez entre-temps.</li>
-          </ul>
-
-          <h3>Où voir mon quota ?</h3>
-          <p>Dans l'application, touchez « Version gratuite » (ou « Version abonné ») en bas de l'écran d'accueil : l'écran « Quota et abonnement » montre le temps consommé, le temps disponible et les prochaines minutes récupérables.</p>
+          <h3>Où voir mon offre ?</h3>
+          <p>Dans l'application, touchez « Version gratuite » (ou « Version abonné ») en bas de l'écran d'accueil ; sur le Web, « Offre et abonnement » dans le menu.</p>
         </div>
       </div>
     </div>
@@ -646,7 +645,7 @@
         </details>
         <details class="faq">
           <summary>L'iPhone envoie-t-il des SMS ?</summary>
-          <p>Oui, avec votre accord : iOS interdit l'envoi automatique, alors l'iPhone ouvre le SMS prérempli (SOS, début, fin, positions envoyées à la main, notes, incidents, invitations) et vous touchez « Envoyer ». Les positions automatiques passent par Internet. Pour le SOS, le début et la fin, NautiLink envoie aussi le SMS depuis son serveur aux amis que le téléphone n'a pas prévenus.</p>
+          <p>Oui, avec votre accord : iOS interdit l'envoi automatique, alors l'iPhone ouvre le SMS prérempli (SOS, début, fin, positions envoyées à la main, notes, incidents, invitations) et vous touchez « Envoyer ». Les positions automatiques passent par Internet. Avec l'abonnement, pour le SOS, le début et la fin, NautiLink envoie aussi le SMS depuis son serveur aux amis que le téléphone n'a pas prévenus.</p>
         </details>
         <details class="faq">
           <summary>À quelle fréquence ma position est-elle envoyée ?</summary>
@@ -658,15 +657,15 @@
         </details>
         <details class="faq">
           <summary>Mes proches doivent-ils payer pour me suivre ?</summary>
-          <p>Non : voir <a href="#tarifs">ce qui reste toujours gratuit</a>.</p>
+          <p>Non : suivre une navigation est gratuit, sans limite.</p>
         </details>
         <details class="faq">
           <summary>Combien coûte NautiLink ?</summary>
-          <p>Voir <a href="#tarifs">Version gratuite - abonnement</a>.</p>
+          <p>Naviguer est gratuit, sans limite de temps. Un abonnement facultatif de 15 € pour 10 ans garde vos photos et ouvre les SMS du serveur : voir <a href="#tarifs">les tarifs</a>.</p>
         </details>
         <details class="faq">
-          <summary>Le SOS marche-t-il quand mon quota gratuit est épuisé ?</summary>
-          <p>Oui : voir <a href="#tarifs">ce qui reste toujours gratuit</a>.</p>
+          <summary>Le SOS marche-t-il sans abonnement ?</summary>
+          <p>Oui, par e-mail, par notification et par les SMS de votre téléphone. Les SMS envoyés par le serveur sont réservés à l'abonnement : un SOS lancé depuis l'Application web ne donne donc aucun SMS sans abonnement.</p>
         </details>
         <details class="faq">
           <summary>Puis-je avoir plusieurs bateaux ?</summary>
@@ -723,7 +722,7 @@
         <p>NautiLink ne lit pas le carnet d'adresses de votre téléphone : les amis sont saisis à la main. La position n'est prise que pendant une navigation que vous avez démarrée, ou pour une alerte SOS.</p>
 
         <h3>3. Pourquoi</h3>
-        <p>Ces données servent seulement à faire fonctionner NautiLink : suivre vos navigations, les partager avec les amis que vous avez invités, les prévenir en cas de SOS, tenir le journal de bord, compter le temps gratuit et l'abonnement, vous permettre de vous connecter sur plusieurs appareils, et assurer la sécurité du service. Elles sont traitées pour vous rendre le service que vous demandez en créant un compte (exécution du contrat) et, pour les journaux techniques et les données de vos amis, pour l'intérêt légitime de faire fonctionner et protéger le service.</p>
+        <p>Ces données servent seulement à faire fonctionner NautiLink : suivre vos navigations, les partager avec les amis que vous avez invités, les prévenir en cas de SOS, tenir le journal de bord, tenir l'état de l'abonnement, vous permettre de vous connecter sur plusieurs appareils, et assurer la sécurité du service. Elles sont traitées pour vous rendre le service que vous demandez en créant un compte (exécution du contrat) et, pour les journaux techniques et les données de vos amis, pour l'intérêt légitime de faire fonctionner et protéger le service.</p>
         <p><b>Pas de publicité, pas de revente.</b> NautiLink n'affiche aucune publicité, ne vend ni ne loue vos données, ne les utilise pas pour du profilage et n'utilise aucun outil de statistiques ni de traçage.</p>
 
         <h3>4. Où sont les données, et avec qui elles sont échangées</h3>
@@ -734,7 +733,7 @@
           <li><b>Google et Apple</b> : pour la connexion « avec Google » ou « avec Apple » si vous la choisissez, pour les notifications envoyées aux téléphones, et pour l'achat de l'abonnement dans Google Play ou l'App Store.</li>
           <li><b>Stripe</b> : pour l'achat de l'abonnement sur le Web.</li>
           <li><b>Votre opérateur mobile</b> : les SMS de navigation et de SOS envoyés par votre téléphone partent comme vos autres SMS.</li>
-          <li><b>Octopush</b> (prestataire d'envoi de SMS, en France) : quand votre téléphone ne l'a pas fait, le serveur lui confie le SMS du SOS, de l'alerte de retard, du début et de la fin de navigation ; Octopush reçoit alors le numéro de vos amis et le texte du SMS, votre position comprise.</li>
+          <li><b>Octopush</b> (prestataire d'envoi de SMS, en France) : si vous avez l'abonnement, et quand votre téléphone ne l'a pas fait, le serveur lui confie le SMS du SOS, de l'alerte de retard, du début et de la fin de navigation ; Octopush reçoit alors le numéro de vos amis et le texte du SMS, votre position comprise.</li>
           <li><b>Le service d'envoi d'e-mails</b> du serveur, pour les e-mails envoyés à vous et à vos amis.</li>
           <li><b>Google Fonts</b> : ce site charge ses polices de caractères depuis Google.</li>
         </ul>
@@ -743,7 +742,7 @@
         <h3>5. Combien de temps</h3>
         <ul>
           <li><b>Compte</b> : tant que vous le gardez ; vous pouvez le supprimer à tout moment (point 7).</li>
-          <li><b>Navigations, positions, journaux de bord, photos et notes vocales</b> : sans limite de durée, jusqu'à ce que vous les supprimiez. Une navigation supprimée reste 30 jours dans la corbeille, où vous pouvez la restaurer, puis elle est supprimée définitivement.</li>
+          <li><b>Navigations, positions, journaux de bord</b> : sans limite de durée, jusqu'à ce que vous les supprimiez. Photos et notes vocales : de même avec l'abonnement ; sans abonnement, au moins 7 jours, puis les plus anciennes peuvent être effacées si la place manque (sauf celles enregistrées avant ce changement). Une navigation supprimée reste 30 jours dans la corbeille, où vous pouvez la restaurer, puis elle est supprimée définitivement.</li>
           <li><b>Journaux techniques</b> du serveur : 1 an.</li>
           <li><b>Journal des actions d'administration</b> : une semaine.</li>
           <li><b>Compteurs d'activité</b> (nombre de requêtes de chaque compte par jour) : 1 an ; <b>historique des actions</b> de chaque compte : 30 jours.</li>

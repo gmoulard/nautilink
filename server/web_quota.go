@@ -4,24 +4,21 @@ import (
 	"net/http"
 )
 
-// Page « Quota et abonnement » de l'Application web (TODO-6.7, RG-ECO-09,
-// RG-ECO-10) : temps consommé et disponible, clôture automatique annoncée,
-// état de l'abonnement, quel que soit le canal de la souscription
-// (RG-ECO-07), sans les prochaines minutes récupérables (D-179) ;
-// « Souscrire l'abonnement » par carte bancaire avec Stripe (RG-ECO-11,
-// stripe.go) ; lien vers la page d'information du site.
+// Page « Offre et abonnement » de l'Application web (TODO-6.7, RG-ECO-09,
+// RG-ECO-10) : ce qui est gratuit, état de l'abonnement, quel que soit le
+// canal de la souscription (RG-ECO-07) ; « Souscrire l'abonnement » par carte
+// bancaire avec Stripe (RG-ECO-11, stripe.go) ; lien vers la page d'information du site.
 
 const adresseInfoAbonnement = "https://nautilink.org/index.html#tarifs" // section du site, page unique (D-192)
 
 var libellesCanal = map[string]string{"stripe": "carte bancaire sur le Web", "google_play": "Google Play", "app_store": "App Store"}
 
 type donneesQuota struct {
-	Q                      quotaJSON
-	Consomme, Disponible   string
-	Cloture, FinAbonnement string
-	Canal                  string
-	Info                   string
-	StripeOuvert           bool
+	Q             quotaJSON
+	FinAbonnement string
+	Canal         string
+	Info          string
+	StripeOuvert  bool
 }
 
 func init() {
@@ -41,15 +38,12 @@ func (a *app) routesWebQuota(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		dq := donneesQuota{Q: q, Consomme: dureeDans(d.langue(), q.ConsommeMinutes), Disponible: dureeDans(d.langue(), q.DisponibleMinutes),
+		dq := donneesQuota{Q: q,
 			Info: adresseInfoAbonnement, StripeOuvert: a.stripe.cle != "", Canal: libellesCanal[texteOuVide(q.Abonnement.Canal)]}
-		if q.ClotureAutomatiqueLe != nil {
-			dq.Cloture = heureWeb(*q.ClotureAutomatiqueLe, nil)
-		}
 		if q.Abonnement.Actif && q.Abonnement.Fin != nil {
 			dq.FinAbonnement = dateDans(d.langue(), *q.Abonnement.Fin, nil)
 		}
-		d.Titre, d.D = "Quota et abonnement", dq
+		d.Titre, d.D = "Offre et abonnement", dq
 		formStripe(w)
 		a.rendre(w, "quota.html", d)
 		return nil

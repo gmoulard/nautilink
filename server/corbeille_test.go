@@ -100,11 +100,6 @@ func TestCorbeille(t *testing.T) {
 		t.Fatalf("envoi en attente du téléphone : %d", code)
 	}
 
-	// Temps toujours décompté du quota (RG-NAV-21).
-	if _, q := e.appel("GET", "/quota", nav, nil); q["consommeMinutes"] != 120.0 {
-		t.Fatalf("quota : %v", q)
-	}
-
 	// Rejouée plus tard : la date de suppression définitive ne bouge pas.
 	horloge(e, suppression.Add(24*time.Hour))
 	if code := apiWeb("DELETE", "/navigations/"+id); code != 204 {

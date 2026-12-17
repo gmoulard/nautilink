@@ -73,6 +73,8 @@ Le dépôt est public : **aucune adresse de participant n'y est écrite**. Le d�
 >
 > NautiLink, c'est l'application du plaisancier : vos proches suivent votre navigation en direct, votre log de nav se tient tout seul (trace, photos, notes, météo) et une alerte SOS part en un geste.
 >
+> ✅ **Gratuit (free)** : naviguez sans limite de temps.
+>
 > 🎁 Les **20 premiers** testeurs reçoivent l'**abonnement de 10 ans offert** (valeur 15 €), gardé après la bêta.
 >
 > En échange : naviguer avec l'application et nous dire ce qui coince.
@@ -93,6 +95,8 @@ Je développe **NautiLink**, une application pour les plaisanciers, et je cherch
 - **Log de nav** : trace GPS, photos, notes vocales et écrites, météo du départ et de l'arrivée, à consulter et exporter.
 - **Alerte SOS** : en un geste, vos proches reçoivent votre position.
 - **Hors connexion** : tout est gardé sur le téléphone et envoyé dès que le réseau revient.
+
+**Gratuit (free)** : naviguer et suivre ses proches ne coûtent rien, sans limite de temps.
 
 **Ce que vous recevez**
 
@@ -122,7 +126,7 @@ https://nautilink.org
 
 ### 8.3 Message très court (commentaire, SMS)
 
-> NautiLink, l'appli qui partage votre navigation avec vos proches, cherche 20 bêta-testeurs : abonnement de 10 ans offert. https://nautilink.org/#offre-beta
+> NautiLink, l'appli qui partage votre navigation avec vos proches, gratuite (free) et sans limite de temps, cherche 20 bêta-testeurs : abonnement de 10 ans offert. https://nautilink.org/#offre-beta
 
 ### 8.4 Réponse à un participant
 

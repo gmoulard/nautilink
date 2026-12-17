@@ -33,7 +33,7 @@ import (
 func init() {
 	messages["envoye"] = "Envoyé au journal de bord."
 	messages["terminee"] = "Navigation terminée."
-	messages["sos"] = "Alerte SOS envoyée : les e-mails partent à vos amis dont l'e-mail est connu, un SMS envoyé par NautiLink à ceux qui ont un numéro. Alertez aussi les secours, canal 16 de la VHF ou 196."
+	messages["sos"] = "Alerte SOS envoyée : les e-mails partent à vos amis dont l'e-mail est connu, et, avec l'abonnement, un SMS envoyé par NautiLink à ceux qui ont un numéro. Alertez aussi les secours, canal 16 de la VHF ou 196."
 }
 
 // heureWebMaintenant : heure d'un envoi fait depuis le Web, dans le fuseau

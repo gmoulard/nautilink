@@ -33,7 +33,8 @@ import (
 //   - alerte de retard (RG-NOT-09) : le téléphone ne l'envoie jamais ; à
 //     tous les amis qui ont un numéro, avec l'e-mail.
 //
-// Une ancienne application, qui ne déclare rien (declareSms faux), ne
+// Seulement avec un abonnement actif (RG-ECO-15, D-367). Une ancienne
+// application, qui ne déclare rien (declareSms faux), ne
 // reçoit aucun SMS du serveur : sans cela, ses amis en recevraient deux.
 // Plafond de 20 SMS du serveur par navigation, SOS non compté. Un ami qui a
 // refusé les SMS dans son profil (« Recevoir les SMS », RG-SMS-01) ne reçoit
@@ -50,7 +51,8 @@ const (
 
 // statutsSmsServeur : a_envoyer, envoye (accepté par Octopush), echec
 // (refusé après les essais), plafond (non envoyé : plafond de la
-// navigation atteint), non_configure (Octopush non réglé).
+// navigation atteint), non_configure (Octopush non réglé), sans_abonnement
+// (compte sans abonnement actif, RG-ECO-15).
 var verrouSmsServeur sync.Mutex
 
 // smsDeclareEnvoye : statuts d'un SMS que le téléphone a envoyé lui-même.
@@ -119,10 +121,18 @@ func (a *app) mettreSmsEnFile(ctx context.Context, navigateur string, navigation
 			return err
 		}
 	}
+	// RG-ECO-15, D-367 : sans abonnement, aucun SMS du serveur, SOS compris ;
+	// la ligne gardée dit au navigateur ce qui n'est pas parti.
+	statut := "sans_abonnement"
+	if ok, err := a.abonne(ctx, navigateur); err != nil {
+		return err
+	} else if ok {
+		statut = "a_envoyer"
+	}
 	for _, d := range dests {
-		if _, err := a.b.pool.Exec(ctx, `INSERT INTO sms_serveur (cle, navigateur_id, navigation_id, alerte_id, type, telephone, contact_id, nom, texte)
-			VALUES ($1, $2, $3, $4, $5, $6, nullif($7, '')::uuid, $8, $9) ON CONFLICT (cle) DO NOTHING`,
-			cle+":"+d.telephone, navigateur, navigation, alerte, typ, d.telephone, d.contact, d.nom, texte); err != nil {
+		if _, err := a.b.pool.Exec(ctx, `INSERT INTO sms_serveur (cle, navigateur_id, navigation_id, alerte_id, type, telephone, contact_id, nom, texte, statut)
+			VALUES ($1, $2, $3, $4, $5, $6, nullif($7, '')::uuid, $8, $9, $10) ON CONFLICT (cle) DO NOTHING`,
+			cle+":"+d.telephone, navigateur, navigation, alerte, typ, d.telephone, d.contact, d.nom, texte, statut); err != nil {
 			return err
 		}
 	}
@@ -789,6 +799,8 @@ func libelleStatutSms(l, statut, livraison string) string {
 		return enLangue(l, "Échec", "Failed")
 	case "plafond":
 		return enLangue(l, "Non envoyé : plafond atteint", "Not sent: limit reached")
+	case "sans_abonnement":
+		return enLangue(l, "Non envoyé : réservé à l'abonnement", "Not sent: subscription only")
 	case "non_configure":
 		return enLangue(l, "Non envoyé : SMS du serveur non réglés", "Not sent: server text messages not set up")
 	}

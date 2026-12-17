@@ -908,7 +908,7 @@ void main() {
         await tester.tap(find.byType(BackButton).hitTestable().first);
         await tester.pumpAndSettle();
 
-        await menu(tester, 'Quota et abonnement');
+        await menu(tester, 'Offre et abonnement');
         await tapKey(tester, 'subscribe');
         expect(find.textContaining('pas encore ouvert'), findsOneWidget);
       },

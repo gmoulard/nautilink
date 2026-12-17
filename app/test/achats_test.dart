@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Quota et abonnement'));
+    await tester.tap(find.text('Offre et abonnement'));
     await tester.pumpAndSettle();
   }
 

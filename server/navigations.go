@@ -63,6 +63,7 @@ type fichierJSON struct {
 	TailleOctets  *int   `json:"tailleOctets,omitempty"`
 	DureeSecondes *int   `json:"dureeSecondes,omitempty"`
 	Recu          bool   `json:"recu"`
+	Efface        bool   `json:"efface,omitempty"` // effacé du serveur (RG-ECO-14)
 }
 
 type evenementJSON struct {
@@ -492,6 +493,11 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 			if r.SmsParServeur, err = a.compteValide(ctx, n.navigateur); err != nil {
 				return r, err
 			}
+			if r.SmsParServeur { // et avec un abonnement (RG-ECO-15)
+				if r.SmsParServeur, err = a.abonne(ctx, n.navigateur); err != nil {
+					return r, err
+				}
+			}
 		}
 	}
 	amis, err := a.amisQuiSuivent(ctx, n)
@@ -685,9 +691,6 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		}
 		appareil = &d.AppareilID
 	}
-	if err := a.verifierQuotaAuDemarrage(ctx, utilisateur); err != nil {
-		return 0, navigationJSON{}, err
-	}
 	// Nom généré (RG-NAV-17, D-15), date dans le fuseau du téléphone.
 	nom := nomBateau + " — " + d.Debut.HeureAcquisition.Format("2006-01-02 15:04")
 	if d.Destination != nil && d.Destination.Texte != "" {
@@ -875,7 +878,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
-	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie`
+	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
@@ -883,9 +886,9 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var hp *time.Time
 	var ft *string
 	var taille, duree *int
-	var recu, choisie bool
+	var recu, efface, choisie bool
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie)
 	if lat != nil && lon != nil {
 		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie}
 		if hp != nil {
@@ -893,7 +896,7 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 		}
 	}
 	if ft != nil {
-		e.Fichier = &fichierJSON{TypeMedia: *ft, TailleOctets: taille, DureeSecondes: duree, Recu: recu}
+		e.Fichier = &fichierJSON{TypeMedia: *ft, TailleOctets: taille, DureeSecondes: duree, Recu: recu, Efface: efface && !recu}
 	}
 	// Un SOS n'est jamais masqué du journal, même hors de la plage affichée
 	// ou déclenché après la fin (RG-SOS-19, D-120) ; un ajout non plus : il

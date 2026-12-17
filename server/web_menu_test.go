@@ -20,7 +20,7 @@ func TestRubriqueDe(t *testing.T) {
 // (aria-current, bleu foncé), « Se déconnecter » au même style.
 func TestRenduMenu(t *testing.T) {
 	s := rendu(t, "message.html", &donneesPage{Base: "/nautilink", Connecte: true, Rubrique: "quota"})
-	if !strings.Contains(s, `<a href="/nautilink/quota" aria-current="page">Quota et abonnement</a>`) || strings.Count(s, `aria-current="page"`) != 1 ||
+	if !strings.Contains(s, `<a href="/nautilink/quota" aria-current="page">Offre et abonnement</a>`) || strings.Count(s, `aria-current="page"`) != 1 ||
 		!strings.Contains(s, `<button class="menu" type="submit">Se déconnecter</button>`) {
 		t.Fatalf("menu : %s", s)
 	}

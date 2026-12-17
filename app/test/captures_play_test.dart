@@ -1,6 +1,6 @@
 // Anomalies relevées sur les captures de la fiche Google Play
 // (application 0.5.37, TODO-5.46) : titre des « Paramètres navigation » du
-// récapitulatif, heure et durées de « Quota et abonnement ».
+// récapitulatif, heure et durées de « Offre et abonnement ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

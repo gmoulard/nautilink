@@ -2,7 +2,7 @@
 <h1>{{t "Envoyer un SOS - Mayday ?"}}</h1>
 {{with .D}}
 <div class="carte alertes">
-<p>{{t "Vos amis dont l'e-mail est connu recevront un e-mail avec votre position, si votre navigateur Internet la donne,"}} {{if .Navigation}}{{t "sinon la dernière position connue de la navigation,"}} {{end}}{{t "et la fiche du bateau ; ceux qui ont un numéro, un SMS envoyé par NautiLink. Alertez aussi les secours : canal 16 de la VHF ou 196."}}</p>
+<p>{{t "Vos amis dont l'e-mail est connu recevront un e-mail avec votre position, si votre navigateur Internet la donne,"}} {{if .Navigation}}{{t "sinon la dernière position connue de la navigation,"}} {{end}}{{t "et la fiche du bateau ; ceux qui ont un numéro, un SMS envoyé par NautiLink seulement si vous avez l'abonnement. Alertez aussi les secours : canal 16 de la VHF ou 196."}}</p>
 {{if or .Navigation .Bateaux}}
 <form class="avec-position" method="post" action="{{$.Base}}/sos">
   {{template "champs-position"}}

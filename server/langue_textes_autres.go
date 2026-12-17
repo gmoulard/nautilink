@@ -86,9 +86,6 @@ var textesAutres = []traduction{
 	{"Amis alertés : ", "Amigos alertados: ", "Amici allertati: ", "Alarmierte Freunde: "},
 	// Notifications et quota
 	{"Nouvelle photo", "Nueva foto", "Nuova foto", "Neues Foto"},
-	{"Clôture automatique à ", "Cierre automático a las ", "Chiusura automatica alle ", "Automatische Beendigung um "},
-	{" : quota de navigation gratuite épuisé. Un abonnement annule la clôture. Le SOS reste disponible.", ": cuota de navegación gratuita agotada. Una suscripción anula el cierre. El SOS sigue disponible.", ": quota di navigazione gratuita esaurita. Un abbonamento annulla la chiusura. L'SOS resta disponibile.", ": Kontingent für kostenlose Törns aufgebraucht. Ein Abonnement hebt die Beendigung auf. Der SOS bleibt verfügbar."},
-	{"Quota de navigation gratuite épuisé", "Cuota de navegación gratuita agotada", "Quota di navigazione gratuita esaurita", "Kontingent für kostenlose Törns aufgebraucht"},
 	// Alerte de retard (PAN PAN PAN)
 	{"Copie de l'alerte de retard, envoyée par e-mail à : ", "Copia de la alerta de retraso, enviada por correo electrónico a: ", "Copia dell'allerta di ritardo, inviata per e-mail a: ", "Kopie des Verspätungsalarms, per E-Mail gesendet an: "},
 	{"Retard — ", "Retraso — ", "Ritardo — ", "Verspätung — "},
@@ -128,6 +125,7 @@ var textesAutres = []traduction{
 	{"Envoyé", "Enviado", "Inviato", "Gesendet"},
 	{"Échec", "Fallo", "Non riuscito", "Fehlgeschlagen"},
 	{"Non envoyé : plafond atteint", "No enviado: límite alcanzado", "Non inviato: limite raggiunto", "Nicht gesendet: Obergrenze erreicht"},
+	{"Non envoyé : réservé à l'abonnement", "No enviado: reservado a la suscripción", "Non inviato: riservato all'abbonamento", "Nicht gesendet: nur mit Abonnement"},
 	{"Non envoyé : SMS du serveur non réglés", "No enviado: SMS del servidor no configurados", "Non inviato: SMS del server non configurati", "Nicht gesendet: Server-SMS nicht eingerichtet"},
 	{"Début", "Inicio", "Inizio", "Beginn"},
 	{"Fin", "Fin", "Fine", "Ende"},

@@ -79,6 +79,7 @@ func TestSmsDuServeur(t *testing.T) {
 	e := nouvelEssai(t)
 	o := avecOctopush(t, e)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	e.abonner("nav@exemple.org")
 	for _, c := range []map[string]any{
 		{"nom": "Léa", "telephone": "+33 6 11 11 11 11", "inviter": false},
 		{"nom": "Paul", "telephone": "06 22 22 22 22", "inviter": false},
@@ -262,6 +263,7 @@ func TestSmsServeurWebEtEchecs(t *testing.T) {
 	e := nouvelEssai(t)
 	o := avecOctopush(t, e)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	e.abonner("nav@exemple.org")
 	if code, r := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Paul", "telephone": "+33622222222", "inviter": false}); code != 201 {
 		t.Fatalf("ami : %d %v", code, r)
 	}
@@ -327,6 +329,7 @@ func TestSmsParServeur(t *testing.T) {
 	e := nouvelEssai(t)
 	avecOctopush(t, e)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	e.abonner("nav@exemple.org")
 	id, code, _ := e.naviguer(nav, bateau, tel, time.Now(), nil)
 	if code != 201 {
 		t.Fatalf("démarrage : %d", code)
@@ -341,6 +344,9 @@ func TestSmsParServeur(t *testing.T) {
 	e.sql("UPDATE utilisateurs SET email_verifie_le = NULL WHERE email = 'nav@exemple.org'")
 	lire("compte non validé", nil)
 	e.sql("UPDATE utilisateurs SET email_verifie_le = now() WHERE email = 'nav@exemple.org'")
+	e.sql("UPDATE abonnements SET fin = now()")
+	lire("sans abonnement", nil)
+	e.sql("UPDATE abonnements SET fin = now() + interval '1 year'")
 	e.a.cfg.OctopushLogin = ""
 	lire("sans Octopush", nil)
 }
@@ -352,6 +358,7 @@ func TestSmsCompteNonValide(t *testing.T) {
 	e := nouvelEssai(t)
 	o := avecOctopush(t, e)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	e.abonner("nav@exemple.org")
 	if code, r := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Paul", "telephone": "+33622222222", "inviter": false}); code != 201 {
 		t.Fatalf("ami : %d %v", code, r)
 	}
@@ -451,6 +458,7 @@ func TestSmsRefuses(t *testing.T) {
 	e := nouvelEssai(t)
 	o := avecOctopush(t, e)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	e.abonner("nav@exemple.org")
 	ami := e.compte("paul@exemple.org", "Paul")
 	e.suivre(nav, ami, "paul@exemple.org", "navigateur", "")
 	e.appel("PATCH", "/compte", ami, map[string]any{"telephone": "+33622222222"})
@@ -499,4 +507,43 @@ func TestSmsRefuses(t *testing.T) {
 	if l := o.pour("+33622222222"); !strings.Contains(l[2], "FIN D'ALERTE") {
 		t.Fatalf("fin d'alerte de Paul : %q", l[2])
 	}
+}
+
+// TestSmsSansAbonnement : RG-ECO-15, D-367 : sans abonnement, ni début ni SOS
+// par SMS du serveur ; la ligne dit pourquoi ; l'e-mail du SOS part.
+func TestSmsSansAbonnement(t *testing.T) {
+	e := nouvelEssai(t)
+	o := avecOctopush(t, e)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	if code, r := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Paul", "telephone": "+33622222222", "email": "paul@exemple.org", "inviter": false}); code != 201 {
+		t.Fatalf("ami : %d %v", code, r)
+	}
+	t0 := time.Now()
+	horloge(e, t0)
+	id, code, r := e.naviguer(nav, bateau, tel, t0, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	e.sql("UPDATE navigations SET appareil_id = NULL WHERE id = $1", id)
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, alerteSos(bateau, id, t0.Add(time.Minute), true)); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	horloge(e, t0.Add(5*time.Minute))
+	if err := e.a.smsDuServeur(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if n := o.nombre(); n != 0 {
+		t.Fatalf("%d SMS sans abonnement", n)
+	}
+	if n := e.compter("SELECT count(*) FROM sms_serveur WHERE statut = 'sans_abonnement' AND type IN ('sos', 'debut')"); n != 2 {
+		t.Fatalf("%d SMS marqués « sans abonnement »", n)
+	}
+	e.courrier.mu.Lock()
+	defer e.courrier.mu.Unlock()
+	for _, m := range e.courrier.recus {
+		if strings.Contains(m.Sujet, "SOS") {
+			return
+		}
+	}
+	t.Fatal("e-mail SOS absent")
 }
