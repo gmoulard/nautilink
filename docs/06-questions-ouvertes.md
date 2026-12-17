@@ -49,7 +49,7 @@ Aucune question ouverte.
 
 ## 5. Évolutions futures
 
-### <a id="q-118"></a>Q-118 — Épaves du SHOM : autorisation d'usage
+### <a id="q-120"></a>Q-120 — Épaves du SHOM : autorisation d'usage
 
 - Priorité : plus tard.
 - Le service WMTS du SHOM est « soumis à abonnement » et sous restrictions (constat du 2026-12-17, [étude](etudes/shom-cartes.md)) : la couche « Épaves et obstructions » n'est donc pas ajoutée à l'Application web ([D-354](07-decisions.md#d-354)).
