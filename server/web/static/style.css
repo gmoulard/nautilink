@@ -537,6 +537,8 @@ table.fichiers-meteo th, table.fichiers-meteo td { text-align: left; padding: 6p
 table.fichiers-meteo th, table.fichiers-meteo td:nth-child(4), table.fichiers-meteo button { white-space: nowrap; }
 table.fichiers-meteo td:first-child { word-break: break-word; }
 p.vent-grib { margin: 4px 0; }
+.conduite .chrono .dernier-vent { font-size: 0.9rem; color: var(--texte); }
+.conduite .chrono .dernier-vent:empty { display: none; }
 form.choix-polaire { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 0 0 8px; }
 form.choix-polaire label { display: flex; flex-direction: column; gap: 2px; }
 div.polaire svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }

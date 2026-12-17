@@ -1525,7 +1525,13 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                         if (cloture != null)
                           AvisCloture(cloture: cloture, maintenant: maintenant),
                         // RG-NAV-10, D-229 : un seul chronomètre.
-                        Chronos(depuisDebut: maintenant.difference(n.debut)),
+                        // RG-NAV-56, D-373, TODO-6.70 : dernier vent de
+                        // Météo-France reçu, gardé sans réseau avec son
+                        // heure, sous le chronomètre.
+                        Chronos(
+                          depuisDebut: maintenant.difference(n.debut),
+                          vent: texteDernierVent(l, n.dernierVent),
+                        ),
                         if (refus == null &&
                             depot.conduite.prochaineAutomatique != null) ...[
                           const SizedBox(height: 8),
@@ -1549,13 +1555,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           ),
                           key: const Key('distance-travelled'),
                         ),
-                        // RG-NAV-56, D-373 : dernier vent de Météo-France
-                        // reçu, gardé sans réseau avec son heure.
-                        if (texteDernierVent(l, n.dernierVent) case final t?)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(t, key: const Key('latest-wind')),
-                          ),
                         // RG-NAV-62, D-383 : vent du fichier météo du
                         // bateau à la dernière position, maintenant.
                         if (n.dernierePositionConnue case final p?)
@@ -1880,11 +1879,15 @@ class BoutonCompact extends StatelessWidget {
 }
 
 /// Le chronomètre de l'écran de navigation (RG-NAV-10, D-229) :
-/// « Depuis le début ».
+/// « Depuis le début », et dessous le dernier vent reçu (RG-NAV-56,
+/// TODO-6.70).
 class Chronos extends StatelessWidget {
-  const Chronos({super.key, required this.depuisDebut});
+  const Chronos({super.key, required this.depuisDebut, this.vent});
 
   final Duration depuisDebut;
+
+  /// Dernier vent reçu, déjà mis en texte ; `null` sans vent.
+  final String? vent;
 
   @override
   Widget build(BuildContext context) {
@@ -1907,6 +1910,12 @@ class Chronos extends StatelessWidget {
                 fontFeatures: chiffres,
               ),
             ),
+            if (vent case final v?)
+              Text(
+                v,
+                key: const Key('latest-wind'),
+                textAlign: TextAlign.center,
+              ),
           ],
         ),
       ),
