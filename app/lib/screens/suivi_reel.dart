@@ -594,7 +594,7 @@ class _LegendeCarte extends StatelessWidget {
                 children: [
                   pastille(couleurTrou),
                   const SizedBox(width: 3),
-                  Text(l.networkGapsLegend, style: style),
+                  Flexible(child: Text(l.networkGapsLegend, style: style)),
                 ],
               ),
             if (couche && inconnu)
