@@ -51,7 +51,7 @@ Total : 217 actions ; Documents / CI : 92, En ligne : 88, Téléphone : 37.
 - [ ] **TODO-4.37** : Demande du 2026-12-08 (conversation, D-265, RG-CPT-18 à RG-CPT-25) : serveur du compte par défaut. Dépend de : aucune.
 - [ ] **TODO-4.36** : Demande du 2026-12-08 (conversation, D-264, RG-CPT-17) : « quand il y a 3 d'essais de mot de passe infructueux bloquer le compte 1 minute ».
 - [ ] **TODO-4.44** : Relecture du 2026-12-16 : **priorité haute** : le SMS de fin envoyé par le serveur donne une ancienne position comme position de fin (RG-SMS-04). Dépe…
-- [ ] **TODO-4.45** : Relecture du 2026-12-16 : **priorité haute** : avis de suppression des comptes par défaut (RG-CPT-25). Dépend de : TODO-1.28 (tranché, D-349).
+- [x] **TODO-4.45** : Relecture du 2026-12-16 : **priorité haute** : avis de suppression des comptes par défaut (RG-CPT-25). Dépend de : TODO-1.28 (tranché, D-349).
 - [ ] **TODO-4.47** : Relecture du 2026-12-16 : exports décrits et jamais réalisés (RG-DON-02). Dépend de : aucune.
 - [ ] **TODO-4.48** : Relecture du 2026-12-16 : `docs/api/openapi.yaml` en retard sur le serveur. Dépend de : TODO-4.47.
 - [ ] **TODO-4.49** : Relecture du 2026-12-16 : destinataires de la fin d'alerte de retard (RG-NOT-09, RG-SMS-11). Dépend de : TODO-1.30 (tranché, D-348).

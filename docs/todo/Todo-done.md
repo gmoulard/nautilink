@@ -210,6 +210,12 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Reste : constat des critères sur le serveur publié (bouton « Supprimer » avec confirmation ajouté à la page de la navigation le 2026-11-26, TODO-6.2).
   - Validé par l'utilisateur le 2026-12-03.
 - [x] **TODO-4.44**: SMS de fin du serveur : position de l'événement de fin, « GPS NON DISPONIBLE » sans position (2026-12-17, serveur 0.2.102, essai `TestTexteSmsFinSansPosition` avec PostgreSQL).
+- [x] **TODO-4.45**: Relecture du 2026-12-16 : **priorité haute** : avis de suppression des comptes par défaut ([RG-CPT-25](../02-regles-metier.md#rg-cpt-25)). Dépend de : TODO-1.28 (tranché, [D-349](../07-decisions.md#d-349)).
+  - Critères d'acceptation : aucun avis à la création d'un compte ; un compte redevenu actif est prévenu de nouveau avant une suppression ; essais Go.
+  - Constaté par un essai : un compte par défaut vide, créé depuis une minute, reçoit déjà l'avis « sera supprimé dans 30 jours » (son délai est justement de 30 jours) à la première purge de l'heure, s'il accepte les notifications.
+  - Constaté : `avis_purge` n'est jamais remis à zéro ; un compte prévenu, redevenu actif puis abandonné est supprimé sans nouvel avis (`purgerComptesParDefaut` de `server/comptes_par_defaut.go`).
+  - Fait (2026-12-16), serveur 0.2.107 : aucun avis pour un compte vide, de sa création à sa suppression ([D-349](../07-decisions.md#d-349)) ; `avis_purge` remis à zéro quand le compte n'est plus à moins de 30 jours de sa suppression, les avis repartent donc. Essai Go `TestAvisDePurge` (horloge simulée, faux service de notifications), réussi avec PostgreSQL. Reste : validation en service.
+  - Constaté (2026-12-17) : `TestAvisDePurge` (`server/comptes_par_defaut_test.go`) réussi avec PostgreSQL jetable local, `go test ./...` entier réussi.
 
 ## 5. Étape 2 — Android
 
