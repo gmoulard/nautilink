@@ -753,6 +753,40 @@ var migrations = []string{
 	// 50 — RG-NAV-57, D-377 : heure du dernier relevé de la météo du
 	// journal de bord d'une navigation en cours (toutes les 5 minutes).
 	`ALTER TABLE navigations ADD COLUMN meteo_journal_le timestamptz;`,
+
+	// 51 — RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-12, D-371,
+	// D-372 : polaire des vitesses. Vitesse et route du GPS de chaque
+	// position ; état « Moteur », « Voilure » ou « Vent » des événements
+	// « parametres » ; voiles de la fiche bateau ; fréquence des positions
+	// automatiques en secondes (null : celle en minutes). La route existe
+	// déjà (migration 49) ; la vitesse en m/s des versions 0.2.122 à 0.2.125
+	// est reprise en nœuds. Vent de Météo-France : celui de chaque position
+	// (migration 48, RG-NAV-55).
+	`ALTER TABLE evenements ADD COLUMN vitesse_noeuds double precision, ADD COLUMN IF NOT EXISTS route_degres double precision, ADD COLUMN etat jsonb;
+	UPDATE evenements SET vitesse_noeuds = vitesse_ms * 3600 / 1852 WHERE vitesse_ms IS NOT NULL;
+	ALTER TABLE bateaux ADD COLUMN voiles jsonb NOT NULL DEFAULT '[]';
+	ALTER TABLE navigations ADD COLUMN frequence_secondes integer;
+	ALTER TABLE parametres ADD COLUMN frequence_secondes_defaut integer;`,
+
+	// 52 — RG-NAV-61, RG-NAV-62, D-383 : fichiers météo GRIB2 importés,
+	// rangés avec le bateau ; l'identifiant vient du téléphone pour qu'un
+	// envoi repris ne fasse pas de doublon.
+	`CREATE TABLE fichiers_meteo (
+		id uuid PRIMARY KEY,
+		bateau_id uuid NOT NULL REFERENCES bateaux(id) ON DELETE CASCADE,
+		nom text NOT NULL,
+		contenu bytea NOT NULL,
+		taille integer NOT NULL,
+		reference timestamptz,
+		debut timestamptz NOT NULL,
+		fin timestamptz NOT NULL,
+		lat_min double precision NOT NULL,
+		lat_max double precision NOT NULL,
+		lon_min double precision NOT NULL,
+		lon_max double precision NOT NULL,
+		importe_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE INDEX fichiers_meteo_bateau ON fichiers_meteo (bateau_id, fin);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

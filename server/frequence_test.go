@@ -6,8 +6,10 @@ import (
 	"time"
 )
 
-// TestFrequenceFixe : RG-NAV-05, D-342 : 5 minutes pour tous, sans choix ;
-// une ancienne application garde sa fréquence, 30 minutes au plus.
+// TestFrequenceFixe : RG-NAV-05, D-342 : l'ancien champ en minutes reste à
+// 5 minutes ; une ancienne application garde sa fréquence, 30 minutes au
+// plus. Depuis D-372, la fréquence se choisit en secondes (30 s, 1, 2 ou
+// 5 minutes) dans « Paramètres » et « Paramètres navigation ».
 func TestFrequenceFixe(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
@@ -27,9 +29,13 @@ func TestFrequenceFixe(t *testing.T) {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
 	web := e.webConnecte("nav@exemple.org")
-	for _, page := range []string{"/nautilink/parametres", "/nautilink/demarrer", "/nautilink/navigations/" + id} {
-		if corps := web.envoyer("GET", page, nil).Body.String(); strings.Contains(corps, `name="frequence`) || strings.Contains(corps, `name="positionsAutomatiques"`) {
-			t.Errorf("%s : fréquence encore à choisir", page)
+	for page, choix := range map[string]bool{"/nautilink/parametres": true, "/nautilink/demarrer": false, "/nautilink/navigations/" + id: true} {
+		corps := web.envoyer("GET", page, nil).Body.String()
+		if strings.Contains(corps, `name="frequenceMinutes"`) || strings.Contains(corps, `name="positionsAutomatiques"`) {
+			t.Errorf("%s : ancien choix de fréquence", page)
+		}
+		if strings.Contains(corps, `name="frequenceSecondes"`) != choix || choix && !strings.Contains(corps, `<option value="30"`) {
+			t.Errorf("%s : choix de la fréquence en secondes %v attendu", page, choix)
 		}
 	}
 	// Position automatique : au journal, sans e-mail de trace ; la position

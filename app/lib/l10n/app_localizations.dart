@@ -467,13 +467,13 @@ abstract class AppLocalizations {
   /// No description provided for @subscriptionText.
   ///
   /// In fr, this message translates to:
-  /// **'15 € pour 10 ans, sans renouvellement automatique : photos et notes vocales gardées sans limite, et SMS envoyés par NautiLink quand votre téléphone ne l'a pas fait (SOS, alerte de retard, début, fin).'**
+  /// **'15 € pour 10 ans, sans renouvellement automatique : photos et notes vocales gardées sans limite, et SMS envoyés par NautiLink quand votre téléphone ne l\'a pas fait (SOS, alerte de retard, début, fin).'**
   String get subscriptionText;
 
   /// No description provided for @freeOfferText.
   ///
   /// In fr, this message translates to:
-  /// **'Photos et notes vocales : gardées au moins 7 jours, puis les plus anciennes peuvent être effacées du serveur si la place manque. NautiLink n'envoie aucun SMS depuis son serveur, même pour un SOS : il part par e-mail, par notification et par les SMS de votre téléphone.'**
+  /// **'Photos et notes vocales : gardées au moins 7 jours, puis les plus anciennes peuvent être effacées du serveur si la place manque. NautiLink n\'envoie aucun SMS depuis son serveur, même pour un SOS : il part par e-mail, par notification et par les SMS de votre téléphone.'**
   String get freeOfferText;
 
   /// No description provided for @mediaErased.
@@ -1580,19 +1580,19 @@ abstract class AppLocalizations {
   /// **'Début de navigation'**
   String get eventStart;
 
-  /// Élément « Météo » du journal de bord (RG-NAV-57).
+  /// No description provided for @eventWeather.
   ///
   /// In fr, this message translates to:
   /// **'Météo'**
   String get eventWeather;
 
-  /// Vent d'un élément « Météo » du journal (RG-NAV-57).
+  /// No description provided for @weatherLogWind.
   ///
   /// In fr, this message translates to:
   /// **'Vent {force} nœuds, rafales {gusts} nœuds, {direction}°'**
   String weatherLogWind(String force, String gusts, String direction);
 
-  /// Vent d'un élément « Météo » du journal, sans rafales (RG-NAV-57).
+  /// No description provided for @weatherLogWindNoGusts.
   ///
   /// In fr, this message translates to:
   /// **'Vent {force} nœuds, {direction}°'**
@@ -2020,7 +2020,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportOffline.
   ///
   /// In fr, this message translates to:
-  /// **'Pas de réseau : rien n'a été exporté.'**
+  /// **'Pas de réseau : rien n\'a été exporté.'**
   String get exportOffline;
 
   /// No description provided for @serverQueued.
@@ -2652,7 +2652,7 @@ abstract class AppLocalizations {
   /// No description provided for @destinationMapHint.
   ///
   /// In fr, this message translates to:
-  /// **'Touchez la carte à l'endroit de la destination.'**
+  /// **'Touchez la carte à l\'endroit de la destination.'**
   String get destinationMapHint;
 
   /// No description provided for @destinationSearching.
@@ -2664,7 +2664,7 @@ abstract class AppLocalizations {
   /// No description provided for @destinationNoName.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun nom de lieu pour ce point : touchez plus près de la côte ou d'un port.'**
+  /// **'Aucun nom de lieu pour ce point : touchez plus près de la côte ou d\'un port.'**
   String get destinationNoName;
 
   /// No description provided for @destinationNameError.
@@ -3693,11 +3693,245 @@ abstract class AppLocalizations {
   /// **'Les SMS partent toujours.'**
   String get limitEmailsSms;
 
-  /// No description provided for @polarTitle.
+  /// No description provided for @frequencySeconds.
   ///
   /// In fr, this message translates to:
-  /// **'Polaire des vitesses'**
-  String get polarTitle;
+  /// **'{count} secondes'**
+  String frequencySeconds(int count);
+
+  /// No description provided for @positionFrequency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fréquence des positions'**
+  String get positionFrequency;
+
+  /// No description provided for @positionFrequencyHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus les positions sont rapprochées, plus la polaire des vitesses est précise, mais plus la batterie du téléphone s\'use.'**
+  String get positionFrequencyHelp;
+
+  /// No description provided for @engine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moteur'**
+  String get engine;
+
+  /// No description provided for @engineState.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moteur : {state}'**
+  String engineState(String state);
+
+  /// No description provided for @engineOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'marche'**
+  String get engineOn;
+
+  /// No description provided for @engineOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'arrêt'**
+  String get engineOff;
+
+  /// No description provided for @sails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voilure'**
+  String get sails;
+
+  /// No description provided for @sailsState.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voilure : {sails}'**
+  String sailsState(String sails);
+
+  /// No description provided for @noSail.
+  ///
+  /// In fr, this message translates to:
+  /// **'aucune voile'**
+  String get noSail;
+
+  /// No description provided for @otherSail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre voile'**
+  String get otherSail;
+
+  /// No description provided for @noSailsInSheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez les voiles du bateau à sa fiche pour les cocher ici.'**
+  String get noSailsInSheet;
+
+  /// No description provided for @saveSails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer la voilure'**
+  String get saveSails;
+
+  /// No description provided for @wind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent'**
+  String get wind;
+
+  /// No description provided for @windState.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent : {wind}'**
+  String windState(String wind);
+
+  /// No description provided for @windValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{speed} nœuds du {direction}°'**
+  String windValue(String speed, String direction);
+
+  /// No description provided for @windForecast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo-France'**
+  String get windForecast;
+
+  /// No description provided for @windHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure.'**
+  String get windHelp;
+
+  /// No description provided for @windSpeedKnots.
+  ///
+  /// In fr, this message translates to:
+  /// **'Force (nœuds)'**
+  String get windSpeedKnots;
+
+  /// No description provided for @windFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vient du (degrés)'**
+  String get windFrom;
+
+  /// No description provided for @saveWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le vent'**
+  String get saveWind;
+
+  /// No description provided for @windInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent invalide : force de 0 à 100 nœuds, direction de 0 à 359 degrés.'**
+  String get windInvalid;
+
+  /// No description provided for @boatSails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voiles (une par ligne)'**
+  String get boatSails;
+
+  /// No description provided for @boatSailsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elles servent au bouton « Voilure » pendant la navigation et à la polaire des vitesses.'**
+  String get boatSailsHelp;
+
+  /// No description provided for @boatPolar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire du bateau'**
+  String get boatPolar;
+
+  /// No description provided for @voyagePolar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire de la navigation'**
+  String get voyagePolar;
+
+  /// No description provided for @polarKnots.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nœuds'**
+  String get polarKnots;
+
+  /// No description provided for @polarPercent.
+  ///
+  /// In fr, this message translates to:
+  /// **'% du vent'**
+  String get polarPercent;
+
+  /// No description provided for @polarClassicForces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forces classiques'**
+  String get polarClassicForces;
+
+  /// No description provided for @polarVoyageForces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forces de la navigation'**
+  String get polarVoyageForces;
+
+  /// No description provided for @polarAllSails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les voilures'**
+  String get polarAllSails;
+
+  /// No description provided for @polarNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire faite avec le vent prévu par Météo-France, sauf vent saisi avec « Vent » ou fichier météo importé, et avec la vitesse sur le fond : le courant compte ; les moments au moteur sont écartés. {count} points.'**
+  String polarNote(int count);
+
+  /// No description provided for @polarEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore assez de points pour la polaire.'**
+  String get polarEmpty;
+
+  /// No description provided for @livePolar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire en direct'**
+  String get livePolar;
+
+  /// No description provided for @replay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejouer'**
+  String get replay;
+
+  /// No description provided for @replayPolar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejouer la polaire'**
+  String get replayPolar;
+
+  /// No description provided for @livePolarHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'La polaire se met à jour toutes les 5 secondes avec le GPS du téléphone, même sans réseau. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent.'**
+  String get livePolarHelp;
+
+  /// No description provided for @replayPolarHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Rejouer » montre comment la polaire s\'est construite.'**
+  String get replayPolarHelp;
+
+  /// No description provided for @polarPoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} points.'**
+  String polarPoints(int count);
+
+  /// No description provided for @polarUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire indisponible pour l\'instant : vérifiez la connexion.'**
+  String get polarUnavailable;
 
   /// No description provided for @polarTrueWind.
   ///
@@ -3705,71 +3939,149 @@ abstract class AppLocalizations {
   /// **'Vent réel'**
   String get polarTrueWind;
 
-  /// No description provided for @polarCloseHauledTight.
+  /// No description provided for @polarStarboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tribord amures'**
+  String get polarStarboard;
+
+  /// No description provided for @polarPort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bâbord amures'**
+  String get polarPort;
+
+  /// No description provided for @polarKnotsShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'nds'**
+  String get polarKnotsShort;
+
+  /// No description provided for @pointCloseHauledTight.
   ///
   /// In fr, this message translates to:
   /// **'Près serré'**
-  String get polarCloseHauledTight;
+  String get pointCloseHauledTight;
 
-  /// No description provided for @polarCloseHauled.
+  /// No description provided for @pointCloseHauled.
   ///
   /// In fr, this message translates to:
   /// **'Près'**
-  String get polarCloseHauled;
+  String get pointCloseHauled;
 
-  /// No description provided for @polarCloseReach.
+  /// No description provided for @pointCloseReach.
   ///
   /// In fr, this message translates to:
   /// **'Bon plein'**
-  String get polarCloseReach;
+  String get pointCloseReach;
 
-  /// No description provided for @polarReach.
+  /// No description provided for @pointBeamReachOpen.
   ///
   /// In fr, this message translates to:
   /// **'Petit largue'**
-  String get polarReach;
+  String get pointBeamReachOpen;
 
-  /// No description provided for @polarBeamReach.
+  /// No description provided for @pointBeam.
   ///
   /// In fr, this message translates to:
   /// **'Vent de travers'**
-  String get polarBeamReach;
+  String get pointBeam;
 
-  /// No description provided for @polarBroadReach.
+  /// No description provided for @pointBroadReach.
   ///
   /// In fr, this message translates to:
   /// **'Grand largue'**
-  String get polarBroadReach;
+  String get pointBroadReach;
 
-  /// No description provided for @polarRunning.
+  /// No description provided for @pointRunning.
   ///
   /// In fr, this message translates to:
   /// **'Vent arrière'**
-  String get polarRunning;
+  String get pointRunning;
 
-  /// No description provided for @polarNote.
+  /// No description provided for @exportPolar.
   ///
   /// In fr, this message translates to:
-  /// **'Polaire calculée avec le vent prévu par Météo-France et la vitesse sur le fond, moteur compris.'**
-  String get polarNote;
+  /// **'Polaire'**
+  String get exportPolar;
 
-  /// No description provided for @polarSpeedOne.
+  /// No description provided for @weatherFiles.
   ///
   /// In fr, this message translates to:
-  /// **'1 nd'**
-  String get polarSpeedOne;
+  /// **'Fichiers météo'**
+  String get weatherFiles;
 
-  /// No description provided for @polarSpeed.
+  /// No description provided for @importWeatherFile.
   ///
   /// In fr, this message translates to:
-  /// **'{n} nds'**
-  String polarSpeed(int n);
+  /// **'Importer un fichier météo'**
+  String get importWeatherFile;
 
-  /// No description provided for @polarForce.
+  /// No description provided for @weatherFilesHelp.
   ///
   /// In fr, this message translates to:
-  /// **'{n} nœuds'**
-  String polarForce(int n);
+  /// **'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (80 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.'**
+  String get weatherFilesHelp;
+
+  /// No description provided for @weatherFileImported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier météo importé.'**
+  String get weatherFileImported;
+
+  /// No description provided for @weatherFileWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'envoi'**
+  String get weatherFileWaiting;
+
+  /// No description provided for @weatherFileNotGrib.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier n\'est pas un GRIB2 que NautiLink sait lire (grille régulière en latitude et longitude, compression simple ou CCSDS, comme les fichiers de Météo-France).'**
+  String get weatherFileNotGrib;
+
+  /// No description provided for @weatherFileNoWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier ne contient pas de vent à 10 m (composantes U et V, ou force et direction) avec son heure.'**
+  String get weatherFileNoWind;
+
+  /// No description provided for @weatherFileTooBig.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier météo trop gros (80 Mo au plus).'**
+  String get weatherFileTooBig;
+
+  /// No description provided for @noWeatherFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun fichier météo.'**
+  String get noWeatherFile;
+
+  /// No description provided for @weatherFileDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'{zone}\n{heures}\nimporté le {date}'**
+  String weatherFileDetails(String zone, String heures, String date);
+
+  /// No description provided for @weatherFileDeleteOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression impossible sans réseau : réessayez avec le réseau.'**
+  String get weatherFileDeleteOffline;
+
+  /// No description provided for @weatherFileDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get weatherFileDelete;
+
+  /// No description provided for @forecastWindGrib.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent prévu (GRIB) : {vitesse} nœuds du {direction}° à {heure}'**
+  String forecastWindGrib(String vitesse, String direction, String heure);
 }
 
 class _AppLocalizationsDelegate

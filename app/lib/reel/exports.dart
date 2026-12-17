@@ -14,24 +14,28 @@ import 'depot_reel.dart';
 /// du téléphone (enregistrer, envoyer, ouvrir dans une autre application).
 /// Sans réseau, un message et rien d'autre.
 
-/// Formats proposés, dans l'ordre des boutons.
-const formatsExport = ['csv', 'pdf', 'gpx', 'yaml'];
+/// Formats proposés, dans l'ordre des boutons ; `pol` : « Polaire », la
+/// polaire des vitesses pour les logiciels de routage (RG-NAV-54, D-372).
+const formatsExport = ['csv', 'pdf', 'gpx', 'yaml', 'pol'];
 
 const typesExport = {
   'csv': 'text/csv',
   'pdf': 'application/pdf',
   'gpx': 'application/gpx+xml',
   'yaml': 'application/yaml',
+  'pol': 'text/plain',
 };
 
 /// Chemin de l'API du log de nav du bateau [bateauId] au [format].
-String cheminExportLog(String bateauId, String format) =>
-    '/v1/bateaux/$bateauId/log.$format';
+String cheminExportLog(String bateauId, String format) => format == 'pol'
+    ? '/v1/bateaux/$bateauId/polaire.pol'
+    : '/v1/bateaux/$bateauId/log.$format';
 
 /// Chemin de l'API de la navigation [id] au [format].
 String cheminExportNavigation(String id, String format) => switch (format) {
   'pdf' => '/v1/navigations/$id/pdf',
   'gpx' => '/v1/navigations/$id/trace.gpx',
+  'pol' => '/v1/navigations/$id/polaire.pol',
   _ => '/v1/navigations/$id/export.$format',
 };
 
@@ -134,7 +138,7 @@ class BarreExports extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6),
               ),
               onPressed: () => exporterAu(ctx, f),
-              child: Text(f.toUpperCase()),
+              child: Text(f == 'pol' ? l.exportPolar : f.toUpperCase()),
             ),
           ),
       ],

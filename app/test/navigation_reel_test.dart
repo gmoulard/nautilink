@@ -258,6 +258,29 @@ void main() {
       expect([for (final e in positions) e['numeroOrdre']], [2, 3, 4, 5, 6]);
     });
 
+    test('fréquence changée pendant la navigation : 1 minute, envoyée au serveur (RG-NAV-42, D-372)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      expect(await d.changerParametres(frequenceSecondes: 60), isNull);
+      expect(serveur.parametresRecus.last['frequenceSecondes'], 60);
+      expect(gps.frequenceSuivie, const Duration(minutes: 1));
+      final c = d.conduite;
+      for (var i = 0; i < 5; i++) {
+        heure = heure.add(const Duration(minutes: 1));
+        gps.position = positionEssai(heure);
+        await c.verifierPositionAutomatique();
+      }
+      await d.file.attendrePasse();
+      expect(
+        evenements().where((e) => e['type'] == 'position_automatique'),
+        hasLength(5),
+      );
+      // Valeur hors de la liste : ignorée.
+      final avant = serveur.parametresRecus.length;
+      await d.changerParametres(frequenceSecondes: 45);
+      expect(serveur.parametresRecus, hasLength(avant));
+    });
+
     test('position enregistrée à la fréquence de la navigation et envoyée au serveur (RG-GPS-02, RG-GPS-03)', () async {
       final d = await connecte();
       await demarrer(d);
@@ -358,8 +381,13 @@ void main() {
       final m = d2.conduite.enCours!;
       expect(m.personnesABord, 6);
       expect(m.recoitSms('c1'), isTrue);
-      // Fréquence d'une ancienne version : sans effet (D-342).
+      // Fréquence d'une ancienne version, en minutes : sans effet ; celle
+      // de l'Application web, en secondes, reprise (RG-NAV-42, D-372).
       expect(gps.frequenceSuivie, const Duration(minutes: 5));
+      serveur.demarrees[n.id]!['frequenceSecondes'] = 60;
+      await d2.actualiser();
+      expect(d2.conduite.enCours!.frequenceSecondes, 60);
+      expect(d2.conduite.frequence, const Duration(minutes: 1));
     });
 
     test('destination choisie sur une carte dans « Paramètres navigation », puis retirée (RG-NAV-04, D-221)', () async {
@@ -476,7 +504,7 @@ void main() {
       heure = heure.add(const Duration(minutes: 1));
       await d.relireQuota();
       expect(d.cloturePrevue, isNull);
-      heure = heure.add(ConduiteNavigation.frequence);
+      heure = heure.add(d.conduite.frequence);
       await d.relireQuota();
       expect(d.cloturePrevue, cloture);
 

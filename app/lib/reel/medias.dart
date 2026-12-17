@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
@@ -16,6 +17,14 @@ Future<(Uint8List, String)?> choisirImageDansGalerie() async {
   final png =
       x.mimeType == 'image/png' || x.name.toLowerCase().endsWith('.png');
   return (await x.readAsBytes(), png ? 'image/png' : 'image/jpeg');
+}
+
+/// Fichier météo GRIB2 choisi dans les fichiers du téléphone (RG-NAV-61) :
+/// nom et octets ; vide si l'utilisateur annule.
+Future<(String, Uint8List)?> choisirFichierMeteoDuTelephone() async {
+  final f = await FilePicker.pickFile();
+  if (f == null) return null;
+  return (f.name, await f.readAsBytes());
 }
 
 /// Fichier d'une photo ou d'une note vocale, gardé sur le téléphone jusqu'à

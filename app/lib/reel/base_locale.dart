@@ -12,8 +12,9 @@ abstract final class Priorite {
 
 /// Un envoi de la file d'attente, enregistré sur le téléphone avant toute
 /// tentative (RG-COM-05). `operation` : `demarrage`, `evenement`, `fin`,
-/// `alerte_sos`, `statuts_sms` (schéma `ElementFile`) ou `fichier`
-/// (`PUT /v1/fichiers/{id}`, à part).
+/// `alerte_sos`, `statuts_sms` (schéma `ElementFile`), `fichier`
+/// (`PUT /v1/fichiers/{id}`, à part) ou `fichier_meteo` (fichier météo du
+/// bateau, `PUT /v1/bateaux/{bateauId}/fichiers-meteo/{id}`, RG-NAV-61).
 class ElementFile {
   const ElementFile({
     required this.operation,

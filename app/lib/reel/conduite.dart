@@ -3,7 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import '../data.dart' show frequenceAutomatique;
+import '../data.dart'
+    show frequenceParDefautSecondes, frequencesSecondes, frequenceAdmise;
 import '../depot/depot.dart';
 import 'api.dart';
 import 'base_locale.dart';
@@ -105,7 +106,25 @@ class NavigationLocale {
     this.smsParServeur = false,
     this.curseurJournal,
     this.destinationPosition,
-  }) : journal = journal ?? [];
+    this.frequenceSecondes = frequenceParDefautSecondes,
+    this.moteur = false,
+    List<String>? voilure,
+    this.ventSaisi,
+  }) : journal = journal ?? [],
+       voilure = voilure ?? [];
+
+  /// Intervalle des positions automatiques en secondes : 30, 60, 120 ou
+  /// 300 (RG-NAV-05, D-372), changeable par « Paramètres navigation ».
+  int frequenceSecondes;
+
+  /// « Moteur », « Voilure » et « Vent » (RG-NAV-53) : état actuel, tenu
+  /// par ce téléphone et repris des événements « paramètres » du serveur.
+  bool moteur;
+  List<String> voilure;
+
+  /// Dernier vent saisi : force en nœuds, direction d'où il vient, heure de
+  /// la saisie ; il vaut 1 heure au plus (RG-NAV-53).
+  VentSaisi? ventSaisi;
 
   /// Destination choisie sur une carte (RG-NAV-04), changeable par
   /// « Paramètres navigation » (D-221).
@@ -250,6 +269,10 @@ class NavigationLocale {
     if (smsParServeur) 'smsParServeur': true,
     'curseurJournal': ?curseurJournal,
     'destinationPosition': ?destinationPosition?.versJson(),
+    'frequenceSecondes': frequenceSecondes,
+    if (moteur) 'moteur': true,
+    if (voilure.isNotEmpty) 'voilure': voilure,
+    'ventSaisi': ?ventSaisi?.versJson(),
   };
 
   static DateTime? _h(Object? v) =>
@@ -295,6 +318,15 @@ class NavigationLocale {
       smsParServeur: j['smsParServeur'] == true,
       curseurJournal: j['curseurJournal'] as String?,
       destinationPosition: PositionGps.depuisJson(j['destinationPosition']),
+      frequenceSecondes: frequenceAdmise(
+        (j['frequenceSecondes'] as num?)?.toInt(),
+      ),
+      moteur: j['moteur'] == true,
+      voilure: [
+        for (final v in (j['voilure'] as List?) ?? const [])
+          if (v is String) v,
+      ],
+      ventSaisi: VentSaisi.depuisJson(j['ventSaisi']),
     );
   }
 
@@ -386,12 +418,21 @@ class ConduiteNavigation extends ChangeNotifier {
   /// des positions remises par le suivi ; vide : pas de minuterie (essais).
   final Duration? pasVerification;
 
-  /// Intervalle entre deux positions automatiques (RG-NAV-05, D-342).
-  static const frequence = Duration(minutes: frequenceAutomatique);
+  /// Intervalle entre deux positions automatiques de la navigation en
+  /// cours (RG-NAV-05, D-372) ; 5 minutes sans navigation.
+  Duration get frequence => Duration(
+    seconds: _nav?.frequenceSecondes ?? frequenceParDefautSecondes,
+  );
 
   /// Avance tolérée sur l'heure d'une position automatique : le suivi du
-  /// téléphone remet ses positions à peu près à la fréquence demandée.
-  static const tolerance = Duration(seconds: 15);
+  /// téléphone remet ses positions à peu près à la fréquence demandée ;
+  /// 15 secondes, le quart de l'intervalle au plus.
+  Duration get tolerance {
+    final quart = frequence ~/ 4;
+    return quart < const Duration(seconds: 15)
+        ? quart
+        : const Duration(seconds: 15);
+  }
 
   /// Âge maximal d'une position remise par le suivi pour servir de position
   /// automatique ; plus ancienne, une nouvelle acquisition est faite.
@@ -454,7 +495,7 @@ class ConduiteNavigation extends ChangeNotifier {
     final pas = pasVerification;
     if (pas != null) {
       _minuterie = Timer.periodic(
-        pas,
+        pas < frequence ? pas : frequence,
         (_) => unawaited(verifierPositionAutomatique()),
       );
     }
@@ -478,6 +519,10 @@ class ConduiteNavigation extends ChangeNotifier {
     PositionGps? destinationPosition,
     int? personnesABord,
     List<Map<String, Object?>>? casesAmis,
+    int? frequenceSecondes,
+    bool? moteur,
+    List<String>? voilure,
+    VentSaisi? vent,
   }) async {
     final n = _nav;
     if (n == null) return const [];
@@ -507,6 +552,34 @@ class ConduiteNavigation extends ChangeNotifier {
     if (personnesABord != null && personnesABord != n.personnesABord) {
       n.personnesABord = personnesABord;
       corps['personnesABord'] = personnesABord;
+    }
+    // Fréquence des positions (RG-NAV-42, D-372) : le suivi reprend au
+    // nouvel intervalle.
+    if (frequenceSecondes != null &&
+        frequencesSecondes.contains(frequenceSecondes) &&
+        frequenceSecondes != n.frequenceSecondes) {
+      n.frequenceSecondes = frequenceSecondes;
+      corps['frequenceSecondes'] = frequenceSecondes;
+      if (_suivi != null) {
+        _arreterAutomatiques();
+        _lancerAutomatiques();
+      }
+    }
+    // « Moteur », « Voilure », « Vent » (RG-NAV-53).
+    if (moteur != null && moteur != n.moteur) {
+      n.moteur = moteur;
+      corps['moteur'] = moteur;
+    }
+    if (voilure != null) {
+      n.voilure = voilure;
+      corps['voilure'] = voilure;
+    }
+    if (vent != null) {
+      n.ventSaisi = vent;
+      corps['vent'] = {
+        'vitesseNoeuds': vent.vitesseNoeuds,
+        'directionDegres': vent.directionDegres,
+      };
     }
     var ajoutes = const <String>[];
     if (casesAmis != null) {
@@ -593,6 +666,15 @@ class ConduiteNavigation extends ChangeNotifier {
       n.personnesABord = p;
       change = true;
     }
+    final f = (d['frequenceSecondes'] as num?)?.toInt();
+    if (f != null && frequencesSecondes.contains(f) && f != n.frequenceSecondes) {
+      n.frequenceSecondes = f;
+      change = true;
+      if (_suivi != null) {
+        _arreterAutomatiques();
+        _lancerAutomatiques();
+      }
+    }
     final cases = lireCasesAmis(d['casesAmis']);
     if (cases != null) {
       n.personnesAlertees = cases.email;
@@ -630,6 +712,23 @@ class ConduiteNavigation extends ChangeNotifier {
       }
       final h = DateTime.tryParse('${e['heureAcquisition']}');
       if (h == null) continue;
+      // « Moteur », « Voilure », « Vent » changés ici ou ailleurs
+      // (RG-NAV-53) : la valeur du serveur, sauf changements en attente.
+      final etat = e['etat'];
+      if (etat is Map && n.parametresEnAttente == null) {
+        if (etat['moteur'] is bool) n.moteur = etat['moteur'] as bool;
+        if (etat['voilure'] is List) {
+          n.voilure = [
+            for (final v in etat['voilure'] as List)
+              if (v is String) v,
+          ];
+        }
+        final v = VentSaisi.depuisJson({
+          ...?(etat['vent'] as Map?)?.cast<String, Object?>(),
+          'heure': e['heureAcquisition'],
+        });
+        if (etat['vent'] is Map && v != null) n.ventSaisi = v;
+      }
       recus.add(
         EvenementLocal(
           id: e['id'] as String,
@@ -851,6 +950,9 @@ class ConduiteNavigation extends ChangeNotifier {
     final debut = maintenant;
     final position = await positions.positionActuelle(demander: true);
     final dest = destination?.trim();
+    // Fréquence par défaut des paramètres généraux (RG-PRM-12, D-372) ;
+    // `frequenceMinutes` reste pour un serveur d'avant.
+    final frequenceS = frequenceAdmise(parametres?.frequenceSecondes);
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),
@@ -862,7 +964,8 @@ class ConduiteNavigation extends ChangeNotifier {
           if (dest != null && dest.isNotEmpty) 'texte': dest,
           'position': ?destinationPosition?.versJson(),
         },
-      'frequenceMinutes': frequenceAutomatique,
+      'frequenceMinutes': (frequenceS + 59) ~/ 60,
+      'frequenceSecondes': frequenceS,
       'parametres': ?parametres?.versJson(),
       'personnesABord': personnesABord,
       'personnesAlertees': personnesAlertees,
@@ -903,6 +1006,7 @@ class ConduiteNavigation extends ChangeNotifier {
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
       parametres: parametres,
+      frequenceSecondes: frequenceS,
       journal: [
         EvenementLocal(
           id: debutEnvoye['id'] as String,
@@ -1223,5 +1327,44 @@ class ConduiteNavigation extends ChangeNotifier {
     _arreterAutomatiques();
     _abonnementReussis?.cancel();
     super.dispose();
+  }
+}
+
+/// Vent réel saisi à bord avec « Vent » (RG-NAV-53) : il remplace celui de
+/// Météo-France pour la polaire pendant 1 heure.
+class VentSaisi {
+  const VentSaisi({
+    required this.vitesseNoeuds,
+    required this.directionDegres,
+    required this.heure,
+  });
+  final double vitesseNoeuds;
+  final double directionDegres;
+  final DateTime heure;
+
+  static const duree = Duration(hours: 1);
+
+  /// Encore valable à [maintenant].
+  bool valableA(DateTime maintenant) =>
+      maintenant.difference(heure) <= duree;
+
+  Map<String, Object?> versJson() => {
+    'vitesseNoeuds': vitesseNoeuds,
+    'directionDegres': directionDegres,
+    'heure': heureRfc3339(heure),
+  };
+
+  static VentSaisi? depuisJson(Object? j) {
+    if (j is! Map) return null;
+    final v = j['vitesseNoeuds'], d = j['directionDegres'];
+    final h = j['heure'] is String
+        ? DateTime.tryParse(j['heure'] as String)?.toLocal()
+        : null;
+    if (v is! num || d is! num || h == null) return null;
+    return VentSaisi(
+      vitesseNoeuds: v.toDouble(),
+      directionDegres: d.toDouble(),
+      heure: h,
+    );
   }
 }

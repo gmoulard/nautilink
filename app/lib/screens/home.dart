@@ -21,6 +21,7 @@ import 'memo.dart';
 import 'navigation.dart';
 import 'navigation_reel.dart';
 import 'suivi_reel.dart';
+import 'fichiers_meteo.dart';
 
 /// Écran d'accueil de l'application mobile (cahier des charges §5.2).
 class HomeScreen extends StatelessWidget {
@@ -627,14 +628,47 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
             ),
             if (ouvert)
               for (final n in navigations) ligne(n),
-            // RG-NAV-52 : polaire des vitesses sous le log de nav.
+            // « Polaire du bateau » sous son log de nav (RG-NAV-52, D-372).
             if (ouvert &&
                 depot is DepotReel &&
-                navigations.first.bateauId != null)
-              PolaireDuBateau(
+                navigations.first.bateauId != null &&
+                navigations.any((n) => !n.enCours))
+              // Repliée, comme sur l'Application web ; lue à l'ouverture.
+              ExpansionTile(
                 key: Key('polaire-$cle'),
-                depot: depot,
-                bateauId: navigations.first.bateauId!,
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: Icon(Icons.sailing, color: couleurIcone(context)),
+                title: Text(l.boatPolar),
+                children: [
+                  PolaireVitesses(
+                    depot: depot,
+                    chemin:
+                        '/v1/bateaux/${navigations.first.bateauId}/polaire',
+                  ),
+                ],
+              ),
+            // « Fichiers météo » de son bateau (RG-NAV-61, D-383), replié.
+            if (ouvert &&
+                depot is DepotReel &&
+                navigations.first.bateauId != null &&
+                !navigations.first.commeAmi)
+              ExpansionTile(
+                key: Key('meteo-$cle'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: Icon(Icons.air, color: couleurIcone(context)),
+                title: Text(l.weatherFiles),
+                children: [
+                  FichiersMeteoBateau(
+                    depot: depot,
+                    bateauId: navigations.first.bateauId!,
+                  ),
+                ],
               ),
           ];
         }(),

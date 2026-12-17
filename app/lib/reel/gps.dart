@@ -55,24 +55,17 @@ class GpsTelephone implements SourcePosition {
   @override
   PositionGps? get derniereConnue => _derniere;
 
-  static PositionGps _depuis(Position p) => PositionGps(
-    latitude: p.latitude,
-    longitude: p.longitude,
-    heureAcquisition: p.timestamp.toLocal(),
-    precisionMetres: p.accuracy > 0 ? p.accuracy : null,
-    // RG-NAV-51 : vitesse et route du GPS. Inconnues : négatives sur
-    // iPhone, 0 sur Android (gardées seulement si une précision les
-    // accompagne) ; le serveur calcule alors la vitesse sur le fond.
-    vitesseMetresSeconde: p.speed > 0 || (p.speed == 0 && p.speedAccuracy > 0)
-        ? p.speed
-        : null,
-    routeDegres:
-        p.heading >= 0 &&
-            p.heading < 360 &&
-            (p.heading > 0 || p.headingAccuracy > 0)
-        ? p.heading
-        : null,
-  );
+  static PositionGps _depuis(Position p) {
+    final v = vitesseEtRoute(p.speed, p.heading);
+    return PositionGps(
+      latitude: p.latitude,
+      longitude: p.longitude,
+      heureAcquisition: p.timestamp.toLocal(),
+      precisionMetres: p.accuracy > 0 ? p.accuracy : null,
+      vitesseNoeuds: v?.$1,
+      routeDegres: v?.$2,
+    );
+  }
 
   /// Vrai si la localisation précise est déjà accordée (sans demande).
   Future<bool> autorisee() => _autorisee(false);
@@ -201,4 +194,19 @@ class GpsTelephone implements SourcePosition {
       await Future<void>.delayed(const Duration(seconds: 1));
     }
   }
+}
+
+/// Vitesse en nœuds et route en degrés d'après le GPS (m/s, degrés), quand
+/// les deux sont connues et dans les bornes de l'API (RG-NAV-51) ; sinon
+/// nulle : le serveur calcule alors la vitesse entre deux positions.
+(double, double)? vitesseEtRoute(double vitesseMs, double cap) {
+  if (!vitesseMs.isFinite || !cap.isFinite || vitesseMs < 0 || cap < 0) {
+    return null;
+  }
+  final noeuds = vitesseMs * 3600 / 1852;
+  if (noeuds > 100) return null;
+  return (
+    (noeuds * 100).roundToDouble() / 100,
+    (cap.roundToDouble()) % 360,
+  );
 }

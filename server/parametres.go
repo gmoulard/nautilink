@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -40,6 +41,23 @@ func frequenceAdmise(f int) int {
 	return min(f, frequenceAncienneMax)
 }
 
+// frequencesSecondes : fréquences au choix du navigateur (RG-NAV-05,
+// RG-PRM-12, D-372) ; 5 minutes par défaut.
+var frequencesSecondes = []int{30, 60, 120, 300}
+
+const frequenceSecondesParDefaut = 300
+
+func errFrequence() error {
+	return errInvalide("Fréquence des positions automatiques : 30 secondes, 1 minute, 2 minutes ou 5 minutes.")
+}
+
+// frequenceSecondesValide : une des fréquences de RG-NAV-05.
+func frequenceSecondesValide(s int) bool { return slices.Contains(frequencesSecondes, s) }
+
+// minutesDe : fréquence en minutes pour les anciennes applications, qui
+// ne lisent que frequenceMinutes : une minute au moins.
+func minutesDe(secondes int) int { return max(1, (secondes+59)/60) }
+
 type smsParTypeJSON struct {
 	Debut                 *bool `json:"debut"`
 	PositionsAutomatiques *bool `json:"positionsAutomatiques"`
@@ -57,8 +75,11 @@ type parametresJSON struct {
 	SmsParType         smsParTypeJSON `json:"smsParType"`
 	PhotoEnMms         *bool          `json:"photoEnMms"`
 	FrequenceParDefaut *int           `json:"frequenceParDefaut"`
-	ModifieLe          *time.Time     `json:"modifieLe,omitempty"`
-	FondEcranVersion   string         `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
+	// FrequenceSecondes : fréquence par défaut des positions automatiques
+	// (RG-PRM-12, D-372) : 30, 60, 120 ou 300.
+	FrequenceSecondes int        `json:"frequenceSecondes"`
+	ModifieLe         *time.Time `json:"modifieLe,omitempty"`
+	FondEcranVersion  string     `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
 }
 
 func (p *parametresJSON) types() map[string]**bool {
@@ -72,11 +93,13 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 	var p parametresJSON
 	t := &p.SmsParType
 	err := a.b.pool.QueryRow(ctx, `SELECT version, sms_actifs, sms_debut, sms_positions_automatiques, sms_positions_manuelles,
-		sms_notes, sms_photos, sms_notes_vocales, sms_fin, photo_en_mms, frequence_par_defaut, modifie_le, sms_incidents
-		FROM parametres WHERE utilisateur_id = $1`, utilisateur).Scan(&p.Version, &p.SmsActifs, &t.Debut,
+		sms_notes, sms_photos, sms_notes_vocales, sms_fin, photo_en_mms, frequence_par_defaut, modifie_le, sms_incidents,
+		coalesce(frequence_secondes_defaut, $2)
+		FROM parametres WHERE utilisateur_id = $1`, utilisateur, frequenceSecondesParDefaut).Scan(&p.Version, &p.SmsActifs, &t.Debut,
 		&t.PositionsAutomatiques, &t.PositionsManuelles, &t.Notes, &t.Photos, &t.NotesVocales, &t.Fin,
-		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents)
+		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents, &p.FrequenceSecondes)
 	if errors.Is(err, pgx.ErrNoRows) {
+		p.FrequenceSecondes = frequenceSecondesParDefaut
 		err = nil
 	}
 	if err != nil {
@@ -126,16 +149,25 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 			}
 		}
 	}
-	// Plus de fréquence à choisir (D-342) : celle qu'envoie encore une
-	// ancienne application est ignorée.
+	// frequenceParDefaut, en minutes, d'une ancienne application : ignorée
+	// (D-342) ; la fréquence se règle en secondes (RG-PRM-12, D-372).
 	f := frequenceAutomatique
 	p.FrequenceParDefaut = &f
+	if c.a("frequenceSecondes") {
+		if err := c.lire("frequenceSecondes", &p.FrequenceSecondes); err != nil {
+			return p, err
+		}
+		if !frequenceSecondesValide(p.FrequenceSecondes) {
+			return p, errFrequence()
+		}
+	}
 	t := &p.SmsParType
 	if _, err := tx.Exec(ctx, `UPDATE parametres SET sms_actifs = $2, sms_debut = $3, sms_positions_automatiques = $4,
 		sms_positions_manuelles = $5, sms_notes = $6, sms_photos = $7, sms_notes_vocales = $8, sms_fin = $9,
-		photo_en_mms = $10, frequence_par_defaut = $11, sms_incidents = $12, version = version + 1, modifie_le = now()
+		photo_en_mms = $10, frequence_par_defaut = $11, sms_incidents = $12, frequence_secondes_defaut = $13,
+		version = version + 1, modifie_le = now()
 		WHERE utilisateur_id = $1`, utilisateur, p.SmsActifs, t.Debut, t.PositionsAutomatiques, t.PositionsManuelles,
-		t.Notes, t.Photos, t.NotesVocales, t.Fin, p.PhotoEnMms, p.FrequenceParDefaut, t.Incidents); err != nil {
+		t.Notes, t.Photos, t.NotesVocales, t.Fin, p.PhotoEnMms, p.FrequenceParDefaut, t.Incidents, p.FrequenceSecondes); err != nil {
 		return p, err
 	}
 	if err := tx.Commit(ctx); err != nil {

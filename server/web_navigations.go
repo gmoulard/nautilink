@@ -176,6 +176,7 @@ type groupeBateau struct {
 	Nom        string
 	Navigateur string // vide : titre « Log de nav de <bateau> »
 	Ouvert     bool   // seul le log du premier bateau du navigateur est ouvert (D-250)
+	Mien       bool   // bateau du navigateur : « Fichiers météo » (RG-NAV-61)
 	Lignes     []ligneNav
 }
 
@@ -204,7 +205,7 @@ func grouperParBateau(listes ...[]ligneNav) []groupeBateau {
 			if !ok {
 				i = len(g)
 				index[cle] = i
-				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom, Navigateur: x.N.NomNavigateur})
+				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom, Navigateur: x.N.NomNavigateur, Mien: x.N.Role != "ami"})
 			}
 			g[i].Lignes = append(g[i].Lignes, x)
 		}

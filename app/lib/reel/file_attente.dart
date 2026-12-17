@@ -279,6 +279,22 @@ class FileAttente implements Envois {
         ),
       );
 
+  /// Fichier météo importé sur le téléphone (RG-NAV-61) : envoyé avec les
+  /// fichiers, `PUT /v1/bateaux/{bateauId}/fichiers-meteo/{id}` ; son
+  /// contenu est lu par [lireFichierMeteo] au moment de l'envoi.
+  Future<void> fichierMeteo(String id, String bateauId, String nom) => _ajouter(
+    ElementFile(
+      operation: 'fichier_meteo',
+      id: id,
+      contenu: {'bateauId': bateauId, 'nom': nom},
+      typeMedia: 'application/octet-stream',
+      priorite: Priorite.fichier,
+    ),
+  );
+
+  /// Contenu d'un fichier météo à envoyer (fourni par `FichiersMeteo`).
+  Future<List<int>> Function(String id)? lireFichierMeteo;
+
   @override
   Future<void> relancer() async {
     _minuterie?.cancel();
@@ -460,9 +476,14 @@ class FileAttente implements Envois {
         };
         for (final e in elements.where((e) => e.priorite == Priorite.fichier)) {
           if (restantes.contains(e.id)) continue;
+          final meteo = e.operation == 'fichier_meteo';
+          final c = e.contenu is Map ? e.contenu as Map : const {};
           List<int> octets;
           try {
-            octets = await _lireFichier(e.chemin ?? '');
+            octets = meteo
+                ? await (lireFichierMeteo ??
+                      (throw StateError('sans lecteur')))(e.id)
+                : await _lireFichier(e.chemin ?? '');
           } catch (err) {
             await base.noterEchec(
               e.cle,
@@ -474,9 +495,12 @@ class FileAttente implements Envois {
           }
           final r = await api.requete(
             'PUT',
-            '/v1/fichiers/${e.id}',
+            meteo
+                ? '/v1/bateaux/${c['bateauId']}/fichiers-meteo/${e.id}'
+                : '/v1/fichiers/${e.id}',
             octets: octets,
             typeContenu: e.typeMedia,
+            parametres: meteo ? {'nom': '${c['nom']}'} : null,
           );
           final issue = await _traiter(e, r.statut, r.corps);
           if (issue == _Issue.sorti) {

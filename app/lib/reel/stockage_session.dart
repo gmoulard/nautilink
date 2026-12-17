@@ -232,6 +232,13 @@ class StockageSession {
   Future<void> choisirUniteVitesse(String code) =>
       _p.setString(_uniteVitesse, code);
 
+  /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
+  /// RG-NAV-63) : reactif, stable ou mixte, gardé sur le téléphone ; vide :
+  /// reactif.
+  static const _lissage = 'nautilink.lissageVitesse';
+  String? get lissage => _p.getString(_lissage);
+  Future<void> choisirLissage(String code) => _p.setString(_lissage, code);
+
   /// Identifiant du téléphone (`PUT /v1/appareils/{id}`), tiré au hasard à
   /// la première ouverture puis gardé.
   Future<String> appareilId() async {

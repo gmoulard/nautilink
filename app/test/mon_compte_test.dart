@@ -248,6 +248,9 @@ void main() {
 
     // Ajout : nom obligatoire, nombre à virgule, bateau associé au téléphone.
     await voir(tester, 'boat-add');
+    // Écran haut : la fiche entière, voiles comprises (D-372), sans défiler.
+    tester.view.physicalSize = const Size(1080, 3000);
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.tap(find.byKey(const Key('boat-add')));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Nouveau bateau'), findsOneWidget);

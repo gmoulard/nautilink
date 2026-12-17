@@ -2139,45 +2139,227 @@ class AppLocalizationsDe extends AppLocalizations {
   String get limitEmailsSms => 'SMS werden weiterhin gesendet.';
 
   @override
-  String get polarTitle => 'Polardiagramm';
+  String frequencySeconds(int count) {
+    return '$count Sekunden';
+  }
+
+  @override
+  String get positionFrequency => 'Häufigkeit der Positionen';
+
+  @override
+  String get positionFrequencyHelp =>
+      'Je dichter die Positionen, desto genauer die Polare, aber desto mehr wird der Akku des Telefons verbraucht.';
+
+  @override
+  String get engine => 'Motor';
+
+  @override
+  String engineState(String state) {
+    return 'Motor: $state';
+  }
+
+  @override
+  String get engineOn => 'an';
+
+  @override
+  String get engineOff => 'aus';
+
+  @override
+  String get sails => 'Besegelung';
+
+  @override
+  String sailsState(String sails) {
+    return 'Besegelung: $sails';
+  }
+
+  @override
+  String get noSail => 'kein Segel';
+
+  @override
+  String get otherSail => 'Anderes Segel';
+
+  @override
+  String get noSailsInSheet =>
+      'Tragen Sie die Segel des Boots in sein Datenblatt ein, um sie hier anzukreuzen.';
+
+  @override
+  String get saveSails => 'Besegelung speichern';
+
+  @override
+  String get wind => 'Wind';
+
+  @override
+  String windState(String wind) {
+    return 'Wind: $wind';
+  }
+
+  @override
+  String windValue(String speed, String direction) {
+    return '$speed Knoten aus $direction°';
+  }
+
+  @override
+  String get windForecast => 'Météo-France';
+
+  @override
+  String get windHelp =>
+      'An Bord beobachteter wahrer Wind. Er ersetzt den Wind von Météo-France für die Polare eine Stunde lang.';
+
+  @override
+  String get windSpeedKnots => 'Stärke (Knoten)';
+
+  @override
+  String get windFrom => 'Aus (Grad)';
+
+  @override
+  String get saveWind => 'Wind speichern';
+
+  @override
+  String get windInvalid =>
+      'Ungültiger Wind: Stärke 0 bis 100 Knoten, Richtung 0 bis 359 Grad.';
+
+  @override
+  String get boatSails => 'Segel (eins pro Zeile)';
+
+  @override
+  String get boatSailsHelp =>
+      'Sie dienen der Schaltfläche „Besegelung“ während des Törns und der Polare.';
+
+  @override
+  String get boatPolar => 'Polare des Boots';
+
+  @override
+  String get voyagePolar => 'Polare des Törns';
+
+  @override
+  String get polarKnots => 'Knoten';
+
+  @override
+  String get polarPercent => '% des Windes';
+
+  @override
+  String get polarClassicForces => 'Übliche Stärken';
+
+  @override
+  String get polarVoyageForces => 'Stärken des Törns';
+
+  @override
+  String get polarAllSails => 'Alle Besegelungen';
+
+  @override
+  String polarNote(int count) {
+    return 'Polare mit dem von Météo-France vorhergesagten Wind, außer mit „Wind“ eingegebenem Wind oder importierter Wetterdatei, und mit der Fahrt über Grund: die Strömung zählt; Zeiten unter Motor sind ausgeschlossen. $count Punkte.';
+  }
+
+  @override
+  String get polarEmpty => 'Noch nicht genug Punkte für die Polare.';
+
+  @override
+  String get livePolar => 'Live-Polare';
+
+  @override
+  String get replay => 'Abspielen';
+
+  @override
+  String get replayPolar => 'Polare abspielen';
+
+  @override
+  String get livePolarHelp =>
+      'Die Polare wird alle 5 Sekunden mit dem GPS des Telefons aktualisiert, auch ohne Netz. Punkte der letzten 10 Minuten verblassen mit der Zeit; der rote Punkt ist der aktuelle Moment.';
+
+  @override
+  String get replayPolarHelp =>
+      '„Abspielen“ zeigt, wie die Polare entstanden ist.';
+
+  @override
+  String polarPoints(int count) {
+    return '$count Punkte.';
+  }
+
+  @override
+  String get polarUnavailable =>
+      'Polare im Moment nicht verfügbar: Verbindung prüfen.';
 
   @override
   String get polarTrueWind => 'Wahrer Wind';
 
   @override
-  String get polarCloseHauledTight => 'Hoch am Wind';
+  String get polarStarboard => 'Steuerbordbug';
 
   @override
-  String get polarCloseHauled => 'Am Wind';
+  String get polarPort => 'Backbordbug';
 
   @override
-  String get polarCloseReach => 'Voll und bei';
+  String get polarKnotsShort => 'kn';
 
   @override
-  String get polarReach => 'Leicht raumer Wind';
+  String get pointCloseHauledTight => 'Hoch am Wind';
 
   @override
-  String get polarBeamReach => 'Halber Wind';
+  String get pointCloseHauled => 'Am Wind';
 
   @override
-  String get polarBroadReach => 'Raumschots';
+  String get pointCloseReach => 'Halber Am-Wind';
 
   @override
-  String get polarRunning => 'Vor dem Wind';
+  String get pointBeamReachOpen => 'Raumschots';
 
   @override
-  String get polarNote => 'Polardiagramm berechnet mit dem von Météo-France vorhergesagten Wind und der Geschwindigkeit über Grund, Motor eingeschlossen.';
+  String get pointBeam => 'Halber Wind';
 
   @override
-  String get polarSpeedOne => '1 kn';
+  String get pointBroadReach => 'Raumer Wind';
 
   @override
-  String polarSpeed(int n) {
-    return '$n kn';
+  String get pointRunning => 'Vor dem Wind';
+
+  @override
+  String get exportPolar => 'Polare';
+
+  @override
+  String get weatherFiles => 'Wetterdateien';
+
+  @override
+  String get importWeatherFile => 'Wetterdatei importieren';
+
+  @override
+  String get weatherFilesHelp =>
+      'GRIB2-Datei mit Wind in 10 m, zum Beispiel ein AROME- oder ARPEGE-Export von Météo-France (höchstens 80 MB). Ihr Wind dient der Polare, nach dem mit „Wind“ eingegebenen Wind und vor dem von Météo-France, und wird während der Fahrt angezeigt, auch ohne Netz.';
+
+  @override
+  String get weatherFileImported => 'Wetterdatei importiert.';
+
+  @override
+  String get weatherFileWaiting => 'Wartet auf Versand';
+
+  @override
+  String get weatherFileNotGrib =>
+      'Die Datei ist kein GRIB2, das NautiLink lesen kann (reguläres Gitter in Breite und Länge, einfache oder CCSDS-Kompression, wie die Dateien von Météo-France).';
+
+  @override
+  String get weatherFileNoWind =>
+      'Die Datei enthält keinen Wind in 10 m (Komponenten U und V, oder Stärke und Richtung) mit seiner Uhrzeit.';
+
+  @override
+  String get weatherFileTooBig => 'Wetterdatei zu groß (höchstens 80 MB).';
+
+  @override
+  String get noWeatherFile => 'Keine Wetterdatei.';
+
+  @override
+  String weatherFileDetails(String zone, String heures, String date) {
+    return '$zone\n$heures\nimportiert am $date';
   }
 
   @override
-  String polarForce(int n) {
-    return '$n Knoten';
+  String get weatherFileDeleteOffline =>
+      'Löschen ohne Netz nicht möglich: mit Netz erneut versuchen.';
+
+  @override
+  String get weatherFileDelete => 'Löschen';
+
+  @override
+  String forecastWindGrib(String vitesse, String direction, String heure) {
+    return 'Vorhergesagter Wind (GRIB): $vitesse Knoten aus $direction° um $heure';
   }
 }

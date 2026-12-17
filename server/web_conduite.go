@@ -275,6 +275,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		http.Redirect(w, r, page(id, "parametres")+"#titre-journal", http.StatusSeeOther)
 		return nil
 	}))
+	a.routesWebBord(mux, c, echec, page)
 
 	// Boîte de confirmation du SOS (RG-SOS-02) : pendant la navigation en
 	// cours indiquée, sinon hors navigation avec le choix du bateau.
@@ -526,6 +527,22 @@ type parametresNav struct {
 	PersonnesABord int
 	Nombres        []int // 1 à personnesABordMax (D-217)
 	Personnes      []personneAlertee
+	Frequence      int              // secondes (RG-NAV-05, D-372)
+	Frequences     []choixFrequence // 30 s, 1 min, 2 min, 5 min
+}
+
+// choixFrequence : une fréquence proposée, avec son libellé.
+type choixFrequence struct {
+	Secondes int
+	Libelle  string
+}
+
+func choixFrequences(l string) []choixFrequence {
+	var r []choixFrequence
+	for _, s := range frequencesSecondes {
+		r = append(r, choixFrequence{s, frequenceSecondesDans(l, s)})
+	}
+	return r
 }
 
 func init() {
@@ -545,7 +562,7 @@ func casesActuelles(n navLigne, ami string) (email bool, sms *bool) {
 
 // parametresNavDe : valeurs du formulaire « Paramètres navigation ».
 func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLigne, l string) (*parametresNav, error) {
-	p := &parametresNav{BateauID: n.bateau, PersonnesABord: n.personnes}
+	p := &parametresNav{BateauID: n.bateau, PersonnesABord: n.personnes, Frequence: n.frequenceSecondes, Frequences: choixFrequences(l)}
 	var err error
 	if p.Bateaux, err = a.bateaux(ctx, utilisateur); err != nil {
 		return nil, err
@@ -605,6 +622,9 @@ func champsParametresWeb(r *http.Request, n navLigne) (champs, error) {
 		return nil, errPersonnesABord()
 	}
 	mettre("personnesABord", p)
+	if f, err := strconv.Atoi(r.FormValue("frequenceSecondes")); err == nil { // RG-NAV-42, D-372
+		mettre("frequenceSecondes", f)
+	}
 	if amis := r.Form["ami"]; len(amis) > 0 {
 		alertees := []string{}
 		cases := []caseAmiJSON{}

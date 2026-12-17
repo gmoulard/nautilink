@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -45,10 +46,38 @@ type bateauJSON struct {
 	TirantEauMetres         *float64 `json:"tirantEauMetres,omitempty"`
 	AppareilAssocieID       *string  `json:"appareilAssocieId"`
 	AUnePhoto               bool     `json:"aUnePhoto"`
+	// Voiles : voiles du bateau, nommées par le propriétaire, pour la
+	// voilure de la polaire (RG-BAT-01, RG-NAV-53, D-372).
+	Voiles []string `json:"voiles"`
+}
+
+const (
+	voilesMax        = 20
+	longueurVoileMax = 40
+)
+
+// normaliserVoiles : noms sans blancs autour, sans vide ni doublon
+// (majuscules et accents comptés), 20 voiles de 40 caractères au plus.
+func normaliserVoiles(v []string) ([]string, error) {
+	r := []string{}
+	for _, x := range v {
+		x = strings.TrimSpace(x)
+		if x == "" || slices.ContainsFunc(r, func(y string) bool { return strings.EqualFold(x, y) }) {
+			continue
+		}
+		if len([]rune(x)) > longueurVoileMax || strings.ContainsAny(x, "\r\n,") {
+			return nil, errInvalide("Nom de voile invalide : 40 caractères au plus, sans virgule.")
+		}
+		r = append(r, x)
+	}
+	if len(r) > voilesMax {
+		return nil, errInvalide("20 voiles au plus.")
+	}
+	return r, nil
 }
 
 const colonnesBateau = `id, proprietaire_id, nom, type, longueur_pieds, largeur_metres, immatriculation, port_attache,
-	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL`
+	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL, voiles`
 
 // metresParPied : un pied international.
 const metresParPied = 0.3048
@@ -57,7 +86,7 @@ func lireBateau(l pgx.Row) (bateauJSON, error) {
 	var b bateauJSON
 	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
 		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
-		&b.AppareilAssocieID, &b.AUnePhoto)
+		&b.AppareilAssocieID, &b.AUnePhoto, &b.Voiles)
 	b.longueurEnMetres()
 	return b, err
 }
@@ -325,6 +354,19 @@ func appliquerFiche(b *bateauJSON, c champs, creation bool) error {
 			*v = n
 		}
 	}
+	if c.a("voiles") {
+		var v []string
+		if err := c.lire("voiles", &v); err != nil {
+			return err
+		}
+		var err error
+		if b.Voiles, err = normaliserVoiles(v); err != nil {
+			return err
+		}
+	}
+	if b.Voiles == nil {
+		b.Voiles = []string{}
+	}
 	if c.a("longueurMetres") && !c.a("longueurPieds") {
 		b.LongueurPieds = nil
 		if b.LongueurMetres != nil {
@@ -346,15 +388,15 @@ func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool)
 	var requete string
 	if creation {
 		requete = `INSERT INTO bateaux (proprietaire_id, nom, type, longueur_pieds, immatriculation, port_attache, moteur,
-			autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, largeur_metres)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ` + colonnesBateau
+			autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, largeur_metres, voiles)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING ` + colonnesBateau
 	} else {
 		requete = `UPDATE bateaux SET nom = $2, type = $3, longueur_pieds = $4, immatriculation = $5, port_attache = $6,
 			moteur = $7, autonomie = $8, capacite_carburant_litres = $9, vitesse_noeuds = $10, tirant_eau_metres = $11,
-			largeur_metres = $12, modifie_le = now() WHERE id = $13 AND proprietaire_id = $1 RETURNING ` + colonnesBateau
+			largeur_metres = $12, voiles = $13, modifie_le = now() WHERE id = $14 AND proprietaire_id = $1 RETURNING ` + colonnesBateau
 	}
 	args := []any{b.ProprietaireID, b.Nom, b.Type, b.LongueurPieds, b.Immatriculation, b.PortAttache, b.Moteur,
-		b.Autonomie, b.CapaciteCarburantLitres, b.VitesseNoeuds, b.TirantEauMetres, b.LargeurMetres}
+		b.Autonomie, b.CapaciteCarburantLitres, b.VitesseNoeuds, b.TirantEauMetres, b.LargeurMetres, b.Voiles}
 	if !creation {
 		args = append(args, b.ID)
 	}

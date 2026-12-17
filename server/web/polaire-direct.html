@@ -1,0 +1,20 @@
+{{template "haut" .}}
+{{/* « Polaire en direct » (RG-NAV-63, D-384) : la polaire de la navigation
+   avec la traînée des 10 dernières minutes et le point du moment ; image
+   relue toutes les 30 secondes pendant la navigation ; « Rejouer » montre
+   sa construction (static/polaire-direct.js). */}}
+{{with .D}}
+<h1>{{t "Polaire en direct"}} · {{.Nom}}</h1>
+<p><a class="lien" href="{{$.Base}}/navigations/{{.ID}}">{{t "Retour à la navigation"}}</a></p>
+<section class="carte polaire-direct" id="polaire-direct" data-adresse="{{$.Base}}/navigations/{{.ID}}/polaire-direct.svg" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="{{.EnCours}}" data-images="{{.Images}}">
+  <div class="rangee">
+    <a class="bouton compact{{if not .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct"{{if not .Pourcentage}} aria-current="true"{{end}}>{{t "Nœuds"}}</a>
+    <a class="bouton compact{{if .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct?unite=pourcentage"{{if .Pourcentage}} aria-current="true"{{end}}>{{t "% du vent"}}</a>
+    <button class="compact" type="button" id="rejouer-polaire"{{if not .Points}} disabled{{end}}>{{t "Rejouer"}}</button>
+  </div>
+  <div class="polaire" id="image-polaire">{{.SVG}}</div>
+  <p class="aide" id="etat-polaire" aria-live="polite">{{if .EnCours}}{{t "La polaire se met à jour à chaque position. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent."}}{{else}}{{t "Polaire à la fin de la navigation. « Rejouer » montre comment elle s'est construite."}}{{end}} {{t "%d points." .Points}}</p>
+</section>
+<script src="{{$.Base}}/static/polaire-direct.js"></script>
+{{end}}
+{{template "bas" .}}

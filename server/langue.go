@@ -292,6 +292,16 @@ func millesDans(l string, metres float64) string {
 	return strconv.Itoa(n) + " miles"
 }
 
+// frequenceSecondesDans : 30 → « 30 secondes », 120 → « 2 minutes »
+// (RG-NAV-05, D-372).
+func frequenceSecondesDans(l string, s int) string {
+	if s%60 == 0 {
+		return frequenceDans(l, s/60)
+	}
+	n := strconv.Itoa(s)
+	return enLangue(l, n+" secondes", n+" seconds", n+" segundos", n+" secondi", n+" Sekunden")
+}
+
 // frequenceDans : 15 → « 15 minutes », 120 → « 2 heures » (« 2 hours »).
 func frequenceDans(l string, m int) string {
 	if l == "fr" || !langueConnue(l) {

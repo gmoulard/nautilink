@@ -174,6 +174,8 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 		taille := int64(12 << 20)
 		if strings.HasPrefix(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin), "/forum") {
 			taille = forumRequeteMax // photos du forum (RG-WEB-21)
+		} else if requeteFichierMeteo(r.URL.Path) {
+			taille = tailleMaxFichierMeteo + 1<<20 // fichier météo (RG-NAV-61)
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, taille)
 		var s *session
@@ -454,6 +456,12 @@ func formulaireEnChamps(r *http.Request, sorte map[string]string) champs {
 			c[nom] = enJSON(r.FormValue(nom) != "")
 		case "texte":
 			c[nom] = enJSON(strings.TrimSpace(r.FormValue(nom)))
+		case "lignes": // une valeur par ligne (voiles du bateau, RG-BAT-01)
+			l := []string{}
+			for _, v := range strings.Split(r.FormValue(nom), "\n") {
+				l = append(l, strings.TrimSpace(v))
+			}
+			c[nom] = enJSON(l)
 		case "nombre":
 			// Virgule ou point décimal ; vide : effacé ; illisible : refusé par l'API.
 			v := strings.ReplaceAll(strings.TrimSpace(r.FormValue(nom)), ",", ".")

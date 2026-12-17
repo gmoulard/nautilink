@@ -155,6 +155,9 @@ class GestionCompte {
         frequenceParDefaut: m.champs['frequenceParDefaut'] is int
             ? m.champs['frequenceParDefaut'] as int
             : base.frequenceParDefaut,
+        frequenceSecondes: m.champs['frequenceSecondes'] is int
+            ? m.champs['frequenceSecondes'] as int
+            : base.frequenceSecondes,
       );
     }
     return p;

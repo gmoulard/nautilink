@@ -1,0 +1,24 @@
+{{/* Polaire des vitesses (RG-NAV-52, D-372) : page du cadre de « Polaire
+   du bateau » sous le log de nav (tableau.html). */}}<!doctype html>
+<html lang="{{langue}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t "Polaire du bateau"}} · NautiLink</title>
+<link rel="stylesheet" href="{{.Base}}/static/style.css">
+</head>
+<body class="cadre-polaire">
+{{template "polaire-bloc" .D}}
+</body>
+</html>
+
+{{define "polaire-bloc"}}
+<form class="choix-polaire" method="get" action="{{.Action}}">
+  <label>{{t "Vitesse"}} <select name="unite"><option value="noeuds">{{t "Nœuds"}}</option><option value="pourcentage"{{if .Pourcentage}} selected{{end}}>{{t "% du vent"}}</option></select></label>
+  <label>{{t "Forces de vent"}} <select name="forces"><option value="classiques">{{t "Forces classiques"}}</option><option value="navigation"{{if .ForcesNavigation}} selected{{end}}>{{t "Forces de la navigation"}}</option></select></label>
+  <label>{{t "Voilure"}} <select name="voilure"><option value="">{{t "Toutes les voilures"}}</option>{{$v := .Voilure}}{{range .Voilures}}<option{{if eq . $v}} selected{{end}}>{{.}}</option>{{end}}</select></label>
+  <button class="secondaire" type="submit">{{t "Afficher"}}</button>
+</form>
+<div class="polaire">{{.SVG}}</div>
+<p class="aide">{{t "Polaire faite avec le vent prévu par Météo-France, sauf vent saisi avec « Vent » ou fichier météo importé, et avec la vitesse sur le fond : le courant compte ; les moments au moteur sont écartés. %d points." .Points}}</p>
+{{end}}

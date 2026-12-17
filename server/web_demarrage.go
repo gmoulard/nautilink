@@ -79,13 +79,12 @@ func positionWeb(r *http.Request, h time.Time) *positionJSON {
 	if prec, err := strconv.ParseFloat(r.FormValue("precision"), 64); err == nil && prec >= 0 {
 		p.PrecisionMetres = &prec
 	}
-	// RG-NAV-51 : vitesse et route quand le navigateur Internet les donne
-	// (valeur impossible ignorée par la validation de la position).
-	if v, err := strconv.ParseFloat(r.FormValue("vitesse"), 64); err == nil {
-		p.VitesseMetresSeconde = &v
-	}
-	if c, err := strconv.ParseFloat(r.FormValue("route"), 64); err == nil {
-		p.RouteDegres = &c
+	// Vitesse et route de la géolocalisation, quand le navigateur Internet
+	// les donne (RG-NAV-51) ; écartées si invalides.
+	v, err1 := strconv.ParseFloat(r.FormValue("vitesseNoeuds"), 64)
+	rt, err2 := strconv.ParseFloat(r.FormValue("routeDegres"), 64)
+	if err1 == nil && err2 == nil && v >= 0 && v <= 100 && rt >= 0 && rt < 360 {
+		p.VitesseNoeuds, p.RouteDegres = &v, &rt
 	}
 	return p
 }
@@ -210,8 +209,13 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 			d.Nom = nom
 		}
 		saisie := demarrageWeb(r, d.Nom, a.heureWebMaintenant(decalageWeb(r.FormValue("decalage"))))
+		prm, err := a.parametres(r.Context(), s.utilisateur) // fréquence par défaut (RG-PRM-12)
+		if err != nil {
+			return err
+		}
+		saisie.FrequenceSecondes = prm.FrequenceSecondes
 		id := nouvelUUID()
-		_, _, err := a.demarrer(r.Context(), s.utilisateur, id, saisie)
+		_, _, err = a.demarrer(r.Context(), s.utilisateur, id, saisie)
 		if err == nil {
 			http.Redirect(w, r, c+"/navigations/"+id+"?ok=demarree", http.StatusSeeOther)
 			return nil

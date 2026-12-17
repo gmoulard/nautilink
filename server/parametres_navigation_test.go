@@ -184,8 +184,8 @@ func TestParametresNavigationWeb(t *testing.T) {
 		t.Error("Léa ajoutée aux e-mails : e-mail de début absent")
 	}
 	// Navigation menée depuis la page : une position toutes les 5 minutes
-	// (RG-NAV-05, RG-WEB-05).
-	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="5"`) {
+	// par défaut, en secondes (RG-NAV-05, RG-WEB-05, D-372).
+	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="300"`) {
 		t.Fatal("page de la navigation web : fréquence de 5 minutes absente")
 	}
 	// D-220 : la partie en direct reprend les paramètres changés ailleurs,

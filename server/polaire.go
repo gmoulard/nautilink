@@ -1,476 +1,434 @@
 package main
 
-// Polaire des vitesses d'un bateau (RG-NAV-51, RG-NAV-52, D-371, TODO-4.53) :
-// calculée sur toutes les navigations de son log de nav, avec les droits du
-// log de nav (logAvecJournal) ; vitesse et route du GPS de chaque position
-// automatique, sinon vitesse et route sur le fond entre deux positions
-// successives ; vent de Météo-France de chaque position (RG-NAV-55). Le
-// dessin (dessinPolaire) sert au PDF du log de nav et au SVG de
-// l'Application web.
-
 import (
 	"fmt"
-	"html"
 	"math"
-	"net/http"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
-// forcesPolaire : forces de vent de la polaire, en nœuds (RG-NAV-52).
-var forcesPolaire = []int{6, 8, 10, 12, 16, 20, 25}
+// Polaire des vitesses (RG-NAV-51 à RG-NAV-54, D-371, D-372) : vitesse du
+// bateau selon l'angle du vent réel, par côté (tribord et bâbord amures) et
+// par force de vent. Calcul pur, sans base, pour le serveur, l'API, la page
+// du Web, le PDF et l'export des logiciels de routage.
+
+// pointPolaire : une position retenue (RG-NAV-52).
+type pointPolaire struct {
+	Angle   float64 // angle du vent réel, de 0 à 180°
+	Tribord bool    // vent reçu à tribord (tribord amures)
+	Vent    float64 // force du vent réel, en nœuds
+	Vitesse float64 // vitesse du bateau, en nœuds
+	Voilure string  // voiles envoyées, « » si inconnues
+	// Heure de la position et direction d'où vient le vent, pour la
+	// polaire en direct (RG-NAV-63) ; zéro dans les essais qui n'en ont pas
+	// besoin.
+	Heure     time.Time
+	Direction float64
+}
+
+// angleVentReel : angle entre la direction d'où vient le vent et la route du
+// bateau, de 0 à 180°, et son côté (RG-NAV-51).
+func angleVentReel(directionVent, route float64) (angle float64, tribord bool) {
+	d := math.Mod(directionVent-route, 360)
+	if d < 0 {
+		d += 360
+	}
+	if d <= 180 {
+		return d, true
+	}
+	return 360 - d, false
+}
+
+// Forces classiques (RG-NAV-52), en nœuds.
+var forcesClassiques = []float64{6, 8, 10, 12, 16, 20, 25}
 
 const (
-	casePolaire       = 10  // largeur d'une case d'angle, en degrés
-	pointsMinPolaire  = 3   // points au moins pour dessiner une case
-	centilePolaire    = 0.9 // valeur d'une case : 90e centile des vitesses
-	nombreCasesAngles = 180 / casePolaire
+	largeurCase      = 10 // degrés
+	nombreCases      = 18 // de 0 à 180°
+	pointsMinParCase = 3
+	centilePolaire   = 0.9
 )
 
-// polaireJSON : polaire d'un bateau rendue par l'API (schéma Polaire).
-type polaireJSON struct {
-	BateauID     string          `json:"bateauId"`
-	NombrePoints int             `json:"nombrePoints"`
-	Courbes      []courbePolaire `json:"courbes"`
-}
-
-// courbePolaire : une courbe par force de vent qui a au moins une case.
+// courbePolaire : valeur de chaque case de 10° pour une force de vent ;
+// NaN quand la case a moins de 3 points.
 type courbePolaire struct {
-	ForceNoeuds int            `json:"forceNoeuds"`
-	Points      []pointPolaire `json:"points"`
+	Force   float64
+	Tribord [nombreCases]float64
+	Babord  [nombreCases]float64
+	Points  int
 }
 
-// pointPolaire : une case de 10° : angle du milieu de la case, 90e centile
-// des vitesses et nombre de points.
-type pointPolaire struct {
-	AngleDegres   int     `json:"angleDegres"`
-	VitesseNoeuds float64 `json:"vitesseNoeuds"`
-	Nombre        int     `json:"nombre"`
+// polaire : résultat du calcul.
+type polaire struct {
+	Pourcentage bool // valeurs en % de la vitesse du vent, sinon en nœuds
+	Courbes     []courbePolaire
+	Points      int // points retenus
 }
 
-// forcePolaire : force de la polaire retenue pour un vent de v nœuds : la
-// plus proche, bornes à mi-chemin entre deux forces et d'un demi-écart
-// au-delà des forces extrêmes (de 5 à 27,5 nœuds) ; 0 hors de ces bornes.
-// Proposition non validée : Q-111.
-func forcePolaire(v float64) int {
-	for i, f := range forcesPolaire {
-		var bas, haut float64
-		switch {
-		case i == 0:
-			bas = float64(f) - float64(forcesPolaire[1]-f)/2
-		default:
-			bas = float64(forcesPolaire[i-1]+f) / 2
+// optionsPolaire : les trois choix de RG-NAV-52.
+type optionsPolaire struct {
+	Pourcentage      bool
+	ForcesNavigation bool   // forces rencontrées, arrondies au nœud pair
+	Voilure          string // « » : toutes les voilures
+	// Echelle : valeur du cercle extérieur, fixée pour que l'échelle ne
+	// change pas pendant l'animation de la polaire ; 0 : selon les valeurs.
+	Echelle float64
+}
+
+// forcePolaire : force à laquelle va un point.
+func forcePolaire(vent float64, forcesNavigation bool) float64 {
+	if forcesNavigation {
+		f := 2 * math.Round(vent/2)
+		if f < 2 {
+			f = 2
 		}
-		switch {
-		case i == len(forcesPolaire)-1:
-			haut = float64(f) + float64(f-forcesPolaire[i-1])/2
-		default:
-			haut = float64(f+forcesPolaire[i+1]) / 2
-		}
-		if v >= bas && v < haut {
-			return f
+		return f
+	}
+	meilleure, ecart := forcesClassiques[0], math.Inf(1)
+	for _, f := range forcesClassiques {
+		if e := math.Abs(vent - f); e < ecart {
+			meilleure, ecart = f, e
 		}
 	}
-	return 0
+	return meilleure
 }
 
-// routeEntre : route initiale de p vers q, en degrés (0 à 360).
-func routeEntre(p, q positionJSON) float64 {
-	rad := math.Pi / 180
-	y := math.Sin((q.Longitude-p.Longitude)*rad) * math.Cos(q.Latitude*rad)
-	x := math.Cos(p.Latitude*rad)*math.Sin(q.Latitude*rad) - math.Sin(p.Latitude*rad)*math.Cos(q.Latitude*rad)*math.Cos((q.Longitude-p.Longitude)*rad)
-	return math.Mod(math.Atan2(y, x)/rad+360, 360)
-}
-
-// angleAuVent : angle entre la route du bateau et la direction d'où vient
-// le vent réel, de 0° (vent debout) à 180° (vent arrière), bâbord et
-// tribord confondus.
-func angleAuVent(route, vent float64) float64 {
-	d := math.Mod(math.Abs(route-vent), 360)
-	if d > 180 {
-		d = 360 - d
+// centile : centile p (0 à 1) par interpolation linéaire, valeurs triées.
+func centile(triees []float64, p float64) float64 {
+	if len(triees) == 0 {
+		return math.NaN()
 	}
-	return d
-}
-
-// positionPourPolaire : position automatique retenue (RG-NAV-52) : ni
-// masquée, ni « GPS non disponible » (RG-GPS-07), ni choisie sur la carte
-// (RG-WEB-05).
-func positionPourPolaire(e evenementJSON) bool {
-	return e.Type == "position_automatique" && e.Position != nil && !e.Masque && !e.Position.ChoisieSurCarte &&
-		(e.GpsDisponible == nil || *e.GpsDisponible)
-}
-
-// calculerPolaire : polaire des navigations données (RG-NAV-52).
-func calculerPolaire(bateau string, navs []navigationExport) polaireJSON {
-	vitesses := map[int]*[nombreCasesAngles][]float64{}
-	total := 0
-	for _, n := range navs {
-		var precedente *positionJSON
-		for _, e := range n.Evenements {
-			if !positionPourPolaire(e) {
-				continue
-			}
-			p := *e.Position
-			prec := precedente
-			precedente = &p
-			if e.Vent == nil {
-				continue
-			}
-			force := forcePolaire(e.Vent.VitesseNoeuds)
-			if force == 0 {
-				continue
-			}
-			var vitesse, route float64
-			var avecVitesse, avecRoute bool
-			if p.VitesseMetresSeconde != nil {
-				vitesse, avecVitesse = *p.VitesseMetresSeconde*noeudsParMs, true
-			}
-			if p.RouteDegres != nil {
-				route, avecRoute = *p.RouteDegres, true
-			}
-			if (!avecVitesse || !avecRoute) && prec != nil {
-				// sur le fond, entre la position précédente et celle-ci (RG-NAV-51)
-				dt := p.HeureAcquisition.Sub(prec.HeureAcquisition).Seconds()
-				d := distance(*prec, p)
-				if !avecVitesse && dt > 0 {
-					vitesse, avecVitesse = d/dt*noeudsParMs, true
-				}
-				if !avecRoute && d > 0 {
-					route, avecRoute = routeEntre(*prec, p), true
-				}
-			}
-			if !avecVitesse || !avecRoute {
-				continue
-			}
-			k := min(int(angleAuVent(route, float64(e.Vent.DirectionDegres))/casePolaire), nombreCasesAngles-1)
-			if vitesses[force] == nil {
-				vitesses[force] = &[nombreCasesAngles][]float64{}
-			}
-			vitesses[force][k] = append(vitesses[force][k], vitesse)
-			total++
-		}
+	r := p * float64(len(triees)-1)
+	i := int(math.Floor(r))
+	if i >= len(triees)-1 {
+		return triees[len(triees)-1]
 	}
-	r := polaireJSON{BateauID: bateau, NombrePoints: total, Courbes: []courbePolaire{}}
-	for _, f := range forcesPolaire {
-		cases := vitesses[f]
-		if cases == nil {
+	return triees[i] + (r-float64(i))*(triees[i+1]-triees[i])
+}
+
+// calculerPolaire : RG-NAV-52. Les points sans vent ou sans vitesse sont
+// écartés par l'appelant ; ici, un vent nul est écarté (pas de pourcentage).
+func calculerPolaire(points []pointPolaire, o optionsPolaire) polaire {
+	type cle struct {
+		force   float64
+		tribord bool
+		cas     int
+	}
+	valeurs := map[cle][]float64{}
+	parForce := map[float64]int{}
+	p := polaire{Pourcentage: o.Pourcentage}
+	for _, pt := range points {
+		if o.Voilure != "" && pt.Voilure != o.Voilure {
 			continue
 		}
-		c := courbePolaire{ForceNoeuds: f}
-		for k, v := range cases {
-			if len(v) < pointsMinPolaire {
-				continue
+		if pt.Vent <= 0 || pt.Vitesse < 0 || math.IsNaN(pt.Angle) {
+			continue
+		}
+		c := int(pt.Angle / largeurCase)
+		if c >= nombreCases {
+			c = nombreCases - 1
+		}
+		v := pt.Vitesse
+		if o.Pourcentage {
+			v = 100 * pt.Vitesse / pt.Vent
+		}
+		f := forcePolaire(pt.Vent, o.ForcesNavigation)
+		k := cle{f, pt.Tribord, c}
+		valeurs[k] = append(valeurs[k], v)
+		parForce[f]++
+		p.Points++
+	}
+	forces := make([]float64, 0, len(parForce))
+	for f := range parForce {
+		forces = append(forces, f)
+	}
+	// Forces de la navigation : 8 courbes au plus, celles qui ont le plus
+	// de points (palette de 8 couleurs, jamais recyclée ; choix technique).
+	if o.ForcesNavigation && len(forces) > len(couleursPolaire) {
+		sort.Slice(forces, func(i, j int) bool {
+			if parForce[forces[i]] != parForce[forces[j]] {
+				return parForce[forces[i]] > parForce[forces[j]]
 			}
-			c.Points = append(c.Points, pointPolaire{AngleDegres: k*casePolaire + casePolaire/2, VitesseNoeuds: *arrondiA(centile(v, centilePolaire), 1), Nombre: len(v)})
-		}
-		if len(c.Points) > 0 {
-			r.Courbes = append(r.Courbes, c)
-		}
+			return forces[i] < forces[j]
+		})
+		forces = forces[:len(couleursPolaire)]
 	}
-	return r
-}
-
-// centile : p-ième centile des valeurs, par le rang le plus proche.
-func centile(v []float64, p float64) float64 {
-	s := append([]float64(nil), v...)
-	sort.Float64s(s)
-	k := int(math.Ceil(p*float64(len(s)))) - 1
-	return s[max(0, min(k, len(s)-1))]
-}
-
-// ------------------------------------------------------------------ dessin
-
-// libellesPolaire : textes du dessin, dans la langue de la page.
-type libellesPolaire struct {
-	ventReel string
-	allures  [7]string               // près serré … vent arrière
-	vitesse  func(noeuds int) string // graduation d'un cercle : « 2 nds »
-	force    func(noeuds int) string // légende d'une courbe : « 12 nœuds »
-}
-
-// angles des allures (RG-NAV-52), dans l'ordre de libellesPolaire.allures.
-var anglesAllures = [7]int{40, 45, 55, 80, 90, 130, 180}
-
-// libellesPolaireFr : textes français (PDF du log de nav).
-var libellesPolaireFr = libellesPolaire{
-	ventReel: "Vent réel",
-	allures:  [7]string{"Près serré", "Près", "Bon plein", "Petit largue", "Vent de travers", "Grand largue", "Vent arrière"},
-	vitesse: func(n int) string {
-		if n == 1 {
-			return "1 nd"
+	sort.Float64s(forces)
+	for _, f := range forces {
+		cb := courbePolaire{Force: f, Points: parForce[f]}
+		for c := 0; c < nombreCases; c++ {
+			cb.Tribord[c] = valeurCase(valeurs[cle{f, true, c}])
+			cb.Babord[c] = valeurCase(valeurs[cle{f, false, c}])
 		}
-		return strconv.Itoa(n) + " nds"
-	},
-	force: func(n int) string { return strconv.Itoa(n) + " nœuds" },
-}
-
-// couleursForces : une couleur par force de vent, du plus clair au plus
-// soutenu.
-var couleursForces = map[int][3]int{6: {79, 163, 217}, 8: {31, 111, 181}, 10: {46, 158, 106}, 12: {120, 170, 40},
-	16: {224, 160, 48}, 20: {210, 96, 58}, 25: {160, 48, 112}}
-
-var (
-	couleurRayon  = [3]int{224, 123, 57}
-	couleurCercle = [3]int{190, 196, 204}
-	couleurAxe    = [3]int{40, 40, 40}
-)
-
-type textePolaire struct {
-	X, Y   float64 // ligne de base
-	Texte  string
-	Ancre  string // start, middle, end
-	Taille float64
-	Gras   bool
-}
-
-type traitPolaire struct {
-	Points    [][2]float64
-	Couleur   [3]int
-	Epaisseur float64
-}
-
-type pointDessine struct {
-	X, Y    float64
-	Couleur [3]int
-}
-
-type legendePolaire struct {
-	X, Y    float64
-	Couleur [3]int
-	Texte   string
-}
-
-// dessinPolaire : dessin de la polaire (RG-NAV-52), comme l'exemple choisi
-// par l'utilisateur : demi-cercle, vent réel en haut et vent arrière en
-// bas, cercles de vitesse gradués en nœuds, rayons des allures nommés, une
-// courbe par force de vent avec sa légende. Coordonnées : x vers la
-// droite, y vers le bas.
-type dessinPolaire struct {
-	Largeur, Hauteur float64
-	Traits           []traitPolaire // cercles, rayons, axe, flèche, courbes
-	Points           []pointDessine // case isolée d'une courbe
-	Textes           []textePolaire
-	Legende          []legendePolaire
-}
-
-const (
-	largeurPolaire = 420.0
-	centreXPolaire = 52.0
-	rayonPolaire   = 220.0
-	hautAxePolaire = 44.0
-)
-
-// dessinerPolaire : dessin de la polaire p avec les libellés l.
-func dessinerPolaire(p polaireJSON, l libellesPolaire) dessinPolaire {
-	x0, y0, R := centreXPolaire, hautAxePolaire+10+rayonPolaire, rayonPolaire
-	d := dessinPolaire{Largeur: largeurPolaire}
-	en := func(angle, r float64) [2]float64 {
-		a := angle * math.Pi / 180
-		return [2]float64{x0 + r*math.Sin(a), y0 - r*math.Cos(a)}
+		p.Courbes = append(p.Courbes, cb)
 	}
-	// échelle : cercles toutes les 1, 2 ou 5 nœuds jusqu'au-dessus de la
-	// plus grande vitesse (4 nœuds au moins)
-	maxi := 4.0
+	return p
+}
+
+func valeurCase(v []float64) float64 {
+	if len(v) < pointsMinParCase {
+		return math.NaN()
+	}
+	t := append([]float64(nil), v...)
+	sort.Float64s(t)
+	return centile(t, centilePolaire)
+}
+
+// maximum : plus grande valeur de la polaire, 0 si vide.
+func (p polaire) maximum() float64 {
+	m := 0.0
 	for _, c := range p.Courbes {
-		for _, pt := range c.Points {
-			maxi = math.Max(maxi, pt.VitesseNoeuds)
-		}
-	}
-	pas := 1
-	switch {
-	case maxi > 12:
-		pas = 5
-	case maxi > 6:
-		pas = 2
-	}
-	haut := int(math.Ceil(maxi/float64(pas))) * pas
-	echelle := R / float64(haut)
-	for s := pas; s <= haut; s += pas {
-		var arc [][2]float64
-		for a := 0; a <= 180; a += 5 {
-			arc = append(arc, en(float64(a), float64(s)*echelle))
-		}
-		d.Traits = append(d.Traits, traitPolaire{arc, couleurCercle, 0.8})
-		r := float64(s) * echelle
-		d.Textes = append(d.Textes, textePolaire{x0 - 6, y0 - r + 4, l.vitesse(s), "end", 10, false},
-			textePolaire{x0 - 6, y0 + r + 4, l.vitesse(s), "end", 10, false})
-	}
-	// rayons des allures et leurs noms
-	for i, a := range anglesAllures {
-		if a == 180 {
-			continue // l'axe, nommé en bas
-		}
-		d.Traits = append(d.Traits, traitPolaire{[][2]float64{{x0, y0}, en(float64(a), R+4)}, couleurRayon, 0.9})
-		q := en(float64(a), R+8)
-		d.Textes = append(d.Textes, textePolaire{q[0] + 2, q[1] + 4, strconv.Itoa(a) + "° " + l.allures[i], "start", 11, false})
-	}
-	// axe du vent : vent réel en haut (flèche), vent arrière en bas
-	bas := y0 + R + 10
-	d.Traits = append(d.Traits, traitPolaire{[][2]float64{{x0, hautAxePolaire}, {x0, bas}}, couleurAxe, 1.4},
-		traitPolaire{[][2]float64{{x0, 20}, {x0, hautAxePolaire - 2}}, couleurRayon, 2.4},
-		traitPolaire{[][2]float64{{x0 - 6, hautAxePolaire - 10}, {x0, hautAxePolaire - 2}, {x0 + 6, hautAxePolaire - 10}}, couleurRayon, 2.4})
-	d.Textes = append(d.Textes, textePolaire{x0, 14, l.ventReel, "middle", 12, true},
-		textePolaire{x0, bas + 16, "180° " + l.allures[6], "start", 12, true})
-	// une courbe par force, coupée là où une case manque
-	for _, c := range p.Courbes {
-		coul := couleursForces[c.ForceNoeuds]
-		var morceau [][2]float64
-		fin := func() {
-			switch len(morceau) {
-			case 0:
-			case 1:
-				d.Points = append(d.Points, pointDessine{morceau[0][0], morceau[0][1], coul})
-			default:
-				d.Traits = append(d.Traits, traitPolaire{morceau, coul, 2.2})
+		for i := 0; i < nombreCases; i++ {
+			if !math.IsNaN(c.Tribord[i]) && c.Tribord[i] > m {
+				m = c.Tribord[i]
 			}
-			morceau = nil
-		}
-		precedent := -100
-		for _, pt := range c.Points {
-			if pt.AngleDegres-precedent > casePolaire {
-				fin()
+			if !math.IsNaN(c.Babord[i]) && c.Babord[i] > m {
+				m = c.Babord[i]
 			}
-			morceau = append(morceau, en(float64(pt.AngleDegres), pt.VitesseNoeuds*echelle))
-			precedent = pt.AngleDegres
 		}
-		fin()
 	}
-	// légende : quatre forces par ligne
-	y := bas + 40
-	for i, c := range p.Courbes {
-		d.Legende = append(d.Legende, legendePolaire{12 + float64(i%4)*100, y + float64(i/4)*18, couleursForces[c.ForceNoeuds], l.force(c.ForceNoeuds)})
-	}
-	d.Hauteur = y + 4
-	if len(p.Courbes) > 0 {
-		d.Hauteur = y + float64((len(p.Courbes)+3)/4)*18
-	}
-	return d
+	return m
 }
 
-// dessinerPolairePDF : la polaire dans le PDF du log de nav, à l'échelle
-// k, à partir de doc.y ; puis la mention de ses limites (RG-NAV-52).
-func dessinerPolairePDF(doc *docPDF, p polaireJSON, k float64) {
-	d := dessinerPolaire(p, libellesPolaireFr)
-	doc.besoin(d.Hauteur*k + 40)
-	x0, y0 := margePDF+(largeurA4-2*margePDF-d.Largeur*k)/2, doc.y+4
-	pt := func(x, y float64) [2]float64 { return [2]float64{x0 + x*k, y0 + y*k} }
-	for _, t := range d.Traits {
-		var l [][2]float64
-		for _, q := range t.Points {
-			l = append(l, pt(q[0], q[1]))
-		}
-		doc.polyligne(l, t.Epaisseur*k, t.Couleur)
+// textePolaireRoutage : RG-NAV-54. Tableau angle × force, séparé par des
+// tabulations, en nœuds, forces classiques, deux côtés réunis (centile des
+// points des deux côtés), lu par qtVlm et OpenCPN. Une case vide vaut 0.
+func textePolaireRoutage(points []pointPolaire) string {
+	reunis := make([]pointPolaire, len(points))
+	for i, pt := range points {
+		pt.Tribord = true
+		reunis[i] = pt
 	}
-	for _, q := range d.Points {
-		c := pt(q.X, q.Y)
-		doc.cercle(c[0], c[1], 3*k, q.Couleur)
-	}
-	for _, t := range d.Textes {
-		c := pt(t.X, t.Y)
-		w := largeurTexte(t.Texte, t.Taille*k, t.Gras)
-		switch t.Ancre {
-		case "end":
-			c[0] -= w
-		case "middle":
-			c[0] -= w / 2
-		}
-		doc.texte(c[0], c[1], t.Taille*k, t.Gras, t.Texte)
-	}
-	for _, g := range d.Legende {
-		c := pt(g.X, g.Y)
-		doc.polyligne([][2]float64{{c[0], c[1] - 3*k}, {c[0] + 20*k, c[1] - 3*k}}, 2.2*k, g.Couleur)
-		doc.texte(c[0]+24*k, c[1], 10*k, false, g.Texte)
-	}
-	doc.y = y0 + d.Hauteur*k
-	doc.paragraphe(mentionPolaire, 8, false, 0)
-}
-
-// mentionPolaire : limites de la polaire, dites sous elle (RG-NAV-52).
-const mentionPolaire = "Polaire calculée avec le vent prévu par Météo-France et la vitesse sur le fond, moteur compris."
-
-// routesPolaire : GET /v1/bateaux/{bateauId}/polaire, avec les droits du
-// log de nav (RG-NAV-52).
-func (a *app) routesPolaire(mux *http.ServeMux, v string) {
-	mux.HandleFunc("GET "+v+"/bateaux/{bateauId}/polaire", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		l, err := a.logAvecJournal(r.Context(), s.utilisateur, r.PathValue("bateauId"))
-		if err != nil {
-			return err
-		}
-		ecrireJSON(w, http.StatusOK, calculerPolaire(r.PathValue("bateauId"), l))
-		return nil
-	}))
-}
-
-// libellesPolaireDans : textes du dessin dans la langue l de la page
-// (TODO-6.58) ; en français, ceux du PDF.
-func libellesPolaireDans(l string) libellesPolaire {
-	if l == "fr" || l == "" {
-		return libellesPolaireFr
-	}
-	var x libellesPolaire
-	x.ventReel = traduire(l, "Vent réel")
-	for i, a := range libellesPolaireFr.allures {
-		x.allures[i] = traduire(l, a)
-	}
-	x.vitesse = func(n int) string {
-		if n == 1 {
-			return traduire(l, "%d nd", n)
-		}
-		return traduire(l, "%d nds", n)
-	}
-	x.force = func(n int) string { return traduire(l, "%d nœuds", n) }
-	return x
-}
-
-// svgPolaire : la polaire en SVG, sans bibliothèque, pour le log de nav de
-// l'Application web (RG-NAV-52, TODO-6.58) ; même dessin que le PDF.
-func svgPolaire(p polaireJSON, l libellesPolaire) []byte {
-	d := dessinerPolaire(p, l)
+	p := calculerPolaire(reunis, optionsPolaire{})
 	var b strings.Builder
-	coul := func(c [3]int) string { return fmt.Sprintf("rgb(%d,%d,%d)", c[0], c[1], c[2]) }
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" width="%.0f" height="%.0f" font-family="sans-serif">`,
-		d.Largeur, d.Hauteur, d.Largeur, d.Hauteur)
-	b.WriteString(`<rect width="100%" height="100%" fill="white"/>`)
-	for _, t := range d.Traits {
-		var pts []string
-		for _, q := range t.Points {
-			pts = append(pts, fmt.Sprintf("%.1f,%.1f", q[0], q[1]))
+	b.WriteString("TWA\\TWS")
+	for _, f := range forcesClassiques {
+		b.WriteString("\t" + strconv.FormatFloat(f, 'f', -1, 64))
+	}
+	b.WriteString("\r\n")
+	parForce := map[float64]courbePolaire{}
+	for _, c := range p.Courbes {
+		parForce[c.Force] = c
+	}
+	b.WriteString("0")
+	for range forcesClassiques {
+		b.WriteString("\t0")
+	}
+	b.WriteString("\r\n")
+	for c := 0; c < nombreCases; c++ {
+		b.WriteString(strconv.Itoa(c*largeurCase + largeurCase/2))
+		for _, f := range forcesClassiques {
+			v := 0.0
+			if cb, ok := parForce[f]; ok && !math.IsNaN(cb.Tribord[c]) {
+				v = cb.Tribord[c]
+			}
+			b.WriteString("\t" + strconv.FormatFloat(math.Round(v*10)/10, 'f', 1, 64))
 		}
-		fmt.Fprintf(&b, `<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linejoin="round" stroke-linecap="round"/>`,
-			strings.Join(pts, " "), coul(t.Couleur), t.Epaisseur)
+		b.WriteString("\r\n")
 	}
-	for _, q := range d.Points {
-		fmt.Fprintf(&b, `<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>`, q.X, q.Y, coul(q.Couleur))
-	}
-	for _, t := range d.Textes {
-		poids := ""
-		if t.Gras {
-			poids = ` font-weight="bold"`
+	return b.String()
+}
+
+// textesPolaire : textes du dessin, dans la langue de l'utilisateur.
+type textesPolaire struct {
+	VentReel, VentArriere, Tribord, Babord, Unite, Vide string
+	Allures                                             [7]string // près serré, près, bon plein, petit largue, vent de travers, grand largue, vent arrière
+}
+
+// Couleurs des forces de vent : palette catégorielle validée (dataviz,
+// ordre fixe, jamais recyclée) ; la couleur suit la force, pas son rang.
+var couleursPolaire = []string{"#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"}
+
+// couleurForce : forces classiques, une couleur fixe par force ; forces de
+// la navigation (8 au plus), dans l'ordre des forces.
+func couleurForce(f float64, rang int, forcesNavigation bool) string {
+	if !forcesNavigation {
+		for i, fc := range forcesClassiques {
+			if fc == f {
+				return couleursPolaire[i]
+			}
 		}
-		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%.0f"%s>%s</text>`, t.X, t.Y, t.Ancre, t.Taille, poids, html.EscapeString(t.Texte))
 	}
-	for _, g := range d.Legende {
-		fmt.Fprintf(&b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>`, g.X, g.Y-3, g.X+20, g.Y-3, coul(g.Couleur))
-		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" font-size="10">%s</text>`, g.X+24, g.Y, html.EscapeString(g.Texte))
+	return couleursPolaire[rang%len(couleursPolaire)]
+}
+
+// Rayons des allures nommés (RG-NAV-52), angles de l'exemple.
+var anglesAllures = [7]float64{40, 45, 55, 80, 90, 130, 180}
+
+// pasGraduation : pas « rond » des cercles de vitesse.
+func pasGraduation(max float64, pourcentage bool) float64 {
+	pas := []float64{1, 2, 5}
+	if pourcentage {
+		pas = []float64{10, 20, 25, 50}
+	}
+	for _, p := range pas {
+		if max/p <= 6 {
+			return p
+		}
+	}
+	return pas[len(pas)-1] * math.Ceil(max/(6*pas[len(pas)-1]))
+}
+
+// svgPolaire : dessin de RG-NAV-52, cercle entier, vent réel en haut,
+// tribord amures à droite, bâbord amures à gauche. SVG autonome, sans
+// bibliothèque ni JavaScript, comme les cartes.
+// Dimensions du dessin de la polaire, aussi utilisées par la polaire en
+// direct pour placer la traînée (RG-NAV-63).
+const (
+	largeurPolaire, hauteurPolaire = 760.0, 600.0
+	cxPolaire, cyPolaire           = 380.0, 300.0
+	rayonPolaire                   = 230.0
+)
+
+// echelleDessin : valeur du cercle extérieur quand la plus grande valeur
+// dessinée est max : un nombre entier de pas de graduation.
+func echelleDessin(max float64, pourcentage bool) float64 {
+	pas := pasGraduation(max, pourcentage)
+	return pas * math.Ceil(max/pas)
+}
+
+// xyPolaire : place d'une valeur v à l'angle donné, pour une échelle.
+func xyPolaire(angle, v, echelle float64, tribord bool) (float64, float64) {
+	a := angle * math.Pi / 180
+	r := v / echelle * rayonPolaire
+	x := r * math.Sin(a)
+	if !tribord {
+		x = -x
+	}
+	return cxPolaire + x, cyPolaire - r*math.Cos(a)
+}
+
+func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
+	const (
+		largeur, hauteur = largeurPolaire, hauteurPolaire
+		cx, cy           = cxPolaire, cyPolaire
+		rayon            = rayonPolaire
+	)
+	var b strings.Builder
+	// Attributs de présentation plutôt qu'une feuille de style : la page
+	// n'accepte pas de style dans le document (Content-Security-Policy).
+	fmt.Fprintf(&b, `<svg class="polaire" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" role="img" aria-label="%s" font-family="Inter, Arial, sans-serif" font-size="12" fill="#0E2A47">`, largeur, hauteur, echapperXML(t.VentReel))
+	fmt.Fprintf(&b, `<rect width="%g" height="%g" fill="#ffffff"/>`, largeur, hauteur)
+	max := math.Max(p.maximum(), o.Echelle)
+	if max <= 0 {
+		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%g"/><text x="%g" y="%g" text-anchor="middle" fill="#5b6b7a">%s</text></svg>`, cx, cy, rayon, cx, cy, echapperXML(t.Vide))
+		return b.String()
+	}
+	pas := pasGraduation(max, p.Pourcentage)
+	echelle := echelleDessin(max, p.Pourcentage)
+	r := func(v float64) float64 { return v / echelle * rayon }
+	xy := func(angle, v float64, tribord bool) (float64, float64) { return xyPolaire(angle, v, echelle, tribord) }
+	// Cercles de vitesse gradués.
+	for v := pas; v <= echelle+1e-9; v += pas {
+		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%.1f"/>`, cx, cy, r(v))
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" fill="#5b6b7a" text-anchor="middle">%s</text>`, cx, cy-r(v)-3, graduationPolaire(v, p.Pourcentage, t.Unite))
+	}
+	// Rayons des allures, des deux côtés ; noms du côté tribord.
+	for i, a := range anglesAllures {
+		for _, tri := range []bool{true, false} {
+			x, y := xy(a, echelle, tri)
+			fmt.Fprintf(&b, `<line stroke="#b8cadb" x1="%g" y1="%g" x2="%.1f" y2="%.1f"/>`, cx, cy, x, y)
+		}
+		if a == 45 || a == 180 { // trop proches de leurs voisins, ou en bas
+			continue
+		}
+		x, y := xy(a, echelle*1.04, true)
+		ancre := "start"
+		if a > 175 {
+			ancre = "middle"
+		}
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" fill="#5b6b7a">%s %g°</text>`, x, y+4, ancre, echapperXML(t.Allures[i]), a)
+	}
+	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" font-weight="600">▼ %s</text>`, cx, cy-rayon-28, echapperXML(t.VentReel))
+	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" fill="#5b6b7a">%s</text>`, cx, cy+rayon+24, echapperXML(t.VentArriere))
+	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="end" fill="#5b6b7a">%s</text>`, largeur-12, 20.0, echapperXML(t.Tribord)+" →")
+	fmt.Fprintf(&b, `<text x="12" y="20" fill="#5b6b7a">← %s</text>`, echapperXML(t.Babord))
+	// Courbes : une par force, coupée là où les cases manquent, lissée.
+	for rang, c := range p.Courbes {
+		coul := couleurForce(c.Force, rang, o.ForcesNavigation)
+		titre := strconv.FormatFloat(c.Force, 'f', -1, 64) + " nds"
+		for _, tri := range []bool{true, false} {
+			vals := c.Tribord
+			if !tri {
+				vals = c.Babord
+			}
+			for _, morceau := range morceaux(vals) {
+				pts := make([][2]float64, len(morceau))
+				for i, k := range morceau {
+					x, y := xy(float64(k*largeurCase+largeurCase/2), vals[k], tri)
+					pts[i] = [2]float64{x, y}
+				}
+				fmt.Fprintf(&b, `<path fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="%s" d="%s"><title>%s</title></path>`, coul, cheminLisse(pts), titre)
+				for i, k := range morceau {
+					fmt.Fprintf(&b, `<circle cx="%.1f" cy="%.1f" r="4" fill="%s" stroke="#ffffff" stroke-width="2"><title>%s, %d°–%d° : %s</title></circle>`,
+						pts[i][0], pts[i][1], coul, titre, k*largeurCase, (k+1)*largeurCase, valeurTexte(vals[k], p.Pourcentage, t.Unite))
+				}
+			}
+		}
+	}
+	// Légende.
+	y := hauteur - 18.0
+	x := 12.0
+	for rang, c := range p.Courbes {
+		coul := couleurForce(c.Force, rang, o.ForcesNavigation)
+		titre := strconv.FormatFloat(c.Force, 'f', -1, 64) + " nds"
+		fmt.Fprintf(&b, `<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="3" stroke-linecap="round"/><text x="%g" y="%g">%s</text>`, x, y-4, x+18, y-4, coul, x+24, y, titre)
+		x += 74
 	}
 	b.WriteString(`</svg>`)
-	return []byte(b.String())
+	return b.String()
 }
 
-// routesPolaireWeb : GET /log/{bateau}/polaire.svg, image de la polaire
-// sous chaque « Log de nav de <navigateur> sur <bateau> » (TODO-6.58),
-// avec les droits du log de nav.
-func (a *app) routesPolaireWeb(mux *http.ServeMux, c string) {
-	mux.HandleFunc("GET "+c+"/log/{bateau}/polaire.svg", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		l, err := a.logAvecJournal(r.Context(), s.utilisateur, r.PathValue("bateau"))
-		if err != nil {
-			return err
+func graduationPolaire(v float64, pourcentage bool, unite string) string {
+	if pourcentage {
+		return strconv.FormatFloat(v, 'f', -1, 64) + " %"
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64) + " " + echapperXML(unite)
+}
+
+func valeurTexte(v float64, pourcentage bool, unite string) string {
+	if pourcentage {
+		return strconv.Itoa(int(math.Round(v))) + " %"
+	}
+	return strings.Replace(strconv.FormatFloat(v, 'f', 1, 64), ".", ",", 1) + " " + unite
+}
+
+// morceaux : suites de cases consécutives qui ont une valeur.
+func morceaux(vals [nombreCases]float64) [][]int {
+	var res [][]int
+	var cour []int
+	for i, v := range vals {
+		if math.IsNaN(v) {
+			if len(cour) > 0 {
+				res = append(res, cour)
+			}
+			cour = nil
+			continue
 		}
-		w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
-		w.Header().Set("Cache-Control", "private, no-cache")
-		_, err = w.Write(svgPolaire(calculerPolaire(r.PathValue("bateau"), l), libellesPolaireDans(d.langue())))
-		return err
-	}))
+		cour = append(cour, i)
+	}
+	if len(cour) > 0 {
+		res = append(res, cour)
+	}
+	return res
+}
+
+// cheminLisse : courbe de Catmull-Rom passant par les points, en Bézier
+// cubiques (courbe lissée entre les cases, RG-NAV-52).
+func cheminLisse(pts [][2]float64) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "M%.1f,%.1f", pts[0][0], pts[0][1])
+	for i := 0; i+1 < len(pts); i++ {
+		p0, p1, p2, p3 := pts[max(i-1, 0)], pts[i], pts[i+1], pts[min(i+2, len(pts)-1)]
+		c1 := [2]float64{p1[0] + (p2[0]-p0[0])/6, p1[1] + (p2[1]-p0[1])/6}
+		c2 := [2]float64{p2[0] - (p3[0]-p1[0])/6, p2[1] - (p3[1]-p1[1])/6}
+		fmt.Fprintf(&b, " C%.1f,%.1f %.1f,%.1f %.1f,%.1f", c1[0], c1[1], c2[0], c2[1], p2[0], p2[1])
+	}
+	return b.String()
+}
+
+func echapperXML(s string) string {
+	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;").Replace(s)
 }

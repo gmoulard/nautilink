@@ -8,13 +8,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-### <a id="q-111"></a>Q-111 — Polaire : force retenue pour un vent entre deux forces
-
-- Priorité : lancement.
-- Question : la polaire des vitesses a une courbe par force de vent de 6, 8, 10, 12, 16, 20 et 25 nœuds ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-371](07-decisions.md#d-371)) ; on ne sait pas pour quelle courbe compte un vent de 9 nœuds, ni ce que deviennent les vents de moins de 6 nœuds et de plus de 25 nœuds.
-- Proposition (non validée, prise par le serveur 0.2.122 en attendant, TODO-4.53) : la force la plus proche, bornes à mi-chemin entre deux forces (7, 9, 11, 14, 18 et 22,5 nœuds), et d'un demi-écart au-delà des forces extrêmes : les vents de moins de 5 nœuds et de 27,5 nœuds ou plus ne comptent pas.
-- Autres choix possibles : la force inférieure (un vent de 9 nœuds compte pour 8) ; tous les vents comptés, ceux de moins de 6 nœuds pour 6 et ceux de plus de 25 nœuds pour 25.
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
@@ -53,6 +46,13 @@ Aucune question ouverte.
 - Étude : [nom NautiLink](etudes/nom-nautilink.md) (2026-11-25) : pas d'homonyme exact repéré parmi les applications ; quasi-homonyme Nauti-Link (conseil en cession d'entreprises du nautisme, France) ; bases de marques, domaines et comptes non consultés.
 - Décidé (D-87) : le nom NautiLink est gardé, sous réserve des vérifications ci-dessous.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
+
+### <a id="q-117"></a>Q-117 — Fichier météo GRIB2 : point de grille, heures, recouvrement
+
+- Priorité : lancement.
+- Question : pour le fichier météo importé ([RG-NAV-61](02-regles-metier.md#rg-nav-61), [D-383](07-decisions.md#d-383)), l'utilisateur n'a pas fixé la distance au point de grille, l'écart admis entre deux heures du fichier, ni le fichier retenu quand plusieurs couvrent une position. Les fichiers GRIB2 lus sont ceux en compression simple ou CCSDS (Météo-France) ; ceux en JPEG 2000 (GFS de la NOAA) ou en GRIB1 sont refusés.
+- Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; la taille admise est passée à 80 Mo ([D-385](07-decisions.md#d-385)). Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
+- Proposition (non validée, appliquée en attendant) : point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
 
 ## 5. Évolutions futures
 

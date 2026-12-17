@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.42
+  version: 0.2.43
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -612,6 +612,84 @@ paths:
         '403': {$ref: '#/components/responses/Interdit'}
         '404': {$ref: '#/components/responses/Introuvable'}
         '409': {description: 'confirmation_requise (le bateau a des navigations) ou navigation_en_cours.'}
+  /v1/bateaux/{bateauId}/polaire:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Polaire des vitesses du bateau.'
+      description: 'Points de toutes les navigations terminées du log de nav du bateau que voit l''utilisateur (RG-NAV-52, D-372). Ajouté par l''API 0.2.43.'
+      x-regles: [RG-NAV-51, RG-NAV-52]
+      parameters:
+        - {name: unite, in: query, schema: {type: string, enum: [noeuds, pourcentage], default: noeuds}}
+        - {name: forces, in: query, schema: {type: string, enum: [classiques, navigation], default: classiques}}
+        - {name: voilure, in: query, schema: {type: string}, description: 'Une voilure de `voilures` ; absente : toutes.'}
+      responses:
+        '200':
+          description: Polaire.
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Polaire'}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/polaire.pol:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Navigations]
+      summary: 'Export « Polaire » du bateau, pour un logiciel de routage.'
+      description: 'Tableau séparé par des tabulations : première ligne `TWA\TWS` puis les forces, une ligne par angle (5° à 175°), vitesse en nœuds, 0 sans valeur ; tribord et bâbord réunis (RG-NAV-54). Ajouté par l''API 0.2.43.'
+      x-regles: [RG-NAV-54]
+      responses:
+        '200':
+          description: 'Fichier `polaire-<bateau>.pol` à enregistrer.'
+          content:
+            text/plain: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/polaire:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Polaire des vitesses de la navigation.'
+      description: 'Pour son navigateur et ses amis ; vide pendant la navigation (RG-NAV-52, D-372). Ajouté par l''API 0.2.43.'
+      x-regles: [RG-NAV-51, RG-NAV-52]
+      parameters:
+        - {name: unite, in: query, schema: {type: string, enum: [noeuds, pourcentage], default: noeuds}}
+        - {name: forces, in: query, schema: {type: string, enum: [classiques, navigation], default: classiques}}
+        - {name: voilure, in: query, schema: {type: string}, description: 'Une voilure de `voilures` ; absente : toutes.'}
+      responses:
+        '200':
+          description: Polaire.
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Polaire'}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/polaire/points:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Points de la polaire de la navigation, avec leur heure.'
+      description: 'Pour son navigateur et ses amis, pendant la navigation aussi : « Polaire en direct » et « Rejouer la polaire » (RG-NAV-63, D-384). Points retenus comme pour la polaire (RG-NAV-51), dans l''ordre du journal. Ajouté par l''API 0.2.43.'
+      x-regles: [RG-NAV-51, RG-NAV-63]
+      responses:
+        '200':
+          description: Points.
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/PointsPolaire'}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/polaire.pol:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Export « Polaire » de la navigation.'
+      description: 'Même format que celui du bateau (RG-NAV-54). Ajouté par l''API 0.2.43.'
+      x-regles: [RG-NAV-54]
+      responses:
+        '200':
+          description: 'Fichier `polaire-<navigation>.pol` à enregistrer.'
+          content:
+            text/plain: {schema: {type: string}}
+        '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/log.csv:
     parameters:
       - {$ref: '#/components/parameters/BateauId'}
@@ -643,23 +721,6 @@ paths:
           description: 'Fichier `log-de-nav-<bateau>.pdf` à enregistrer.'
           content:
             application/pdf: {schema: {type: string}}
-        '404': {$ref: '#/components/responses/Introuvable'}
-  /v1/bateaux/{bateauId}/polaire:
-    parameters:
-      - {$ref: '#/components/parameters/BateauId'}
-    get:
-      tags: [Navigations]
-      summary: 'Polaire des vitesses du bateau, sous son log de nav.'
-      description: |
-        Calculée sur les navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
-        celles qu''il suit comme ami) : pour chaque position automatique avec un vent (`Evenement.vent`), angle entre la route du bateau et la direction du vent réel (0° à 180°, bâbord et tribord confondus), en cases de 10° ; vitesse et route du GPS (`Position.vitesseMetresSeconde`, `Position.routeDegres`), sinon sur le fond entre la position automatique précédente et celle-ci ; positions masquées, « GPS non disponible » et choisies sur la carte écartées. Pas d''export propre : la polaire est dans `log.pdf`. Ajouté par l''API 0.2.41.
-      x-regles: [RG-NAV-51, RG-NAV-52]
-      responses:
-        '200':
-          description: 'Polaire ; sans courbe tant qu''aucune case n''a 3 points.'
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Polaire'}
         '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/log.gpx:
     parameters:
@@ -735,6 +796,61 @@ paths:
           description: 'Photo.'
           content:
             image/jpeg: {schema: {type: string, contentMediaType: image/jpeg}}
+  /v1/bateaux/{bateauId}/fichiers-meteo:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+    get:
+      tags: [Appareils et bateaux]
+      summary: 'Fichiers météo GRIB2 du bateau, la prévision la plus récente d''abord (propriétaire seulement).'
+      x-regles: [RG-NAV-61]
+      responses:
+        '200':
+          description: 'Fichiers.'
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/FichierMeteo'}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/bateaux/{bateauId}/fichiers-meteo/{fichierId}:
+    parameters:
+      - {$ref: '#/components/parameters/BateauId'}
+      - {name: fichierId, in: path, required: true, description: 'UUID choisi par l''application : un envoi repris rend le fichier déjà reçu, sans doublon.', schema: {type: string, format: uuid}}
+    put:
+      tags: [Appareils et bateaux]
+      summary: 'Importer un fichier météo GRIB2 (vent à 10 m, 80 Mo au plus ; propriétaire seulement).'
+      description: 'Corps : le fichier tel quel. Seul le vent à 10 m est lu (composantes U et V, ou force et direction) ; un fichier sans ce vent, ou dans une forme que le serveur ne lit pas, est refusé (422) avec un message qui dit pourquoi. Son vent sert à la polaire, après le vent saisi et avant Météo-France (RG-NAV-51). Ajouté par l''API 0.2.43.'
+      x-regles: [RG-NAV-61, RG-NAV-51]
+      parameters:
+        - {name: nom, in: query, required: false, description: 'Nom du fichier affiché dans « Fichiers météo » (120 caractères au plus, sans chemin).', schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream: {schema: {type: string, contentMediaType: application/octet-stream}}
+      responses:
+        '200':
+          description: 'Fichier rangé (ou déjà reçu).'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FichierMeteo'}
+        '404': {$ref: '#/components/responses/Introuvable'}
+        '413': {description: Fichier trop gros.}
+        '422': {$ref: '#/components/responses/Invalide'}
+    get:
+      tags: [Appareils et bateaux]
+      summary: 'Contenu du fichier météo, pour que l''application le lise sans réseau (RG-NAV-62).'
+      x-regles: [RG-NAV-61, RG-NAV-62]
+      responses:
+        '200':
+          description: 'Fichier GRIB2 tel qu''importé.'
+          content:
+            application/octet-stream: {schema: {type: string, contentMediaType: application/octet-stream}}
+        '404': {$ref: '#/components/responses/Introuvable'}
+    delete:
+      tags: [Appareils et bateaux]
+      summary: 'Supprimer un fichier météo du bateau.'
+      x-regles: [RG-NAV-61]
+      responses:
+        '204': {description: Fichier supprimé.}
+        '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/telephone:
     parameters:
       - {$ref: '#/components/parameters/BateauId'}
@@ -1311,6 +1427,13 @@ paths:
                     position: {$ref: '#/components/schemas/Position'}
                 personnesABord: {type: integer, minimum: 1, maximum: 100}
                 frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
+                frequenceSecondes: {$ref: '#/components/schemas/FrequenceSecondes'}
+                moteur: {type: boolean, description: '« Moteur » (RG-NAV-53) : vrai en marche ; les positions au moteur sont écartées de la polaire. Ajouté par l''API 0.2.43.'}
+                voilure:
+                  type: array
+                  items: {type: string, maxLength: 40}
+                  description: '« Voilure » (RG-NAV-53) : voiles établies, liste vide pour aucune ; mêmes règles que `voiles` de la fiche. Ajouté par l''API 0.2.43.'
+                vent: {$ref: '#/components/schemas/VentSaisi'}
                 personnesAlertees:
                   type: array
                   items: {type: string, format: uuid}
@@ -2262,7 +2385,28 @@ components:
         capaciteCarburantLitres: {type: number}
         vitesseNoeuds: {type: number}
         tirantEauMetres: {type: number}
+        voiles:
+          type: array
+          maxItems: 20
+          items: {type: string, maxLength: 40}
+          description: 'Voiles du bateau (RG-BAT-01, D-372) : proposées par « Voilure » pendant la navigation. Espaces retirés, vides et doublons (sans tenir compte des majuscules) écartés ; une virgule ou un retour à la ligne dans un nom est refusé (422). Ajouté par l''API 0.2.43.'
 
+    FichierMeteo:
+      type: object
+      description: 'Fichier météo GRIB2 du bateau (RG-NAV-61) : zone et heures couvertes.'
+      required: [id, nom, taille, debut, fin, latMin, latMax, lonMin, lonMax, importeLe]
+      properties:
+        id: {type: string, format: uuid}
+        nom: {type: string}
+        taille: {type: integer, description: 'Octets.'}
+        reference: {type: string, format: date-time, description: 'Heure du calcul de la prévision.'}
+        debut: {type: string, format: date-time}
+        fin: {type: string, format: date-time}
+        latMin: {type: number}
+        latMax: {type: number}
+        lonMin: {type: number}
+        lonMax: {type: number}
+        importeLe: {type: string, format: date-time}
     Bateau:
       allOf:
         - {$ref: '#/components/schemas/BateauModifiable'}
@@ -2358,6 +2502,59 @@ components:
       minimum: 0
       description: 'RG-NAV-05 : 5 minutes pour toutes les navigations depuis l''API 0.2.30 (D-342). Les autres valeurs restent acceptées des anciennes versions de l''application : sous 15, 5 est enregistré et rendu ; au-dessus de 30, 30. `frequenceParDefaut` est toujours 5, une autre valeur envoyée est sans effet.'
 
+    FrequenceSecondes:
+      type: integer
+      enum: [30, 60, 120, 300]
+      description: 'RG-NAV-05, D-372 : intervalle des positions automatiques, 300 (5 minutes) par défaut. Une autre valeur est refusée (422). `frequenceMinutes` reste rendu pour les anciennes applications (30 secondes y donne 1). Ajouté par l''API 0.2.43.'
+
+    VentSaisi:
+      type: object
+      required: [vitesseNoeuds, directionDegres]
+      description: '« Vent » (RG-NAV-53) : vent réel observé à bord ; il remplace le vent de Météo-France pour la polaire pendant 1 heure. Ajouté par l''API 0.2.43.'
+      properties:
+        vitesseNoeuds: {type: number, minimum: 0, maximum: 100}
+        directionDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'D''où vient le vent.'}
+
+    PointsPolaire:
+      type: object
+      description: 'Points de la polaire d''une navigation (RG-NAV-63). Ajouté par l''API 0.2.43.'
+      required: [debut, fin, enCours, points]
+      properties:
+        debut: {type: string, format: date-time}
+        fin: {type: [string, 'null'], format: date-time, description: 'Nulle pendant la navigation.'}
+        enCours: {type: boolean}
+        points:
+          type: array
+          items:
+            type: object
+            required: [heure, angleDegres, tribord, ventNoeuds, directionVentDegres, vitesseNoeuds, voilure]
+            properties:
+              heure: {type: string, format: date-time, description: 'Heure de la position.'}
+              angleDegres: {type: number, minimum: 0, maximum: 180, description: 'Angle du vent réel.'}
+              tribord: {type: boolean, description: 'Vent reçu à tribord (tribord amures).'}
+              ventNoeuds: {type: number, description: 'Force du vent réel retenu (saisi, fichier météo ou Météo-France).'}
+              directionVentDegres: {type: number, description: 'Direction d''où vient ce vent.'}
+              vitesseNoeuds: {type: number}
+              voilure: {type: string, description: 'Voiles envoyées, séparées par « , » ; vide si inconnues.'}
+    Polaire:
+      type: object
+      description: 'Polaire des vitesses (RG-NAV-52, D-372) : par force de vent, la vitesse du bateau (90e centile, 3 points au moins) par tranche de 10° d''angle du vent réel, de 0 à 180°, de chaque côté.'
+      properties:
+        unite: {type: string, enum: [noeuds, pourcentage], description: '`pourcentage` : vitesse du bateau en % de la vitesse du vent réel.'}
+        forces: {type: string, enum: [classiques, navigation], description: '`classiques` : 6, 8, 10, 12, 16, 20, 25 nœuds ; `navigation` : forces rencontrées, arrondies au nœud pair, 8 au plus.'}
+        voilure: {type: string, description: 'Voilure choisie, vide pour toutes.'}
+        voilures: {type: array, items: {type: string}, description: 'Voilures rencontrées, pour le choix.'}
+        points: {type: integer, description: 'Points retenus.'}
+        courbes:
+          type: array
+          items:
+            type: object
+            properties:
+              forceNoeuds: {type: number}
+              points: {type: integer}
+              tribord: {type: array, minItems: 18, maxItems: 18, items: {type: [number, 'null']}, description: 'Tranches 0-10°, 10-20° ... 170-180° ; nulle sans assez de points.'}
+              babord: {type: array, minItems: 18, maxItems: 18, items: {type: [number, 'null']}}
+
     Parametres:
       type: object
       description: 'Paramètres généraux ; leur copie modifiée au démarrage forme les paramètres de navigation (RG-NAV-06). Ne s''appliquent jamais aux SMS SOS (RG-SOS-14).'
@@ -2381,6 +2578,7 @@ components:
           oneOf:
             - {$ref: '#/components/schemas/FrequenceMinutes'}
             - {type: 'null'}
+        frequenceSecondes: {$ref: '#/components/schemas/FrequenceSecondes'}
         modifieLe: {type: string, format: date-time, readOnly: true}
         fondEcranVersion: {type: string, readOnly: true, description: 'Change à chaque nouvelle image de fond d''écran du compte, absent sans image (RG-PRM-08) : l''application relit `GET /v1/fond-ecran` seulement quand elle change.'}
 
@@ -2392,9 +2590,10 @@ components:
         longitude: {type: number, minimum: -180, maximum: 180}
         precisionMetres: {type: number}
         heureAcquisition: {type: string, format: date-time}
+        vitesseNoeuds: {type: number, minimum: 0, maximum: 100, description: 'Vitesse sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
+        routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
         choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
-        vitesseMetresSeconde: {type: number, minimum: 0, description: 'Position automatique : vitesse donnée par le GPS à l''acquisition, en m/s, pour la polaire des vitesses (RG-NAV-51) ; absente si le GPS ne la donne pas (une valeur négative est ignorée). Ajoutée par l''API 0.2.41.'}
-        routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Position automatique : route donnée par le GPS à l''acquisition, en degrés vrais (RG-NAV-51) ; absente si le GPS ne la donne pas (valeur hors de 0 à 360 ignorée). Ajoutée par l''API 0.2.41.'}
+        vitesseMetresSeconde: {type: number, minimum: 0, deprecated: true, writeOnly: true, description: 'Vitesse en m/s envoyée par les applications 0.6.26 et 0.6.27 ; changée en nœuds dans `vitesseNoeuds` à la réception, jamais renvoyée. Préférer `vitesseNoeuds`.'}
 
     Lieu:
       type: object
@@ -2431,31 +2630,6 @@ components:
         modele: {type: string, description: 'AROME, ARPEGE Europe ou ARPEGE Globe.'}
         releveLe: {type: string, format: date-time, description: 'Heure du relevé par le serveur.'}
 
-    Polaire:
-      type: object
-      description: 'RG-NAV-52, D-371 : polaire des vitesses d''un bateau : une courbe par force de vent (6, 8, 10, 12, 16, 20 et 25 nœuds ; un vent compte pour la force la plus proche, de 5 à 27,5 nœuds, Q-111) qui a au moins une case ; valeur d''une case : 90e centile des vitesses, 3 points au moins. À dessiner comme RG-NAV-52, avec la mention de ses limites.'
-      required: [bateauId, nombrePoints, courbes]
-      properties:
-        bateauId: {type: string, format: uuid}
-        nombrePoints: {type: integer, description: 'Positions comptées dans la polaire.'}
-        courbes:
-          type: array
-          items:
-            type: object
-            required: [forceNoeuds, points]
-            properties:
-              forceNoeuds: {type: integer, enum: [6, 8, 10, 12, 16, 20, 25]}
-              points:
-                type: array
-                description: 'Cases dessinées, par angle croissant ; une case absente coupe la courbe.'
-                items:
-                  type: object
-                  required: [angleDegres, vitesseNoeuds, nombre]
-                  properties:
-                    angleDegres: {type: integer, description: 'Milieu de la case de 10° (5, 15 … 175) : angle au vent réel.'}
-                    vitesseNoeuds: {type: number, description: '90e centile des vitesses de la case, en nœuds, à une décimale.'}
-                    nombre: {type: integer, minimum: 3, description: 'Points de la case.'}
-
     CaseAmi:
       type: object
       required: [contactId]
@@ -2479,6 +2653,7 @@ components:
             texte: {type: string}
             position: {$ref: '#/components/schemas/Position'}
         frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
+        frequenceSecondes: {$ref: '#/components/schemas/FrequenceSecondes'}
         parametres: {$ref: '#/components/schemas/Parametres'}
         personnesABord: {type: integer, minimum: 1, maximum: 100, description: 'Plafond de 100 vérifié par le serveur depuis l''API 0.2.13 (RG-NAV-27).'}
         personnesAlertees:
@@ -2552,6 +2727,7 @@ components:
             smsParServeur: {type: boolean, description: 'Vrai quand le serveur envoie par SMS le début et la fin que le téléphone ne déclare pas (RG-SMS-11, RG-SMS-12, RG-SMS-15) : compte validé et abonné, et prestataire réglé ; pour son navigateur seulement, absent sinon. L''application Android sans permission d''envoi n''ouvre alors pas le SMS (D-350). Ajouté par l''API 0.2.34.'}
             finEnregistree: {type: [string, 'null'], format: date-time}
             frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
+            frequenceSecondes: {$ref: '#/components/schemas/FrequenceSecondes'}
             personnesABord: {type: integer}
             meteoDepart: {$ref: '#/components/schemas/Meteo'}
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
@@ -2607,6 +2783,14 @@ components:
         masque: {type: boolean, readOnly: true, description: Hors de la plage modifiée (RG-NAV-22).}
         recuLe: {type: string, format: date-time, readOnly: true}
         alerteSosId: {type: [string, 'null'], format: uuid}
+        etat:
+          type: object
+          readOnly: true
+          description: 'Événement `parametres` de « Moteur », « Voilure » ou « Vent » (RG-NAV-53) : la nouvelle valeur, un seul champ ; absent sinon. Ajouté par l''API 0.2.43.'
+          properties:
+            moteur: {type: boolean}
+            voilure: {type: array, items: {type: string}}
+            vent: {$ref: '#/components/schemas/VentSaisi'}
         vent: {$ref: '#/components/schemas/Vent', readOnly: true, description: 'Position automatique : vent de Météo-France relevé par le serveur (RG-NAV-55) ; absent tant qu''il n''est pas relevé, ou si Météo-France ne l''a pas donné. Ajouté par l''API 0.2.40. Élément `meteo` : vent relevé toutes les 5 minutes (RG-NAV-57), depuis l''API 0.2.42.'}
 
     AlerteSos:

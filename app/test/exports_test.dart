@@ -21,13 +21,16 @@ void main() {
     expect(cheminExportNavigation('n1', 'yaml'), '/v1/navigations/n1/export.yaml');
     expect(cheminExportNavigation('n1', 'pdf'), '/v1/navigations/n1/pdf');
     expect(cheminExportNavigation('n1', 'gpx'), '/v1/navigations/n1/trace.gpx');
+    // « Polaire » (RG-NAV-54, D-372).
+    expect(cheminExportLog('b1', 'pol'), '/v1/bateaux/b1/polaire.pol');
+    expect(cheminExportNavigation('n1', 'pol'), '/v1/navigations/n1/polaire.pol');
     expect(
       nomDuFichier('attachment; filename="log-de-nav-alize.csv"', 'x.csv'),
       'log-de-nav-alize.csv',
     );
     expect(nomDuFichier(null, 'x.csv'), 'x.csv');
     expect(nomDuFichier('attachment; filename="../a"', 'x.csv'), 'x.csv');
-    expect(formatsExport, ['csv', 'pdf', 'gpx', 'yaml']);
+    expect(formatsExport, ['csv', 'pdf', 'gpx', 'yaml', 'pol']);
   });
 
   late FauxServeurNautiLink serveur;
@@ -98,6 +101,42 @@ void main() {
     );
     expect(find.text('Pas de réseau : rien n\'a été exporté.'), findsOneWidget);
     expect(partages, hasLength(1));
+  });
+
+  testWidgets('log de nav : « Polaire » exportée, polaire du bateau repliée (RG-NAV-52, RG-NAV-54)', (
+    tester,
+  ) async {
+    await ouvrirLog(tester);
+    final barre = find.byKey(const Key('exports-navigateur|Alizé'));
+    expect(
+      find.descendant(of: barre, matching: find.text('Polaire')),
+      findsOneWidget,
+    );
+    await toucher(
+      tester,
+      find.descendant(of: barre, matching: find.byKey(const Key('export-log-pol'))),
+    );
+    expect(serveur.appels, contains('GET /v1/bateaux/b1/polaire.pol'));
+    expect(partages.last, ('export-polaire.pol', 'text/plain'));
+
+    // Repliée : rien n'est demandé avant l'ouverture.
+    expect(serveur.polairesDemandees, isEmpty);
+    await toucher(tester, find.byKey(const Key('polaire-navigateur|Alizé')));
+    expect(serveur.polairesDemandees, hasLength(1));
+    expect(find.byKey(const Key('polaire-dessin')), findsOneWidget);
+  });
+
+  testWidgets('log de nav : « Fichiers météo » de son bateau, repliés (RG-NAV-61)', (
+    tester,
+  ) async {
+    await ouvrirLog(tester);
+    final tuile = find.byKey(const Key('meteo-navigateur|Alizé'));
+    expect(tuile, findsOneWidget);
+    expect(serveur.appels, isNot(contains('GET /v1/bateaux/b1/fichiers-meteo')));
+    await toucher(tester, tuile);
+    expect(serveur.appels, contains('GET /v1/bateaux/b1/fichiers-meteo'));
+    expect(find.text('Aucun fichier météo.'), findsOneWidget);
+    expect(find.byKey(const Key('meteo-importer')), findsOneWidget);
   });
 
   testWidgets('écran de détail : exports d\'une navigation terminée seulement', (

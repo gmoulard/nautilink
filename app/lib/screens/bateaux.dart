@@ -159,6 +159,9 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
     for (final k in _nombres) {
       _champs[k] = TextEditingController(text: _texteNombre(v[k] as double?));
     }
+    _champs['voiles'] = TextEditingController(
+      text: (_bateau?.voiles ?? const []).join('\n'),
+    );
     widget.depot.appareilCourant().then((id) {
       if (mounted) setState(() => _appareil = id);
     });
@@ -198,8 +201,21 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
       if (n != null && n.isNaN) return null;
       if (creation ? n != null : n != avant[k]) r[k] = n;
     }
+    // Voiles, une par ligne (RG-BAT-01, D-372) : le serveur retire les
+    // vides et les doublons.
+    final voiles = _voiles(_champs['voiles']!.text);
+    if (creation
+        ? voiles.isNotEmpty
+        : voiles.join('\n') != (_bateau?.voiles ?? const []).join('\n')) {
+      r['voiles'] = voiles;
+    }
     return r;
   }
+
+  static List<String> _voiles(String texte) => [
+    for (final v in texte.split('\n'))
+      if (v.trim().isNotEmpty) v.trim(),
+  ];
 
   Future<void> _enregistrer(Map<String, Object?> champs) async {
     final l = AppLocalizations.of(context);
@@ -387,6 +403,22 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
             'tirantEauMetres',
           ])
             champ(k),
+          TextField(
+            key: const Key('boat-field-voiles'),
+            controller: _champs['voiles'],
+            minLines: 2,
+            maxLines: 6,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l.boatSails,
+              helperText: l.boatSailsHelp,
+              helperMaxLines: 3,
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerRight,
             child: FilledButton(

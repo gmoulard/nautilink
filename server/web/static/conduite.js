@@ -225,9 +225,12 @@
       valeurs.latitude = String(p.coords.latitude);
       valeurs.longitude = String(p.coords.longitude);
       valeurs.precision = p.coords.accuracy ? String(Math.round(p.coords.accuracy)) : "";
-      // RG-NAV-51 : vitesse (m/s) et route (degrés) quand le navigateur Internet les donne.
-      if (typeof p.coords.speed === "number" && isFinite(p.coords.speed) && p.coords.speed >= 0) { valeurs.vitesse = String(p.coords.speed); }
-      if (typeof p.coords.heading === "number" && isFinite(p.coords.heading) && p.coords.heading >= 0) { valeurs.route = String(p.coords.heading); }
+      // Vitesse et route sur le fond, quand l'appareil les donne (RG-NAV-51).
+      var vit = p.coords.speed, cap = p.coords.heading;
+      if (typeof vit === "number" && isFinite(vit) && vit >= 0 && typeof cap === "number" && isFinite(cap) && cap >= 0 && cap < 360) {
+        valeurs.vitesseNoeuds = (vit * 3600 / 1852).toFixed(2);
+        valeurs.routeDegres = String(Math.round(cap) % 360);
+      }
     }
     return valeurs;
   }
@@ -342,7 +345,7 @@
       if (dernier > 0) {
         infos.querySelector("[data-dernier-heure]").textContent = hhmm(dernier * 1000);
         if (f > 0) {
-          var prochain = dernier * 1000 + f * 60000;
+          var prochain = dernier * 1000 + f * 1000; // secondes (RG-NAV-05, D-372)
           infos.querySelector("[data-prochain-heure]").textContent = hhmm(prochain);
           infos.querySelector("[data-prochain]").hidden = false;
         }
@@ -696,8 +699,8 @@
   }
 
   var auto = document.getElementById("positions-auto");
-  var minutes = auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
-  if (!auto || !window.fetch || !window.URLSearchParams || !(minutes > 0)) {
+  var secondes = auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
+  if (!auto || !window.fetch || !window.URLSearchParams || !(secondes > 0)) {
     return;
   }
   var texte = auto.textContent;
@@ -735,5 +738,5 @@
     });
   }
 
-  minuterie = window.setInterval(envoyer, minutes * 60000);
+  minuterie = window.setInterval(envoyer, secondes * 1000);
 }());

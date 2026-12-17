@@ -160,21 +160,22 @@ void main() {
     },
   );
 
-  testWidgets('sans aucun ami : avertissement sur « Démarrer navigation » (D-359)', (
-    tester,
-  ) async {
-    serveur.sansAmi = true;
-    await connecter(tester);
-    await toucher(tester, 'Démarrer navigation');
-    expect(find.byKey(const Key('start-no-friend')), findsOneWidget);
-    expect(
-      find.text(
-        'Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('start-add-person')), findsOneWidget);
-  });
+  testWidgets(
+    'sans aucun ami : avertissement sur « Démarrer navigation » (D-359)',
+    (tester) async {
+      serveur.sansAmi = true;
+      await connecter(tester);
+      await toucher(tester, 'Démarrer navigation');
+      expect(find.byKey(const Key('start-no-friend')), findsOneWidget);
+      expect(
+        find.text(
+          'Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('start-add-person')), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'autorisation d\'envoi de SMS : paramètres d\'Android ouverts (D-286)',
@@ -269,9 +270,24 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
+      // RG-NAV-61, RG-NAV-62 : import d'un fichier météo ; sans fichier,
+      // pas de ligne « Vent prévu (GRIB) ».
+      expect(find.byKey(const Key('nav-meteo-importer')), findsOneWidget);
+      expect(find.byKey(const Key('vent-grib')), findsNothing);
+      // RG-NAV-63 : « Polaire en direct » à côté de « Vitesse & cap ».
+      expect(find.byKey(const Key('polaire-direct-ouvrir')), findsOneWidget);
       // D-248, D-338 : « Météo » et « Windy » côte à côte.
       expect(find.text('Météo'), findsOneWidget);
-      expect(find.text('Météo-France'), findsNothing);
+      // « Météo-France » seulement sous « Vent », vent de la prévision
+      // (RG-NAV-53, D-372).
+      expect(find.text('Météo-France'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('bord-vent')),
+          matching: find.text('Météo-France'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Windy'), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
       // D-241 : « SOS - Mayday » sans l'icône qui répétait « SOS » ; « Note »
@@ -455,9 +471,10 @@ void main() {
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
-      // Plus de case « Alerte seulement » (D-298) ni de fréquence (D-342).
+      // Plus de case « Alerte seulement » (D-298) ; fréquence des positions
+      // réglable, inchangée : pas envoyée (RG-NAV-42, D-372).
       expect(find.byKey(const Key('params-only-c1')), findsNothing);
-      expect(find.text('Fréquence d\'envoi automatique'), findsNothing);
+      expect(find.byKey(const Key('params-frequency')), findsOneWidget);
       await reveal(tester, find.byKey(const Key('params-save')));
       await tester.tap(find.byKey(const Key('params-save')));
       await attendre(tester);
@@ -469,6 +486,7 @@ void main() {
       );
       final c = serveur.parametresRecus.single;
       expect(c.containsKey('frequenceMinutes'), isFalse);
+      expect(c.containsKey('frequenceSecondes'), isFalse);
       expect(c.containsKey('personnesABord'), isFalse); // inchangé
       final cases = (c['casesAmis'] as List).cast<Map>();
       expect(cases.single['alerteSeulement'], isTrue);
@@ -1156,6 +1174,7 @@ void main() {
         'Windy',
         'Envoyer position',
         'Vitesse & cap',
+        'Polaire en direct',
         'Note',
         'Photo',
         'Vocal',
@@ -1173,8 +1192,7 @@ void main() {
         );
         // Taille vraiment affichée : celle du texte, réduction comprise.
         final affichee = tester.getRect(f).height / p.size.height;
-        tailles[b] =
-            p.textScaler.scale(p.text.style!.fontSize!) * affichee;
+        tailles[b] = p.textScaler.scale(p.text.style!.fontSize!) * affichee;
       }
       final premiere = tailles.values.first;
       for (final e in tailles.entries) {

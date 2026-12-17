@@ -60,6 +60,8 @@ type donneesNavigation struct {
 	Modifier           *modificationNav  // formulaires du navigateur (TODO-6.3), hors corbeille
 	AvecTelephone      bool              // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
 	Edition            bool              // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
+	Polaire            *donneesPolaire   // navigation terminée, navigateur et amis (RG-NAV-52, D-372)
+	Bord               *bordWeb          // « Moteur », « Voilure », « Vent » pendant la navigation (RG-NAV-53)
 	Parametres         *parametresNav    // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
 	Public             bool              // page ouverte par le lien public, sans compte (RG-PAR-15)
 	Liens, Fichiers    string            // début des adresses de la page (exports, direct) et des photos et notes vocales, après Base
@@ -227,7 +229,7 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 			d.Destination = coordonneesDans(l, *n.destination.Position)
 		}
 	}
-	d.Frequence = frequenceDans(l, n.frequence)
+	d.Frequence = frequenceSecondesDans(l, n.frequenceSecondes)
 	if d.Navigateur && d.EnCours {
 		if d.Parametres, err = a.parametresNavDe(ctx, utilisateur, n, l); err != nil {
 			return d, err
@@ -238,6 +240,11 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 		return d, err
 	}
 	d.Curseur = curseur
+	if d.Navigateur && d.EnCours { // « Moteur », « Voilure », « Vent » (RG-NAV-53)
+		if d.Bord, err = a.bordDe(ctx, n, evts, l); err != nil {
+			return d, err
+		}
+	}
 	d.Journal = journalPresenteAvec(evts, n.decalage, d.Navigateur && !d.Corbeille, h, l)
 	d.Carte = carteDe(evts, d.EnCours, n.decalage, 800, 500, true, l)
 	alertes, err := a.alertes(ctx, utilisateur, "", n.id)
@@ -295,6 +302,14 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
 		if err != nil {
 			return err
+		}
+		if !n.EnCours { // pas de polaire pendant la navigation (RG-NAV-52)
+			pts, _, err := a.polaireNavigation(r.Context(), s.utilisateur, n.N.ID)
+			if err != nil {
+				return err
+			}
+			base := d.Base + "/navigations/" + n.N.ID
+			n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
 		}
 		d.Titre, d.D = n.N.Nom, n
 		origineSeulement(w)
