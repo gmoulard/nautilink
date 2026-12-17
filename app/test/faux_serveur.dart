@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:async';
 import 'dart:convert';
@@ -426,9 +427,13 @@ class FauxServeurNautiLink {
         RegExp(r'^/v1/(bateaux|navigations)/[^/]+/polaire$').hasMatch(chemin)) {
       polairesDemandees.add(r.url.queryParameters);
       final pourcentage = r.url.queryParameters['unite'] == 'pourcentage';
+      // Forme d'un vrai voilier : vitesse maximale vers 110° du vent.
       List<double?> cases(double k) => [
         for (var i = 0; i < 18; i++)
-          i < 3 ? null : (pourcentage ? 60 + i * k : 3 + i * k / 10),
+          i < 3
+              ? null
+              : (pourcentage ? 20 + 12 * k : 2.5 + 2.4 * k) *
+                    (0.55 + 0.45 * sin((i * 10 + 5 - 20) * pi / 180 * 0.9)),
       ];
       return reponse(200, {
         'unite': pourcentage ? 'pourcentage' : 'noeuds',
@@ -438,8 +443,9 @@ class FauxServeurNautiLink {
         'courbes': polaireVide
             ? []
             : [
-                {'forceNoeuds': 8, 'tribord': cases(1), 'babord': cases(1.2)},
-                {'forceNoeuds': 12, 'tribord': cases(2), 'babord': cases(2)},
+                {'forceNoeuds': 8, 'tribord': cases(1), 'babord': cases(0.95)},
+                {'forceNoeuds': 12, 'tribord': cases(1.5), 'babord': cases(1.5)},
+                {'forceNoeuds': 16, 'tribord': cases(1.8), 'babord': cases(1.85)},
               ],
       });
     }

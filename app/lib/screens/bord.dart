@@ -5,7 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/conduite.dart';
 import '../reel/depot_reel.dart';
-import 'navigation_reel.dart' show BoutonCompact;
+import '../theme.dart' show LibelleBouton;
 
 /// Boutons « Moteur », « Voilure » et « Vent » de l'écran de navigation
 /// (RG-NAV-53, D-372) : pour son navigateur, pas sur une navigation
@@ -27,19 +27,23 @@ class BoutonsBord extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: BoutonCompact(
+          child: _BoutonBord(
             key: const Key('bord-moteur'),
             icon: n.moteur ? Icons.settings_suggest : Icons.settings_outlined,
-            label: l.engineState(n.moteur ? l.engineOn : l.engineOff),
+            titre: l.engine,
+            etat: n.moteur ? l.engineOn : l.engineOff,
+            annonce: l.engineState(n.moteur ? l.engineOn : l.engineOff),
             onPressed: () => _changer(context, moteur: !n.moteur),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: BoutonCompact(
+          child: _BoutonBord(
             key: const Key('bord-voilure'),
             icon: Icons.sailing,
-            label: l.sailsState(
+            titre: l.sails,
+            etat: n.voilure.isEmpty ? l.noSail : n.voilure.join(', '),
+            annonce: l.sailsState(
               n.voilure.isEmpty ? l.noSail : n.voilure.join(', '),
             ),
             onPressed: () => _voilure(context),
@@ -47,10 +51,12 @@ class BoutonsBord extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: BoutonCompact(
+          child: _BoutonBord(
             key: const Key('bord-vent'),
             icon: Icons.air,
-            label: l.windState(
+            titre: l.wind,
+            etat: ventValable ? texteVent(l, vent) : l.windForecast,
+            annonce: l.windState(
               ventValable ? texteVent(l, vent) : l.windForecast,
             ),
             onPressed: () => _vent(context, ventValable ? vent : null),
@@ -151,7 +157,10 @@ class _BoiteVoilureState extends State<_BoiteVoilure> {
                   () => c == true ? choisies.add(v) : choisies.remove(v),
                 ),
               ),
-            if (widget.voiles.isEmpty) Text(l.noSailsInSheet),
+            if (widget.voiles.isEmpty) ...[
+              Text(l.noSailsInSheet),
+              const SizedBox(height: 16),
+            ],
             TextField(
               key: const Key('voile-autre'),
               controller: autre,
@@ -230,6 +239,7 @@ class _BoiteVentState extends State<_BoiteVent> {
               decoration: InputDecoration(labelText: l.windSpeedKnots),
               onChanged: (_) => setState(() {}),
             ),
+            const SizedBox(height: 12),
             TextField(
               key: const Key('vent-direction'),
               controller: direction,
@@ -282,4 +292,52 @@ String texteVent(AppLocalizations l, VentSaisi v) {
   if (n.endsWith('.0')) n = n.substring(0, n.length - 2);
   if (l.localeName != 'en') n = n.replaceAll('.', ',');
   return l.windValue(n, v.directionDegres.round().toString().padLeft(3, '0'));
+}
+
+/// Bouton de bord : icône, titre à la taille commune des boutons de l'écran
+/// de navigation (D-339), état en petit dessous (« marche », « GV, Génois »,
+/// « 14,5 nœuds du 250° »), coupé s'il est trop long.
+class _BoutonBord extends StatelessWidget {
+  const _BoutonBord({
+    super.key,
+    required this.icon,
+    required this.titre,
+    required this.etat,
+    required this.annonce,
+    required this.onPressed,
+  });
+  final IconData icon;
+
+  /// [annonce] : « Moteur : marche », lu par le lecteur d'écran.
+  final String titre, etat, annonce;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: annonce,
+    excludeSemantics: true,
+    button: true,
+    child: FilledButton(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(64),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
+      onPressed: onPressed,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 24),
+          const SizedBox(height: 2),
+          LibelleBouton(titre),
+          Text(
+            etat,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+          ),
+        ],
+      ),
+    ),
+  );
 }

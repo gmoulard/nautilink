@@ -271,7 +271,16 @@ void main() {
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
       // D-248, D-338 : « Météo » et « Windy » côte à côte.
       expect(find.text('Météo'), findsOneWidget);
-      expect(find.text('Météo-France'), findsNothing);
+      // « Météo-France » seulement sous « Vent », vent de la prévision
+      // (RG-NAV-53, D-372).
+      expect(find.text('Météo-France'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('bord-vent')),
+          matching: find.text('Météo-France'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Windy'), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
       // D-241 : « SOS - Mayday » sans l'icône qui répétait « SOS » ; « Note »

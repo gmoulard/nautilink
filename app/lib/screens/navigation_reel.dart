@@ -1504,7 +1504,9 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                         // dernier envoi.
                         const SizedBox(height: 4),
                         Text(
-                          l.distanceTravelled(fmtMilles(l, n.distanceParcourue)),
+                          l.distanceTravelled(
+                            fmtMilles(l, n.distanceParcourue),
+                          ),
                           key: const Key('distance-travelled'),
                         ),
                         // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
@@ -1690,9 +1692,8 @@ class AvisCloture extends StatelessWidget {
         subtitle: Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const QuotaScreen())),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const QuotaScreen())),
             child: Text(l.menuQuota),
           ),
         ),
@@ -1753,7 +1754,15 @@ class _PoliceCommune extends StatelessWidget {
             l.sosButton,
           ])
             (t, deux),
-          for (final t in [l.noteButton, l.photoButton, l.voiceButton])
+          for (final t in [
+            l.noteButton,
+            l.photoButton,
+            l.voiceButton,
+            // « Moteur », « Voilure », « Vent » (RG-NAV-53).
+            l.engine,
+            l.sails,
+            l.wind,
+          ])
             (t, trois),
           // Icône, espace et marges du bouton en pleine largeur.
           (l.endVoyage, largeur - 80),
