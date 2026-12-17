@@ -314,6 +314,9 @@ const couleurTresBonne = Color(0xFF1B7F3B);
 const couleurBonne = Color(0xFF5DB8E6);
 const couleurLimitee = Color(0xFFF2C14E);
 
+/// Cases « Réseau souvent absent » (`.pastille.reseau-absent`).
+const couleurTrou = Color(0x99D62828);
+
 /// Carte de la navigation : tracé, dernière position (cahier des charges §6.2),
 /// fonds OpenStreetMap et OpenSeaMap. Le bouton « Couverture » ajoute la
 /// couverture du réseau mobile de l'opérateur du téléphone, d'après les
@@ -434,6 +437,13 @@ class _CarteSuiviState extends State<CarteSuivi> {
                   minNativeZoom: zoomMin,
                   maxNativeZoom: zoomMax,
                 ),
+              ),
+            // RG-NAV-60 : cases « Réseau souvent absent », avec la couche.
+            if (couche && depot != null)
+              TileLayer(
+                key: const Key('gaps-layer'),
+                urlTemplate: modeleTrous(depot.tuilesCouverture.racine),
+                userAgentPackageName: 'fr.nautilink.nautilink',
               ),
           ],
           PolylineLayer(
@@ -574,6 +584,16 @@ class _LegendeCarte extends StatelessWidget {
                 style: style,
               ),
             ],
+            if (couche)
+              Row(
+                key: const Key('gaps-legend'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  pastille(couleurTrou),
+                  const SizedBox(width: 3),
+                  Text(l.networkGapsLegend, style: style),
+                ],
+              ),
             if (couche && operateur == null)
               Text(
                 l.coverageNoOperator,

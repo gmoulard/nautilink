@@ -2448,4 +2448,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get lateSegments =>
       'Verspätet eingetroffene Positionen (kein Netz?)';
+
+  @override
+  String get contributeGaps =>
+      'Zur Karte der Funklöcher beitragen';
+
+  @override
+  String get contributeGapsHelp =>
+      'Wenn aktiviert, fließen die verspätet eingetroffenen Positionen Ihrer Navigationen (kein Netz) ohne Ihren Namen in die Karte der Funklöcher ein: Der Server speichert nur Zählwerte pro 100-m-Feld. Ist die Option deaktiviert, zählen sie nicht mehr.';
+
+  @override
+  String get networkGapsLegend =>
+      'Netz oft nicht vorhanden (Positionen der Nutzer)';
 }

@@ -2446,4 +2446,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lateSegments =>
       'Positions arrivées en retard (pas de réseau ?)';
+
+  @override
+  String get contributeGaps =>
+      'Contribuer à la carte des trous de réseau';
+
+  @override
+  String get contributeGapsHelp =>
+      'Quand c\'est coché, les positions de vos navigations arrivées en retard (pas de réseau) servent à la carte des trous de réseau, sans votre nom : le serveur ne garde que des comptes par case de 100 m. Décoché, elles ne comptent plus.';
+
+  @override
+  String get networkGapsLegend =>
+      'Réseau souvent absent (positions des utilisateurs)';
 }

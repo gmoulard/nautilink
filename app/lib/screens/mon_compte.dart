@@ -155,6 +155,15 @@ class _RubriqueCompteState extends State<RubriqueCompte> {
           value: profil.lienPublic,
           onChanged: (v) => depot.modifierLienPublic(v),
         ),
+        // RG-PRM-11, D-382 : carte des trous de réseau.
+        SwitchListTile(
+          key: const Key('contribute-gaps'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.contributeGaps),
+          subtitle: Text(l.contributeGapsHelp),
+          value: profil.contribuerTrousReseau,
+          onChanged: (v) => depot.modifierContribuerTrousReseau(v),
+        ),
       ],
     );
   }

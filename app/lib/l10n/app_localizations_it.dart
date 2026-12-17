@@ -2448,4 +2448,16 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get lateSegments =>
       'Posizioni arrivate in ritardo (nessuna rete?)';
+
+  @override
+  String get contributeGaps =>
+      'Contribuire alla mappa dei buchi di rete';
+
+  @override
+  String get contributeGapsHelp =>
+      'Se selezionato, le posizioni delle sue navigazioni arrivate in ritardo (nessuna rete) alimentano la mappa dei buchi di rete, senza il suo nome: il server conserva solo conteggi per cella di 100 m. Se deselezionato, non contano più.';
+
+  @override
+  String get networkGapsLegend =>
+      'Rete spesso assente (posizioni degli utenti)';
 }

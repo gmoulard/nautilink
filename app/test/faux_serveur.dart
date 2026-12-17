@@ -85,6 +85,9 @@ class FauxServeurNautiLink {
   /// « Lien public pour mes nouvelles navigations » (RG-PAR-15).
   bool lienPublic = true;
 
+  /// « Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382).
+  bool contribuerTrousReseau = true;
+
   /// Compte par défaut, sans mot de passe (RG-CPT-18) ; vide (RG-CPT-23).
   bool parDefaut = false;
   bool parDefautVide = true;
@@ -834,6 +837,7 @@ class FauxServeurNautiLink {
           'telephone': ?telephoneNavigateur,
           'langue': 'fr',
           'lienPublic': lienPublic,
+          'contribuerTrousReseau': contribuerTrousReseau,
           'recevoirSms': recevoirSms,
           'emailsDebut': emailsDebut,
           'push': push,
@@ -841,6 +845,9 @@ class FauxServeurNautiLink {
       case ('PATCH', '/v1/compte'):
         final m = c as Map;
         if (m['lienPublic'] is bool) lienPublic = m['lienPublic'] as bool;
+        if (m['contribuerTrousReseau'] is bool) {
+          contribuerTrousReseau = m['contribuerTrousReseau'] as bool;
+        }
         if (m['nom'] is String) nomNavigateur = m['nom'] as String;
         if (m.containsKey('telephone')) {
           telephoneNavigateur = m['telephone'] as String?;

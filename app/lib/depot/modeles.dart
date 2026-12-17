@@ -625,6 +625,7 @@ class ProfilNl {
     this.push = const {},
     this.avecMotDePasse = true,
     this.lienPublic = true,
+    this.contribuerTrousReseau = true,
     this.recevoirSms = true,
     this.emailsDebut = true,
     this.parDefaut = false,
@@ -667,6 +668,11 @@ class ProfilNl {
   /// coché par défaut.
   final bool lienPublic;
 
+  /// « Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382), coché
+  /// par défaut : décoché, les positions arrivées en retard du compte ne
+  /// comptent plus dans la carte (RG-NAV-60).
+  final bool contribuerTrousReseau;
+
   /// « Recevoir les SMS des navigations que je suis » (RG-SMS-01, D-241).
   final bool recevoirSms;
 
@@ -684,6 +690,7 @@ class ProfilNl {
       id: j['id'] as String?,
       avecMotDePasse: j['avecMotDePasse'] != false,
       lienPublic: j['lienPublic'] != false,
+      contribuerTrousReseau: j['contribuerTrousReseau'] != false,
       recevoirSms: j['recevoirSms'] != false,
       emailsDebut: j['emailsDebut'] != false,
       parDefaut: j['parDefaut'] == true,

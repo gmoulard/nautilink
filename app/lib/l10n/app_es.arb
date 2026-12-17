@@ -700,5 +700,8 @@
   "coverageSourceNoQuarter": "Fuente: Arcep, Mon réseau mobile",
   "coverageDisclaimer": "Mapa teórico de la Arcep, que no garantiza nada.",
   "coverageNoOperator": "La red de su teléfono es desconocida: elíjala en «Ajustes» para ver su cobertura.",
-  "lateSegments": "Posiciones llegadas con retraso (¿sin red?)"
+  "lateSegments": "Posiciones llegadas con retraso (¿sin red?)",
+  "contributeGaps": "Contribuir al mapa de zonas sin red",
+  "contributeGapsHelp": "Si está marcado, las posiciones de sus navegaciones llegadas con retraso (sin red) alimentan el mapa de zonas sin red, sin su nombre: el servidor solo guarda recuentos por cuadrícula de 100 m. Si se desmarca, dejan de contar.",
+  "networkGapsLegend": "Red a menudo ausente (posiciones de los usuarios)"
 }

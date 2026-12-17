@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.33 | 0.0.45 | Application mobile : réglage `contribuerTrousReseau` du compte et dalles `/couverture/trous/{z}/{x}/{y}.png` (serveur 0.2.131 ou plus, API 0.2.46) ([RG-PRM-11](02-regles-metier.md#rg-prm-11), [RG-NAV-60](02-regles-metier.md#rg-nav-60)). |
 | 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.32 | 0.0.45 | Application mobile : couche « Couverture » (dalles `/couverture/{opérateur}/internet/{z}/{x}/{y}.png`, `GET /v1/couverture`, API 0.2.45 ou plus) et tronçons en pointillé d'après `enRetard` des événements (serveur 0.2.128 ou plus ; sans lui, tracé plein) ([RG-NAV-58](02-regles-metier.md#rg-nav-58), [RG-NAV-59](02-regles-metier.md#rg-nav-59)). |
 | 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.31 | 0.0.45 | Application mobile : « Réseau de mon téléphone » dans « Paramètres », envoyé avec l'appareil (`operateur` de `PUT /v1/appareils/{id}`, API 0.2.45 ou plus ; un serveur plus ancien l'ignore) ([RG-PRM-10](02-regles-metier.md#rg-prm-10), [D-379](07-decisions.md#d-379)). |
 | 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.30 | 0.0.45 | Réglage « Contribuer à la carte des trous de réseau » dans « Paramètres » de l'Application web ([RG-PRM-11](02-regles-metier.md#rg-prm-11)) ; site : politique de confidentialité complétée (carte des trous de réseau, [RG-DON-04](02-regles-metier.md#rg-don-04)). |

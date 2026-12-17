@@ -700,5 +700,8 @@
   "coverageSourceNoQuarter": "Quelle: Arcep, Mon réseau mobile",
   "coverageDisclaimer": "Theoretische Karte der Arcep, die nichts garantiert.",
   "coverageNoOperator": "Das Netz Ihres Telefons ist unbekannt: Wählen Sie es unter „Einstellungen“, um die Abdeckung zu sehen.",
-  "lateSegments": "Verspätet eingetroffene Positionen (kein Netz?)"
+  "lateSegments": "Verspätet eingetroffene Positionen (kein Netz?)",
+  "contributeGaps": "Zur Karte der Funklöcher beitragen",
+  "contributeGapsHelp": "Wenn aktiviert, fließen die verspätet eingetroffenen Positionen Ihrer Navigationen (kein Netz) ohne Ihren Namen in die Karte der Funklöcher ein: Der Server speichert nur Zählwerte pro 100-m-Feld. Ist die Option deaktiviert, zählen sie nicht mehr.",
+  "networkGapsLegend": "Netz oft nicht vorhanden (Positionen der Nutzer)"
 }

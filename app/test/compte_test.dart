@@ -758,6 +758,28 @@ void main() {
     );
 
     testWidgets(
+      '« Contribuer à la carte des trous de réseau » : coché par défaut, enregistré dans le compte (RG-PRM-11, TS-PRM-14)',
+      (tester) async {
+        await ouvrir(tester);
+        await menu(tester, 'Paramètres');
+        final cle = find.byKey(const Key('contribute-gaps'));
+        await reveal(tester, cle);
+        expect(find.text('Contribuer à la carte des trous de réseau'), findsOneWidget);
+        expect(tester.widget<SwitchListTile>(cle).value, isTrue);
+        await tester.tap(cle);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(serveur.contribuerTrousReseau, isFalse);
+        expect(serveur.corps['PATCH /v1/compte'], {
+          'contribuerTrousReseau': false,
+        });
+        expect(tester.widget<SwitchListTile>(cle).value, isFalse);
+      },
+    );
+
+    testWidgets(
       'paramètres : interrupteur et types envoyés au serveur ; iPhone : SMS sans effet (RG-IOS-02)',
       (tester) async {
         await ouvrir(tester, plateforme: 'ios');

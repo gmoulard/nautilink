@@ -995,6 +995,17 @@ class DepotReel extends Depot {
     await actualiser();
   }
 
+  /// « Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382), réglage
+  /// du compte, comme sur le Web.
+  Future<void> modifierContribuerTrousReseau(bool actif) async {
+    await api.appel(
+      'PATCH',
+      '/v1/compte',
+      json: {'contribuerTrousReseau': actif},
+    );
+    await actualiser();
+  }
+
   /// Champs du profil changés depuis « Mon compte » (D-239, D-241) : `nom`,
   /// `telephone`, `recevoirSms`, `emailsDebut` ; l'adresse e-mail n'est pas
   /// modifiable par l'API.

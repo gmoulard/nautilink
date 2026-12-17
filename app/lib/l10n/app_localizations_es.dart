@@ -2449,4 +2449,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get lateSegments =>
       'Posiciones llegadas con retraso (¿sin red?)';
+
+  @override
+  String get contributeGaps =>
+      'Contribuir al mapa de zonas sin red';
+
+  @override
+  String get contributeGapsHelp =>
+      'Si está marcado, las posiciones de sus navegaciones llegadas con retraso (sin red) alimentan el mapa de zonas sin red, sin su nombre: el servidor solo guarda recuentos por cuadrícula de 100 m. Si se desmarca, dejan de contar.';
+
+  @override
+  String get networkGapsLegend =>
+      'Red a menudo ausente (posiciones de los usuarios)';
 }

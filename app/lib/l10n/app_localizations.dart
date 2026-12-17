@@ -4208,6 +4208,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Positions arrivées en retard (pas de réseau ?)'**
   String get lateSegments;
+
+  /// No description provided for @contributeGaps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contribuer à la carte des trous de réseau'**
+  String get contributeGaps;
+
+  /// No description provided for @contributeGapsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand c\'est coché, les positions de vos navigations arrivées en retard (pas de réseau) servent à la carte des trous de réseau, sans votre nom : le serveur ne garde que des comptes par case de 100 m. Décoché, elles ne comptent plus.'**
+  String get contributeGapsHelp;
+
+  /// No description provided for @networkGapsLegend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseau souvent absent (positions des utilisateurs)'**
+  String get networkGapsLegend;
 }
 
 class _AppLocalizationsDelegate

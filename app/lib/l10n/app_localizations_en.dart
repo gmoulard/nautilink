@@ -2438,4 +2438,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lateSegments =>
       'Positions that arrived late (no network?)';
+
+  @override
+  String get contributeGaps =>
+      'Contribute to the network gaps map';
+
+  @override
+  String get contributeGapsHelp =>
+      'When ticked, the positions of your navigations that arrived late (no network) feed the network gaps map, without your name: the server only keeps counts per 100 m square. Unticked, they no longer count.';
+
+  @override
+  String get networkGapsLegend =>
+      'Network often missing (users\' positions)';
 }

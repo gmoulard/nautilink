@@ -29,6 +29,15 @@ void main() {
     SeaMap.tilesEnabled = false; // aucun accès réseau pendant les essais
   });
 
+  test('profil : « Contribuer à la carte des trous de réseau » coché par défaut (RG-PRM-11)', () {
+    expect(ProfilNl.depuisJson(const {})!.contribuerTrousReseau, isTrue);
+    expect(
+      ProfilNl.depuisJson(const {'contribuerTrousReseau': false})!
+          .contribuerTrousReseau,
+      isFalse,
+    );
+  });
+
   group('dalles autour du départ', () {
     test('numéros de dalle', () {
       expect(colonneDalle(-180, 0), 0);
@@ -231,6 +240,12 @@ void main() {
       );
       expect(
         find.text('Carte théorique de l\'Arcep, qui ne garantit rien.'),
+        findsOneWidget,
+      );
+      // RG-NAV-60 : cases « Réseau souvent absent » avec la couche.
+      expect(find.byKey(const Key('gaps-legend')), findsOneWidget);
+      expect(
+        find.text('Réseau souvent absent (positions des utilisateurs)'),
         findsOneWidget,
       );
 
