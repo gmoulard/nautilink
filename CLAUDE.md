@@ -114,6 +114,7 @@ comm -23 /tmp/cites /tmp/definis
   - lots : tableau « Lots » en tête de `docs/todo/TODO.md`.
 - **Agent `todo-lot`** :
   - branche de push : `main`, une action = un commit poussé ;
+  - effort de raisonnement : faible (`effort: low` au lancement de l'agent), demandé par l'utilisateur le 2026-12-17 ;
   - vérification après chaque action : commandes de la section « Vérifications avant commit » ;
   - lancement depuis la session principale : « Réalise LOT-n avec l'agent todo-lot », un lot à la fois ; les questions qu'il rend sont posées à l'utilisateur par la session principale.
 - **`clarify-request`** : toute question fonctionnelle sans réponse dans `docs/` se pose à l'utilisateur, puis se trace en `D-nn`.
