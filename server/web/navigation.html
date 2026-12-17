@@ -282,6 +282,7 @@
 {{/* Carte et alertes SOS : sous le journal de bord pendant la navigation
    (D-261), sinon sous « Informations ». */}}
 {{define "navigation-carte"}}{{with .D}}
+{{if .EnCours}}{{if .L.Vent}}<p class="infos-nav" id="vent-en-cours">{{.L.Vent}}</p>{{end}}{{end}}
 <section class="carte" aria-labelledby="titre-carte">
 <h2 id="titre-carte">{{t "Carte"}}</h2>
 {{if .Carte}}

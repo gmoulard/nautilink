@@ -165,6 +165,7 @@ type ligneNav struct {
 	Derniere, HeureD string
 	MeteoDepart      string // RG-NAV-28 ; vide sans relevé
 	MeteoArrivee     string
+	Vent             string // RG-NAV-56 : dernier vent reçu, navigation en cours ; vide sans vent
 	Apercu           *carte
 }
 
@@ -260,6 +261,9 @@ func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure, 
 		l.Fin = h(*n.Fin, n.decalage)
 	}
 	l.MeteoDepart, l.MeteoArrivee = meteoTexteDans(lng, n.MeteoDepart, n.decalage, h), meteoTexteDans(lng, n.MeteoArrivee, n.decalage, h)
+	if n.Etat == "en_cours" {
+		l.Vent = ventEnCoursDans(lng, n.DernierVent, n.decalage, h)
+	}
 	if d := n.DernierePosition; d != nil && d.Position != nil {
 		l.Derniere, l.HeureD = lieuDans(lng, d), h(d.Position.HeureAcquisition, n.decalage)
 	}

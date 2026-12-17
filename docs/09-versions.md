@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.126 | 0.2.42 | 0.6.28 | 0.0.43 | Vent affiché pendant la navigation sur la page de la navigation en cours de l'Application web, pour le navigateur et ses amis, relu toutes les 30 secondes avec la page, textes dans les cinq langues ([RG-NAV-56](02-regles-metier.md#rg-nav-56), [D-373](07-decisions.md#d-373)). |
 | 2026-12-17 | 0.2.125 | 0.2.42 | 0.6.28 | 0.0.43 | Vent affiché pendant la navigation sur l'écran de navigation et la page d'une navigation suivie de l'application mobile : dernier vent reçu (force, rafales, direction, heure, « Météo-France »), gardé sans réseau ([RG-NAV-56](02-regles-metier.md#rg-nav-56), [D-373](07-decisions.md#d-373)). |
 | 2026-12-17 | 0.2.125 | 0.2.42 | 0.6.27 | 0.0.43 | Éléments « Météo » du journal ajoutés à l'e-mail récapitulatif de fin de navigation ([RG-NAV-57](02-regles-metier.md#rg-nav-57), [D-377](07-decisions.md#d-377)). |
 | 2026-12-17 | 0.2.124 | 0.2.42 | 0.6.27 | 0.0.43 | Météo dans le journal de bord : relevé du vent de Météo-France toutes les 5 minutes pendant la navigation, élément « Météo » écrit seulement quand le vent affiché change (type d'événement `meteo` de l'API), affiché sur le Web et dans l'application mobile, textes dans les cinq langues ([RG-NAV-57](02-regles-metier.md#rg-nav-57), [D-377](07-decisions.md#d-377)). |

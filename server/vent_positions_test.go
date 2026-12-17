@@ -143,6 +143,16 @@ func TestVentsDesPositionsBase(t *testing.T) {
 	if e.courrier.nombre() != courriers {
 		t.Error("e-mail envoyé avec le vent des positions")
 	}
+	// Page de la navigation en cours (RG-NAV-56, TODO-6.59) : dernier vent reçu,
+	// aussi dans la partie relue toutes les 30 secondes.
+	webNav := e.webConnecte("nav@exemple.org")
+	for _, adresse := range []string{"/nautilink/navigations/" + id, "/nautilink/navigations/" + id + "/direct"} {
+		rec := webNav.envoyer("GET", adresse, nil)
+		if p := rec.Body.String(); rec.Code != 200 || !strings.Contains(p, `id="vent-en-cours"`) || !strings.Contains(p, "72°") ||
+			!strings.Contains(p, "Météo-France") {
+			t.Errorf("%s : vent absent : %d %s", adresse, rec.Code, p)
+		}
+	}
 
 	// position arrivée plus tard (acquise sans réseau) : vent relevé à son
 	// arrivée ; Météo-France sans réponse : gardée sans vent, nouvel essai

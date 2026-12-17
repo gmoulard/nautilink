@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"math"
 	"net/http"
 	"strconv"
@@ -377,4 +378,49 @@ func meteoDans(l string, v *ventJSON) string {
 		s += " (" + v.Modele + ")"
 	}
 	return s
+}
+
+var ventsEs = []string{"norte", "nornordeste", "nordeste", "estenordeste", "este", "estesudeste", "sudeste", "sursudeste", "sur",
+	"sursudoeste", "sudoeste", "oestesudoeste", "oeste", "oestenoroeste", "noroeste", "nornoroeste"}
+var ventsIt = []string{"nord", "nord-nordest", "nordest", "est-nordest", "est", "est-sudest", "sudest", "sud-sudest", "sud",
+	"sud-sudovest", "sudovest", "ovest-sudovest", "ovest", "ovest-nordovest", "nordovest", "nord-nordovest"}
+var ventsDe = []string{"Nord", "Nordnordost", "Nordost", "Ostnordost", "Ost", "Ostsüdost", "Südost", "Südsüdost", "Süd",
+	"Südsüdwest", "Südwest", "Westsüdwest", "West", "Westnordwest", "Nordwest", "Nordnordwest"}
+
+// directionDans : d'où vient le vent, en points cardinaux, dans la langue
+// [l] (français, anglais, espagnol, italien, allemand).
+func directionDans(l string, deg int) string {
+	i := int(math.Round(float64(((deg%360)+360)%360)/22.5)) % 16
+	switch l {
+	case "en":
+		return directionAnglaise(deg)
+	case "es":
+		return "del " + ventsEs[i]
+	case "it":
+		return "da " + ventsIt[i]
+	case "de":
+		return "aus " + ventsDe[i]
+	}
+	return directionCardinale(deg)
+}
+
+// ventEnCoursDans : dernier vent reçu pendant la navigation (RG-NAV-56) :
+// « Vent 12 nœuds, rafales 18 nœuds, 250° (d'ouest-sud-ouest), prévision de
+// 10:30 — Météo-France » ; vide sans vent.
+func ventEnCoursDans(l string, brut json.RawMessage, decalage *int, h formatHeure) string {
+	if len(brut) == 0 {
+		return ""
+	}
+	var v ventJSON
+	if json.Unmarshal(brut, &v) != nil {
+		return ""
+	}
+	f := int(math.Round(v.VitesseNoeuds))
+	var s string
+	if v.RafalesNoeuds != nil {
+		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, int(math.Round(*v.RafalesNoeuds)), v.DirectionDegres)
+	} else {
+		s = traduire(l, "Vent %d nœuds, %d°", f, v.DirectionDegres)
+	}
+	return s + " (" + directionDans(l, v.DirectionDegres) + "), " + traduire(l, "prévision de %s", h(v.HeurePrevision, decalage)) + " — " + v.Source
 }
