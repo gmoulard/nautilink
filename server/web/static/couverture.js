@@ -112,6 +112,7 @@
   // Glisser (souris, doigt) et pincer (deux doigts) : la carte suit le
   // geste, puis les dalles sont replacées à la fin.
   var doigts = {}, depart = null;
+  var bouge = false, origine = null;
   function liste() { return Object.keys(doigts).map(function (k) { return doigts[k]; }); }
   function ecart(l) { return Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); }
   function milieu(l) {
@@ -133,6 +134,7 @@
   carte.addEventListener('pointerdown', function (e) {
     if (e.target.closest('button')) return;
     finir();
+    if (!liste().length) { bouge = false; origine = { x: e.clientX, y: e.clientY }; } else bouge = true;
     doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
     carte.setPointerCapture(e.pointerId);
     carte.classList.add('glisse');
@@ -141,6 +143,7 @@
   carte.addEventListener('pointermove', function (e) {
     if (!doigts[e.pointerId] || !depart) return;
     doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (origine && Math.hypot(e.clientX - origine.x, e.clientY - origine.y) > 6) bouge = true;
     var l = liste(), m = milieu(l);
     depart.dx = m.x - depart.m.x;
     depart.dy = m.y - depart.m.y;
@@ -149,7 +152,18 @@
   });
   function lever(e) {
     if (!doigts[e.pointerId]) return;
+    var pose = e.type === 'pointerup' && !bouge && liste().length === 1;
     finir();
+    if (pose) {
+      var r = carte.getBoundingClientRect();
+      var wx = centre[0] - carte.clientWidth / 2 + (e.clientX - r.left);
+      var wy = centre[1] - carte.clientHeight / 2 + (e.clientY - r.top);
+      var monde = T * Math.pow(2, zoom);
+      var lon = wx / monde * 360 - 180;
+      var lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * wy / monde))) * 180 / Math.PI;
+      ici = [lat, lon];
+      dessiner();
+    }
     delete doigts[e.pointerId];
     if (!liste().length) carte.classList.remove('glisse');
     commencer();
