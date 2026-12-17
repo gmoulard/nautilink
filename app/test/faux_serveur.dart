@@ -152,11 +152,11 @@ class FauxServeurNautiLink {
   final polairesDemandees = <Map<String, String>>[];
   bool polaireVide = false;
 
-  /// Points de « Polaire en direct » (RG-NAV-59), schéma `PointsPolaire`.
+  /// Points de « Polaire en direct » (RG-NAV-63), schéma `PointsPolaire`.
   List<Map<String, Object?>> pointsPolaire = [];
   DateTime? finPointsPolaire;
 
-  /// Fichiers météo reçus (RG-NAV-57) : description et contenu, par
+  /// Fichiers météo reçus (RG-NAV-61) : description et contenu, par
   /// identifiant ; noms reçus avec `?nom=`.
   final fichiersMeteo = <String, (Map<String, Object?>, List<int>)>{};
 
@@ -431,7 +431,7 @@ class FauxServeurNautiLink {
       }
       return reponse(204);
     }
-    // Fichiers météo du bateau (RG-NAV-57, D-377).
+    // Fichiers météo du bateau (RG-NAV-61, D-383).
     final meteo = RegExp(r'^/v1/bateaux/([^/]+)/fichiers-meteo(?:/([^/]+))?$')
         .firstMatch(chemin);
     if (meteo != null) {

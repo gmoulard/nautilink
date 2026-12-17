@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Fichiers météo sur l'Application web (RG-NAV-57, RG-NAV-58, D-377) :
+// Fichiers météo sur l'Application web (RG-NAV-61, RG-NAV-62, D-383) :
 // cadre « Fichiers météo » sous le log de nav de son bateau, avec
 // « Importer un fichier météo » et « Supprimer ».
 
@@ -100,7 +100,7 @@ func (a *app) routesWebFichiersMeteo(mux *http.ServeMux, c string) {
 }
 
 // requeteFichierMeteo : envoi d'un fichier météo par le formulaire, qui
-// a droit à 80 Mo (RG-NAV-57).
+// a droit à 80 Mo (RG-NAV-61).
 func requeteFichierMeteo(chemin string) bool {
 	return strings.HasSuffix(chemin, "/fichiers-meteo")
 }

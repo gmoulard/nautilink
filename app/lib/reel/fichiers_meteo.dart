@@ -82,7 +82,7 @@ class FichierMeteo {
       [0, 360, -360].any((d) => lon + d >= lonMin - 1 && lon + d <= lonMax + 1);
 }
 
-/// Fichiers météo des bateaux (RG-NAV-57, RG-NAV-58, D-377) : import sur le
+/// Fichiers météo des bateaux (RG-NAV-61, RG-NAV-62, D-383) : import sur le
 /// téléphone, lu tout de suite, gardé pour s'en servir sans réseau et
 /// envoyé au serveur par la file d'attente, comme les photos ; fichiers
 /// importés ailleurs (Application web) copiés sur le téléphone.
@@ -116,8 +116,8 @@ class FichiersMeteo extends ChangeNotifier {
 
   static const _cle = 'fichiers_meteo';
 
-  /// Taille la plus grande d'un fichier (Q-112).
-  static const tailleMax = 80 << 20; // D-381
+  /// Taille la plus grande d'un fichier (Q-117).
+  static const tailleMax = 80 << 20; // D-385
 
   List<FichierMeteo>? _fichiers;
   final _lus = <String, VentFichier>{};
@@ -273,7 +273,7 @@ class FichiersMeteo extends ChangeNotifier {
   }
 
   /// Vent prévu au point et à l'heure par le fichier le plus récent du
-  /// bateau qui les couvre (RG-NAV-58) ; null sans fichier. Un fichier pas
+  /// bateau qui les couvre (RG-NAV-62) ; null sans fichier. Un fichier pas
   /// encore lu l'est en arrière-plan, puis l'écran est prévenu.
   VentPrevu? ventPrevu(String bateauId, double lat, double lon, DateTime t) {
     for (final f in du(bateauId)) {

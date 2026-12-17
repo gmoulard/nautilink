@@ -15,7 +15,7 @@ import 'mode_nuit.dart';
 import 'polaire.dart';
 import 'vitesse_cap.dart';
 
-/// Écran « Polaire en direct » (RG-NAV-59, D-380) : la polaire de la
+/// Écran « Polaire en direct » (RG-NAV-63, D-384) : la polaire de la
 /// navigation, mise à jour en direct, avec la traînée des 10 dernières
 /// minutes et le point du moment, pour régler les voiles. Points du serveur
 /// (relus toutes les 30 secondes) et, pendant la navigation, points du GPS
@@ -51,7 +51,7 @@ class PolaireDirecteScreen extends StatelessWidget {
       ThemeNuit(child: _PolaireDirecte(ecran: this));
 }
 
-/// Choix techniques de D-380.
+/// Choix techniques de D-384.
 const traineePolaire = Duration(minutes: 10);
 const pasPointTelephone = Duration(seconds: 5);
 const dureeRejeu = Duration(seconds: 10);
@@ -86,7 +86,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
 
   static double _tau(Lissage l) => l == Lissage.stable
       ? FiltreVitesseRoute.tauStable
-      : FiltreVitesseRoute.tauReactif; // « Mixte » : « Réactif » (D-380)
+      : FiltreVitesseRoute.tauReactif; // « Mixte » : « Réactif » (D-384)
 
   List<PointPolaire> get _telephone =>
       depot.pointsPolaireTelephone[e.navigationId] ?? const [];
@@ -140,7 +140,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     }
   }
 
-  /// Vent du moment (RG-NAV-59) : vent saisi, sinon fichier météo, sinon le
+  /// Vent du moment (RG-NAV-63) : vent saisi, sinon fichier météo, sinon le
   /// dernier vent de Météo-France reçu du serveur.
   (double, double)? _vent(DateTime t, double? lat, double? lon) {
     final n = depot.conduite.enCours;

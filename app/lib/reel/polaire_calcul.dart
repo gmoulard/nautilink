@@ -3,8 +3,8 @@ import 'dart:math';
 import '../screens/polaire.dart';
 
 /// Calcul de la polaire sur le téléphone, le même que celui du serveur
-/// (`server/polaire.go`, RG-NAV-52) : « Polaire en direct » (RG-NAV-59,
-/// D-380) le fait sans réseau, avec les points du GPS du téléphone, et
+/// (`server/polaire.go`, RG-NAV-52) : « Polaire en direct » (RG-NAV-63,
+/// D-384) le fait sans réseau, avec les points du GPS du téléphone, et
 /// « Rejouer » le refait à chaque image.
 
 /// Un point de la polaire : position retenue (RG-NAV-51).

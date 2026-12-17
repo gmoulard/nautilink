@@ -114,7 +114,7 @@ class DepotReel extends Depot {
       unawaited(actualiser());
     });
     // Photo ou note vocale déposée : sa copie locale n'est plus utile.
-    // Fichiers météo du bateau (RG-NAV-57, RG-NAV-58).
+    // Fichiers météo du bateau (RG-NAV-61, RG-NAV-62).
     meteo = FichiersMeteo(
       api: api,
       base: base,
@@ -197,11 +197,11 @@ class DepotReel extends Depot {
   /// (`image/jpeg` ou `image/png`) ; vide si l'utilisateur annule.
   final Future<(Uint8List, String)?> Function() choisirImage;
 
-  /// Fichier météo choisi dans les fichiers du téléphone (RG-NAV-57) : nom
+  /// Fichier météo choisi dans les fichiers du téléphone (RG-NAV-61) : nom
   /// et octets ; vide si l'utilisateur annule.
   final Future<(String, Uint8List)?> Function() choisirFichierMeteo;
 
-  /// Fichiers météo importés des bateaux (RG-NAV-57, RG-NAV-58).
+  /// Fichiers météo importés des bateaux (RG-NAV-61, RG-NAV-62).
   late final FichiersMeteo meteo;
 
   /// Version du fond d'écran reçue (`fondEcranVersion` des paramètres).
@@ -469,7 +469,7 @@ class DepotReel extends Depot {
       await base.ecrireCopie('bateaux', bateaux, maintenant);
 
       // Fichiers météo du bateau de la navigation en cours, pour la ligne
-      // « Vent prévu (GRIB) » sans réseau (RG-NAV-58).
+      // « Vent prévu (GRIB) » sans réseau (RG-NAV-62).
       if (conduite.enCours case final n? when !n.rejointe) {
         await meteo.actualiser(n.bateauId);
       }
@@ -822,7 +822,7 @@ class DepotReel extends Depot {
   }
 
   /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
-  /// RG-NAV-59, D-380) : reactif, stable ou mixte.
+  /// RG-NAV-63, D-384) : reactif, stable ou mixte.
   String get lissage => session.lissage ?? 'reactif';
 
   Future<void> choisirLissage(String code) async {
@@ -831,7 +831,7 @@ class DepotReel extends Depot {
   }
 
   /// Points de « Polaire en direct » pris par le GPS du téléphone, par
-  /// navigation en cours (RG-NAV-59) : gardés en mémoire tant que
+  /// navigation en cours (RG-NAV-63) : gardés en mémoire tant que
   /// l'application reste ouverte, jamais envoyés.
   final pointsPolaireTelephone = <String, List<PointPolaire>>{};
 

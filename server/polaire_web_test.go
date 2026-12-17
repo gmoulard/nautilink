@@ -9,7 +9,7 @@ import (
 )
 
 // TestPolaireWeb : RG-NAV-05, RG-NAV-42, RG-NAV-51 à RG-NAV-54, RG-BAT-01,
-// RG-PRM-10, D-372, sur l'Application web : voiles de la fiche, fréquence
+// RG-PRM-12, D-372, sur l'Application web : voiles de la fiche, fréquence
 // par défaut au démarrage, boutons « Moteur », « Voilure », « Vent »,
 // polaire sous le log de nav et sur la page d'une navigation terminée.
 func TestPolaireWeb(t *testing.T) {
@@ -26,7 +26,7 @@ func TestPolaireWeb(t *testing.T) {
 		t.Fatalf("voiles : %d %v", code, b["voiles"])
 	}
 
-	// Fréquence par défaut dans « Paramètres » (RG-PRM-10), reprise au démarrage web.
+	// Fréquence par défaut dans « Paramètres » (RG-PRM-12), reprise au démarrage web.
 	if rec := web.envoyer("POST", "/nautilink/parametres", map[string]string{"frequenceSecondes": "60"}); rec.Code != 303 {
 		t.Fatalf("paramètres : %d %s", rec.Code, rec.Body.String())
 	}

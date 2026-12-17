@@ -40,7 +40,7 @@ class VitesseCapScreen extends StatefulWidget {
   final SourcePosition positions;
 
   /// Lissage à l'ouverture, et choix à garder : le même pour « Polaire en
-  /// direct » (RG-NAV-44, RG-NAV-59).
+  /// direct » (RG-NAV-44, RG-NAV-63).
   final Lissage lissage;
   final void Function(Lissage)? surLissage;
 

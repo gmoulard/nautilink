@@ -209,7 +209,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 			d.Nom = nom
 		}
 		saisie := demarrageWeb(r, d.Nom, a.heureWebMaintenant(decalageWeb(r.FormValue("decalage"))))
-		prm, err := a.parametres(r.Context(), s.utilisateur) // fréquence par défaut (RG-PRM-10)
+		prm, err := a.parametres(r.Context(), s.utilisateur) // fréquence par défaut (RG-PRM-12)
 		if err != nil {
 			return err
 		}

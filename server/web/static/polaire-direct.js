@@ -1,4 +1,4 @@
-// « Polaire en direct » (RG-NAV-59, D-380) : pendant la navigation, relit
+// « Polaire en direct » (RG-NAV-63, D-384) : pendant la navigation, relit
 // l'image de la polaire toutes les 30 secondes ; « Rejouer » charge une
 // suite d'images, du premier point au moment montré, et les fait défiler
 // en 10 secondes, puis revient au direct. Images en SVG faites par le

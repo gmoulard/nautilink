@@ -15,8 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'faux_serveur.dart';
 import 'grib2_test.dart' show grib2Vent, joindre, neuf;
 
-/// Fichier météo GRIB2 importé dans l'application (RG-NAV-57, RG-NAV-58,
-/// D-377) : lu tout de suite, envoyé par la file, gardé sans réseau.
+/// Fichier météo GRIB2 importé dans l'application (RG-NAV-61, RG-NAV-62,
+/// D-383) : lu tout de suite, envoyé par la file, gardé sans réseau.
 void main() {
   final ref = DateTime.utc(2026, 12, 17, 6);
   // Vent du nord, 7,2 m/s (14 nœuds), de 06:00 à 09:00.

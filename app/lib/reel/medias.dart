@@ -19,7 +19,7 @@ Future<(Uint8List, String)?> choisirImageDansGalerie() async {
   return (await x.readAsBytes(), png ? 'image/png' : 'image/jpeg');
 }
 
-/// Fichier météo GRIB2 choisi dans les fichiers du téléphone (RG-NAV-57) :
+/// Fichier météo GRIB2 choisi dans les fichiers du téléphone (RG-NAV-61) :
 /// nom et octets ; vide si l'utilisateur annule.
 Future<(String, Uint8List)?> choisirFichierMeteoDuTelephone() async {
   final f = await FilePicker.pickFile();

@@ -279,7 +279,7 @@ class FileAttente implements Envois {
         ),
       );
 
-  /// Fichier météo importé sur le téléphone (RG-NAV-57) : envoyé avec les
+  /// Fichier météo importé sur le téléphone (RG-NAV-61) : envoyé avec les
   /// fichiers, `PUT /v1/bateaux/{bateauId}/fichiers-meteo/{id}` ; son
   /// contenu est lu par [lireFichierMeteo] au moment de l'envoi.
   Future<void> fichierMeteo(String id, String bateauId, String nom) => _ajouter(

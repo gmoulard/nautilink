@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
 
-/// « Polaire en direct » (RG-NAV-59, D-380) : calcul fait sur le
+/// « Polaire en direct » (RG-NAV-63, D-384) : calcul fait sur le
 /// téléphone, comme celui du serveur ; points du GPS sans réseau ; traînée ;
 /// « Rejouer » ; lissage commun avec « Vitesse & cap ».
 PointPolaire point(

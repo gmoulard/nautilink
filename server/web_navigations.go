@@ -176,7 +176,7 @@ type groupeBateau struct {
 	Nom        string
 	Navigateur string // vide : titre « Log de nav de <bateau> »
 	Ouvert     bool   // seul le log du premier bateau du navigateur est ouvert (D-250)
-	Mien       bool   // bateau du navigateur : « Fichiers météo » (RG-NAV-57)
+	Mien       bool   // bateau du navigateur : « Fichiers météo » (RG-NAV-61)
 	Lignes     []ligneNav
 }
 

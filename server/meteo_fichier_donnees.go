@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Fichiers météo du bateau (RG-NAV-57, D-377) : rangés en base, lus à la
+// Fichiers météo du bateau (RG-NAV-61, D-383) : rangés en base, lus à la
 // demande pour la polaire (RG-NAV-51) et le vent prévu pendant la
-// navigation (RG-NAV-58).
+// navigation (RG-NAV-62).
 
 // fichierMeteoJSON : schéma `FichierMeteo` de l'API.
 type fichierMeteoJSON struct {
@@ -113,7 +113,7 @@ func (a *app) fichierMeteo(ctx context.Context, bateau, id string) (fichierMeteo
 }
 
 // fichiersMeteo : fichiers du bateau, la prévision la plus récente
-// d'abord (celle qui l'emporte, RG-NAV-57).
+// d'abord (celle qui l'emporte, RG-NAV-61).
 func (a *app) fichiersMeteo(ctx context.Context, bateau string) ([]fichierMeteoJSON, error) {
 	lignes, err := a.b.pool.Query(ctx, "SELECT "+colonnesFichierMeteo+` FROM fichiers_meteo WHERE bateau_id = $1
 		ORDER BY coalesce(reference, importe_le) DESC, importe_le DESC`, bateau)
@@ -155,7 +155,7 @@ func (a *app) supprimerFichierMeteo(ctx context.Context, utilisateur, bateau, id
 type ventGRIB func(lat, lon float64, t time.Time) (ventPrevu, bool)
 
 // ventsFichiersBateau : vent des fichiers du bateau, celui de la prévision
-// la plus récente qui couvre le point (RG-NAV-57) ; nil sans fichier.
+// la plus récente qui couvre le point (RG-NAV-61) ; nil sans fichier.
 func (a *app) ventsFichiersBateau(ctx context.Context, bateau string) (ventGRIB, error) {
 	l, err := a.fichiersMeteo(ctx, bateau)
 	if err != nil || len(l) == 0 {
@@ -194,7 +194,7 @@ func dansLongitudes(lon, min, max float64) bool {
 }
 
 // ventPrevuMaintenant : vent du fichier à la dernière position de la
-// navigation en cours, à l'heure donnée (RG-NAV-58).
+// navigation en cours, à l'heure donnée (RG-NAV-62).
 func (a *app) ventPrevuMaintenant(ctx context.Context, bateau string, p *positionJSON, t time.Time) (ventPrevu, bool) {
 	if p == nil {
 		return ventPrevu{}, false

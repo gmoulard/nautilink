@@ -233,7 +233,7 @@ class StockageSession {
       _p.setString(_uniteVitesse, code);
 
   /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
-  /// RG-NAV-59) : reactif, stable ou mixte, gardé sur le téléphone ; vide :
+  /// RG-NAV-63) : reactif, stable ou mixte, gardé sur le téléphone ; vide :
   /// reactif.
   static const _lissage = 'nautilink.lissageVitesse';
   String? get lissage => _p.getString(_lissage);

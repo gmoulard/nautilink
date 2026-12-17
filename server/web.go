@@ -175,7 +175,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 		if strings.HasPrefix(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin), "/forum") {
 			taille = forumRequeteMax // photos du forum (RG-WEB-21)
 		} else if requeteFichierMeteo(r.URL.Path) {
-			taille = tailleMaxFichierMeteo + 1<<20 // fichier météo (RG-NAV-57)
+			taille = tailleMaxFichierMeteo + 1<<20 // fichier météo (RG-NAV-61)
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, taille)
 		var s *session

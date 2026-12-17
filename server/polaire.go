@@ -22,7 +22,7 @@ type pointPolaire struct {
 	Vitesse float64 // vitesse du bateau, en nœuds
 	Voilure string  // voiles envoyées, « » si inconnues
 	// Heure de la position et direction d'où vient le vent, pour la
-	// polaire en direct (RG-NAV-59) ; zéro dans les essais qui n'en ont pas
+	// polaire en direct (RG-NAV-63) ; zéro dans les essais qui n'en ont pas
 	// besoin.
 	Heure     time.Time
 	Direction float64
@@ -275,7 +275,7 @@ func pasGraduation(max float64, pourcentage bool) float64 {
 // tribord amures à droite, bâbord amures à gauche. SVG autonome, sans
 // bibliothèque ni JavaScript, comme les cartes.
 // Dimensions du dessin de la polaire, aussi utilisées par la polaire en
-// direct pour placer la traînée (RG-NAV-59).
+// direct pour placer la traînée (RG-NAV-63).
 const (
 	largeurPolaire, hauteurPolaire = 760.0, 600.0
 	cxPolaire, cyPolaire           = 380.0, 300.0

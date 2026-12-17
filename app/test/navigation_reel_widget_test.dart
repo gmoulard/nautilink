@@ -270,11 +270,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
-      // RG-NAV-57, RG-NAV-58 : import d'un fichier météo ; sans fichier,
+      // RG-NAV-61, RG-NAV-62 : import d'un fichier météo ; sans fichier,
       // pas de ligne « Vent prévu (GRIB) ».
       expect(find.byKey(const Key('nav-meteo-importer')), findsOneWidget);
       expect(find.byKey(const Key('vent-grib')), findsNothing);
-      // RG-NAV-59 : « Polaire en direct » à côté de « Vitesse & cap ».
+      // RG-NAV-63 : « Polaire en direct » à côté de « Vitesse & cap ».
       expect(find.byKey(const Key('polaire-direct-ouvrir')), findsOneWidget);
       // D-248, D-338 : « Météo » et « Windy » côte à côte.
       expect(find.text('Météo'), findsOneWidget);

@@ -28,7 +28,7 @@ type bordWeb struct {
 	Vent        string // vent saisi de moins d'une heure, sinon « Météo-France »
 	VentVitesse string
 	VentDir     string
-	VentGRIB    string // « Vent prévu (GRIB) : … » (RG-NAV-58), vide sans fichier qui couvre le moment
+	VentGRIB    string // « Vent prévu (GRIB) : … » (RG-NAV-62), vide sans fichier qui couvre le moment
 }
 
 // bordDe : état actuel d'après le journal [evts] et les voiles de la fiche
@@ -61,7 +61,7 @@ func (a *app) bordDe(ctx context.Context, n navLigne, evts []evenementJSON, l st
 		b.VentVitesse = strconv.FormatFloat(vent.VitesseNoeuds, 'f', -1, 64)
 		b.VentDir = strconv.FormatFloat(vent.DirectionDegres, 'f', -1, 64)
 	}
-	// Vent du fichier météo à la dernière position, maintenant (RG-NAV-58).
+	// Vent du fichier météo à la dernière position, maintenant (RG-NAV-62).
 	var der *positionJSON
 	for _, ev := range evts {
 		if ev.Position != nil && !ev.Masque && !ev.Position.ChoisieSurCarte {

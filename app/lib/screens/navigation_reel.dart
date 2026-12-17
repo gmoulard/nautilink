@@ -1303,7 +1303,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           ),
         ],
       ),
-      // RG-NAV-59 : polaire en direct, traînée, rejeu ; sur sa ligne, sous
+      // RG-NAV-63 : polaire en direct, traînée, rejeu ; sur sa ligne, sous
       // « Vitesse & cap » : trois boutons côte à côte rapetisseraient le
       // texte de tous (D-339).
       if (c.enCours case final n?) ...[
@@ -1530,7 +1530,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           ),
                           key: const Key('distance-travelled'),
                         ),
-                        // RG-NAV-58, D-377 : vent du fichier météo du
+                        // RG-NAV-62, D-383 : vent du fichier météo du
                         // bateau à la dernière position, maintenant.
                         if (n.dernierePositionConnue case final p?)
                           LigneVentGrib(
@@ -1540,7 +1540,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             lon: p.longitude,
                             heure: maintenant,
                           ),
-                        // RG-NAV-57 : import depuis l'écran de navigation.
+                        // RG-NAV-61 : import depuis l'écran de navigation.
                         if (!n.rejointe)
                           Align(
                             alignment: Alignment.centerLeft,

@@ -40,7 +40,7 @@ func grib2Vent(num int, ref time.Time, echeance int, la1, lo1 float64, valeurs [
 
 func neuf(v float64) []float64 { return []float64{v, v, v, v, v, v, v, v, v} }
 
-// TestVentFichier : RG-NAV-57, D-377 : vent à 10 m d'un fichier GRIB2, en
+// TestVentFichier : RG-NAV-61, D-383 : vent à 10 m d'un fichier GRIB2, en
 // composantes U et V ou en force et direction ; entre deux heures ; hors
 // du fichier ; fichiers refusés.
 func TestVentFichier(t *testing.T) {
@@ -103,7 +103,7 @@ func TestVentFichier(t *testing.T) {
 	}
 }
 
-// TestFichiersMeteoAPI : RG-NAV-51, RG-NAV-57 : import par l'API, envoi
+// TestFichiersMeteoAPI : RG-NAV-51, RG-NAV-61 : import par l'API, envoi
 // repris sans doublon, vent du fichier dans la polaire entre le vent saisi
 // et Météo-France, suppression.
 func TestFichiersMeteoAPI(t *testing.T) {
@@ -196,7 +196,7 @@ func TestFichiersMeteoAPI(t *testing.T) {
 	}
 }
 
-// TestFichiersMeteoWeb : RG-NAV-57, RG-NAV-58 : import par le formulaire
+// TestFichiersMeteoWeb : RG-NAV-61, RG-NAV-62 : import par le formulaire
 // sous le log de nav, liste, ligne « Vent prévu (GRIB) » pendant la
 // navigation, suppression ; un ami ne voit pas le cadre.
 func TestFichiersMeteoWeb(t *testing.T) {

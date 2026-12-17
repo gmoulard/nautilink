@@ -876,7 +876,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 16),
       ],
       // Fréquence des positions par défaut de la vraie application
-      // (RG-PRM-10, D-372).
+      // (RG-PRM-12, D-372).
       if (!demo) ...[
         DropdownButtonFormField<int>(
           key: ValueKey('frequence-secondes-${p.frequenceSecondes}'),

@@ -234,7 +234,7 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     chemin: '/v1/navigations/${r.id}/polaire',
                     titre: l.voyagePolar,
                   ),
-                  // « Rejouer la polaire » (RG-NAV-59).
+                  // « Rejouer la polaire » (RG-NAV-63).
                   OutlinedButton.icon(
                     key: const Key('detail-rejouer-polaire'),
                     icon: const Icon(Icons.replay),

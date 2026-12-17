@@ -8,13 +8,13 @@ import (
 	"time"
 )
 
-// Fichier météo GRIB2 importé (RG-NAV-57, D-377) : vent à 10 m lu dans
+// Fichier météo GRIB2 importé (RG-NAV-61, D-383) : vent à 10 m lu dans
 // chaque champ, par heure ; vent en un point et à une heure au point de
 // grille le plus proche, entre les deux heures du fichier qui l'entourent.
 
-// Réglages en attendant Q-112.
+// Réglages en attendant Q-117.
 const (
-	tailleMaxFichierMeteo = 80 << 20      // 80 Mo (D-381)
+	tailleMaxFichierMeteo = 80 << 20      // 80 Mo (D-385)
 	ecartMaxHeuresMeteo   = 6 * time.Hour // entre deux heures du fichier
 )
 

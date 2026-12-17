@@ -720,7 +720,7 @@ var migrations = []string{
 	UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL
 		WHERE fin_enregistree IS NULL AND epuise_le IS NOT NULL;`,
 
-	// 47 — RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-10, D-371,
+	// 47 — RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-12, D-371,
 	// D-372 : polaire des vitesses. Vitesse et route du GPS de chaque
 	// position ; état « Moteur », « Voilure » ou « Vent » des événements
 	// « parametres » ; voiles de la fiche bateau ; fréquence des positions
@@ -741,7 +741,7 @@ var migrations = []string{
 		PRIMARY KEY (navigation_id, heure)
 	);`,
 
-	// 48 — RG-NAV-57, RG-NAV-58, D-377 : fichiers météo GRIB2 importés,
+	// 48 — RG-NAV-61, RG-NAV-62, D-383 : fichiers météo GRIB2 importés,
 	// rangés avec le bateau ; l'identifiant vient du téléphone pour qu'un
 	// envoi repris ne fasse pas de doublon.
 	`CREATE TABLE fichiers_meteo (

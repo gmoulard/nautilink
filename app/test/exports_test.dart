@@ -126,7 +126,7 @@ void main() {
     expect(find.byKey(const Key('polaire-dessin')), findsOneWidget);
   });
 
-  testWidgets('log de nav : « Fichiers météo » de son bateau, repliés (RG-NAV-57)', (
+  testWidgets('log de nav : « Fichiers météo » de son bateau, repliés (RG-NAV-61)', (
     tester,
   ) async {
     await ouvrirLog(tester);

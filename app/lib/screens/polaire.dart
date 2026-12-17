@@ -356,7 +356,7 @@ class DessinPolaire extends StatelessWidget {
   }
 }
 
-/// Point posé sur la polaire en direct (RG-NAV-59) : traînée et point du
+/// Point posé sur la polaire en direct (RG-NAV-63) : traînée et point du
 /// moment ; [age] de 0 (maintenant) à 1 (il y a 10 minutes).
 typedef PointTrace = ({double angle, double valeur, bool tribord, double age});
 
@@ -384,7 +384,7 @@ class PeintrePolaire extends CustomPainter {
   });
   final DonneesPolaire polaire;
 
-  /// Polaire en direct (RG-NAV-59) : échelle gardée pendant l'animation,
+  /// Polaire en direct (RG-NAV-63) : échelle gardée pendant l'animation,
   /// points des 10 dernières minutes, point du moment en rouge, heure.
   final double? echelleFixe;
   final List<PointTrace> trainee;
@@ -513,7 +513,7 @@ class PeintrePolaire extends CustomPainter {
     }
 
     // Polaire en direct : traînée, plus pâle avec l'âge, puis le point du
-    // moment (RG-NAV-59).
+    // moment (RG-NAV-63).
     final encre = nuit ? rougeNuit : texte;
     for (final p in trainee) {
       canvas.drawCircle(

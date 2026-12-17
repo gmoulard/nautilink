@@ -12,7 +12,7 @@ type donneesParametres struct {
 	P          parametresJSON
 	FondPerso  bool             // fond d'écran personnel posé (RG-PRM-08)
 	Sites      []siteMeteo      // site ouvert par « Météo » (RG-NAV-45, D-346)
-	Frequences []choixFrequence // fréquence par défaut (RG-PRM-10)
+	Frequences []choixFrequence // fréquence par défaut (RG-PRM-12)
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».

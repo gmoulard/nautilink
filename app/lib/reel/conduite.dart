@@ -932,7 +932,7 @@ class ConduiteNavigation extends ChangeNotifier {
     final debut = maintenant;
     final position = await positions.positionActuelle(demander: true);
     final dest = destination?.trim();
-    // Fréquence par défaut des paramètres généraux (RG-PRM-10, D-372) ;
+    // Fréquence par défaut des paramètres généraux (RG-PRM-12, D-372) ;
     // `frequenceMinutes` reste pour un serveur d'avant.
     final frequenceS = frequenceAdmise(parametres?.frequenceSecondes);
     final contenu = <String, Object?>{

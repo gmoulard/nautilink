@@ -42,7 +42,7 @@ func frequenceAdmise(f int) int {
 }
 
 // frequencesSecondes : fréquences au choix du navigateur (RG-NAV-05,
-// RG-PRM-10, D-372) ; 5 minutes par défaut.
+// RG-PRM-12, D-372) ; 5 minutes par défaut.
 var frequencesSecondes = []int{30, 60, 120, 300}
 
 const frequenceSecondesParDefaut = 300
@@ -76,7 +76,7 @@ type parametresJSON struct {
 	PhotoEnMms         *bool          `json:"photoEnMms"`
 	FrequenceParDefaut *int           `json:"frequenceParDefaut"`
 	// FrequenceSecondes : fréquence par défaut des positions automatiques
-	// (RG-PRM-10, D-372) : 30, 60, 120 ou 300.
+	// (RG-PRM-12, D-372) : 30, 60, 120 ou 300.
 	FrequenceSecondes int        `json:"frequenceSecondes"`
 	ModifieLe         *time.Time `json:"modifieLe,omitempty"`
 	FondEcranVersion  string     `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
@@ -150,7 +150,7 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 		}
 	}
 	// frequenceParDefaut, en minutes, d'une ancienne application : ignorée
-	// (D-342) ; la fréquence se règle en secondes (RG-PRM-10, D-372).
+	// (D-342) ; la fréquence se règle en secondes (RG-PRM-12, D-372).
 	f := frequenceAutomatique
 	p.FrequenceParDefaut = &f
 	if c.a("frequenceSecondes") {

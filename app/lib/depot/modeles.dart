@@ -433,7 +433,7 @@ class ParametresGeneraux {
   final int frequenceParDefaut;
 
   /// Fréquence des positions automatiques par défaut, en secondes : 30, 60,
-  /// 120 ou 300 (RG-PRM-10, D-372).
+  /// 120 ou 300 (RG-PRM-12, D-372).
   final int frequenceSecondes;
 
   static ParametresGeneraux? depuisJson(Object? j) {

@@ -15,7 +15,7 @@ String messageFichierMeteo(AppLocalizations l, ErreurFichierMeteo e) =>
     ? l.weatherFileNotGrib
     : l.weatherFileTooBig;
 
-/// « Importer un fichier météo » (RG-NAV-57) : choix dans les fichiers du
+/// « Importer un fichier météo » (RG-NAV-61) : choix dans les fichiers du
 /// téléphone, lecture tout de suite, envoi par la file ; message du
 /// résultat en bas de l'écran.
 Future<void> importerFichierMeteo(
@@ -50,7 +50,7 @@ String _coord(double v, String plus, String moins) =>
     '${v.abs().toStringAsFixed(1)}° ${v < 0 ? moins : plus}';
 
 /// Liste « Fichiers météo » d'un bateau, avec « Supprimer », et
-/// « Importer un fichier météo » (RG-NAV-57), sous son log de nav.
+/// « Importer un fichier météo » (RG-NAV-61), sous son log de nav.
 class FichiersMeteoBateau extends StatefulWidget {
   const FichiersMeteoBateau({
     super.key,
@@ -143,7 +143,7 @@ class _FichiersMeteoBateauState extends State<FichiersMeteoBateau> {
 }
 
 /// Ligne « Vent prévu (GRIB) : 14 nœuds du 250° à 15:00 » de l'écran de
-/// navigation (RG-NAV-58) ; rien sans fichier qui couvre le moment.
+/// navigation (RG-NAV-62) ; rien sans fichier qui couvre le moment.
 class LigneVentGrib extends StatelessWidget {
   const LigneVentGrib({
     super.key,

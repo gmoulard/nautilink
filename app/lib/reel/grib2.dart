@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-/// Fichier météo GRIB2 importé (RG-NAV-57, RG-NAV-58, D-377), lu sur le
+/// Fichier météo GRIB2 importé (RG-NAV-61, RG-NAV-62, D-383), lu sur le
 /// téléphone pour s'en servir sans réseau : même lecture que le serveur
 /// (`server/grib2.go`, `server/meteo_fichier.go`) : grille régulière en
 /// latitude et longitude (modèle 3.0), compression simple (5.0) ou CCSDS
@@ -463,7 +463,7 @@ List<int> _decoderAec(
   return sortie.sublist(0, n);
 }
 
-/// Vent prévu par un fichier en un point et à une heure (RG-NAV-58).
+/// Vent prévu par un fichier en un point et à une heure (RG-NAV-62).
 class VentPrevu {
   const VentPrevu(this.vitesseNoeuds, this.directionDegres, this.heure);
   final double vitesseNoeuds;
@@ -489,7 +489,7 @@ class VentFichier {
   DateTime get debut => _pas.first.heure;
   DateTime get fin => _pas.last.heure;
 
-  /// Écart le plus grand entre deux heures du fichier (Q-112).
+  /// Écart le plus grand entre deux heures du fichier (Q-117).
   static const ecartMax = Duration(hours: 6);
   static const msEnNoeuds = 3600 / 1852;
 

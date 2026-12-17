@@ -10,14 +10,14 @@ import (
 	"time"
 )
 
-// Polaire en direct (RG-NAV-59, D-380) : la polaire de la navigation, en
+// Polaire en direct (RG-NAV-63, D-384) : la polaire de la navigation, en
 // cours comprise, à un moment donné, avec la traînée des 10 dernières
 // minutes et le point du moment. L'Application web en montre une image
 // toutes les 30 secondes et, pour « Rejouer », une suite d'images ;
 // l'application mobile lit les points par l'API et dessine elle-même.
 
 const (
-	traineePolaire = 10 * time.Minute // choix technique (D-380)
+	traineePolaire = 10 * time.Minute // choix technique (D-384)
 	imagesRejeu    = 40               // images de « Rejouer » sur l'Application web
 	centileEchelle = 0.95             // les points les plus rapides fixent l'échelle, sans les erreurs du GPS
 )
@@ -118,7 +118,7 @@ type pointsPolaireJSON struct {
 func arrondi2(v float64) float64 { return math.Round(v*100) / 100 }
 
 // pointsPolaireDirecte : points d'une navigation vue par l'utilisateur, en
-// cours comprise (RG-NAV-59).
+// cours comprise (RG-NAV-63).
 func (a *app) pointsPolaireDirecte(r *http.Request, utilisateur, id string) ([]pointPolaire, navLigne, error) {
 	n, _, err := a.navigationVue(r.Context(), utilisateur, id)
 	if err != nil {

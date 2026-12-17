@@ -14,7 +14,7 @@ abstract final class Priorite {
 /// tentative (RG-COM-05). `operation` : `demarrage`, `evenement`, `fin`,
 /// `alerte_sos`, `statuts_sms` (schéma `ElementFile`), `fichier`
 /// (`PUT /v1/fichiers/{id}`, à part) ou `fichier_meteo` (fichier météo du
-/// bateau, `PUT /v1/bateaux/{bateauId}/fichiers-meteo/{id}`, RG-NAV-57).
+/// bateau, `PUT /v1/bateaux/{bateauId}/fichiers-meteo/{id}`, RG-NAV-61).
 class ElementFile {
   const ElementFile({
     required this.operation,

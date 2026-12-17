@@ -18,7 +18,7 @@ func pointsDates(t0 time.Time, n int) []pointPolaire {
 	return pts
 }
 
-// TestSvgPolaireDirecte : RG-NAV-59 : polaire jusqu'au moment donné,
+// TestSvgPolaireDirecte : RG-NAV-63 : polaire jusqu'au moment donné,
 // traînée des 10 dernières minutes, point du moment, heure, échelle
 // fixe sur toute la navigation.
 func TestSvgPolaireDirecte(t *testing.T) {
@@ -73,7 +73,7 @@ func TestSvgPolaireDirecte(t *testing.T) {
 	}
 }
 
-// TestPolaireDirecteAPI : RG-NAV-59 : points pendant la navigation, avec
+// TestPolaireDirecteAPI : RG-NAV-63 : points pendant la navigation, avec
 // leur heure et leur vent, droits du log de nav ; page et image de
 // l'Application web ; liens depuis la page de la navigation.
 func TestPolaireDirecteAPI(t *testing.T) {

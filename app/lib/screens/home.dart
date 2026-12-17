@@ -650,7 +650,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                   ),
                 ],
               ),
-            // « Fichiers météo » de son bateau (RG-NAV-57, D-377), replié.
+            // « Fichiers météo » de son bateau (RG-NAV-61, D-383), replié.
             if (ouvert &&
                 depot is DepotReel &&
                 navigations.first.bateauId != null &&

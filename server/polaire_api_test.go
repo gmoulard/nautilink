@@ -16,7 +16,7 @@ func positionGPS(id string, h time.Time, ordre int, lat, lon, vitesse, route flo
 	return p
 }
 
-// TestPolaireAPI : RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-10,
+// TestPolaireAPI : RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-12,
 // D-372 : fréquence en secondes, voiles de la fiche, « Moteur »,
 // « Voilure » et « Vent » au journal, polaire de la navigation et du
 // bateau, droits des amis, export « Polaire ».
@@ -24,7 +24,7 @@ func TestPolaireAPI(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 
-	// Paramètres : fréquence par défaut 5 minutes, réglable (RG-PRM-10).
+	// Paramètres : fréquence par défaut 5 minutes, réglable (RG-PRM-12).
 	if code, p := e.appel("GET", "/parametres", nav, nil); code != 200 || p["frequenceSecondes"] != 300.0 {
 		t.Fatalf("paramètres : %d %v", code, p)
 	}
