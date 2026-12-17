@@ -660,6 +660,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Fait (2026-12-17), application 0.6.28 : `lib/reel/polaire_calcul.dart` (calcul du serveur refait sur le téléphone), `lib/screens/polaire_directe.dart`, traînée et point du moment dans `PeintrePolaire`, lissage gardé (`StockageSession.lissage`) et commun avec « Vitesse & cap », points du téléphone gardés en mémoire (`DepotReel.pointsPolaireTelephone`), limite de 80 Mo ; essais `test/polaire_directe_test.dart`. Reste à constater : sur un vrai téléphone, en navigation.
 
 - [ ] **TODO-5.99**: Retirer le MMS de l'application mobile ([D-388](../07-decisions.md#d-388), [RG-SMS-05](../02-regles-metier.md#rg-sms-05)) : case « Joindre la photo en MMS » des « Paramètres », phrase sur le MMS de « settingsIphone », MMS prérempli et repli de `app/lib/reel/sms_navigation.dart`, canal `ouvrirMms` ; libellé du serveur « Joindre la photo au message (MMS) » ; champ `photoEnMms` de l'API laissé sans effet. Dépend de : aucune.
+  - Fait (2026-12-17) côté serveur : MMS interdits ; `photoEnMms` toujours rendu à faux et ignoré à la réception, case retirée de la page « Paramètres » du Web, nouveaux comptes décochés, migration 57 qui décoche tous les comptes. Reste : l'application mobile.
   - Critères d'acceptation : `flutter analyze` et `flutter test` sans erreur ; photo envoyée par SMS avec son lien, sans MMS, sur un téléphone Android.
 
 ## 6. Étape 3 — Application web

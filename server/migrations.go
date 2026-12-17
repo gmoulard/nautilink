@@ -802,6 +802,9 @@ var migrations = []string{
 	// 56 — notification « Tout va bien » des sorties de Fil de Route
 	// (ajout A3, RG-SOR-05 de Fil de Route), désactivable par l'ami.
 	`ALTER TABLE utilisateurs ADD COLUMN push_tout_va_bien boolean NOT NULL DEFAULT true;`,
+	// 57 — MMS interdits par le serveur (D-388) : photo jointe en MMS
+	// décochée pour tous les comptes.
+	`UPDATE parametres SET photo_en_mms = false WHERE photo_en_mms IS DISTINCT FROM false;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

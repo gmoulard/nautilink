@@ -17,11 +17,11 @@ import (
 
 // parametresNouveauCompte : paramètres d'un nouveau compte (RG-PRM-06,
 // D-148, D-154, D-304) : SMS activés, types cochés sauf position à la main,
-// note, photo et note vocale, photo jointe en MMS,
+// note, photo et note vocale, et photo jointe en MMS (MMS interdits, D-388),
 // fréquence de 5 minutes, la même pour tous (D-342) ; insérés avec le compte (CTE « u »).
 const parametresNouveauCompte = `INSERT INTO parametres (utilisateur_id, sms_actifs, sms_debut, sms_positions_automatiques,
 	sms_positions_manuelles, sms_notes, sms_photos, sms_notes_vocales, sms_fin, sms_incidents, photo_en_mms, frequence_par_defaut)
-	SELECT id, true, true, true, false, false, false, false, true, true, true, 5 FROM u`
+	SELECT id, true, true, true, false, false, false, false, true, true, false, 5 FROM u`
 
 // frequenceAutomatique : minutes entre deux positions automatiques, la même
 // pour toutes les navigations (RG-NAV-05, D-342).
@@ -98,6 +98,9 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 		FROM parametres WHERE utilisateur_id = $1`, utilisateur, frequenceSecondesParDefaut).Scan(&p.Version, &p.SmsActifs, &t.Debut,
 		&t.PositionsAutomatiques, &t.PositionsManuelles, &t.Notes, &t.Photos, &t.NotesVocales, &t.Fin,
 		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents, &p.FrequenceSecondes)
+	// MMS interdits par le serveur (D-388) : toujours rendu décoché.
+	non := false
+	p.PhotoEnMms = &non
 	if errors.Is(err, pgx.ErrNoRows) {
 		p.FrequenceSecondes = frequenceSecondesParDefaut
 		err = nil
@@ -129,7 +132,8 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 	if err != nil {
 		return p, err
 	}
-	for nom, v := range map[string]**bool{"smsActifs": &p.SmsActifs, "photoEnMms": &p.PhotoEnMms} {
+	// photoEnMms reçu : ignoré, les MMS sont interdits (D-388).
+	for nom, v := range map[string]**bool{"smsActifs": &p.SmsActifs} {
 		if c.a(nom) {
 			if err := c.lire(nom, v); err != nil {
 				return p, err

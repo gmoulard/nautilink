@@ -23,7 +23,6 @@
   <label class="case"><input type="checkbox" name="incidents" {{if oui .Incidents}}checked{{end}}><span>{{t "Incidents - avaries"}}</span></label>
   <label class="case"><input type="checkbox" name="fin" {{if oui .Fin}}checked{{end}}><span>{{t "Fin de navigation"}}</span></label>
   {{end}}
-  <label class="case"><input type="checkbox" name="photoEnMms" {{if oui .PhotoEnMms}}checked{{end}}><span>{{t "Joindre la photo au message (MMS)"}}</span></label>
   <p class="aide">{{t "Les SMS SOS partent toujours, quels que soient ces réglages."}}</p>
   <h2>{{t "Positions automatiques"}}</h2>
   {{/* Fréquence par défaut (RG-PRM-12, D-372) */}}

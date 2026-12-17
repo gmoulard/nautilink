@@ -20,7 +20,7 @@ func TestParametres(t *testing.T) {
 	// note, photo et note vocale, photo en MMS, 5 minutes (RG-PRM-06, D-148,
 	// D-304, TS-PRM-06).
 	_, p0 := e.appel("GET", "/parametres", j, nil)
-	if p0["smsActifs"] != true || p0["photoEnMms"] != true || p0["frequenceParDefaut"] != 5.0 || p0["version"].(float64) != 0 {
+	if p0["smsActifs"] != true || p0["photoEnMms"] != false || p0["frequenceParDefaut"] != 5.0 || p0["version"].(float64) != 0 {
 		t.Fatalf("paramètres initiaux : %v", p0)
 	}
 	for nom, v := range p0["smsParType"].(map[string]any) {

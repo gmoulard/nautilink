@@ -57,7 +57,7 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 	page := a.pageParametres
 	mux.HandleFunc("GET "+c+"/parametres", a.web(true, page))
 	mux.HandleFunc("POST "+c+"/parametres", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		f := formulaireEnChamps(r, map[string]string{"smsActifs": "case", "photoEnMms": "case"})
+		f := formulaireEnChamps(r, map[string]string{"smsActifs": "case"})
 		f["smsParType"] = enJSON(formulaireEnChamps(r, map[string]string{"debut": "case",
 			"positionsManuelles": "case", "notes": "case", "photos": "case", "notesVocales": "case", "incidents": "case", "fin": "case"}))
 		if fs, err := strconv.Atoi(r.FormValue("frequenceSecondes")); err == nil {
