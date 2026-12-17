@@ -227,7 +227,7 @@ class DepotReel extends Depot {
   /// Réglages du téléphone Android (batterie, notifications) ; vide ailleurs.
   final TelephoneAndroid? telephone;
 
-  /// Adresse de la page d'une navigation sur la plateforme Web.
+  /// Adresse de la page d'une navigation sur l'Application web.
   final String Function(String navigationId) pageNavigation;
   StreamSubscription<EnvoiReussi>? _fichiersDeposes;
   StreamSubscription<bool>? _reseau;

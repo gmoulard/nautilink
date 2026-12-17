@@ -100,7 +100,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The mobile app: start a voyage, send your position, take notes, trigger an SOS.';
 
   @override
-  String get chooseFollowerTitle => 'The friend, on the web platform';
+  String get chooseFollowerTitle => 'The friend, in the web app';
 
   @override
   String get chooseFollowerText =>

@@ -218,7 +218,7 @@ class SmsNavigation {
   final List<BateauNl> Function() bateaux;
   final String Function() langue;
 
-  /// Adresse de la page de la navigation sur la plateforme Web, avec
+  /// Adresse de la page de la navigation sur l'Application web, avec
   /// connexion (RG-SMS-09, D-247 : lien des SMS quand le téléphone ne connaît
   /// pas le lien public de la navigation).
   final String Function(String navigationId) pageNavigation;
