@@ -299,6 +299,8 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         ],
         couleurs: couleurs,
         transparente: true,
+        ventDegres: (widget.ventRecu?.call()?['directionDegres'] as num?)
+            ?.toDouble(),
         chiffre: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -103,7 +103,11 @@ class Boussole extends StatelessWidget {
     required this.chiffre,
     required this.couleurs,
     this.transparente = false,
+    this.ventDegres,
   });
+
+  /// Direction d'où vient le vent (degrés vrais) : flèche dans la rose.
+  final double? ventDegres;
 
   /// Cadran et disque un peu transparents, pour voir au travers la courbe
   /// de cap dessinée derrière (pleine page, D-368).
@@ -126,7 +130,7 @@ class Boussole extends StatelessWidget {
             children: [
               CustomPaint(
                 size: Size.square(cote),
-                painter: _PeintreBoussole(routes, couleurs, transparente),
+                painter: _PeintreBoussole(routes, couleurs, transparente, ventDegres),
               ),
               SizedBox(
                 width: cote * _rayonDisque * 1.7,
@@ -142,7 +146,9 @@ class Boussole extends StatelessWidget {
 }
 
 class _PeintreBoussole extends CustomPainter {
-  _PeintreBoussole(this.routes, this.c, this.transparente);
+  _PeintreBoussole(this.routes, this.c, this.transparente, this.ventDegres);
+
+  final double? ventDegres;
 
   final List<(double?, bool)> routes;
   final CouleursVitesseCap c;
@@ -233,6 +239,35 @@ class _PeintreBoussole extends CustomPainter {
           ..style = bordee ? PaintingStyle.stroke : PaintingStyle.fill
           ..strokeWidth = 2.5 * k
           ..strokeJoin = StrokeJoin.round,
+      );
+    }
+
+    final vent = ventDegres;
+    if (vent != null) {
+      // Flèche du vent dans la rose : de l'endroit d'où il vient (bord)
+      // vers le centre, avec la pointe tournée vers le disque.
+      final a = vent * pi / 180;
+      final dir = Offset(sin(a), -cos(a));
+      final cote = Offset(cos(a), sin(a));
+      final queue = centre + dir * 130 * k;
+      final pointe = centre + dir * 100 * k;
+      final epaule = centre + dir * 112 * k;
+      const bleu = Color(0xFF1A73E8);
+      canvas.drawLine(
+        queue,
+        epaule,
+        Paint()
+          ..color = bleu
+          ..strokeWidth = 5 * k
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(pointe.dx, pointe.dy)
+          ..lineTo((epaule + cote * 9 * k).dx, (epaule + cote * 9 * k).dy)
+          ..lineTo((epaule - cote * 9 * k).dx, (epaule - cote * 9 * k).dy)
+          ..close(),
+        Paint()..color = bleu,
       );
     }
 
