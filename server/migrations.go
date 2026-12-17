@@ -799,6 +799,9 @@ var migrations = []string{
 	// 55 — altitude des positions (Fil de Route, ajout A9, TODO-4.7) ;
 	// nulle pour NautiLink et pour un GPS qui ne la donne pas.
 	`ALTER TABLE evenements ADD COLUMN altitude_metres double precision;`,
+	// 56 — notification « Tout va bien » des sorties de Fil de Route
+	// (ajout A3, RG-SOR-05 de Fil de Route), désactivable par l'ami.
+	`ALTER TABLE utilisateurs ADD COLUMN push_tout_va_bien boolean NOT NULL DEFAULT true;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

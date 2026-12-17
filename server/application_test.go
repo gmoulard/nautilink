@@ -162,3 +162,46 @@ func TestAltitudePositions(t *testing.T) {
 		t.Fatalf("positions au journal : %d sur 3 (%v)", vus, r)
 	}
 }
+
+// « Tout va bien » (A3, RG-SOR-05 de Fil de Route) : accepté dans une sortie,
+// refusé dans une navigation de NautiLink ; notification désactivable par
+// l'ami (profil push.toutVaBien, vrai par défaut).
+func TestToutVaBien(t *testing.T) {
+	e := nouvelEssai(t)
+	j, bateauNL, telNL := e.marin("tvb@exemple.org", "Voyageur", "Alizé")
+	_, b := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Vélo", "application": "fil_de_route"})
+	bateauFR := b["id"].(string)
+	telFR := uuid(t)
+	e.appel("PUT", "/appareils/"+telFR, j, map[string]any{"plateforme": "android", "application": "fil_de_route"})
+	if code, _ := e.appel("PUT", "/bateaux/"+bateauFR+"/telephone", j, map[string]any{"appareilId": telFR}); code != 200 {
+		t.Fatalf("association : %d", code)
+	}
+	t0 := time.Now().Add(-time.Hour).Truncate(time.Second)
+	navNL, sortie := uuid(t), uuid(t)
+	d1, d2 := demarrage(bateauNL, telNL, t0, 47, -3), demarrage(bateauFR, telFR, t0, 45, 6)
+	d1["debut"].(map[string]any)["id"], d2["debut"].(map[string]any)["id"] = uuid(t), uuid(t)
+	e.appel("PUT", "/navigations/"+navNL, j, d1)
+	if code, r := e.appel("PUT", "/navigations/"+sortie, j, d2); code != 201 {
+		t.Fatalf("sortie : %d %v", code, r)
+	}
+	tvb := position(uuid(t), t0.Add(10*time.Minute), 2, 45.1, 6.1)
+	tvb["type"] = "tout_va_bien"
+	if code, r := e.appel("PUT", "/navigations/"+sortie+"/evenements/"+tvb["id"].(string), j, tvb); code != 201 || r["type"] != "tout_va_bien" {
+		t.Fatalf("tout va bien : %d %v", code, r)
+	}
+	if code, _ := e.appel("PUT", "/navigations/"+sortie+"/evenements/"+tvb["id"].(string), j, tvb); code != 200 {
+		t.Fatalf("tout va bien renvoyé : %d", code)
+	}
+	tvb["id"] = uuid(t)
+	if code, _ := e.appel("PUT", "/navigations/"+navNL+"/evenements/"+tvb["id"].(string), j, tvb); code != 422 {
+		t.Fatalf("tout va bien dans une navigation : %d", code)
+	}
+	_, p := e.appel("GET", "/compte", j, nil)
+	if p["push"].(map[string]any)["toutVaBien"] != true {
+		t.Fatalf("push.toutVaBien par défaut : %v", p["push"])
+	}
+	_, p = e.appel("PATCH", "/compte", j, map[string]any{"push": map[string]any{"toutVaBien": false}})
+	if p["push"].(map[string]any)["toutVaBien"] != false || p["push"].(map[string]any)["photo"] != true {
+		t.Fatalf("push.toutVaBien coupé : %v", p["push"])
+	}
+}

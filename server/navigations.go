@@ -1005,12 +1005,21 @@ func (a *app) journalDeBord(ctx context.Context, n navLigne, depuis int64) (evts
 // envoyerEvenement : PUT /v1/navigations/{id}/evenements/{evenementId} ;
 // idempotent (08-architecture.md §5). Rend 201 (enregistré) ou 200 (déjà reçu).
 func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e evenementJSON) (int, evenementJSON, error) {
-	if err := validerEvenement(&e, "position_automatique", "position_manuelle", "note", "photo", "note_vocale", "ajout", "incident"); err != nil {
+	if err := validerEvenement(&e, "position_automatique", "position_manuelle", "note", "photo", "note_vocale", "ajout", "incident", "tout_va_bien"); err != nil {
 		return 0, e, err
 	}
 	n, err := a.navigationDuNavigateur(ctx, utilisateur, navID)
 	if err != nil {
 		return 0, e, err
+	}
+	if e.Type == "tout_va_bien" { // « Tout va bien » : sorties de Fil de Route seules (API commune, A3)
+		var application string
+		if err := a.b.pool.QueryRow(ctx, "SELECT application FROM navigations WHERE id = $1", navID).Scan(&application); err != nil {
+			return 0, e, err
+		}
+		if application != appFilDeRoute {
+			return 0, e, errInvalide("Type d'événement invalide ici : « tout_va_bien » est réservé aux sorties de Fil de Route.")
+		}
 	}
 	if e.Type == "incident" { // RG-JRN-11, D-211 : le texte modèle seul compte comme vide, texte facultatif
 		nom, err := a.nomBateau(ctx, n.bateau)
@@ -1069,6 +1078,8 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	case "incident": // e-mail aux amis et copie, qui remplace la trace (RG-JRN-11, RG-NOT-06, D-224, D-227)
 		a.emailsIncident(ctx, navID, e)
 	case "position_automatique": // toutes les 5 minutes : sans e-mail de trace (D-342)
+	case "tout_va_bien": // notification aux amis, sans e-mail (RG-SOR-05 de Fil de Route)
+		a.notifierNavigation(ctx, navID, "tout_va_bien", e.HeureAcquisition)
 	default:
 		a.traceEvenement(ctx, navID, e) // RG-NOT-06
 	}
