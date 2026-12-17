@@ -6,7 +6,7 @@
 - « Tu peux intégrer la couverture réseau dans l'application ? » (NautiLink et Fil de Route)
 - « Dans les messages d'alerte, peux-tu indiquer quel est le taux de couverture, où trouver l'info et, par exemple, donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ? »
 
-L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Les choix à faire sont les questions [Q-112](../06-questions-ouvertes.md#q-112) à [Q-116](../06-questions-ouvertes.md#q-116) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
+L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; les autres choix sont les questions [Q-113](../06-questions-ouvertes.md#q-113) à [Q-116](../06-questions-ouvertes.md#q-116) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
 
 > **État** : rédigé le 2026-12-17 à partir de la documentation des données de l'Arcep (`documentation_couverture.md`, mise à jour le 2026-06-01), des pages de l'Arcep sur « Mon réseau mobile » et du code de NautiLink (serveur 0.2.124, application 0.6.27). **Rien n'est codé.** Les points marqués **à vérifier** sont listés au § 9 (TODO-2.86).
 
@@ -83,6 +83,8 @@ Proposition ([Q-113](../06-questions-ouvertes.md#q-113), non validée) : un rég
 
 ## 4. Alerte de retard renseignée (U1)
 
+> **Tranché le 2026-12-17** ([D-378](../07-decisions.md#d-378), règle [RG-NOT-11](../02-regles-metier.md#rg-not-11)) : e-mail avec les points 1, 2, 3, 5 et 6 ci-dessous, rayon d'1 heure ; **pas de phrase d'aide** (point 4 écarté) ; notification push : une phrase ; SMS du serveur : rien ; e-mail SOS : le niveau au point du SOS. La règle fait foi ; la suite garde les propositions d'origine.
+
 ### 4.1 Ce que l'alerte ajoute
 
 Après la dernière position connue, l'alerte de retard ([RG-NOT-09](../02-regles-metier.md#rg-not-09)) ajouterait un paragraphe « Réseau mobile » :
@@ -90,7 +92,7 @@ Après la dernière position connue, l'alerte de retard ([RG-NOT-09](../02-regle
 1. **L'opérateur et la source** : « Orange, d'après la carte théorique de l'Arcep (2026 T2) ».
 2. **Le niveau au dernier point**, pour l'Internet mobile (positions) et pour les SMS : « Internet : couverture limitée ; appels et SMS : bonne couverture ».
 3. **Le « taux de couverture » autour** : part de la zone couverte en 4G dans un rayon autour du dernier point. Le navigateur a pu bouger depuis : le niveau au point seul ne suffit pas. Proposition de rayon : la distance parcourue en 1 heure à la vitesse moyenne de la navigation, entre 2 et 20 km. Exemple : « Dans un rayon de 9 km, 35 % de la zone est couverte ».
-4. **Une phrase d'aide**, selon le niveau au point (propositions, non validées) :
+4. ~~**Une phrase d'aide**, selon le niveau au point~~ (écartée, [D-378](../07-decisions.md#d-378)) :
    - pas de couverture : « D'après l'Arcep, Orange ne capte pas à cet endroit : l'absence de positions s'explique souvent par le manque de réseau. » ;
    - couverture limitée : « La couverture est faible à cet endroit : les positions peuvent arriver en retard. » ;
    - bonne ou très bonne couverture : « Cet endroit est couvert : une absence de positions y est moins habituelle. » ;
@@ -107,7 +109,7 @@ Après la dernière position connue, l'alerte de retard ([RG-NOT-09](../02-regle
 | SMS du serveur ([RG-SMS-11](../02-regles-metier.md#rg-sms-11), abonnés) | Une ligne : « Réseau Orange au dernier point : limité (Arcep). Carte : <lien> ». | Chaque morceau de 153 caractères est payé ([étude SMS](sms-serveur.md)) : la ligne peut ajouter un morceau. |
 | Copie au navigateur | Comme l'e-mail. | |
 
-Exemple d'e-mail (français ; les cinq langues sont à écrire) :
+Exemple d'e-mail, d'après [RG-NOT-11](../02-regles-metier.md#rg-not-11) (français ; les cinq langues sont à écrire) :
 
 ```text
 Réseau mobile au dernier point connu
@@ -115,19 +117,18 @@ Orange, d'après la carte théorique de l'Arcep (2026 T2) :
 - Internet (positions) : couverture limitée
 - Appels et SMS : bonne couverture
 - Dans un rayon de 9 km : 35 % de la zone couverte en Internet
-La couverture est faible à cet endroit : les positions peuvent arriver en retard.
 Carte de couverture : https://app.nautilink.org/navigations/<id>/couverture
 Vérifier sur le site de l'Arcep : https://monreseaumobile.arcep.fr
 Carte théorique, qui ne garantit rien : suivez la procédure ci-dessus.
 ```
 
-Opérateur inconnu : une ligne par opérateur (« Orange : limitée ; SFR : aucune ; Bouygues Telecom : bonne ; Free : aucune »), sans phrase d'aide.
+Opérateur inconnu : une ligne par opérateur (« Orange : limitée ; SFR : aucune ; Bouygues Telecom : bonne ; Free : aucune »), proposition liée à [Q-113](../06-questions-ouvertes.md#q-113).
 
 ### 4.3 Autres messages
 
 - **Fin d'alerte de retard** : rien à ajouter.
-- **SOS** ([RG-SOS-17](../02-regles-metier.md#rg-sos-17)) : la couverture au point du SOS peut aider les amis à savoir si un appel a des chances de passer. Proposition : la même ligne courte dans l'e-mail SOS seulement ([Q-112](../06-questions-ouvertes.md#q-112)).
-- **Fil de Route** : son alerte « Aucune position de <voyageur> depuis <heure> » dit déjà que c'est fréquent dans une zone sans réseau ([règles de Fil de Route](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-vei-05)) ; le niveau réel au dernier point remplace cette phrase générale. Voir l'étude de Fil de Route.
+- **SOS** ([RG-SOS-17](../02-regles-metier.md#rg-sos-17)) : la couverture au point du SOS aide les amis à savoir si un appel a des chances de passer. Tranché : une ligne dans l'e-mail SOS seulement ([RG-NOT-11](../02-regles-metier.md#rg-not-11)).
+- **Fil de Route** : son alerte « Aucune position de <voyageur> depuis <heure> » dit déjà que c'est fréquent dans une zone sans réseau ([règles de Fil de Route](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-vei-05)) ; cette phrase reste, et le paragraphe « Réseau mobile » s'ajoute ([D-378](../07-decisions.md#d-378) : pas de phrase d'aide). Voir l'étude de Fil de Route.
 
 ## 5. Carte de couverture (U2)
 
@@ -206,10 +207,10 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 | Action | Contenu | Dépend de |
 |--------|---------|-----------|
 | TODO-2.86 | Points à vérifier du § 9 | aucune |
-| TODO-1.34 | Décisions : [Q-112](../06-questions-ouvertes.md#q-112) à [Q-115](../06-questions-ouvertes.md#q-115) | TODO-2.86 pour Q-115 |
+| TODO-1.34 | Décisions : alertes tranchées ([D-378](../07-decisions.md#d-378)) ; [Q-113](../06-questions-ouvertes.md#q-113) à [Q-115](../06-questions-ouvertes.md#q-115) | TODO-2.86 pour Q-115 |
 | TODO-4.57 | Préparation trimestrielle : grille et dalles (§ 8.1) | TODO-1.34 |
 | TODO-4.58 | Opérateur de l'appareil, couverture au point, dalles servies (§ 8.2) | TODO-4.57 |
-| TODO-4.59 | Alerte de retard renseignée (§ 4), e-mail SOS si retenu | TODO-4.58 |
+| TODO-4.59 | Alerte de retard et e-mail SOS selon [RG-NOT-11](../02-regles-metier.md#rg-not-11) | TODO-4.58 |
 | TODO-4.60 | Positions arrivées en retard marquées dans l'API (§ 7) | TODO-1.34 |
 | TODO-5.94 | « Réseau de mon téléphone » dans « Paramètres » (§ 3) | TODO-4.58 |
 | TODO-5.95 | Couche « Couverture », cache autour du départ, trous de réseau (§ 6, § 7) | TODO-4.58, TODO-4.60, TODO-5.94 |

@@ -15,18 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée, prise par le serveur 0.2.122 en attendant, TODO-4.53) : la force la plus proche, bornes à mi-chemin entre deux forces (7, 9, 11, 14, 18 et 22,5 nœuds), et d'un demi-écart au-delà des forces extrêmes : les vents de moins de 5 nœuds et de 27,5 nœuds ou plus ne comptent pas.
 - Autres choix possibles : la force inférieure (un vent de 9 nœuds compte pour 8) ; tous les vents comptés, ceux de moins de 6 nœuds pour 6 et ceux de plus de 25 nœuds pour 25.
 
-### <a id="q-112"></a>Q-112 — Couverture du réseau mobile dans les alertes
-
-- Priorité : bloquant (pour TODO-4.59).
-- Question : demande de l'utilisateur du 2026-12-17 : « dans les messages d'alerte, indiquer quel est le taux de couverture, où trouver l'info et donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ». Que met-on dans l'alerte de retard ([RG-NOT-09](02-regles-metier.md#rg-not-09)), et sur quels canaux ? Faut-il aussi une ligne dans l'e-mail SOS ([RG-SOS-17](02-regles-metier.md#rg-sos-17)) ? Voir [l'étude](etudes/couverture-reseau.md#4-alerte-de-retard-renseignée-u1).
-- Proposition (non validée) :
-  - e-mail : paragraphe « Réseau mobile » après la dernière position connue : opérateur et trimestre de la carte de l'Arcep, niveau au dernier point pour Internet et pour les appels et SMS, part de la zone couverte en Internet dans un rayon égal à la distance parcourue en 1 heure à la vitesse moyenne (entre 2 et 20 km), phrase d'aide selon le niveau, image de la carte, lien vers la carte de couverture de la navigation et vers « Mon réseau mobile », mise en garde « Carte théorique, qui ne garantit rien : suivez la procédure ci-dessus » ;
-  - notification push : une phrase (« Réseau Orange au dernier point : limité. ») ;
-  - SMS du serveur : une ligne avec le lien, même si elle ajoute un morceau payant ;
-  - e-mail SOS : la ligne du niveau au point du SOS, sans phrase d'aide ;
-  - textes des phrases d'aide : ceux de l'étude, § 4.1, en cinq langues.
-- Autres choix possibles : le niveau au point seul, sans pourcentage ; un rayon fixe (5 km) ; rien dans le SMS, pour son coût ; rien dans l'e-mail SOS.
-
 ### <a id="q-113"></a>Q-113 — Opérateur du téléphone
 
 - Priorité : bloquant (pour TODO-4.58 et TODO-5.94).
@@ -39,7 +27,7 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Priorité : lancement.
 - Question : où montrer la couverture en dehors des alertes ? Couche « Couverture » sur quelles cartes, active ou non par défaut ; aperçu avant « Démarrer navigation » ; dalles gardées sur le téléphone ; tronçons dont les positions sont arrivées en retard ([étude, § 5 à § 7](etudes/couverture-reseau.md#5-carte-de-couverture-u2)).
 - Proposition (non validée) :
-  - page Web « couverture » de la navigation (celle des liens des alertes), avec les mêmes droits que la page de la navigation ;
+  - page Web « couverture » de la navigation, cible du lien des alertes ([D-378](07-decisions.md#d-378)), avec les mêmes droits que la page de la navigation ;
   - couche « Couverture » désactivée par défaut, à activer, sur la page de la navigation et sur les cartes de l'application ; légende et mention « Source : Arcep, Mon réseau mobile, <trimestre> » ;
   - au démarrage, dalles de couverture de l'opérateur gardées sur le téléphone dans un rayon de 30 km autour du départ ;
   - positions reçues avec plus de 10 minutes de retard marquées par le serveur, tronçons en pointillé sur toutes les cartes, légende « Positions arrivées en retard (pas de réseau ?) » ;
