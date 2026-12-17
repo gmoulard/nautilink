@@ -99,7 +99,7 @@ Le démarrage est toujours gratuit (RG-ECO-13).
 
 ### 5.4 Écran de navigation en cours
 
-- un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
+- un chronomètre « Depuis le début », puis « Envois position hh:mm ok, prochain hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - boutons « Météo », site météo choisi dans « Paramètres » (RG-NAV-45), et « Windy » (RG-NAV-37) ;
 - **Position** (« Envoyer position » sur l'Application web) : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
 - **Vitesse & cap**, en bleu, à côté de « Polaire en direct » (RG-NAV-63, D-387) : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;

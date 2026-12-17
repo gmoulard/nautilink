@@ -1177,7 +1177,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lastAndNextPosition(String last, String next) {
-    return 'Ultimo invio $last, prossimo previsto $next';
+    return 'Posizione inviata $last ok, prossima $next';
   }
 
   @override

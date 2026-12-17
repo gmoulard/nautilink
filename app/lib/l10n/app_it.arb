@@ -346,7 +346,7 @@
   "gpsUnavailable": "GPS non disponibile",
   "noAlertablePerson": "Nessun amico nel suo elenco: nessuno riceverà la sua allerta SOS. Aggiunga un amico qui sotto.",
   "voyageRefused": "Rifiutato dal server: {message}",
-  "lastAndNextPosition": "Ultimo invio {last}, prossimo previsto {next}",
+  "lastAndNextPosition": "Posizione inviata {last} ok, prossima {next}",
   "sendRefused": "Invio rifiutato",
   "micRefused": "Accesso al microfono negato: la nota vocale non può essere registrata.",
   "recordingHintReal": "La sua voce viene inviata così com'è, senza trascrizione.",

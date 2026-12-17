@@ -397,7 +397,7 @@
   "noAlertablePerson": "Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous.",
   "voyageRefused": "Refusé par le serveur : {message}",
   "@voyageRefused": {"placeholders": {"message": {"type": "String"}}},
-  "lastAndNextPosition": "Dernier envoi {last}, prochain prévu {next}",
+  "lastAndNextPosition": "Envois position {last} ok, prochain {next}",
   "@lastAndNextPosition": {"placeholders": {"last": {"type": "String"}, "next": {"type": "String"}}},
   "sendRefused": "Envoi refusé",
   "micRefused": "Accès au micro refusé : la note vocale ne peut pas être enregistrée.",

@@ -253,7 +253,7 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Text &&
-              RegExp(r'^Dernier envoi \d\d:\d\d, prochain prévu \d\d:\d\d$')
+              RegExp(r'^Envois position \d\d:\d\d ok, prochain \d\d:\d\d$')
                   .hasMatch(w.data ?? ''),
         ),
         findsOneWidget,

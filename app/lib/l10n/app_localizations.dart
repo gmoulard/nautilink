@@ -2087,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @lastAndNextPosition.
   ///
   /// In fr, this message translates to:
-  /// **'Dernier envoi {last}, prochain prévu {next}'**
+  /// **'Envois position {last} ok, prochain {next}'**
   String lastAndNextPosition(String last, String next);
 
   /// No description provided for @sendRefused.
