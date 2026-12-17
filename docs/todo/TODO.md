@@ -56,7 +56,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-44 | Relecture de la documentation et du code du 2026-12-16 : défauts, priorité haute | TODO-4.44 (fait), TODO-4.45, TODO-4.46, TODO-5.82, TODO-5.84, TODO-5.85, TODO-6.53, TODO-6.54, TODO-8.14 | aucun | [~] |
 | LOT-45 | Relecture de la documentation et du code du 2026-12-16 : mise en accord des documents et de l'API | TODO-1.28, TODO-1.29, TODO-1.30, TODO-3.31, TODO-3.32, TODO-3.33, TODO-3.34, TODO-3.35, TODO-4.47, TODO-4.48, TODO-4.49, TODO-5.83 | aucun | [~] |
 | LOT-46 | Décisions du 2026-12-16 : espagnol, italien et allemand | TODO-9.2, TODO-5.86, TODO-6.55, TODO-8.15 | relecture des textes de sécurité par une personne qui parle chaque langue | [ ] |
-| LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav et du détail d'une navigation (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89, TODO-5.90, TODO-6.57 | aucun (points tranchés le 2026-12-17, D-369 et D-370) | [ ] |
+| LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav et du détail d'une navigation (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89, TODO-5.90, TODO-6.57 | aucun (points tranchés le 2026-12-17, D-369 et D-370) || [~] |
 
 ## 0. Ménage du dépôt
 
