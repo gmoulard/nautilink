@@ -281,12 +281,25 @@ func exportLogPDF(navs []navigationExport, fond func(*carte) []byte, v construct
 	return doc.octets()
 }
 
-// routesExportsLog : exports du log de nav d'un bateau et d'une navigation
-// par l'API.
-func (a *app) routesExportsLog(mux *http.ServeMux, v string) {
+// routesExportsLog : exports du log de nav d'un bateau par l'API
+// (`log.<format>`) et par l'Application web (`log/{bateau}/<format>`, PDF
+// et GPX ; CSV et YAML : routesWebExportsLog ; GeoJSON : API seule), et
+// d'une navigation par l'API.
+func (a *app) routesExportsLog(mux *http.ServeMux, v, c string) {
 	for _, f := range formatsLog {
 		mux.HandleFunc("GET "+v+"/bateaux/{bateauId}/log."+f.extension, a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 			l, err := a.logAvecJournal(r.Context(), s.utilisateur, r.PathValue("bateauId"))
+			if err != nil {
+				return err
+			}
+			envoyerLog(w, l, f, f.produire(a, r.Context(), l))
+			return nil
+		}))
+		if f.extension != "pdf" && f.extension != "gpx" {
+			continue
+		}
+		mux.HandleFunc("GET "+c+"/log/{bateau}/"+f.extension, a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+			l, err := a.logAvecJournal(r.Context(), s.utilisateur, r.PathValue("bateau"))
 			if err != nil {
 				return err
 			}

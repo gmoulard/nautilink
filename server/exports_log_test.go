@@ -25,7 +25,7 @@ func TestExportsLogDeNav(t *testing.T) {
 	web := e.webConnecte("nav@exemple.org")
 	page := web.envoyer("GET", "/nautilink/", nil).Body.String()
 	if !strings.Contains(page, `href="/nautilink/log/`+bateau+`/csv" download>CSV</a>`) ||
-		!strings.Contains(page, `href="/nautilink/log/`+bateau+`/yaml" download>YAML</a>`) {
+		!strings.Contains(page, `/csv" download>CSV</a> <a class="bouton" href="/nautilink/log/`+bateau+`/pdf" download>PDF</a> <a class="bouton" href="/nautilink/log/`+bateau+`/gpx" download>GPX</a> <a class="bouton" href="/nautilink/log/`+bateau+`/yaml" download>YAML</a>`) {
 		t.Fatalf("log de nav sans les exports : %s", page)
 	}
 	rec := web.envoyer("GET", "/nautilink/log/"+bateau+"/csv", nil)
@@ -43,6 +43,18 @@ func TestExportsLogDeNav(t *testing.T) {
 	if rec.Code != 200 || !strings.Contains(y, "bateau:\n  nom: \"Petit Pingouin\"\nnavigations:\n") ||
 		strings.Count(y, "  - nom: ") != 2 || !strings.Contains(y, "    numero: 1\n    etat: terminee\n    debut: "+t0.UTC().Format(time.RFC3339)) {
 		t.Fatalf("YAML : %s", y)
+	}
+	// PDF et GPX (D-369) : les mêmes fichiers que l'API.
+	for _, ext := range []string{"pdf", "gpx"} {
+		rec := web.envoyer("GET", "/nautilink/log/"+bateau+"/"+ext, nil)
+		_, api := e.appelBrut("GET", "/bateaux/"+bateau+"/log."+ext, nav, nil)
+		if rec.Code != 200 || rec.Header().Get("Content-Disposition") != `attachment; filename="log-de-nav-petit-pingouin.`+ext+`"` ||
+			(ext == "gpx" && rec.Body.String() != string(api)) {
+			t.Errorf("%s : %d %q", ext, rec.Code, rec.Header().Get("Content-Disposition"))
+		}
+	}
+	if rec := web.envoyer("GET", "/nautilink/log/"+bateau+"/geojson", nil); rec.Code != http.StatusNotFound {
+		t.Errorf("GeoJSON sur le Web : %d", rec.Code)
 	}
 	// Ami qui ne suit que n1.
 	ami := e.compte("ami@exemple.org", "Léa")
