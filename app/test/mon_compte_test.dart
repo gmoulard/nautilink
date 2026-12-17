@@ -87,9 +87,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-weather')));
     await tester.pumpAndSettle();
-    bool choisi(String id) => tester
-        .widget<ListTile>(find.byKey(Key('weather-site-$id')))
-        .selected;
+    bool choisi(String id) =>
+        tester.widget<ListTile>(find.byKey(Key('weather-site-$id'))).selected;
     expect([choisi('m1'), choisi('m2')], [false, true]);
 
     // Adresse refusée : message du serveur, saisie gardée ; puis acceptée.
@@ -274,6 +273,14 @@ void main() {
       'nom': 'Mistral',
       'immatriculation': 'LO 1234',
       'longueurPieds': 27.5,
+      // Voilure par défaut proposée d'office (RG-BAT-01, TODO-6.67).
+      'voiles': [
+        'Grand-voile',
+        'Génois',
+        'Spinnaker symétrique',
+        'Spinnaker asymétrique',
+        'Foc',
+      ],
     });
     expect(serveur.associations['b3'], isNotNull);
     expect(find.widgetWithText(AppBar, 'Mistral'), findsOneWidget);

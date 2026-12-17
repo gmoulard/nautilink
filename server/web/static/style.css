@@ -545,6 +545,7 @@ div.polaire svg { display: block; width: 100%; max-width: 760px; height: auto; m
    un choix ouvert prend toute la largeur. */
 .conduite .rangee.bord form, .conduite .rangee.bord details { margin: 0; min-width: 0; }
 .conduite .rangee.bord form > button.compact { width: 100%; height: 100%; }
+.conduite .rangee.bord .compact { white-space: normal; text-align: center; } /* sous la polaire en direct (TODO-6.68) */
 .conduite .rangee.bord details > summary { list-style: none; text-align: center; }
 .conduite .rangee.bord details:not([open]) > summary { height: 100%; }
 .conduite .rangee.bord details > summary::-webkit-details-marker { display: none; }

@@ -58,6 +58,21 @@ func (e *etatPolaire) appliquer(ev evenementJSON) {
 	}
 }
 
+// voilesOuDefaut : voiles de la fiche du bateau, ou, s'il n'en a aucune,
+// la voilure par défaut dans la langue [l] (RG-BAT-01, TODO-6.67).
+func voilesOuDefaut(l string, v []string) []string {
+	if len(v) > 0 {
+		return v
+	}
+	return []string{
+		enLangue(l, "Grand-voile", "Mainsail", "Vela mayor", "Randa", "Großsegel"),
+		enLangue(l, "Génois", "Genoa", "Génova", "Genoa", "Genua"),
+		enLangue(l, "Spinnaker symétrique", "Symmetric spinnaker", "Spinnaker simétrico", "Spinnaker simmetrico", "Symmetrischer Spinnaker"),
+		enLangue(l, "Spinnaker asymétrique", "Asymmetric spinnaker", "Spinnaker asimétrico", "Spinnaker asimmetrico", "Asymmetrischer Spinnaker"),
+		enLangue(l, "Foc", "Jib", "Foque", "Fiocco", "Fock"),
+	}
+}
+
 func texteVoilure(l string, v []string) string {
 	if len(v) == 0 {
 		return enLangue(l, "aucune voile", "no sail", "ninguna vela", "nessuna vela", "kein Segel")

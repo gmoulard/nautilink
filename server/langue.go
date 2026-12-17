@@ -176,6 +176,8 @@ func fonctionsLangue(l string) template.FuncMap {
 			return template.HTML(echapperTexte.Replace(traduire(l, texte, args...)))
 		},
 		"langue": func() string { return l },
+		// voiles : voiles du bateau ou voilure par défaut (RG-BAT-01).
+		"voiles": func(v []string) []string { return voilesOuDefaut(l, v) },
 		// dateCourte : « 25/12/2026 » (« 25 Dec 2026 »).
 		"dateCourte": func(t time.Time) string { return t.Format(traduire(l, "02/01/2006")) },
 		"nombre":     func(n *float64) string { return nombreDans(l, n) },

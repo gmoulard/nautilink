@@ -150,6 +150,24 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
   };
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Sans voile : voilure par défaut proposée (RG-BAT-01, TODO-6.67),
+    // enregistrée avec la fiche.
+    final c = _champs['voiles']!;
+    if (!_voilesParDefaut) {
+      _voilesParDefaut = true;
+      if (c.text.isEmpty) {
+        c.text = AppLocalizations.of(context).defaultSails
+            .split(',')
+            .join('\n');
+      }
+    }
+  }
+
+  bool _voilesParDefaut = false;
+
+  @override
   void initState() {
     super.initState();
     final v = _valeurs(_bateau);

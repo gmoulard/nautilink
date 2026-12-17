@@ -17,6 +17,15 @@ func TestPolaireWeb(t *testing.T) {
 	nav, bateau, _ := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 	web := e.webConnecte("nav@exemple.org")
 
+	// Sans voile, la fiche propose la voilure par défaut (RG-BAT-01, TODO-6.67).
+	if corps := web.envoyer("GET", "/nautilink/bateaux/"+bateau, nil).Body.String(); !strings.Contains(corps,
+		"Grand-voile\nGénois\nSpinnaker symétrique\nSpinnaker asymétrique\nFoc\n") {
+		t.Errorf("fiche sans voilure par défaut")
+	}
+	if got := voilesOuDefaut("en", nil); strings.Join(got, ",") != "Mainsail,Genoa,Symmetric spinnaker,Asymmetric spinnaker,Jib" {
+		t.Errorf("voilure par défaut en anglais : %v", got)
+	}
+
 	// Voiles de la fiche, une par ligne (RG-BAT-01).
 	if rec := web.envoyer("POST", "/nautilink/bateaux/"+bateau, map[string]string{"nom": "Alizé", "type": "voilier",
 		"voiles": "Grand-voile\r\nGénois\r\n\r\nSpi"}); rec.Code != 303 {
@@ -41,14 +50,23 @@ func TestPolaireWeb(t *testing.T) {
 		t.Fatalf("fréquence au démarrage : %d %v", code, n["frequenceSecondes"])
 	}
 	corps := web.envoyer("GET", page, nil).Body.String()
-	for _, m := range []string{`data-frequence="60"`, `action="/nautilink/navigations/` + id + `/moteur"`, `value="Génois"`,
-		"Vent : Météo-France", `name="frequenceSecondes"`} {
+	for _, m := range []string{`data-frequence="60"`, `name="frequenceSecondes"`} {
 		if !strings.Contains(corps, m) {
 			t.Errorf("écran de navigation sans %q", m)
 		}
 	}
 	if strings.Contains(corps, `class="polaire"`) {
 		t.Error("polaire pendant la navigation")
+	}
+	// Boutons sous « Polaire en direct », plus sur la page (TODO-6.68).
+	if strings.Contains(corps, `/moteur"`) {
+		t.Error("bouton « Moteur » encore sur la page de la navigation")
+	}
+	direct := web.envoyer("GET", page+"/polaire-direct", nil).Body.String()
+	for _, m := range []string{`action="/nautilink/navigations/` + id + `/moteur"`, `value="Génois"`, "Vent : Météo-France"} {
+		if !strings.Contains(direct, m) {
+			t.Errorf("polaire en direct sans %q", m)
+		}
 	}
 
 	// Boutons « Moteur », « Voilure », « Vent » (RG-NAV-53) : au journal.
@@ -57,8 +75,8 @@ func TestPolaireWeb(t *testing.T) {
 		"/voilure": {"voile": "Génois", "autre": "Trinquette"},
 		"/vent":    {"vitesse": "14,5", "direction": "250"},
 	} {
-		if rec := web.envoyer("POST", page+chemin, f); rec.Code != 303 {
-			t.Fatalf("%s : %d %s", chemin, rec.Code, rec.Body.String())
+		if rec := web.envoyer("POST", page+chemin, f); rec.Code != 303 || rec.Header().Get("Location") != page+"/polaire-direct" {
+			t.Fatalf("%s : %d %s %s", chemin, rec.Code, rec.Header().Get("Location"), rec.Body.String())
 		}
 	}
 	if rec := web.envoyer("POST", page+"/vent", map[string]string{"vitesse": "x", "direction": "250"}); rec.Code != 422 {
@@ -66,10 +84,16 @@ func TestPolaireWeb(t *testing.T) {
 	}
 	corps = web.envoyer("GET", page, nil).Body.String()
 	apercuPage(t, "ecran-navigation.html", corps)
-	for _, m := range []string{"Moteur : arrêt → marche", "Voilure : aucune voile → Génois, Trinquette", "Vent : Météo-France → 14,5 nœuds du 250°",
-		"Moteur : marche", "Vent : 14,5 nœuds du 250°"} {
+	for _, m := range []string{"Moteur : arrêt → marche", "Voilure : aucune voile → Génois, Trinquette", "Vent : Météo-France → 14,5 nœuds du 250°"} {
 		if !strings.Contains(corps, m) {
 			t.Errorf("après les boutons, page sans %q", m)
+		}
+	}
+	direct = web.envoyer("GET", page+"/polaire-direct", nil).Body.String()
+	apercuPage(t, "polaire-direct-boutons.html", direct)
+	for _, m := range []string{"Moteur : marche", "Vent : 14,5 nœuds du 250°"} {
+		if !strings.Contains(direct, m) {
+			t.Errorf("après les boutons, polaire en direct sans %q", m)
 		}
 	}
 	// La position du démarrage garde la vitesse et la route du GPS (RG-NAV-51).
