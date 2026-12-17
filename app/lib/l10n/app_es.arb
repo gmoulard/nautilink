@@ -171,6 +171,7 @@
   "demoStationary": "Demostración: simular 2 h sin moverse",
   "sinceStart": "Desde la salida",
   "sendPosition": "Enviar la posición",
+  "positionButton": "Posición",
   "speedCourseButton": "Velocidad y rumbo",
   "speedLabel": "Velocidad",
   "courseLabel": "Rumbo",

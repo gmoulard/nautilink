@@ -461,6 +461,20 @@ const _traitNuit = Color(0xFF7A0000);
 bool estNuit(BuildContext context) =>
     Theme.of(context).scaffoldBackgroundColor == Colors.black;
 
+/// Bleu des boutons « Vitesse & cap » et « Polaire en direct » de l'écran de
+/// navigation (D-387) : le bleu des liens, qui garde le contraste AA avec son
+/// texte en thème clair comme en sombre.
+Color boutonBleu(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? NlColors.accentDark
+    : NlColors.accent;
+
+/// Texte et icône des boutons bleus (D-387).
+Color boutonBleuTexte(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? NlColors.onAccentDark
+    : Colors.white;
+
 /// Couleur des icônes turquoise, rouge en mode nuit.
 Color couleurIcone(BuildContext context) =>
     estNuit(context) ? rougeNuit : NlColors.teal;

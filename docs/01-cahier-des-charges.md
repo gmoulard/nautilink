@@ -101,16 +101,16 @@ Le démarrage est toujours gratuit (RG-ECO-13).
 
 - un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - boutons « Météo », site météo choisi dans « Paramètres » (RG-NAV-45), et « Windy » (RG-NAV-37) ;
-- **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
-- **Vitesse & cap**, à côté de « Envoyer position » : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
-- **NOTE** : note écrite (RG-JRN-02) ;
+- **Position** (« Envoyer position » sur l'Application web) : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
+- **Vitesse & cap**, en bleu, à côté de « Polaire en direct » (RG-NAV-63, D-387) : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
+- **Note**, sur la ligne de « Position », « Photo » et « Vocal » (D-387) : note écrite (RG-JRN-02) ;
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;
 - **SOS - Mayday** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14), puis l'écran « Que faire maintenant » (RG-SOS-24) ;
 - **PAN - Incident** : bouton rouge à côté de « SOS - Mayday », saisie de l'incident ou de l'avarie (RG-JRN-11) ;
 - **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
 - **Mode nuit**, bouton rond avec la lune ou le soleil : fond noir, textes rouges (RG-NAV-46).
-- **Moteur**, **Voilure** et **Vent** : moteur en marche ou à l'arrêt, voiles envoyées, vent réel saisi, pour la polaire (RG-NAV-53) ;
+- **Moteur**, **Voilure** et **Vent**, dans l'écran « Polaire en direct » : moteur en marche ou à l'arrêt, voiles envoyées, vent réel saisi, pour la polaire (RG-NAV-53, D-387) ;
 - **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, personnes alertées, fréquence des positions automatiques, changés en cours de navigation (RG-NAV-42).
 
 Chaque note, photo et note vocale est enregistrée dans le journal et transmise selon les paramètres de la navigation. Aucune carte n'est affichée (RG-NAV-09).

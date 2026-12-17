@@ -10,7 +10,7 @@ import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:nautilink/screens/mode_nuit.dart';
 import 'package:nautilink/screens/navigation_reel.dart';
-import 'package:nautilink/theme.dart' show SosButton, rougeNuit;
+import 'package:nautilink/theme.dart' show NlColors, SosButton, rougeNuit;
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/stockage_session.dart';
@@ -197,7 +197,7 @@ void main() {
   );
 
   testWidgets(
-    'remarques du 2026-11-26 : E-mail et SMS par personne, chronomètres, météo, « Envoyer position », mémo en pied de page (Q-102)',
+    'remarques du 2026-11-26 : E-mail et SMS par personne, chronomètres, météo, « Position », mémo en pied de page (Q-102)',
     (tester) async {
       await connecter(tester);
       // Mémo sécurité en mer sous le SOS et en pied de page de l'accueil.
@@ -246,7 +246,7 @@ void main() {
         isEmpty,
       );
       // Écran de navigation : un seul chronomètre (D-229), dernier envoi et
-      // prochain prévu, météo, « Envoyer position ».
+      // prochain prévu, météo, « Position ».
       expect(find.text('Depuis le début'), findsOneWidget);
       expect(find.text('Depuis le dernier envoi position'), findsNothing);
       expect(
@@ -270,26 +270,52 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
-      // RG-NAV-61, RG-NAV-62 : import d'un fichier météo ; sans fichier,
-      // pas de ligne « Vent prévu (GRIB) ».
-      expect(find.byKey(const Key('nav-meteo-importer')), findsOneWidget);
+      // RG-NAV-61, D-387 : plus d'import sur cet écran ; sans fichier, ni
+      // liste des fichiers météo ni ligne « Vent prévu (GRIB) » (RG-NAV-62).
+      expect(find.byKey(const Key('nav-meteo-importer')), findsNothing);
+      expect(find.byKey(const Key('meteo-aucun')), findsNothing);
       expect(find.byKey(const Key('vent-grib')), findsNothing);
-      // RG-NAV-63 : « Polaire en direct » à côté de « Vitesse & cap ».
+      // D-387 : « Polaire en direct » à côté de « Vitesse & cap », tous deux
+      // en bleu ; « Position » en turquoise, comme « Note ».
       expect(find.byKey(const Key('polaire-direct-ouvrir')), findsOneWidget);
+      Color? fond(String cle) => tester
+          .widget<FilledButton>(
+            find.descendant(
+              of: find.byKey(Key(cle)),
+              matching: find.byType(FilledButton),
+            ),
+          )
+          .style
+          ?.backgroundColor
+          ?.resolve({});
+      expect(fond('vitesse-cap'), NlColors.accent);
+      expect(fond('polaire-direct-ouvrir'), NlColors.accent);
+      expect(fond('send-position'), isNot(NlColors.accent));
+      expect(
+        tester.getTopLeft(find.byKey(const Key('vitesse-cap'))).dy,
+        tester.getTopLeft(find.byKey(const Key('polaire-direct-ouvrir'))).dy,
+      );
+      for (final t in ['Note', 'Photo', 'Vocal']) {
+        expect(
+          tester.getTopLeft(find.byKey(const Key('send-position'))).dy,
+          tester
+              .getTopLeft(
+                find.ancestor(
+                  of: find.text(t),
+                  matching: find.byType(BoutonCompact),
+                ),
+              )
+              .dy,
+        );
+      }
       // D-248, D-338 : « Météo » et « Windy » côte à côte.
       expect(find.text('Météo'), findsOneWidget);
-      // « Météo-France » seulement sous « Vent », vent de la prévision
-      // (RG-NAV-53, D-372).
-      expect(find.text('Météo-France'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('bord-vent')),
-          matching: find.text('Météo-France'),
-        ),
-        findsOneWidget,
-      );
+      // D-387 : « Moteur », « Voilure », « Vent » sont dans « Polaire en
+      // direct », plus sur l'écran de navigation.
+      expect(find.byKey(const Key('bord-vent')), findsNothing);
+      expect(find.byKey(const Key('bord-moteur')), findsNothing);
       expect(find.text('Windy'), findsOneWidget);
-      expect(find.text('Envoyer position'), findsOneWidget);
+      expect(find.text('Position'), findsOneWidget);
       // D-241 : « SOS - Mayday » sans l'icône qui répétait « SOS » ; « Note »
       // écrit comme « Photo » et « Vocal ».
       expect(
@@ -505,7 +531,7 @@ void main() {
         'notesVocales': true,
       };
       await naviguer(tester);
-      await toucher(tester, 'Envoyer position');
+      await toucher(tester, 'Position');
       expect(find.text('Position envoyée'), findsWidgets);
       expect(find.text('Serveur : envoyé'), findsOneWidget);
       // RG-SMS-03 : SMS ordinaire prérempli, aux amis de la navigation.
@@ -863,7 +889,7 @@ void main() {
       await attendre(tester);
       expect(find.byKey(const Key('voyage-name')), findsOneWidget);
       expect(find.text('Alizé — Houat'), findsOneWidget);
-      expect(find.text('Envoyer position'), findsOneWidget);
+      expect(find.text('Position'), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsOneWidget);
       expect(serveur.elements.where((e) => e.$1 == 'rejoindre'), isEmpty);
     },
@@ -885,7 +911,7 @@ void main() {
       expect(rejoindre.$2, 'n1');
       expect((rejoindre.$3 as Map)['appareilId'], isNotEmpty);
       // Une position manuelle part pour la navigation rejointe.
-      await toucher(tester, 'Envoyer position');
+      await toucher(tester, 'Position');
       await attendre(tester);
       expect(
         serveur.elements.where(
@@ -918,7 +944,7 @@ void main() {
       expect(find.text('Terminer la navigation'), findsNothing);
       final rejoindre = serveur.elements.firstWhere((e) => e.$1 == 'rejoindre');
       expect(rejoindre.$2, 'n1');
-      await toucher(tester, 'Envoyer position');
+      await toucher(tester, 'Position');
       await attendre(tester);
       expect(
         serveur.elements.where(
@@ -1119,7 +1145,7 @@ void main() {
     await naviguer(tester);
     await toucher(tester, 'Météo');
     expect(ouverts, [Uri.parse('https://meteofrance.com/meteo-marine')]);
-    expect(find.text('Envoyer position'), findsOneWidget);
+    expect(find.text('Position'), findsOneWidget);
     expect(
       serveur.adresses
           .lastWhere((u) => u.path.endsWith('/v1/sites-meteo'))
@@ -1172,7 +1198,7 @@ void main() {
       for (final b in [
         'Météo',
         'Windy',
-        'Envoyer position',
+        'Position',
         'Vitesse & cap',
         'Polaire en direct',
         'Note',
@@ -1244,7 +1270,7 @@ void main() {
           contains("vent d'ouest 12 nœuds, mer peu agitée (Météo-France)"),
         ),
       );
-      await toucher(tester, 'Envoyer position');
+      await toucher(tester, 'Position');
       expect(
         find.text('SMS : envoyé automatiquement à 1 destinataire'),
         findsOneWidget,

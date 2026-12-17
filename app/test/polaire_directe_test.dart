@@ -169,6 +169,8 @@ void main() {
           isNotNull,
         );
         expect(find.byKey(const Key('polaire-direct-lissage')), findsNothing);
+        // D-387 : pas de « Moteur » sur une navigation terminée.
+        expect(find.byKey(const Key('bord-moteur')), findsNothing);
         expect(allume, [true]);
         await tester.pumpWidget(const SizedBox());
         expect(allume, [true, false]);
@@ -205,6 +207,10 @@ void main() {
         );
         await tester.pump();
         expect(find.byKey(const Key('polaire-direct-vide')), findsOneWidget);
+        // D-387 : « Moteur », « Voilure », « Vent » dans cet écran.
+        for (final k in ['bord-moteur', 'bord-voilure', 'bord-vent']) {
+          expect(find.byKey(Key(k)), findsOneWidget);
+        }
 
         // 6 nœuds au 090 : vent du 250 reçu à tribord, à 160°.
         for (var s = 0; s < 6; s++) {

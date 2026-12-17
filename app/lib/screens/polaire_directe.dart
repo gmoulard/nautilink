@@ -11,6 +11,7 @@ import '../reel/depot_reel.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/polaire_calcul.dart';
 import '../theme.dart' show estNuit, rougeNuit;
+import 'bord.dart';
 import 'mode_nuit.dart';
 import 'polaire.dart';
 import 'vitesse_cap.dart';
@@ -340,6 +341,20 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                 trainee: trainee,
                 moment: moment == null ? null : trace(moment),
                 horloge: fmtTime(t),
+              ),
+            // D-387 : « Moteur », « Voilure », « Vent » (RG-NAV-53), sous la
+            // polaire, pour le navigateur de la navigation en cours.
+            if (e.enCours)
+              ListenableBuilder(
+                listenable: depot.conduite,
+                builder: (context, _) => switch (depot.conduite.enCours) {
+                  final n? when n.id == e.navigationId && !n.rejointe =>
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: BoutonsBord(depot: depot, n: n),
+                    ),
+                  _ => const SizedBox.shrink(),
+                },
               ),
             const SizedBox(height: 8),
             FilledButton.icon(

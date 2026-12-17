@@ -548,6 +548,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sendPosition => 'Enviar la posición';
 
   @override
+  String get positionButton => 'Posición';
+
+  @override
   String get speedCourseButton => 'Velocidad y rumbo';
 
   @override

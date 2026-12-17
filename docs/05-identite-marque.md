@@ -203,7 +203,7 @@ Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautil
 | Non choisi (autres entrées d'un menu, choix non sélectionné) | turquoise clair `#D9F2F3`, texte bleu marine `#0B2A55` | `#3B428F`, texte blanc | 12,2:1 ; 8,9:1 |
 | SOS (« SOS - Mayday »), incident (« PAN - Incident ») et détresse (« Copier le message » du MAYDAY) ; suppressions (« Supprimer le compte »…) | rouge `#D94343` ; sur turquoise clair, texte rouge foncé `#B3261E` | `#E35D5D` ; texte `#FFB4AB` | — ; 5,6:1 ; 5,4:1 |
 
-Le bleu des liens `#1565C0` (sombre `#8FC8FF`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte).
+Le bleu des liens `#1565C0` (sombre `#8FC8FF`, texte `#08172A`) ne sert qu'aux liens, et sur l'écran de navigation de l'application mobile aux boutons « Vitesse & cap » et « Polaire en direct », texte blanc ([D-387](07-decisions.md#d-387)). Contrastes au niveau AA (au moins 4,5:1 pour le texte).
 
 **Thème clair du 2026-12-05 annulé** ([D-243](07-decisions.md#d-243)) : la palette bleue de [D-232](07-decisions.md#d-232) (fond `#60BDFB`, cartes `#AAE8FD`, boutons `#343A89` et `#4F57C9`, liens `#004FA8`, filets `#C2E4FF`), le texte blanc du bandeau, le texte à 95 %, les boutons moins hauts et les icônes du menu ⋮ sont retirés de l'application mobile, de l'Application web, de l'espace administrateur et du site vitrine : thème clair de la 0.5.23, ci-dessus. Application mobile : texte à 92 %, boutons de 50 px (action) et 48 px (non choisi), menu ⋮ sans icônes ([D-178](07-decisions.md#d-178)). Le thème sombre de [D-235](07-decisions.md#d-235) reste.
 

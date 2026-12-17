@@ -25,7 +25,6 @@ import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'fichiers_meteo.dart';
 import 'home.dart';
-import 'bord.dart';
 import 'mode_nuit.dart';
 import 'navigation.dart';
 import 'suivi_reel.dart';
@@ -1266,29 +1265,16 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     final c = depot.conduite;
     final medias = depot.medias;
     return [
+      // D-387 : « Vitesse & cap » (RG-NAV-44) et « Polaire en direct »
+      // (RG-NAV-63) sur une ligne, en bleu.
       Row(
         children: [
-          Expanded(
-            child: BoutonCompact(
-              key: const Key('send-position'),
-              icon: Icons.my_location,
-              label: l.sendPosition,
-              onPressed: envoi
-                  ? null
-                  : () => _envoyer(
-                      l.positionSent,
-                      'position_manuelle',
-                      c.positionManuelle,
-                    ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // RG-NAV-44 : vitesse et route en direct, mode nuit.
           Expanded(
             child: BoutonCompact(
               key: const Key('vitesse-cap'),
               icon: Icons.speed,
               label: l.speedCourseButton,
+              bleu: true,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => VitesseCapScreen(
@@ -1301,33 +1287,46 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               ),
             ),
           ),
+          if (c.enCours case final n?) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: BoutonCompact(
+                key: const Key('polaire-direct-ouvrir'),
+                icon: Icons.track_changes,
+                label: l.livePolar,
+                bleu: true,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        PolaireDirecteScreen(depot: depot, navigationId: n.id),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
-      // RG-NAV-63 : polaire en direct, traînée, rejeu ; sur sa ligne, sous
-      // « Vitesse & cap » : trois boutons côte à côte rapetisseraient le
-      // texte de tous (D-339).
-      if (c.enCours case final n?) ...[
-        const SizedBox(height: 12),
-        BoutonCompact(
-          key: const Key('polaire-direct-ouvrir'),
-          icon: Icons.track_changes,
-          label: l.livePolar,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) =>
-                  PolaireDirecteScreen(depot: depot, navigationId: n.id),
-            ),
-          ),
-        ),
-      ],
-      // « Moteur », « Voilure », « Vent » (RG-NAV-53) : navigateur seulement.
-      if (c.enCours case final n? when !n.rejointe) ...[
-        const SizedBox(height: 12),
-        BoutonsBord(depot: depot, n: n),
-      ],
+      // D-387 : « Position », « Note », « Photo », « Vocal » sur une ligne ;
+      // « Moteur », « Voilure », « Vent » (RG-NAV-53) sont dans « Polaire en
+      // direct ».
       const SizedBox(height: 12),
       Row(
         children: [
+          Expanded(
+            child: BoutonCompact(
+              key: const Key('send-position'),
+              icon: Icons.my_location,
+              label: l.positionButton,
+              onPressed: envoi
+                  ? null
+                  : () => _envoyer(
+                      l.positionSent,
+                      'position_manuelle',
+                      c.positionManuelle,
+                    ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: BoutonCompact(
               icon: Icons.edit_note,
@@ -1540,20 +1539,14 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             lon: p.longitude,
                             heure: maintenant,
                           ),
-                        // RG-NAV-61 : import depuis l'écran de navigation.
+                        // RG-NAV-61, D-387 : fichiers météo du bateau, en
+                        // lecture seule ; l'import est dans le log de nav.
                         if (!n.rejointe)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton.icon(
-                              key: const Key('nav-meteo-importer'),
-                              onPressed: () => importerFichierMeteo(
-                                context,
-                                depot,
-                                n.bateauId,
-                              ),
-                              icon: const Icon(Icons.upload_file),
-                              label: Text(l.importWeatherFile),
-                            ),
+                          FichiersMeteoBateau(
+                            key: const Key('nav-meteo-fichiers'),
+                            depot: depot,
+                            bateauId: n.bateauId,
+                            lectureSeule: true,
                           ),
                         // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
                         ListenableBuilder(
@@ -1788,28 +1781,26 @@ class _PoliceCommune extends StatelessWidget {
     builder: (context, contraintes) {
       final l = AppLocalizations.of(context);
       final largeur = contraintes.maxWidth - 32; // marges de la liste
-      final deux = (largeur - 12) / 2 - 12, trois = (largeur - 16) / 3 - 12;
+      final deux = (largeur - 12) / 2 - 12, quatre = (largeur - 24) / 4 - 12;
       return TaillePoliceBoutons(
         taille: TaillePoliceBoutons.calculer(context, [
           for (final t in [
             l.weatherButton,
             l.weatherWindy,
-            l.sendPosition,
             l.speedCourseButton,
+            l.livePolar,
             l.panButton,
             l.sosButton,
           ])
             (t, deux),
+          // D-387 : « Position », « Note », « Photo », « Vocal ».
           for (final t in [
+            l.positionButton,
             l.noteButton,
             l.photoButton,
             l.voiceButton,
-            // « Moteur », « Voilure », « Vent » (RG-NAV-53).
-            l.engine,
-            l.sails,
-            l.wind,
           ])
-            (t, trois),
+            (t, quatre),
           // Icône, espace et marges du bouton en pleine largeur.
           (l.endVoyage, largeur - 80),
         ]),
@@ -1828,14 +1819,23 @@ class BoutonCompact extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.bleu = false,
   });
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
 
+  /// Bleu des écrans de mesure, « Vitesse & cap » et « Polaire en direct »
+  /// (D-387) ; le mode nuit garde ses couleurs (RG-NAV-46).
+  final bool bleu;
+
   @override
   Widget build(BuildContext context) => FilledButton(
     style: FilledButton.styleFrom(
+      backgroundColor: bleu && !estNuit(context) ? boutonBleu(context) : null,
+      foregroundColor: bleu && !estNuit(context)
+          ? boutonBleuTexte(context)
+          : null,
       minimumSize: const Size.fromHeight(64),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),

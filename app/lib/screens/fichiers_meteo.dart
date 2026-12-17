@@ -56,9 +56,14 @@ class FichiersMeteoBateau extends StatefulWidget {
     super.key,
     required this.depot,
     required this.bateauId,
+    this.lectureSeule = false,
   });
   final DepotReel depot;
   final String bateauId;
+
+  /// Écran de navigation (D-387) : la liste seule, sans aide, sans
+  /// « Supprimer » ni « Importer un fichier météo », rien sans fichier.
+  final bool lectureSeule;
 
   @override
   State<FichiersMeteoBateau> createState() => _FichiersMeteoBateauState();
@@ -92,14 +97,18 @@ class _FichiersMeteoBateauState extends State<FichiersMeteoBateau> {
       listenable: widget.depot.meteo,
       builder: (context, _) {
         final fichiers = widget.depot.meteo.du(widget.bateauId);
+        final lecture = widget.lectureSeule;
+        if (lecture && fichiers.isEmpty) return const SizedBox.shrink();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l.weatherFilesHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
+            if (!lecture) ...[
+              Text(
+                l.weatherFilesHelp,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+            ],
             if (fichiers.isEmpty)
               Text(l.noWeatherFile, key: const Key('meteo-aucun'))
             else
@@ -121,20 +130,27 @@ class _FichiersMeteoBateauState extends State<FichiersMeteoBateau> {
                       if (!f.envoye) l.weatherFileWaiting,
                     ].join('\n'),
                   ),
-                  trailing: TextButton(
-                    key: Key('meteo-supprimer-${f.id}'),
-                    onPressed: () => _supprimer(f),
-                    child: Text(l.weatherFileDelete),
-                  ),
+                  trailing: lecture
+                      ? null
+                      : TextButton(
+                          key: Key('meteo-supprimer-${f.id}'),
+                          onPressed: () => _supprimer(f),
+                          child: Text(l.weatherFileDelete),
+                        ),
                 ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              key: const Key('meteo-importer'),
-              onPressed: () =>
-                  importerFichierMeteo(context, widget.depot, widget.bateauId),
-              icon: const Icon(Icons.upload_file),
-              label: Text(l.importWeatherFile),
-            ),
+            if (!lecture) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('meteo-importer'),
+                onPressed: () => importerFichierMeteo(
+                  context,
+                  widget.depot,
+                  widget.bateauId,
+                ),
+                icon: const Icon(Icons.upload_file),
+                label: Text(l.importWeatherFile),
+              ),
+            ],
           ],
         );
       },

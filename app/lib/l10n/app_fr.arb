@@ -181,6 +181,7 @@
   "demoStationary": "Démo : simuler 2 h sans bouger",
   "sinceStart": "Depuis le début",
   "sendPosition": "Envoyer position",
+  "positionButton": "Position",
   "speedCourseButton": "Vitesse & cap",
   "speedLabel": "Vitesse",
   "courseLabel": "Route",

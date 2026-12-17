@@ -545,6 +545,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendPosition => 'Send position';
 
   @override
+  String get positionButton => 'Position';
+
+  @override
   String get speedCourseButton => 'Speed & course';
 
   @override

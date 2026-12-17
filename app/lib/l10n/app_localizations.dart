@@ -1064,6 +1064,12 @@ abstract class AppLocalizations {
   /// **'Envoyer position'**
   String get sendPosition;
 
+  /// No description provided for @positionButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position'**
+  String get positionButton;
+
   /// No description provided for @speedCourseButton.
   ///
   /// In fr, this message translates to:
