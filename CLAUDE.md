@@ -66,6 +66,11 @@ Un écart entre documents est un défaut : le signaler et le corriger, ne pas ch
 - Noms de fichiers : minuscules, sans accents ni espaces, préfixe numérique pour l'ordre de lecture ; exception : `TODO.md`, `Todo-done.md` et `Todo-ithem-for-todo.md`, noms imposés par le skill `todo`, rangés dans `docs/todo/`.
 - Markdown GitHub ; schémas en Mermaid.
 
+## Boutons de l'interface
+
+- **Même organisation des boutons** sur l'Application web et sur les applications mobiles (Android, iPhone) : mêmes boutons, même ordre, mêmes regroupements, au même endroit. Toute modification d'un côté se fait aussi de l'autre (demande de l'utilisateur du 2026-12-17, TODO-6.69).
+- **Boutons d'une même ligne : même largeur**, sur le Web comme sur mobile.
+
 ## Feuille de route
 
 Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Mettre le TODO à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.

@@ -899,6 +899,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : un bateau sans voile propose ces cinq voiles (Web, application mobile, serveur) ; textes dans les cinq langues ; règle et décision écrites ; essais Go et Flutter.
 - [ ] **TODO-6.68**: Boutons « Moteur », « Voilure » et « Vent » déplacés de la page de la navigation en cours vers la fenêtre « Polaire en direct » de l'Application web (`server/web/polaire-direct.html`, [RG-NAV-53](../02-regles-metier.md#rg-nav-53), [RG-NAV-63](../02-regles-metier.md#rg-nav-63), comme sur l'application mobile, [D-387](../07-decisions.md#d-387)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
   - Critères d'acceptation : les trois boutons sous la polaire en direct, pour le navigateur seulement, plus sur la page de la navigation ; règle mise à jour ; essais Go ; page regardée dans un vrai navigateur.
+- [ ] **TODO-6.69**: Boutons identiques entre l'Application web et les applications mobiles : même organisation (mêmes boutons, ordre, regroupements, place) et, sur une même ligne, même largeur pour tous les boutons ; règle et décision à écrire, écrans existants à relever et à aligner. Demande de l'utilisateur du 2026-12-17, déjà dans `CLAUDE.md` (« Boutons de l'interface »). Dépend de : aucune.
+  - Critères d'acceptation : règle `RG-…` et `D-nn` écrites ; liste des écarts Web / mobile relevés et corrigés ; largeurs égales par ligne (CSS et Flutter) ; essais Go et Flutter ; pages et écrans regardés.
 
 ## 7. Étape 4 — Administration
 
