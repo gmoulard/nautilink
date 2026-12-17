@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"math"
 	"math/rand"
 	"os"
@@ -115,7 +116,7 @@ func TestSvgPolaire(t *testing.T) {
 	pts := pointsSimules(1)
 	o := optionsPolaire{}
 	s := svgPolaire(calculerPolaire(pts, o), o, textesEssai)
-	for _, attendu := range []string{"<svg", "Vent réel", "Bon plein 55°", "Tribord amures", "12 nds", `class="courbe"`} {
+	for _, attendu := range []string{"<svg", "Vent réel", "Bon plein 55°", "Tribord amures", "12 nds", `stroke-linejoin="round"`} {
 		if !strings.Contains(s, attendu) {
 			t.Errorf("SVG sans %q", attendu)
 		}
@@ -156,4 +157,30 @@ func simuler(graine int64, n int, ventMin, etendue float64) []pointPolaire {
 		pts = append(pts, pointPolaire{Angle: angle, Tribord: r.Intn(2) == 0, Vent: vent, Vitesse: math.Max(0, cible*(0.8+0.25*r.Float64()))})
 	}
 	return pts
+}
+
+// TestPolairePDF : section « Polaire des vitesses » du PDF du log de nav
+// (RG-NAV-52, D-371) ; aperçu avec POLAIRE_APERCU=<dossier>.
+func TestPolairePDF(t *testing.T) {
+	for _, pts := range [][]pointPolaire{nil, pointsSimules(1)} {
+		doc := nouveauPDF(nil)
+		polairePDF(doc, pts)
+		b := doc.octets()
+		if !bytes.HasPrefix(b, []byte("%PDF-")) {
+			t.Fatalf("pas un PDF : %.20q", b)
+		}
+		if pts != nil {
+			if dossier := os.Getenv("POLAIRE_APERCU"); dossier != "" {
+				if err := os.WriteFile(dossier+"/polaire.pdf", b, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	if c := rgb("#257de0"); c != [3]int{37, 125, 224} {
+		t.Errorf("rgb : %v", c)
+	}
+	if l := lisser([][2]float64{{0, 0}, {10, 0}, {20, 10}}); len(l) != 17 || l[16] != [2]float64{20, 10} {
+		t.Errorf("lisser : %d %v", len(l), l[len(l)-1])
+	}
 }

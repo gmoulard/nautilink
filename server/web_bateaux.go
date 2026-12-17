@@ -15,7 +15,7 @@ type donneesBateaux struct {
 
 var formulaireFiche = map[string]string{"nom": "texte", "type": "texte", "immatriculation": "texte",
 	"portAttache": "texte", "moteur": "texte", "autonomie": "texte", "longueurPieds": "nombre", "largeurMetres": "nombre",
-	"capaciteCarburantLitres": "nombre", "vitesseNoeuds": "nombre", "tirantEauMetres": "nombre"}
+	"capaciteCarburantLitres": "nombre", "vitesseNoeuds": "nombre", "tirantEauMetres": "nombre", "voiles": "lignes"}
 
 // ficheSaisie : fiche telle que saisie, pour la réafficher après une erreur.
 func ficheSaisie(r *http.Request, b bateauJSON) bateauJSON {

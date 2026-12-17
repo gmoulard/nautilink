@@ -26,4 +26,8 @@
   <div><label for="tirantEauMetres">{{t "Tirant d'eau (m)"}}</label>
   <input id="tirantEauMetres" name="tirantEauMetres" type="text" inputmode="decimal" value="{{nombre .TirantEauMetres}}"></div>
   </div>
+  <label for="voiles">{{t "Voiles (une par ligne)"}}</label>
+  <textarea id="voiles" name="voiles" rows="4" maxlength="900" placeholder="{{t "Grand-voile, génois, spi…"}}">{{range .Voiles}}{{.}}
+{{end}}</textarea>
+  <p class="aide">{{t "Elles servent au bouton « Voilure » pendant la navigation et à la polaire des vitesses."}}</p>
 {{end}}

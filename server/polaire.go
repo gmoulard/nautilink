@@ -272,12 +272,13 @@ func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
 		rayon            = 230.0
 	)
 	var b strings.Builder
-	fmt.Fprintf(&b, `<svg class="polaire" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" role="img" aria-label="%s">`, largeur, hauteur, echapperXML(t.VentReel))
-	b.WriteString(`<style>.polaire text{font:12px Inter,Arial,sans-serif;fill:#0E2A47}.polaire .sec{fill:#5b6b7a}.polaire .grille{stroke:#d6e6f2;fill:none;stroke-width:1}.polaire .allure{stroke:#b8cadb;stroke-width:1}.polaire .courbe{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>`)
+	// Attributs de présentation plutôt qu'une feuille de style : la page
+	// n'accepte pas de style dans le document (Content-Security-Policy).
+	fmt.Fprintf(&b, `<svg class="polaire" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" role="img" aria-label="%s" font-family="Inter, Arial, sans-serif" font-size="12" fill="#0E2A47">`, largeur, hauteur, echapperXML(t.VentReel))
 	fmt.Fprintf(&b, `<rect width="%g" height="%g" fill="#ffffff"/>`, largeur, hauteur)
 	max := p.maximum()
 	if max <= 0 {
-		fmt.Fprintf(&b, `<circle class="grille" cx="%g" cy="%g" r="%g"/><text x="%g" y="%g" text-anchor="middle" class="sec">%s</text></svg>`, cx, cy, rayon, cx, cy, echapperXML(t.Vide))
+		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%g"/><text x="%g" y="%g" text-anchor="middle" fill="#5b6b7a">%s</text></svg>`, cx, cy, rayon, cx, cy, echapperXML(t.Vide))
 		return b.String()
 	}
 	pas := pasGraduation(max, p.Pourcentage)
@@ -293,14 +294,14 @@ func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
 	}
 	// Cercles de vitesse gradués.
 	for v := pas; v <= echelle+1e-9; v += pas {
-		fmt.Fprintf(&b, `<circle class="grille" cx="%g" cy="%g" r="%.1f"/>`, cx, cy, r(v))
-		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" class="sec" text-anchor="middle">%s</text>`, cx, cy-r(v)-3, graduationPolaire(v, p.Pourcentage, t.Unite))
+		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%.1f"/>`, cx, cy, r(v))
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" fill="#5b6b7a" text-anchor="middle">%s</text>`, cx, cy-r(v)-3, graduationPolaire(v, p.Pourcentage, t.Unite))
 	}
 	// Rayons des allures, des deux côtés ; noms du côté tribord.
 	for i, a := range anglesAllures {
 		for _, tri := range []bool{true, false} {
 			x, y := xy(a, echelle, tri)
-			fmt.Fprintf(&b, `<line class="allure" x1="%g" y1="%g" x2="%.1f" y2="%.1f"/>`, cx, cy, x, y)
+			fmt.Fprintf(&b, `<line stroke="#b8cadb" x1="%g" y1="%g" x2="%.1f" y2="%.1f"/>`, cx, cy, x, y)
 		}
 		if a == 45 || a == 180 { // trop proches de leurs voisins, ou en bas
 			continue
@@ -310,12 +311,12 @@ func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
 		if a > 175 {
 			ancre = "middle"
 		}
-		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" class="sec">%s %g°</text>`, x, y+4, ancre, echapperXML(t.Allures[i]), a)
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" fill="#5b6b7a">%s %g°</text>`, x, y+4, ancre, echapperXML(t.Allures[i]), a)
 	}
 	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" font-weight="600">▼ %s</text>`, cx, cy-rayon-28, echapperXML(t.VentReel))
-	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" class="sec">%s</text>`, cx, cy+rayon+24, echapperXML(t.VentArriere))
-	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="end" class="sec">%s</text>`, largeur-12, 20.0, echapperXML(t.Tribord)+" →")
-	fmt.Fprintf(&b, `<text x="12" y="20" class="sec">← %s</text>`, echapperXML(t.Babord))
+	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" fill="#5b6b7a">%s</text>`, cx, cy+rayon+24, echapperXML(t.VentArriere))
+	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="end" fill="#5b6b7a">%s</text>`, largeur-12, 20.0, echapperXML(t.Tribord)+" →")
+	fmt.Fprintf(&b, `<text x="12" y="20" fill="#5b6b7a">← %s</text>`, echapperXML(t.Babord))
 	// Courbes : une par force, coupée là où les cases manquent, lissée.
 	for rang, c := range p.Courbes {
 		coul := couleurForce(c.Force, rang, o.ForcesNavigation)
@@ -331,7 +332,7 @@ func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
 					x, y := xy(float64(k*largeurCase+largeurCase/2), vals[k], tri)
 					pts[i] = [2]float64{x, y}
 				}
-				fmt.Fprintf(&b, `<path class="courbe" stroke="%s" d="%s"><title>%s</title></path>`, coul, cheminLisse(pts), titre)
+				fmt.Fprintf(&b, `<path fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="%s" d="%s"><title>%s</title></path>`, coul, cheminLisse(pts), titre)
 				for i, k := range morceau {
 					fmt.Fprintf(&b, `<circle cx="%.1f" cy="%.1f" r="4" fill="%s" stroke="#ffffff" stroke-width="2"><title>%s, %d°–%d° : %s</title></circle>`,
 						pts[i][0], pts[i][1], coul, titre, k*largeurCase, (k+1)*largeurCase, valeurTexte(vals[k], p.Pourcentage, t.Unite))

@@ -523,3 +523,23 @@ html.nuit .erreur, html.nuit .erreur a { background: #000000; color: #E00000; }
 html.nuit svg.carte, html.nuit .choix-carte-vue, html.nuit main img, html.nuit header img, html.nuit footer img {
   filter: grayscale(1) brightness(.45) sepia(1) hue-rotate(-50deg) saturate(8) brightness(.5); }
 html.nuit footer a { color: #E00000; }
+
+/* Polaire des vitesses (RG-NAV-52, D-372) */
+ul.log[hidden] + details.polaire-log { display: none; }
+details.polaire-log { margin: 8px 0 0; }
+details.polaire-log summary { cursor: pointer; color: var(--action, #0E6BA8); padding: 6px 0; }
+iframe.cadre-polaire { display: block; width: 100%; height: 820px; border: 1px solid var(--filet); border-radius: 16px; background: var(--surface); }
+body.cadre-polaire { margin: 0; padding: 12px; background: var(--surface); }
+form.choix-polaire { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 0 0 8px; }
+form.choix-polaire label { display: flex; flex-direction: column; gap: 2px; }
+div.polaire svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
+/* « Moteur », « Voilure », « Vent » (RG-NAV-53) : trois boutons égaux ;
+   un choix ouvert prend toute la largeur. */
+.conduite .rangee.bord form, .conduite .rangee.bord details { margin: 0; min-width: 0; }
+.conduite .rangee.bord form > button.compact { width: 100%; height: 100%; }
+.conduite .rangee.bord details > summary { list-style: none; text-align: center; }
+.conduite .rangee.bord details:not([open]) > summary { height: 100%; }
+.conduite .rangee.bord details > summary::-webkit-details-marker { display: none; }
+.conduite .rangee.bord details[open] { grid-column: 1 / -1; }
+.conduite .rangee.bord details form { display: flex; flex-direction: column; gap: 6px; padding: 10px 4px; }
+.conduite button.compact.actif { box-shadow: inset 0 0 0 3px var(--sur-action); }

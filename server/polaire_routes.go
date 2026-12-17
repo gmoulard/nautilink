@@ -147,21 +147,4 @@ func (a *app) routesPolaire(mux *http.ServeMux, v, c string) {
 		envoyerFichierCompte(w, fichierPolaire(n.nom), typePolaire, []byte(textePolaireRoutage(pts)))
 		return nil
 	}))
-	// Application web : export « Polaire » du log de nav et d'une navigation.
-	mux.HandleFunc("GET "+c+"/log/{bateau}/polaire", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		pts, nom, err := a.polaireBateau(r.Context(), s.utilisateur, r.PathValue("bateau"))
-		if err != nil {
-			return err
-		}
-		envoyerFichierCompte(w, fichierPolaire(nom), typePolaire, []byte(textePolaireRoutage(pts)))
-		return nil
-	}))
-	mux.HandleFunc("GET "+c+"/navigations/{id}/polaire", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		pts, n, err := a.polaireNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
-		if err != nil {
-			return err
-		}
-		envoyerFichierCompte(w, fichierPolaire(n.nom), typePolaire, []byte(textePolaireRoutage(pts)))
-		return nil
-	}))
 }

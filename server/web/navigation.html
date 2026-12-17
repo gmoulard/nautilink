@@ -9,13 +9,17 @@
 </nav>{{end}}{{end}}
 {{if .Public}}<p class="aide suivi">{{t "Navigation de %s, en lecture seule. Cette page publique s'ouvre sans compte avec son lien." .N.Navigateur.Nom}}</p>
 {{else if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
-{{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/gpx" download>{{t "Exporter en GPX"}}</a></p>{{end}}{{end}}
+{{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/gpx" download>{{t "Exporter en GPX"}}</a>{{if not .Public}} <a class="bouton" href="{{$.Base}}{{.Liens}}/polaire.pol" download>{{t "Exporter la polaire"}}</a>{{end}}</p>{{end}}{{end}}
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
 {{if not .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
 {{template "navigation-haut" $}}
 </div>{{end}}
+{{with .Polaire}}<section class="carte" id="polaire" aria-labelledby="titre-polaire">
+<h2 id="titre-polaire">{{t "Polaire de la navigation"}}</h2>
+{{template "polaire-bloc" .}}
+</section>{{end}}
 {{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">{{t "La page se met à jour toute seule pendant la navigation."}}</p>
 <noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
 
@@ -31,14 +35,34 @@
   <strong id="chrono-valeur" aria-live="off">00:00:00</strong>
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
-<p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceMinutes}}">{{t "Dernier envoi"}} <span data-dernier-heure>{{.L.HeureD}}</span><span data-prochain hidden>, {{t "prochain prévu"}} <span data-prochain-heure></span></span></p>
+<p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Dernier envoi"}} <span data-dernier-heure>{{.L.HeureD}}</span><span data-prochain hidden>, {{t "prochain prévu"}} <span data-prochain-heure></span></span></p>
 <p class="infos-nav">{{t "Distance parcourue"}} : {{.L.Distance}}</p>
 <div class="rangee">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
 </div>
+{{with .Bord}}{{/* « Moteur », « Voilure », « Vent » (RG-NAV-53, D-372) */}}
+<div class="rangee trois bord">
+  <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/moteur"><input type="hidden" name="moteur" value="{{if .Moteur}}arret{{else}}marche{{end}}">
+    <button class="compact{{if .Moteur}} actif{{end}}" type="submit" aria-pressed="{{if .Moteur}}true{{else}}false{{end}}">{{t "Moteur"}} : {{.TexteMoteur}}</button></form>
+  <details class="bord-choix"><summary class="bouton compact">{{t "Voilure"}} : {{.Voilure}}</summary>
+    <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/voilure">
+      {{range .Voiles}}<label class="case"><input type="checkbox" name="voile" value="{{.Nom}}"{{if .Cochee}} checked{{end}}><span>{{.Nom}}</span></label>{{end}}
+      <label for="bord-autre">{{t "Autre voile"}}</label><input id="bord-autre" name="autre" type="text" maxlength="40">
+      {{if not .Voiles}}<p class="aide">{{t "Ajoutez les voiles du bateau à sa fiche pour les cocher ici."}}</p>{{end}}
+      <button class="compact" type="submit">{{t "Enregistrer la voilure"}}</button>
+    </form></details>
+  <details class="bord-choix"><summary class="bouton compact">{{t "Vent"}} : {{.Vent}}</summary>
+    <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/vent">
+      <p class="aide">{{t "Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure."}}</p>
+      <div class="grille"><div><label for="bord-vitesse">{{t "Force (nœuds)"}}</label><input id="bord-vitesse" name="vitesse" type="number" min="0" max="100" step="0.5" inputmode="decimal" required value="{{.VentVitesse}}"></div>
+      <div><label for="bord-direction">{{t "Vient du (degrés)"}}</label><input id="bord-direction" name="direction" type="number" min="0" max="359" step="1" inputmode="numeric" required value="{{.VentDir}}"></div></div>
+      <button class="compact" type="submit">{{t "Enregistrer le vent"}}</button>
+    </form></details>
+</div>
+{{end}}
 {{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>
-{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">{{t "Positions automatiques toutes les 5 minutes tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille."}}</p>{{end}}
+{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite">{{t "Positions automatiques (fréquence : %s) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille." .Frequence}}</p>{{end}}
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
   <div class="position-vitesse">
@@ -243,6 +267,8 @@
   <div class="grille">
   <div><label for="parametres-personnes">{{t "Personnes à bord"}}</label>
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
+  <div><label for="parametres-frequence">{{t "Fréquence des positions"}}</label>
+  <select id="parametres-frequence" name="frequenceSecondes">{{range .Frequences}}<option value="{{.Secondes}}" {{if eq .Secondes $.D.Parametres.Frequence}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
   </div>
   <h3>{{t "Amis alertés"}}</h3>
   {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et, avec l'abonnement, par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>

@@ -1,0 +1,139 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestPolaireWeb : RG-NAV-05, RG-NAV-42, RG-NAV-51 à RG-NAV-54, RG-BAT-01,
+// RG-PRM-10, D-372, sur l'Application web : voiles de la fiche, fréquence
+// par défaut au démarrage, boutons « Moteur », « Voilure », « Vent »,
+// polaire sous le log de nav et sur la page d'une navigation terminée.
+func TestPolaireWeb(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, _ := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	web := e.webConnecte("nav@exemple.org")
+
+	// Voiles de la fiche, une par ligne (RG-BAT-01).
+	if rec := web.envoyer("POST", "/nautilink/bateaux/"+bateau, map[string]string{"nom": "Alizé", "type": "voilier",
+		"voiles": "Grand-voile\r\nGénois\r\n\r\nSpi"}); rec.Code != 303 {
+		t.Fatalf("fiche : %d %s", rec.Code, rec.Body.String())
+	}
+	if code, b := e.appel("GET", "/bateaux/"+bateau, nav, nil); code != 200 || len(b["voiles"].([]any)) != 3 {
+		t.Fatalf("voiles : %d %v", code, b["voiles"])
+	}
+
+	// Fréquence par défaut dans « Paramètres » (RG-PRM-10), reprise au démarrage web.
+	if rec := web.envoyer("POST", "/nautilink/parametres", map[string]string{"frequenceSecondes": "60"}); rec.Code != 303 {
+		t.Fatalf("paramètres : %d %s", rec.Code, rec.Body.String())
+	}
+	rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": bateau, "personnesABord": "1",
+		"latitude": "47.7", "longitude": "-3.36", "vitesseNoeuds": "5.5", "routeDegres": "270"})
+	if rec.Code != 303 {
+		t.Fatalf("démarrage : %d %s", rec.Code, rec.Body.String())
+	}
+	page := strings.SplitN(rec.Header().Get("Location"), "?", 2)[0]
+	id := page[strings.LastIndex(page, "/")+1:]
+	if code, n := e.appel("GET", "/navigations/"+id, nav, nil); code != 200 || n["frequenceSecondes"] != 60.0 {
+		t.Fatalf("fréquence au démarrage : %d %v", code, n["frequenceSecondes"])
+	}
+	corps := web.envoyer("GET", page, nil).Body.String()
+	for _, m := range []string{`data-frequence="60"`, `action="/nautilink/navigations/` + id + `/moteur"`, `value="Génois"`,
+		"Vent : Météo-France", `name="frequenceSecondes"`} {
+		if !strings.Contains(corps, m) {
+			t.Errorf("écran de navigation sans %q", m)
+		}
+	}
+	if strings.Contains(corps, `class="polaire"`) {
+		t.Error("polaire pendant la navigation")
+	}
+
+	// Boutons « Moteur », « Voilure », « Vent » (RG-NAV-53) : au journal.
+	for chemin, f := range map[string]map[string]string{
+		"/moteur":  {"moteur": "marche"},
+		"/voilure": {"voile": "Génois", "autre": "Trinquette"},
+		"/vent":    {"vitesse": "14,5", "direction": "250"},
+	} {
+		if rec := web.envoyer("POST", page+chemin, f); rec.Code != 303 {
+			t.Fatalf("%s : %d %s", chemin, rec.Code, rec.Body.String())
+		}
+	}
+	if rec := web.envoyer("POST", page+"/vent", map[string]string{"vitesse": "x", "direction": "250"}); rec.Code != 422 {
+		t.Errorf("vent illisible : %d", rec.Code)
+	}
+	corps = web.envoyer("GET", page, nil).Body.String()
+	apercuPage(t, "ecran-navigation.html", corps)
+	for _, m := range []string{"Moteur : arrêt → marche", "Voilure : aucune voile → Génois, Trinquette", "Vent : Météo-France → 14,5 nœuds du 250°",
+		"Moteur : marche", "Vent : 14,5 nœuds du 250°"} {
+		if !strings.Contains(corps, m) {
+			t.Errorf("après les boutons, page sans %q", m)
+		}
+	}
+	// La position du démarrage garde la vitesse et la route du GPS (RG-NAV-51).
+	var v, r *float64
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT vitesse_noeuds, route_degres FROM evenements WHERE navigation_id = $1 AND type = 'debut'", id).Scan(&v, &r); err != nil ||
+		v == nil || *v != 5.5 || r == nil || *r != 270 {
+		t.Errorf("vitesse et route au démarrage : %v %v %v", v, r, err)
+	}
+
+	// Fin : polaire sur la page, export, cadre sous le log de nav.
+	if code, _ := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(time.Now())}); code != 200 {
+		t.Fatalf("fin : %d", code)
+	}
+	corps = web.envoyer("GET", page+"?unite=pourcentage", nil).Body.String()
+	for _, m := range []string{`id="polaire"`, `<svg class="polaire"`, `<option value="pourcentage" selected>`, page + `/polaire.pol`} {
+		if !strings.Contains(corps, m) {
+			t.Errorf("navigation terminée sans %q", m)
+		}
+	}
+	if !strings.Contains(web.envoyer("GET", "/nautilink/", nil).Body.String(), `src="/nautilink/log/`+bateau+`/polaire"`) {
+		t.Error("log de nav sans la polaire du bateau")
+	}
+	cadre := web.envoyer("GET", "/nautilink/log/"+bateau+"/polaire", nil)
+	if cadre.Code != 200 || cadre.Header().Get("X-Frame-Options") != "SAMEORIGIN" || !strings.Contains(cadre.Body.String(), `<svg class="polaire"`) {
+		t.Fatalf("cadre de la polaire : %d %q", cadre.Code, cadre.Header().Get("X-Frame-Options"))
+	}
+	if rec := web.envoyer("GET", "/nautilink/log/"+bateau+"/polaire.pol", nil); rec.Code != 200 || !strings.HasPrefix(rec.Body.String(), "TWA\\TWS") {
+		t.Errorf("export polaire du log : %d %.40q", rec.Code, rec.Body.String())
+	}
+	// Un inconnu n'a pas la polaire du bateau.
+	e.marin("autre@exemple.org", "Autre", "Mistral")
+	if rec := e.webConnecte("autre@exemple.org").envoyer("GET", "/nautilink/log/"+bateau+"/polaire", nil); rec.Code != 404 {
+		t.Errorf("polaire d'un autre : %d", rec.Code)
+	}
+}
+
+// apercuPage : avec POLAIRE_APERCU=<dossier>, la page est écrite dans le
+// dossier, feuilles de style et scripts pris dans web/static, pour la
+// regarder dans un navigateur.
+func apercuPage(t *testing.T, nom, corps string) {
+	t.Helper()
+	dossier := os.Getenv("POLAIRE_APERCU")
+	if dossier == "" {
+		return
+	}
+	statique, _ := filepath.Abs("web/static")
+	corps = strings.ReplaceAll(corps, `"/nautilink/static/`, `"file://`+statique+`/`)
+	if err := os.WriteFile(filepath.Join(dossier, nom), []byte(corps), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestApercuPolaireWeb : cadre de la polaire du bateau, avec les points
+// simulés de polaire_test.go, pour l'œil (POLAIRE_APERCU=<dossier>).
+func TestApercuPolaireWeb(t *testing.T) {
+	if os.Getenv("POLAIRE_APERCU") == "" {
+		t.Skip("POLAIRE_APERCU non défini")
+	}
+	for nom, o := range map[string]optionsPolaire{"cadre-noeuds.html": {}, "cadre-pourcentage.html": {Pourcentage: true}} {
+		d := &donneesPage{Base: "/nautilink", Langue: "fr", D: donneesPolaireDe(pointsSimules(1), o, "fr", "/nautilink/log/x/polaire", "/nautilink/log/x/polaire.pol")}
+		var b strings.Builder
+		if err := pagesDe("fr").ExecuteTemplate(&b, "polaire.html", d); err != nil {
+			t.Fatal(err)
+		}
+		apercuPage(t, nom, b.String())
+	}
+}
