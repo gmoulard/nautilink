@@ -145,8 +145,8 @@ button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-heig
   font-size: 1.05rem; text-align: left; }
 button.ouvre-log::after { content: "▾"; font-size: .9em; color: var(--sur-action); transition: transform .15s; }
 button.ouvre-log[aria-expanded="false"]::after { transform: rotate(-90deg); }
-.exports-log { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
-.exports-log .bouton { flex: 1 1 0; min-width: 0; text-align: center; min-height: 40px; margin: 0; padding: 6px 14px; } /* largeur égale (RG-WEB-22) */
+.exports-log { display: flex; align-items: center; gap: 6px; white-space: nowrap; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
+.exports-log .bouton { flex: 0 0 66px; min-width: 66px; white-space: nowrap; text-align: center; min-height: 40px; margin: 0; padding: 6px 0; } /* largeur égale (RG-WEB-22) */
 .exports { display: flex; gap: 8px; }
 .exports .bouton { flex: 1 1 0; text-align: center; }
 ul.log[hidden] { display: none; }
@@ -517,6 +517,8 @@ dialog.choix-destination .nom-lieu.aide { font-weight: 400; }
   display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--filet); background: #FFFFFF; color: #0B2A55; box-shadow: none; }
 .conduite button.mode-nuit[hidden], .vitesse-cap button.mode-nuit[hidden] { display: none; }
 .conduite .chrono button.mode-nuit { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+/* Le bouton ne recouvre plus le texte du chronomètre (constaté sur téléphone, 390 px, 2026-12-17). */
+.conduite .chrono { padding-left: 64px; padding-right: 64px; }
 button.mode-nuit .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 html.nuit { color-scheme: dark; background: #000000;
   --fond: #000000; --bandeau: #000000; --surface: #000000; --texte: #E00000; --texte2: #E00000; --filet: #7A0000; --lien: #E00000;
