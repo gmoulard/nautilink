@@ -49,6 +49,12 @@ Aucune question ouverte.
 - Décidé (D-87) : le nom NautiLink est gardé, sous réserve des vérifications ci-dessous.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
 
+### <a id="q-112"></a>Q-112 — Fichier météo GRIB2 : taille, point de grille, heures, recouvrement
+
+- Priorité : lancement.
+- Question : pour le fichier météo importé ([RG-NAV-57](02-regles-metier.md#rg-nav-57), [D-377](07-decisions.md#d-377)), l'utilisateur n'a pas fixé la taille admise, la distance au point de grille, l'écart admis entre deux heures du fichier, ni le fichier retenu quand plusieurs couvrent une position. Les fichiers GRIB2 lus sont ceux en compression simple ou CCSDS (Météo-France) ; ceux en JPEG 2000 (GFS de la NOAA) ou en GRIB1 sont refusés.
+- Proposition (non validée, appliquée en attendant) : 20 Mo au plus ; point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
+
 ## 5. Évolutions futures
 
 ### <a id="q-109"></a>Q-109 — Polaire théorique en comparaison
