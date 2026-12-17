@@ -100,7 +100,7 @@
       point.style.top = Math.round(p[1] - y0) + 'px';
       dalles.appendChild(point);
       if (cap !== null) {
-        var m = 3704 / (156543.03 * Math.cos(ici[0] * Math.PI / 180) / Math.pow(2, zoom));
+        var m = Math.hypot(carte.clientWidth, carte.clientHeight) * 2;
         var trait = document.createElement('div');
         trait.className = 'cap';
         trait.style.left = Math.round(p[0] - x0) + 'px';

@@ -926,7 +926,7 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
 }
 
 /// Carte pleine page de la position du téléphone : zoom par + et −, au doigt
-/// ou à la molette ; trait rouge dans la direction du cap du bateau (route
+/// ou à la molette ; trait rouge, qui sort de l écran, dans la direction du cap du bateau (route
 /// fond du GPS, connue en mouvement seulement).
 class MaPositionScreen extends StatefulWidget {
   const MaPositionScreen({super.key});
@@ -995,7 +995,7 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
     final cap = _cap;
     final bout = moi == null || cap == null
         ? null
-        : const Distance().offset(moi, 1852 * 2, cap);
+        : const Distance().offset(moi, 3000000, cap);
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(key: const Key('my-position-back')),
