@@ -42,6 +42,20 @@ void main() {
     expect(ReseauTelephone.depuisMccMnc(null), ReseauTelephone.inconnu);
   });
 
+  test('réseaux d\'outre-mer de l\'Arcep, ZEOP compris (D-395)', () {
+    expect(ReseauTelephone.depuisMccMnc('34001'), ReseauTelephone.orca);
+    expect(ReseauTelephone.depuisMccMnc('34020'), ReseauTelephone.digic);
+    expect(ReseauTelephone.depuisMccMnc('64710'), ReseauTelephone.srr);
+    expect(ReseauTelephone.depuisMccMnc('64702'), ReseauTelephone.telc);
+    expect(ReseauTelephone.depuisMccMnc('64703'), ReseauTelephone.telc);
+    expect(ReseauTelephone.depuisMccMnc('64701'), ReseauTelephone.maor);
+    expect(ReseauTelephone.depuisMccMnc('64704'), ReseauTelephone.zeop);
+    expect(ReseauTelephone.depuisMccMnc('34099'), ReseauTelephone.inconnu);
+    expect(ReseauTelephone.depuisCode('zeop'), ReseauTelephone.zeop);
+    expect(ReseauTelephone.operateurs, hasLength(14));
+    expect(ReseauTelephone.operateurs, isNot(contains(ReseauTelephone.inconnu)));
+  });
+
   test('codes gardés et envoyés au serveur', () {
     expect(ReseauTelephone.depuisCode('sfr'), ReseauTelephone.sfr);
     expect(ReseauTelephone.depuisCode(' Orange '), ReseauTelephone.orange);
@@ -130,6 +144,9 @@ void main() {
   });
 
   testWidgets('« Réseau de mon téléphone » : iPhone sans choix, puis choix d\'un opérateur', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final d = serveur.depot(session, base, plateforme: 'ios');
     await tester.runAsync(() async {
       await d.ouvrir();

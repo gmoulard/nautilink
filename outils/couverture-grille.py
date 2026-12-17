@@ -9,7 +9,7 @@ Dépendances : pyogrio, shapely, pyproj, numpy, Pillow (pip), ou GDAL à la plac
 trois premières (la méthode est la même : reprojection, rasterisation, dalles).
 Format de la grille : celui de server/couverture.go (NLCV1, gzip, cases de ~100 m,
 0 rien, 1 CL, 2 BC, 3 TBC). Un fichier sans champ « niveau » rempli (4G d'outre-mer
-selon la documentation, 3G) : valeur de --sans-niveau (Q-121, proposition non validée).
+selon la documentation, 3G) : valeur de --sans-niveau, 1 (« couverture limitée ») par défaut (D-395).
 Les fichiers de zones voisines d'un même réseau se fondent en prenant le niveau le plus haut :
 passer plusieurs fichiers n'est pas géré ici, une grille par fichier (le serveur lit
 toutes les grilles <réseau>_<usage>*.grille).

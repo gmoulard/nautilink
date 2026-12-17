@@ -5,7 +5,8 @@ import '../reel/depot_reel.dart';
 import '../reel/reseau_telephone.dart';
 
 /// « Réseau de mon téléphone » de « Paramètres » (RG-PRM-10, D-379) :
-/// « Orange », « SFR », « Bouygues Telecom », « Free » ou « Je ne sais pas ».
+/// « Orange », « SFR », « Bouygues Telecom », « Free », les réseaux d'outre-mer
+/// de l'Arcep (D-395) ou « Je ne sais pas ».
 /// Sur Android, l'opérateur de la carte SIM des SMS est proposé d'office ;
 /// sur iPhone, rien n'est choisi tant que le navigateur ne l'a pas fait.
 /// Gardé sur le téléphone et envoyé au serveur avec lui, au retour du réseau

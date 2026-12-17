@@ -36,10 +36,30 @@ const (
 	usageSms      = "sms"
 )
 
-// reseauxCouverture : les quatre réseaux de métropole, dans l'ordre des alertes.
-var reseauxCouverture = []string{"orange", "sfr", "bouygues", "free"}
+// reseauxMetropole : les quatre réseaux de métropole, dans l'ordre des alertes
+// quand l'opérateur est inconnu (RG-NOT-11).
+var reseauxMetropole = []string{"orange", "sfr", "bouygues", "free"}
 
-var nomsReseaux = map[string]string{"orange": "Orange", "sfr": "SFR", "bouygues": "Bouygues Telecom", "free": "Free"}
+// reseauxCouverture : tous les réseaux publiés par l'Arcep (D-395) : la
+// métropole, puis l'outre-mer (clé = code Arcep en minuscules, § 2.2 de l'étude).
+var reseauxCouverture = []string{"orange", "sfr", "bouygues", "free",
+	"orca", "omt", "frca", "dauph", "uts", "digic", "srr", "telc", "maor", "zeop"}
+
+var nomsReseaux = map[string]string{"orange": "Orange", "sfr": "SFR", "bouygues": "Bouygues Telecom", "free": "Free",
+	"orca": "Orange Caraïbe", "omt": "Outremer Telecom", "frca": "Free Caraïbe", "dauph": "Dauphin Telecom",
+	"uts": "UTS Caraïbe", "digic": "Digicel", "srr": "SFR Réunion-Mayotte", "telc": "Telco OI",
+	"maor": "Maore Mobile", "zeop": "Zeop mobile"}
+
+// reseauxParMccMnc : réseau d'une carte SIM d'après son MCC+MNC (§ 2.2 de
+// l'étude). Un opérateur virtuel n'y est pas : « Je ne sais pas » (D-395).
+var reseauxParMccMnc = map[string]string{
+	"20801": "orange", "20802": "orange", "64700": "orange",
+	"20810": "sfr", "20811": "sfr", "20813": "sfr",
+	"20815": "free", "20816": "free",
+	"20820": "bouygues", "20821": "bouygues",
+	"34001": "orca", "34002": "omt", "34004": "frca", "34008": "dauph", "34012": "uts", "34020": "digic",
+	"64710": "srr", "64703": "telc", "64702": "telc", "64701": "maor", "64704": "zeop",
+}
 
 // reseauParDefaut : réseau montré sur les cartes ; Orange quand l'opérateur
 // est inconnu (RG-NAV-58, D-391).
@@ -57,17 +77,7 @@ func reseauDe(operateur string) string {
 	if _, ok := nomsReseaux[o]; ok {
 		return o
 	}
-	switch o {
-	case "20801", "20802", "64700", "64710":
-		return "orange"
-	case "20810", "20811", "20813":
-		return "sfr"
-	case "20815", "20816":
-		return "free"
-	case "20820", "20821":
-		return "bouygues"
-	}
-	return ""
+	return reseauxParMccMnc[o]
 }
 
 // grilleCouverture : cases carrées d'environ 100 m, de l'ouest vers l'est et du nord
@@ -255,7 +265,7 @@ type couvertureJSON struct {
 // couvertureDe : couverture au point pour un réseau, ou pour les quatre
 // quand l'opérateur est inconnu (RG-NOT-11).
 func (c *couvertures) couvertureDe(operateur string, lat, lon, rayonKm float64) couvertureJSON {
-	rs := reseauxCouverture
+	rs := reseauxMetropole
 	if r := reseauDe(operateur); r != "" {
 		rs = []string{r}
 	}

@@ -195,7 +195,7 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 			return ap, err
 		}
 		if ap.Operateur != "" && reseauDe(ap.Operateur) == "" {
-			return ap, errInvalide("Opérateur inconnu : orange, sfr, bouygues, free ou un code MCC+MNC connu.")
+			return ap, errInvalide("Opérateur inconnu : orange, sfr, bouygues, free, un réseau d'outre-mer (orca, omt, frca, dauph, uts, digic, srr, telc, maor, zeop) ou un code MCC+MNC connu.")
 		}
 	}
 	if len(ap.Nom) > 100 || len(ap.VersionApplication) > 50 || (ap.JetonPush != nil && len(*ap.JetonPush) > 4096) {

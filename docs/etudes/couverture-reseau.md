@@ -48,7 +48,7 @@ L'Arcep publie en données ouvertes les cartes de couverture **théoriques** des
 | `ORCA`, `OMT`, `FRCA`, `DAUPH`, `UTS`, `DIGIC` | Opérateurs des Antilles et de la Guyane | 34001, 34002, 34004, 34008, 34012, 34020 |
 | `SRR`, `TELC`, `MAOR`, `ZEOP` | Opérateurs de La Réunion et de Mayotte | 64710 ; 64703 (Réunion) et 64702 (Mayotte) ; 64701 ; **64704** (`ZEOP`, Zeop mobile, lu dans le champ `operateur` du fichier `2026_T3_couv_974_ZEOP_4G_data`, absent du tableau de la documentation) |
 
-Source des codes : `documentation_couverture.md` (<https://data.arcep.fr/mobile/couvertures_theoriques/documentation_couverture.md>, lue le 2026-12-17). `OF` vaut 20801 en métropole et 64700 à La Réunion et Mayotte. **Opérateurs virtuels (MVNO)** : aucun code dans les fichiers, seuls les opérateurs de réseau sont cartographiés ; un MVNO prend la couverture de son réseau hôte (ex. 20801 Orange, 20810 SFR, 20820 Bouygues, 20815 Free) : la liste des MCC+MNC des MVNO n'est pas publiée par l'Arcep, à confirmer ailleurs. Le serveur (`reseauDe`, `server/couverture.go`) ne connaît aujourd'hui que les quatre réseaux de métropole : [Q-121](../06-questions-ouvertes.md#q-121).
+Source des codes : `documentation_couverture.md` (<https://data.arcep.fr/mobile/couvertures_theoriques/documentation_couverture.md>, lue le 2026-12-17). `OF` vaut 20801 en métropole et 64700 à La Réunion et Mayotte. **Opérateurs virtuels (MVNO)** : aucun code dans les fichiers, seuls les opérateurs de réseau sont cartographiés ; un MVNO prend la couverture de son réseau hôte (ex. 20801 Orange, 20810 SFR, 20820 Bouygues, 20815 Free) : la liste des MCC+MNC des MVNO n'est pas publiée par l'Arcep, à confirmer ailleurs. Le serveur (`reseauDe`, `server/couverture.go`) connaît depuis le 2026-12-17 tous les réseaux publiés par l'Arcep, outre-mer et `ZEOP` compris (64710 = `SRR`) ; un opérateur virtuel reste « Je ne sais pas » : [D-395](../07-decisions.md#d-395).
 
 ### 2.3 Niveaux de couverture
 
@@ -67,7 +67,7 @@ Pour NautiLink, deux usages comptent : **les positions et les e-mails passent pa
 
 - **Théoriques** : calculées par les opérateurs à partir de leurs antennes et du relief, vérifiées par des campagnes de mesure de l'Arcep. Ce sont des estimations, pas des mesures.
 - **Dehors et dedans seulement** : rien n'est dit de la couverture en voiture, en train ou sur l'eau.
-- **En mer** : la documentation ne dit pas si les polygones s'étendent au-dessus de la mer, près des côtes. **Constaté le 2026-12-17** sur `2026_T3_couv_977_ORCA_4G_data.gpkg` (Saint-Barthélemy, un seul fichier ouvert) : les polygones s'arrêtent à la côte. Le quai de Gustavia est à 81 m du polygone le plus proche, un point à 500 m à l'ouest en rade à 134 m, un point à 2 km au sud à 1 km, un point à 5 km au nord à 887 m : tous hors couverture. NautiLink ne peut donc rien dire au large ni souvent en rade ; à confirmer sur la métropole (rade de Toulon, îles d'Hyères), non ouverte (fichiers de 120 à 348 Mo). Conséquence à écrire : [Q-122](../06-questions-ouvertes.md#q-122).
+- **En mer** : la documentation ne dit pas si les polygones s'étendent au-dessus de la mer, près des côtes. **Constaté le 2026-12-17** sur `2026_T3_couv_977_ORCA_4G_data.gpkg` (Saint-Barthélemy, un seul fichier ouvert) : les polygones s'arrêtent à la côte. Le quai de Gustavia est à 81 m du polygone le plus proche, un point à 500 m à l'ouest en rade à 134 m, un point à 2 km au sud à 1 km, un point à 5 km au nord à 887 m : tous hors couverture. NautiLink ne peut donc rien dire au large ni souvent en rade ; à confirmer sur la métropole (rade de Toulon, îles d'Hyères), non ouverte (fichiers de 120 à 348 Mo). Conséquence : « zone inconnue de l'Arcep », [D-396](../07-decisions.md#d-396).
 - **Hors de France** : aucune donnée. Italie, Espagne, Baléares, etc. : rien à afficher.
 - **Pas de 5G** : sans effet pour NautiLink, la 4G suffit aux envois.
 - **Opérateur inconnu** : la couverture dépend de l'opérateur ; sans lui, il faut donner les quatre (§ 3).
@@ -219,7 +219,7 @@ Constats faits le 2026-12-17 sur `https://data.arcep.fr/mobile/couvertures_theor
 | 3. Champ `niveau` | `TBC`, `BC`, `CL`, un polygone par niveau ; documentation périmée sur l'outre-mer (§ 2.3). | **Constaté sur deux fichiers** |
 | 4. « Mon réseau mobile » | `https://monreseaumobile.arcep.fr/` est une application Next.js rendue dans le navigateur ; aucun paramètre d'adresse (position, zoom, opérateur) n'apparaît dans la page ni dans les 21 fichiers JavaScript lus. | **Ouvert** : à essayer dans un navigateur ; le lien de NautiLink n'ira qu'à la page d'accueil en attendant |
 | 5, 6. Android, iPhone | Exigent un téléphone. | **Ouvert** |
-| 7. MCC+MNC | Table complète dans `documentation_couverture.md` (§ 2.2) ; `ZEOP` = 64704 lu dans un fichier. MVNO : absents des cartes, pas de liste Arcep. | **Constaté** ; MVNO ouverts ([Q-121](../06-questions-ouvertes.md#q-121)) |
+| 7. MCC+MNC | Table complète dans `documentation_couverture.md` (§ 2.2) ; `ZEOP` = 64704 lu dans un fichier. MVNO : absents des cartes, pas de liste Arcep. | **Constaté** ; MVNO : « Je ne sais pas » ([D-395](../07-decisions.md#d-395)) |
 | 8. Débit | Un fichier de 5,7 Mo en 2,2 s (environ 21 Mbit/s) ; aucune limite rencontrée avec un seul téléchargement. Le total de 2,1 Go n'a pas été tiré. | **Ouvert** pour le total |
 
 Autres constats :

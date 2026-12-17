@@ -120,3 +120,36 @@ func TestReseauParDefaut(t *testing.T) {
 		t.Error("Orange par défaut seulement")
 	}
 }
+
+// Tous les réseaux publiés par l'Arcep (D-395, étude § 2.2) : outre-mer et ZEOP
+// compris ; un opérateur virtuel reste inconnu.
+func TestReseauDeOutreMer(t *testing.T) {
+	for in, want := range map[string]string{
+		"34001": "orca", "34002": "omt", "34004": "frca", "34008": "dauph", "34012": "uts", "34020": "digic",
+		"64710": "srr", "64703": "telc", "64702": "telc", "64701": "maor", "64704": "zeop", "64700": "orange",
+		"ZEOP": "zeop", "Orca": "orca", "20899": "", "34099": "",
+	} {
+		if got := reseauDe(in); got != want {
+			t.Errorf("reseauDe(%q) = %q, attendu %q", in, got, want)
+		}
+	}
+	for _, r := range reseauxCouverture {
+		if nomsReseaux[r] == "" {
+			t.Errorf("réseau %q sans nom", r)
+		}
+	}
+	if len(reseauxMetropole) != 4 {
+		t.Error("l'opérateur inconnu garde les quatre réseaux de métropole")
+	}
+}
+
+func TestZoneInconnueDeLArcep(t *testing.T) {
+	for _, l := range []string{"fr", "en", "es", "it", "de"} {
+		if niveauEnClair(l, "pas_de_carte") == niveauEnClair(l, "aucune") {
+			t.Errorf("%s : « zone inconnue » ne doit pas se dire comme « pas de couverture »", l)
+		}
+	}
+	if got := niveauEnClair("fr", "pas_de_carte"); got != "zone inconnue de l'Arcep" {
+		t.Errorf("texte %q", got)
+	}
+}
