@@ -56,7 +56,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-44 | Relecture de la documentation et du code du 2026-12-16 : défauts, priorité haute | TODO-4.44 (fait), TODO-4.45, TODO-4.46, TODO-5.82, TODO-5.84, TODO-5.85, TODO-6.53, TODO-6.54, TODO-8.14 | aucun | [~] |
 | LOT-45 | Relecture de la documentation et du code du 2026-12-16 : mise en accord des documents et de l'API | TODO-1.28, TODO-1.29, TODO-1.30, TODO-3.31, TODO-3.32, TODO-3.33, TODO-3.34, TODO-3.35, TODO-4.47, TODO-4.48, TODO-4.49, TODO-5.83 | aucun | [~] |
 | LOT-46 | Décisions du 2026-12-16 : espagnol, italien et allemand | TODO-9.2, TODO-5.86, TODO-6.55, TODO-8.15 | relecture des textes de sécurité par une personne qui parle chaque langue | [ ] |
-| LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89 | aucun (points tranchés le 2026-12-17, D-369) | [ ] |
+| LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav et du détail d'une navigation (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89, TODO-5.90, TODO-6.57 | aucun (points tranchés le 2026-12-17, D-369 et D-370) | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -586,6 +586,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Fait (2026-12-17) : `app/lib/screens/vitesse_cap.dart` (`_Page`, `_Legende`), `vitesse_cap_dessins.dart` (`GrapheRoute`, `BarreVitesse`, boussole transparente), `HistoriqueRoute`, `app/lib/reel/unite_vitesse.dart`, « Unité de vitesse » dans `compte.dart`, textes dans les cinq langues, police `Inter-Light.ttf` ; Application web : choix de l'unité dans `server/web/navigation.html` et `conduite.js`. Application 0.6.23, serveur 0.2.114. Reste : essais Flutter lancés par GitHub à la publication ; constat sur le téléphone.
 - [ ] **TODO-5.89**: Demande du 2026-12-17 (conversation) : exports CSV, PDF, GPX et YAML du log de nav dans l'application mobile, sur Android et sur iPhone, comme sur l'Application web ([D-369](../07-decisions.md#d-369), [RG-NAV-48](../02-regles-metier.md#rg-nav-48), [RG-NAV-43](../02-regles-metier.md#rg-nav-43), [RG-WEB-14](../02-regles-metier.md#rg-web-14)). Dépend de : TODO-4.52.
   - Critères d'acceptation : « Export : CSV PDF GPX YAML » sur la ligne de titre de chaque log de nav (`app/lib/screens/home.dart`) ; fichier demandé à l'API (TODO-4.52) puis proposé au partage du téléphone (`share_plus`, déjà dans l'application) ; sans réseau, un message et rien d'autre ; textes dans les cinq langues (`.arb`) ; scénario de RG-NAV-48 ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone.
+- [ ] **TODO-5.90**: Demande du 2026-12-17 (conversation, [D-370](../07-decisions.md#d-370), [RG-NAV-50](../02-regles-metier.md#rg-nav-50)) : exports CSV, PDF, GPX et YAML sur l'écran de détail d'une navigation de l'application mobile, Android et iPhone. Dépend de : TODO-4.52, TODO-5.89.
+  - Critères d'acceptation : « Export : CSV PDF GPX YAML » sur l'écran de détail d'une navigation terminée (`DetailNavigationScreen` de `app/lib/screens/detail_reel.dart`), absent pendant la navigation ; mêmes fichiers que la page de la navigation du Web, demandés à l'API (TODO-4.52) puis proposés au partage du téléphone, comme ceux du log de nav (TODO-5.89) ; textes dans les cinq langues (`.arb`) ; scénario de RG-NAV-50 ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone.
 
 ## 6. Étape 3 — Application web
 
@@ -789,6 +791,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **TODO-6.56**: Demande du 2026-12-17 (conversation) : log de nav de l'Application web : exports CSV, PDF, GPX et YAML ([D-369](../07-decisions.md#d-369), [RG-WEB-14](../02-regles-metier.md#rg-web-14), [RG-WEB-15](../02-regles-metier.md#rg-web-15)). Dépend de : TODO-4.52.
   - Critères d'acceptation : sur la ligne de titre de chaque bateau, « Export : » suivi de « CSV », « PDF », « GPX » et « YAML » ; fichiers identiques à ceux de l'API (TODO-4.52), mêmes droits ; TS-WEB-15 mis à jour ; essais Go ; boutons regardés en largeur ordinateur et téléphone (titres jusqu'à 2 mm de « Export : »).
   - Tranché le 2026-12-17 ([D-369](../07-decisions.md#d-369)) : « YAML » gardé à côté des trois autres ; RG-WEB-14 réécrite.
+- [ ] **TODO-6.57**: Demande du 2026-12-17 (conversation, [D-370](../07-decisions.md#d-370), [RG-WEB-09](../02-regles-metier.md#rg-web-09)) : « Exporter en GPX » sur la page d'une navigation de l'Application web, à côté de PDF, CSV et YAML. Dépend de : TODO-4.52.
+  - Critères d'acceptation : page d'une navigation terminée avec « Exporter en GPX » (navigateur et amis qui la suivent), page d'une navigation en cours sans ce bouton ; fichier identique à celui de l'API (TODO-4.52) ; TS-WEB-09 et TS-WEB-21 mis à jour ; essais Go ; page regardée sur le serveur déployé.
 
 ## 7. Étape 4 — Administration
 
