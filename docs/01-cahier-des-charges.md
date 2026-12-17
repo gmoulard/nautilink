@@ -49,7 +49,7 @@ flowchart LR
   S -- notification push --> I
   W[Web<br/>navigateur et amis] -- API HTTPS --> S
   ADM[Espace administrateur] -- API HTTPS --> S
-  A -- SMS / MMS par la SIM --> D[Amis avec téléphone<br/>copie au navigateur]
+  A -- SMS par la SIM --> D[Amis avec téléphone<br/>copie au navigateur]
   I -- SMS préremplis --> D
   S -- "SMS non envoyés par le téléphone" --> D
   S -- e-mail --> E[Amis avec e-mail, invités,<br/>copie au navigateur]

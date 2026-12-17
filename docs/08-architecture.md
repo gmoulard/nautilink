@@ -35,7 +35,7 @@ flowchart LR
   APN -- notification push --> I
   S --> FCM[Firebase Cloud<br/>Messaging]
   FCM -- notification push --> A
-  A -- SMS / MMS par la SIM --> D[Amis avec téléphone,<br/>copie au navigateur]
+  A -- SMS par la SIM --> D[Amis avec téléphone,<br/>copie au navigateur]
   I -- SMS préremplis --> D
   S -- "SMS non envoyés par le téléphone" --> O[Octopush]
   O -- SMS --> D
@@ -52,7 +52,7 @@ flowchart LR
 | Hébergement après la bascule | Machine virtuelle Oracle Cloud « Always Free » (Ampere A1, 1 cœur, 6 Go, Ubuntu 24.04, Paris, 141.253.109.22), installée par [`compose.oracle.yaml`](../server/compose.oracle.yaml) ; Caddy sert `https://app.nautilink.org/nautilink/` (§3.2). | [D-362](07-decisions.md#d-362) |
 | Base de données | PostgreSQL propre au service pendant la bêta : service `base` de [`compose.yaml`](../server/compose.yaml), volume `nautilink-base`, sur un réseau interne partagé avec le serveur ; port 5432 publié sur `127.0.0.1` du Pi pour pgAdmin par tunnel SSH, et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée, sur l'adresse du Pi dans le réseau de la maison pour pgAdmin par le VPN WireGuard de pi-appliance, jamais sur internet ; mot de passe « nautilink » par défaut, remplaçable dans le `.env` du service (à remplacer avant tout accès à distance). | [D-62](07-decisions.md#d-62), [D-130](07-decisions.md#d-130), [D-270](07-decisions.md#d-270), [D-271](07-decisions.md#d-271) |
 | E-mails | Envoyés par le serveur (invitations, accès, SOS, début de navigation, copie au navigateur) par le serveur d'envoi réglé dans l'espace administrateur (boîte OVH `nautilink@nautilink.org`, [RG-ADM-11](02-regles-metier.md#rg-adm-11), [D-205](07-decisions.md#d-205)), sinon par le relais d'envoi de pi-appliance. | [D-62](07-decisions.md#d-62), [D-10](07-decisions.md#d-10), [D-14](07-decisions.md#d-14), [D-41](07-decisions.md#d-41), [D-55](07-decisions.md#d-55) |
-| SMS et MMS | Envoyés par la carte SIM du téléphone : automatiquement sur Android avec la permission d'envoi de SMS, sinon préremplis (RG-SMS-03) ; sur iPhone, préremplis seulement (RG-IOS-02). Quand le téléphone ne l'a pas fait, le serveur envoie par Octopush le SOS, l'alerte de retard et sa fin, le début et la fin (RG-SMS-11 à RG-SMS-15, `server/sms_serveur.go`). | [D-158](07-decisions.md#d-158), [D-303](07-decisions.md#d-303), [D-313](07-decisions.md#d-313), RG-COM-01 |
+| SMS (aucun MMS, D-388) | Envoyés par la carte SIM du téléphone : automatiquement sur Android avec la permission d'envoi de SMS, sinon préremplis (RG-SMS-03) ; sur iPhone, préremplis seulement (RG-IOS-02). Quand le téléphone ne l'a pas fait, le serveur envoie par Octopush le SOS, l'alerte de retard et sa fin, le début et la fin (RG-SMS-11 à RG-SMS-15, `server/sms_serveur.go`). | [D-158](07-decisions.md#d-158), [D-303](07-decisions.md#d-303), [D-313](07-decisions.md#d-313), RG-COM-01 |
 | Notifications push | Envoyées par le serveur : APNs pour l'iPhone, Firebase Cloud Messaging pour Android. Pour l'ami, les mêmes sur iPhone et sur Android : SOS, début, fin, nouvelle photo, alerte de retard et sa fin (RG-NOT-09, qui remplace la « position en retard »). | [D-44](07-decisions.md#d-44), [D-86](07-decisions.md#d-86), [D-92](07-decisions.md#d-92), RG-IOS-06, RG-AND-08 |
 | Stockage des photos et notes vocales | Dans PostgreSQL (§3.1). | [D-86](07-decisions.md#d-86) |
 | Photos | 20 par navigation au plus, environ 1 Mo chacune, envoyées au serveur ; le SMS peut donner un lien vers la photo hébergée. | [D-40](07-decisions.md#d-40), [D-49](07-decisions.md#d-49), RG-JRN-08, RG-SMS-05 |

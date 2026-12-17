@@ -1,6 +1,6 @@
 # Étude : envoi de SMS et de MMS par l'application Android
 
-Étude documentaire pour [TODO-2.1](../todo/TODO.md) ([Q-12](../06-questions-ouvertes.md#q-12), RG-COM-01, RG-SMS-07) et TODO-2.4 ([Q-13](../06-questions-ouvertes.md#q-13), RG-SMS-05, § 5). Rédigée le 24 novembre 2026, sans essai sur téléphone. Elle ne décide rien : la voie à suivre reste à choisir par l'utilisateur.
+Étude documentaire pour [TODO-2.1](../todo/TODO.md) ([Q-12](../06-questions-ouvertes.md#q-12), RG-COM-01, RG-SMS-07) et TODO-2.4 (RG-SMS-05, § 5 ; MMS abandonnés depuis, [D-388](../07-decisions.md#d-388)). Rédigée le 24 novembre 2026, sans essai sur téléphone. Elle ne décide rien : la voie à suivre reste à choisir par l'utilisateur.
 
 ## 1. Ce que dit Google Play
 
@@ -46,7 +46,7 @@ Les voies peuvent se combiner (par exemple A sur Play Store et D pour un public 
 - **Envoi prérempli** : `Intent.ACTION_SEND` avec la photo dans `EXTRA_STREAM` ouvre l'application de messagerie, qui fabrique et envoie le MMS ; aucune permission, mais un geste de l'utilisateur. [S5]
 - **Taille maximale** : propre à l'opérateur, lue sur le téléphone par `SmsManager.getCarrierConfigValues()`, clé `MMS_CONFIG_MAX_MESSAGE_SIZE` (octets) ; d'autres clés donnent la largeur et la hauteur maximales d'image (`CarrierConfigManager.KEY_MMS_MAX_IMAGE_WIDTH_INT`, `KEY_MMS_MAX_IMAGE_HEIGHT_INT`). [S6] [S7] Repères non officiels trouvés : 300 Ko ou 600 Ko selon l'opérateur, pour le message entier (photo + texte) [S8] [S9]. Aucun chiffre officiel d'Orange, SFR, Bouygues Telecom ou Free n'a été trouvé : à mesurer lors de l'essai.
 - **Conséquence** : une photo de téléphone (plusieurs Mo) doit être réduite et recompressée sous la limite lue sur le téléphone avant l'envoi.
-- **Repli possible si le MMS échoue** (non décidé) : SMS contenant le lien vers la photo hébergée, déjà prévu par RG-SMS-05. Le comportement exact (repli automatique, nouvelle tentative, affichage) relève de [D-50](../07-decisions.md#d-50) et [Q-13](../06-questions-ouvertes.md#q-13).
+- **Repli possible si le MMS échoue** (non décidé) : SMS contenant le lien vers la photo hébergée, déjà prévu par RG-SMS-05. Le comportement exact (repli automatique, nouvelle tentative, affichage) relève de [D-50](../07-decisions.md#d-50) et de la question des MMS (close par [D-388](../07-decisions.md#d-388) : plus de MMS).
 - **Reste à faire pour TODO-2.4** : essai d'un MMS avec photo envoyé et reçu chez les quatre opérateurs français, avec la taille lue sur chaque téléphone ; choix de la taille maximale et du comportement en cas d'échec par l'utilisateur. Dépend du choix de la voie (§ 3) : sans `SEND_SMS`, seul l'envoi prérempli reste possible.
 
 ## 6. Ce qui reste à faire pour TODO-2.1
