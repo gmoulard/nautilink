@@ -111,6 +111,30 @@
 
   // Glisser (souris, doigt) et pincer (deux doigts) : la carte suit le
   // geste, puis les dalles sont replacées à la fin.
+  var info = document.getElementById('point-info');
+  var demande = 0;
+  function decrire(lat, lon) {
+    if (!info) return;
+    var d = carte.dataset, n = ++demande;
+    info.textContent = d.tCoord + ' : ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
+    fetch(base + '/couverture/point?latitude=' + lat + '&longitude=' + lon)
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) {
+        if (n !== demande) return;
+        var ul = document.createElement('ul');
+        j.reseaux.forEach(function (o) {
+          var li = document.createElement('li');
+          li.textContent = o.nom + ' — ' + d.tInternet + ' : ' + d[o.internet] + ' · ' + d.tSms + ' : ' + d[o.appelsSms];
+          ul.appendChild(li);
+        });
+        if (!j.reseaux.length) {
+          var p = document.createElement('div');
+          p.textContent = d.tAucun;
+          info.appendChild(p);
+        } else info.appendChild(ul);
+      })
+      .catch(function () { if (n === demande) info.appendChild(document.createTextNode(' — ' + d.tErreur)); });
+  }
   var doigts = {}, depart = null;
   var bouge = false, origine = null;
   function liste() { return Object.keys(doigts).map(function (k) { return doigts[k]; }); }
@@ -163,6 +187,7 @@
       var lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * wy / monde))) * 180 / Math.PI;
       ici = [lat, lon];
       dessiner();
+      decrire(lat, lon);
     }
     delete doigts[e.pointerId];
     if (!liste().length) carte.classList.remove('glisse');

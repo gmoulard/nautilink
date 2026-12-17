@@ -62,6 +62,11 @@ func init() {
 	anglais["Cartes de couverture de l'Arcep par opérateur, et trous de réseau vécus par les utilisateurs de NautiLink et de Roadlink."] = "Arcep coverage maps by operator, and network gaps experienced by NautiLink and Roadlink users."
 	anglais["Faites glisser la carte pour la déplacer ; + et − pour zoomer."] = "Drag the map to move it; + and − to zoom."
 	anglais["La carte a besoin de JavaScript."] = "The map needs JavaScript."
+	for fr, en := range map[string]string{"aucune": "none", "limitée": "limited", "bonne": "good", "très bonne": "very good",
+		"pas de carte": "no map", "Aucune carte de couverture pour ce point.": "No coverage map for this point.",
+		"Point posé": "Point set", "Couverture indisponible.": "Coverage unavailable.", "Cliquez sur la carte pour poser un point.": "Click the map to set a point."} {
+		anglais[fr] = en
+	}
 	anglais["Zoomer"] = "Zoom in"
 	anglais["Dézoomer"] = "Zoom out"
 	anglais["Ma position"] = "My position"

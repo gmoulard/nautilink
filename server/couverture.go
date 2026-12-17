@@ -304,6 +304,39 @@ func (a *app) routesCouverture(mux *http.ServeMux, v, racine string) {
 		ecrireJSON(w, http.StatusOK, a.couv.couvertureDe(q.Get("operateur"), lat, lon, rayon))
 		return nil
 	}))
+	// Couverture de chaque réseau disponible au point (carte publique, clic).
+	mux.HandleFunc("GET "+racine+"/couverture/point", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		lat, e1 := strconv.ParseFloat(q.Get("latitude"), 64)
+		lon, e2 := strconv.ParseFloat(q.Get("longitude"), 64)
+		if e1 != nil || e2 != nil || math.Abs(lat) > 90 || math.Abs(lon) > 180 {
+			http.Error(w, "Position invalide.", http.StatusBadRequest)
+			return
+		}
+		type reseau struct {
+			Operateur string `json:"operateur"`
+			Nom       string `json:"nom"`
+			Internet  string `json:"internet"`
+			AppelsSms string `json:"appelsSms"`
+		}
+		out := struct {
+			Trimestre string   `json:"trimestre,omitempty"`
+			Reseaux   []reseau `json:"reseaux"`
+		}{Reseaux: []reseau{}}
+		if a.couv != nil {
+			out.Trimestre = a.couv.trimestre
+		}
+		for _, rs := range reseauxCouverture {
+			i := a.couv.niveauAu(rs, usageInternet, lat, lon)
+			m := a.couv.niveauAu(rs, usageSms, lat, lon)
+			if i == niveauPasDeCarte && m == niveauPasDeCarte {
+				continue
+			}
+			out.Reseaux = append(out.Reseaux, reseau{rs, nomsReseaux[rs], libelleNiveauAPI(i), libelleNiveauAPI(m)})
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		ecrireJSON(w, http.StatusOK, out)
+	})
 	// Dalles PNG préparées (lecture publique : cartes, e-mails), cache long.
 	mux.HandleFunc("GET "+racine+"/couverture/{operateur}/{usage}/{z}/{x}/{y}", func(w http.ResponseWriter, r *http.Request) {
 		if a.cfg.Couverture == "" {
