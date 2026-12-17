@@ -1140,7 +1140,7 @@ abstract class AppLocalizations {
   /// No description provided for @backToMessages.
   ///
   /// In fr, this message translates to:
-  /// **'Retour aux messages'**
+  /// **'Retour'**
   String get backToMessages;
 
   /// No description provided for @smoothingReactive.

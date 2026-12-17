@@ -443,7 +443,8 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                     }, style: texteBouton),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
+                  const Spacer(),
+                  Flexible(
                     child: _nuit
                         ? OutlinedButton.icon(
                             key: const Key('retour-messages'),
@@ -451,7 +452,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                               foregroundColor: rougeNuit,
                               backgroundColor: Colors.black,
                               side: const BorderSide(color: rougeNuit),
-                              minimumSize: const Size.fromHeight(56),
+                              minimumSize: const Size(0, 56),
                             ),
                             icon: const Icon(Icons.arrow_back),
                             label: Text(l.backToMessages, style: texteBouton),
@@ -460,7 +461,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                         : FilledButton.icon(
                             key: const Key('retour-messages'),
                             style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(56),
+                              minimumSize: const Size(0, 56),
                             ),
                             icon: const Icon(Icons.arrow_back),
                             label: Text(l.backToMessages),

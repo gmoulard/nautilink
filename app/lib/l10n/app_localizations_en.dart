@@ -582,7 +582,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayMode => 'Day mode';
 
   @override
-  String get backToMessages => 'Back to messages';
+  String get backToMessages => 'Back';
 
   @override
   String get smoothingReactive => 'Responsive';

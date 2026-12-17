@@ -583,7 +583,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dayMode => 'Tagmodus';
 
   @override
-  String get backToMessages => 'Zurück zu den Nachrichten';
+  String get backToMessages => 'Zurück';
 
   @override
   String get smoothingReactive => 'Reaktiv';

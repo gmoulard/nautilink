@@ -247,7 +247,7 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .nuit .vitesse-cap .vent-reel #vent-fleche path { fill: #E00000; }
 .vitesse-cap .boutons { display: flex; gap: 16px; padding: 8px 16px 16px; }
 .vitesse-cap button { margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.vitesse-cap button.retour { flex: 1; border-radius: 999px; }
+.vitesse-cap button.retour { flex: none; margin-left: auto; padding: 8px 20px; border-radius: 999px; }
 .nuit .vitesse-cap button.retour { background: transparent; color: #E00000; border: 1px solid #E00000; }
 .vitesse-cap .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: landscape) {

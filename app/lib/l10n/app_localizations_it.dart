@@ -583,7 +583,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dayMode => 'Modalità giorno';
 
   @override
-  String get backToMessages => 'Torna ai messaggi';
+  String get backToMessages => 'Indietro';
 
   @override
   String get smoothingReactive => 'Reattivo';

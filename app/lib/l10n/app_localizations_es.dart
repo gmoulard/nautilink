@@ -585,7 +585,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dayMode => 'Modo día';
 
   @override
-  String get backToMessages => 'Volver a los mensajes';
+  String get backToMessages => 'Volver';
 
   @override
   String get smoothingReactive => 'Reactivo';
