@@ -66,7 +66,7 @@ type navigationExport struct {
 func (a *app) navigationsDuCompte(ctx context.Context, utilisateur string) ([]navigationExport, error) {
 	l := []navigationExport{}
 	for decalage := 0; ; {
-		page, suivant, err := a.navigations(ctx, utilisateur, "navigateur", "", "", decalage)
+		page, suivant, err := a.navigationsDe(ctx, utilisateur, "navigateur", "", "", "tous", decalage)
 		if err != nil {
 			return nil, err
 		}
@@ -101,7 +101,7 @@ func (a *app) exportDuCompte(ctx context.Context, utilisateur string) (exportCom
 	if e.Parametres, err = a.parametres(ctx, utilisateur); err != nil {
 		return e, err
 	}
-	if e.Bateaux, err = a.bateaux(ctx, utilisateur); err != nil {
+	if e.Bateaux, err = a.bateauxDe(ctx, utilisateur, "tous"); err != nil {
 		return e, err
 	}
 	if e.Amis, _, _, err = a.contacts(ctx, utilisateur, 0); err != nil {

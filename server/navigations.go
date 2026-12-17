@@ -40,6 +40,9 @@ type positionJSON struct {
 	// VitesseMetresSeconde : vitesse envoyée en m/s par les applications
 	// 0.6.26 et 0.6.27 ; changée en nœuds à la réception, jamais renvoyée.
 	VitesseMetresSeconde *float64 `json:"vitesseMetresSeconde,omitempty"`
+	// AltitudeMetres : altitude donnée par le GPS (Fil de Route, ajout A9 de
+	// l'API commune) ; absente si le GPS ne la donne pas ou pour NautiLink.
+	AltitudeMetres *float64 `json:"altitudeMetres,omitempty"`
 }
 
 func (p *positionJSON) valider() error {
@@ -65,6 +68,9 @@ func (p *positionJSON) valider() error {
 	}
 	if r := p.RouteDegres; r != nil && (math.IsNaN(*r) || math.IsInf(*r, 0) || *r < 0 || *r >= 360) {
 		p.RouteDegres = nil
+	}
+	if a := p.AltitudeMetres; a != nil && (math.IsNaN(*a) || math.IsInf(*a, 0) || *a < -500 || *a > 9000) {
+		p.AltitudeMetres = nil
 	}
 	return nil
 }
@@ -781,9 +787,10 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
-		jeton_public, frequence_secondes)
+		jeton_public, frequence_secondes, application)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
-		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0))`,
+		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0),
+		(SELECT application FROM bateaux WHERE id = $3))`, // celle du bateau (API commune, A1)
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
 		nouveauJeton(), d.FrequenceSecondes) // RG-PAR-15 : selon le réglage du compte
@@ -835,13 +842,13 @@ func errCloturee() error {
 }
 
 func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evenementJSON) error {
-	var lat, lon, prec, vitesse, route *float64
+	var lat, lon, prec, vitesse, route, altitude *float64
 	var hp *time.Time
 	choisie := false
 	if e.Position != nil {
 		lat, lon, prec, hp = &e.Position.Latitude, &e.Position.Longitude, e.Position.PrecisionMetres, &e.Position.HeureAcquisition
 		choisie = e.Position.ChoisieSurCarte
-		vitesse, route = e.Position.VitesseNoeuds, e.Position.RouteDegres
+		vitesse, route, altitude = e.Position.VitesseNoeuds, e.Position.RouteDegres, e.Position.AltitudeMetres
 	}
 	var ft *string
 	var taille, duree *int
@@ -850,10 +857,10 @@ func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evene
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO evenements (id, navigation_id, type, heure_acquisition, numero_ordre, latitude, longitude,
 		precision_metres, heure_position, gps_disponible, texte, fichier_type, fichier_taille, fichier_duree, origine, alerte_sos_id, empreinte, position_choisie,
-		vitesse_noeuds, route_degres, etat)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18, $19, $20, $21)`,
+		vitesse_noeuds, route_degres, etat, altitude_metres)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18, $19, $20, $21, $22)`,
 		e.ID, navigation, e.Type, e.HeureAcquisition, e.NumeroOrdre, lat, lon, prec, hp, e.GpsDisponible, e.Texte,
-		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie, vitesse, route, e.Etat)
+		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie, vitesse, route, e.Etat, altitude)
 	if estDoublon(err) {
 		return errEvenementDifferent()
 	}
@@ -930,18 +937,18 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
 	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie,
-	vitesse_noeuds, route_degres, etat, vent`
+	vitesse_noeuds, route_degres, etat, vent, altitude_metres`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
-	var lat, lon, prec, vitesse, route *float64
+	var lat, lon, prec, vitesse, route, altitude *float64
 	var hp *time.Time
 	var ft *string
 	var taille, duree *int
 	var recu, efface, choisie bool
 	var vent []byte
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent, &altitude)
 	if vent != nil {
 		var v ventJSON
 		if json.Unmarshal(vent, &v) == nil {
@@ -950,7 +957,7 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	}
 	if lat != nil && lon != nil {
 		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie,
-			VitesseNoeuds: vitesse, RouteDegres: route}
+			VitesseNoeuds: vitesse, RouteDegres: route, AltitudeMetres: altitude}
 		if hp != nil {
 			e.Position.HeureAcquisition = *hp
 		}
@@ -1099,8 +1106,21 @@ func (a *app) evenementModifiable(ctx context.Context, utilisateur, navID, id st
 // navigations : GET /v1/navigations : en cours d'abord, puis de la plus
 // récente à la plus ancienne ; comme navigateur et comme ami.
 func (a *app) navigations(ctx context.Context, utilisateur, role, etat, bateau string, decalage int) ([]navigationJSON, int, error) {
+	return a.navigationsDe(ctx, utilisateur, role, etat, bateau, appNautiLink, decalage)
+}
+
+// navigationsDe : navigations de l'application donnée (« tous » pour l'export
+// du compte) ; sans filtre, une application NautiLink déjà installée ne voit
+// pas les sorties de Fil de Route (RG-APP-05, RG-APP-08).
+func (a *app) navigationsDe(ctx context.Context, utilisateur, role, etat, bateau, application string, decalage int) ([]navigationJSON, int, error) {
 	const parPage = 50
 	conditions := []string{}
+	if application != "tous" {
+		if application != appFilDeRoute {
+			application = appNautiLink
+		}
+		conditions = append(conditions, "n.application = '"+application+"'") // valeur fixe, jamais celle de la requête
+	}
 	switch role {
 	case "navigateur":
 		conditions = append(conditions, "n.navigateur_id = $1 AND n.supprimee_le IS NULL")
@@ -1409,7 +1429,11 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 	mux.HandleFunc("GET "+v+"/navigations", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 		q := r.URL.Query()
 		decalage, _ := strconv.Atoi(q.Get("curseur"))
-		l, suivant, err := a.navigations(r.Context(), s.utilisateur, q.Get("role"), q.Get("etat"), q.Get("bateauId"), max(0, decalage))
+		app, err := normaliserApplication(q.Get("application"))
+		if err != nil {
+			return err
+		}
+		l, suivant, err := a.navigationsDe(r.Context(), s.utilisateur, q.Get("role"), q.Get("etat"), q.Get("bateauId"), enBase(app), max(0, decalage))
 		if err != nil {
 			return err
 		}

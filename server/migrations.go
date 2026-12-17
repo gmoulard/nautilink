@@ -787,6 +787,18 @@ var migrations = []string{
 		importe_le timestamptz NOT NULL DEFAULT now()
 	);
 	CREATE INDEX fichiers_meteo_bateau ON fichiers_meteo (bateau_id, fin);`,
+
+	// 53 — application qui a créé le bateau, la navigation ou l'appareil
+	// (Fil de Route, API commune) : « nautilink » pour tout ce qui existe.
+	`ALTER TABLE bateaux ADD COLUMN application text NOT NULL DEFAULT 'nautilink';
+	ALTER TABLE navigations ADD COLUMN application text NOT NULL DEFAULT 'nautilink';
+	ALTER TABLE appareils ADD COLUMN application text NOT NULL DEFAULT 'nautilink';`,
+	// 54 — type de sortie de Fil de Route retiré sans perdre ses sorties
+	// (RG-TYP-06 de Fil de Route) : masqué, jamais supprimé.
+	`ALTER TABLE bateaux ADD COLUMN masque boolean NOT NULL DEFAULT false;`,
+	// 55 — altitude des positions (Fil de Route, ajout A9, TODO-4.7) ;
+	// nulle pour NautiLink et pour un GPS qui ne la donne pas.
+	`ALTER TABLE evenements ADD COLUMN altitude_metres double precision;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
