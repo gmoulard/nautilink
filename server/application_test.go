@@ -62,3 +62,57 @@ func TestApplicationFilDeRoute(t *testing.T) {
 		t.Fatalf("filtre inconnu : %d", code)
 	}
 }
+
+// Types de sortie de Fil de Route (A2, RG-TYP-02, RG-TYP-03, RG-TYP-06).
+func TestTypesDeSortie(t *testing.T) {
+	e := nouvelEssai(t)
+	j, _, _ := e.marin("voyageuse@exemple.org", "Voyageuse", "Alizé")
+	fr := func(nom string) map[string]any {
+		code, b := e.appel("POST", "/bateaux", j, map[string]any{"nom": nom, "application": "fil_de_route"})
+		if code != 201 {
+			t.Fatalf("type %q : %d %v", nom, code, b)
+		}
+		return b
+	}
+	velo := fr("Vélo")
+	moto := fr("Moto")
+	if b := fr("  moto "); b["id"] != moto["id"] {
+		t.Fatalf("« Moto » et « moto » font deux types : %v", b)
+	}
+	if b := fr("velo"); b["id"] != velo["id"] {
+		t.Fatal("accents non ignorés")
+	}
+	if code, _ := e.appel("POST", "/bateaux", j, map[string]any{"nom": "Un nom beaucoup trop long", "application": "fil_de_route"}); code != 422 {
+		t.Fatalf("nom trop long : %d", code)
+	}
+	// Le dernier ajouté d'abord, puis le dernier utilisé.
+	_, l := e.liste("GET", "/bateaux?application=fil_de_route", j, nil)
+	if len(l) != 2 || l[0]["id"] != moto["id"] {
+		t.Fatalf("ordre après ajout : %v", l)
+	}
+	tel := uuid(t)
+	e.appel("PUT", "/appareils/"+tel, j, map[string]any{"plateforme": "android", "application": "fil_de_route"})
+	e.appel("PUT", "/bateaux/"+velo["id"].(string)+"/telephone", j, map[string]any{"appareilId": tel})
+	d := demarrage(velo["id"].(string), tel, time.Now().Add(time.Second).Truncate(time.Second), 45, 6)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+uuid(t), j, d); code != 201 {
+		t.Fatalf("sortie : %d %v", code, r)
+	}
+	if _, l = e.liste("GET", "/bateaux?application=fil_de_route", j, nil); l[0]["id"] != velo["id"] {
+		t.Fatalf("ordre après une sortie : %v", l)
+	}
+	// Retrait : masqué, jamais supprimé quand il a des sorties.
+	if code, r := e.appel("DELETE", "/bateaux/"+velo["id"].(string)+"?avecNavigations=true", j, nil); code != 409 {
+		t.Fatalf("suppression d'un type utilisé : %d %v", code, r)
+	}
+	if code, b := e.appel("PATCH", "/bateaux/"+velo["id"].(string), j, map[string]any{"masque": true}); code != 200 || b["masque"] != true {
+		t.Fatalf("retrait : %d %v", code, b)
+	}
+	_, r := e.appel("GET", "/navigations?application=fil_de_route", j, nil)
+	if len(r["navigations"].([]any)) != 1 {
+		t.Fatal("sortie perdue au retrait du type")
+	}
+	if b := fr("VÉLO"); b["id"] != velo["id"] || b["masque"] != nil {
+		t.Fatalf("type retiré puis ajouté de nouveau : %v", b)
+	}
+}

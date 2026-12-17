@@ -47,6 +47,7 @@ type bateauJSON struct {
 	AppareilAssocieID       *string  `json:"appareilAssocieId"`
 	AUnePhoto               bool     `json:"aUnePhoto"`
 	Application             string   `json:"application,omitempty"` // absent pour NautiLink (RG-APP-05)
+	Masque                  bool     `json:"masque,omitempty"`      // type de sortie retiré (Fil de Route)
 }
 
 // Applications qui partagent le serveur ; sans champ, c'est NautiLink.
@@ -87,7 +88,7 @@ func enBase(application string) string {
 }
 
 const colonnesBateau = `id, proprietaire_id, nom, type, longueur_pieds, largeur_metres, immatriculation, port_attache,
-	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL, application`
+	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL, application, masque`
 
 // metresParPied : un pied international.
 const metresParPied = 0.3048
@@ -96,7 +97,7 @@ func lireBateau(l pgx.Row) (bateauJSON, error) {
 	var b bateauJSON
 	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
 		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
-		&b.AppareilAssocieID, &b.AUnePhoto, &b.Application)
+		&b.AppareilAssocieID, &b.AUnePhoto, &b.Application, &b.Masque)
 	if b.Application == appNautiLink {
 		b.Application = ""
 	}
@@ -268,8 +269,12 @@ func (a *app) bateaux(ctx context.Context, utilisateur string) ([]bateauJSON, er
 
 // bateauxDe : bateaux de l'application donnée ; « tous » pour l'export du compte.
 func (a *app) bateauxDe(ctx context.Context, utilisateur, application string) ([]bateauJSON, error) {
+	ordre := "cree_le"
+	if application == appFilDeRoute { // types de sortie : le dernier créé ou utilisé d'abord (RG-TYP-03 de Fil de Route)
+		ordre = "greatest(cree_le, (SELECT max(n.debut) FROM navigations n WHERE n.bateau_id = bateaux.id)) DESC, cree_le"
+	}
 	lignes, err := a.b.pool.Query(ctx, "SELECT "+colonnesBateau+
-		" FROM bateaux WHERE proprietaire_id = $1 AND ($2 = 'tous' OR application = $2) ORDER BY cree_le", utilisateur, application)
+		" FROM bateaux WHERE proprietaire_id = $1 AND ($2 = 'tous' OR application = $2) ORDER BY "+ordre, utilisateur, application)
 	if err != nil {
 		return nil, err
 	}
@@ -324,6 +329,9 @@ func (a *app) supprimerBateau(ctx context.Context, utilisateur, id string, avecN
 	}
 	if enCours > 0 {
 		return &erreurAPI{http.StatusConflict, "navigation_en_cours", "Une navigation est en cours sur ce bateau : terminez-la avant de le supprimer.", 0}
+	}
+	if b, _ := a.bateauDuProprietaire(ctx, utilisateur, id); total > 0 && b.Application == appFilDeRoute {
+		return &erreurAPI{http.StatusConflict, "type_utilise", "Ce type a des sorties : retirez-le (masque) sans le supprimer.", 0}
 	}
 	if total > 0 && !avecNavigations {
 		return &erreurAPI{http.StatusConflict, "confirmation_requise",
@@ -393,10 +401,49 @@ func appliquerFiche(b *bateauJSON, c champs, creation bool) error {
 	if b.Nom == "" && (creation || c.a("nom")) {
 		return errInvalide("Indiquez le nom du bateau.")
 	}
+	if b.Application == appFilDeRoute { // type de sortie, sans fiche (API commune, A2)
+		if len([]rune(strings.TrimSpace(b.Nom))) > 20 {
+			return errInvalide("Nom du type trop long : 20 caractères au plus.")
+		}
+		b.Nom, b.Type = strings.Join(strings.Fields(b.Nom), " "), "sortie"
+		if c.a("masque") {
+			if err := c.lire("masque", &b.Masque); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	if b.Type != "voilier" && b.Type != "moteur" {
 		return errInvalide("Type de bateau invalide : voilier ou moteur.")
 	}
 	return nil
+}
+
+// cleType : nom d'un type de sortie comparé sans majuscules, accents ni
+// espaces en trop (RG-TYP-02 de Fil de Route).
+func cleType(nom string) string {
+	r := strings.NewReplacer("à", "a", "â", "a", "ä", "a", "á", "a", "ç", "c", "é", "e", "è", "e", "ê", "e", "ë", "e",
+		"î", "i", "ï", "i", "í", "i", "ô", "o", "ö", "o", "ó", "o", "ù", "u", "û", "u", "ü", "u", "ú", "u", "ÿ", "y", "ñ", "n")
+	return r.Replace(strings.Join(strings.Fields(strings.ToLower(nom)), " "))
+}
+
+// typeExistant : type de sortie du compte de même nom (RG-TYP-02 de Fil de
+// Route) ; s'il était retiré, il revient.
+func (a *app) typeExistant(ctx context.Context, utilisateur, nom string) (bateauJSON, bool, error) {
+	types, err := a.bateauxDe(ctx, utilisateur, appFilDeRoute)
+	if err != nil {
+		return bateauJSON{}, false, err
+	}
+	for _, t := range types {
+		if cleType(t.Nom) == cleType(nom) {
+			if t.Masque {
+				t, err = lireBateau(a.b.pool.QueryRow(ctx, "UPDATE bateaux SET masque = false, modifie_le = now() WHERE id = $1 RETURNING "+
+					colonnesBateau, t.ID))
+			}
+			return t, true, err
+		}
+	}
+	return bateauJSON{}, false, nil
 }
 
 func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool) (bateauJSON, error) {
@@ -408,14 +455,14 @@ func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool)
 	} else {
 		requete = `UPDATE bateaux SET nom = $2, type = $3, longueur_pieds = $4, immatriculation = $5, port_attache = $6,
 			moteur = $7, autonomie = $8, capacite_carburant_litres = $9, vitesse_noeuds = $10, tirant_eau_metres = $11,
-			largeur_metres = $12, modifie_le = now() WHERE id = $13 AND proprietaire_id = $1 RETURNING ` + colonnesBateau
+			largeur_metres = $12, masque = $14, modifie_le = now() WHERE id = $13 AND proprietaire_id = $1 RETURNING ` + colonnesBateau
 	}
 	args := []any{b.ProprietaireID, b.Nom, b.Type, b.LongueurPieds, b.Immatriculation, b.PortAttache, b.Moteur,
 		b.Autonomie, b.CapaciteCarburantLitres, b.VitesseNoeuds, b.TirantEauMetres, b.LargeurMetres}
 	if creation {
 		args = append(args, enBase(b.Application))
 	} else {
-		args = append(args, b.ID)
+		args = append(args, b.ID, b.Masque)
 	}
 	return lireBateau(a.b.pool.QueryRow(ctx, requete, args...))
 }
@@ -428,6 +475,12 @@ func (a *app) creerBateau(ctx context.Context, utilisateur string, c champs) (ba
 	}
 	if err := appliquerFiche(&b, c, true); err != nil {
 		return b, err
+	}
+	if b.Application == appFilDeRoute {
+		if t, existe, err := a.typeExistant(ctx, utilisateur, b.Nom); err != nil || existe {
+			return t, err
+		}
+		b.Masque = false
 	}
 	return a.enregistrerFiche(ctx, b, true)
 }

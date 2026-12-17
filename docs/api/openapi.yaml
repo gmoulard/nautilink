@@ -2257,6 +2257,7 @@ components:
         vitesseNoeuds: {type: number}
         tirantEauMetres: {type: number}
         application: {$ref: '#/components/schemas/Application'}
+        masque: {type: boolean, description: 'Fil de Route seulement : type de sortie retiré (plus proposé, ses sorties gardées). Un bateau `fil_de_route` est un type de sortie : sans fiche, `type` vaut `sortie`, nom de 20 caractères au plus ; créer un type de même nom (sans majuscules, accents ni espaces en trop) renvoie l''existant, remis en service ; un type qui a des sorties ne se supprime pas (409 `type_utilise`) ; la liste `?application=fil_de_route` vient du dernier créé ou utilisé au plus ancien.'}
 
     Bateau:
       allOf:

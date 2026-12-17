@@ -724,6 +724,9 @@ var migrations = []string{
 	`ALTER TABLE bateaux ADD COLUMN application text NOT NULL DEFAULT 'nautilink';
 	ALTER TABLE navigations ADD COLUMN application text NOT NULL DEFAULT 'nautilink';
 	ALTER TABLE appareils ADD COLUMN application text NOT NULL DEFAULT 'nautilink';`,
+	// 48 — type de sortie de Fil de Route retiré sans perdre ses sorties
+	// (RG-TYP-06 de Fil de Route) : masqué, jamais supprimé.
+	`ALTER TABLE bateaux ADD COLUMN masque boolean NOT NULL DEFAULT false;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
