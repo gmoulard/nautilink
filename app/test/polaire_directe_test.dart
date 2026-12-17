@@ -209,10 +209,18 @@ void main() {
         expect(find.byKey(const Key('polaire-direct-vide')), findsOneWidget);
         // D-407 : le cercle de la polaire est dessiné même sans point.
         expect(find.byKey(const Key('polaire-direct')), findsOneWidget);
-        // D-387 : « Moteur », « Voilure », « Vent » dans cet écran.
+        // D-387 : « Moteur », « Voilure », « Vent » dans cet écran, sous le
+        // cercle : la liste défile jusqu'à eux, puis revient en haut.
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('bord-vent')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         for (final k in ['bord-moteur', 'bord-voilure', 'bord-vent']) {
           expect(find.byKey(Key(k)), findsOneWidget);
         }
+        await tester.drag(find.byType(ListView), const Offset(0, 2000));
+        await tester.pump();
 
         // 6 nœuds au 090 : vent du 250 reçu à tribord, à 160°.
         for (var s = 0; s < 6; s++) {
