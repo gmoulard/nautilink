@@ -2444,6 +2444,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mi posición';
 
   @override
+  String get mapPositionDenied =>
+      'Posición no disponible: permita la localización.';
+
+  @override
+  String get mapHeadingUnknown =>
+      'Rumbo desconocido: aparece cuando el barco avanza.';
+
+  @override
   String get coverageHide =>
       'Ocultar la cobertura';
 

@@ -5,7 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' show LatLng;
+import 'package:latlong2/latlong.dart' show Distance, LatLng, LengthUnit;
 import 'package:path_provider/path_provider.dart';
 
 import '../data.dart';
@@ -352,8 +352,6 @@ class CarteSuivi extends StatefulWidget {
 
 class _CarteSuiviState extends State<CarteSuivi> {
   bool couche = false;
-  final _carte = MapController();
-  LatLng? _moi;
   TileProvider? _fournisseur;
   String? _operateurDuFournisseur;
 
@@ -400,24 +398,10 @@ class _CarteSuiviState extends State<CarteSuivi> {
     _ => l.coverageLevelNone,
   };
 
-  /// Centre la carte sur la position du téléphone et la marque.
-  Future<void> _maPosition() async {
-    try {
-      var a = await Geolocator.checkPermission();
-      if (a == LocationPermission.denied) {
-        a = await Geolocator.requestPermission();
-      }
-      if (a == LocationPermission.denied ||
-          a == LocationPermission.deniedForever) {
-        return;
-      }
-      final p = await Geolocator.getCurrentPosition();
-      if (!mounted) return;
-      final q = LatLng(p.latitude, p.longitude);
-      setState(() => _moi = q);
-      _carte.move(q, _carte.camera.zoom < 12 ? 12 : _carte.camera.zoom);
-    } catch (_) {}
-  }
+  /// Ouvre la carte pleine page avec la position et le cap du bateau.
+  void _maPosition() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const MaPositionScreen()));
 
   void _basculer() {
     setState(() => couche = !couche);
@@ -468,7 +452,6 @@ class _CarteSuiviState extends State<CarteSuivi> {
       borderRadius: BorderRadius.circular(14),
       child: FlutterMap(
         key: const Key('follow-map'),
-        mapController: _carte,
         options: MapOptions(
           initialCameraFit: CameraFit.bounds(
             bounds: bounds,
@@ -547,13 +530,6 @@ class _CarteSuiviState extends State<CarteSuivi> {
                   anneau: true,
                 ),
               ),
-              if (_moi != null)
-                Marker(
-                  point: _moi!,
-                  width: 18,
-                  height: 18,
-                  child: point(const Color(0xFF1A73E8), anneau: true),
-                ),
               if (_choisi != null)
                 Marker(
                   point: _choisi!,
@@ -928,6 +904,184 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
                 )
               : Text(e.fichierEfface ? l.mediaErased : l.followFileMissing),
       ],
+    );
+  }
+}
+
+/// Carte pleine page de la position du téléphone : zoom par + et −, au doigt
+/// ou à la molette ; trait rouge dans la direction du cap du bateau (route
+/// fond du GPS, connue en mouvement seulement).
+class MaPositionScreen extends StatefulWidget {
+  const MaPositionScreen({super.key});
+
+  @override
+  State<MaPositionScreen> createState() => _MaPositionScreenState();
+}
+
+class _MaPositionScreenState extends State<MaPositionScreen> {
+  final _carte = MapController();
+  StreamSubscription<Position>? _flux;
+  LatLng? _moi;
+  double? _cap;
+  bool _centree = false;
+  bool _refus = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_demarrer());
+  }
+
+  Future<void> _demarrer() async {
+    try {
+      var a = await Geolocator.checkPermission();
+      if (a == LocationPermission.denied) {
+        a = await Geolocator.requestPermission();
+      }
+      if (a == LocationPermission.denied ||
+          a == LocationPermission.deniedForever) {
+        if (mounted) setState(() => _refus = true);
+        return;
+      }
+      _flux = Geolocator.getPositionStream().listen((p) {
+        if (!mounted) return;
+        final q = LatLng(p.latitude, p.longitude);
+        setState(() {
+          _moi = q;
+          _cap = p.heading >= 0 && p.speed > 0.3 ? p.heading : null;
+        });
+        if (!_centree) {
+          _centree = true;
+          _carte.move(q, 13);
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _refus = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _flux?.cancel();
+    super.dispose();
+  }
+
+  void _zoom(double d) {
+    final c = _carte.camera;
+    _carte.move(c.center, (c.zoom + d).clamp(3, 18));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final moi = _moi;
+    final cap = _cap;
+    final bout = moi == null || cap == null
+        ? null
+        : const Distance().offset(moi, 1852 * 2, cap);
+    return Scaffold(
+      appBar: AppBar(
+        leading: BackButton(key: const Key('my-position-back')),
+        title: Text(l.mapMyPosition),
+      ),
+      body: Stack(
+        children: [
+          FlutterMap(
+            mapController: _carte,
+            options: const MapOptions(
+              initialCenter: LatLng(47.0, -2.5),
+              initialZoom: 6,
+              minZoom: 3,
+              maxZoom: 18,
+              backgroundColor: Color(0xFFDCEFF8),
+            ),
+            children: [
+              if (SeaMap.tilesEnabled) ...[
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'fr.nautilink.nautilink',
+                ),
+                TileLayer(
+                  urlTemplate:
+                      'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'fr.nautilink.nautilink',
+                ),
+              ],
+              if (moi != null && bout != null)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: [moi, bout],
+                      strokeWidth: 4,
+                      color: Colors.red,
+                    ),
+                  ],
+                ),
+              if (moi != null)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: moi,
+                      width: 20,
+                      height: 20,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1A73E8),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: NlColors.white, width: 3),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              const MentionCarte(),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FloatingActionButton.small(
+                    key: const Key('my-position-zoom-in'),
+                    heroTag: 'zoom-in',
+                    onPressed: () => _zoom(1),
+                    child: const Icon(Icons.add),
+                  ),
+                  const SizedBox(height: 8),
+                  FloatingActionButton.small(
+                    key: const Key('my-position-zoom-out'),
+                    heroTag: 'zoom-out',
+                    onPressed: () => _zoom(-1),
+                    child: const Icon(Icons.remove),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_refus || moi == null || cap == null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(
+                      _refus
+                          ? l.mapPositionDenied
+                          : moi == null
+                          ? l.followNoPosition
+                          : l.mapHeadingUnknown,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -2440,6 +2440,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ma position';
 
   @override
+  String get mapPositionDenied =>
+      'Position indisponible : autorisez la localisation.';
+
+  @override
+  String get mapHeadingUnknown =>
+      'Cap inconnu : il apparaît quand le bateau avance.';
+
+  @override
   String get coverageHide =>
       'Masquer la couverture';
 

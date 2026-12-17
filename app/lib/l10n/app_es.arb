@@ -702,6 +702,8 @@
   "coverageUseInternet": "Internet",
   "coverageUseSms": "Llamadas y SMS",
   "mapMyPosition": "Mi posición",
+  "mapPositionDenied": "Posición no disponible: permita la localización.",
+  "mapHeadingUnknown": "Rumbo desconocido: aparece cuando el barco avanza.",
   "coverageHide": "Ocultar la cobertura",
   "coverageVeryGood": "cobertura muy buena",
   "coverageGood": "buena cobertura",

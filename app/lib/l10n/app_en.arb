@@ -702,6 +702,8 @@
   "coverageUseInternet": "Internet",
   "coverageUseSms": "Calls and SMS",
   "mapMyPosition": "My position",
+  "mapPositionDenied": "Position unavailable: allow location access.",
+  "mapHeadingUnknown": "Heading unknown: it appears when the boat is moving.",
   "coverageHide": "Hide coverage",
   "coverageVeryGood": "very good coverage",
   "coverageGood": "good coverage",

@@ -67,6 +67,7 @@ func init() {
 		"Point posé": "Point set", "Couverture indisponible.": "Coverage unavailable.", "Cliquez sur la carte pour poser un point.": "Click the map to set a point."} {
 		anglais[fr] = en
 	}
+	anglais["Retour"] = "Back"
 	anglais["Zoomer"] = "Zoom in"
 	anglais["Dézoomer"] = "Zoom out"
 	anglais["Ma position"] = "My position"

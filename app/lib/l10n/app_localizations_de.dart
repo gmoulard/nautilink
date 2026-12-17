@@ -2442,6 +2442,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mein Standort';
 
   @override
+  String get mapPositionDenied =>
+      'Standort nicht verfügbar: Ortung erlauben.';
+
+  @override
+  String get mapHeadingUnknown =>
+      'Kurs unbekannt: erscheint, wenn das Boot fährt.';
+
+  @override
   String get coverageHide =>
       'Abdeckung ausblenden';
 

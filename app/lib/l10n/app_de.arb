@@ -702,6 +702,8 @@
   "coverageUseInternet": "Internet",
   "coverageUseSms": "Anrufe und SMS",
   "mapMyPosition": "Mein Standort",
+  "mapPositionDenied": "Standort nicht verfügbar: Ortung erlauben.",
+  "mapHeadingUnknown": "Kurs unbekannt: erscheint, wenn das Boot fährt.",
   "coverageHide": "Abdeckung ausblenden",
   "coverageVeryGood": "sehr gute Abdeckung",
   "coverageGood": "gute Abdeckung",

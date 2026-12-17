@@ -810,6 +810,8 @@
   "coverageUseInternet": "Internet",
   "coverageUseSms": "Appels et SMS",
   "mapMyPosition": "Ma position",
+  "mapPositionDenied": "Position indisponible : autorisez la localisation.",
+  "mapHeadingUnknown": "Cap inconnu : il apparaît quand le bateau avance.",
   "coverageHide": "Masquer la couverture",
   "coverageVeryGood": "très bonne couverture",
   "coverageGood": "bonne couverture",

@@ -2432,6 +2432,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'My position';
 
   @override
+  String get mapPositionDenied =>
+      'Position unavailable: allow location access.';
+
+  @override
+  String get mapHeadingUnknown =>
+      'Heading unknown: it appears when the boat is moving.';
+
+  @override
   String get coverageHide =>
       'Hide coverage';
 

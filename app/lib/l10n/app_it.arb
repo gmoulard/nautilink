@@ -702,6 +702,8 @@
   "coverageUseInternet": "Internet",
   "coverageUseSms": "Chiamate e SMS",
   "mapMyPosition": "La mia posizione",
+  "mapPositionDenied": "Posizione non disponibile: consenti la localizzazione.",
+  "mapHeadingUnknown": "Rotta sconosciuta: appare quando la barca avanza.",
   "coverageHide": "Nascondere la copertura",
   "coverageVeryGood": "copertura ottima",
   "coverageGood": "buona copertura",

@@ -589,3 +589,7 @@ div.polaire svg { display: block; width: 100%; max-width: 760px; height: auto; m
 .carte-couverture .zoom button { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; line-height: 1; }
 .carte-couverture .ici { position: absolute; z-index: 1; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #D94343; border: 2px solid #fff; }
 button.bleu { background: #1A73E8; color: #fff; box-shadow: 0 4px 12px rgba(26,115,232,.3); }
+.carte-couverture.plein { position: fixed; inset: 0; z-index: 50; height: auto; min-height: 0; margin: 0; border-radius: 0; }
+.carte-couverture .retour { position: absolute; top: 8px; left: 8px; z-index: 2; margin: 0; }
+.carte-couverture .cap { position: absolute; height: 4px; margin-top: -2px; background: #D62828; transform-origin: 0 50%; }
+body.carte-pleine { overflow: hidden; }

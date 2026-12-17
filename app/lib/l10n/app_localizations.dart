@@ -4200,6 +4200,18 @@ abstract class AppLocalizations {
   /// **'Ma position'**
   String get mapMyPosition;
 
+  /// No description provided for @mapPositionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position indisponible : autorisez la localisation.'**
+  String get mapPositionDenied;
+
+  /// No description provided for @mapHeadingUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cap inconnu : il apparaît quand le bateau avance.'**
+  String get mapHeadingUnknown;
+
   /// No description provided for @coverageHide.
   ///
   /// In fr, this message translates to:

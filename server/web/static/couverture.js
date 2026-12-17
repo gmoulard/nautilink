@@ -27,6 +27,8 @@
   var zoom = Number(carte.dataset.zoom) || 6;
   var centre = projeter(Number(carte.dataset.latitude), Number(carte.dataset.longitude), zoom);
   var ici = null; // position du téléphone, [lat, lon]
+  var cap = null; // route fond du GPS en degrés, quand le bateau avance
+  var suivi = null; // watchPosition en cours
 
   var dalles = document.createElement('div');
   dalles.className = 'dalles';
@@ -97,6 +99,16 @@
       point.style.left = Math.round(p[0] - x0) + 'px';
       point.style.top = Math.round(p[1] - y0) + 'px';
       dalles.appendChild(point);
+      if (cap !== null) {
+        var m = 3704 / (156543.03 * Math.cos(ici[0] * Math.PI / 180) / Math.pow(2, zoom));
+        var trait = document.createElement('div');
+        trait.className = 'cap';
+        trait.style.left = Math.round(p[0] - x0) + 'px';
+        trait.style.top = Math.round(p[1] - y0) + 'px';
+        trait.style.width = Math.round(m) + 'px';
+        trait.style.transform = 'rotate(' + (cap - 90) + 'deg)';
+        dalles.appendChild(trait);
+      }
     }
   }
 
@@ -212,15 +224,39 @@
     if (!navigator.geolocation) {
       maPosition.hidden = true;
     } else {
+      var retour = document.createElement('button');
+      retour.type = 'button';
+      retour.className = 'secondaire retour';
+      retour.textContent = '← ' + carte.dataset.retour;
+      retour.hidden = true;
+      carte.appendChild(retour);
+      function fermer() {
+        carte.classList.remove('plein');
+        document.body.classList.remove('carte-pleine');
+        retour.hidden = true;
+        if (suivi !== null) navigator.geolocation.clearWatch(suivi);
+        suivi = null;
+        dessiner();
+      }
+      retour.addEventListener('click', fermer);
       maPosition.addEventListener('click', function () {
-        navigator.geolocation.getCurrentPosition(function (p) {
+        carte.classList.add('plein');
+        document.body.classList.add('carte-pleine');
+        retour.hidden = false;
+        dessiner();
+        if (suivi !== null) return;
+        var premiere = true;
+        suivi = navigator.geolocation.watchPosition(function (p) {
           ici = [p.coords.latitude, p.coords.longitude];
-          zoom = Math.max(zoom, 10);
+          var c = p.coords;
+          cap = c.heading !== null && !isNaN(c.heading) && c.speed > 0.3 ? c.heading : null;
+          if (premiere) { premiere = false; zoom = Math.max(zoom, 12); }
           centre = projeter(ici[0], ici[1], zoom);
           dessiner();
         }, function () {
           window.alert(carte.dataset.sansPosition);
-        }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
+          fermer();
+        }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 });
       });
     }
   }
