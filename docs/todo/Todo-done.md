@@ -202,6 +202,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Fait (2026-11-25) (`server/corbeille.go`, sans migration) : mise à la corbeille d'une navigation terminée depuis une session Web seulement (`DELETE /v1/navigations/{id}`, rejouable sans repousser l'échéance), corbeille avec la date de suppression définitive (`GET /v1/corbeille`), restauration dans les 30 jours (`POST /v1/navigations/{id}/restauration`), suppression définitive par la tâche de chaque minute (journal, positions et fichiers en cascade, alertes SOS gardées dans l'historique du bateau) ; suiveurs sans accès et temps décompté du quota pendant le séjour ; navigation non modifiable dans la corbeille, envois du téléphone acceptés (RG-NAV-30, D-123) ; accès de périmètre navigation retirés à la suppression définitive (RG-PAR-10, D-124) ; page Web « Corbeille » (`server/web_corbeille.go`, `server/web/corbeille.html`, lien dans le menu) avec « Restaurer », et formulaire `POST <chemin>/navigations/{id}/suppression` prêt pour la page de la navigation ; essai avec PostgreSQL.
   - Reste : constat des critères sur le serveur publié (bouton « Supprimer » avec confirmation ajouté à la page de la navigation le 2026-11-26, TODO-6.2).
   - Validé par l'utilisateur le 2026-12-03.
+- [x] **TODO-4.44**: SMS de fin du serveur : position de l'événement de fin, « GPS NON DISPONIBLE » sans position (2026-12-17, serveur 0.2.102, essai `TestTexteSmsFinSansPosition` avec PostgreSQL).
 
 ## 5. Étape 2 — Android
 

@@ -547,3 +547,40 @@ func TestSmsSansAbonnement(t *testing.T) {
 	}
 	t.Fatal("e-mail SOS absent")
 }
+
+// TestTexteSmsFinSansPosition : RG-SMS-04, TODO-4.44 : une fin reçue sans
+// position donne « GPS NON DISPONIBLE », jamais la position du début ; une fin
+// avec position donne la sienne.
+func TestTexteSmsFinSansPosition(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	texteFin := func(fin map[string]any) string {
+		t.Helper()
+		id, code, r := e.naviguer(nav, bateau, tel, time.Now().Add(-5*time.Hour), nil)
+		if code != 201 {
+			t.Fatalf("démarrage : %d %v", code, r)
+		}
+		fin["id"] = uuid(t)
+		if c, x := e.appel("PUT", "/navigations/"+id+"/fin", nav, fin); c != 200 {
+			t.Fatalf("fin : %d %v", c, x)
+		}
+		n, err := e.a.navigation(t.Context(), e.a.b.pool, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		txt, err := e.a.texteSmsNavigation(t.Context(), n, "fin")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return txt
+	}
+	sans := texteFin(map[string]any{"type": "fin", "heureAcquisition": heure(time.Now())})
+	if !strings.Contains(sans, "GPS NON DISPONIBLE") || strings.Contains(sans, "Position ") {
+		t.Errorf("fin sans position : %q", sans)
+	}
+	avec := texteFin(map[string]any{"type": "fin", "heureAcquisition": heure(time.Now()),
+		"position": map[string]any{"latitude": 48.5, "longitude": -4.5, "heureAcquisition": heure(time.Now())}})
+	if strings.Contains(avec, "GPS NON DISPONIBLE") || !strings.Contains(avec, "48,5") {
+		t.Errorf("fin avec position : %q", avec)
+	}
+}
