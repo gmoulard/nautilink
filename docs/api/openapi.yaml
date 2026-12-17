@@ -2399,7 +2399,7 @@ components:
             fin: {type: boolean, default: true}
             photo: {type: boolean, default: true}
             positionEnRetard: {type: boolean, default: true, deprecated: true, description: 'Sans effet depuis l''API 0.2.12 : l''alerte de retard, qui remplace la notification « position en retard », n''est pas désactivable (D-217, D-218).'}
-            toutVaBien: {type: boolean, default: true, description: 'Fil de Route (ajout A3) : notification « Tout va bien » des sorties des amis (RG-SOR-05 de Fil de Route).'}
+            toutVaBien: {type: boolean, default: true, description: 'Fil de Route (ajout A3) : notification « Tout va bien » des sorties des amis (règle SOR-05 de Fil de Route).'}
 
     Appareil:
       type: object
@@ -2645,7 +2645,7 @@ components:
         routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
         choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
         vitesseMetresSeconde: {type: number, minimum: 0, deprecated: true, writeOnly: true, description: 'Vitesse en m/s envoyée par les applications 0.6.26 et 0.6.27 ; changée en nœuds dans `vitesseNoeuds` à la réception, jamais renvoyée. Préférer `vitesseNoeuds`.'}
-        altitudeMetres: {type: number, minimum: -500, maximum: 9000, description: 'Fil de Route (ajout A9) : altitude donnée par le GPS, en mètres ; absente si le GPS ne la donne pas ; une valeur impossible est ignorée, la position gardée. Le dénivelé n''est pas calculé par le serveur (source à choisir, Q-07 de Fil de Route).'}
+        altitudeMetres: {type: number, minimum: -500, maximum: 9000, description: 'Fil de Route (ajout A9) : altitude donnée par le GPS, en mètres ; absente si le GPS ne la donne pas ; une valeur impossible est ignorée, la position gardée. Le dénivelé n''est pas calculé par le serveur (source à choisir, question 07 de Fil de Route de Fil de Route).'}
 
     Lieu:
       type: object
@@ -2816,7 +2816,7 @@ components:
         type:
           type: string
           enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo, tout_va_bien]
-          description: 'RG-JRN-02. `tout_va_bien` : Fil de Route (ajout A3, RG-SOR-05 de Fil de Route), envoyé par le téléphone, avec l''heure et le point ; refusé (422) dans une navigation de NautiLink ; notifie les amis (push.toutVaBien), sans e-mail. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
+          description: 'RG-JRN-02. `tout_va_bien` : Fil de Route (ajout A3, règle SOR-05 de Fil de Route), envoyé par le téléphone, avec l''heure et le point ; refusé (422) dans une navigation de NautiLink ; notifie les amis (push.toutVaBien), sans e-mail. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
         heureAcquisition: {type: string, format: date-time}
         numeroOrdre: {type: integer, description: Rang de création sur le téléphone pour cette navigation (08-architecture.md §5).}
         position: {$ref: '#/components/schemas/Position'}
