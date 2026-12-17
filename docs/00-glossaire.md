@@ -18,6 +18,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Téléphone associé** | Téléphone Android ou iPhone enregistré pour un bateau. Un bateau a au plus un téléphone associé ; un téléphone peut être associé à plusieurs bateaux du même compte. |
 | **Navigation** | Période entre le démarrage et la fin d'une sortie en mer, effectuée avec un bateau et un téléphone associé, que d'autres téléphones du compte peuvent rejoindre ([RG-NAV-39](02-regles-metier.md#rg-nav-39)). États : *en cours*, *terminée*, *dans la corbeille*. |
 | **Log de nav** | Page d'accueil de l'Application web : navigations de chaque bateau, une ligne par navigation, avec son numéro pour le bateau ([D-156](07-decisions.md#d-156), [RG-NAV-40](02-regles-metier.md#rg-nav-40)). |
+| **Polaire des vitesses** | Graphique en demi-cercle de la vitesse du bateau selon l'angle du vent réel (de 0° à 180°) et la force du vent, une courbe par force de vent, mesuré sur les navigations du log de nav ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-371](07-decisions.md#d-371)). |
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
 | **Position automatique** | Position acquise et transmise toutes les 5 minutes. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |

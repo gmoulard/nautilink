@@ -57,8 +57,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-45 | Relecture de la documentation et du code du 2026-12-16 : mise en accord des documents et de l'API | TODO-1.28, TODO-1.29, TODO-1.30, TODO-3.31, TODO-3.32, TODO-3.33, TODO-3.34, TODO-3.35, TODO-4.47, TODO-4.48, TODO-4.49, TODO-5.83 | aucun | [~] |
 | LOT-46 | Décisions du 2026-12-16 : espagnol, italien et allemand | TODO-9.2, TODO-5.86, TODO-6.55, TODO-8.15 | relecture des textes de sécurité par une personne qui parle chaque langue | [ ] |
 | LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav et du détail d'une navigation (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89, TODO-5.90, TODO-6.57 | aucun (points tranchés le 2026-12-17, D-369 et D-370) || [~] |
-| LOT-48 | Décisions du 2026-12-17 : polaire des vitesses dans le log de nav | TODO-1.32 | aucun | [!] |
-| LOT-49 | Polaire des vitesses : serveur, Application web, application mobile | TODO-4.53, TODO-6.58, TODO-5.91 | LOT-48 | [ ] |
+| LOT-48 | Décisions du 2026-12-17 : polaire des vitesses dans le log de nav | TODO-1.32 | aucun | [x] |
+| LOT-49 | Polaire des vitesses : serveur, Application web, application mobile | TODO-4.53, TODO-6.58, TODO-5.91 | LOT-48 (tranché le 2026-12-17, D-371) | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -69,10 +69,6 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 Pour chaque action : critères d'acceptation communs — choix de l'utilisateur tracé en `D-nn`, règle écrite dans les règles métier, question retirée des questions ouvertes.
 
 Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-done.md).
-
-- [!] **TODO-1.32**: Demande du 2026-12-17 (conversation) : polaire des vitesses dans le log de nav ([Q-108](../06-questions-ouvertes.md#q-108)). Dépend de : aucune.
-  - Critères d'acceptation : les huit points de Q-108 tranchés par l'utilisateur (où, vitesse, vent, moteur, calcul, affichage, export, polaire théorique) ; `D-nn` ; règles écrites ; Q-108 retirée ; critères de TODO-4.53, TODO-5.91 et TODO-6.58 complétés.
-  - Bloqué par : décision de l'utilisateur. Avant le point 3 : étude des appels à Météo-France (nombre par navigation, limites du service, relevé après coup des navigations passées).
 
 ## 2. Études techniques
 
@@ -286,8 +282,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Existe déjà : `GET /v1/navigations/{id}/pdf`, `GET /v1/navigations/{id}/trace.gpx` (navigateur seul) et `GET /v1/compte/traces.gpx` (TODO-4.47) ; CSV et YAML du log de nav par les seules pages de l'Application web (`server/web_exports_log.go`).
   - Tranché le 2026-12-17 ([D-369](../07-decisions.md#d-369)) : PDF d'un log de nav fait du tableau des navigations et d'une carte de toutes leurs traces ; YAML ajouté aux trois autres formats ; GPX d'une navigation ouvert aussi aux amis qui la suivent. Règles écrites : RG-WEB-14, RG-NAV-19, RG-NAV-48, RG-NAV-49.
   - Fait le 2026-12-17 (serveur 0.2.115, API 0.2.39) : routes `log.<format>` et `export.csv`, `export.yaml`, `trace.gpx` (amis compris), `trace.geojson` dans `server/exports_log.go`, PDF du log (tableau et carte des traces), `openapi.yaml`, TS-NAV-57, essai Go `TestExportsAPI` passé avec PostgreSQL. Reste : PDF du log regardé sur le serveur déployé, avec le fond de carte (dalles inaccessibles depuis le poste de développement).
-- [ ] **TODO-4.53**: Polaire des vitesses du log de nav : serveur et API ([Q-108](../06-questions-ouvertes.md#q-108)). Dépend de : TODO-1.32.
-  - Critères d'acceptation (à compléter par la décision) : vitesse du bateau et vent obtenus pour chaque position selon la décision ; moments au moteur, positions sans GPS ou choisies sur la carte et événements masqués écartés ; polaire d'un bateau calculée et donnée par l'API avec les droits du log de nav ; export de la polaire si décidé ; `docs/api/openapi.yaml` à jour ; essais Go avec PostgreSQL ; scénarios.
+- [ ] **TODO-4.53**: Polaire des vitesses du log de nav : serveur et API ([D-371](../07-decisions.md#d-371), [RG-NAV-51](../02-regles-metier.md#rg-nav-51), [RG-NAV-52](../02-regles-metier.md#rg-nav-52)). Dépend de : TODO-1.32 (tranché).
+  - Critères d'acceptation : vitesse et route du GPS acceptées avec les positions automatiques (`Position` de `docs/api/openapi.yaml`, migration) ; vitesse sur le fond calculée entre deux positions quand elles manquent ; vent de Météo-France relevé pour chaque heure de la navigation au point du bateau (`server/meteo.go`), une seule fois par heure, gardé avec la navigation ; polaire d'un bateau calculée (cases de 10°, forces 6, 8, 10, 12, 16, 20 et 25 nœuds, 90e centile, 3 points au moins, positions sans GPS, choisies sur la carte et événements masqués écartés) et donnée par l'API avec les droits du log de nav ; polaire dans le PDF du log de nav (TODO-4.52) ; essais Go avec PostgreSQL ; scénarios de RG-NAV-51 et RG-NAV-52.
+  - À vérifier d'abord : nombre d'appels à Météo-France par heure de navigation et limites de son service ; jusqu'à quand les calculs d'une heure passée restent disponibles (vent des navigations déjà enregistrées). Ce qui ne peut pas être relevé est dit, sans rien inventer.
 
 ## 5. Étape 2 — Android
 
@@ -599,8 +596,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-5.90**: Demande du 2026-12-17 (conversation, [D-370](../07-decisions.md#d-370), [RG-NAV-50](../02-regles-metier.md#rg-nav-50)) : exports CSV, PDF, GPX et YAML sur l'écran de détail d'une navigation de l'application mobile, Android et iPhone. Dépend de : TODO-4.52, TODO-5.89.
   - Critères d'acceptation : « Export : CSV PDF GPX YAML » sur l'écran de détail d'une navigation terminée (`DetailNavigationScreen` de `app/lib/screens/detail_reel.dart`), absent pendant la navigation ; mêmes fichiers que la page de la navigation du Web, demandés à l'API (TODO-4.52) puis proposés au partage du téléphone, comme ceux du log de nav (TODO-5.89) ; textes dans les cinq langues (`.arb`) ; scénario de RG-NAV-50 ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone.
   - Fait le 2026-12-17 (application 0.6.25) : « Export : CSV PDF GPX YAML » sous les informations de `DetailNavigationScreen`, navigation terminée seulement, avec `app/lib/reel/exports.dart` (TODO-5.89), textes déjà dans les cinq langues, TS-NAV-59, essai `test/exports_test.dart` écrit. Reste : flutter analyze et flutter test (Flutter absent du poste), constat sur Android et iPhone.
-- [ ] **TODO-5.91**: Polaire des vitesses dans le log de nav de l'application mobile, Android et iPhone ([Q-108](../06-questions-ouvertes.md#q-108)). Dépend de : TODO-1.32, TODO-4.53.
-  - Critères d'acceptation (à compléter par la décision) : polaire sous chaque log de nav, lue dans l'API ; vitesse et route du GPS envoyées avec les positions automatiques si décidé ; bouton « Moteur » si décidé ; limites dites à l'écran (vent prévu, vitesse fond) ; textes dans les cinq langues ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone, en thème de jour et de nuit.
+- [ ] **TODO-5.91**: Polaire des vitesses dans le log de nav de l'application mobile, Android et iPhone ([D-371](../07-decisions.md#d-371), [RG-NAV-51](../02-regles-metier.md#rg-nav-51), [RG-NAV-52](../02-regles-metier.md#rg-nav-52)). Dépend de : TODO-1.32 (tranché), TODO-4.53.
+  - Critères d'acceptation : vitesse et route du GPS envoyées avec chaque position automatique, aussi quand elles partent plus tard (file d'attente) ; polaire sous chaque log de nav, lue dans l'API, dessinée comme l'exemple de RG-NAV-52 (demi-cercle, vent réel en haut, cercles en nœuds, rayons des allures nommés, une courbe par force de vent avec légende), mention des limites ; noms des allures dans les cinq langues ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone, en thème de jour et de nuit.
 
 ## 6. Étape 3 — Application web
 
@@ -808,8 +805,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-6.57**: Demande du 2026-12-17 (conversation, [D-370](../07-decisions.md#d-370), [RG-WEB-09](../02-regles-metier.md#rg-web-09)) : « Exporter en GPX » sur la page d'une navigation de l'Application web, à côté de PDF, CSV et YAML. Dépend de : TODO-4.52.
   - Critères d'acceptation : page d'une navigation terminée avec « Exporter en GPX » (navigateur et amis qui la suivent), page d'une navigation en cours sans ce bouton ; fichier identique à celui de l'API (TODO-4.52) ; TS-WEB-09 et TS-WEB-21 mis à jour ; essais Go ; page regardée sur le serveur déployé.
   - Fait le 2026-12-17 (serveur 0.2.117) : « Exporter en GPX » après « Exporter en YAML » (`web/navigation.html`, page publique comprise), route `navigations/{id}/gpx`, même fichier que l'API ; absent pendant la navigation ; TS-WEB-09 et TS-WEB-21 à jour ; essais Go `TestExportsWeb` et `TestLienPublic` passés. Reste : page regardée sur le serveur déployé.
-- [ ] **TODO-6.58**: Polaire des vitesses dans le log de nav de l'Application web ([Q-108](../06-questions-ouvertes.md#q-108)). Dépend de : TODO-1.32, TODO-4.53.
-  - Critères d'acceptation (à compléter par la décision) : graphique en demi-cercle sous chaque « Log de nav de <navigateur> sur <bateau> », dessiné par le serveur (SVG, sans bibliothèque, comme les cartes) ; limites dites sous le graphique ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé en largeur ordinateur et téléphone.
+- [ ] **TODO-6.58**: Polaire des vitesses dans le log de nav de l'Application web ([D-371](../07-decisions.md#d-371), [RG-NAV-51](../02-regles-metier.md#rg-nav-51), [RG-NAV-52](../02-regles-metier.md#rg-nav-52)). Dépend de : TODO-1.32 (tranché), TODO-4.53.
+  - Critères d'acceptation : polaire sous chaque « Log de nav de <navigateur> sur <bateau> », dessinée par le serveur en SVG sans bibliothèque, comme l'exemple de RG-NAV-52, mention des limites ; vitesse et route envoyées avec les positions automatiques de l'Application web quand le navigateur Internet les donne ; noms des allures dans les cinq langues ; essais Go ; page regardée sur le serveur déployé en largeur ordinateur et téléphone.
 
 ## 7. Étape 4 — Administration
 

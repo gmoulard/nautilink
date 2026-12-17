@@ -40,6 +40,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.29**: Refus des SMS sans effet sur le SOS, l'alerte de retard et sa fin (2026-12-16, D-347).
 - [x] **TODO-1.30**: Fin d'alerte de retard aussi après une clôture automatique (2026-12-16, D-348).
 - [x] **TODO-1.31**: Questions ouvertes tranchées par l'utilisateur : SMS d'Android sans permission, textes des SMS, sauvegarde et restauration, liste d'amis vide, SHOM, versions du Web, langues, maquettes, hébergement (2026-12-16, D-350 à D-358).
+- [x] **TODO-1.32**: Polaire des vitesses dans le log de nav (2026-12-17, D-371 ; polaire théorique laissée à Q-109).
 - [x] **TODO-1.14**: Prix et paiement de l'abonnement : 15 € payés une seule fois pour 10 ans (2026-11-25, D-94).
 
 ## 2. Études techniques
