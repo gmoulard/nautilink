@@ -40,13 +40,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Reste : taille maximale des pièces jointes et compatibilité des opérateurs, à mesurer.
 - Étude documentaire : [sms-mms-android.md](etudes/sms-mms-android.md#5-mms-todo-24).
 
-### <a id="q-115"></a>Q-115 — Préparation des cartes de couverture de l'Arcep
-
-- Priorité : bloquant (pour TODO-4.57).
-- Question : les cartes de l'Arcep sont des GeoPackage en Lambert-93, publiés chaque trimestre ([étude, § 2 et § 8.1](etudes/couverture-reseau.md#81-préparation-des-données-q-115)). Où les convertir en grille et en dalles, où les garder, pour quelles zones et quelles technologies ?
-- Proposition (non validée) : workflow GitHub mensuel avec GDAL, qui ne travaille que si `last/` a changé et publie la grille et les dalles dans une archive que le serveur télécharge ; grille de 100 m, dalles PNG aux zooms 5 à 13 ; Internet 4G et appels et SMS (2G, 2G3G) ; métropole (Corse comprise) puis Antilles, sous réserve des tailles mesurées (TODO-2.86) ; pas de PostGIS.
-- Autres choix possibles : service de préparation sur la machine Oracle ; polygones dans PostgreSQL avec PostGIS ; métropole seulement.
-
 ## 3. Données, sécurité, conformité
 
 ### <a id="q-116"></a>Q-116 — Carte des trous de réseau vécus, partagée entre utilisateurs

@@ -6,7 +6,7 @@
 - « Tu peux intégrer la couverture réseau dans l'application ? » (NautiLink et Fil de Route)
 - « Dans les messages d'alerte, peux-tu indiquer quel est le taux de couverture, où trouver l'info et, par exemple, donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ? »
 
-L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les cartes aussi ([D-380](../07-decisions.md#d-380), [RG-NAV-58](../02-regles-metier.md#rg-nav-58), [RG-NAV-59](../02-regles-metier.md#rg-nav-59)) ; restent les questions [Q-115](../06-questions-ouvertes.md#q-115) et [Q-116](../06-questions-ouvertes.md#q-116) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
+L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les cartes aussi ([D-380](../07-decisions.md#d-380), [RG-NAV-58](../02-regles-metier.md#rg-nav-58), [RG-NAV-59](../02-regles-metier.md#rg-nav-59)) ; la préparation des données aussi ([D-381](../07-decisions.md#d-381)) ; reste la question [Q-116](../06-questions-ouvertes.md#q-116), pour plus tard ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
 
 > **État** : rédigé le 2026-12-17 à partir de la documentation des données de l'Arcep (`documentation_couverture.md`, mise à jour le 2026-06-01), des pages de l'Arcep sur « Mon réseau mobile » et du code de NautiLink (serveur 0.2.124, application 0.6.27). **Rien n'est codé.** Les points marqués **à vérifier** sont listés au § 9 (TODO-2.86).
 
@@ -168,9 +168,11 @@ flowchart LR
   M -->|opérateur de l'appareil| S
 ```
 
-### 8.1 Préparation des données ([Q-115](../06-questions-ouvertes.md#q-115))
+### 8.1 Préparation des données
 
-1. Chaque mois, regarder si `last/` a changé (date des fichiers) ; si oui, télécharger les fichiers 4G `data` et 2G/2G3G `voix` des quatre opérateurs de métropole, puis ceux d'outre-mer retenus.
+> **Tranché le 2026-12-17** ([D-381](../07-decisions.md#d-381)) : service à part sur la machine Oracle (point 5, seconde option), métropole et tout l'outre-mer, pas de PostGIS. Les points 1 à 4 restent la méthode.
+
+1. Chaque mois, regarder si `last/` a changé (date des fichiers) ; si oui, télécharger les fichiers 4G `data` et 2G/2G3G `voix` des opérateurs de métropole et de tout l'outre-mer.
 2. Décompresser (7z), reprojeter en EPSG:4326 et EPSG:3857 (`ogr2ogr`).
 3. **Grille** : rasteriser chaque fichier (`gdal_rasterize`) en une grille, par exemple de 100 m, valeur 0 (rien), 1 (CL), 2 (BC), 3 (TBC). Lue par le serveur Go sans PostGIS : un point = une case. Format à choisir : GeoTIFF découpé (COG) ou fichier binaire propre par département.
 4. **Dalles** : à partir de la grille, dalles PNG transparentes Web Mercator (`gdal2tiles.py` ou un petit programme Go), par opérateur et par usage, zooms 5 à 13 ; au-delà, la carte agrandit la dalle du zoom 13 (`maxNativeZoom`).
@@ -209,11 +211,11 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 | Action | Contenu | Dépend de |
 |--------|---------|-----------|
 | TODO-2.86 | Points à vérifier du § 9 | aucune |
-| TODO-1.34 | Décisions : alertes, opérateur et cartes tranchés ([D-378](../07-decisions.md#d-378) à [D-380](../07-decisions.md#d-380)) ; reste [Q-115](../06-questions-ouvertes.md#q-115) | TODO-2.86 pour Q-115 |
-| TODO-4.57 | Préparation trimestrielle : grille et dalles (§ 8.1) | TODO-1.34 |
+| TODO-1.34 | Décisions, toutes prises le 2026-12-17 ([D-378](../07-decisions.md#d-378) à [D-381](../07-decisions.md#d-381)) | aucune |
+| TODO-4.57 | Préparation trimestrielle sur la machine Oracle : grille et dalles (§ 8.1) | TODO-2.86 |
 | TODO-4.58 | Opérateur de l'appareil, couverture au point, dalles servies (§ 8.2) | TODO-4.57 |
 | TODO-4.59 | Alerte de retard et e-mail SOS selon [RG-NOT-11](../02-regles-metier.md#rg-not-11) | TODO-4.58 |
-| TODO-4.60 | Positions arrivées en retard marquées dans l'API (§ 7) | TODO-1.34 |
+| TODO-4.60 | Positions arrivées en retard marquées dans l'API (§ 7) | aucune |
 | TODO-5.94 | « Réseau de mon téléphone » dans « Paramètres » (§ 3) | TODO-4.58 |
 | TODO-5.95 | Couche « Couverture », cache autour du départ, trous de réseau (§ 6, § 7) | TODO-4.58, TODO-4.60, TODO-5.94 |
 | TODO-6.61 | Page « couverture » et couche sur les cartes du Web (§ 5, § 7) | TODO-4.58, TODO-4.60 |

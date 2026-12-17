@@ -59,6 +59,7 @@ flowchart LR
 | Notes vocales | AAC `.m4a`, 1 minute au plus, enregistrement seul, conservé sur le serveur ; le SMS donne un lien d'écoute sur l'Application web. | [D-53](07-decisions.md#d-53), [D-71](07-decisions.md#d-71), RG-JRN-04, RG-SMS-06 |
 | Conservation et sauvegarde | Sauvegarde quotidienne gardée 30 jours, sur un autre Raspberry Pi (§3.4) ; journaux techniques 1 an, d'administration une semaine ; export JSON et GPX. | [D-46](07-decisions.md#d-46), [D-86](07-decisions.md#d-86), [D-202](07-decisions.md#d-202), RG-DON-02 |
 | Carte de l'Application web | Fond OpenStreetMap et balisage OpenSeaMap. | [D-79](07-decisions.md#d-79), RG-NAV-29 |
+| Cartes de couverture du réseau mobile | Service `couverture` à part sur la machine Oracle (conteneur avec GDAL, hors de l'image du serveur) : chaque mois, si l'Arcep a publié, téléchargement des cartes théoriques (Internet 4G, appels et SMS) de la métropole et de tout l'outre-mer, reprojection, grille de 100 m et dalles PNG aux zooms 5 à 13 écrites sur un volume lu par le serveur ; pas de PostGIS. | [D-381](07-decisions.md#d-381), [RG-NOT-11](02-regles-metier.md#rg-not-11), [RG-NAV-58](02-regles-metier.md#rg-nav-58), [étude](etudes/couverture-reseau.md#81-préparation-des-données) |
 
 Risque accepté ([D-358](07-decisions.md#d-358)) jusqu'à la bascule vers Oracle ([D-362](07-decisions.md#d-362)) : une coupure du Pi ou de la box arrête tout le circuit Internet, e-mails SOS compris ; les SMS partent quand même depuis Android ([D-62](07-decisions.md#d-62), RG-COM-01).
 
