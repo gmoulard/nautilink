@@ -120,12 +120,19 @@ func arrondi2(v float64) float64 { return math.Round(v*100) / 100 }
 // pointsPolaireDirecte : points d'une navigation vue par l'utilisateur, en
 // cours comprise (RG-NAV-63).
 func (a *app) pointsPolaireDirecte(r *http.Request, utilisateur, id string) ([]pointPolaire, navLigne, error) {
-	n, _, err := a.navigationVue(r.Context(), utilisateur, id)
+	pts, n, _, err := a.pointsPolaireDirecteRole(r, utilisateur, id)
+	return pts, n, err
+}
+
+// pointsPolaireDirecteRole : comme pointsPolaireDirecte, avec le rôle de
+// l'utilisateur (« navigateur » pour les boutons de RG-NAV-53).
+func (a *app) pointsPolaireDirecteRole(r *http.Request, utilisateur, id string) ([]pointPolaire, navLigne, string, error) {
+	n, role, err := a.navigationVue(r.Context(), utilisateur, id)
 	if err != nil {
-		return nil, n, err
+		return nil, n, role, err
 	}
 	pts, err := a.pointsPolaireNavigation(r.Context(), n)
-	return pts, n, err
+	return pts, n, role, err
 }
 
 // momentPolaire : heure de l'image demandée (a=RFC 3339), sinon
@@ -156,7 +163,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 	}))
 	// Page « Polaire en direct » de l'Application web, et son image.
 	mux.HandleFunc("GET "+c+"/navigations/{id}/polaire-direct", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		pts, n, err := a.pointsPolaireDirecte(r, s.utilisateur, r.PathValue("id"))
+		pts, n, role, err := a.pointsPolaireDirecteRole(r, s.utilisateur, r.PathValue("id"))
 		if err != nil {
 			return err
 		}
@@ -167,6 +174,17 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 			SVG: template.HTML(svgPolaireDirecte(pts, fin, o, textesPolaireDe(d.langue()), zoneDe(n.decalage)))}
 		if len(pts) > 0 {
 			dp.Debut = pts[0].Heure.UTC().Format(time.RFC3339)
+		}
+		// « Moteur », « Voilure », « Vent » sous la polaire, pour le
+		// navigateur pendant la navigation (RG-NAV-53, D-387, TODO-6.68).
+		if role == "navigateur" && dp.EnCours {
+			evts, _, _, err := a.journalDeBord(r.Context(), n, 0)
+			if err != nil {
+				return err
+			}
+			if dp.Bord, err = a.bordDe(r.Context(), n, evts, d.langue()); err != nil {
+				return err
+			}
 		}
 		d.Titre, d.D = n.nom, dp
 		a.rendre(w, "polaire-direct.html", d)
@@ -193,4 +211,5 @@ type donneesPolaireDirecte struct {
 	Images      int    // images de « Rejouer »
 	Debut, Fin  string // RFC 3339 : premier point et moment montré
 	SVG         template.HTML
+	Bord        *bordWeb // « Moteur », « Voilure », « Vent » (RG-NAV-53)
 }

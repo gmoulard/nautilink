@@ -229,6 +229,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Choix de l'utilisateur (2026-12-17) : liste par défaut quand le bateau n'a aucune voile, y compris les bateaux existants sans voile ; un bateau qui a déjà des voiles garde les siennes.
   - Critères d'acceptation : un bateau sans voile propose ces cinq voiles (Web, application mobile, serveur) ; textes dans les cinq langues ; règle et décision écrites ; essais Go et Flutter.
   - Constaté (2026-12-17) : fonction `voilesOuDefaut` du serveur (fiche du bateau et boîte « Voilure » de l'Application web), texte `defaultSails` de l'application mobile (fiche du bateau, boîte « Voilure ») ; RG-BAT-01 et D-389 écrites ; essais Go (`TestPolaireWeb`) et Flutter (`mon_compte_test.dart`) passés.
+- [x] **TODO-6.68**: Boutons « Moteur », « Voilure » et « Vent » déplacés de la page de la navigation en cours vers la fenêtre « Polaire en direct » de l'Application web (`server/web/polaire-direct.html`, [RG-NAV-53](../02-regles-metier.md#rg-nav-53), [RG-NAV-63](../02-regles-metier.md#rg-nav-63), comme sur l'application mobile, [D-387](../07-decisions.md#d-387)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : les trois boutons sous la polaire en direct, pour le navigateur seulement, plus sur la page de la navigation ; règle mise à jour ; essais Go ; page regardée dans un vrai navigateur.
+  - Constaté (2026-12-17) : boutons sous la polaire de `polaire-direct.html` (trois boutons égaux sur une ligne, retour à « Polaire en direct » après enregistrement, unité gardée), retirés de `navigation.html` ; RG-NAV-53 et RG-NAV-63 mises à jour ; `TestPolaireWeb` et essais Go passés ; page regardée dans Chrome sans tête (420 px).
 
 ## 8. Lancement
 
