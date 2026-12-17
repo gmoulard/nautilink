@@ -47,13 +47,6 @@ Aucune question ouverte.
 - Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; la taille admise est passée à 80 Mo ([D-385](07-decisions.md#d-385)). Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
 - Proposition (non validée, appliquée en attendant) : point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
 
-### <a id="q-118"></a>Q-118 — État de la mer sur l'écran de navigation
-
-- Priorité : lancement.
-- Question : l'utilisateur demande (2026-12-17, après [D-387](07-decisions.md#d-387)) l'état de la mer sur l'écran de navigation de l'application mobile, avec les informations météo du log de nav, et dans l'Application web. Aujourd'hui le fichier météo ne lit que le vent à 10 m ([RG-NAV-61](02-regles-metier.md#rg-nav-61)) et la météo relevée par position ne donne que vent et pression ([D-181](07-decisions.md#d-181)). D'où vient l'état de la mer, et que montrer (hauteur, direction, période des vagues) ?
-- À voir : modèle de vagues MFWAM de Météo-France ([D-169](07-decisions.md#d-169)), lu dans un fichier GRIB2 importé (autres paramètres à lire) ou relevé comme le vent ; couverture et abonnement au portail ; place sur l'écran et dans le PDF du log de nav.
-- Proposition (non validée) : lire dans le fichier GRIB2 importé la hauteur significative des vagues, quand il en contient, et l'afficher à côté du vent ; rien de plus tant que l'utilisateur n'a pas choisi la source.
-
 ## 5. Évolutions futures
 
 ### <a id="q-109"></a>Q-109 — Polaire théorique en comparaison
