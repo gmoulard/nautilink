@@ -663,7 +663,13 @@
           etat.textContent = causes.absente;
         } else {
           suivi = geo.watchPosition(function (p) {
-            etat.textContent = "";
+            // Position écartée car trop imprécise (PRECISION_MAX) : le dire,
+            // sinon l'écran reste sur « — » sans explication.
+            var precision = p.coords && p.coords.accuracy;
+            etat.textContent = precision > PRECISION_MAX
+              ? tr("Position trop imprécise (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m au plus) : vitesse et route indisponibles.",
+                "Position too inaccurate (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m at most): speed and course unavailable.")
+              : "";
             ajouter(p);
             afficher();
           }, function (e) {
