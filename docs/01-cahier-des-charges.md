@@ -13,7 +13,7 @@ Elle comprend :
 - **NautiLink Android** : l'application du navigateur à bord (démarrage et fin de navigation, positions, journal de bord, SOS par SMS et par Internet) ;
 - **NautiLink iPhone** : les mêmes fonctions, avec des SMS préremplis envoyés par l'utilisateur (RG-IOS-02), plus le suivi des navigations avec notifications push (§5.6) ;
 - **NautiLink Application web** : l'application de consultation, de suivi et de gestion, ouverte dans un navigateur Internet (navigations, journaux, bateaux, amis, paramètres, abonnement) ([D-147](07-decisions.md#d-147)) ;
-- **le serveur NautiLink** : API HTTPS, stockage, calcul du quota, envoi des e-mails ;
+- **le serveur NautiLink** : API HTTPS, stockage, état de l'abonnement, envoi des e-mails ;
 - **l'espace administrateur** : application Web distincte réservée à l'équipe NautiLink.
 
 ## 2. Objectifs
@@ -60,7 +60,7 @@ flowchart LR
 - Hébergement pendant la bêta : un seul serveur, en Go, sur un Raspberry Pi sous pi-appliance, à l'adresse `https://app.nautilink.org` ([D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203)) ; après la bascule, sur une machine Oracle Cloud « Always Free » ([D-362](07-decisions.md#d-362)).
 - Le circuit Internet et le circuit SMS sont indépendants ; le GPS ne dépend d'aucun des deux (RG-COM-01, RG-COM-02, RG-GPS-01).
 - L'application mobile stocke localement positions, événements, paramètres et contacts, et les synchronise dès que possible (RG-GPS-03, RG-GPS-04, RG-PRM-02, RG-CTC-03).
-- Le serveur est la référence pour les paramètres, les accès et le quota (RG-PRM-01, RG-ECO-09).
+- Le serveur est la référence pour les paramètres, les accès et l'abonnement (RG-PRM-01, RG-ECO-09).
 - Architecture technique (serveur, base, fichiers, e-mails, notifications push) : [08-architecture.md](08-architecture.md).
 
 ## 5. Applications mobiles
@@ -81,7 +81,7 @@ Trois boutons, de la même couleur ([D-178](07-decisions.md#d-178)) :
 
 L'accueil affiche aussi le bouton rouge **SOS - Mayday** (RG-SOS-15, RG-SOS-01) ; « PAN - Incident » n'y figure pas (RG-JRN-11).
 
-L'accueil donne aussi accès aux paramètres généraux, aux contacts (les amis, D-176), au quota et à l'abonnement, à l'historique des alertes SOS et à l'assistance.
+L'accueil donne aussi accès aux paramètres généraux, aux contacts (les amis, D-176), à l'offre et à l'abonnement, à l'historique des alertes SOS et à l'assistance.
 
 L'accueil donne enfin accès au mémo sécurité en mer du site de présentation, par « Mémo sécurité en mer » (intégré, lisible hors connexion : RG-SOS-22), aussi présent dans le pied de page de chaque écran.
 
@@ -95,7 +95,7 @@ L'accueil donne enfin accès au mémo sécurité en mer du site de présentation
 - pas de fréquence à choisir : une position automatique toutes les 5 minutes (RG-NAV-05) ;
 - bouton **Début de navigation** (RG-NAV-08), au-dessus des personnes alertées, puis le lien **Paramètres de cette navigation** pour adapter les réglages à cette navigation (RG-NAV-06) ; les personnes alertées viennent dessous, en tableau sans bordure à trois colonnes : nom, « E-mail », « SMS » (TODO-5.14).
 
-Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'explication et les choix possibles (RG-ECO-04).
+Le démarrage est toujours gratuit (RG-ECO-13).
 
 ### 5.4 Écran de navigation en cours
 
@@ -118,7 +118,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 
 - **Paramètres** (menu ⋮) : page à rubriques « Mon compte », « Bateaux », « Navigation et SMS », « Météo », « Quand je suis une navigation », « Fond d'écran », « Supprimer mon compte », puis « Langue » (deux drapeaux, [D-255](07-decisions.md#d-255)) ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-252](07-decisions.md#d-252)) ; paramètres généraux (RG-PRM-01, RG-SMS-02) ; bateaux : création et modification des fiches, photo, « Associer ce téléphone » ([RG-BAT-06](02-regles-metier.md#rg-bat-06)) ;
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
-- **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
+- **Offre et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
 - **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).
 
@@ -156,7 +156,7 @@ Pendant une navigation en cours, la page se met à jour à mesure que les positi
 - **Bateaux** : création et modification des fiches (RG-BAT-01), téléphone associé (RG-BAT-02) ;
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Paramètres généraux** (RG-PRM-01) ;
-- **Quota et abonnement**, souscription Web (RG-ECO-07, RG-ECO-09) ;
+- **Offre et abonnement**, souscription Web (RG-ECO-07, RG-ECO-09) ;
 - **Corbeille** : navigations supprimées, restauration (RG-NAV-20) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
 - **Mon compte** : profil, notifications, « Supprimer mon compte » (RG-CPT-14) ;

@@ -11,7 +11,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Périmètre, écrans, architecture | `docs/01-cahier-des-charges.md` |
 | Comportement exact, cas limites | `docs/02-regles-metier.md` (`RG-<DOMAINE>-<nn>`) |
 | Enchaînement des écrans | `docs/03-parcours-utilisateur.md` |
-| Quota, abonnement | `docs/04-modele-economique.md` |
+| Offre gratuite, abonnement | `docs/04-modele-economique.md` |
 | Couleurs, polices, ton, logo | `docs/05-identite-marque.md` |
 | Ce qui n'est pas décidé | `docs/06-questions-ouvertes.md` (`Q-nn`) |
 | Pourquoi une règle est ainsi | `docs/07-decisions.md` (`D-nn`) |

@@ -13,12 +13,12 @@ Faire tester NautiLink en conditions réelles par des plaisanciers pendant la b�
 | Point | Choix de l'utilisateur (2026-12-01) |
 |-------|--------------------------------------|
 | Bénéficiaires | Les **20 premiers navigateurs**, dans l'ordre d'arrivée des e-mails ; une offre par compte. |
-| Ce qui est offert | L'**abonnement de 10 ans** ([RG-ECO-06](../02-regles-metier.md#rg-eco-06), 15 € d'ordinaire) : navigation sans limite de temps, gardée après la bêta. |
+| Ce qui est offert | L'**abonnement de 10 ans** ([RG-ECO-06](../02-regles-metier.md#rg-eco-06), 15 € d'ordinaire) : photos et notes vocales gardées, SMS du serveur ([D-367](../07-decisions.md#d-367)), valable après la bêta. |
 | Inscription | Créer son compte dans l'application (adresse confirmée), puis écrire à **`contact@nautilink.org`**, objet « Offre bêta », avec l'adresse e-mail du compte. |
 | Contrepartie | Naviguer avec l'**application mobile** (Android ou iPhone) et **signaler les problèmes** et idées (e-mail ou [GitHub](https://github.com/gmoulard/NautiLink/issues)) ; pas d'engagement de durée, pas de paiement. |
 | Mise en œuvre | À la main, par un administrateur : « Offrir un abonnement » ([RG-ADM-09](../02-regles-metier.md#rg-adm-09)). Aucune nouvelle règle, aucun code. |
 
-Pendant la bêta, aucun paiement n'est demandé à personne, mais le quota gratuit (24 heures de navigation sur 7 jours glissants, [RG-ECO-01](../02-regles-metier.md#rg-eco-01)) s'applique : l'offre le lève dès maintenant, et pour 10 ans.
+Pendant la bêta, aucun paiement n'est demandé à personne, mais les limites de l'offre gratuite ([RG-ECO-13](../02-regles-metier.md#rg-eco-13)) s'appliquent : l'offre les lève dès maintenant, et pour 10 ans.
 
 ## 3. Parcours du participant
 
@@ -96,7 +96,7 @@ Je développe **NautiLink**, une application pour les plaisanciers, et je cherch
 
 **Ce que vous recevez**
 
-Les 20 premiers participants reçoivent l'**abonnement NautiLink de 10 ans offert** (15 € d'ordinaire) : navigation sans limite de temps, gardée après la bêta.
+Les 20 premiers participants reçoivent l'**abonnement NautiLink de 10 ans offert** (15 € d'ordinaire) : photos et notes vocales gardées sans limite, SMS envoyés par NautiLink quand votre téléphone ne l'a pas fait. Il reste valable après la bêta.
 
 **Ce que je vous demande**
 
@@ -130,7 +130,7 @@ https://nautilink.org
 
 Bonjour,
 
-Merci de rejoindre la bêta de NautiLink ! Votre abonnement de 10 ans est activé sur le compte *[adresse du compte]* : vous pouvez naviguer sans limite de temps.
+Merci de rejoindre la bêta de NautiLink ! Votre abonnement de 10 ans est activé sur le compte *[adresse du compte]* : vos photos et vos notes vocales sont gardées sans limite, et NautiLink envoie par SMS ce que votre téléphone n'a pas envoyé.
 
 Pour signaler un problème ou proposer une idée, répondez simplement à cet e-mail, ou ouvrez une demande sur https://github.com/gmoulard/NautiLink/issues
 
@@ -142,7 +142,7 @@ L'équipe NautiLink
 
 Bonjour,
 
-Merci de votre intérêt pour NautiLink ! Les 20 places de l'offre bêta sont malheureusement déjà prises. Vous pouvez bien sûr utiliser NautiLink librement avec la version gratuite (24 heures de navigation sur 7 jours glissants), et nous serons ravis de lire vos retours.
+Merci de votre intérêt pour NautiLink ! Les 20 places de l'offre bêta sont malheureusement déjà prises. Vous pouvez bien sûr utiliser NautiLink librement avec la version gratuite (navigation sans limite de temps), et nous serons ravis de lire vos retours.
 
 Bon vent,
 

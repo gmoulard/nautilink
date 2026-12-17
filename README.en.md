@@ -99,7 +99,7 @@ All documents are in French.
 | [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | Scope, architecture, features screen by screen. |
 | [`docs/02-regles-metier.md`](docs/02-regles-metier.md) | Detailed rules numbered `RG-…`. **Takes precedence in case of discrepancy.** |
 | [`docs/03-parcours-utilisateur.md`](docs/03-parcours-utilisateur.md) | Step-by-step journeys of the skipper and their friends. |
-| [`docs/04-modele-economique.md`](docs/04-modele-economique.md) | Free offer, rolling quota, subscription. |
+| [`docs/04-modele-economique.md`](docs/04-modele-economique.md) | Free sailing with no limit, subscription. |
 | [`docs/05-identite-marque.md`](docs/05-identite-marque.md) | Name, tagline, logo, colours, typography, tone. |
 | [`docs/06-questions-ouvertes.md`](docs/06-questions-ouvertes.md) | Everything not yet decided, numbered `Q-…`. |
 | [`docs/07-decisions.md`](docs/07-decisions.md) | Log of decisions, numbered `D-…`. |

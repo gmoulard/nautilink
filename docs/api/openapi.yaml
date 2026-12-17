@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.37
+  version: 0.2.38
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -23,7 +23,7 @@ info:
     - Les comportements qui attendent une décision renvoient à leur question (`Q-nn`) ; ils ne
       sont pas à développer avant qu'elle soit tranchée.
 
-    Le serveur est la référence pour les paramètres, les accès et le quota (cahier des charges §4).
+    Le serveur est la référence pour les paramètres, les accès et l'abonnement (cahier des charges §4).
 
 servers:
   - url: https://vdl.moulard.org/nautilink/api
@@ -43,19 +43,16 @@ tags:
   - name: Navigations
   - name: Journal de bord
   - name: Alertes SOS
-  - name: Quota et abonnement
+  - name: Offre et abonnement
   - name: Données
   - name: Administration
   - name: Technique
 
 # Traitements faits par le serveur lui-même, sans appel d'un client.
 x-traitements:
-  - nom: 'Clôture automatique par épuisement du quota'
-    description: '24 heures après l''épuisement du quota pendant une navigation en cours, sauf abonnement souscrit entre-temps ; notification push au navigateur (type `quota`, avec `navigationId`, dans la langue de son compte, sur ses téléphones, non désactivable) à l''épuisement et 1 heure avant, une seule fois chacune (envoyées depuis l''API 0.2.33) ; heure de la clôture annoncée : `clotureAutomatiqueLe` de `GET /v1/quota`. Ensuite, événements acquis après l''heure de clôture refusés (`navigation_cloturee`) ; un SOS acquis après la clôture est enregistré comme un SOS depuis l''accueil.'
-    x-regles: [RG-NAV-15, RG-ECO-05, RG-ECO-12]
-  - nom: 'Calcul du quota'
-    description: 'Minutes entre début et fin enregistrés par le téléphone, sur 7 jours glissants, par compte, comme navigateur seulement.'
-    x-regles: [RG-ECO-01, RG-ECO-02, RG-ECO-03, RG-NAV-21]
+  - nom: 'Effacement des photos et des notes vocales'
+    description: 'Quand le disque est occupé à 85 %, fichiers de plus de 7 jours des comptes sans abonnement, les plus anciens d''abord ; l''événement reste, `fichier.efface` vrai (D-367, API 0.2.38).'
+    x-regles: [RG-ECO-14]
   - nom: 'Lieux et distance'
     description: 'Géocodage inverse par Nominatim avec cache (D-96) pour le lieu de départ, d''arrivée et de chaque position ; distance = somme des distances entre positions successives.'
     x-regles: [RG-NAV-16, RG-NAV-31, RG-JRN-10]
@@ -78,7 +75,7 @@ x-traitements:
     description: 'Navigations, journaux et positions sans limite ; journaux techniques 1 an ; journal des actions de l''administration 1 semaine ; sauvegarde quotidienne gardée 30 jours (pi-appliance pendant la bêta).'
     x-regles: [RG-NAV-18, RG-JRN-01, RG-DON-01, RG-DON-02]
   - nom: 'SMS du serveur'
-    description: 'Envoi par Octopush du SOS, de l''alerte de retard et de sa fin, du début et de la fin quand le téléphone ne l''a pas fait ; plafond de 20 par navigation hors SOS, essais répétés ; SOS seul pour un compte non validé (D-313, D-315) ; un ami qui a refusé les SMS ne reçoit ni le début ni la fin, mais toujours les autres (D-347).'
+    description: 'Envoi par Octopush du SOS, de l''alerte de retard et de sa fin, du début et de la fin quand le téléphone ne l''a pas fait ; plafond de 20 par navigation hors SOS, essais répétés ; navigateur abonné seulement (RG-ECO-15) ; SOS seul pour un compte non validé (D-313, D-315) ; un ami qui a refusé les SMS ne reçoit ni le début ni la fin, mais toujours les autres (D-347).'
     x-regles: [RG-SMS-11, RG-SMS-13, RG-SMS-15]
   - nom: 'Purge des comptes par défaut'
     description: 'Suppression d''un compte par défaut resté sans activité : 30 jours s''il est vide, sans avis (D-349) ; 1 an sinon, avec un avis push 30 jours puis 7 jours avant.'
@@ -1127,11 +1124,10 @@ paths:
         s'il n'a pas d'autre navigation en cours. Par l'API, `appareilId` reste obligatoire.
 
         Le serveur vérifie : propriétaire du bateau (`pas_proprietaire`), téléphone associé, une
-        seule navigation en cours par bateau et par téléphone (`navigation_en_cours`), quota
-        (`quota_epuise`, avec l'heure à laquelle des minutes redeviennent disponibles), adresse
+        seule navigation en cours par bateau et par téléphone (`navigation_en_cours`), adresse
         e-mail confirmée (`email_non_verifie`, RG-CPT-09). Il génère le
         nom, relève la météo, envoie l'e-mail et les notifications push de début.
-        Démarrage hors connexion et quota non vérifiable : RG-COM-06.
+        Démarrage hors connexion : RG-COM-06.
       x-regles: [RG-CPT-09, RG-NAV-01, RG-NAV-02, RG-NAV-03, RG-NAV-04, RG-NAV-05, RG-NAV-06, RG-NAV-07, RG-NAV-08,
         RG-NAV-11, RG-NAV-17, RG-NAV-25, RG-NAV-27, RG-NAV-28, RG-CPT-05, RG-ECO-04, RG-NOT-02,
         RG-IOS-06, RG-AND-08, RG-BAT-03, RG-NAV-35, RG-NAV-36, RG-WEB-06]
@@ -1169,7 +1165,7 @@ paths:
     patch:
       tags: [Navigations]
       summary: 'Modifier nom, chef de bord, destination, bateau (parmi les siens) et heures (navigateur seulement).'
-      description: 'Nom et chef de bord se modifient à tout moment, le reste une fois la navigation terminée (`navigation_en_cours`). Un changement d''heures ne change pas le quota ; les événements hors de la nouvelle plage sont gardés et marqués `masque`. Seuls les champs envoyés sont modifiés ; la dernière modification reçue l''emporte, champ par champ (RG-COM-04).'
+      description: 'Nom et chef de bord se modifient à tout moment, le reste une fois la navigation terminée (`navigation_en_cours`). Les événements hors de la nouvelle plage sont gardés et marqués `masque`. Seuls les champs envoyés sont modifiés ; la dernière modification reçue l''emporte, champ par champ (RG-COM-04).'
       x-regles: [RG-NAV-17, RG-NAV-22, RG-NAV-36, RG-ECO-02, RG-PAR-07, RG-COM-04]
       requestBody:
         required: true
@@ -1544,7 +1540,7 @@ paths:
       summary: 'Envoyer une alerte SOS (en navigation ou depuis l''accueil).'
       description: |
         Envoyée en priorité, hors de la file ordinaire, et renvoyée jusqu'à réception (iPhone sans
-        Internet : dès le retour de la connexion). Acceptée quel que soit le quota ou l'abonnement.
+        Internet : dès le retour de la connexion). Acceptée avec ou sans abonnement.
         Rejouable sans doublon. Le serveur enregistre l'alerte dans le journal (ou dans l'historique
         du bateau hors navigation), envoie l'e-mail à tous les amis dont l'e-mail est connu (adresse
         du compte pour ceux qui suivent la navigation, sinon celle de la fiche), sauf les personnes
@@ -1645,7 +1641,7 @@ paths:
                     type: {type: string, enum: [sos, retard, debut, fin]}
                     telephone: {type: string}
                     nom: {type: string, description: Nom de l'ami.}
-                    statut: {type: string, enum: [a_envoyer, envoye, echec, plafond, non_configure]}
+                    statut: {type: string, enum: [a_envoyer, envoye, echec, plafond, non_configure, sans_abonnement]}
                     essais: {type: integer}
                     erreur: {type: string}
                     livraison: {type: string, description: 'Accusé de réception d''Octopush (DELIVERED, NOT_DELIVERED…).'}
@@ -1668,12 +1664,12 @@ paths:
         '200': {description: Accusé enregistré (réponse vide).}
         '404': {description: Jeton inconnu.}
 
-  # --------------------------------------------------- Quota et abonnement
+  # --------------------------------------------------- Offre et abonnement
   /v1/quota:
     get:
-      tags: [Quota et abonnement]
-      summary: 'Quota et état de l''abonnement, calculés par le serveur.'
-      x-regles: [RG-ECO-01, RG-ECO-02, RG-ECO-03, RG-ECO-04, RG-ECO-05, RG-ECO-06, RG-ECO-07, RG-ECO-09]
+      tags: [Offre et abonnement]
+      summary: 'État de l''abonnement ; champs du quota gardés pour les applications installées, jamais épuisé depuis l''API 0.2.38 (RG-ECO-13).'
+      x-regles: [RG-ECO-06, RG-ECO-07, RG-ECO-09, RG-ECO-13]
       responses:
         '200':
           description: 'Quota.'
@@ -1682,7 +1678,7 @@ paths:
               schema: {$ref: '#/components/schemas/Quota'}
   /v1/abonnement/stripe:
     post:
-      tags: [Quota et abonnement]
+      tags: [Offre et abonnement]
       summary: 'Ouvrir un paiement par carte bancaire avec Stripe (Web).'
       description: 'Session Stripe Checkout de 15 € (achat unique de 10 ans) pour ce compte. L''abonnement s''ouvre quand Stripe confirme le paiement : au retour de la page de paiement (`<chemin>/quota/abonnement/retour?session=…`, session relue auprès de Stripe) ou par l''avis `/v1/rappels/stripe`.'
       x-regles: [RG-ECO-06, RG-ECO-07, RG-ECO-11]
@@ -1699,7 +1695,7 @@ paths:
         '503': {description: 'Paiement pas encore ouvert sur ce serveur : clé absente (`achat_non_configure`).'}
   /v1/abonnement/google-play:
     post:
-      tags: [Quota et abonnement]
+      tags: [Offre et abonnement]
       summary: 'Faire reconnaître un achat unique Google Play (Android).'
       description: 'Le serveur vérifie l''achat auprès de Google avant d''ouvrir l''abonnement ; un paiement échoué n''ouvre rien.'
       x-regles: [RG-ECO-06, RG-ECO-07, RG-ECO-11, RG-ECO-05]
@@ -1723,7 +1719,7 @@ paths:
         '503': {description: 'Achat pas encore ouvert sur ce serveur : identifiants absents (`achat_non_configure`).'}
   /v1/abonnement/app-store:
     post:
-      tags: [Quota et abonnement]
+      tags: [Offre et abonnement]
       summary: 'Faire reconnaître un achat intégré de l''App Store (iPhone).'
       x-regles: [RG-ECO-06, RG-ECO-07, RG-ECO-11, RG-IOS-07, RG-ECO-05]
       requestBody:
@@ -1746,7 +1742,7 @@ paths:
         '503': {description: 'Achat pas encore ouvert sur ce serveur : identifiants absents (`achat_non_configure`).'}
   /v1/rappels/stripe:
     post:
-      tags: [Quota et abonnement]
+      tags: [Offre et abonnement]
       summary: 'Avis de paiement envoyé par Stripe (signature vérifiée).'
       description: 'En-tête `Stripe-Signature` (HMAC-SHA256, 5 minutes au plus). `checkout.session.completed` ou `checkout.session.async_payment_succeeded` payé de 15 € : abonnement ouvert pour le compte de `client_reference_id` ; autres événements ignorés.'
       security: []
@@ -2009,7 +2005,7 @@ components:
         disponibleLe:
           type: string
           format: date-time
-          description: 'Pour `quota_epuise` — heure à laquelle des minutes redeviennent disponibles (RG-ECO-04).'
+          description: 'Pour `quota_epuise` — plus rendu depuis l''API 0.2.38 (RG-ECO-13).'
 
     Annonce:
       type: object
@@ -2366,16 +2362,16 @@ components:
             version: {type: integer}
             navigateur: {$ref: '#/components/schemas/Personne'}
             chefDeBord: {type: string, description: 'Chef de bord saisi, sinon le nom du navigateur (RG-NAV-36).'}
-            debutEnregistre: {type: string, format: date-time, description: 'Heure enregistrée par le téléphone, base du quota (RG-ECO-02).'}
+            debutEnregistre: {type: string, format: date-time, description: 'Heure enregistrée par le téléphone.'}
             adressePage: {type: string, format: uri, description: 'Adresse de la page de la navigation dans l''Application web (celle des e-mails et des SMS). Décrite par l''API 0.2.32.'}
             lienPublic: {type: string, format: uri, description: 'Lien public de la navigation, pour son navigateur seulement, tant qu''il est valable (RG-PAR-15, D-233) ; absent sans lien. Ajouté par l''API 0.2.15.'}
-            smsParServeur: {type: boolean, description: 'Vrai quand le serveur envoie par SMS le début et la fin que le téléphone ne déclare pas (RG-SMS-11, RG-SMS-12, RG-SMS-15) : compte validé et prestataire réglé ; pour son navigateur seulement, absent sinon. L''application Android sans permission d''envoi n''ouvre alors pas le SMS (D-350). Ajouté par l''API 0.2.34.'}
+            smsParServeur: {type: boolean, description: 'Vrai quand le serveur envoie par SMS le début et la fin que le téléphone ne déclare pas (RG-SMS-11, RG-SMS-12, RG-SMS-15) : compte validé et abonné, et prestataire réglé ; pour son navigateur seulement, absent sinon. L''application Android sans permission d''envoi n''ouvre alors pas le SMS (D-350). Ajouté par l''API 0.2.34.'}
             finEnregistree: {type: [string, 'null'], format: date-time}
             frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
             personnesABord: {type: integer}
             meteoDepart: {$ref: '#/components/schemas/Meteo'}
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
-            clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, une fois faite (RG-ECO-05) ; annoncée avant par `GET /v1/quota`.'}
+            clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, pour une navigation clôturée avant l''API 0.2.38 (RG-ECO-12).'}
             fiche: {$ref: '#/components/schemas/Bateau'}
             telephonesRejoints:
               type: array
@@ -2421,6 +2417,7 @@ components:
             tailleOctets: {type: integer}
             dureeSecondes: {type: integer, maximum: 60}
             recu: {type: boolean, readOnly: true}
+            efface: {type: boolean, readOnly: true, description: 'Vrai quand le serveur a effacé le fichier (RG-ECO-14) ; absent sinon. Ajouté par l''API 0.2.38.'}
         origine: {type: string, enum: [android, ios, web]}
         masque: {type: boolean, readOnly: true, description: Hors de la plage modifiée (RG-NAV-22).}
         recuLe: {type: string, format: date-time, readOnly: true}
@@ -2473,14 +2470,14 @@ components:
         disponibleMinutes: {type: integer}
         prochainesMinutes:
           type: array
-          description: 'Minutes qui redeviennent disponibles, et quand.'
+          description: 'Toujours vide depuis l''API 0.2.38.'
           items:
             type: object
             properties:
               minutes: {type: integer}
               disponiblesLe: {type: string, format: date-time}
         epuise: {type: boolean}
-        clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Clôture automatique annoncée pour la navigation en cours, 24 heures après l''épuisement du quota (RG-ECO-05).'}
+        clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Toujours nul depuis l''API 0.2.38 (RG-ECO-13).'}
         abonnement:
           type: object
           properties:

@@ -46,8 +46,8 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Circuit Internet** | Échanges entre les applications et le serveur par API HTTPS. |
 | **File d'attente** | Envois vers le serveur enregistrés sur le téléphone et pas encore reçus (démarrage, positions, notes, photos, notes vocales, fin, alertes SOS), envoyés dès que la connexion le permet ([RG-GPS-04](02-regles-metier.md#rg-gps-04)). |
 | **Circuit SMS** | Envoi de SMS et MMS par la carte SIM du téléphone ; sur iPhone, les SMS sont seulement préremplis. S'y ajoutent les SMS envoyés par le serveur, par un prestataire, quand le téléphone ne l'a pas fait ([RG-COM-01](02-regles-metier.md#rg-com-01), [RG-SMS-11](02-regles-metier.md#rg-sms-11)). |
-| **Quota gratuit** | 24 heures de navigation cumulées sur les 7 derniers jours glissants, par compte. |
-| **Abonnement** | Offre payante qui lève la limite du quota gratuit, par compte : 15 € payés une fois, pour 10 ans (RG-ECO-06). |
+| **Offre gratuite** | Navigation sans limite de temps ; photos et notes vocales effaçables après 7 jours, pas de SMS du serveur (RG-ECO-13 à RG-ECO-15). Remplace le *quota gratuit* (D-367). |
+| **Abonnement** | Offre payante, par compte, qui garde les photos et les notes vocales et ouvre les SMS du serveur : 15 € payés une fois, pour 10 ans (RG-ECO-06). |
 | **Corbeille** | État d'une navigation supprimée, restaurable pendant 30 jours. |
 | **Administrateur** | Personne de l'équipe NautiLink qui utilise l'espace administrateur, distinct de l'espace utilisateur. |
 | **Site météo** | Site Internet de météo de la liste commune à tous les navigateurs ; celui que le navigateur choisit dans « Paramètres » est ouvert par « Météo » sur l'écran de navigation ([RG-NAV-45](02-regles-metier.md#rg-nav-45)). |

@@ -27,13 +27,12 @@ Le parcours est décrit pour Android. Sur iPhone, il est identique, avec des SMS
 ### 3.1 Démarrer une navigation
 
 1. Accueil → « Démarrer navigation ».
-2. Si le quota est épuisé sans abonnement : message, proposition d'abonnement ou heure de disponibilité ; fin du parcours (RG-ECO-04).
-3. Choix du bateau, si le téléphone en sert plusieurs (RG-NAV-02).
-4. Destination facultative, en texte ou sur une carte (RG-NAV-04).
-5. Chef de bord prérempli (RG-NAV-35) ; « Amis alertés » avec leurs cases « E-mail » et « SMS » (RG-NAV-25).
-6. Facultatif : « Paramètres » pour adapter les réglages à cette navigation (RG-NAV-06).
-7. « Début de navigation » (RG-NAV-08) : position, envoi au serveur, SMS de début si prévu, positions automatiques activées.
-8. L'écran de navigation en cours s'affiche.
+2. Choix du bateau, si le téléphone en sert plusieurs (RG-NAV-02).
+3. Destination facultative, en texte ou sur une carte (RG-NAV-04).
+4. Chef de bord prérempli (RG-NAV-35) ; « Amis alertés » avec leurs cases « E-mail » et « SMS » (RG-NAV-25).
+5. Facultatif : « Paramètres » pour adapter les réglages à cette navigation (RG-NAV-06).
+6. « Début de navigation » (RG-NAV-08) : position, envoi au serveur, SMS de début si prévu, positions automatiques activées.
+7. L'écran de navigation en cours s'affiche.
 
 ### 3.2 Pendant la navigation
 
@@ -74,9 +73,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 ### 3.5 Quota épuisé pendant la navigation
 
-1. Le quota s'épuise : l'application prévient le navigateur.
-2. La navigation continue au plus 24 heures (RG-ECO-05).
-3. S'il s'abonne, la navigation continue normalement ; sinon elle est clôturée automatiquement au bout des 24 heures.
+Sans objet : la navigation est sans limite de temps (RG-ECO-13, [D-367](07-decisions.md#d-367)).
 
 ### 3.6 Reprendre une navigation
 
@@ -130,9 +127,9 @@ Page de la navigation → « Modification » (RG-WEB-12) → « Supprimer la nav
 
 Paramètres généraux (interrupteur SMS, préférences par type), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02). Nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications : dans « Mon compte », sur le Web comme sur l'application mobile (RG-CPT-15).
 
-### 5.5 Quota et abonnement
+### 5.5 Offre et abonnement
 
-Le navigateur consulte le temps consommé, le temps disponible et l'état de l'abonnement (RG-ECO-09). Il peut s'abonner sur le Web, sur Android (Google Play) ou sur iPhone (App Store) (RG-ECO-07).
+Le navigateur voit ce qui est gratuit, ce que donne l'abonnement et l'état de l'abonnement (RG-ECO-09). Il peut s'abonner sur le Web, sur Android (Google Play) ou sur iPhone (App Store) (RG-ECO-07).
 
 ### 5.6 Supprimer son compte
 

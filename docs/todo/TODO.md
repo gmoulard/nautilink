@@ -275,6 +275,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Constaté à la lecture : `finAlerteDeRetard` et `smsRetard` recalculent la liste des amis ; un ami ajouté entre-temps reçoit une fin d'alerte sans alerte, un ami retiré ne reçoit pas la fin.
   - Fait (2026-12-16), serveur 0.2.107 : adresses et téléphones de l'alerte gardés avec la navigation (`retard_destinataires`, migration 45) jusqu'à sa fin, numéros retrouvés dans `sms_serveur` (SMS partis seulement) ; fin d'alerte aussi après une clôture automatique ([D-348](../07-decisions.md#d-348)), une seule fois, au texte propre (« la navigation est terminée ») ; alerte partie avant la mise à jour : SMS aux numéros de l'alerte, e-mails et notifications aux amis du moment, faute de liste gardée. Essais Go `TestFinAlerteMemesDestinataires`, `TestFinAlerteSmsNonParti`, `TestFinAlerteClotureAutomatique`, `TestAlerteEnCoursAuDeploiement`, réussis avec PostgreSQL (horloge simulée, faux services). Reste : texte après une clôture automatique à relire par l'utilisateur ; essai en service.
 
+- [~] **TODO-4.51**: Demande du 2026-12-17 (conversation, [D-367](../07-decisions.md#d-367), [RG-ECO-13](../02-regles-metier.md#rg-eco-13) à [RG-ECO-15](../02-regles-metier.md#rg-eco-15)) : navigation gratuite sans limite ; photos, notes vocales et SMS du serveur limités sans abonnement. Dépend de : aucune.
+  - Spécification écrite ; serveur, application mobile et site en cours. Demande du même jour : mettre « gratuit » (« free ») en avant dans la communication (site, annonces).
+  - Critères d'acceptation : TS-ECO-17 à TS-ECO-19 constatés ; « Offre et abonnement » juste sur le Web, Android et iPhone ; site à jour en français et en anglais.
+
 ## 5. Étape 2 — Android
 
 - [~] **TODO-4.50**: Demande du 2026-12-16 (conversation, [D-366](../07-decisions.md#d-366)) : « les email de fin doivent partir avec les mêmes règles que les email de début ».
