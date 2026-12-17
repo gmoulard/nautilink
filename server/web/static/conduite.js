@@ -364,7 +364,7 @@
   if (rangeeSaisie && formSaisie) {
     var fichier = document.getElementById("conduite-fichier");
     var texteSaisie = document.getElementById("conduite-texte");
-    rangeeSaisie.hidden = false;
+    Array.prototype.forEach.call(rangeeSaisie.querySelectorAll("button[data-saisie]"), function (b) { b.hidden = false; });
     formSaisie.classList.add("replie");
     var accepte = fichier.getAttribute("accept");
     var etiquetteFichier = formSaisie.querySelector('label[for="conduite-fichier"]');

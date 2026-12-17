@@ -102,7 +102,7 @@ func TestRenduDemarrage(t *testing.T) {
 
 	enCours := donneesNavEssai(true, true)
 	page = rendu(t, "navigation.html", enCours)
-	for _, attendu := range []string{">Envoyer position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident"><svg`, `</svg>PAN - Incident</a>`,
+	for _, attendu := range []string{">Position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident"><svg`, `</svg>PAN - Incident</a>`,
 		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("conduite : %q absent", attendu)
@@ -192,10 +192,10 @@ func TestDemarrageWeb(t *testing.T) {
 		t.Fatalf("position automatique sans position : %d", rec.Code)
 	}
 	if rec := web.envoyer("POST", base+"/position", map[string]string{}); rec.Code != 422 || !strings.Contains(rec.Body.String(), "Position indisponible") {
-		t.Fatalf("« Envoyer position » sans position : %d", rec.Code)
+		t.Fatalf("« Position » sans position : %d", rec.Code)
 	}
 	if rec := web.envoyer("POST", base+"/position", map[string]string{"latitude": "47.72", "longitude": "-3.38"}); rec.Code != 303 {
-		t.Fatalf("« Envoyer position » : %d", rec.Code)
+		t.Fatalf("« Position » : %d", rec.Code)
 	}
 	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident", "texte": "Safran cassé", "latitude": "47.73", "longitude": "-3.39"}, nil); rec.Code != 303 {
 		t.Fatalf("incident : %d %s", rec.Code, rec.Body.String())

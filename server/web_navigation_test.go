@@ -159,10 +159,10 @@ func TestRenduNavigation(t *testing.T) {
 		}
 	}
 
-	// « Vitesse & cap » à côté de « Envoyer position », pour le navigateur
+	// « Vitesse & cap » à côté de « Position », pour le navigateur
 	// d'une navigation en cours seulement (RG-NAV-44, D-334).
 	conduite := rendu(t, "navigation.html", donneesNavEssai(true, true))
-	for _, attendu := range []string{"Envoyer position", `id="ouvrir-vitesse-cap"`, `id="vitesse-cap"`,
+	for _, attendu := range []string{"Position", `id="ouvrir-vitesse-cap"`, `id="vitesse-cap"`,
 		"Vitesse &amp; cap", "Retour aux messages", "Mode nuit", "nœuds", `id="vitesse-unite"`, `value="km/h"`, "/nautilink/static/conduite.js"} {
 		if !strings.Contains(conduite, attendu) {
 			t.Errorf("%q absent de la page de conduite", attendu)
@@ -219,14 +219,14 @@ func TestPageNavigationWeb(t *testing.T) {
 	page := rec.Body.String()
 	if rec.Code != 200 || !strings.Contains(page, "Alizé — Glénan") || !strings.Contains(page, "/api/v1/fichiers/"+photo) ||
 		!strings.Contains(page, "navigation.js") || strings.Contains(page, "Retirer de cette navigation") ||
-		!strings.Contains(page, "Envoyer position") || !strings.Contains(page, "/navigations/"+id+"/modification") {
+		!strings.Contains(page, ">Position</button>") || !strings.Contains(page, "/navigations/"+id+"/modification") {
 		t.Fatalf("page du navigateur : %d %s", rec.Code, page)
 	}
 	// Page « Modification » (RG-WEB-12) : nom, chef de bord, journal, retrait
 	// d'un ami ; pas de conduite ni de mise à jour en direct.
 	rec = web.envoyer("GET", "/nautilink/navigations/"+id+"/modification", nil)
 	if m := rec.Body.String(); rec.Code != 200 || !strings.Contains(m, "Modifier la navigation") || !strings.Contains(m, "Retirer de cette navigation") ||
-		!strings.Contains(m, "Modifier ou supprimer") || strings.Contains(m, "Envoyer position") || strings.Contains(m, "navigation.js") {
+		!strings.Contains(m, "Modifier ou supprimer") || strings.Contains(m, ">Position</button>") || strings.Contains(m, "navigation.js") {
 		t.Fatalf("page « Modification » : %d %s", rec.Code, m)
 	}
 	if rec.Header().Get("Referrer-Policy") != "strict-origin-when-cross-origin" {

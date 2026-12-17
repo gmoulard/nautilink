@@ -204,6 +204,9 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .conduite .infos-nav { margin: 4px 0; }
 .conduite .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .conduite .rangee.trois { grid-template-columns: repeat(3, 1fr); }
+.conduite .rangee.quatre { grid-template-columns: repeat(4, 1fr); }
+.conduite .rangee > * { min-width: 0; }
+.conduite .compact.bleu { background: var(--lien); color: #FFFFFF; }
 .conduite .rangee.pan-sos { margin: 24px 0 12px; gap: 12px; }
 .conduite .rangee[hidden] { display: none; }
 .conduite .bouton.compact, .conduite button.compact { display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -214,9 +217,6 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .conduite .rangee.pan-sos .bouton.compact { min-height: 72px; }
 .conduite button.pleine { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; border-radius: 999px; }
 .conduite form { margin: 8px 0; }
-/* « Envoyer position » et « Vitesse & cap » côte à côte (RG-NAV-44, D-334). */
-.conduite .position-vitesse { display: flex; gap: 8px; }
-.conduite .position-vitesse button.compact { flex: 1; min-width: 0; }
 .conduite button[hidden] { display: none; }
 /* Écran « Vitesse & cap » : page entière, vitesse et route chacune sur une
    moitié (l'une sur l'autre en portrait, côte à côte en paysage) ; mode

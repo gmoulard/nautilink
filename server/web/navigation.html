@@ -46,16 +46,15 @@
 </div>
 {{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>
 {{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite">{{t "Positions automatiques (fréquence : %s) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille." .Frequence}}</p>{{end}}
-<form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
+{{/* Même ordre que l'application mobile (TODO-6.69) : « Vitesse & cap » et « Polaire en direct »,
+   puis « Position », « Note », « Photo », « Vocal ». */}}
+<div class="rangee position-vitesse">
+  {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js. */}}
+  <button class="compact bleu" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
+  <a class="bouton compact bleu" id="ouvrir-polaire-direct" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12c3-4 5-5 7-5M12 12c-3-4-5-5-7-5"/></svg>{{t "Polaire en direct"}}</a>
+</div>
+<form id="form-position" class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
-  <div class="position-vitesse">
-  <button class="compact" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>{{t "Envoyer position"}}</button>
-  {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js,
-     qui lit la géolocalisation du navigateur Internet. */}}
-  <button class="compact" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
-  {{/* « Polaire en direct » (RG-NAV-63) */}}
-  <a class="bouton compact" id="ouvrir-polaire-direct" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12c3-4 5-5 7-5M12 12c-3-4-5-5-7-5"/></svg>{{t "Polaire en direct"}}</a>
-  </div>
   <p class="aide" data-etat-position aria-live="polite"></p>
 </form>
 <div class="vitesse-cap" id="vitesse-cap" role="dialog" aria-modal="true" aria-label="{{t "Vitesse & cap"}}" hidden>
@@ -79,10 +78,11 @@
   <button type="submit">{{t "Envoyer cette position"}}</button>
 </form>
 </details>
-<div class="rangee trois" id="note-photo-vocal" hidden>
-  <button type="button" class="compact" data-saisie="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5M15 18l1-4 6-6 3 3-6 6z"/></svg>{{t "Note"}}</button>
-  <button type="button" class="compact" data-saisie="photo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>{{t "Photo"}}</button>
-  <button type="button" class="compact" data-saisie="vocal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>{{t "Vocal"}}</button>
+<div class="rangee quatre" id="note-photo-vocal">
+  <button type="submit" form="form-position" class="compact"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>{{t "Position"}}</button>
+  <button type="button" class="compact" data-saisie="note" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5M15 18l1-4 6-6 3 3-6 6z"/></svg>{{t "Note"}}</button>
+  <button type="button" class="compact" data-saisie="photo" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>{{t "Photo"}}</button>
+  <button type="button" class="compact" data-saisie="vocal" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>{{t "Vocal"}}</button>
 </div>
 <div class="media-saisie" id="media-saisie" hidden
   data-photo="{{t "Prendre la photo"}}" data-enregistrer="{{t "Démarrer l'enregistrement"}}" data-arreter="{{t "Arrêter et envoyer"}}"
