@@ -1062,6 +1062,7 @@ class DepotReel extends Depot {
     String? destination,
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
+    String? chefDeBord,
   }) async {
     final appareil = await session.appareilId();
     final q = quota;
@@ -1090,6 +1091,7 @@ class DepotReel extends Depot {
       destinationPosition: destinationPosition,
       parametres: parametres,
       quota: quota,
+      chefDeBord: chefDeBord,
     );
     await session.retenirNombrePersonnes(personnesABord);
     unawaited(actualiser());

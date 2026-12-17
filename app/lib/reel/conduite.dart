@@ -939,6 +939,7 @@ class ConduiteNavigation extends ChangeNotifier {
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
     EtatQuota? quota,
+    String? chefDeBord,
   }) async {
     if (quota != null && quota.epuise && !quota.abonnementActif) {
       throw RefusDemarrage(
@@ -950,6 +951,9 @@ class ConduiteNavigation extends ChangeNotifier {
     final debut = maintenant;
     final position = await positions.positionActuelle(demander: true);
     final dest = destination?.trim();
+    // RG-NAV-35, RG-NAV-36 : chef de bord ; vide, le serveur prend le
+    // nom du navigateur.
+    final chef = chefDeBord?.trim();
     // Fréquence par défaut des paramètres généraux (RG-PRM-12, D-372) ;
     // `frequenceMinutes` reste pour un serveur d'avant.
     final frequenceS = frequenceAdmise(parametres?.frequenceSecondes);
@@ -970,6 +974,7 @@ class ConduiteNavigation extends ChangeNotifier {
       'personnesABord': personnesABord,
       'personnesAlertees': personnesAlertees,
       'casesAmis': ?casesAmis,
+      if (chef != null && chef.isNotEmpty) 'chefDeBord': chef,
       'debut': {
         'type': 'debut',
         'heureAcquisition': heureRfc3339(debut),
@@ -1007,6 +1012,7 @@ class ConduiteNavigation extends ChangeNotifier {
       personnesSms: personnesSms,
       parametres: parametres,
       frequenceSecondes: frequenceS,
+      chefDeBord: chef != null && chef.isNotEmpty ? chef : null,
       journal: [
         EvenementLocal(
           id: debutEnvoye['id'] as String,

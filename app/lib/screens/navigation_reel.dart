@@ -199,6 +199,9 @@ class _StartReelScreenState extends State<StartReelScreen> {
   bool envoi = false;
   final destination = TextEditingController();
 
+  /// Chef de bord (RG-NAV-35) : prérempli avec le nom du navigateur.
+  TextEditingController? chef;
+
   /// Personnes ajoutées par « Ajouter une personne » (RG-NAV-26) : nouveaux
   /// contacts, cochés, enregistrés au démarrage avec le périmètre choisi
   /// (RG-PAR-02) ; « Cette navigation seulement » vise la navigation qui
@@ -213,6 +216,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
   void dispose() {
     destination.dispose();
     nomBateau.dispose();
+    chef?.dispose();
     super.dispose();
   }
 
@@ -424,6 +428,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
         ),
         destination: destination.text,
         parametres: _parametres(depot),
+        chefDeBord: chef?.text,
       );
       if (!mounted) return;
       await _enregistrerNouvelles(depot, n.id);
@@ -511,6 +516,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
     personnes ??= depot.session.dernierNombrePersonnes
         .clamp(1, maxPersonnesABord)
         .toInt();
+    chef ??= TextEditingController(text: depot.profil?.nom.trim() ?? '');
     final smsCircuit = depot.canalSms.disponible;
     alertees ??= {
       for (final c in alertables)
@@ -641,6 +647,20 @@ class _StartReelScreenState extends State<StartReelScreen> {
                       DropdownMenuItem(value: i, child: Text('$i')),
                   ],
                   onChanged: (v) => setState(() => personnes = v ?? personnes),
+                ),
+                const SizedBox(height: 16),
+                // RG-NAV-35 : chef de bord, prérempli avec le nom du
+                // navigateur, modifiable pour cette navigation.
+                TextField(
+                  key: const Key('start-skipper'),
+                  controller: chef,
+                  maxLength: 200,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l.recapSkipper,
+                    prefixIcon: const Icon(Icons.person),
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 // TODO-5.13, TODO-5.14 : « Début de navigation » au-dessus des
