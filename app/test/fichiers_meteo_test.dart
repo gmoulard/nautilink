@@ -123,7 +123,12 @@ void main() {
       expect(depot.meteo.du('b1').single.nom, 'web.grib2');
       // Lu en arrière-plan à la première demande, puis servi.
       expect(depot.meteo.ventPrevu('b1', 47.7, -3.4, ref), isNull);
-      await pumpEventQueue();
+      // La lecture réelle passe par un isolat (compute) : on attend sa fin
+      // en temps réel, pumpEventQueue ne la couvre pas.
+      for (var i = 0; i < 100; i++) {
+        if (depot.meteo.ventPrevu('b1', 47.7, -3.4, ref) != null) break;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
       expect(depot.meteo.ventPrevu('b1', 47.7, -3.4, ref), isNotNull);
 
       serveur.fichiersMeteo.clear();
