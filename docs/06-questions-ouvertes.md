@@ -47,12 +47,6 @@ Aucune question ouverte.
 - Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; la taille admise est passée à 80 Mo ([D-385](07-decisions.md#d-385)). Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
 - Proposition (non validée, appliquée en attendant) : point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
 
-### <a id="q-119"></a>Q-119 — Couverture : couche montrée à l'ouverture de la page quand l'opérateur est inconnu
-
-- Priorité : lancement.
-- Question : sur la page « couverture » d'une navigation ([RG-NAV-58](02-regles-metier.md#rg-nav-58)), quelle couche montrer à l'ouverture quand l'opérateur du téléphone est inconnu (« Je ne sais pas », rien de réglé, navigation sans téléphone, [RG-PRM-10](02-regles-metier.md#rg-prm-10)) ?
-- Proposition (non validée) : aucune couche d'opérateur à l'ouverture, seulement les trous de réseau vécus ([RG-NAV-60](02-regles-metier.md#rg-nav-60)) et le choix de l'opérateur au-dessus de la carte. Appliquée en attendant (choix le plus neutre : aucun opérateur n'est favorisé). Autres pistes : le réseau de l'opérateur le mieux couvert au dernier point ; Orange.
-
 ## 5. Évolutions futures
 
 ### <a id="q-109"></a>Q-109 — Polaire théorique en comparaison
