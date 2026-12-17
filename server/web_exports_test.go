@@ -77,7 +77,8 @@ func TestExportsWeb(t *testing.T) {
 	lea := e.compte("lea@exemple.org", "Léa")
 	e.suivre(nav, lea, "lea@exemple.org", "navigateur", "")
 	page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/navigations/"+id, nil).Body.String()
-	for _, b := range []string{"Exporter en PDF", `/navigations/` + id + `/csv" download>Exporter en CSV`, `/navigations/` + id + `/yaml" download>Exporter en YAML`} {
+	for _, b := range []string{"Exporter en PDF", `/navigations/` + id + `/csv" download>Exporter en CSV`, `/navigations/` + id + `/yaml" download>Exporter en YAML`,
+		`/navigations/` + id + `/gpx" download>Exporter en GPX`} {
 		if !strings.Contains(page, b) {
 			t.Fatalf("%q absent de la page", b)
 		}
@@ -93,9 +94,19 @@ func TestExportsWeb(t *testing.T) {
 		if rec.Code != 200 || !strings.HasPrefix(rec.Header().Get("Content-Type"), "application/yaml") || !strings.Contains(rec.Body.String(), "journal:\n  - heure: ") {
 			t.Fatalf("YAML pour %s : %d %s", email, rec.Code, rec.Body.String())
 		}
+		// GPX (D-370) : le même fichier que l'API, pour le navigateur et l'ami.
+		rec = web.envoyer("GET", "/nautilink/navigations/"+id+"/gpx", nil)
+		jeton := nav
+		if email != "nav@exemple.org" {
+			jeton = lea
+		}
+		if _, api := e.appelBrut("GET", "/navigations/"+id+"/trace.gpx", jeton, nil); rec.Code != 200 ||
+			!strings.Contains(rec.Header().Get("Content-Disposition"), `.gpx"`) || rec.Body.String() != string(api) || !strings.Contains(string(api), "<trkpt") {
+			t.Fatalf("GPX pour %s : %d %s", email, rec.Code, rec.Body.String())
+		}
 	}
 	e.compte("eve@exemple.org", "Ève")
-	for _, f := range []string{"csv", "yaml"} {
+	for _, f := range []string{"csv", "yaml", "gpx"} {
 		if rec := e.webConnecte("eve@exemple.org").envoyer("GET", "/nautilink/navigations/"+id+"/"+f, nil); rec.Code != 404 {
 			t.Fatalf("%s sans accès : %d", f, rec.Code)
 		}

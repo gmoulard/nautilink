@@ -298,6 +298,7 @@ func (a *app) routesWebExports(mux *http.ServeMux, c string) {
 	}
 	export("csv", "text/csv; charset=utf-8", a.produireCSV)
 	export("yaml", "application/yaml; charset=utf-8", a.produireYAML)
+	export("gpx", "application/gpx+xml; charset=utf-8", a.produireGPX) // D-370
 }
 
 func (a *app) produireCSV(_ context.Context, nav donneesNavigation) ([]byte, error) {

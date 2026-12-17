@@ -170,6 +170,7 @@ var anglais = map[string]string{
 	"Exporter en CSV":                   "Export as CSV",
 	"Exporter en YAML":                  "Export as YAML",
 	"Exporter en PDF":                   "Export as PDF",
+	"Exporter en GPX":                   "Export as GPX",
 	"Aucune navigation.":                "No trips.",
 	"Navigations plus anciennes":        "Older trips",
 	"En cours":                          "In progress",

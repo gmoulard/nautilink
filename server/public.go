@@ -187,6 +187,7 @@ func (a *app) routesWebPublic(mux *http.ServeMux, c string) {
 	}
 	exporter("csv", "text/csv; charset=utf-8", a.produireCSV)
 	exporter("yaml", "application/yaml; charset=utf-8", a.produireYAML)
+	exporter("gpx", "application/gpx+xml; charset=utf-8", a.produireGPX)
 	mux.HandleFunc("GET "+p+"/pdf", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		n, nav, err := page(w, r, d, heurePDF, "fr")
 		if err != nil {

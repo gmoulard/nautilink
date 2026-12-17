@@ -793,8 +793,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : sur la ligne de titre de chaque bateau, « Export : » suivi de « CSV », « PDF », « GPX » et « YAML » ; fichiers identiques à ceux de l'API (TODO-4.52), mêmes droits ; TS-WEB-15 mis à jour ; essais Go ; boutons regardés en largeur ordinateur et téléphone (titres jusqu'à 2 mm de « Export : »).
   - Tranché le 2026-12-17 ([D-369](../07-decisions.md#d-369)) : « YAML » gardé à côté des trois autres ; RG-WEB-14 réécrite.
   - Fait le 2026-12-17 (serveur 0.2.116) : « PDF » et « GPX » entre « CSV » et « YAML » (`web/tableau.html`), routes `log/{bateau}/pdf` et `gpx` (`server/exports_log.go`), mêmes fichiers que l'API ; TS-WEB-15 à jour ; essai Go `TestExportsLogDeNav` passé. Reste : boutons regardés en largeur ordinateur et téléphone sur le serveur déployé.
-- [ ] **TODO-6.57**: Demande du 2026-12-17 (conversation, [D-370](../07-decisions.md#d-370), [RG-WEB-09](../02-regles-metier.md#rg-web-09)) : « Exporter en GPX » sur la page d'une navigation de l'Application web, à côté de PDF, CSV et YAML. Dépend de : TODO-4.52.
+- [~] **TODO-6.57**: Demande du 2026-12-17 (conversation, [D-370](../07-decisions.md#d-370), [RG-WEB-09](../02-regles-metier.md#rg-web-09)) : « Exporter en GPX » sur la page d'une navigation de l'Application web, à côté de PDF, CSV et YAML. Dépend de : TODO-4.52.
   - Critères d'acceptation : page d'une navigation terminée avec « Exporter en GPX » (navigateur et amis qui la suivent), page d'une navigation en cours sans ce bouton ; fichier identique à celui de l'API (TODO-4.52) ; TS-WEB-09 et TS-WEB-21 mis à jour ; essais Go ; page regardée sur le serveur déployé.
+  - Fait le 2026-12-17 (serveur 0.2.117) : « Exporter en GPX » après « Exporter en YAML » (`web/navigation.html`, page publique comprise), route `navigations/{id}/gpx`, même fichier que l'API ; absent pendant la navigation ; TS-WEB-09 et TS-WEB-21 à jour ; essais Go `TestExportsWeb` et `TestLienPublic` passés. Reste : page regardée sur le serveur déployé.
 
 ## 7. Étape 4 — Administration
 

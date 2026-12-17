@@ -48,7 +48,7 @@ func TestLienPublic(t *testing.T) {
 	if rec.Header().Get("X-Robots-Tag") == "" {
 		t.Error("page publique sans X-Robots-Tag")
 	}
-	for _, suite := range []string{"/pdf", "/csv", "/yaml", "/direct?depuis=0&version=0"} {
+	for _, suite := range []string{"/pdf", "/csv", "/yaml", "/gpx", "/direct?depuis=0&version=0"} {
 		if rec := anonyme.envoyer("GET", chemin+suite, nil); rec.Code != 200 {
 			t.Fatalf("%s : %d", suite, rec.Code)
 		}
