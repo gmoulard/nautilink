@@ -234,6 +234,16 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .vitesse-cap select.unite { width: auto; min-height: 44px; margin: 0; text-align: center; }
 .vitesse-cap .etat { margin: 0 16px; text-align: center; font-size: .95rem; }
 .vitesse-cap .etat:empty { display: none; }
+.vitesse-cap .vent-reel { display: flex; align-items: center; gap: 12px; margin: 4px 16px 0; }
+.vitesse-cap .vent-reel[hidden] { display: none; }
+.vitesse-cap .vent-reel div { display: flex; flex-direction: column; }
+.vitesse-cap .vent-reel strong { font-size: 1.4rem; }
+.vitesse-cap .vent-reel span#vent-detail { font-size: .85rem; }
+.vitesse-cap .vent-reel .bateau { fill: currentColor; opacity: .6; }
+.vitesse-cap .vent-reel #vent-fleche line { stroke: #CC0033; }
+.vitesse-cap .vent-reel #vent-fleche path { fill: #CC0033; }
+.nuit .vitesse-cap .vent-reel #vent-fleche line { stroke: #E00000; }
+.nuit .vitesse-cap .vent-reel #vent-fleche path { fill: #E00000; }
 .vitesse-cap .boutons { display: flex; gap: 16px; padding: 8px 16px 16px; }
 .vitesse-cap button { margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .vitesse-cap button.retour { flex: 1; border-radius: 999px; }

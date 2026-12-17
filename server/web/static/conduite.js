@@ -620,18 +620,48 @@
         if (noeuds >= SEUIL_AFFICHAGE) { f.route = true; } else if (noeuds < SEUIL_MASQUAGE) { f.route = false; }
       }
 
+      // Angle du vent réel par rapport à la route (RG-NAV-44, D-394) : vent
+      // reçu du serveur (relu avec la page), route filtrée ; positif :
+      // tribord. Sans vent, zone cachée ; sans route, « — ».
+      var zoneVent = document.getElementById("vitesse-vent");
+      function afficherVent(route) {
+        var v = document.querySelector("#vent-donnees [data-direction]");
+        if (!zoneVent) { return; }
+        if (!v) { zoneVent.hidden = true; return; }
+        zoneVent.hidden = false;
+        var angle = null;
+        if (route !== null) {
+          angle = (Number(v.getAttribute("data-direction")) - route) % 360;
+          if (angle < 0) { angle += 360; }
+          if (angle > 180) { angle -= 360; }
+          angle = Math.round(angle);
+        }
+        var texte = "—";
+        if (angle !== null) {
+          texte = Math.abs(angle) + "°" + (angle === 0 || Math.abs(angle) === 180 ? ""
+            : " " + zoneVent.getAttribute(angle > 0 ? "data-tribord" : "data-babord"));
+        }
+        document.getElementById("vent-angle").textContent = texte;
+        document.getElementById("vent-detail").textContent = v.getAttribute("data-detail");
+        var fleche = document.getElementById("vent-fleche");
+        fleche.setAttribute("transform", "rotate(" + (angle === null ? 0 : angle) + ")");
+        fleche.style.visibility = angle === null ? "hidden" : "visible";
+      }
+
       // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
       // de 15 s ; route masquée sous 0,3 nœud.
       function afficher() {
         if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
           valeurVitesse.textContent = "—";
           valeurRoute.textContent = "—";
+          afficherVent(null);
           return;
         }
         var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD * UNITES[choixUnite.value]).toFixed(1);
         valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
         valeurRoute.textContent = f.route
           ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) : "—";
+        afficherVent(f.route ? degres(Math.atan2(f.est, f.nord)) : null);
       }
 
       function garderAllume() {

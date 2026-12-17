@@ -22,3 +22,17 @@ func TestDernierVentDans(t *testing.T) {
 		t.Errorf("sans vent : %q", got)
 	}
 }
+
+// TestVentReelDans : vent donné à l'angle du vent réel de « Vitesse & cap »
+// (RG-NAV-44, D-394).
+func TestVentReelDans(t *testing.T) {
+	h := func(t time.Time, _ *int) string { return t.UTC().Format("15:04") }
+	brut := []byte(`{"vitesseNoeuds":12.4,"rafalesNoeuds":17.6,"directionDegres":250,"heurePrevision":"2026-12-17T10:25:00Z","source":"Météo-France"}`)
+	v := ventReelDans("fr", brut, h, nil)
+	if v == nil || v.Direction != 250 || v.Detail != "Vent 12 nœuds, rafales 18 nœuds, 250° — Météo-France, 10:25" {
+		t.Errorf("fr : %+v", v)
+	}
+	if v := ventReelDans("fr", nil, h, nil); v != nil {
+		t.Errorf("sans vent : %+v", v)
+	}
+}

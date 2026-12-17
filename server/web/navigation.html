@@ -63,6 +63,12 @@
     <div class="moitie"><span class="titre">{{t "Route"}}</span><strong class="valeur" id="route-valeur">—</strong><span class="unite">&nbsp;</span></div>
   </div>
   <p class="etat" id="vitesse-etat" role="status" aria-live="polite"></p>
+  {{/* Angle du vent réel (RG-NAV-44, D-394) : rose, bateau vers le haut, flèche à l'angle d'où vient le vent ; rempli par static/conduite.js. */}}
+  <div class="vent-reel" id="vitesse-vent" data-tribord="{{t "tribord"}}" data-babord="{{t "bâbord"}}" hidden>
+    <svg viewBox="-100 -100 200 200" width="64" height="64" aria-hidden="true"><circle r="90" fill="none" stroke="currentColor" stroke-width="4"/><path class="bateau" d="M0,-40 L14,25 L0,15 L-14,25 Z"/><g id="vent-fleche"><line x1="0" y1="-88" x2="0" y2="-50" stroke-width="10"/><path d="M-9,-60 L0,-45 L9,-60 Z"/></g></svg>
+    <div><strong>{{t "Vent réel"}} <span id="vent-angle">—</span></strong><span id="vent-detail"></span></div>
+  </div>
+  <div id="vent-donnees" hidden>{{template "vent-donnees" .}}</div>
   <div class="boutons">
     <button type="button" class="mode-nuit" id="vitesse-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <button type="button" class="retour" id="vitesse-retour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>{{t "Retour aux messages"}}</button>
@@ -237,7 +243,7 @@
    pour son navigateur : journal de bord puis carte (D-261). */}}
 {{define "navigation-direct"}}<div data-partie="direct">{{if .D.EnNav}}{{template "navigation-carte" .}}{{else}}{{template "navigation-haut" .}}{{end}}</div>
 <div data-partie="direct-journal">{{template "navigation-journal" .}}</div>
-{{if .D.EnNav}}<div data-partie="chrono-vent">{{template "chrono-vent" .D}}</div><div data-partie="chrono-distance">{{.D.DistanceChrono}}</div>{{end}}
+{{if .D.EnNav}}<div data-partie="vent-donnees">{{template "vent-donnees" .D}}</div><div data-partie="chrono-vent">{{template "chrono-vent" .D}}</div><div data-partie="chrono-distance">{{.D.DistanceChrono}}</div>{{end}}
 {{if .D.Parametres}}<div data-partie="direct-parametres">{{template "navigation-parametres" .}}</div>{{end}}{{end}}
 
 {{/* « Paramètres navigation » (RG-NAV-42), repris à la mise à jour en
@@ -328,6 +334,8 @@
 
 {{/* Dernier vent reçu, dans le chronomètre (RG-NAV-56, TODO-6.70). */}}
 {{define "chrono-vent"}}{{.DernierVent}}{{end}}
+{{/* Vent de « Vitesse & cap » (D-394) : direction et détail, relus par static/conduite.js. */}}
+{{define "vent-donnees"}}{{with .VentReel}}<i data-direction="{{.Direction}}" data-detail="{{.Detail}}"></i>{{end}}{{end}}
 
 {{define "navigation-journal"}}{{with .D}}
 {{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{.DernierVent}}</p>{{end}}{{end}}
