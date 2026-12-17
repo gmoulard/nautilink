@@ -720,28 +720,55 @@ var migrations = []string{
 	UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL
 		WHERE fin_enregistree IS NULL AND epuise_le IS NOT NULL;`,
 
-	// 47 — RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-12, D-371,
+	// 47 — RG-NAV-38, D-374 : cache des réponses de Météo-France (morceau
+	// de grille WCS, message GRIB2 de MFWAM) ; contenu nul : calcul pas
+	// encore publié, pas redemandé avant 10 minutes ; effacé après 7 jours.
+	`CREATE TABLE cache_meteo (
+		modele text NOT NULL,
+		donnee text NOT NULL,
+		calcul timestamptz NOT NULL,
+		heure timestamptz NOT NULL,
+		morceau text NOT NULL,
+		contenu bytea,
+		demande_le timestamptz NOT NULL,
+		PRIMARY KEY (modele, donnee, calcul, heure, morceau)
+	);
+	CREATE INDEX cache_meteo_demande ON cache_meteo (demande_le);`,
+
+	// 48 — RG-NAV-55, D-373 : vent de Météo-France gardé avec chaque
+	// position automatique ; vent_cherche_le : relevé fait ou abandonné
+	// (Météo-France ne donne pas cette heure, ou ne répond pas depuis 1
+	// heure). Positions d'avant cette version : vent cherché ensuite.
+	`ALTER TABLE evenements ADD COLUMN vent jsonb;
+	ALTER TABLE evenements ADD COLUMN vent_cherche_le timestamptz;
+	CREATE INDEX evenements_sans_vent ON evenements (recu_le)
+		WHERE type = 'position_automatique' AND vent_cherche_le IS NULL AND latitude IS NOT NULL;`,
+
+	// 49 — RG-NAV-51, D-371 : vitesse (m/s) et route (degrés) données par le
+	// GPS avec une position automatique ; nulles pour les positions d'avant
+	// cette version (vitesse et route sur le fond calculées pour la polaire).
+	`ALTER TABLE evenements ADD COLUMN vitesse_ms double precision;
+	ALTER TABLE evenements ADD COLUMN route_degres double precision;`,
+
+	// 50 — RG-NAV-57, D-377 : heure du dernier relevé de la météo du
+	// journal de bord d'une navigation en cours (toutes les 5 minutes).
+	`ALTER TABLE navigations ADD COLUMN meteo_journal_le timestamptz;`,
+
+	// 51 — RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-12, D-371,
 	// D-372 : polaire des vitesses. Vitesse et route du GPS de chaque
 	// position ; état « Moteur », « Voilure » ou « Vent » des événements
 	// « parametres » ; voiles de la fiche bateau ; fréquence des positions
-	// automatiques en secondes (null : celle en minutes) ; vent relevé par
-	// le serveur pour chaque heure de la navigation.
-	`ALTER TABLE evenements ADD COLUMN vitesse_noeuds double precision, ADD COLUMN route_degres double precision, ADD COLUMN etat jsonb;
+	// automatiques en secondes (null : celle en minutes). La route existe
+	// déjà (migration 49) ; la vitesse en m/s des versions 0.2.122 à 0.2.125
+	// est reprise en nœuds. Vent de Météo-France : celui de chaque position
+	// (migration 48, RG-NAV-55).
+	`ALTER TABLE evenements ADD COLUMN vitesse_noeuds double precision, ADD COLUMN IF NOT EXISTS route_degres double precision, ADD COLUMN etat jsonb;
+	UPDATE evenements SET vitesse_noeuds = vitesse_ms * 3600 / 1852 WHERE vitesse_ms IS NOT NULL;
 	ALTER TABLE bateaux ADD COLUMN voiles jsonb NOT NULL DEFAULT '[]';
 	ALTER TABLE navigations ADD COLUMN frequence_secondes integer;
-	ALTER TABLE parametres ADD COLUMN frequence_secondes_defaut integer;
-	CREATE TABLE vents_navigation (
-		navigation_id uuid NOT NULL REFERENCES navigations(id) ON DELETE CASCADE,
-		heure timestamptz NOT NULL,
-		vitesse_noeuds double precision,
-		direction_degres double precision,
-		modele text,
-		indisponible boolean NOT NULL DEFAULT false,
-		releve_le timestamptz NOT NULL DEFAULT now(),
-		PRIMARY KEY (navigation_id, heure)
-	);`,
+	ALTER TABLE parametres ADD COLUMN frequence_secondes_defaut integer;`,
 
-	// 48 — RG-NAV-61, RG-NAV-62, D-383 : fichiers météo GRIB2 importés,
+	// 52 — RG-NAV-61, RG-NAV-62, D-383 : fichiers météo GRIB2 importés,
 	// rangés avec le bateau ; l'identifiant vient du téléphone pour qu'un
 	// envoi repris ne fasse pas de doublon.
 	`CREATE TABLE fichiers_meteo (

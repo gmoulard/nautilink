@@ -167,10 +167,7 @@ func TestFichiersMeteoAPI(t *testing.T) {
 			t.Fatalf("position : %d %v", code, r)
 		}
 	}
-	if _, err := e.a.b.pool.Exec(t.Context(), `INSERT INTO vents_navigation (navigation_id, heure, vitesse_noeuds, direction_degres)
-		VALUES ($1, $2, 12, 0)`, id, t0); err != nil {
-		t.Fatal(err)
-	}
+	e.ventDesPositions(t, id, 12, 0)
 	fin := map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(t0.Add(20 * time.Minute)), "numeroOrdre": 6,
 		"position": map[string]any{"latitude": 47.70, "longitude": -3.39, "heureAcquisition": heure(t0.Add(20 * time.Minute))}}
 	if code, r := e.appel("PUT", "/navigations/"+id+"/fin", nav, fin); code != 200 {

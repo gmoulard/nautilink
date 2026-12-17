@@ -279,6 +279,11 @@
 
   "me": "Moi",
   "eventStart": "Début de navigation",
+  "eventWeather": "Météo",
+  "weatherLogWind": "Vent {force} nœuds, rafales {gusts} nœuds, {direction}°",
+  "@weatherLogWind": {"placeholders": {"force": {"type": "String"}, "gusts": {"type": "String"}, "direction": {"type": "String"}}},
+  "weatherLogWindNoGusts": "Vent {force} nœuds, {direction}°",
+  "@weatherLogWindNoGusts": {"placeholders": {"force": {"type": "String"}, "direction": {"type": "String"}}},
   "eventAutoPosition": "Position automatique",
   "eventManualPosition": "Position envoyée",
   "eventNote": "Note",

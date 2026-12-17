@@ -18,12 +18,8 @@ func (a *app) pointsPolaireExport(ctx context.Context, navs []navigationExport) 
 		if n.Etat == "en_cours" {
 			continue
 		}
-		vents, err := a.ventsDe(ctx, n.ID)
-		if err != nil {
-			continue // polaire sans le vent de Météo-France de cette navigation
-		}
 		grib, _ := a.ventsFichiersBateau(ctx, n.Bateau.ID)
-		pts = append(pts, pointsDeNavigation(n.Evenements, vents, grib)...)
+		pts = append(pts, pointsDeNavigation(n.Evenements, grib)...)
 	}
 	return pts
 }

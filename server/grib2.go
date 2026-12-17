@@ -534,3 +534,35 @@ func (c champGRIB) valeurPres(lat, lon float64, rayon int) (float64, bool) {
 	}
 	return v, trouve
 }
+
+// messageDuChamp : message GRIB2 du fichier qui porte le champ (discipline,
+// catégorie, paramètre) : seule partie d'un fichier MFWAM gardée dans le
+// cache des réponses de Météo-France (D-374).
+func messageDuChamp(b []byte, discipline, categorie, parametre int) ([]byte, error) {
+	for p := 0; p+16 <= len(b); {
+		if string(b[p:p+4]) != "GRIB" {
+			p++
+			continue
+		}
+		if b[p+7] != 2 {
+			return nil, fmt.Errorf("GRIB : édition %d, 2 attendue", b[p+7])
+		}
+		total := int(binary.BigEndian.Uint64(b[p+8 : p+16]))
+		if total < 16 || p+total > len(b) {
+			return nil, errors.New("GRIB2 : message tronqué")
+		}
+		champs, err := lireMessage(b[p:p+total], int(b[p+6]), func(d, c, n int) bool {
+			return d == discipline && c == categorie && n == parametre
+		})
+		if err != nil {
+			return nil, err
+		}
+		for _, c := range champs {
+			if c.Discipline == discipline && c.Categorie == categorie && c.Parametre == parametre {
+				return b[p : p+total], nil
+			}
+		}
+		p += total
+	}
+	return nil, fmt.Errorf("GRIB2 : champ %d.%d.%d absent", discipline, categorie, parametre)
+}

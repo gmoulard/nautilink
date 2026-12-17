@@ -2493,7 +2493,9 @@ class EvenementTile extends StatelessWidget {
       'sos',
       'fin',
     }.contains(e.type);
+    final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
     final details = [
+      ?meteo,
       if (e.texte != null && e.texte!.isNotEmpty) e.texte!,
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
       if (p != null)

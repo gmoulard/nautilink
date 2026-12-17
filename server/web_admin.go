@@ -38,6 +38,9 @@ var messagesAdmin = map[string]string{
 	"email-accepte": "Serveur d'envoi enregistré : la connexion et le mot de passe ont été acceptés. Les e-mails partent désormais par ce serveur.",
 	"email-retire":  "Serveur d'envoi de cet écran retiré : les e-mails partent par celui des variables du serveur.",
 	"email-essai":   "E-mail d'essai envoyé à votre adresse : vérifiez qu'il est arrivé (et pas dans les indésirables).",
+	// Liste blanche des administrateurs (web_reglages_admins.go, D-376).
+	"admin-ajoute": "Adresse ajoutée : elle peut se connecter à l'espace administrateur, par Google ou par son compte NautiLink.",
+	"admin-retire": "Adresse retirée : elle n'a plus accès à l'espace administrateur.",
 	// SMS envoyés par le serveur (web_reglages_sms.go, D-314).
 	"sms-accepte": "Identifiants Octopush enregistrés : Octopush les a acceptés. Les SMS du serveur partent désormais avec eux.",
 	"sms-retire":  "Identifiants Octopush de cet écran retirés : ceux des variables du serveur servent, s'il y en a.",

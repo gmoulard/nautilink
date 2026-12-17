@@ -50,7 +50,8 @@ func exportCSV(d donneesNavigation) []byte {
 	b.WriteString("\xEF\xBB\xBF")
 	w := csv.NewWriter(&b)
 	w.Comma = ';'
-	_ = w.Write([]string{"Heure", "Heure UTC", "Type", "Latitude", "Longitude", "Lieu", "Texte", "Fichier", "En dehors des heures affichées"})
+	_ = w.Write([]string{"Heure", "Heure UTC", "Type", "Latitude", "Longitude", "Lieu", "Texte", "Fichier", "En dehors des heures affichées",
+		"Vent (nœuds)", "Rafales (nœuds)", "Direction du vent (°)"})
 	for _, j := range d.Journal {
 		lat, lon := "", ""
 		if p := j.E.Position; p != nil {
@@ -60,7 +61,16 @@ func exportCSV(d donneesNavigation) []byte {
 		if j.Masque {
 			masque = "oui"
 		}
-		_ = w.Write([]string{j.Heure, j.E.HeureAcquisition.UTC().Format(time.RFC3339), j.Libelle, lat, lon, j.Lieu, texteDe(j.E.Texte), typeFichier(j), masque})
+		// vent de Météo-France de la position (RG-NAV-55)
+		vent, rafales, direction := "", "", ""
+		if v := j.E.Vent; v != nil {
+			vent, direction = nombreVent(v.VitesseNoeuds), strconv.Itoa(v.DirectionDegres)
+			if v.RafalesNoeuds != nil {
+				rafales = nombreVent(*v.RafalesNoeuds)
+			}
+		}
+		_ = w.Write([]string{j.Heure, j.E.HeureAcquisition.UTC().Format(time.RFC3339), j.Libelle, lat, lon, j.Lieu, texteDe(j.E.Texte), typeFichier(j), masque,
+			vent, rafales, direction})
 	}
 	w.Flush()
 	return b.Bytes()
@@ -242,6 +252,7 @@ func exportYAML(d donneesNavigation, f fichiersExport) []byte {
 					y.champ(2, "positionChoisieSurCarte", "true")
 				}
 			}
+
 			y.texte(2, "probleme", texteDe(al.A.ProblemeRencontre))
 			if al.A.PersonnesABord != nil {
 				y.champ(2, "personnesABord", strconv.Itoa(*al.A.PersonnesABord))
@@ -266,6 +277,17 @@ func exportYAML(d donneesNavigation, f fichiersExport) []byte {
 				if p.ChoisieSurCarte { // RG-WEB-05, D-212
 					y.champ(2, "positionChoisieSurCarte", "true")
 				}
+			}
+			if v := j.E.Vent; v != nil { // RG-NAV-55
+				y.bloc(2, "vent")
+				y.champ(3, "vitesseNoeuds", nombreVent(v.VitesseNoeuds))
+				if v.RafalesNoeuds != nil {
+					y.champ(3, "rafalesNoeuds", nombreVent(*v.RafalesNoeuds))
+				}
+				y.champ(3, "directionDegres", strconv.Itoa(v.DirectionDegres))
+				y.champ(3, "heurePrevision", v.HeurePrevision.UTC().Format(time.RFC3339))
+				y.texte(3, "source", v.Source)
+				y.texte(3, "modele", v.Modele)
 			}
 			y.texte(2, "lieu", texteDe(j.E.Lieu))
 			y.texte(2, "texte", texteDe(j.E.Texte))

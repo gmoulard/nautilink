@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.42
+  version: 0.2.43
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -57,8 +57,11 @@ x-traitements:
     description: 'Géocodage inverse par Nominatim avec cache (D-96) pour le lieu de départ, d''arrivée et de chaque position ; distance = somme des distances entre positions successives.'
     x-regles: [RG-NAV-16, RG-NAV-31, RG-JRN-10]
   - nom: 'Météo de début et de fin'
-    description: 'Relevée auprès de l''API de Météo-France au point de départ et d''arrivée (RG-NAV-28, RG-NAV-38).'
-    x-regles: [RG-NAV-28]
+    description: 'Relevée auprès de l''API de Météo-France au point de départ et d''arrivée (RG-NAV-28, RG-NAV-38) ; réponses de Météo-France gardées en cache par le serveur, une même donnée demandée une seule fois (D-374).'
+    x-regles: [RG-NAV-28, RG-NAV-38]
+  - nom: 'Vent de chaque position automatique'
+    description: 'Chaque minute, le serveur relève auprès de Météo-France le vent (force, rafales, direction) au point et à l''heure de chaque position automatique encore sans vent, calculé entre les deux prévisions horaires qui entourent son heure, les positions les plus récemment reçues d''abord, puis celles des navigations enregistrées avant ; gardé avec la position (`Evenement.vent`, `Navigation.dernierVent`), la position modifiée (`depuis`). Météo-France ne donne pas cette heure : position gardée sans vent ; sans réponse, nouvel essai pendant 1 heure. Pour tous ; SMS et e-mails inchangés (RG-NAV-55, D-373, API 0.2.40).'
+    x-regles: [RG-NAV-55]
   - nom: 'E-mails'
     description: 'Invitation, nouvel accès, alerte SOS, début de navigation, chacun avec copie au navigateur, dans la langue du destinataire (D-227) ; depuis l''API 0.2.36, ni copie du début, de la météo ou de l''incident, ni e-mail de trace, ni récapitulatif au navigateur quand aucun ami ne reçoit les e-mails de la navigation (D-361) ; contenu des e-mails SOS et de début : RG-SOS-17, RG-NOT-05 ; e-mail SOS non accepté par le relais : relancé chaque minute pendant 24 heures (RG-SOS-18) ; tout autre e-mail passe par une file gardée par la base, réessayé chaque minute pendant 24 heures, retiré de la file une fois accepté (RG-NOT-08).'
     x-regles: [RG-NOT-01, RG-NOT-02, RG-NOT-03, RG-NOT-05, RG-NOT-06, RG-NOT-08, RG-NOT-10, RG-SOS-06, RG-SOS-15, RG-SOS-17, RG-SOS-18, RG-SOS-21, RG-PRM-04, RG-PAR-04]
@@ -615,7 +618,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Polaire des vitesses du bateau.'
-      description: 'Points de toutes les navigations terminées du log de nav du bateau que voit l''utilisateur (RG-NAV-52, D-372). Ajouté par l''API 0.2.40.'
+      description: 'Points de toutes les navigations terminées du log de nav du bateau que voit l''utilisateur (RG-NAV-52, D-372). Ajouté par l''API 0.2.43.'
       x-regles: [RG-NAV-51, RG-NAV-52]
       parameters:
         - {name: unite, in: query, schema: {type: string, enum: [noeuds, pourcentage], default: noeuds}}
@@ -633,7 +636,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Export « Polaire » du bateau, pour un logiciel de routage.'
-      description: 'Tableau séparé par des tabulations : première ligne `TWA\TWS` puis les forces, une ligne par angle (5° à 175°), vitesse en nœuds, 0 sans valeur ; tribord et bâbord réunis (RG-NAV-54). Ajouté par l''API 0.2.40.'
+      description: 'Tableau séparé par des tabulations : première ligne `TWA\TWS` puis les forces, une ligne par angle (5° à 175°), vitesse en nœuds, 0 sans valeur ; tribord et bâbord réunis (RG-NAV-54). Ajouté par l''API 0.2.43.'
       x-regles: [RG-NAV-54]
       responses:
         '200':
@@ -647,7 +650,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Polaire des vitesses de la navigation.'
-      description: 'Pour son navigateur et ses amis ; vide pendant la navigation (RG-NAV-52, D-372). Ajouté par l''API 0.2.40.'
+      description: 'Pour son navigateur et ses amis ; vide pendant la navigation (RG-NAV-52, D-372). Ajouté par l''API 0.2.43.'
       x-regles: [RG-NAV-51, RG-NAV-52]
       parameters:
         - {name: unite, in: query, schema: {type: string, enum: [noeuds, pourcentage], default: noeuds}}
@@ -665,7 +668,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Points de la polaire de la navigation, avec leur heure.'
-      description: 'Pour son navigateur et ses amis, pendant la navigation aussi : « Polaire en direct » et « Rejouer la polaire » (RG-NAV-63, D-384). Points retenus comme pour la polaire (RG-NAV-51), dans l''ordre du journal. Ajouté par l''API 0.2.42.'
+      description: 'Pour son navigateur et ses amis, pendant la navigation aussi : « Polaire en direct » et « Rejouer la polaire » (RG-NAV-63, D-384). Points retenus comme pour la polaire (RG-NAV-51), dans l''ordre du journal. Ajouté par l''API 0.2.43.'
       x-regles: [RG-NAV-51, RG-NAV-63]
       responses:
         '200':
@@ -679,7 +682,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Export « Polaire » de la navigation.'
-      description: 'Même format que celui du bateau (RG-NAV-54). Ajouté par l''API 0.2.40.'
+      description: 'Même format que celui du bateau (RG-NAV-54). Ajouté par l''API 0.2.43.'
       x-regles: [RG-NAV-54]
       responses:
         '200':
@@ -711,8 +714,8 @@ paths:
       summary: 'Log de nav du bateau en PDF.'
       description: |
         Navigations du bateau que l''utilisateur voit dans son log de nav (les siennes hors corbeille,
-        celles qu''il suit comme ami), dans l''ordre du log. Tableau des navigations, avec les informations du CSV, et carte de toutes leurs traces ; en-tête et pied de page des écrans.
-      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14]
+        celles qu''il suit comme ami), dans l''ordre du log. Tableau des navigations, avec les informations du CSV, carte de toutes leurs traces et, depuis l''API 0.2.41, polaire des vitesses du bateau avec la mention de ses limites (RG-NAV-52) ; en-tête et pied de page des écrans.
+      x-regles: [RG-NAV-48, RG-NAV-49, RG-WEB-14, RG-NAV-52]
       responses:
         '200':
           description: 'Fichier `log-de-nav-<bateau>.pdf` à enregistrer.'
@@ -814,7 +817,7 @@ paths:
     put:
       tags: [Appareils et bateaux]
       summary: 'Importer un fichier météo GRIB2 (vent à 10 m, 80 Mo au plus ; propriétaire seulement).'
-      description: 'Corps : le fichier tel quel. Seul le vent à 10 m est lu (composantes U et V, ou force et direction) ; un fichier sans ce vent, ou dans une forme que le serveur ne lit pas, est refusé (422) avec un message qui dit pourquoi. Son vent sert à la polaire, après le vent saisi et avant Météo-France (RG-NAV-51). Ajouté par l''API 0.2.41.'
+      description: 'Corps : le fichier tel quel. Seul le vent à 10 m est lu (composantes U et V, ou force et direction) ; un fichier sans ce vent, ou dans une forme que le serveur ne lit pas, est refusé (422) avec un message qui dit pourquoi. Son vent sert à la polaire, après le vent saisi et avant Météo-France (RG-NAV-51). Ajouté par l''API 0.2.43.'
       x-regles: [RG-NAV-61, RG-NAV-51]
       parameters:
         - {name: nom, in: query, required: false, description: 'Nom du fichier affiché dans « Fichiers météo » (120 caractères au plus, sans chemin).', schema: {type: string}}
@@ -1367,7 +1370,7 @@ paths:
       summary: 'Page d''une navigation (navigateur ou ami ayant accès).'
       description: 'Comprend la fiche du bateau et les amis du navigateur (RG-PAR-08, D-176). Introuvable pour un ami quand elle est dans la corbeille ou quand son accès est retiré.'
       x-regles: [RG-NAV-16, RG-NAV-27, RG-NAV-28, RG-PAR-01, RG-PAR-07, RG-PAR-08, RG-NAV-20, RG-PAR-06,
-        RG-ECO-08, RG-IOS-05]
+        RG-ECO-08, RG-IOS-05, RG-NAV-56]
       responses:
         '200':
           description: 'Navigation.'
@@ -1425,11 +1428,11 @@ paths:
                 personnesABord: {type: integer, minimum: 1, maximum: 100}
                 frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
                 frequenceSecondes: {$ref: '#/components/schemas/FrequenceSecondes'}
-                moteur: {type: boolean, description: '« Moteur » (RG-NAV-53) : vrai en marche ; les positions au moteur sont écartées de la polaire. Ajouté par l''API 0.2.40.'}
+                moteur: {type: boolean, description: '« Moteur » (RG-NAV-53) : vrai en marche ; les positions au moteur sont écartées de la polaire. Ajouté par l''API 0.2.43.'}
                 voilure:
                   type: array
                   items: {type: string, maxLength: 40}
-                  description: '« Voilure » (RG-NAV-53) : voiles établies, liste vide pour aucune ; mêmes règles que `voiles` de la fiche. Ajouté par l''API 0.2.40.'
+                  description: '« Voilure » (RG-NAV-53) : voiles établies, liste vide pour aucune ; mêmes règles que `voiles` de la fiche. Ajouté par l''API 0.2.43.'
                 vent: {$ref: '#/components/schemas/VentSaisi'}
                 personnesAlertees:
                   type: array
@@ -2386,7 +2389,7 @@ components:
           type: array
           maxItems: 20
           items: {type: string, maxLength: 40}
-          description: 'Voiles du bateau (RG-BAT-01, D-372) : proposées par « Voilure » pendant la navigation. Espaces retirés, vides et doublons (sans tenir compte des majuscules) écartés ; une virgule ou un retour à la ligne dans un nom est refusé (422). Ajouté par l''API 0.2.40.'
+          description: 'Voiles du bateau (RG-BAT-01, D-372) : proposées par « Voilure » pendant la navigation. Espaces retirés, vides et doublons (sans tenir compte des majuscules) écartés ; une virgule ou un retour à la ligne dans un nom est refusé (422). Ajouté par l''API 0.2.43.'
 
     FichierMeteo:
       type: object
@@ -2502,19 +2505,19 @@ components:
     FrequenceSecondes:
       type: integer
       enum: [30, 60, 120, 300]
-      description: 'RG-NAV-05, D-372 : intervalle des positions automatiques, 300 (5 minutes) par défaut. Une autre valeur est refusée (422). `frequenceMinutes` reste rendu pour les anciennes applications (30 secondes y donne 1). Ajouté par l''API 0.2.40.'
+      description: 'RG-NAV-05, D-372 : intervalle des positions automatiques, 300 (5 minutes) par défaut. Une autre valeur est refusée (422). `frequenceMinutes` reste rendu pour les anciennes applications (30 secondes y donne 1). Ajouté par l''API 0.2.43.'
 
     VentSaisi:
       type: object
       required: [vitesseNoeuds, directionDegres]
-      description: '« Vent » (RG-NAV-53) : vent réel observé à bord ; il remplace le vent de Météo-France pour la polaire pendant 1 heure. Ajouté par l''API 0.2.40.'
+      description: '« Vent » (RG-NAV-53) : vent réel observé à bord ; il remplace le vent de Météo-France pour la polaire pendant 1 heure. Ajouté par l''API 0.2.43.'
       properties:
         vitesseNoeuds: {type: number, minimum: 0, maximum: 100}
         directionDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'D''où vient le vent.'}
 
     PointsPolaire:
       type: object
-      description: 'Points de la polaire d''une navigation (RG-NAV-63). Ajouté par l''API 0.2.42.'
+      description: 'Points de la polaire d''une navigation (RG-NAV-63). Ajouté par l''API 0.2.43.'
       required: [debut, fin, enCours, points]
       properties:
         debut: {type: string, format: date-time}
@@ -2587,9 +2590,10 @@ components:
         longitude: {type: number, minimum: -180, maximum: 180}
         precisionMetres: {type: number}
         heureAcquisition: {type: string, format: date-time}
-        vitesseNoeuds: {type: number, minimum: 0, maximum: 100, description: 'Vitesse sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.40.'}
-        routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.40.'}
+        vitesseNoeuds: {type: number, minimum: 0, maximum: 100, description: 'Vitesse sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
+        routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
         choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
+        vitesseMetresSeconde: {type: number, minimum: 0, deprecated: true, writeOnly: true, description: 'Vitesse en m/s envoyée par les applications 0.6.26 et 0.6.27 ; changée en nœuds dans `vitesseNoeuds` à la réception, jamais renvoyée. Préférer `vitesseNoeuds`.'}
 
     Lieu:
       type: object
@@ -2612,6 +2616,19 @@ components:
         hauteurVaguesMetres: {type: number, description: 'Hauteur significative des vagues, modèle MFWAM.'}
         etatMer: {type: string, description: 'Terme de l''échelle de Douglas pour cette hauteur (« peu agitée »…).'}
         modele: {type: string, description: 'Modèle du vent et de la pression (AROME, ARPEGE Europe, ARPEGE Globe), MFWAM si seul l''état de la mer est obtenu ; absent pour un relevé fait avant le serveur 0.2.19. Cité dans le SMS météo du début (RG-SMS-10) et l''e-mail météo (RG-NOT-07), que l''application Android envoie dès que meteoDepart apparaît, sauf indisponible.'}
+
+    Vent:
+      type: object
+      description: 'RG-NAV-55, D-373 : vent de Météo-France au point et à l''heure d''une position automatique, à 10 m, du modèle AROME, sinon ARPEGE, calculé entre les deux prévisions horaires qui entourent l''heure de la position.'
+      required: [vitesseNoeuds, directionDegres, heurePrevision, source, modele, releveLe]
+      properties:
+        vitesseNoeuds: {type: number, description: 'Force du vent, en nœuds, à une décimale.'}
+        rafalesNoeuds: {type: number, description: 'Rafales, en nœuds, à une décimale ; absentes si le modèle ne les donne pas.'}
+        directionDegres: {type: integer, minimum: 0, maximum: 359, description: 'D''où vient le vent, en degrés.'}
+        heurePrevision: {type: string, format: date-time, description: 'Heure pour laquelle le vent est calculé : celle de la position, à la minute.'}
+        source: {type: string, description: '« Météo-France ».'}
+        modele: {type: string, description: 'AROME, ARPEGE Europe ou ARPEGE Globe.'}
+        releveLe: {type: string, format: date-time, description: 'Heure du relevé par le serveur.'}
 
     CaseAmi:
       type: object
@@ -2714,6 +2731,7 @@ components:
             personnesABord: {type: integer}
             meteoDepart: {$ref: '#/components/schemas/Meteo'}
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
+            dernierVent: {$ref: '#/components/schemas/Vent', description: 'Dans `GET /v1/navigations/{navigationId}` : vent de la dernière position qui en a un, affiché pendant la navigation (RG-NAV-56) ; absent sans vent. Ajouté par l''API 0.2.40.'}
             clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, pour une navigation clôturée avant l''API 0.2.38 (RG-ECO-12).'}
             fiche: {$ref: '#/components/schemas/Bateau'}
             telephonesRejoints:
@@ -2745,8 +2763,8 @@ components:
         id: {type: string, format: uuid, description: Tiré par le téléphone (ou le Web) à la création ; clé contre les doublons.}
         type:
           type: string
-          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres]
-          description: 'RG-JRN-02. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
+          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo]
+          description: 'RG-JRN-02. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
         heureAcquisition: {type: string, format: date-time}
         numeroOrdre: {type: integer, description: Rang de création sur le téléphone pour cette navigation (08-architecture.md §5).}
         position: {$ref: '#/components/schemas/Position'}
@@ -2768,11 +2786,12 @@ components:
         etat:
           type: object
           readOnly: true
-          description: 'Événement `parametres` de « Moteur », « Voilure » ou « Vent » (RG-NAV-53) : la nouvelle valeur, un seul champ ; absent sinon. Ajouté par l''API 0.2.40.'
+          description: 'Événement `parametres` de « Moteur », « Voilure » ou « Vent » (RG-NAV-53) : la nouvelle valeur, un seul champ ; absent sinon. Ajouté par l''API 0.2.43.'
           properties:
             moteur: {type: boolean}
             voilure: {type: array, items: {type: string}}
             vent: {$ref: '#/components/schemas/VentSaisi'}
+        vent: {$ref: '#/components/schemas/Vent', readOnly: true, description: 'Position automatique : vent de Météo-France relevé par le serveur (RG-NAV-55) ; absent tant qu''il n''est pas relevé, ou si Météo-France ne l''a pas donné. Ajouté par l''API 0.2.40. Élément `meteo` : vent relevé toutes les 5 minutes (RG-NAV-57), depuis l''API 0.2.42.'}
 
     AlerteSos:
       type: object

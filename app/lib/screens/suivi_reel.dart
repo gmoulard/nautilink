@@ -33,8 +33,23 @@ import 'navigation.dart' show fmtSeconds;
       'parametres' => (Icons.tune, l.voyageParams),
       'sos' => (Icons.sos, l.eventSos),
       'fin' => (Icons.sports_score, l.eventEnd),
+      'meteo' => (Icons.air, l.eventWeather),
       _ => (Icons.circle_outlined, type),
     };
+
+/// Vent d'un élément « Météo » du journal (RG-NAV-57) : « Vent 12 nœuds,
+/// rafales 18 nœuds, 250° — Météo-France » ; null sans vent.
+String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
+  final f = v?['vitesseNoeuds'] as num?;
+  final d = v?['directionDegres'] as num?;
+  if (f == null || d == null) return null;
+  final r = v!['rafalesNoeuds'] as num?;
+  final t = r == null
+      ? l.weatherLogWindNoGusts('${f.round()}', '${d.round()}')
+      : l.weatherLogWind('${f.round()}', '${r.round()}', '${d.round()}');
+  final s = v['source'] as String?;
+  return s == null || s.isEmpty ? t : '$t — $s';
+}
 
 /// Vue ami de la vraie application, sur Android et iPhone (RG-IOS-05,
 /// RG-AND-09) : page d'une navigation avec la carte, en lecture seule
@@ -406,7 +421,9 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
     final e = widget.evenement;
     final (icone, titre) = iconeTitreEvenement(l, e.type);
     final p = e.position;
+    final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
     final details = [
+      ?meteo,
       if (e.texte != null && e.texte!.isNotEmpty) e.texte!,
       if (e.lieu != null) e.lieu!,
       if (p != null)

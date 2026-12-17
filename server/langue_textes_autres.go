@@ -172,12 +172,20 @@ var textesAutres = []traduction{
 	{"Langue", "Idioma", "Lingua", "Sprache"},
 	{"Langue des pages de l'Application web et des e-mails que vous recevez.", "Idioma de las páginas de la aplicación web y de los correos que recibe.", "Lingua delle pagine dell'applicazione web e delle e-mail che riceve.", "Sprache der Seiten der Web-App und der E-Mails, die Sie erhalten."},
 	{"Langue invalide : fr, en, es, it ou de.", "Idioma no válido: fr, en, es, it o de.", "Lingua non valida: fr, en, es, it o de.", "Ungültige Sprache: fr, en, es, it oder de."},
+	// Météo du journal de bord (RG-NAV-57, TODO-6.60)
+	{"Météo", "Meteo", "Meteo", "Wetter"},
+	{"Vent %d nœuds, rafales %d nœuds, %d°", "Viento %d nudos, rachas %d nudos, %d°", "Vento %d nodi, raffiche %d nodi, %d°", "Wind %d Knoten, Böen %d Knoten, %d°"},
+	{"Vent %d nœuds, %d°", "Viento %d nudos, %d°", "Vento %d nodi, %d°", "Wind %d Knoten, %d°"},
 }
 
 // Texte anglais du message d'erreur de la langue, ajouté ici pour garder
 // langue_textes.go tel quel.
 func init() {
 	anglais["Langue invalide : fr, en, es, it ou de."] = "Invalid language: fr, en, es, it or de."
+	for fr, en := range map[string]string{
+		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°"} {
+		anglais[fr] = en
+	}
 }
 
 // catalogues : textesAutres par langue (« es », « it », « de »).

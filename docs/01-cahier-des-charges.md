@@ -147,7 +147,7 @@ Sous chaque log de nav, la polaire des vitesses du bateau ([RG-NAV-52](02-regles
 - export PDF, CSV, GPX et YAML, pour le navigateur et ses amis, aussi sur l'écran de détail de l'application mobile (RG-NAV-19, RG-WEB-09, RG-NAV-50), et « Polaire » (RG-NAV-54) ;
 - « Polaire de la navigation », navigation terminée, aussi sur l'écran de détail de l'application mobile (RG-NAV-52) ;
 - carte : dernière position, positions successives, tracé, dates et heures, événements ;
-- pendant la navigation, dernier vent de Météo-France, et vent de chaque position dans le journal de bord (RG-NAV-55, RG-NAV-56) ;
+- pendant la navigation, dernier vent de Météo-France (RG-NAV-55, RG-NAV-56), et élément « Météo » dans le journal de bord quand le vent relevé toutes les 5 minutes change (RG-NAV-57) ;
 - journal de bord chronologique avec photos et notes vocales lisibles (RG-JRN-02, RG-JRN-03) ;
 - alertes SOS de la navigation ;
 - pendant une navigation en cours, boutons « Météo » (RG-NAV-45) et « Windy » (RG-NAV-37) ;

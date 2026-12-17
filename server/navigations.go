@@ -37,6 +37,9 @@ type positionJSON struct {
 	// donne pas.
 	VitesseNoeuds *float64 `json:"vitesseNoeuds,omitempty"`
 	RouteDegres   *float64 `json:"routeDegres,omitempty"`
+	// VitesseMetresSeconde : vitesse envoyée en m/s par les applications
+	// 0.6.26 et 0.6.27 ; changée en nœuds à la réception, jamais renvoyée.
+	VitesseMetresSeconde *float64 `json:"vitesseMetresSeconde,omitempty"`
 }
 
 func (p *positionJSON) valider() error {
@@ -50,11 +53,18 @@ func (p *positionJSON) valider() error {
 	if p.HeureAcquisition.IsZero() {
 		return errInvalide("Heure d'acquisition de la position manquante.")
 	}
-	if v := p.VitesseNoeuds; v != nil && (math.IsNaN(*v) || *v < 0 || *v > 100) {
-		return errInvalide("Vitesse invalide : de 0 à 100 nœuds.")
+	// Vitesse ou route que le GPS ne donne pas (valeur négative, comme -1
+	// sur iPhone) ou impossible : ignorée, la position est gardée.
+	if v := p.VitesseMetresSeconde; v != nil && p.VitesseNoeuds == nil {
+		n := *v * 3600 / 1852
+		p.VitesseNoeuds = &n
 	}
-	if r := p.RouteDegres; r != nil && (math.IsNaN(*r) || *r < 0 || *r >= 360) {
-		return errInvalide("Route invalide : de 0 à 359 degrés.")
+	p.VitesseMetresSeconde = nil
+	if v := p.VitesseNoeuds; v != nil && (math.IsNaN(*v) || math.IsInf(*v, 0) || *v < 0 || *v > 100) {
+		p.VitesseNoeuds = nil
+	}
+	if r := p.RouteDegres; r != nil && (math.IsNaN(*r) || math.IsInf(*r, 0) || *r < 0 || *r >= 360) {
+		p.RouteDegres = nil
 	}
 	return nil
 }
@@ -94,6 +104,9 @@ type evenementJSON struct {
 	// Etat : « Moteur », « Voilure » ou « Vent » d'un événement
 	// « parametres » (RG-NAV-53, D-372) ; écrit par le serveur.
 	Etat *etatPolaireJSON `json:"etat,omitempty"`
+	// Vent : vent de Météo-France relevé par le serveur pour une position
+	// automatique (RG-NAV-55) ; jamais lu dans un envoi du téléphone.
+	Vent *ventJSON `json:"vent,omitempty"`
 }
 
 // empreinte : contenu envoyé par le téléphone, pour reconnaître un renvoi
@@ -361,6 +374,7 @@ type navigationJSON struct {
 	PersonnesABord            int              `json:"personnesABord,omitempty"`
 	MeteoDepart               json.RawMessage  `json:"meteoDepart,omitempty"`
 	MeteoArrivee              json.RawMessage  `json:"meteoArrivee,omitempty"`
+	DernierVent               json.RawMessage  `json:"dernierVent,omitempty"` // RG-NAV-55, RG-NAV-56 : vent de la dernière position
 	ClotureAutomatiqueLe      *time.Time       `json:"clotureAutomatiqueLe,omitempty"`
 	Fiche                     *bateauJSON      `json:"fiche,omitempty"`
 	AppareilID                string           `json:"appareilId,omitempty"`         // téléphone qui l'a démarrée (RG-NAV-39), pour son navigateur
@@ -487,6 +501,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	r.FrequenceSecondes = n.frequenceSecondes
 	r.PersonnesABord = n.personnes
 	r.MeteoDepart, r.MeteoArrivee = n.meteoDepart, n.meteoArrivee // RG-NAV-28, RG-NAV-38 : Météo-France
+	if r.DernierVent, err = a.dernierVent(ctx, n.id); err != nil {
+		return r, err
+	}
 	r.ClotureAutomatiqueLe = n.cloture
 	var p personneJSON
 	if err := a.b.pool.QueryRow(ctx, "SELECT id, nom, telephone, email FROM utilisateurs WHERE id = $1", n.navigateur).
@@ -913,7 +930,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
 	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie,
-	vitesse_noeuds, route_degres, etat`
+	vitesse_noeuds, route_degres, etat, vent`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
@@ -922,8 +939,15 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var ft *string
 	var taille, duree *int
 	var recu, efface, choisie bool
+	var vent []byte
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent)
+	if vent != nil {
+		var v ventJSON
+		if json.Unmarshal(vent, &v) == nil {
+			e.Vent = &v
+		}
+	}
 	if lat != nil && lon != nil {
 		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie,
 			VitesseNoeuds: vitesse, RouteDegres: route}

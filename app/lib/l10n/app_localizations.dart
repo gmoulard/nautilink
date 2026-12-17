@@ -1580,6 +1580,24 @@ abstract class AppLocalizations {
   /// **'Début de navigation'**
   String get eventStart;
 
+  /// No description provided for @eventWeather.
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo'**
+  String get eventWeather;
+
+  /// No description provided for @weatherLogWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nœuds, rafales {gusts} nœuds, {direction}°'**
+  String weatherLogWind(String force, String gusts, String direction);
+
+  /// No description provided for @weatherLogWindNoGusts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nœuds, {direction}°'**
+  String weatherLogWindNoGusts(String force, String direction);
+
   /// No description provided for @eventAutoPosition.
   ///
   /// In fr, this message translates to:

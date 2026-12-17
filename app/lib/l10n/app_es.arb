@@ -261,6 +261,11 @@
 
   "me": "Yo",
   "eventStart": "Inicio de la navegación",
+  "eventWeather": "Meteo",
+  "weatherLogWind": "Viento {force} nudos, rachas {gusts} nudos, {direction}°",
+  "@weatherLogWind": {"placeholders": {"force": {"type": "String"}, "gusts": {"type": "String"}, "direction": {"type": "String"}}},
+  "weatherLogWindNoGusts": "Viento {force} nudos, {direction}°",
+  "@weatherLogWindNoGusts": {"placeholders": {"force": {"type": "String"}, "direction": {"type": "String"}}},
   "eventAutoPosition": "Posición automática",
   "eventManualPosition": "Posición enviada",
   "eventNote": "Nota",

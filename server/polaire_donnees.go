@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"math"
 	"strconv"
 	"strings"
@@ -173,28 +172,10 @@ func (a *app) voilureInitiale(ctx context.Context, tx pgx.Tx, id, bateau, l stri
 
 // ------------------------------------------------------------------ points
 
-// ventHeure : vent relevé pour une heure de la navigation.
+// ventHeure : vent d'un point de la polaire (saisi, fichier météo ou
+// Météo-France).
 type ventHeure struct {
 	vitesse, direction float64
-}
-
-func (a *app) ventsDe(ctx context.Context, navigation string) (map[int64]ventHeure, error) {
-	lignes, err := a.b.pool.Query(ctx, `SELECT heure, vitesse_noeuds, direction_degres FROM vents_navigation
-		WHERE navigation_id = $1 AND NOT indisponible AND vitesse_noeuds IS NOT NULL AND direction_degres IS NOT NULL`, navigation)
-	if err != nil {
-		return nil, err
-	}
-	defer lignes.Close()
-	r := map[int64]ventHeure{}
-	for lignes.Next() {
-		var h time.Time
-		var v ventHeure
-		if err := lignes.Scan(&h, &v.vitesse, &v.direction); err != nil {
-			return nil, err
-		}
-		r[h.Unix()] = v
-	}
-	return r, lignes.Err()
 }
 
 // cap : route au fond de p vers q, en degrés de 0 à 360.
@@ -214,7 +195,7 @@ const (
 // pointsDeNavigation : points de la polaire d'une navigation (RG-NAV-51,
 // RG-NAV-52), dans l'ordre du journal.
 // grib : vent des fichiers météo du bateau (RG-NAV-61), nil sans fichier.
-func pointsDeNavigation(evts []evenementJSON, vents map[int64]ventHeure, grib ventGRIB) []pointPolaire {
+func pointsDeNavigation(evts []evenementJSON, grib ventGRIB) []pointPolaire {
 	var pts []pointPolaire
 	var e etatPolaire
 	var prec *positionJSON
@@ -251,8 +232,9 @@ func pointsDeNavigation(evts []evenementJSON, vents map[int64]ventHeure, grib ve
 			vent = ventHeure{e.vent.VitesseNoeuds, e.vent.DirectionDegres}
 		} else if g, ok := ventDuFichier(grib, p); ok {
 			vent = g // fichier météo, avant Météo-France (RG-NAV-51, D-383)
-		} else if v, ok := vents[p.HeureAcquisition.UTC().Round(time.Hour).Unix()]; ok {
-			vent = v
+		} else if v := ev.Vent; v != nil {
+			// Météo-France, relevé avec la position automatique (RG-NAV-55).
+			vent = ventHeure{v.VitesseNoeuds, float64(v.DirectionDegres)}
 		} else {
 			continue
 		}
@@ -269,15 +251,11 @@ func (a *app) pointsPolaireNavigation(ctx context.Context, n navLigne) ([]pointP
 	if err != nil {
 		return nil, err
 	}
-	vents, err := a.ventsDe(ctx, n.id)
-	if err != nil {
-		return nil, err
-	}
 	grib, err := a.ventsFichiersBateau(ctx, n.bateau)
 	if err != nil {
 		return nil, err
 	}
-	return pointsDeNavigation(evts, vents, grib), nil
+	return pointsDeNavigation(evts, grib), nil
 }
 
 // pointsPolaireBateau : points de toutes les navigations terminées du log
@@ -320,92 +298,4 @@ func voiluresUtilisees(pts []pointPolaire) []string {
 		}
 	}
 	return r
-}
-
-// ------------------------------------------------------------------ vent par heure
-
-// Vent de Météo-France pour chaque heure de la navigation, au point où
-// était le bateau (RG-NAV-51, D-371) : tâche de fond. Navigations en cours
-// ou terminées depuis moins de 2 jours ; au plus ventsParPassage relevés par
-// passage, pour rester sous la limite de 60 appels par minute (2 appels par
-// relevé) ; une heure sans réponse est réessayée pendant delaiVentHeure,
-// puis notée indisponible.
-const (
-	ventsParPassage = 10
-	delaiVentHeure  = 6 * time.Hour
-	reprisePassee   = 48 * time.Hour
-)
-
-func (m *meteoFrance) vent(ctx context.Context, lat, lon float64, h time.Time) (ventHeure, string, error) {
-	mod := m.modeleVent(lat, lon)
-	u, err := m.valeurWCS(ctx, mod, "U_COMPONENT_OF_WIND__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND", true, lat, lon, h)
-	if err != nil {
-		return ventHeure{}, "", err
-	}
-	v, err := m.valeurWCS(ctx, mod, "V_COMPONENT_OF_WIND__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND", true, lat, lon, h)
-	if err != nil {
-		return ventHeure{}, "", err
-	}
-	return ventHeure{
-		vitesse:   math.Round(math.Hypot(u, v)*noeudsParMs*10) / 10,
-		direction: math.Mod(math.Atan2(-u, -v)*180/math.Pi+360, 360),
-	}, mod.nom, nil
-}
-
-func (a *app) ventsPolaire(ctx context.Context) error {
-	m := a.meteo
-	if m == nil || !m.actif() {
-		return nil
-	}
-	now := a.maintenant()
-	// Heures à relever : chaque heure ronde de la plage affichée, jusqu'à
-	// maintenant, sans relevé ; point : la position la plus proche de
-	// l'heure, à 45 minutes au plus.
-	lignes, err := a.b.pool.Query(ctx, `WITH heures AS (
-			SELECT n.id, generate_series(date_trunc('hour', n.debut + interval '30 minutes'),
-				least(coalesce(n.fin, $1::timestamptz), $1::timestamptz), interval '1 hour') AS heure
-			FROM navigations n
-			WHERE n.supprimee_le IS NULL AND (n.fin_enregistree IS NULL OR n.fin > $1::timestamptz - $2::interval))
-		SELECT h.id, h.heure, p.latitude, p.longitude FROM heures h
-		CROSS JOIN LATERAL (SELECT e.latitude, e.longitude FROM evenements e
-			WHERE e.navigation_id = h.id AND e.latitude IS NOT NULL AND e.supprime_le IS NULL AND NOT e.position_choisie
-			AND e.heure_acquisition BETWEEN h.heure - interval '45 minutes' AND h.heure + interval '45 minutes'
-			ORDER BY abs(extract(epoch FROM e.heure_acquisition - h.heure)) LIMIT 1) p
-		WHERE NOT EXISTS (SELECT 1 FROM vents_navigation v WHERE v.navigation_id = h.id AND v.heure = h.heure)
-		ORDER BY h.heure DESC LIMIT $3`, now, reprisePassee.String(), ventsParPassage)
-	if err != nil {
-		return err
-	}
-	type aRelever struct {
-		id       string
-		heure    time.Time
-		lat, lon float64
-	}
-	liste, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (aRelever, error) {
-		var r aRelever
-		return r, l.Scan(&r.id, &r.heure, &r.lat, &r.lon)
-	})
-	if err != nil {
-		return err
-	}
-	for _, r := range liste {
-		v, modele, err := m.vent(ctx, r.lat, r.lon, r.heure)
-		if err != nil {
-			if now.Sub(r.heure) < delaiVentHeure {
-				log.Printf("polaire, vent de %s à %s : %v", r.id, r.heure.Format(time.RFC3339), err)
-				continue
-			}
-			_, err = a.b.pool.Exec(ctx, `INSERT INTO vents_navigation (navigation_id, heure, indisponible) VALUES ($1, $2, true)
-				ON CONFLICT DO NOTHING`, r.id, r.heure)
-			if err != nil {
-				return err
-			}
-			continue
-		}
-		if _, err := a.b.pool.Exec(ctx, `INSERT INTO vents_navigation (navigation_id, heure, vitesse_noeuds, direction_degres, modele)
-			VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`, r.id, r.heure, v.vitesse, v.direction, modele); err != nil {
-			return err
-		}
-	}
-	return nil
 }

@@ -203,7 +203,12 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				}
 				// Administrateur (RG-ADM-07) : lien vers l'espace administrateur,
 				// qui garde sa propre connexion (RG-WEB-03, RG-ADM-01).
-				d.Admin = p.EmailVerifie && a.estAdmin(p.Email)
+				if p.EmailVerifie {
+					if d.Admin, err = a.estAdmin(r.Context(), p.Email); err != nil {
+						a.erreurPage(w, d, err)
+						return
+					}
+				}
 				if v, err := a.versionFond(r.Context(), s.utilisateur); err == nil {
 					d.FondPerso = v != versionFondNulle
 				}

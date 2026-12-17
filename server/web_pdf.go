@@ -227,6 +227,9 @@ func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]by
 			entete += " · en dehors des heures affichées"
 		}
 		doc.paragraphe(entete, 10, true, 0)
+		if v := ventTexte(j.E.Vent); v != "" && j.E.Type == "meteo" { // RG-NAV-57 : vent des seuls éléments « Météo »
+			doc.paragraphe(v, 9, false, 12)
+		}
 		if j.E.Texte != nil {
 			doc.paragraphe(*j.E.Texte, 10, false, 12)
 		}

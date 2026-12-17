@@ -11,6 +11,7 @@ import '../reel/depot_reel.dart';
 import '../reel/exports.dart';
 import '../theme.dart';
 import 'pied.dart';
+import 'polaire.dart';
 import 'compte.dart';
 import 'compte_par_defaut.dart';
 import 'connexion.dart';
@@ -21,7 +22,6 @@ import 'navigation.dart';
 import 'navigation_reel.dart';
 import 'suivi_reel.dart';
 import 'fichiers_meteo.dart';
-import 'polaire.dart';
 
 /// Écran d'accueil de l'application mobile (cahier des charges §5.2).
 class HomeScreen extends StatelessWidget {

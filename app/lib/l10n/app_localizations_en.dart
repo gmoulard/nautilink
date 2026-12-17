@@ -830,6 +830,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventStart => 'Voyage start';
 
   @override
+  String get eventWeather => 'Weather';
+
+  @override
+  String weatherLogWind(String force, String gusts, String direction) {
+    return 'Wind $force knots, gusts $gusts knots, $direction°';
+  }
+
+  @override
+  String weatherLogWindNoGusts(String force, String direction) {
+    return 'Wind $force knots, $direction°';
+  }
+
+  @override
   String get eventAutoPosition => 'Automatic position';
 
   @override

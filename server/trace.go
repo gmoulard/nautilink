@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -45,6 +47,8 @@ func nomTypeTrace(l, typ string) string {
 		return enLangue(l, "Fin de navigation", "Trip end")
 	case "parametres":
 		return enLangue(l, "Paramètres navigation", "Trip settings")
+	case "meteo":
+		return enLangue(l, "Météo", "Weather")
 	}
 	return typ
 }
@@ -181,7 +185,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		}
 		return
 	}
-	lignes, err := a.b.pool.Query(ctx, `SELECT type, heure_acquisition, latitude, longitude, position_choisie, lieu, texte FROM evenements
+	lignes, err := a.b.pool.Query(ctx, `SELECT type, heure_acquisition, latitude, longitude, position_choisie, lieu, texte, vent FROM evenements
 		WHERE navigation_id = $1 AND supprime_le IS NULL ORDER BY heure_acquisition, numero_ordre NULLS LAST`, navigation)
 	if err != nil {
 		log.Printf("récapitulatif %s : %v", navigation, err)
@@ -194,8 +198,17 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		var lat, lon *float64
 		var choisie bool
 		var lieu, texte *string
-		if err := r.Scan(&typ, &h, &lat, &lon, &choisie, &lieu, &texte); err != nil {
+		var vent []byte
+		if err := r.Scan(&typ, &h, &lat, &lon, &choisie, &lieu, &texte, &vent); err != nil {
 			return "", err
+		}
+		if typ == "meteo" { // RG-NAV-57, D-377 : vent de l'élément « Météo » dans le récapitulatif
+			var v ventJSON
+			if len(vent) == 0 || json.Unmarshal(vent, &v) != nil {
+				return "", nil
+			}
+			m := meteoDans(l, &v)
+			texte = &m
 		}
 		return ligneTrace(l, typ, h, i.decalage, lat, lon, choisie, lieu, texte), nil
 	})
@@ -203,6 +216,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		log.Printf("récapitulatif %s : %v", navigation, err)
 		return
 	}
+	journal = slices.DeleteFunc(journal, func(x string) bool { return x == "" })
 	var pos *positionMail
 	if p, err := a.derniereDe(ctx, navigation); err == nil && p != nil {
 		pos = &positionMail{lat: p.lat, lon: p.lon, heure: p.heure, choisie: p.choisie}

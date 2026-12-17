@@ -159,7 +159,8 @@ void main() {
     ]);
 
     // Navigation en cours : aucun bouton d'export (D-260).
-    await tester.pageBack();
+    // L'écran de détail n'a pas de bouton retour d'AppBar : retour par le Navigator.
+    Navigator.of(tester.element(find.byKey(const Key('detail')))).pop();
     await tester.pumpAndSettle();
     await tapText(tester, 'Alizé — Houat');
     expect(find.byKey(const Key('detail')), findsOneWidget);

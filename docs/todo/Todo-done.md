@@ -42,9 +42,10 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.31**: Questions ouvertes tranchées par l'utilisateur : SMS d'Android sans permission, textes des SMS, sauvegarde et restauration, liste d'amis vide, SHOM, versions du Web, langues, maquettes, hébergement (2026-12-16, D-350 à D-358).
 - [x] **TODO-1.32**: Polaire des vitesses dans le log de nav (2026-12-17, D-371 ; polaire théorique laissée à Q-109).
 - [x] **TODO-1.33**: Vent de Météo-France à chaque position, affiché pendant la navigation (2026-12-17, D-373).
-- [x] **TODO-1.37**: Polaire des vitesses précisée (deux côtés, % du vent, polaire de chaque navigation, moteur, voilure, vent saisi, export « Polaire ») et fréquence des positions automatiques de nouveau réglable (2026-12-17, D-372).
+- [x] **TODO-1.34**: Couverture du réseau mobile : contenu des alertes, opérateur du téléphone, cartes, préparation des données de l'Arcep (2026-12-17, D-378 à D-382).
 - [x] **TODO-1.35**: Fichier météo GRIB2 importé (2026-12-17, [D-383](../07-decisions.md#d-383) ; réglages techniques : [Q-117](../06-questions-ouvertes.md#q-117)).
 - [x] **TODO-1.36**: Écran « Polaire en direct » avec traînée et rejeu, partout (2026-12-17, [D-384](../07-decisions.md#d-384)) ; fichier météo de 80 Mo au plus (2026-12-17, [D-385](../07-decisions.md#d-385) ; reste de [Q-117](../06-questions-ouvertes.md#q-117) ouvert).
+- [x] **TODO-1.37**: Polaire des vitesses précisée (deux côtés, % du vent, polaire de chaque navigation, moteur, voilure, vent saisi, export « Polaire ») et fréquence des positions automatiques de nouveau réglable (2026-12-17, D-372).
 - [x] **TODO-1.14**: Prix et paiement de l'abonnement : 15 € payés une seule fois pour 10 ans (2026-11-25, D-94).
 
 ## 2. Études techniques

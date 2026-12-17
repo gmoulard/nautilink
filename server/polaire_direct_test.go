@@ -87,16 +87,13 @@ func TestPolaireDirecteAPI(t *testing.T) {
 	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
-	if _, err := e.a.b.pool.Exec(t.Context(), `INSERT INTO vents_navigation (navigation_id, heure, vitesse_noeuds, direction_degres)
-		VALUES ($1, $2, 12, 0), ($1, $3, 12, 0)`, id, t0.UTC().Truncate(time.Hour), t0.UTC().Truncate(time.Hour).Add(time.Hour)); err != nil {
-		t.Fatal(err)
-	}
 	for i := 0; i < 8; i++ {
 		p := positionGPS(uuid(t), t0.Add(time.Duration(1+i)*time.Minute), 2+i, 47.70, -3.36+float64(i)*0.001, 6, 90)
 		if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p); code != 201 {
 			t.Fatalf("position : %d %v", code, r)
 		}
 	}
+	e.ventDesPositions(t, id, 12, 0)
 
 	code, r := e.appel("GET", "/navigations/"+id+"/polaire/points", nav, nil)
 	if code != 200 || r["enCours"] != true {
