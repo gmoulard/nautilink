@@ -396,9 +396,9 @@ class _CarteSuiviState extends State<CarteSuivi> {
     );
     final depot = _depot(ecoute: true);
     final reseau = depot?.reseauTelephone;
-    final operateur = reseau != null && reseau != ReseauTelephone.inconnu
-        ? reseau
-        : null;
+    final inconnu = reseau == null || reseau == ReseauTelephone.inconnu;
+    // Opérateur inconnu : couche d'Orange (RG-NAV-58, D-391).
+    final operateur = inconnu ? ReseauTelephone.orange : reseau;
     final retards = widget.retards;
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
@@ -491,6 +491,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
                 child: _LegendeCarte(
                   couche: couche,
                   operateur: operateur,
+                  inconnu: inconnu,
                   enRetard: retards.isNotEmpty,
                   trimestre: depot?.trimestreCouverture,
                 ),
@@ -523,11 +524,13 @@ class _LegendeCarte extends StatelessWidget {
   const _LegendeCarte({
     required this.couche,
     required this.operateur,
+    required this.inconnu,
     required this.enRetard,
     required this.trimestre,
   });
   final bool couche;
   final ReseauTelephone? operateur;
+  final bool inconnu;
   final bool enRetard;
   final String? trimestre;
 
@@ -594,7 +597,7 @@ class _LegendeCarte extends StatelessWidget {
                   Text(l.networkGapsLegend, style: style),
                 ],
               ),
-            if (couche && operateur == null)
+            if (couche && inconnu)
               Text(
                 l.coverageNoOperator,
                 key: const Key('coverage-no-operator'),

@@ -113,3 +113,10 @@ func TestCarteCouvrir(t *testing.T) {
 	}
 	(*carte)(nil).couvrir("", "orange", usageInternet, true)
 }
+
+// TestReseauParDefaut : Orange quand l'opérateur est inconnu (RG-NAV-58, D-391).
+func TestReseauParDefaut(t *testing.T) {
+	if reseauParDefaut("") != "orange" || reseauParDefaut("sfr") != "sfr" {
+		t.Error("Orange par défaut seulement")
+	}
+}

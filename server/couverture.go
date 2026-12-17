@@ -41,6 +41,15 @@ var reseauxCouverture = []string{"orange", "sfr", "bouygues", "free"}
 
 var nomsReseaux = map[string]string{"orange": "Orange", "sfr": "SFR", "bouygues": "Bouygues Telecom", "free": "Free"}
 
+// reseauParDefaut : réseau montré sur les cartes ; Orange quand l'opérateur
+// est inconnu (RG-NAV-58, D-391).
+func reseauParDefaut(reseau string) string {
+	if reseau == "" {
+		return "orange"
+	}
+	return reseau
+}
+
 // reseauDe : réseau (« orange »…) d'un opérateur donné par son nom ou par
 // son MCC+MNC ; vide : inconnu (« Je ne sais pas », RG-PRM-10).
 func reseauDe(operateur string) string {

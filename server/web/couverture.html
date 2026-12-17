@@ -19,7 +19,7 @@
   <label class="case"><input type="checkbox" name="trous" value="1" {{if .Choix.Trous}}checked{{end}}><span>{{t "Trous de réseau vécus"}}</span></label>
   <button type="submit">{{t "Afficher"}}</button>
 </form>
-{{if .Choix.Inconnu}}<p class="aide">{{t "L'opérateur du téléphone de cette navigation n'est pas connu : choisissez-en un pour voir sa couverture."}}</p>{{end}}
+{{if .Choix.Inconnu}}<p class="aide">{{t "L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée, choisissez-en un autre si besoin."}}</p>{{end}}
 {{if .Carte}}
 {{template "carte" .Carte}}
 <p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille derniere"></span> {{t "dernière position"}}{{if .Choix.Operateur}} · <span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : pas de couverture"}}{{end}}{{if .Choix.Trous}} · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}{{end}}</p>

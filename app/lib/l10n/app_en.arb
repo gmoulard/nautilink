@@ -696,7 +696,7 @@
   "coverageSource": "Source: Arcep, Mon réseau mobile, {quarter}",
   "coverageSourceNoQuarter": "Source: Arcep, Mon réseau mobile",
   "coverageDisclaimer": "Theoretical Arcep map, which guarantees nothing.",
-  "coverageNoOperator": "Your phone's network is not known: choose it in “Settings” to see its coverage.",
+  "coverageNoOperator": "Your phone's network is not known: Orange coverage is shown. Choose yours in “Settings”.",
   "lateSegments": "Positions that arrived late (no network?)",
   "contributeGaps": "Contribute to the network gaps map",
   "contributeGapsHelp": "When ticked, the positions of your navigations that arrived late (no network) feed the network gaps map, without your name: the server only keeps counts per 100 m square. Unticked, they no longer count.",

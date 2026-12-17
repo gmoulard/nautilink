@@ -2430,7 +2430,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coverageNoOperator =>
-      'Réseau de votre téléphone inconnu : choisissez-le dans « Paramètres » pour voir sa couverture.';
+      'Réseau de votre téléphone inconnu : couverture d\'Orange affichée. Choisissez le vôtre dans « Paramètres ».';
 
   @override
   String get lateSegments =>

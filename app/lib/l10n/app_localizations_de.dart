@@ -2432,7 +2432,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get coverageNoOperator =>
-      'Das Netz Ihres Telefons ist unbekannt: Wählen Sie es unter „Einstellungen“, um die Abdeckung zu sehen.';
+      'Das Netz Ihres Telefons ist unbekannt: Die Abdeckung von Orange wird angezeigt. Wählen Sie Ihres unter „Einstellungen“.';
 
   @override
   String get lateSegments =>

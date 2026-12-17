@@ -2434,7 +2434,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get coverageNoOperator =>
-      'La red de su teléfono es desconocida: elíjala en «Ajustes» para ver su cobertura.';
+      'La red de su teléfono es desconocida: se muestra la cobertura de Orange. Elija la suya en «Ajustes».';
 
   @override
   String get lateSegments =>

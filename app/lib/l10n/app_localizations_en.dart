@@ -2422,7 +2422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coverageNoOperator =>
-      'Your phone\'s network is not known: choose it in “Settings” to see its coverage.';
+      'Your phone\'s network is not known: Orange coverage is shown. Choose yours in “Settings”.';
 
   @override
   String get lateSegments =>

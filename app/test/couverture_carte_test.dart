@@ -210,7 +210,7 @@ void main() {
       );
     });
 
-    testWidgets('« Couverture » : masquée à l\'ouverture, légende et source au toucher, sans opérateur un message', (tester) async {
+    testWidgets('« Couverture » : masquée à l\'ouverture, légende et source au toucher, sans opérateur Orange et un message', (tester) async {
       final d = serveur.depot(session, BaseMemoire());
       await tester.pumpWidget(
         app(CarteSuivi(trace: trace, enCours: true), depot: d),
@@ -225,6 +225,7 @@ void main() {
       await tester.pump();
       expect(find.text('Masquer la couverture'), findsOneWidget);
       expect(find.byKey(const Key('coverage-no-operator')), findsOneWidget);
+      expect(find.text('très bonne couverture'), findsOneWidget);
 
       await tester.runAsync(
         () => d.choisirReseauTelephone(ReseauTelephone.orange),

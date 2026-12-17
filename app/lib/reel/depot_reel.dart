@@ -1134,16 +1134,11 @@ class DepotReel extends Depot {
   /// Au démarrage d'une navigation, avec Internet : garde sur le téléphone
   /// la couverture de l'opérateur réglé ([ReseauTelephone]) dans un rayon de
   /// 30 km autour du départ, pour l'afficher ensuite sans réseau (RG-NAV-58,
-  /// D-380). Rien sans opérateur connu ni sans position ; aucun
+  /// D-380) ; Orange quand l'opérateur est inconnu (D-391). Rien sans position ; aucun
   /// avertissement, même dans une zone mal couverte.
   Future<void> garderCouverture(PositionGps? depart) async {
-    final reseau = reseauTelephone;
-    if (depart == null ||
-        reseau == null ||
-        reseau == ReseauTelephone.inconnu ||
-        _horsConnexion) {
-      return;
-    }
+    if (depart == null || _horsConnexion) return;
+    final reseau = reseauCouverture;
     try {
       await lireTrimestreCouverture(depart.latitude, depart.longitude);
       await tuilesCouverture.preparer();
@@ -1680,6 +1675,13 @@ class DepotReel extends Depot {
   /// « Réseau de mon téléphone » (RG-PRM-10, D-379) : le choix gardé sur ce
   /// téléphone ; vide tant que rien n'est réglé (iPhone) ni détecté
   /// (Android).
+  /// Opérateur dont la couverture est montrée : celui du téléphone, Orange
+  /// quand il est inconnu (RG-NAV-58, D-391).
+  ReseauTelephone get reseauCouverture {
+    final r = reseauTelephone;
+    return r == null || r == ReseauTelephone.inconnu ? ReseauTelephone.orange : r;
+  }
+
   ReseauTelephone? get reseauTelephone => session.reseauTelephone == null
       ? null
       : ReseauTelephone.depuisCode(session.reseauTelephone);

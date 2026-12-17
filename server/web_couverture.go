@@ -14,7 +14,7 @@ type choixCouverture struct {
 	Operateur  string // réseau affiché ; vide : aucun
 	Usage      string
 	Trous      bool
-	Inconnu    bool // opérateur du téléphone inconnu (Q-119)
+	Inconnu    bool // opérateur du téléphone inconnu : Orange montré (D-391)
 	Trimestre  string
 	Operateurs []choixOperateur
 }
@@ -36,7 +36,7 @@ func init() {
 		"Appels et SMS":                    "Calls and SMS",
 		"Trous de réseau vécus":            "Network gaps experienced",
 		"Afficher":                         "Show",
-		"L'opérateur du téléphone de cette navigation n'est pas connu : choisissez-en un pour voir sa couverture.": "The operator of this navigation's phone is not known: pick one to see its coverage.",
+		"L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée, choisissez-en un autre si besoin.": "The operator of this navigation's phone is not known: Orange coverage is shown, pick another if needed.",
 		"très bonne couverture":                              "very good coverage",
 		"bonne couverture":                                   "good coverage",
 		"couverture limitée":                                 "limited coverage",
@@ -67,8 +67,8 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 		}
 		q := r.URL.Query()
 		ch := choixCouverture{Usage: usageInternet, Trous: true}
-		if q.Get("vue") == "" { // ouverture : l'opérateur du téléphone, s'il est connu (Q-119)
-			ch.Operateur = n.Operateur
+		if q.Get("vue") == "" { // ouverture : l'opérateur du téléphone, Orange s'il est inconnu (D-391)
+			ch.Operateur = reseauParDefaut(n.Operateur)
 		} else {
 			ch.Operateur, ch.Trous = reseauDe(q.Get("operateur")), q.Get("trous") != ""
 		}
