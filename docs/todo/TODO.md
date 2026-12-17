@@ -890,6 +890,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-6.64**: « Polaire en direct » sur l'Application web ([D-384](../07-decisions.md#d-384), [RG-NAV-63](../02-regles-metier.md#rg-nav-63)) : page de la polaire de la navigation en cours, mise à jour à chaque position, traînée, « Rejouer » ; « Rejouer la polaire » sur la page d'une navigation terminée. Dépend de : TODO-4.63.
   - Critère d'acceptation : dans un vrai navigateur, la page suit la navigation en cours et « Rejouer » montre la construction de la polaire.
   - Fait (2026-12-17), serveur 0.2.126 : `server/web/polaire-direct.html`, `server/web/static/polaire-direct.js` (image relue toutes les 30 secondes, « Rejouer » : 40 images en 10 secondes), bouton à côté de « Vitesse & cap », « Polaire en direct » pour les amis qui suivent, « Rejouer la polaire » sous « Polaire de la navigation ». Reste à constater : dans un vrai navigateur.
+- [ ] **TODO-6.65**: « Polaire du bateau » tout en bas de chaque log de nav de l'Application web, après « Fichiers météo » (`server/web/tableau.html`, [RG-NAV-52](../02-regles-metier.md#rg-nav-52)), demande de l'utilisateur du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : le cadre « Polaire du bateau » est le dernier élément de chaque log de nav ; règle RG-NAV-52 ou RG-WEB-14 mise à jour ; essais Go.
 
 ## 7. Étape 4 — Administration
 
