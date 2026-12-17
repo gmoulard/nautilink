@@ -15,6 +15,37 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée, prise par le serveur 0.2.122 en attendant, TODO-4.53) : la force la plus proche, bornes à mi-chemin entre deux forces (7, 9, 11, 14, 18 et 22,5 nœuds), et d'un demi-écart au-delà des forces extrêmes : les vents de moins de 5 nœuds et de 27,5 nœuds ou plus ne comptent pas.
 - Autres choix possibles : la force inférieure (un vent de 9 nœuds compte pour 8) ; tous les vents comptés, ceux de moins de 6 nœuds pour 6 et ceux de plus de 25 nœuds pour 25.
 
+### <a id="q-112"></a>Q-112 — Couverture du réseau mobile dans les alertes
+
+- Priorité : bloquant (pour TODO-4.59).
+- Question : demande de l'utilisateur du 2026-12-17 : « dans les messages d'alerte, indiquer quel est le taux de couverture, où trouver l'info et donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ». Que met-on dans l'alerte de retard ([RG-NOT-09](02-regles-metier.md#rg-not-09)), et sur quels canaux ? Faut-il aussi une ligne dans l'e-mail SOS ([RG-SOS-17](02-regles-metier.md#rg-sos-17)) ? Voir [l'étude](etudes/couverture-reseau.md#4-alerte-de-retard-renseignée-u1).
+- Proposition (non validée) :
+  - e-mail : paragraphe « Réseau mobile » après la dernière position connue : opérateur et trimestre de la carte de l'Arcep, niveau au dernier point pour Internet et pour les appels et SMS, part de la zone couverte en Internet dans un rayon égal à la distance parcourue en 1 heure à la vitesse moyenne (entre 2 et 20 km), phrase d'aide selon le niveau, image de la carte, lien vers la carte de couverture de la navigation et vers « Mon réseau mobile », mise en garde « Carte théorique, qui ne garantit rien : suivez la procédure ci-dessus » ;
+  - notification push : une phrase (« Réseau Orange au dernier point : limité. ») ;
+  - SMS du serveur : une ligne avec le lien, même si elle ajoute un morceau payant ;
+  - e-mail SOS : la ligne du niveau au point du SOS, sans phrase d'aide ;
+  - textes des phrases d'aide : ceux de l'étude, § 4.1, en cinq langues.
+- Autres choix possibles : le niveau au point seul, sans pourcentage ; un rayon fixe (5 km) ; rien dans le SMS, pour son coût ; rien dans l'e-mail SOS.
+
+### <a id="q-113"></a>Q-113 — Opérateur du téléphone
+
+- Priorité : bloquant (pour TODO-4.58 et TODO-5.94).
+- Question : les cartes de couverture sont par opérateur. Comment le serveur connaît-il celui du téléphone du navigateur ? Sur iPhone, l'opérateur ne se lit plus (à vérifier) ; les opérateurs virtuels utilisent le réseau d'un autre ([étude, § 3](etudes/couverture-reseau.md#3-lopérateur-du-téléphone)).
+- Proposition (non validée) : réglage « Réseau de mon téléphone » dans « Paramètres » (« Orange », « SFR », « Bouygues Telecom », « Free », « Je ne sais pas ») ; valeur détectée proposée sur Android (SIM des SMS, [RG-AND-07](02-regles-metier.md#rg-and-07)), choix du navigateur sur iPhone ; gardé par appareil sur le serveur ; sans opérateur connu, l'alerte donne les quatre opérateurs. Dans l'Application web (navigation démarrée sur le Web), le même réglage, par compte.
+- Autre choix possible : demander l'opérateur au démarrage de chaque navigation.
+
+### <a id="q-114"></a>Q-114 — Couverture sur les cartes, avant et après la navigation
+
+- Priorité : lancement.
+- Question : où montrer la couverture en dehors des alertes ? Couche « Couverture » sur quelles cartes, active ou non par défaut ; aperçu avant « Démarrer navigation » ; dalles gardées sur le téléphone ; tronçons dont les positions sont arrivées en retard ([étude, § 5 à § 7](etudes/couverture-reseau.md#5-carte-de-couverture-u2)).
+- Proposition (non validée) :
+  - page Web « couverture » de la navigation (celle des liens des alertes), avec les mêmes droits que la page de la navigation ;
+  - couche « Couverture » désactivée par défaut, à activer, sur la page de la navigation et sur les cartes de l'application ; légende et mention « Source : Arcep, Mon réseau mobile, <trimestre> » ;
+  - au démarrage, dalles de couverture de l'opérateur gardées sur le téléphone dans un rayon de 30 km autour du départ ;
+  - positions reçues avec plus de 10 minutes de retard marquées par le serveur, tronçons en pointillé sur toutes les cartes, légende « Positions arrivées en retard (pas de réseau ?) » ;
+  - pas d'avertissement au démarrage.
+- Autres choix possibles : couche active par défaut ; avertissement au démarrage quand la zone autour du départ est mal couverte ; pas de cache.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
@@ -40,9 +71,20 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Reste : taille maximale des pièces jointes et compatibilité des opérateurs, à mesurer.
 - Étude documentaire : [sms-mms-android.md](etudes/sms-mms-android.md#5-mms-todo-24).
 
+### <a id="q-115"></a>Q-115 — Préparation des cartes de couverture de l'Arcep
+
+- Priorité : bloquant (pour TODO-4.57).
+- Question : les cartes de l'Arcep sont des GeoPackage en Lambert-93, publiés chaque trimestre ([étude, § 2 et § 8.1](etudes/couverture-reseau.md#81-préparation-des-données-q-115)). Où les convertir en grille et en dalles, où les garder, pour quelles zones et quelles technologies ?
+- Proposition (non validée) : workflow GitHub mensuel avec GDAL, qui ne travaille que si `last/` a changé et publie la grille et les dalles dans une archive que le serveur télécharge ; grille de 100 m, dalles PNG aux zooms 5 à 13 ; Internet 4G et appels et SMS (2G, 2G3G) ; métropole (Corse comprise) puis Antilles, sous réserve des tailles mesurées (TODO-2.86) ; pas de PostGIS.
+- Autres choix possibles : service de préparation sur la machine Oracle ; polygones dans PostgreSQL avec PostGIS ; métropole seulement.
+
 ## 3. Données, sécurité, conformité
 
-Aucune question ouverte.
+### <a id="q-116"></a>Q-116 — Carte des trous de réseau vécus, partagée entre utilisateurs
+
+- Priorité : plus tard.
+- Question : les positions arrivées en retard montrent où le réseau a manqué ([étude, § 7](etudes/couverture-reseau.md#7-trous-de-réseau-mesurés-u4)). Réunies pour tous les utilisateurs, elles feraient une carte de la couverture vécue, utile en mer si l'Arcep n'y dit rien. Ce sont des données de position : consentement, anonymat, durée de conservation.
+- Proposition (non validée) : pas pour la première version ; seulement le tracé de chaque navigation (Q-114). Plus tard : cases d'1 km, comptées seulement à partir de 5 navigations de 3 comptes différents, sans heure ni compte, avec un réglage pour refuser d'y contribuer.
 
 ## 4. Marque et interface
 

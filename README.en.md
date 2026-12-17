@@ -124,6 +124,7 @@ All documents are in French.
 | [`docs/etudes/nom-nautilink.md`](docs/etudes/nom-nautilink.md) | Study: availability of the NautiLink name, prior rights, domains, social networks. |
 | [`docs/etudes/shom-cartes.md`](docs/etudes/shom-cartes.md) | Study: SHOM data on the Web App map, licences, WMTS service. |
 | [`docs/etudes/versions-web.md`](docs/etudes/versions-web.md) | Study: several versions of the Web App, deployment and compatibility. |
+| [`docs/etudes/couverture-reseau.md`](docs/etudes/couverture-reseau.md) | Study: mobile network coverage (Arcep maps) in overdue alerts, on maps and in the apps, phone operator; nothing coded yet. |
 | [`docs/etudes/restauration-base.md`](docs/etudes/restauration-base.md) | Guide: unencrypted database backup on another Raspberry Pi, checked every night by a restore (`server/compose.sauvegarde.yaml`); bringing NautiLink back from a copy. |
 | [`docs/etudes/compte-par-defaut.md`](docs/etudes/compte-par-defaut.md) | Study: account created by default, without a password (functional and technical impacts, safeguards against email abuse, questions; settled by D-265). |
 | [`docs/etudes/app-store.md`](docs/etudes/app-store.md) | How-to, with table of contents: publishing the iPhone app on the App Store (identifier, App Store Connect, API key, workflow secrets, listing, review, website link) and the Android app on Google Play (account, signing key, AAB, declarations, in-app purchase, testing, production). |

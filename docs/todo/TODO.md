@@ -62,6 +62,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-50 | Décisions du 2026-12-17 : vent à chaque position, affiché pendant la navigation | TODO-1.33 | aucun | [x] |
 | LOT-51 | Vent affiché pendant la navigation : application mobile, Application web | TODO-5.92, TODO-6.59 | LOT-49 (TODO-4.54) | [ ] |
 | LOT-52 | Météo dans le journal de bord toutes les 5 minutes, écrite si elle change : serveur, Application web, application mobile | TODO-4.56, TODO-6.60, TODO-5.93 | aucun (demande du 2026-12-17, D-377, hypothèses à confirmer) | [~] Les trois actions faites (serveur 0.2.124, API 0.2.42, application 0.6.27) ; reste : essais Go et flutter analyze / flutter test non lancés ici, constats sur le serveur déployé et sur un téléphone, hypothèses de D-377 à confirmer |
+| LOT-53 | Demande du 2026-12-17 : couverture du réseau mobile dans les alertes et sur les cartes, vérifications et décisions | TODO-2.86, TODO-1.34 | aucun (étude écrite le 2026-12-17, rien de codé à la demande de l'utilisateur) | [ ] |
+| LOT-54 | Couverture du réseau mobile : cartes de l'Arcep, alerte de retard renseignée, opérateur du téléphone, cartes du Web et de l'application | TODO-4.57, TODO-4.58, TODO-4.59, TODO-4.60, TODO-5.94, TODO-5.95, TODO-6.61 | LOT-53 | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -72,6 +74,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 Pour chaque action : critères d'acceptation communs — choix de l'utilisateur tracé en `D-nn`, règle écrite dans les règles métier, question retirée des questions ouvertes.
 
 Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-done.md).
+
+- [ ] **TODO-1.34**: Couverture du réseau mobile : contenu des alertes ([Q-112](../06-questions-ouvertes.md#q-112)), opérateur du téléphone ([Q-113](../06-questions-ouvertes.md#q-113)), cartes avant et après la navigation ([Q-114](../06-questions-ouvertes.md#q-114)), préparation des cartes de l'Arcep ([Q-115](../06-questions-ouvertes.md#q-115)). Demande du 2026-12-17 ; [étude](../etudes/couverture-reseau.md). Dépend de : TODO-2.86 pour Q-115. Bloque TODO-4.57 à TODO-4.60, TODO-5.94, TODO-5.95, TODO-6.61.
+  - Critères d'acceptation : choix de l'utilisateur tracés en `D-nn` ; règles écrites (complément de [RG-NOT-09](../02-regles-metier.md#rg-not-09), réglage de « Paramètres », couche « Couverture » des cartes) ; scénarios `TS-…` ajoutés ; Q-112 à Q-115 retirées des questions ouvertes ([Q-116](../06-questions-ouvertes.md#q-116) reste pour plus tard).
 
 ## 2. Études techniques
 
@@ -91,6 +96,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-2.7**: File d'attente des envois et doublons (RG-GPS-04, RG-COM-05). Dépend de : TODO-3.2.
   - Critères d'acceptation : mécanisme écrit (identifiant unique par événement, ordre, renvoi) et essayé avec une coupure de 2 heures.
   - Fait (2026-11-25) : mécanisme écrit, en proposition, dans [08-architecture.md §5](../08-architecture.md#5-file-dattente-et-doublons) (UUID par événement, numéro d'ordre, renvoi idempotent, priorités, sortie de la file) et porté par l'API (`PUT` rejouables, `POST /v1/synchronisation`) ; scénario TS-GPS-07 ajouté (TS-GPS-03 corrigé : fréquence de 5 minutes, impossible selon RG-NAV-05). Validé le 2026-11-25 (D-110, RG-COM-05). Reste : essai avec une coupure de 2 heures sur un vrai téléphone, possible seulement avec l'application et le serveur (TODO-5.3).
+
+- [~] **TODO-2.86**: Couverture du réseau mobile : données de l'Arcep, opérateur du téléphone, usages dans les alertes et sur les cartes ([étude](../etudes/couverture-reseau.md)). Demande du 2026-12-17. Dépend de : aucune.
+  - Critères d'acceptation : les huit points du [§ 9 de l'étude](../etudes/couverture-reseau.md#9-à-vérifier-avant-de-coder-todo-286) constatés et notés dans l'étude, en particulier : taille des fichiers de la métropole, de la grille et des dalles, durée de la préparation ; couverture en mer près des côtes ; valeurs du champ `niveau` ; adresse de « Mon réseau mobile » centrée sur un point ; lecture de l'opérateur sur Android et sur iPhone ; réseau des opérateurs virtuels.
+  - Fait (2026-12-17) : étude écrite, sans code, à la demande de l'utilisateur (« je ne veux pas que tu fasses directement les modifications mais que tu détailles bien ce qu'il faut faire dans des notes explicatives et dans les to do ») ; questions Q-112 à Q-116. Reste : les huit points à vérifier, puis les décisions (TODO-1.34).
 
 ## 3. Préparation du développement
 
@@ -300,6 +309,15 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-4.56**: Météo dans le journal de bord toutes les 5 minutes, écrite seulement si elle change, serveur et API ([D-377](../07-decisions.md#d-377), [RG-NAV-57](../02-regles-metier.md#rg-nav-57)). Demande du 2026-12-17. Dépend de : TODO-4.54, TODO-4.55.
   - Critères d'acceptation : tâche de fond qui relève le vent des navigations en cours toutes les 5 minutes à la dernière position connue (cache de TODO-4.55) ; élément `meteo` écrit seulement si force, rafales (au nœud) ou direction (à 10°) changent, premier relevé toujours écrit ; sans position, sans effet sur le tracé, la dernière position et l'alerte de retard ; élément dans le PDF, le CSV et le YAML ; vent plus écrit sur chaque position dans le journal du PDF ; `docs/api/openapi.yaml` à jour ; essais Go ; TS-NAV-65 constaté sur le serveur déployé.
   - Fait le 2026-12-17 (serveur 0.2.124, API 0.2.42) : `server/meteo_journal.go` (tâche `meteoDuJournal`, `meteoChange`), migration 50 (`navigations.meteo_journal_le`), essai `TestMeteoChange` ; élément exclu de l'e-mail récapitulatif. Essais Go non lancés (modules Go non téléchargeables dans l'environnement de l'agent) : `go vet` et `go test` à passer.
+
+- [!] **TODO-4.57**: Préparation des cartes de couverture de l'Arcep : téléchargement quand `last/` change, reprojection, grille par opérateur et par usage (Internet 4G, appels et SMS), dalles PNG ([étude § 8.1](../etudes/couverture-reseau.md#81-préparation-des-données-q-115)). Dépend de : TODO-1.34 ([Q-115](../06-questions-ouvertes.md#q-115) : lieu, zones, technologies), TODO-2.86 (tailles mesurées).
+  - Critères d'acceptation : préparation lancée deux fois de suite, la seconde sans travail quand `last/` n'a pas changé ; grille et dalles des quatre opérateurs de métropole produites ; niveau lu dans la grille identique à celui de « Mon réseau mobile » en dix points choisis (ville, campagne, montagne, côte, mer) ; mention de la source et du trimestre gardée avec les données ; aucune dépendance à GDAL dans l'image du serveur.
+- [!] **TODO-4.58**: Couverture côté serveur : champ `operateur` de l'appareil (MCC+MNC), couverture au point et part couverte dans un rayon, `GET /v1/couverture`, dalles servies avec un cache long ([étude § 8.2](../etudes/couverture-reseau.md#82-serveur)). Dépend de : TODO-4.57, TODO-1.34 ([Q-113](../06-questions-ouvertes.md#q-113)).
+  - Critères d'acceptation : essais Go avec un faux jeu de grilles (niveau au point, pourcentage dans un cercle, opérateur inconnu, point hors des cartes) ; `openapi.yaml` à jour ; une requête sans `operateur` répond comme avant ; Fil de Route peut lire les mêmes dalles.
+- [!] **TODO-4.59**: Alerte de retard renseignée ([RG-NOT-09](../02-regles-metier.md#rg-not-09) complétée) : opérateur et trimestre, niveau au dernier point pour Internet et pour les SMS, part couverte autour, phrase d'aide, image et lien de la carte de couverture, lien vers « Mon réseau mobile », mise en garde ; push et SMS du serveur raccourcis ; e-mail SOS si retenu ([étude § 4](../etudes/couverture-reseau.md#4-alerte-de-retard-renseignée-u1)). Dépend de : TODO-4.58, TODO-1.34 ([Q-112](../06-questions-ouvertes.md#q-112)).
+  - Critères d'acceptation : essais Go de chaque cas (pas de couverture, limitée, bonne, opérateur inconnu, hors de France) dans les cinq langues ; procédure de [RG-SOS-07](../02-regles-metier.md#rg-sos-07) toujours en tête ; SMS mesuré en morceaux ; alerte d'une sortie de Fil de Route avec ses textes à terre ; e-mail reçu et lu sur un téléphone.
+- [!] **TODO-4.60**: Positions arrivées en retard : l'API marque les positions reçues longtemps après leur acquisition (seuil proposé : 10 minutes), pour dessiner les trous de réseau ([étude § 7](../etudes/couverture-reseau.md#7-trous-de-réseau-mesurés-u4)). Dépend de : TODO-1.34 ([Q-114](../06-questions-ouvertes.md#q-114)).
+  - Critères d'acceptation : essai Go avec une position reçue 40 minutes après son acquisition (TS-NAV-61) ; champ facultatif, réponses inchangées pour une application qui ne le lit pas.
 
 ## 5. Étape 2 — Android
 
@@ -620,6 +638,11 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : éléments `meteo` relus du serveur et rangés à leur heure dans le journal de l'écran de navigation ; affichés aussi dans la vue d'un ami et l'écran de détail (« Météo », « Vent 12 nœuds, rafales 18 nœuds, 250° — Météo-France ») ; textes dans les cinq langues ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et un iPhone.
   - Fait le 2026-12-17 (application 0.6.27) : `EvenementLocal.vent`, `EvenementSuivi.vent`, `journalServeur` (types `parametres` et `meteo`), `texteMeteoJournal`, textes `eventWeather`, `weatherLogWind`, `weatherLogWindNoGusts` (fichiers de `lib/l10n` écrits à la main). `flutter analyze` et `flutter test` non lancés (Flutter non téléchargeable dans l'environnement de l'agent).
 
+- [!] **TODO-5.94**: « Réseau de mon téléphone » dans « Paramètres » de l'application mobile : valeur détectée proposée sur Android (SIM des SMS, [RG-AND-07](../02-regles-metier.md#rg-and-07)), choix sur iPhone, envoyé au serveur avec l'appareil ([étude § 3](../etudes/couverture-reseau.md#3-lopérateur-du-téléphone)). Dépend de : TODO-4.58, TODO-1.34 ([Q-113](../06-questions-ouvertes.md#q-113)).
+  - Critères d'acceptation : opérateur détecté juste sur un Android à une SIM et à deux SIM ; aucune autorisation nouvelle sans décision ; choix gardé hors connexion et envoyé au retour ([RG-COM-04](../02-regles-metier.md#rg-com-04)) ; textes dans les cinq langues ; `flutter analyze` et `flutter test`.
+- [!] **TODO-5.95**: Couverture sur les cartes de l'application mobile : couche « Couverture » de l'opérateur du téléphone, légende et source, dalles gardées autour du départ, tronçons dont les positions sont arrivées en retard ([étude § 6 et § 7](../etudes/couverture-reseau.md#6-avant-et-pendant-la-navigation-u3)). Dépend de : TODO-4.58, TODO-4.60, TODO-5.94, TODO-1.34 ([Q-114](../06-questions-ouvertes.md#q-114)).
+  - Critères d'acceptation : couche affichée en mode avion après un démarrage avec réseau, dans le rayon gardé ; mention « Source : Arcep, Mon réseau mobile, <trimestre> » visible ; constaté sur un téléphone Android et un iPhone ; `flutter analyze` et `flutter test`.
+
 ## 6. Étape 3 — Application web
 
 - [~] **TODO-6.1**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.
@@ -834,6 +857,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-6.60**: Élément « Météo » du journal de bord sur l'Application web ([D-377](../07-decisions.md#d-377), [RG-NAV-57](../02-regles-metier.md#rg-nav-57)). Dépend de : TODO-4.56. Remplace, pour le journal, le vent sur chaque position de TODO-6.59.
   - Critères d'acceptation : élément « Météo » dans le journal de la page d'une navigation, pour le navigateur et ses amis, mis à jour en direct avec la page ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé.
   - Fait le 2026-12-17 (serveur 0.2.124) : libellé « Météo » et texte du vent (`meteoDans`, `server/web_navigation.go`, `server/web/navigation.html`), textes espagnol, italien, allemand et anglais.
+
+- [!] **TODO-6.61**: Page « couverture » d'une navigation (lien des alertes) : tracé, dernier point, couche de l'opérateur du navigateur, sélecteur des autres opérateurs et d'« Internet » ou « Appels et SMS », légende, source, lien vers « Mon réseau mobile » ; couche « Couverture » et trous de réseau sur la carte de la page de la navigation ([RG-NAV-29](../02-regles-metier.md#rg-nav-29), [étude § 5](../etudes/couverture-reseau.md#5-carte-de-couverture-u2)). Dépend de : TODO-4.58, TODO-4.60, TODO-1.34 ([Q-112](../06-questions-ouvertes.md#q-112), [Q-114](../06-questions-ouvertes.md#q-114)).
+  - Critères d'acceptation : mêmes droits que la page de la navigation ; lisible sur un petit téléphone ; couleurs lisibles par les daltoniens ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé.
 
 ## 7. Étape 4 — Administration
 
