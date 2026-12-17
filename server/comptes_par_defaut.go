@@ -56,18 +56,23 @@ func (a *app) etatParDefaut(ctx context.Context, q interface {
 
 // peutEnvoyerAuxAmis : démarrage d'une navigation et invitation (RG-CPT-09,
 // RG-CPT-20, RG-CPT-21) : adresse confirmée, ou compte par défaut qui a un
-// nom. refus : erreur rendue à un compte ordinaire non confirmé.
+// nom. Au démarrage (demarrage vrai), un compte par défaut sans ami n'a pas
+// besoin de nom : personne n'est prévenu (D-397). refus : erreur rendue à un
+// compte ordinaire non confirmé.
 func (a *app) peutEnvoyerAuxAmis(ctx context.Context, q interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
-}, utilisateur string, refus error) error {
+}, utilisateur string, demarrage bool, refus error) error {
 	var confirmee, parDefaut bool
 	var nom string
-	if err := q.QueryRow(ctx, "SELECT email_verifie_le IS NOT NULL, par_defaut, nom FROM utilisateurs WHERE id = $1",
-		utilisateur).Scan(&confirmee, &parDefaut, &nom); err != nil {
+	var amis int
+	if err := q.QueryRow(ctx, `SELECT email_verifie_le IS NOT NULL, par_defaut, nom,
+		(SELECT count(*) FROM contacts WHERE navigateur_id = $1 AND supprime_le IS NULL)
+		FROM utilisateurs WHERE id = $1`,
+		utilisateur).Scan(&confirmee, &parDefaut, &nom, &amis); err != nil {
 		return err
 	}
 	switch {
-	case parDefaut && strings.TrimSpace(nom) == "":
+	case parDefaut && strings.TrimSpace(nom) == "" && (!demarrage || amis > 0):
 		return errNomRequis
 	case parDefaut, confirmee:
 		return nil

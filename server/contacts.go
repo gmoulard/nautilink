@@ -451,7 +451,7 @@ var errInvitationEmail = &erreurAPI{http.StatusForbidden, "email_non_verifie",
 	"Confirmez d'abord votre adresse e-mail : ouvrez le lien que NautiLink vous a envoyé, puis invitez vos amis.", 0}
 
 func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateur string, k contactJSON, canal string) (invitationJSON, func(), error) {
-	if err := a.peutEnvoyerAuxAmis(ctx, tx, navigateur, errInvitationEmail); err != nil { // RG-CPT-09, RG-CPT-20
+	if err := a.peutEnvoyerAuxAmis(ctx, tx, navigateur, false, errInvitationEmail); err != nil { // RG-CPT-09, RG-CPT-20
 		return invitationJSON{}, nil, err
 	}
 	if canal == "email" && a.reserverEmails(ctx, navigateur, 1) == 0 { // RG-CPT-21

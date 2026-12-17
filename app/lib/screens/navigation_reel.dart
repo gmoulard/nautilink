@@ -402,8 +402,9 @@ class _StartReelScreenState extends State<StartReelScreen> {
     final depot = _depot(context);
     final l = AppLocalizations.of(context);
     // RG-CPT-20 : compte par défaut sans nom, nom demandé avant le premier
-    // envoi aux amis.
-    if (!await demanderNomSiBesoin(context)) return;
+    // envoi aux amis ; sans ami, personne n'est prévenu : pas de nom (D-397).
+    final sansAmi = _alertables(depot).isEmpty && nouvelles.isEmpty;
+    if (!sansAmi && !await demanderNomSiBesoin(context)) return;
     if (!mounted) return;
     setState(() => envoi = true);
     try {

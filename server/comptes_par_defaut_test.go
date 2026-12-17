@@ -74,10 +74,7 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
 	e.appel("PUT", "/bateaux/"+bateau+"/telephone", j, map[string]any{"appareilId": appareil})
 
-	// Sans nom : ni démarrage ni invitation (RG-CPT-20).
-	if _, code, r := e.naviguer(j, bateau, appareil, time.Now(), nil); code != 422 || r["code"] != "nom_requis" {
-		t.Fatalf("démarrage sans nom : %d %v", code, r)
-	}
+	// Sans nom : pas d'invitation (RG-CPT-20).
 	if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "perimetre": "navigateur"}); code != 422 || r["code"] != "nom_requis" {
 		t.Fatalf("invitation sans nom : %d %v", code, r)
 	}
@@ -121,6 +118,29 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 		if r.A == "" {
 			t.Fatal("e-mail envoyé à une adresse vide")
 		}
+	}
+}
+
+// Compte par défaut sans nom : démarrage permis sans ami, personne n'étant
+// prévenu ; refusé dès qu'il a un ami (RG-CPT-20, D-397).
+func TestCompteParDefautSansNomSansAmi(t *testing.T) {
+	e := nouvelEssai(t)
+	j, _, _ := e.compteParDefaut()
+	_, bateaux := e.liste("GET", "/bateaux", j, nil)
+	bateau := bateaux[0]["id"].(string)
+	appareil := uuid(t)
+	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
+	e.appel("PUT", "/bateaux/"+bateau+"/telephone", j, map[string]any{"appareilId": appareil})
+
+	fin := time.Now().Add(time.Minute)
+	if _, code, r := e.naviguer(j, bateau, appareil, time.Now(), &fin); code != 201 {
+		t.Fatalf("démarrage sans nom ni ami : %d %v", code, r)
+	}
+	if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "telephone": "06 11 22 33 44", "inviter": false}); code != 201 {
+		t.Fatalf("ami sans invitation : %d %v", code, r)
+	}
+	if _, code, r := e.naviguer(j, bateau, appareil, time.Now().Add(2*time.Minute), nil); code != 422 || r["code"] != "nom_requis" {
+		t.Fatalf("démarrage sans nom avec un ami : %d %v", code, r)
 	}
 }
 

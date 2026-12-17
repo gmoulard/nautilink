@@ -12,8 +12,8 @@
 <button class="masque" type="submit" tabindex="-1" aria-hidden="true">{{t "Début de navigation"}}</button>
 <section class="carte" aria-labelledby="titre-navigation">
 <h2 id="titre-navigation">{{t "Navigation"}}</h2>
-{{if not $.Nom}}<label for="nomNavigateur">{{t "Votre nom"}}</label>
-<input id="nomNavigateur" name="nomNavigateur" type="text" autocomplete="name" maxlength="100" required>
+{{if not $.Nom}}{{/* nom facultatif sans ami à prévenir (RG-CPT-20, D-397) */}}<label for="nomNavigateur">{{if .Personnes}}{{t "Votre nom"}}{{else}}{{t "Votre nom (facultatif)"}}{{end}}</label>
+<input id="nomNavigateur" name="nomNavigateur" type="text" autocomplete="name" maxlength="100" {{if .Personnes}}required{{end}}>
 <p class="aide">{{t "Vos amis le verront dans les messages."}}</p>{{end}}
 {{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>{{t "Bateau"}}{{t " :"}} <strong>{{.Nom}}</strong></p>{{end}}
 {{else}}<label for="bateauId">{{t "Bateau"}}</label>
