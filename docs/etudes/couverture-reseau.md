@@ -1,12 +1,12 @@
 # Couverture du réseau mobile : alertes, cartes et applications
 
-Étude des demandes de l'utilisateur du 2026-12-17, pour NautiLink et Fil de Route, qui partagent le serveur :
+Étude des demandes de l'utilisateur du 2026-12-17, pour NautiLink et Roadlink (ancien nom : Fil de Route, [D-386](../07-decisions.md#d-386)), qui partagent le serveur :
 
 - « Comment prévoir les zones où le téléphone n'aura pas de réseau ? »
-- « Tu peux intégrer la couverture réseau dans l'application ? » (NautiLink et Fil de Route)
+- « Tu peux intégrer la couverture réseau dans l'application ? » (NautiLink et Roadlink)
 - « Dans les messages d'alerte, peux-tu indiquer quel est le taux de couverture, où trouver l'info et, par exemple, donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ? »
 
-L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les cartes aussi ([D-380](../07-decisions.md#d-380), [RG-NAV-58](../02-regles-metier.md#rg-nav-58), [RG-NAV-59](../02-regles-metier.md#rg-nav-59)) ; la préparation des données aussi ([D-381](../07-decisions.md#d-381)) ; la carte des trous de réseau partagée aussi ([D-382](../07-decisions.md#d-382)) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
+L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les cartes aussi ([D-380](../07-decisions.md#d-380), [RG-NAV-58](../02-regles-metier.md#rg-nav-58), [RG-NAV-59](../02-regles-metier.md#rg-nav-59)) ; la préparation des données aussi ([D-381](../07-decisions.md#d-381)) ; la carte des trous de réseau partagée aussi ([D-382](../07-decisions.md#d-382)) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Roadlink est dans son dépôt (`docs/etudes/couverture-reseau.md`).
 
 > **État** : rédigé le 2026-12-17 à partir de la documentation des données de l'Arcep (`documentation_couverture.md`, mise à jour le 2026-06-01), des pages de l'Arcep sur « Mon réseau mobile » et du code de NautiLink (serveur 0.2.124, application 0.6.27). **Rien n'est codé.** Les points marqués **à vérifier** sont listés au § 9 (TODO-2.86).
 
@@ -128,7 +128,7 @@ Opérateur inconnu : une ligne par opérateur (« Orange : limitée ; SFR : aucu
 
 - **Fin d'alerte de retard** : rien à ajouter.
 - **SOS** ([RG-SOS-17](../02-regles-metier.md#rg-sos-17)) : la couverture au point du SOS aide les amis à savoir si un appel a des chances de passer. Tranché : une ligne dans l'e-mail SOS seulement ([RG-NOT-11](../02-regles-metier.md#rg-not-11)).
-- **Fil de Route** : son alerte « Aucune position de <voyageur> depuis <heure> » dit déjà que c'est fréquent dans une zone sans réseau ([règles de Fil de Route](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-vei-05)) ; cette phrase reste, et le paragraphe « Réseau mobile » s'ajoute ([D-378](../07-decisions.md#d-378) : pas de phrase d'aide). Voir l'étude de Fil de Route.
+- **Roadlink** : son alerte « Aucune position de <voyageur> depuis <heure> » dit déjà que c'est fréquent dans une zone sans réseau ([règles de Roadlink](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-vei-05)) ; cette phrase reste, et le paragraphe « Réseau mobile » s'ajoute ([D-378](../07-decisions.md#d-378) : pas de phrase d'aide). Voir l'étude de Roadlink.
 
 ## 5. Carte de couverture (U2)
 
@@ -164,7 +164,7 @@ flowchart LR
   T --> S
   S --> R[Alerte de retard<br>e-mail, push, SMS]
   S --> W[Page « couverture »<br>et cartes du Web]
-  S --> M[Applications<br>NautiLink, Fil de Route]
+  S --> M[Applications<br>NautiLink, Roadlink]
   M -->|opérateur de l'appareil| S
 ```
 
@@ -186,7 +186,7 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 - **Couverture au point** : `couvertureAu(lat, lon, operateur)` → niveau Internet, niveau SMS, trimestre ; `partCouverte(lat, lon, rayon, operateur)` → pourcentage des cases couvertes dans le cercle.
 - **API** : `GET /v1/couverture?latitude=…&longitude=…&operateur=…` (application, avant le départ) ; champ `operateur` de l'appareil ; dalles `GET /couverture/{operateur}/{usage}/{z}/{x}/{y}.png`, avec un cache HTTP long (elles changent au plus chaque trimestre).
 - **Alerte de retard** : `retard.go` (`donneesRetard`, `alerteDeRetard`) ajoute le paragraphe du § 4 ; textes dans `langue_textes.go` et `langue_textes_autres.go`, en cinq langues.
-- **Fil de Route** : une alerte d'une sortie reçoit les textes à terre ; une requête sans application reste une requête de NautiLink ([règles de Fil de Route](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-app-05)).
+- **Roadlink** : une alerte d'une sortie reçoit les textes à terre ; une requête sans application reste une requête de NautiLink ([règles de Roadlink](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-app-05)).
 - **Essais** : un faux jeu de grilles (trois cases) pour vérifier niveau, pourcentage et textes, sans télécharger les données de l'Arcep.
 
 ### 8.3 Applications
