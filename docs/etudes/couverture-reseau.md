@@ -29,11 +29,11 @@ Quatre usages en découlent, du plus utile au moins urgent :
 
 L'Arcep publie en données ouvertes les cartes de couverture **théoriques** des opérateurs, celles qu'affiche le site « Mon réseau mobile » (<https://monreseaumobile.arcep.fr>).
 
-- **Adresse** : `https://data.arcep.fr/mobile/couvertures_theoriques/` ; un dossier par trimestre (`2018_T1` à `2026_T2` le 2026-12-17) et un dossier `last/`, lien permanent vers la dernière publication. Les fichiers sont servis depuis un stockage OVH (`arcep.s3.rbx.io.cloud.ovh.net`, redirection 302).
+- **Adresse** : `https://data.arcep.fr/mobile/couvertures_theoriques/` ; un dossier par trimestre (`2018_T1` à `2026_T3` le 2026-12-17, `last/` = `2026_T3`) et un dossier `last/`, lien permanent vers la dernière publication. Les fichiers sont servis depuis un stockage OVH (`arcep.s3.rbx.io.cloud.ovh.net`, redirection 302). Documentation : `https://data.arcep.fr/mobile/couvertures_theoriques/documentation_couverture.md` (à la racine du dossier, pas dans `last/`).
 - **Licence** : Licence Ouverte / Open Licence 2.0 d'Etalab. Réutilisation libre, y compris commerciale, avec mention de la source : « Source : Arcep, Mon réseau mobile, <trimestre> ».
-- **Nom des fichiers** : `<année>_T<n>_couv_<zone>_<opérateur>_<techno>_<usage>.gpkg.7z`, par exemple `2026_T2_couv_Metropole_OF_4G_data.gpkg.7z`. Zone `Metropole` (Corse comprise) ou un département d'outre-mer (`971_Guadeloupe`…`976`).
+- **Nom des fichiers** : `<année>_T<n>_couv_<zone>_<opérateur>_<techno>_<usage>.gpkg.7z`, par exemple `2026_T3_couv_Metropole_OF_4G_data.gpkg.7z`. Zone `Metropole` (Corse comprise) ou un département d'outre-mer (`971_Guadeloupe`…`976`).
 - **Format** : GeoPackage compressé en 7z depuis 2022 T3 (Shapefile avant).
-- **Rythme** : 4G tous les trimestres ; 2G et 3G aux 2e et 4e trimestres ; **pas de 5G**. La carte 2G de Free n'est plus publiée depuis 2024 T4.
+- **Rythme** (constaté le 2026-12-17 dans les listes de fichiers) : 4G `data` dans `2026_T3` (`last/`) ; voix (`2G3G_voix`, `2G_voix`) et `3G_data` dans `2026_T2`, absentes de `last/`. La documentation dit que les cartes 5G « ne sont pas mises à disposition », mais `2026_T2` contient des `5G_data` à La Réunion (`OF`, `ZEOP`) : sans effet, la 4G suffit. La carte 2G de Free n'est plus publiée depuis 2024 T4.
 - **Champs** : `operateur` (MCC+MNC sur 5 chiffres), `date` (fin du trimestre), `techno` (`2G`, `2G3G`, `3G`, `4G`), `usage` (`voix` pour 2G et 2G3G, `data` pour 3G et 4G), `niveau`, `dept`, `operateur_infra`, `operateur_commercial` (itinérance).
 - **Projection** : Lambert-93 (EPSG:2154) en métropole ; EPSG:5490 aux Antilles, 2972 en Guyane, 2975 à La Réunion, 4471 à Mayotte. Les cartes de NautiLink sont en Web Mercator (EPSG:3857) : il faut reprojeter.
 
@@ -46,7 +46,9 @@ L'Arcep publie en données ouvertes les cartes de couverture **théoriques** des
 | `FREE` | Free Mobile | 20815 |
 | `BOUY` | Bouygues Telecom | 20820 |
 | `ORCA`, `OMT`, `FRCA`, `DAUPH`, `UTS`, `DIGIC` | Opérateurs des Antilles et de la Guyane | 34001, 34002, 34004, 34008, 34012, 34020 |
-| `SRR`, `TELC`, `MAOR` | Opérateurs de La Réunion et de Mayotte | 64710, 64703 et 64702, 64701 |
+| `SRR`, `TELC`, `MAOR`, `ZEOP` | Opérateurs de La Réunion et de Mayotte | 64710 ; 64703 (Réunion) et 64702 (Mayotte) ; 64701 ; **64704** (`ZEOP`, Zeop mobile, lu dans le champ `operateur` du fichier `2026_T3_couv_974_ZEOP_4G_data`, absent du tableau de la documentation) |
+
+Source des codes : `documentation_couverture.md` (<https://data.arcep.fr/mobile/couvertures_theoriques/documentation_couverture.md>, lue le 2026-12-17). `OF` vaut 20801 en métropole et 64700 à La Réunion et Mayotte. **Opérateurs virtuels (MVNO)** : aucun code dans les fichiers, seuls les opérateurs de réseau sont cartographiés ; un MVNO prend la couverture de son réseau hôte (ex. 20801 Orange, 20810 SFR, 20820 Bouygues, 20815 Free) : la liste des MCC+MNC des MVNO n'est pas publiée par l'Arcep, à confirmer ailleurs. Le serveur (`reseauDe`, `server/couverture.go`) ne connaît aujourd'hui que les quatre réseaux de métropole : [Q-121](../06-questions-ouvertes.md#q-121).
 
 ### 2.3 Niveaux de couverture
 
@@ -57,7 +59,7 @@ L'Arcep publie en données ouvertes les cartes de couverture **théoriques** des
 | Couverture limitée | `CL` | Service disponible dehors le plus souvent, probablement pas à l'intérieur. |
 | Pas de couverture | (aucun polygone) | Aucun service prévu. |
 
-Les mêmes trois niveaux valent pour les appels et SMS (2G, 2G3G) et pour l'Internet mobile (4G). La 3G « data » n'a pas de niveau (couvert ou non). Le communiqué de l'Arcep de juillet 2025 parle de « quatre niveaux » pour la 4G : ce sont, selon le rapport 2024 de l'Arcep, très bonne, bonne, limitée et absence de couverture. **À vérifier** dans un fichier 2026 : valeurs exactes du champ `niveau`, et absence représentée par l'absence de polygone.
+Les mêmes trois niveaux valent pour les appels et SMS (2G, 2G3G) et pour l'Internet mobile (4G). La 3G « data » n'a pas de niveau (couvert ou non). Le communiqué de l'Arcep de juillet 2025 parle de « quatre niveaux » pour la 4G : ce sont, selon le rapport 2024 de l'Arcep, très bonne, bonne, limitée et absence de couverture. **Constaté le 2026-12-17** dans `2026_T3_couv_977_ORCA_4G_data.gpkg` et `2026_T3_couv_974_ZEOP_4G_data.gpkg` : champ `niveau` = `TBC`, `BC` ou `CL`, un polygone (multipolygone) par niveau, 3 entités par fichier ; l'absence de couverture est l'absence de polygone. La documentation dit que la 4G d'outre-mer n'a pas de niveau : c'est périmé pour ces deux fichiers (niveaux présents en `2026_T3`). Autres fichiers non ouverts.
 
 Pour NautiLink, deux usages comptent : **les positions et les e-mails passent par l'Internet mobile** (4G), **les SMS par la voix** (2G, 2G3G). Un lieu peut avoir des SMS sans Internet ([RG-COM-06](../02-regles-metier.md#rg-com-06)) : il faut donner les deux.
 
@@ -65,7 +67,7 @@ Pour NautiLink, deux usages comptent : **les positions et les e-mails passent pa
 
 - **Théoriques** : calculées par les opérateurs à partir de leurs antennes et du relief, vérifiées par des campagnes de mesure de l'Arcep. Ce sont des estimations, pas des mesures.
 - **Dehors et dedans seulement** : rien n'est dit de la couverture en voiture, en train ou sur l'eau.
-- **En mer** : la documentation ne dit pas si les polygones s'étendent au-dessus de la mer, près des côtes. **À vérifier** sur un fichier (par exemple la rade de Toulon et les îles d'Hyères). Si la mer n'est pas couverte par les cartes, NautiLink ne peut rien dire au large et doit l'écrire.
+- **En mer** : la documentation ne dit pas si les polygones s'étendent au-dessus de la mer, près des côtes. **Constaté le 2026-12-17** sur `2026_T3_couv_977_ORCA_4G_data.gpkg` (Saint-Barthélemy, un seul fichier ouvert) : les polygones s'arrêtent à la côte. Le quai de Gustavia est à 81 m du polygone le plus proche, un point à 500 m à l'ouest en rade à 134 m, un point à 2 km au sud à 1 km, un point à 5 km au nord à 887 m : tous hors couverture. NautiLink ne peut donc rien dire au large ni souvent en rade ; à confirmer sur la métropole (rade de Toulon, îles d'Hyères), non ouverte (fichiers de 120 à 348 Mo). Conséquence à écrire : [Q-122](../06-questions-ouvertes.md#q-122).
 - **Hors de France** : aucune donnée. Italie, Espagne, Baléares, etc. : rien à afficher.
 - **Pas de 5G** : sans effet pour NautiLink, la 4G suffit aux envois.
 - **Opérateur inconnu** : la couverture dépend de l'opérateur ; sans lui, il faut donner les quatre (§ 3).
@@ -177,7 +179,7 @@ flowchart LR
 3. **Grille** : rasteriser chaque fichier (`gdal_rasterize`) en une grille, par exemple de 100 m, valeur 0 (rien), 1 (CL), 2 (BC), 3 (TBC). Lue par le serveur Go sans PostGIS : un point = une case. Format à choisir : GeoTIFF découpé (COG) ou fichier binaire propre par département.
 4. **Dalles** : à partir de la grille, dalles PNG transparentes Web Mercator (`gdal2tiles.py` ou un petit programme Go), par opérateur et par usage, zooms 5 à 13 ; au-delà, la carte agrandit la dalle du zoom 13 (`maxNativeZoom`).
 5. **Où** : un workflow GitHub (GDAL disponible dans Ubuntu) qui publie le résultat, ou un service à part sur la machine Oracle ([D-362](../07-decisions.md#d-362)). Pas dans le serveur lui-même : GDAL est lourd, l'image du serveur doit rester petite.
-6. **À mesurer** (TODO-2.86) : taille des fichiers téléchargés, de la grille et des dalles ; durée de la préparation.
+6. **Mesuré** le 2026-12-17 (§ 9.1) ; outil : `outils/couverture-arcep.sh` (liste, tailles, téléchargement) puis `outils/couverture-grille.py` (reprojection, grille NLCV1, dalles PNG ; pyogrio, shapely, pyproj, Pillow, GDAL absent de la session d'essai).
 
 Variante écartée pour commencer : charger les polygones dans PostgreSQL avec PostGIS (`ST_Intersects`). Plus précis, mais il faut l'extension PostGIS dans la base de production, des polygones très lourds et des requêtes plus lentes ; la grille de 100 m suffit pour une alerte.
 
@@ -206,30 +208,30 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 7. Codes MCC+MNC des principaux opérateurs virtuels et leur réseau.
 8. Débit autorisé par le stockage de l'Arcep (téléchargement trimestriel d'environ 8 à 20 fichiers).
 
-### 9.1 Constats du 2026-12-17 (réseau public)
+### 9.1 Constats du 2026-12-17
 
-Consulté le 2026-12-17 : `https://data.arcep.fr/mobile/couvertures_theoriques/` et ses sous-dossiers (listes de fichiers lues). **Bloqué dans cette session** : `arcep.s3.rbx.io.cloud.ovh.net` (le stockage où `data.arcep.fr` redirige, en 302, chaque fichier : `.7z`, `documentation_couverture.md`, `localisation_donnees.txt`) et `monreseaumobile.arcep.fr` : refus du proxy (HTTP 403). Aucun fichier n'a donc été téléchargé ni ouvert.
+Constats faits le 2026-12-17 sur `https://data.arcep.fr/mobile/couvertures_theoriques/` (listes de fichiers), `https://data.arcep.fr/mobile/couvertures_theoriques/documentation_couverture.md`, `https://data.arcep.fr/mobile/couvertures_theoriques/localisation_donnees.txt` et trois fichiers téléchargés par `arcep.s3.rbx.io.cloud.ovh.net` (redirection de `data.arcep.fr`) : `2026_T3_couv_977_ORCA_4G_data.gpkg.7z` (58 580 octets) et `2026_T3_couv_974_ZEOP_4G_data.gpkg.7z` (5 747 221 octets), ouverts ; `monreseaumobile.arcep.fr` (page 200, 9 612 octets, application Next.js). Aucune métropole téléchargée.
 
 | Point | Constat | Statut |
 |-------|---------|--------|
-| 1. Tailles, durée | Non mesurables : les octets sont servis par le stockage OVH, bloqué ; les pages d'index ne donnent pas la taille. | **Ouvert** : autoriser `arcep.s3.rbx.io.cloud.ovh.net`, puis `HEAD` de chaque fichier |
-| 2. Mer | Un fichier est à ouvrir. | **Ouvert** (même blocage) |
-| 3. Champ `niveau` | Un fichier est à ouvrir. | **Ouvert** (même blocage) |
-| 4. « Mon réseau mobile » | `monreseaumobile.arcep.fr` refusé ; de toute façon à voir dans un navigateur. | **Ouvert** |
+| 1. Tailles, durée | `last/` (4G `data`, `2026_T3`) : métropole 120 Mo (`OF`), 228 Mo (`BOUY`), 322 Mo (`SFR0`), 348 Mo (`FREE`) ; outre-mer de 58 Ko à 5,7 Mo par fichier. Voix (`2G3G_voix`, `2026_T2`) : métropole 107 à 349 Mo. **Ensemble 4G + voix : 64 fichiers, 2 133 Mo, dont 2 049 Mo pour la métropole** (tailles par `HEAD`, `outils/couverture-arcep.sh`). Téléchargement : 5,7 Mo en 2,2 s. Décompression 7z : 5,7 Mo vers 35,9 Mo en 0,4 s (rapport environ 6). Préparation de `974_ZEOP_4G_data` (35,9 Mo, 3 polygones, 643 × 573 cases) : grille de 40 219 octets, 223 dalles PNG (zooms 5 à 13) de 1,3 Mo en 1 min 42 s avec `outils/couverture-grille.py` (Python, pas de GDAL). Les fichiers de métropole sont environ 60 fois plus gros : plusieurs heures et plusieurs Go de mémoire à prévoir, non mesurés. | **Outre-mer mesuré ; métropole estimée, non mesurée** |
+| 2. Mer | Les polygones s'arrêtent à la côte (Saint-Barthélemy, § 2.4). | **Constaté sur un fichier**, métropole à confirmer |
+| 3. Champ `niveau` | `TBC`, `BC`, `CL`, un polygone par niveau ; documentation périmée sur l'outre-mer (§ 2.3). | **Constaté sur deux fichiers** |
+| 4. « Mon réseau mobile » | `https://monreseaumobile.arcep.fr/` est une application Next.js rendue dans le navigateur ; aucun paramètre d'adresse (position, zoom, opérateur) n'apparaît dans la page ni dans les 21 fichiers JavaScript lus. | **Ouvert** : à essayer dans un navigateur ; le lien de NautiLink n'ira qu'à la page d'accueil en attendant |
 | 5, 6. Android, iPhone | Exigent un téléphone. | **Ouvert** |
-| 7. MCC+MNC des MVNO et d'outre-mer | Les codes Arcep (`ORCA`, `OMT`, `FRCA`, `DAUPH`, `UTS`, `DIGIC`, `SRR`, `TELC`, `ZEOP`…) sont constatés ; la correspondance avec les MCC+MNC n'est pas dans les listes : elle est dans le champ `operateur` des fichiers ou dans la documentation (bloquées). Les MVNO ne figurent pas dans les cartes (seuls les opérateurs de réseau) : à confirmer dans la documentation. | **Ouvert** pour les codes, constat fait pour la liste des opérateurs |
-| 8. Débit | Non mesurable (même blocage). | **Ouvert** |
+| 7. MCC+MNC | Table complète dans `documentation_couverture.md` (§ 2.2) ; `ZEOP` = 64704 lu dans un fichier. MVNO : absents des cartes, pas de liste Arcep. | **Constaté** ; MVNO ouverts ([Q-121](../06-questions-ouvertes.md#q-121)) |
+| 8. Débit | Un fichier de 5,7 Mo en 2,2 s (environ 21 Mbit/s) ; aucune limite rencontrée avec un seul téléchargement. Le total de 2,1 Go n'a pas été tiré. | **Ouvert** pour le total |
 
-Constats utiles, sans ouvrir de fichier :
+Autres constats :
 
-- **Licence** : la page d'accueil du dossier dit seulement que les fichiers font partie du jeu de données « Mon Réseau Mobile » de l'Arcep, hébergé sur data.gouv.fr (<https://www.data.gouv.fr/datasets/mon-reseau-mobile>) ; la Licence Ouverte 2.0 du § 2.1 n'est pas relue ici (data.gouv.fr non consulté) : **à confirmer**.
-- **Trimestres** : les dossiers vont de `2018_T1` à **`2026_T3`**, et `last/` y renvoie : le § 2.1 (« `2026_T2` ») est dépassé. Un dossier `archives/` existe (`2015_T2`, `2017_T1` à `2017_T4`).
-- **Arborescence** : `<trimestre>/Metropole/00_Metropole/` (un dossier de fichiers) et `<trimestre>/Outremer/<code>_<nom>/` pour `971_Guadeloupe`, `972_Martinique`, `973_Guyane`, `974_LaReunion`, `976_Mayotte`, `977_SaintBarthelemy`, `978_SaintMartin`. Nom : `<trimestre>_couv_<zone>_<opérateur>_<techno>_<usage>.gpkg.7z`, un fichier par opérateur, zone, techno (la zone est `Metropole` ou le code du département).
-- **`last/` = 2026_T3, 4G seulement** : en métropole `BOUY`, `FREE`, `OF`, `SFR0` en `4G_data` ; **aucun fichier de voix (2G, 2G3G)** dans `last/`, ils sont dans `2026_T2` (et `2026_T4` plus tard) : le script de préparation doit prendre la voix dans le dernier trimestre qui en a.
-- **Outre-mer en `last/` (4G data)** : Guadeloupe, Martinique, Guyane : `DIGIC`, `FRCA`, `OMT`, `ORCA` ; La Réunion : `OF`, `SRR`, `TELC`, **`ZEOP`** ; Mayotte : `OF`, `SRR`, `TELC` ; Saint-Barthélemy : `DAUPH`, `DIGIC`, `FRCA`, `ORCA` ; Saint-Martin : `DAUPH`, `DIGIC`, `FRCA`, `ORCA`, `UTS`. **`ZEOP`** n'est pas dans le tableau du § 2.2 (à compléter, MCC+MNC à lire dans un fichier). Pas de Saint-Pierre-et-Miquelon ni de Polynésie, Nouvelle-Calédonie, Wallis (hors du jeu de données).
-- **5G existe** à La Réunion et à Mayotte (`OF`, `ZEOP`, `5G_data` dans `2026_T2`) : le § 2.1 (« pas de 5G ») est faux pour l'outre-mer ; sans effet : la 4G suffit.
+- **Licence** : `documentation_couverture.md` renvoie au jeu de données « Mon Réseau Mobile » de data.gouv.fr (<https://www.data.gouv.fr/datasets/mon-reseau-mobile>) ; la licence n'y est pas lue ici : **la Licence Ouverte 2.0 du § 2.1 reste à confirmer**.
+- **Trimestres** : `2018_T1` à `2026_T3` ; `last/` = `2026_T3`. Dossier `archives/` : `2015_T2`, `2017_T1` à `2017_T4`. `localisation_donnees.txt` : historique avant 2022 T3 sur un serveur interne de l'Arcep.
+- **Arborescence** : `<trimestre>/Metropole/00_Metropole/` et `<trimestre>/Outremer/<code>_<nom>/` pour `971_Guadeloupe`, `972_Martinique`, `973_Guyane`, `974_LaReunion`, `976_Mayotte`, `977_SaintBarthelemy`, `978_SaintMartin`. Un fichier par opérateur, zone, techno et usage.
+- **`last/` = 2026_T3, 4G seulement** : aucun fichier de voix ; le script prend la voix dans le dernier trimestre qui en a (`2026_T2`).
+- **Outre-mer en `last/` (4G data)** : Guadeloupe, Martinique, Guyane : `DIGIC`, `FRCA`, `OMT`, `ORCA` ; La Réunion : `OF`, `SRR`, `TELC`, `ZEOP` ; Mayotte : `OF`, `SRR`, `TELC` ; Saint-Barthélemy : `DAUPH`, `DIGIC`, `FRCA`, `ORCA` ; Saint-Martin : `DAUPH`, `DIGIC`, `FRCA`, `ORCA`, `UTS`. Rien pour Saint-Pierre-et-Miquelon, la Polynésie, la Nouvelle-Calédonie, Wallis.
+- **5G** : `5G_data` à La Réunion (`OF`, `ZEOP`) dans `2026_T2`, malgré la documentation (§ 2.1).
 - **Voix en `2026_T2`** : `2G_voix` et `2G3G_voix` par opérateur (`3G_data` aussi) ; `FREE` n'a pas de `2G_voix`.
-- **cartefibre.arcep.fr** : joignable (page d'accueil 200), sans rapport avec le mobile ; pas utilisé.
+- **cartefibre.arcep.fr** : sans rapport avec le mobile, pas utilisé.
 
 ## 10. Travail ([TODO](../todo/TODO.md))
 

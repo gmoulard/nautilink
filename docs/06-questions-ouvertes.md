@@ -49,6 +49,18 @@ Aucune question ouverte.
 
 ## 5. Évolutions futures
 
+### <a id="q-121"></a>Q-121 — Couverture : réseaux d'outre-mer et opérateurs virtuels
+
+- Priorité : lancement (avant la mise en service de la couverture, [TODO-4.58](todo/TODO.md)).
+- Constat du 2026-12-17 ([étude § 2.2 et § 9.1](etudes/couverture-reseau.md)) : le serveur ne connaît que quatre réseaux (Orange, SFR, Bouygues, Free, `reseauDe` de `server/couverture.go`), alors que l'Arcep publie 17 opérateurs d'outre-mer (`ORCA`, `OMT`, `FRCA`, `DAUPH`, `UTS`, `DIGIC`, `SRR`, `TELC`, `MAOR`, `ZEOP`, `OF` à 64700) ; `ZEOP` = 64704 n'est pas dans la documentation de l'Arcep ; les opérateurs virtuels n'ont pas de carte à eux.
+- Proposition (non validée) : en métropole, rattacher un MVNO au réseau de son hôte, « Je ne sais pas » sinon ; pour l'outre-mer, ne pas montrer de couverture tant que les réseaux locaux ne sont pas ajoutés, ou les ajouter un par un (une grille par réseau, `ZEOP` compris) selon la demande.
+
+### <a id="q-122"></a>Q-122 — Couverture : que dire en mer
+
+- Priorité : lancement.
+- Constat du 2026-12-17 (un fichier, Saint-Barthélemy, [étude § 2.4](etudes/couverture-reseau.md)) : les polygones de l'Arcep s'arrêtent à la côte ; en rade et au large la carte ne dit rien, ce qui n'est pas « pas de réseau ».
+- Proposition (non validée) : hors de toute carte, écrire « pas de carte de l'Arcep ici (en mer) » au lieu de « pas de couverture » dans les alertes et sur la carte, sans en tirer de pourcentage ; à confirmer sur la métropole avant de l'écrire.
+
 ### <a id="q-120"></a>Q-120 — Épaves du SHOM : autorisation d'usage
 
 - Priorité : plus tard.
