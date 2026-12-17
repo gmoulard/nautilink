@@ -6,7 +6,7 @@
 - « Tu peux intégrer la couverture réseau dans l'application ? » (NautiLink et Fil de Route)
 - « Dans les messages d'alerte, peux-tu indiquer quel est le taux de couverture, où trouver l'info et, par exemple, donner les cartes avec le bon [opérateur], pour aider les personnes à savoir s'il y a un risque ? »
 
-L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les cartes aussi ([D-380](../07-decisions.md#d-380), [RG-NAV-58](../02-regles-metier.md#rg-nav-58), [RG-NAV-59](../02-regles-metier.md#rg-nav-59)) ; la préparation des données aussi ([D-381](../07-decisions.md#d-381)) ; reste la question [Q-116](../06-questions-ouvertes.md#q-116), pour plus tard ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
+L'utilisateur a demandé de ne pas modifier le code : cette étude dit ce qu'il faut faire. Le contenu des alertes est tranché ([D-378](../07-decisions.md#d-378), [RG-NOT-11](../02-regles-metier.md#rg-not-11)) ; l'opérateur aussi ([D-379](../07-decisions.md#d-379), [RG-PRM-10](../02-regles-metier.md#rg-prm-10)) ; les cartes aussi ([D-380](../07-decisions.md#d-380), [RG-NAV-58](../02-regles-metier.md#rg-nav-58), [RG-NAV-59](../02-regles-metier.md#rg-nav-59)) ; la préparation des données aussi ([D-381](../07-decisions.md#d-381)) ; la carte des trous de réseau partagée aussi ([D-382](../07-decisions.md#d-382)) ; le travail est dans le [TODO](../todo/TODO.md) (LOT-53, LOT-54). La partie propre à Fil de Route est dans son dépôt (`docs/etudes/couverture-reseau.md`).
 
 > **État** : rédigé le 2026-12-17 à partir de la documentation des données de l'Arcep (`documentation_couverture.md`, mise à jour le 2026-06-01), des pages de l'Arcep sur « Mon réseau mobile » et du code de NautiLink (serveur 0.2.124, application 0.6.27). **Rien n'est codé.** Les points marqués **à vérifier** sont listés au § 9 (TODO-2.86).
 
@@ -151,7 +151,7 @@ Le serveur a déjà ce qu'il faut : chaque position a son heure d'acquisition ([
 
 - Proposition : l'API marque les positions reçues avec plus de 10 minutes de retard ; les cartes dessinent en pointillé les tronçons entre ces positions, avec la légende « Positions arrivées en retard (pas de réseau ?) ».
 - Limite : un retard peut aussi venir d'un téléphone éteint, d'une économie de batterie ou d'une application arrêtée ; la légende garde le point d'interrogation.
-- Plus tard : réunir ces trous, de façon anonyme, en une carte de couverture vécue, utile en mer où l'Arcep ne dit peut-être rien. Données personnelles : [Q-116](../06-questions-ouvertes.md#q-116).
+- Carte de la couverture vécue, partagée entre utilisateurs : **tranché le 2026-12-17, dès la première version** ([D-382](../07-decisions.md#d-382), [RG-NAV-60](../02-regles-metier.md#rg-nav-60), [RG-PRM-11](../02-regles-metier.md#rg-prm-11), [RG-DON-04](../02-regles-metier.md#rg-don-04)) : cases de 100 m, marquées à partir de 5 navigations de 3 comptes, sans heure ni compte, réglage pour refuser. À vérifier avant la mise en service : base légale et politique de confidentialité.
 
 ## 8. Architecture proposée
 
@@ -211,7 +211,7 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 | Action | Contenu | Dépend de |
 |--------|---------|-----------|
 | TODO-2.86 | Points à vérifier du § 9 | aucune |
-| TODO-1.34 | Décisions, toutes prises le 2026-12-17 ([D-378](../07-decisions.md#d-378) à [D-381](../07-decisions.md#d-381)) | aucune |
+| TODO-1.34 | Décisions, toutes prises le 2026-12-17 ([D-378](../07-decisions.md#d-378) à [D-382](../07-decisions.md#d-382)) | aucune |
 | TODO-4.57 | Préparation trimestrielle sur la machine Oracle : grille et dalles (§ 8.1) | TODO-2.86 |
 | TODO-4.58 | Opérateur de l'appareil, couverture au point, dalles servies (§ 8.2) | TODO-4.57 |
 | TODO-4.59 | Alerte de retard et e-mail SOS selon [RG-NOT-11](../02-regles-metier.md#rg-not-11) | TODO-4.58 |
@@ -219,3 +219,6 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 | TODO-5.94 | « Réseau de mon téléphone » dans « Paramètres » (§ 3) | TODO-4.58 |
 | TODO-5.95 | Couche « Couverture », cache autour du départ, trous de réseau (§ 6, § 7) | TODO-4.58, TODO-4.60, TODO-5.94 |
 | TODO-6.61 | Page « couverture » et couche sur les cartes du Web (§ 5, § 7) | TODO-4.58, TODO-4.60 |
+| TODO-4.61 | Carte des trous de réseau vécus : comptage par case de 100 m, seuil, dalles (§ 7) | TODO-4.60 |
+| TODO-5.96 | Réglage « Contribuer à la carte des trous de réseau », cases sur la couche « Couverture » de l'application | TODO-4.61, TODO-5.95 |
+| TODO-6.62 | Même réglage et mêmes cases sur le Web ; politique de confidentialité | TODO-4.61, TODO-6.61 |

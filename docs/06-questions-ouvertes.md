@@ -42,11 +42,7 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 3. Données, sécurité, conformité
 
-### <a id="q-116"></a>Q-116 — Carte des trous de réseau vécus, partagée entre utilisateurs
-
-- Priorité : plus tard.
-- Question : les positions arrivées en retard montrent où le réseau a manqué ([étude, § 7](etudes/couverture-reseau.md#7-trous-de-réseau-mesurés-u4)). Réunies pour tous les utilisateurs, elles feraient une carte de la couverture vécue, utile en mer si l'Arcep n'y dit rien. Ce sont des données de position : consentement, anonymat, durée de conservation.
-- Proposition (non validée) : pas pour la première version ; seulement le tracé de chaque navigation ([RG-NAV-59](02-regles-metier.md#rg-nav-59)). Plus tard : cases d'1 km, comptées seulement à partir de 5 navigations de 3 comptes différents, sans heure ni compte, avec un réglage pour refuser d'y contribuer.
+Aucune question ouverte.
 
 ## 4. Marque et interface
 
