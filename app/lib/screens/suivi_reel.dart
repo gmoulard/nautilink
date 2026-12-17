@@ -56,7 +56,7 @@ String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
 
 /// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373, D-401), sur
 /// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (OSO) » puis
-/// « prévision de Météo-France Arome 17déc 10:25 » ; null sans vent.
+/// « Météo-France Arome 17 déc 10:25 » ; null sans vent.
 String? texteDernierVent(AppLocalizations l, Object? v) {
   if (v is! Map) return null;
   final m = Map<String, Object?>.from(v);
@@ -77,7 +77,7 @@ String? texteDernierVent(AppLocalizations l, Object? v) {
   return l.latestWind(
     vent,
     cardinal,
-    '${local.day}$mois ${fmtTime(local)}',
+    '${local.day} $mois ${fmtTime(local)}',
     modele.isEmpty ? source : '$source $modele',
   );
 }

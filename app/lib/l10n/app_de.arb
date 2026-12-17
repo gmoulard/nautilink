@@ -680,7 +680,7 @@
   "weatherFileDelete": "Löschen",
   "forecastWindGrib": "Vorhergesagter Wind (GRIB): {vitesse} Knoten aus {direction}° um {heure}",
   "forecastWavesGrib": "Vorhergesagte Wellen (GRIB): {m} m",
-  "latestWind": "{wind} ({cardinal})\nVorhersage von {source} {time}",
+  "latestWind": "{wind} ({cardinal})\n{source} {time}",
   "windAngleLabel": "Wahrer Wind",
   "windAngleStarboard": "{degres}° Steuerbord",
   "@windAngleStarboard": {"placeholders": {"degres": {"type": "String"}}},

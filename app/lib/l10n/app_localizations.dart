@@ -4089,7 +4089,7 @@ abstract class AppLocalizations {
   /// No description provided for @latestWind.
   ///
   /// In fr, this message translates to:
-  /// **'{wind} ({cardinal})\nprévision de {source} {time}'**
+  /// **'{wind} ({cardinal})\n{source} {time}'**
   String latestWind(String wind, String cardinal, String time, String source);
 
   /// Intitulé de l'angle du vent réel sur « Vitesse & cap » (RG-NAV-44).
@@ -4122,7 +4122,7 @@ abstract class AppLocalizations {
   /// **'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO'**
   String get compassPoints;
 
-  /// Mois abrégés, de janvier à décembre, séparés par des virgules, pour « 17déc 21:40 » (D-401).
+  /// Mois abrégés, de janvier à décembre, séparés par des virgules, pour « 17 déc 21:40 » (D-401).
   ///
   /// In fr, this message translates to:
   /// **'janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc'**

@@ -680,7 +680,7 @@
   "weatherFileDelete": "Eliminar",
   "forecastWindGrib": "Viento previsto (GRIB): {vitesse} nudos del {direction}° a las {heure}",
   "forecastWavesGrib": "Olas previstas (GRIB): {m} m",
-  "latestWind": "{wind} ({cardinal})\nprevisión de {source} {time}",
+  "latestWind": "{wind} ({cardinal})\n{source} {time}",
   "windAngleLabel": "Viento real",
   "windAngleStarboard": "{degres}° estribor",
   "@windAngleStarboard": {"placeholders": {"degres": {"type": "String"}}},

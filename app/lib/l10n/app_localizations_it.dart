@@ -2366,7 +2366,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String latestWind(String wind, String cardinal, String time, String source) {
-    return '$wind ($cardinal)\nprevisione di $source $time';
+    return '$wind ($cardinal)\n$source $time';
   }
 
   @override

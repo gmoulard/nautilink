@@ -15,12 +15,12 @@ void main() {
         if (modele != null) 'modele': modele,
       };
 
-  test('français : deux lignes, Arome, 17déc 21:40', () {
+  test('français : deux lignes, Arome, 17 déc 21:40', () {
     final l = lookupAppLocalizations(const Locale('fr'));
     expect(
       texteDernierVent(l, vent(modele: 'AROME')),
       'Vent 25 nœuds, rafales 34 nœuds, 123° (ESE)\n'
-      'prévision de Météo-France Arome 17déc 21:40',
+      'Météo-France Arome 17 déc 21:40',
     );
   });
 
@@ -29,7 +29,7 @@ void main() {
     expect(
       texteDernierVent(l, vent()),
       'Wind 25 knots, gusts 34 knots, 123° (ESE)\n'
-      'forecast from Météo-France 17dec 21:40',
+      'Météo-France 17 dec 21:40',
     );
   });
 

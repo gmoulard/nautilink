@@ -180,8 +180,6 @@ var textesAutres = []traduction{
 	{"Météo", "Meteo", "Meteo", "Wetter"},
 	{"Vent %d nœuds, rafales %d nœuds, %d°", "Viento %d nudos, rachas %d nudos, %d°", "Vento %d nodi, raffiche %d nodi, %d°", "Wind %d Knoten, Böen %d Knoten, %d°"},
 	{"Vent %d nœuds, %d°", "Viento %d nudos, %d°", "Vento %d nodi, %d°", "Wind %d Knoten, %d°"},
-	// Dernier vent reçu pendant la navigation, sur deux lignes (RG-NAV-56, D-401)
-	{"%s (%s)\nprévision de %s %s", "%s (%s)\nprevisión de %s %s", "%s (%s)\nprevisione di %s %s", "%s (%s)\nVorhersage von %s %s"},
 	// Positions de la navigation en cours (D-400)
 	{"Envois position", "Posición enviada", "Posizione inviata", "Position gesendet"},
 	{"prochain", "siguiente", "prossima", "nächste"},
@@ -192,8 +190,7 @@ var textesAutres = []traduction{
 func init() {
 	anglais["Langue invalide : fr, en, es, it ou de."] = "Invalid language: fr, en, es, it or de."
 	for fr, en := range map[string]string{
-		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°",
-		"%s (%s)\nprévision de %s %s": "%s (%s)\nforecast from %s %s"} {
+		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°"} {
 		anglais[fr] = en
 	}
 }

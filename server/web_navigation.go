@@ -424,7 +424,7 @@ func pointsCardinaux(l string) []string {
 	return strings.Split("N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO", ",")
 }
 
-// moisCourts : mois abrégés dans la langue [l], pour « 17déc 21:40 »
+// moisCourts : mois abrégés dans la langue [l], pour « 17 déc 21:40 »
 // (mêmes textes que monthsShort de l'application mobile, D-401).
 func moisCourts(l string) []string {
 	switch l {
@@ -440,7 +440,7 @@ func moisCourts(l string) []string {
 	return strings.Split("janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc", ",")
 }
 
-// jourMoisHeure : « 17déc 21:40 » à l'heure du téléphone du navigateur ;
+// jourMoisHeure : « 17 déc 21:40 » à l'heure du téléphone du navigateur ;
 // sans fuseau connu, en UTC avec la mention (RG-PRM-07, D-401).
 func jourMoisHeure(l string, t time.Time, decalage *int) string {
 	z, suffixe := time.UTC, " UTC"
@@ -448,7 +448,7 @@ func jourMoisHeure(l string, t time.Time, decalage *int) string {
 		z, suffixe = time.FixedZone("", *decalage*60), ""
 	}
 	t = t.In(z)
-	return fmt.Sprintf("%d%s %s%s", t.Day(), moisCourts(l)[t.Month()-1], t.Format("15:04"), suffixe)
+	return fmt.Sprintf("%d %s %s%s", t.Day(), moisCourts(l)[t.Month()-1], t.Format("15:04"), suffixe)
 }
 
 // nomModele : modèle de Météo-France tel qu'affiché, « Arome », « Arpège
@@ -458,8 +458,8 @@ func nomModele(m string) string {
 }
 
 // dernierVentDans : dernier vent reçu, sur deux lignes : « Vent 12 nœuds,
-// rafales 18 nœuds, 250° (OSO) » puis « prévision de Météo-France Arome
-// 17déc 10:25 » (RG-NAV-56, D-373, D-401) ; vide sans vent.
+// rafales 18 nœuds, 250° (OSO) » puis « Météo-France Arome 17 déc 10:25 »
+// (RG-NAV-56, D-373, D-401) ; vide sans vent.
 func dernierVentDans(l string, brut json.RawMessage, decalage *int) string {
 	var v ventJSON
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
@@ -481,7 +481,7 @@ func dernierVentDans(l string, brut json.RawMessage, decalage *int) string {
 	if m := nomModele(v.Modele); m != "" {
 		source += " " + m
 	}
-	return traduire(l, "%s (%s)\nprévision de %s %s", s, c, source, jourMoisHeure(l, v.HeurePrevision, decalage))
+	return s + " (" + c + ")\n" + source + " " + jourMoisHeure(l, v.HeurePrevision, decalage)
 }
 
 // ventReelAffiche : dernier vent donné à « Vitesse & cap » du Web, qui en tire
