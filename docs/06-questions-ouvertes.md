@@ -8,7 +8,22 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-Aucune question ouverte.
+### <a id="q-110"></a>Q-110 — Vent à chaque position, affiché pendant la navigation
+
+- Priorité : bloquant (à trancher avant de développer cette fonction).
+- Demande de l'utilisateur du 2026-12-17 : « Récupère le vent a chaque mise a jour de la position et affiche le durant la nav ».
+- Aujourd'hui : le vent de Météo-France (force et direction à 10 m, modèle AROME, sinon ARPEGE) n'est relevé qu'au départ et à l'arrivée ([RG-NAV-28](02-regles-metier.md#rg-nav-28)), et seulement affiché après coup ; la polaire prévoit un relevé par heure de navigation ([RG-NAV-51](02-regles-metier.md#rg-nav-51)). Une position automatique part toutes les 5 minutes ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). Un relevé du vent coûte 2 appels à Météo-France (deux composantes), davantage quand le dernier calcul n'est pas encore publié ; la prévision est horaire.
+- Points à trancher :
+  1. **Données** : force et direction du vent ; rafales en plus (autre donnée d'AROME, non relevée aujourd'hui) ?
+  2. **Où l'afficher** : écran de navigation de l'application mobile ; page de la navigation en cours de l'Application web ; pour le navigateur seul, ou aussi pour ses amis qui la suivent ; sur « Vitesse & cap » ([RG-NAV-44](02-regles-metier.md#rg-nav-44)), l'angle du vent réel par rapport à la route ?
+  3. **Journal et carte** : vent de chaque position automatique dans le journal de bord ; flèches de vent sur la carte ?
+  4. **Heure** : vent de l'heure ronde la plus proche (comme [RG-NAV-28](02-regles-metier.md#rg-nav-28) : la valeur ne change qu'à chaque heure ou en changeant de point de la grille), ou valeur calculée entre les deux heures de prévision qui entourent la position (elle change à chaque position) ?
+  5. **Hors connexion** : sans réseau, l'écran garde le dernier vent reçu avec son heure ; la position envoyée plus tard reçoit son vent à son arrivée au serveur.
+  6. **Polaire** : le vent de chaque position remplace le relevé de chaque heure de [RG-NAV-51](02-regles-metier.md#rg-nav-51) ?
+  7. **Messages** : SMS et e-mails inchangés (seule la météo du départ part aux amis, [RG-SMS-10](02-regles-metier.md#rg-sms-10), [RG-NOT-07](02-regles-metier.md#rg-not-07)) ?
+  8. **Abonnement** : pour tous, abonnés ou non (les appels à Météo-France ne sont pas des frais de plateforme, [D-367](07-decisions.md#d-367)) ?
+- Proposition (non validée) : 1. force, direction et rafales ; 2. écran de navigation de l'application et page de la navigation en cours du Web, pour le navigateur et ses amis, avec l'heure de la prévision et « Météo-France » ; angle du vent sur « Vitesse & cap » plus tard ; 3. vent dans le journal de bord à chaque position automatique, pas de flèches sur la carte ; 4. valeur calculée entre les deux heures de prévision ; 5. comme décrit ; 6. oui ; 7. inchangés ; 8. pour tous.
+- Étude à faire avant de trancher : nombre d'appels à Météo-France (2 à 4 par position, 12 positions par heure et par navigation en cours) et limites de son service ; prévisions gardées par le serveur par heure et par point de la grille pour ne pas redemander la même valeur.
 
 ## 2. Études techniques
 

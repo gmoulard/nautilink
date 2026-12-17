@@ -59,6 +59,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav et du détail d'une navigation (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89, TODO-5.90, TODO-6.57 | aucun (points tranchés le 2026-12-17, D-369 et D-370) || [~] |
 | LOT-48 | Décisions du 2026-12-17 : polaire des vitesses dans le log de nav | TODO-1.32 | aucun | [x] |
 | LOT-49 | Polaire des vitesses : serveur, Application web, application mobile | TODO-4.53, TODO-6.58, TODO-5.91 | LOT-48 (tranché le 2026-12-17, D-371) | [ ] |
+| LOT-50 | Décisions du 2026-12-17 : vent à chaque position, affiché pendant la navigation | TODO-1.33 | aucun | [!] |
+| LOT-51 | Vent à chaque position : serveur, application mobile, Application web | TODO-4.54, TODO-5.92, TODO-6.59 | LOT-50 | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -69,6 +71,10 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 Pour chaque action : critères d'acceptation communs — choix de l'utilisateur tracé en `D-nn`, règle écrite dans les règles métier, question retirée des questions ouvertes.
 
 Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-done.md).
+
+- [!] **TODO-1.33**: Demande du 2026-12-17 (conversation) : vent relevé à chaque position et affiché pendant la navigation ([Q-110](../06-questions-ouvertes.md#q-110)). Dépend de : aucune.
+  - Critères d'acceptation : les huit points de Q-110 tranchés (données, où, journal et carte, heure, hors connexion, polaire, messages, abonnement) ; `D-nn` ; règles écrites ; Q-110 retirée ; critères de TODO-4.54, TODO-5.92 et TODO-6.59 complétés.
+  - Bloqué par : décision de l'utilisateur. Avant : étude des appels à Météo-France (nombre par heure de navigation, limites du service, prévisions gardées par heure et par point de la grille).
 
 ## 2. Études techniques
 
@@ -284,7 +290,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Fait le 2026-12-17 (serveur 0.2.115, API 0.2.39) : routes `log.<format>` et `export.csv`, `export.yaml`, `trace.gpx` (amis compris), `trace.geojson` dans `server/exports_log.go`, PDF du log (tableau et carte des traces), `openapi.yaml`, TS-NAV-57, essai Go `TestExportsAPI` passé avec PostgreSQL. Reste : PDF du log regardé sur le serveur déployé, avec le fond de carte (dalles inaccessibles depuis le poste de développement).
 - [ ] **TODO-4.53**: Polaire des vitesses du log de nav : serveur et API ([D-371](../07-decisions.md#d-371), [RG-NAV-51](../02-regles-metier.md#rg-nav-51), [RG-NAV-52](../02-regles-metier.md#rg-nav-52)). Dépend de : TODO-1.32 (tranché).
   - Critères d'acceptation : vitesse et route du GPS acceptées avec les positions automatiques (`Position` de `docs/api/openapi.yaml`, migration) ; vitesse sur le fond calculée entre deux positions quand elles manquent ; vent de Météo-France relevé pour chaque heure de la navigation au point du bateau (`server/meteo.go`), une seule fois par heure, gardé avec la navigation ; polaire d'un bateau calculée (cases de 10°, forces 6, 8, 10, 12, 16, 20 et 25 nœuds, 90e centile, 3 points au moins, positions sans GPS, choisies sur la carte et événements masqués écartés) et donnée par l'API avec les droits du log de nav ; polaire dans le PDF du log de nav (TODO-4.52) ; essais Go avec PostgreSQL ; scénarios de RG-NAV-51 et RG-NAV-52.
+  - Si Q-110 retient le vent de chaque position pour la polaire, le relevé du vent est celui de TODO-4.54 (pas de relevé par heure en double).
   - À vérifier d'abord : nombre d'appels à Météo-France par heure de navigation et limites de son service ; jusqu'à quand les calculs d'une heure passée restent disponibles (vent des navigations déjà enregistrées). Ce qui ne peut pas être relevé est dit, sans rien inventer.
+- [ ] **TODO-4.54**: Vent de Météo-France relevé à chaque position automatique, serveur et API ([Q-110](../06-questions-ouvertes.md#q-110)). Dépend de : TODO-1.33.
+  - Critères d'acceptation (à compléter par la décision) : à chaque position automatique reçue, vent relevé au point et à l'heure de la position, gardé avec elle et donné par l'API (navigation, journal) ; prévisions gardées par heure et par point de la grille, un seul appel pour la même valeur ; position arrivée en retard : vent relevé à son arrivée ; Météo-France sans réponse : position gardée sans vent, sans blocage ; `docs/api/openapi.yaml` à jour ; essais Go avec PostgreSQL (faux service Météo-France) ; scénarios.
 
 ## 5. Étape 2 — Android
 
@@ -598,6 +607,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Fait le 2026-12-17 (application 0.6.25) : « Export : CSV PDF GPX YAML » sous les informations de `DetailNavigationScreen`, navigation terminée seulement, avec `app/lib/reel/exports.dart` (TODO-5.89), textes déjà dans les cinq langues, TS-NAV-59, essai `test/exports_test.dart` écrit. Reste : flutter analyze et flutter test (Flutter absent du poste), constat sur Android et iPhone.
 - [ ] **TODO-5.91**: Polaire des vitesses dans le log de nav de l'application mobile, Android et iPhone ([D-371](../07-decisions.md#d-371), [RG-NAV-51](../02-regles-metier.md#rg-nav-51), [RG-NAV-52](../02-regles-metier.md#rg-nav-52)). Dépend de : TODO-1.32 (tranché), TODO-4.53.
   - Critères d'acceptation : vitesse et route du GPS envoyées avec chaque position automatique, aussi quand elles partent plus tard (file d'attente) ; polaire sous chaque log de nav, lue dans l'API, dessinée comme l'exemple de RG-NAV-52 (demi-cercle, vent réel en haut, cercles en nœuds, rayons des allures nommés, une courbe par force de vent avec légende), mention des limites ; noms des allures dans les cinq langues ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone, en thème de jour et de nuit.
+- [ ] **TODO-5.92**: Vent affiché pendant la navigation sur l'application mobile, Android et iPhone ([Q-110](../06-questions-ouvertes.md#q-110)). Dépend de : TODO-1.33, TODO-4.54.
+  - Critères d'acceptation (à compléter par la décision) : sur l'écran de navigation, dernier vent reçu (force en nœuds, direction en degrés et en points cardinaux, heure de la prévision, « Météo-France »), mis à jour à chaque position ; sans réseau, le dernier vent reçu avec son heure ; textes dans les cinq langues ; `flutter analyze` et `flutter test` ; constaté en mer, ou en voiture, sur un téléphone Android et sur un iPhone, en thème de jour et de nuit.
 
 ## 6. Étape 3 — Application web
 
@@ -807,6 +818,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Fait le 2026-12-17 (serveur 0.2.117) : « Exporter en GPX » après « Exporter en YAML » (`web/navigation.html`, page publique comprise), route `navigations/{id}/gpx`, même fichier que l'API ; absent pendant la navigation ; TS-WEB-09 et TS-WEB-21 à jour ; essais Go `TestExportsWeb` et `TestLienPublic` passés. Reste : page regardée sur le serveur déployé.
 - [ ] **TODO-6.58**: Polaire des vitesses dans le log de nav de l'Application web ([D-371](../07-decisions.md#d-371), [RG-NAV-51](../02-regles-metier.md#rg-nav-51), [RG-NAV-52](../02-regles-metier.md#rg-nav-52)). Dépend de : TODO-1.32 (tranché), TODO-4.53.
   - Critères d'acceptation : polaire sous chaque « Log de nav de <navigateur> sur <bateau> », dessinée par le serveur en SVG sans bibliothèque, comme l'exemple de RG-NAV-52, mention des limites ; vitesse et route envoyées avec les positions automatiques de l'Application web quand le navigateur Internet les donne ; noms des allures dans les cinq langues ; essais Go ; page regardée sur le serveur déployé en largeur ordinateur et téléphone.
+- [ ] **TODO-6.59**: Vent affiché pendant la navigation sur la page de la navigation en cours de l'Application web ([Q-110](../06-questions-ouvertes.md#q-110)). Dépend de : TODO-1.33, TODO-4.54.
+  - Critères d'acceptation (à compléter par la décision) : dernier vent reçu sur la page de la navigation en cours, mis à jour en direct avec la page (toutes les 30 secondes) ; mêmes données que l'application ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé en largeur ordinateur et téléphone.
 
 ## 7. Étape 4 — Administration
 
