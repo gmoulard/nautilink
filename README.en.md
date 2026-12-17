@@ -16,7 +16,7 @@ NautiLink is sponsored by the SRT ([srtoulon.fr](https://srtoulon.fr/)).
 - **Speed polar**: NautiLink computes the polar of each voyage and of the boat, over all its voyages: speed by true wind angle and wind strength, starboard and port tacks, in knots or % of wind, with sails and engine; “Live polar” during the voyage, even without network, and “Replay the polar” of a finished voyage, to fine-tune sail trim.
 - **Speed & heading**: live GPS speed and course, full screen, compass, speed graph and heading curve, unit of your choice, night mode.
 - **Mobile network coverage** (in preparation): from the Arcep maps and the phone's operator, coverage level in the overdue alert and the SOS e-mail, “Coverage” layer on the maps, map of network gaps actually met.
-- **Roadlink**, NautiLink's twin app for outings on land (on foot, on skates, by bike…), the new name of Fil de Route: same server, same account, same friends and same subscription; under development ([repository](https://github.com/gmoulard/fil-de-route), D-386).
+- **Roadlink**, NautiLink's twin app for outings on land (on foot, on skates, by bike…), the new name of Fil de Route: same server, same account, same friends and same subscription; under development ([repository](https://github.com/gmoulard/roadlink), D-386).
 
 This repository holds the **functional specification**, the **presentation website**, the **server** (Go) and the **mobile app** (Flutter, Android and iPhone). The specification and the documents under `docs/` are written in French; this file is the English translation of [`README.md`](README.md), which takes precedence if they differ.
 

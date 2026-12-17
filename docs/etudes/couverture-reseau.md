@@ -128,7 +128,7 @@ Opérateur inconnu : une ligne par opérateur (« Orange : limitée ; SFR : aucu
 
 - **Fin d'alerte de retard** : rien à ajouter.
 - **SOS** ([RG-SOS-17](../02-regles-metier.md#rg-sos-17)) : la couverture au point du SOS aide les amis à savoir si un appel a des chances de passer. Tranché : une ligne dans l'e-mail SOS seulement ([RG-NOT-11](../02-regles-metier.md#rg-not-11)).
-- **Roadlink** : son alerte « Aucune position de <voyageur> depuis <heure> » dit déjà que c'est fréquent dans une zone sans réseau ([règles de Roadlink](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-vei-05)) ; cette phrase reste, et le paragraphe « Réseau mobile » s'ajoute ([D-378](../07-decisions.md#d-378) : pas de phrase d'aide). Voir l'étude de Roadlink.
+- **Roadlink** : son alerte « Aucune position de <voyageur> depuis <heure> » dit déjà que c'est fréquent dans une zone sans réseau ([règles de Roadlink](https://github.com/gmoulard/roadlink/blob/main/docs/02-regles-metier.md#rg-vei-05)) ; cette phrase reste, et le paragraphe « Réseau mobile » s'ajoute ([D-378](../07-decisions.md#d-378) : pas de phrase d'aide). Voir l'étude de Roadlink.
 
 ## 5. Carte de couverture (U2)
 
@@ -186,7 +186,7 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 - **Couverture au point** : `couvertureAu(lat, lon, operateur)` → niveau Internet, niveau SMS, trimestre ; `partCouverte(lat, lon, rayon, operateur)` → pourcentage des cases couvertes dans le cercle.
 - **API** : `GET /v1/couverture?latitude=…&longitude=…&operateur=…` (application, avant le départ) ; champ `operateur` de l'appareil ; dalles `GET /couverture/{operateur}/{usage}/{z}/{x}/{y}.png`, avec un cache HTTP long (elles changent au plus chaque trimestre).
 - **Alerte de retard** : `retard.go` (`donneesRetard`, `alerteDeRetard`) ajoute le paragraphe du § 4 ; textes dans `langue_textes.go` et `langue_textes_autres.go`, en cinq langues.
-- **Roadlink** : une alerte d'une sortie reçoit les textes à terre ; une requête sans application reste une requête de NautiLink ([règles de Roadlink](https://github.com/gmoulard/fil-de-route/blob/main/docs/02-regles-metier.md#rg-app-05)).
+- **Roadlink** : une alerte d'une sortie reçoit les textes à terre ; une requête sans application reste une requête de NautiLink ([règles de Roadlink](https://github.com/gmoulard/roadlink/blob/main/docs/02-regles-metier.md#rg-app-05)).
 - **Essais** : un faux jeu de grilles (trois cases) pour vérifier niveau, pourcentage et textes, sans télécharger les données de l'Arcep.
 
 ### 8.3 Applications
