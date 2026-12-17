@@ -89,8 +89,13 @@ func TestPolaireWeb(t *testing.T) {
 			t.Errorf("navigation terminée sans %q", m)
 		}
 	}
-	if !strings.Contains(web.envoyer("GET", "/nautilink/", nil).Body.String(), `src="/nautilink/log/`+bateau+`/polaire"`) {
+	tableau := web.envoyer("GET", "/nautilink/", nil).Body.String()
+	if !strings.Contains(tableau, `src="/nautilink/log/`+bateau+`/polaire"`) {
 		t.Error("log de nav sans la polaire du bateau")
+	}
+	// « Polaire du bateau » est le dernier élément du log de nav (TODO-6.65).
+	if i, j := strings.Index(tableau, `/fichiers-meteo"`), strings.Index(tableau, `/polaire"`); i < 0 || j < i {
+		t.Error("« Polaire du bateau » n'est pas après « Fichiers météo »")
 	}
 	cadre := web.envoyer("GET", "/nautilink/log/"+bateau+"/polaire", nil)
 	if cadre.Code != 200 || cadre.Header().Get("X-Frame-Options") != "SAMEORIGIN" || !strings.Contains(cadre.Body.String(), `<svg class="polaire"`) {
