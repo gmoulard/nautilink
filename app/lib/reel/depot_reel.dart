@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:flutter/foundation.dart';
 
+import '../data.dart' show frequenceAdmise;
 import '../config.dart';
 import '../depot/depot.dart';
 import 'api.dart';
@@ -497,6 +498,10 @@ class DepotReel extends Depot {
     PositionGps? destinationPosition,
     int? personnesABord,
     List<Map<String, Object?>>? casesAmis,
+    int? frequenceSecondes,
+    bool? moteur,
+    List<String>? voilure,
+    VentSaisi? vent,
   }) async {
     final ajoutes = await conduite.changerParametres(
       bateau: bateau,
@@ -504,6 +509,10 @@ class DepotReel extends Depot {
       destinationPosition: destinationPosition,
       personnesABord: personnesABord,
       casesAmis: casesAmis,
+      frequenceSecondes: frequenceSecondes,
+      moteur: moteur,
+      voilure: voilure,
+      vent: vent,
     );
     final n = conduite.enCours;
     if (n != null && ajoutes.isNotEmpty && canalSms.disponible) {
@@ -642,7 +651,7 @@ class DepotReel extends Depot {
     final avant = _quotaReluLe;
     if (!toutDeSuite &&
         avant != null &&
-        maintenant.difference(avant).abs() < ConduiteNavigation.frequence) {
+        maintenant.difference(avant).abs() < conduite.frequence) {
       return;
     }
     _quotaReluLe = maintenant;
@@ -761,6 +770,9 @@ class DepotReel extends Depot {
         personnesSms: cases?.sms,
         derniereAutomatique: conduite.maintenant,
         rejointe: !automatiques,
+        frequenceSecondes: frequenceAdmise(
+          (detail['frequenceSecondes'] as num?)?.toInt(),
+        ),
       ),
     );
     return conduite.enCours;

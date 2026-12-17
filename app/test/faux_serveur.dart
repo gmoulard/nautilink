@@ -146,6 +146,10 @@ class FauxServeurNautiLink {
   /// Corps reçus par `PATCH /v1/navigations/{id}/parametres` (RG-NAV-42).
   final parametresRecus = <Map<String, Object?>>[];
 
+  /// Paramètres des demandes de polaire ; polaire sans aucune case.
+  final polairesDemandees = <Map<String, String>>[];
+  bool polaireVide = false;
+
   /// Navigations démarrées depuis le téléphone (identifiant → résumé).
   final demarrees = <String, Map<String, Object?>>{};
 
@@ -417,11 +421,33 @@ class FauxServeurNautiLink {
       }
       return reponse(204);
     }
+    // Polaire des vitesses (RG-NAV-52, D-372) : questions reçues gardées.
+    if (r.method == 'GET' &&
+        RegExp(r'^/v1/(bateaux|navigations)/[^/]+/polaire$').hasMatch(chemin)) {
+      polairesDemandees.add(r.url.queryParameters);
+      final pourcentage = r.url.queryParameters['unite'] == 'pourcentage';
+      List<double?> cases(double k) => [
+        for (var i = 0; i < 18; i++)
+          i < 3 ? null : (pourcentage ? 60 + i * k : 3 + i * k / 10),
+      ];
+      return reponse(200, {
+        'unite': pourcentage ? 'pourcentage' : 'noeuds',
+        'forces': r.url.queryParameters['forces'] ?? 'classiques',
+        'points': polaireVide ? 0 : 42,
+        'voilures': ['GV', 'Génois'],
+        'courbes': polaireVide
+            ? []
+            : [
+                {'forceNoeuds': 8, 'tribord': cases(1), 'babord': cases(1.2)},
+                {'forceNoeuds': 12, 'tribord': cases(2), 'babord': cases(2)},
+              ],
+      });
+    }
     // Exports du log de nav et d'une navigation (RG-NAV-48, RG-NAV-50).
     if (r.method == 'GET' &&
         RegExp(
-          r'^/v1/(bateaux/[^/]+/log\.\w+|'
-          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx))$',
+          r'^/v1/(bateaux/[^/]+/(log\.\w+|polaire\.pol)|'
+          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol))$',
         ).hasMatch(chemin)) {
       return http.Response.bytes(
         utf8.encode('fichier $chemin'),

@@ -1369,7 +1369,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smsResultOff => 'SMS: turned off for this kind of message';
 
   @override
-  String get smsResultNoRecipient => 'SMS: no ticked friend with a phone number';
+  String get smsResultNoRecipient =>
+      'SMS: no ticked friend with a phone number';
 
   @override
   String get smsResultNoPermission =>
@@ -2114,4 +2115,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get limitEmailsSms => 'Text messages still go out.';
+
+  @override
+  String frequencySeconds(int count) {
+    return '$count seconds';
+  }
+
+  @override
+  String get positionFrequency => 'Position frequency';
+
+  @override
+  String get positionFrequencyHelp =>
+      'The closer the positions, the more precise the speed polar, but the more the phone battery is used.';
+
+  @override
+  String get engine => 'Engine';
+
+  @override
+  String engineState(String state) {
+    return 'Engine: $state';
+  }
+
+  @override
+  String get engineOn => 'on';
+
+  @override
+  String get engineOff => 'off';
+
+  @override
+  String get sails => 'Sails';
+
+  @override
+  String sailsState(String sails) {
+    return 'Sails: $sails';
+  }
+
+  @override
+  String get noSail => 'no sail';
+
+  @override
+  String get otherSail => 'Other sail';
+
+  @override
+  String get noSailsInSheet =>
+      'Add the boat\'s sails to its details to tick them here.';
+
+  @override
+  String get saveSails => 'Save the sails';
+
+  @override
+  String get wind => 'Wind';
+
+  @override
+  String windState(String wind) {
+    return 'Wind: $wind';
+  }
+
+  @override
+  String windValue(String speed, String direction) {
+    return '$speed knots from $direction°';
+  }
+
+  @override
+  String get windForecast => 'Météo-France';
+
+  @override
+  String get windHelp =>
+      'True wind seen on board. It replaces the Météo-France wind for the polar for one hour.';
+
+  @override
+  String get windSpeedKnots => 'Strength (knots)';
+
+  @override
+  String get windFrom => 'From (degrees)';
+
+  @override
+  String get saveWind => 'Save the wind';
+
+  @override
+  String get windInvalid =>
+      'Invalid wind: strength from 0 to 100 knots, direction from 0 to 359 degrees.';
+
+  @override
+  String get boatSails => 'Sails (one per line)';
+
+  @override
+  String get boatSailsHelp =>
+      'They are used by the “Sails” button during the trip and by the speed polar.';
+
+  @override
+  String get boatPolar => 'Boat polar';
+
+  @override
+  String get voyagePolar => 'Polar of the trip';
+
+  @override
+  String get polarKnots => 'Knots';
+
+  @override
+  String get polarPercent => '% of wind';
+
+  @override
+  String get polarClassicForces => 'Usual strengths';
+
+  @override
+  String get polarVoyageForces => 'Strengths of the trip';
+
+  @override
+  String get polarAllSails => 'All sails';
+
+  @override
+  String polarNote(int count) {
+    return 'Polar made with the wind forecast by Météo-France, except wind entered with “Wind”, and with the speed over ground: the current counts; times under engine are left out. $count points.';
+  }
+
+  @override
+  String get polarEmpty => 'Not enough points yet for the polar.';
+
+  @override
+  String get polarUnavailable =>
+      'Polar unavailable for now: check the connection.';
+
+  @override
+  String get polarTrueWind => 'True wind';
+
+  @override
+  String get polarStarboard => 'Starboard tack';
+
+  @override
+  String get polarPort => 'Port tack';
+
+  @override
+  String get polarKnotsShort => 'kn';
+
+  @override
+  String get pointCloseHauledTight => 'Close-hauled';
+
+  @override
+  String get pointCloseHauled => 'Close-hauled';
+
+  @override
+  String get pointCloseReach => 'Close reach';
+
+  @override
+  String get pointBeamReachOpen => 'Beam reach';
+
+  @override
+  String get pointBeam => 'Beam';
+
+  @override
+  String get pointBroadReach => 'Broad reach';
+
+  @override
+  String get pointRunning => 'Running';
+
+  @override
+  String get exportPolar => 'Polar';
 }

@@ -455,9 +455,10 @@ void main() {
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
-      // Plus de case « Alerte seulement » (D-298) ni de fréquence (D-342).
+      // Plus de case « Alerte seulement » (D-298) ; fréquence des positions
+      // réglable, inchangée : pas envoyée (RG-NAV-42, D-372).
       expect(find.byKey(const Key('params-only-c1')), findsNothing);
-      expect(find.text('Fréquence d\'envoi automatique'), findsNothing);
+      expect(find.byKey(const Key('params-frequency')), findsOneWidget);
       await reveal(tester, find.byKey(const Key('params-save')));
       await tester.tap(find.byKey(const Key('params-save')));
       await attendre(tester);
@@ -469,6 +470,7 @@ void main() {
       );
       final c = serveur.parametresRecus.single;
       expect(c.containsKey('frequenceMinutes'), isFalse);
+      expect(c.containsKey('frequenceSecondes'), isFalse);
       expect(c.containsKey('personnesABord'), isFalse); // inchangé
       final cases = (c['casesAmis'] as List).cast<Map>();
       expect(cases.single['alerteSeulement'], isTrue);

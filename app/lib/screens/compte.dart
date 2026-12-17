@@ -875,6 +875,33 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
       ],
+      // Fréquence des positions par défaut de la vraie application
+      // (RG-PRM-10, D-372).
+      if (!demo) ...[
+        DropdownButtonFormField<int>(
+          key: ValueKey('frequence-secondes-${p.frequenceSecondes}'),
+          isExpanded: true,
+          initialValue: frequenceAdmise(p.frequenceSecondes),
+          decoration: InputDecoration(
+            labelText: l.positionFrequency,
+            helperText: l.positionFrequencyHelp,
+            helperMaxLines: 3,
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            for (final f in frequencesSecondes)
+              DropdownMenuItem(
+                value: f,
+                child: Text(libelleFrequenceSecondes(l, f)),
+              ),
+          ],
+          onChanged: (v) {
+            if (v == null) return;
+            depot.modifierParametres({'frequenceSecondes': v});
+          },
+        ),
+        const SizedBox(height: 16),
+      ],
       // iPhone : SMS préremplis, sans positions automatiques ni MMS
       // (RG-IOS-10, D-303).
       if (!demo && _plateforme(depot) == 'ios')

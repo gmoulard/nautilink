@@ -44,7 +44,25 @@ void main() {
   }
 
   Future<void> toucher(WidgetTester tester, Key cle) async {
-    await reveal(tester, find.byKey(cle));
+    // La liste du détail, déplacée sans glisser : la carte, au centre,
+    // garde les gestes pour elle.
+    final detail = find.byKey(const Key('detail'));
+    if (detail.hitTestable().evaluate().isNotEmpty) {
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: detail, matching: find.byType(Scrollable)).first,
+          )
+          .position;
+      while (find.byKey(cle).evaluate().isEmpty &&
+          position.pixels < position.maxScrollExtent) {
+        position.jumpTo(position.pixels + 200);
+        await tester.pump();
+      }
+      await tester.ensureVisible(find.byKey(cle));
+      await tester.pumpAndSettle();
+    } else {
+      await reveal(tester, find.byKey(cle));
+    }
     await tester.tap(find.byKey(cle));
     await tester.pumpAndSettle();
   }

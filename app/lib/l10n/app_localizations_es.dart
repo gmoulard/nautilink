@@ -2124,4 +2124,160 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get limitEmailsSms => 'Los SMS siguen saliendo.';
+
+  @override
+  String frequencySeconds(int count) {
+    return '$count segundos';
+  }
+
+  @override
+  String get positionFrequency => 'Frecuencia de las posiciones';
+
+  @override
+  String get positionFrequencyHelp =>
+      'Cuanto más cercanas son las posiciones, más precisa es la polar de velocidades, pero más se gasta la batería del teléfono.';
+
+  @override
+  String get engine => 'Motor';
+
+  @override
+  String engineState(String state) {
+    return 'Motor: $state';
+  }
+
+  @override
+  String get engineOn => 'en marcha';
+
+  @override
+  String get engineOff => 'parado';
+
+  @override
+  String get sails => 'Velamen';
+
+  @override
+  String sailsState(String sails) {
+    return 'Velamen: $sails';
+  }
+
+  @override
+  String get noSail => 'ninguna vela';
+
+  @override
+  String get otherSail => 'Otra vela';
+
+  @override
+  String get noSailsInSheet =>
+      'Añada las velas del barco a su ficha para marcarlas aquí.';
+
+  @override
+  String get saveSails => 'Guardar el velamen';
+
+  @override
+  String get wind => 'Viento';
+
+  @override
+  String windState(String wind) {
+    return 'Viento: $wind';
+  }
+
+  @override
+  String windValue(String speed, String direction) {
+    return '$speed nudos del $direction°';
+  }
+
+  @override
+  String get windForecast => 'Météo-France';
+
+  @override
+  String get windHelp =>
+      'Viento real observado a bordo. Sustituye al de Météo-France para la polar durante una hora.';
+
+  @override
+  String get windSpeedKnots => 'Fuerza (nudos)';
+
+  @override
+  String get windFrom => 'Viene del (grados)';
+
+  @override
+  String get saveWind => 'Guardar el viento';
+
+  @override
+  String get windInvalid =>
+      'Viento no válido: fuerza de 0 a 100 nudos, dirección de 0 a 359 grados.';
+
+  @override
+  String get boatSails => 'Velas (una por línea)';
+
+  @override
+  String get boatSailsHelp =>
+      'Sirven para el botón «Velamen» durante la navegación y para la polar de velocidades.';
+
+  @override
+  String get boatPolar => 'Polar del barco';
+
+  @override
+  String get voyagePolar => 'Polar de la navegación';
+
+  @override
+  String get polarKnots => 'Nudos';
+
+  @override
+  String get polarPercent => '% del viento';
+
+  @override
+  String get polarClassicForces => 'Fuerzas habituales';
+
+  @override
+  String get polarVoyageForces => 'Fuerzas de la navegación';
+
+  @override
+  String get polarAllSails => 'Todos los velámenes';
+
+  @override
+  String polarNote(int count) {
+    return 'Polar hecha con el viento previsto por Météo-France, salvo el viento introducido con «Viento», y con la velocidad sobre el fondo: la corriente cuenta; los momentos a motor se descartan. $count puntos.';
+  }
+
+  @override
+  String get polarEmpty => 'Aún no hay suficientes puntos para la polar.';
+
+  @override
+  String get polarUnavailable =>
+      'Polar no disponible por ahora: compruebe la conexión.';
+
+  @override
+  String get polarTrueWind => 'Viento real';
+
+  @override
+  String get polarStarboard => 'Amura de estribor';
+
+  @override
+  String get polarPort => 'Amura de babor';
+
+  @override
+  String get polarKnotsShort => 'nd';
+
+  @override
+  String get pointCloseHauledTight => 'Ceñida';
+
+  @override
+  String get pointCloseHauled => 'Ceñida';
+
+  @override
+  String get pointCloseReach => 'Descuartelar';
+
+  @override
+  String get pointBeamReachOpen => 'Través abierto';
+
+  @override
+  String get pointBeam => 'Través';
+
+  @override
+  String get pointBroadReach => 'Largo';
+
+  @override
+  String get pointRunning => 'Empopada';
+
+  @override
+  String get exportPolar => 'Polar';
 }

@@ -20,6 +20,7 @@ import 'memo.dart';
 import 'navigation.dart';
 import 'navigation_reel.dart';
 import 'suivi_reel.dart';
+import 'polaire.dart';
 
 /// Écran d'accueil de l'application mobile (cahier des charges §5.2).
 class HomeScreen extends StatelessWidget {
@@ -626,6 +627,28 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
             ),
             if (ouvert)
               for (final n in navigations) ligne(n),
+            // « Polaire du bateau » sous son log de nav (RG-NAV-52, D-372).
+            if (ouvert &&
+                depot is DepotReel &&
+                navigations.first.bateauId != null &&
+                navigations.any((n) => !n.enCours))
+              // Repliée, comme sur l'Application web ; lue à l'ouverture.
+              ExpansionTile(
+                key: Key('polaire-$cle'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                leading: Icon(Icons.sailing, color: couleurIcone(context)),
+                title: Text(l.boatPolar),
+                children: [
+                  PolaireVitesses(
+                    depot: depot,
+                    chemin:
+                        '/v1/bateaux/${navigations.first.bateauId}/polaire',
+                  ),
+                ],
+              ),
           ];
         }(),
     ];

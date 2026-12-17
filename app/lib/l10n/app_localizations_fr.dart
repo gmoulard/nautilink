@@ -2122,4 +2122,160 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get limitEmailsSms => 'Les SMS partent toujours.';
+
+  @override
+  String frequencySeconds(int count) {
+    return '$count secondes';
+  }
+
+  @override
+  String get positionFrequency => 'Fréquence des positions';
+
+  @override
+  String get positionFrequencyHelp =>
+      'Plus les positions sont rapprochées, plus la polaire des vitesses est précise, mais plus la batterie du téléphone s\'use.';
+
+  @override
+  String get engine => 'Moteur';
+
+  @override
+  String engineState(String state) {
+    return 'Moteur : $state';
+  }
+
+  @override
+  String get engineOn => 'marche';
+
+  @override
+  String get engineOff => 'arrêt';
+
+  @override
+  String get sails => 'Voilure';
+
+  @override
+  String sailsState(String sails) {
+    return 'Voilure : $sails';
+  }
+
+  @override
+  String get noSail => 'aucune voile';
+
+  @override
+  String get otherSail => 'Autre voile';
+
+  @override
+  String get noSailsInSheet =>
+      'Ajoutez les voiles du bateau à sa fiche pour les cocher ici.';
+
+  @override
+  String get saveSails => 'Enregistrer la voilure';
+
+  @override
+  String get wind => 'Vent';
+
+  @override
+  String windState(String wind) {
+    return 'Vent : $wind';
+  }
+
+  @override
+  String windValue(String speed, String direction) {
+    return '$speed nœuds du $direction°';
+  }
+
+  @override
+  String get windForecast => 'Météo-France';
+
+  @override
+  String get windHelp =>
+      'Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure.';
+
+  @override
+  String get windSpeedKnots => 'Force (nœuds)';
+
+  @override
+  String get windFrom => 'Vient du (degrés)';
+
+  @override
+  String get saveWind => 'Enregistrer le vent';
+
+  @override
+  String get windInvalid =>
+      'Vent invalide : force de 0 à 100 nœuds, direction de 0 à 359 degrés.';
+
+  @override
+  String get boatSails => 'Voiles (une par ligne)';
+
+  @override
+  String get boatSailsHelp =>
+      'Elles servent au bouton « Voilure » pendant la navigation et à la polaire des vitesses.';
+
+  @override
+  String get boatPolar => 'Polaire du bateau';
+
+  @override
+  String get voyagePolar => 'Polaire de la navigation';
+
+  @override
+  String get polarKnots => 'Nœuds';
+
+  @override
+  String get polarPercent => '% du vent';
+
+  @override
+  String get polarClassicForces => 'Forces classiques';
+
+  @override
+  String get polarVoyageForces => 'Forces de la navigation';
+
+  @override
+  String get polarAllSails => 'Toutes les voilures';
+
+  @override
+  String polarNote(int count) {
+    return 'Polaire faite avec le vent prévu par Météo-France, sauf vent saisi avec « Vent », et avec la vitesse sur le fond : le courant compte ; les moments au moteur sont écartés. $count points.';
+  }
+
+  @override
+  String get polarEmpty => 'Pas encore assez de points pour la polaire.';
+
+  @override
+  String get polarUnavailable =>
+      'Polaire indisponible pour l\'instant : vérifiez la connexion.';
+
+  @override
+  String get polarTrueWind => 'Vent réel';
+
+  @override
+  String get polarStarboard => 'Tribord amures';
+
+  @override
+  String get polarPort => 'Bâbord amures';
+
+  @override
+  String get polarKnotsShort => 'nds';
+
+  @override
+  String get pointCloseHauledTight => 'Près serré';
+
+  @override
+  String get pointCloseHauled => 'Près';
+
+  @override
+  String get pointCloseReach => 'Bon plein';
+
+  @override
+  String get pointBeamReachOpen => 'Petit largue';
+
+  @override
+  String get pointBeam => 'Vent de travers';
+
+  @override
+  String get pointBroadReach => 'Grand largue';
+
+  @override
+  String get pointRunning => 'Vent arrière';
+
+  @override
+  String get exportPolar => 'Polaire';
 }

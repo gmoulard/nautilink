@@ -24,16 +24,25 @@ class PositionGps {
     required this.longitude,
     required this.heureAcquisition,
     this.precisionMetres,
+    this.vitesseNoeuds,
+    this.routeDegres,
   });
   final double latitude;
   final double longitude;
   final DateTime heureAcquisition;
   final double? precisionMetres;
 
+  /// Vitesse et route sur le fond données par le GPS, absentes sinon
+  /// (RG-NAV-51, D-372) : données de la polaire des vitesses.
+  final double? vitesseNoeuds;
+  final double? routeDegres;
+
   Map<String, Object?> versJson() => {
     'latitude': latitude,
     'longitude': longitude,
     if (precisionMetres != null) 'precisionMetres': precisionMetres,
+    if (vitesseNoeuds != null) 'vitesseNoeuds': vitesseNoeuds,
+    if (routeDegres != null) 'routeDegres': routeDegres,
     'heureAcquisition': heureRfc3339(heureAcquisition),
   };
 
@@ -47,6 +56,8 @@ class PositionGps {
       longitude: lo.toDouble(),
       heureAcquisition: h,
       precisionMetres: (j['precisionMetres'] as num?)?.toDouble(),
+      vitesseNoeuds: (j['vitesseNoeuds'] as num?)?.toDouble(),
+      routeDegres: (j['routeDegres'] as num?)?.toDouble(),
     );
   }
 }
@@ -170,6 +181,7 @@ class BateauNl {
     this.vitesseNoeuds,
     this.tirantEauMetres,
     this.aUnePhoto = false,
+    this.voiles = const [],
   });
   final String id;
   final String nom;
@@ -192,6 +204,9 @@ class BateauNl {
 
   /// Photo posée sur la fiche (`GET /v1/bateaux/{id}/photo`).
   final bool aUnePhoto;
+
+  /// Voiles du bateau (RG-BAT-01, D-372), proposées par « Voilure ».
+  final List<String> voiles;
 
   static BateauNl? depuisJson(Object? j) {
     if (j is! Map || j['id'] is! String) return null;
@@ -217,6 +232,10 @@ class BateauNl {
       vitesseNoeuds: (j['vitesseNoeuds'] as num?)?.toDouble(),
       tirantEauMetres: (j['tirantEauMetres'] as num?)?.toDouble(),
       aUnePhoto: j['aUnePhoto'] == true,
+      voiles: [
+        for (final v in (j['voiles'] as List?) ?? const [])
+          if (v is String) v,
+      ],
     );
   }
 
@@ -234,6 +253,7 @@ class BateauNl {
     'capaciteCarburantLitres': ?capaciteCarburantLitres,
     'vitesseNoeuds': ?vitesseNoeuds,
     'tirantEauMetres': ?tirantEauMetres,
+    if (voiles.isNotEmpty) 'voiles': voiles,
   };
 }
 
@@ -402,6 +422,7 @@ class ParametresGeneraux {
     required this.smsParType,
     required this.photoEnMms,
     required this.frequenceParDefaut,
+    this.frequenceSecondes = 300,
   });
   final bool smsActifs;
 
@@ -410,6 +431,10 @@ class ParametresGeneraux {
   final Map<String, bool> smsParType;
   final bool photoEnMms;
   final int frequenceParDefaut;
+
+  /// Fréquence des positions automatiques par défaut, en secondes : 30, 60,
+  /// 120 ou 300 (RG-PRM-10, D-372).
+  final int frequenceSecondes;
 
   static ParametresGeneraux? depuisJson(Object? j) {
     if (j is! Map) return null;
@@ -425,6 +450,10 @@ class ParametresGeneraux {
       smsParType: types,
       photoEnMms: j['photoEnMms'] == true,
       frequenceParDefaut: (j['frequenceParDefaut'] as num?)?.toInt() ?? 30,
+      frequenceSecondes: switch ((j['frequenceSecondes'] as num?)?.toInt()) {
+        final s? when const [30, 60, 120, 300].contains(s) => s,
+        _ => 300,
+      },
     );
   }
 
@@ -433,6 +462,7 @@ class ParametresGeneraux {
     'smsParType': smsParType,
     'photoEnMms': photoEnMms,
     'frequenceParDefaut': frequenceParDefaut,
+    'frequenceSecondes': frequenceSecondes,
   };
 }
 
