@@ -2422,6 +2422,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Abdeckung';
 
   @override
+  String get coveragePointNone =>
+      'Keine Abdeckungskarte für diesen Punkt.';
+
+  @override
+  String get coverageLevelNone =>
+      'keine';
+
+  @override
+  String get coverageUseInternet =>
+      'Internet';
+
+  @override
+  String get coverageUseSms =>
+      'Anrufe und SMS';
+
+  @override
   String get coverageHide =>
       'Abdeckung ausblenden';
 

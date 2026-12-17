@@ -364,6 +364,39 @@ class _CarteSuiviState extends State<CarteSuivi> {
     return d is DepotReel ? d : null;
   }
 
+  LatLng? _choisi;
+  List<(String, String, String)>? _reseaux;
+  bool _erreurPoint = false;
+  int _demande = 0;
+
+  /// Un toucher pose un point : coordonnées et couverture de chaque réseau
+  /// disponible à cet endroit.
+  Future<void> _poser(LatLng q) async {
+    final n = ++_demande;
+    setState(() {
+      _choisi = q;
+      _reseaux = null;
+      _erreurPoint = false;
+    });
+    final depot = _depot();
+    if (depot == null) return;
+    try {
+      final r = await depot.couvertureAuPoint(q.latitude, q.longitude);
+      if (!mounted || n != _demande) return;
+      setState(() => _reseaux = r);
+    } catch (_) {
+      if (!mounted || n != _demande) return;
+      setState(() => _erreurPoint = true);
+    }
+  }
+
+  String _niveau(AppLocalizations l, String n) => switch (n) {
+    'tres_bonne' => l.coverageVeryGood,
+    'bonne' => l.coverageGood,
+    'limitee' => l.coverageLimited,
+    _ => l.coverageLevelNone,
+  };
+
   void _basculer() {
     setState(() => couche = !couche);
     final p = widget.trace.lastOrNull;
@@ -420,6 +453,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
             maxZoom: 14,
           ),
           backgroundColor: const Color(0xFFDCEFF8),
+          onTap: (_, q) => _poser(q),
         ),
         children: [
           if (SeaMap.tilesEnabled) ...[
@@ -490,6 +524,18 @@ class _CarteSuiviState extends State<CarteSuivi> {
                   anneau: true,
                 ),
               ),
+              if (_choisi != null)
+                Marker(
+                  point: _choisi!,
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.topCenter,
+                  child: const Icon(
+                    Icons.place,
+                    color: NlColors.alert,
+                    size: 40,
+                  ),
+                ),
             ],
           ),
           if (couche || retards.isNotEmpty)
@@ -507,6 +553,50 @@ class _CarteSuiviState extends State<CarteSuivi> {
               ),
             ),
           const MentionCarte(),
+          if (_choisi != null)
+            Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 230),
+                  child: Card(
+                    key: const Key('point-info'),
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: DefaultTextStyle.merge(
+                        style: const TextStyle(fontSize: 11),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${_choisi!.latitude.toStringAsFixed(5)}, '
+                              '${_choisi!.longitude.toStringAsFixed(5)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (_erreurPoint)
+                              Text(l.coveragePointNone)
+                            else if (_reseaux != null && _reseaux!.isEmpty)
+                              Text(l.coveragePointNone)
+                            else
+                              for (final o in _reseaux ?? const [])
+                                Text(
+                                  '${o.$1} — ${l.coverageUseInternet} : '
+                                  '${_niveau(l, o.$2)} · '
+                                  '${l.coverageUseSms} : ${_niveau(l, o.$3)}',
+                                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (depot != null)
             Align(
               alignment: Alignment.topRight,

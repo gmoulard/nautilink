@@ -1172,6 +1172,33 @@ class DepotReel extends Depot {
     }
   }
 
+  /// Couverture de chaque réseau disponible au point (`GET /v1/couverture/point`,
+  /// ) : (nom, niveau Internet, niveau appels et SMS) ; niveaux
+  /// `aucune`, `limitee`, `bonne`, `tres_bonne`. Lève [HorsConnexion] ou
+  /// [ErreurApi].
+  Future<List<(String, String, String)>> couvertureAuPoint(
+    double latitude,
+    double longitude,
+  ) async {
+    final r = await api.appelObjet(
+      'GET',
+      '/v1/couverture/point',
+      parametres: {
+        'latitude': latitude.toStringAsFixed(5),
+        'longitude': longitude.toStringAsFixed(5),
+      },
+    );
+    return [
+      for (final o in (r['reseaux'] as List?) ?? const [])
+        if (o is Map)
+          (
+            '${o['nom']}',
+            '${o['internet']}',
+            '${o['appelsSms']}',
+          ),
+    ];
+  }
+
   /// Contacts relus avec le curseur `depuis`, qui ne rend que les changements (RG-CTC-03).
   Future<void> _actualiserContacts(DateTime maintenant) async {
     final curseur =

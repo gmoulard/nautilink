@@ -305,7 +305,7 @@ func (a *app) routesCouverture(mux *http.ServeMux, v, racine string) {
 		return nil
 	}))
 	// Couverture de chaque réseau disponible au point (carte publique, clic).
-	mux.HandleFunc("GET "+racine+"/couverture/point", func(w http.ResponseWriter, r *http.Request) {
+	pointCouverture := func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		lat, e1 := strconv.ParseFloat(q.Get("latitude"), 64)
 		lon, e2 := strconv.ParseFloat(q.Get("longitude"), 64)
@@ -336,7 +336,12 @@ func (a *app) routesCouverture(mux *http.ServeMux, v, racine string) {
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		ecrireJSON(w, http.StatusOK, out)
-	})
+	}
+	mux.HandleFunc("GET "+racine+"/couverture/point", pointCouverture)
+	mux.HandleFunc("GET "+v+"/couverture/point", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		pointCouverture(w, r)
+		return nil
+	}))
 	// Dalles PNG préparées (lecture publique : cartes, e-mails), cache long.
 	mux.HandleFunc("GET "+racine+"/couverture/{operateur}/{usage}/{z}/{x}/{y}", func(w http.ResponseWriter, r *http.Request) {
 		if a.cfg.Couverture == "" {

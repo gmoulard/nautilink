@@ -4170,6 +4170,30 @@ abstract class AppLocalizations {
   /// **'Couverture'**
   String get coverageButton;
 
+  /// No description provided for @coveragePointNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune carte de couverture pour ce point.'**
+  String get coveragePointNone;
+
+  /// No description provided for @coverageLevelNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'aucune'**
+  String get coverageLevelNone;
+
+  /// No description provided for @coverageUseInternet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Internet'**
+  String get coverageUseInternet;
+
+  /// No description provided for @coverageUseSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appels et SMS'**
+  String get coverageUseSms;
+
   /// No description provided for @coverageHide.
   ///
   /// In fr, this message translates to:
