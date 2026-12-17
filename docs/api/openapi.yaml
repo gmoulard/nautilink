@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.43
+  version: 0.2.44
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2800,6 +2800,7 @@ components:
         origine: {type: string, enum: [android, ios, web]}
         masque: {type: boolean, readOnly: true, description: Hors de la plage modifiée (RG-NAV-22).}
         recuLe: {type: string, format: date-time, readOnly: true}
+        enRetard: {type: boolean, readOnly: true, description: 'Vrai pour un événement avec position reçu par le serveur plus de 10 minutes après son acquisition (RG-NAV-59) ; absent sinon. Ajouté par l''API 0.2.128.'}
         alerteSosId: {type: [string, 'null'], format: uuid}
         etat:
           type: object

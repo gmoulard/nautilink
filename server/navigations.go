@@ -106,7 +106,10 @@ type evenementJSON struct {
 	Origine          string        `json:"origine,omitempty"`
 	Masque           bool          `json:"masque"`
 	RecuLe           time.Time     `json:"recuLe"`
-	AlerteSosID      *string       `json:"alerteSosId"`
+	// EnRetard : position reçue plus de 10 minutes après son acquisition
+	// (RG-NAV-59), pour dessiner les trous de réseau ; écrit par le serveur.
+	EnRetard    bool    `json:"enRetard,omitempty"`
+	AlerteSosID *string `json:"alerteSosId"`
 	// Etat : « Moteur », « Voilure » ou « Vent » d'un événement
 	// « parametres » (RG-NAV-53, D-372) ; écrit par le serveur.
 	Etat *etatPolaireJSON `json:"etat,omitempty"`
@@ -962,6 +965,7 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 			e.Position.HeureAcquisition = *hp
 		}
 	}
+	e.EnRetard = positionEnRetard(e.Position != nil, e.HeureAcquisition, e.RecuLe)
 	if ft != nil {
 		e.Fichier = &fichierJSON{TypeMedia: *ft, TailleOctets: taille, DureeSecondes: duree, Recu: recu, Efface: efface && !recu}
 	}
