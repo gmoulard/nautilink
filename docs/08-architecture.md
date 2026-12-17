@@ -99,7 +99,7 @@ Pas de relais d'hébergeur. Sur la machine Oracle ([D-362](07-decisions.md#d-362
 
 ### 3.6 Services externes appelés par le serveur
 
-- Météo marine : API de Météo-France ([D-88](07-decisions.md#d-88)) ; accès, échec et conservation : [RG-NAV-38](02-regles-metier.md#rg-nav-38) ([D-172](07-decisions.md#d-172)).
+- Météo marine : API de Météo-France ([D-88](07-decisions.md#d-88)) ; accès, échec et conservation : [RG-NAV-38](02-regles-metier.md#rg-nav-38) ([D-172](07-decisions.md#d-172)) ; réponses gardées en cache par le serveur, en base, pour ne jamais redemander la même donnée ([D-374](07-decisions.md#d-374)).
 - Couche « Épaves et obstructions » du SHOM, pas encore réalisée : [D-354](07-decisions.md#d-354).
 - Géocodage inverse (nom du lieu, RG-NAV-16, RG-JRN-10) : Nominatim (OpenStreetMap), appelé par le serveur avec un cache des noms, en respectant sa limite d'usage ([D-96](07-decisions.md#d-96)).
 
