@@ -37,7 +37,8 @@ android {
         manifestPlaceholders["appLabel"] = if (modeReel) "NautiLink" else "NautiLink démo"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Android 8.0 (API 26) au minimum (RG-AND-01, D-80), et non le 24 par défaut de Flutter.
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

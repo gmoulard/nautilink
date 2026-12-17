@@ -47,10 +47,11 @@
 <h2>{{t "Supprimer mon compte"}}</h2>
 <p>{{t "Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré."}}</p>
 <p>{{t "Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s'en vident sous 30 jours."}}</p>
-{{if .AvecMotDePasse}}
+{{if or .AvecMotDePasse .ParDefaut}}
 <form method="post" action="{{$.Base}}/compte/suppression">
-  <label for="motdepasse-suppression">{{t "Mot de passe"}}</label>
-  <input id="motdepasse-suppression" name="motdepasse" type="password" autocomplete="current-password" required>
+  {{/* Compte par défaut : confirmé sans mot de passe (RG-CPT-14, RG-CPT-25). */}}
+  {{if .AvecMotDePasse}}<label for="motdepasse-suppression">{{t "Mot de passe"}}</label>
+  <input id="motdepasse-suppression" name="motdepasse" type="password" autocomplete="current-password" required>{{end}}
   <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>{{t "Je veux supprimer mon compte et toutes ses données"}}</span></label>
   <button class="danger" type="submit">{{t "Supprimer mon compte"}}</button>
 </form>

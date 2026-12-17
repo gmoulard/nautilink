@@ -116,7 +116,7 @@ Les e-mails de NautiLink (invitations, vérification des adresses, alertes SOS) 
 
 1. **OVH** : Web Cloud → E-mails → `nautilink.org` → créer la boîte `nautilink@nautilink.org` (offre gratuite du domaine, ou payante), avec un mot de passe long, gardé dans un gestionnaire de mots de passe.
 2. **OVH, DKIM** : même page → onglet « DKIM » (ou « Sécurité ») → activer. OVH ajoute lui-même les enregistrements à la zone DNS. Le SPF (`include:mx.ovh.com`) et le DMARC sont déjà posés.
-3. **NautiLink** : Application web → « Administration » → « Réglages » → « Envoi des e-mails » : serveur `ssl0.ovh.net`, port `465`, utilisateur `nautilink@nautilink.org`, mot de passe de la boîte, expéditeur vide (= l'utilisateur) → « Vérifier et enregistrer ». Le mot de passe est vérifié avant l'enregistrement.
+3. **NautiLink** : espace administrateur (`/nautilink-admin/`, [RG-WEB-03](../02-regles-metier.md#rg-web-03), [D-404](../07-decisions.md#d-404)) → « Réglages » → « Envoi des e-mails » : serveur `ssl0.ovh.net`, port `465`, utilisateur `nautilink@nautilink.org`, mot de passe de la boîte, expéditeur vide (= l'utilisateur) → « Vérifier et enregistrer ». Le mot de passe est vérifié avant l'enregistrement.
 4. « M'envoyer un e-mail d'essai » : l'e-mail doit arriver dans la boîte de l'administrateur, pas dans les indésirables.
 
 Le réglage est gardé dans la base de NautiLink : il reste après une réinstallation qui garde les données.

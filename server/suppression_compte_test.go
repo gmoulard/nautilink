@@ -235,3 +235,36 @@ func TestSupprimerMonCompteWeb(t *testing.T) {
 		t.Fatalf("Mon compte après suppression : %d", rec.Code)
 	}
 }
+
+// TestRenduSuppressionCompteParDefaut : « Mon compte » de l'Application web
+// propose « Supprimer mon compte » à un compte par défaut, sans mot de passe
+// (RG-CPT-14, RG-CPT-25, TS-CPT-26) ; avec un mot de passe, il est demandé ;
+// un autre compte sans mot de passe (Google, Apple) est renvoyé à
+// l'application mobile.
+func TestRenduSuppressionCompteParDefaut(t *testing.T) {
+	// Seule la carte « Supprimer mon compte » compte : celle de « Protéger
+	// mon compte » a ses propres champs de mot de passe.
+	carte := func(p profilJSON) string {
+		page := rendu(t, "compte.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: p})
+		i := strings.Index(page, `id="suppression"`)
+		if i < 0 {
+			t.Fatal("carte « Supprimer mon compte » absente")
+		}
+		return page[i:]
+	}
+	const formulaire = `action="/nautilink/compte/suppression"`
+	const renvoi = "supprimez-le depuis l'application mobile"
+
+	pd := carte(profilJSON{ParDefaut: true})
+	if !strings.Contains(pd, formulaire) || !strings.Contains(pd, `name="confirmation"`) || strings.Contains(pd, `name="motdepasse"`) || strings.Contains(pd, renvoi) {
+		t.Errorf("compte par défaut : suppression sans mot de passe attendue :\n%s", pd)
+	}
+	mdp := carte(profilJSON{AvecMotDePasse: true})
+	if !strings.Contains(mdp, formulaire) || !strings.Contains(mdp, `name="confirmation"`) || !strings.Contains(mdp, `name="motdepasse"`) || strings.Contains(mdp, renvoi) {
+		t.Errorf("compte avec mot de passe : confirmation et mot de passe attendus :\n%s", mdp)
+	}
+	autre := carte(profilJSON{})
+	if strings.Contains(autre, formulaire) || !strings.Contains(autre, renvoi) {
+		t.Errorf("compte sans mot de passe (Google, Apple) : renvoi à l'application mobile attendu :\n%s", autre)
+	}
+}

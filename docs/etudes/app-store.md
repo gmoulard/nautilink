@@ -245,7 +245,7 @@ Un compte dédié, créé par vous sur le serveur de production ([D-195](../07-d
 **Contenu d'essai**
 
 - **Un bateau** : « Bateaux », « Ajouter un bateau » (nom, type ; le reste est facultatif).
-- **Une navigation terminée avec quelques positions** : connecté à ce compte sur un téléphone (Android, ou l'iPhone par TestFlight), « Démarrer navigation » avec ce bateau, envoyer deux ou trois positions (« Envoyer position ») et une note, puis « Terminer la navigation ». Sur le téléphone de cet essai, se déconnecter ensuite (ou changer de compte) pour que l'iPhone d'Apple devienne le téléphone du bateau à sa connexion. Une navigation courte garde du temps gratuit : vérifier dans « Offre et abonnement » qu'il en reste pour l'essai d'Apple.
+- **Une navigation terminée avec quelques positions** : connecté à ce compte sur un téléphone (Android, ou l'iPhone par TestFlight), « Démarrer navigation » avec ce bateau, envoyer deux ou trois positions (« Position ») et une note, puis « Terminer la navigation ». Sur le téléphone de cet essai, se déconnecter ensuite (ou changer de compte) pour que l'iPhone d'Apple devienne le téléphone du bateau à sa connexion. Une navigation courte garde du temps gratuit : vérifier dans « Offre et abonnement » qu'il en reste pour l'essai d'Apple.
 - **Un ami** : un ami avec une autre adresse que vous lisez (« Contacts », « Ajouter un contact »), invité par e-mail. Il reçoit les e-mails des navigations et des SOS que fera Apple : choisir une adresse qui ne prévient personne d'autre que vous. Pas de numéro de téléphone (l'iPhone n'envoie pas de SMS, RG-IOS-02).
 
 **Avant de soumettre** : se connecter une fois avec ce compte sur l'iPhone (build TestFlight) ; vérifier qu'aucune navigation n'est en cours sur ce compte.

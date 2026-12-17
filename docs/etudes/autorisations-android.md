@@ -49,6 +49,8 @@ Légende : **normale** = accordée à l'installation, sans boîte de dialogue ; 
 
 Version visée : Android 16 (API 36), imposée par Google Play (§ 1) ; elle n'est pas un choix.
 
+Dans le code, `minSdk` est fixé à 26 dans `app/android/app/build.gradle.kts` depuis l'application 0.6.40 ([D-410](../07-decisions.md#d-410)) ; avant, la valeur par défaut de Flutter (24) laissait installer l'application sur Android 7, contre [RG-AND-01](../02-regles-metier.md#rg-and-01) et TS-AND-01.
+
 ## 4. Parcours de demande des autorisations
 
 Principe décidé (RG-AND-02, D-80) : demander chaque autorisation **au moment où elle sert**, précédée d'un écran d'explication de NautiLink (exigé par Google Play pour les données sensibles [P5]) ; aucune demande au premier lancement ; une autorisation refusée est redemandée à chaque besoin. L'ordre ci-dessous reste une proposition non validée.

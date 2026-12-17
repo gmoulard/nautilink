@@ -24,8 +24,8 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Voilure** | Voiles envoyées à un moment de la navigation, cochées parmi celles de la fiche bateau avec « Voilure » ([RG-NAV-53](02-regles-metier.md#rg-nav-53)). |
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
 | **Position automatique** | Position acquise et transmise à la fréquence choisie, 5 minutes par défaut ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
-| **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |
-| **Position choisie sur la carte** | Position choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position (« Envoyer position », début, SOS) ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
+| **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Position »). |
+| **Position choisie sur la carte** | Position choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position (« Position », début, SOS) ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
 | **Fréquence** | Intervalle entre deux positions automatiques : 30 secondes, 1 minute, 2 minutes ou 5 minutes (par défaut), choisi dans « Paramètres » et changé pendant la navigation ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, paramètres de la navigation, ajout complémentaire ([RG-JRN-02](02-regles-metier.md#rg-jrn-02)). |
