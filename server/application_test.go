@@ -116,3 +116,49 @@ func TestTypesDeSortie(t *testing.T) {
 		t.Fatalf("type retiré puis ajouté de nouveau : %v", b)
 	}
 }
+
+// Altitude des positions (A9, TODO-4.7 de Fil de Route) : gardée et rendue
+// au journal ; impossible, elle est ignorée et la position gardée ; absente
+// des positions qui n'en ont pas (NautiLink inchangé).
+func TestAltitudePositions(t *testing.T) {
+	e := nouvelEssai(t)
+	j, bateau, tel := e.marin("alti@exemple.org", "Voyageur", "Balade")
+	t0 := time.Now().Add(-time.Hour).Truncate(time.Second)
+	id := uuid(t)
+	d := demarrage(bateau, tel, t0, 45.9, 6.8)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+id, j, d); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	altitudes := map[string]any{}
+	for i, a := range []any{1234.5, 20000.0, nil} {
+		p := position(uuid(t), t0.Add(time.Duration(i+1)*time.Minute), i+2, 45.9, 6.8)
+		if a != nil {
+			p["position"].(map[string]any)["altitudeMetres"] = a
+		}
+		if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), j, p); code != 201 {
+			t.Fatalf("position %d : %d %v", i, code, r)
+		}
+		altitudes[p["id"].(string)] = a
+	}
+	_, r := e.appel("GET", "/navigations/"+id+"/evenements", j, nil)
+	vus := 0
+	for _, x := range r["evenements"].([]any) {
+		ev := x.(map[string]any)
+		attendu, ok := altitudes[ev["id"].(string)]
+		if !ok {
+			continue
+		}
+		vus++
+		alt, present := ev["position"].(map[string]any)["altitudeMetres"]
+		switch {
+		case attendu == 1234.5 && alt != 1234.5:
+			t.Fatalf("altitude gardée : %v", ev)
+		case attendu != 1234.5 && present:
+			t.Fatalf("altitude impossible ou absente rendue : %v", ev)
+		}
+	}
+	if vus != 3 {
+		t.Fatalf("positions au journal : %d sur 3 (%v)", vus, r)
+	}
+}

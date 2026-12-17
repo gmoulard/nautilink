@@ -796,6 +796,9 @@ var migrations = []string{
 	// 54 — type de sortie de Fil de Route retiré sans perdre ses sorties
 	// (RG-TYP-06 de Fil de Route) : masqué, jamais supprimé.
 	`ALTER TABLE bateaux ADD COLUMN masque boolean NOT NULL DEFAULT false;`,
+	// 55 — altitude des positions (Fil de Route, ajout A9, TODO-4.7) ;
+	// nulle pour NautiLink et pour un GPS qui ne la donne pas.
+	`ALTER TABLE evenements ADD COLUMN altitude_metres double precision;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

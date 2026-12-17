@@ -2610,6 +2610,7 @@ components:
         routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
         choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
         vitesseMetresSeconde: {type: number, minimum: 0, deprecated: true, writeOnly: true, description: 'Vitesse en m/s envoyée par les applications 0.6.26 et 0.6.27 ; changée en nœuds dans `vitesseNoeuds` à la réception, jamais renvoyée. Préférer `vitesseNoeuds`.'}
+        altitudeMetres: {type: number, minimum: -500, maximum: 9000, description: 'Fil de Route (ajout A9) : altitude donnée par le GPS, en mètres ; absente si le GPS ne la donne pas ; une valeur impossible est ignorée, la position gardée. Le dénivelé n''est pas calculé par le serveur (source à choisir, Q-07 de Fil de Route).'}
 
     Lieu:
       type: object
