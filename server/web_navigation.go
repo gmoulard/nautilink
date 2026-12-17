@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"math"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 // Page d'une navigation (TODO-6.2, cahier des charges 6.2) : informations
@@ -68,6 +70,7 @@ type donneesNavigation struct {
 	LienPublic         string            // lien public complet, pour son navigateur ; vide sans lien
 	LienPublicFin      string            // fin de validité du lien public d'une navigation terminée
 	SmsServeur         []ligneSmsServeur // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
+	DernierVent        string            // dernier vent reçu, navigation en cours (RG-NAV-56) ; vide sans vent
 }
 
 // ligneSmsServeur : SMS envoyé par le serveur, sur la page de la
@@ -220,6 +223,9 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	if d.Corbeille {
 		d.Suppression = dateDans(l, *d.N.SupprimeeDefinitivementLe, n.decalage)
 	}
+	if d.EnCours {
+		d.DernierVent = dernierVentDans(l, d.N.DernierVent, h, n.decalage)
+	}
 	if d.L, err = a.ligneDeAvec(ctx, d.N, h, l); err != nil {
 		return d, err
 	}
@@ -371,6 +377,39 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		http.Redirect(w, r, c+"/navigations/"+r.PathValue("id")+"/modification?ok=retire", http.StatusSeeOther)
 		return nil
 	}))
+}
+
+// pointsCardinaux : rose des vents à 16 directions, de N dans le sens des
+// aiguilles d'une montre, abrégée dans la langue [l] (mêmes textes que
+// compassPoints de l'application mobile).
+func pointsCardinaux(l string) []string {
+	switch l {
+	case "en":
+		return strings.Split("N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW", ",")
+	case "de":
+		return strings.Split("N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW", ",")
+	}
+	return strings.Split("N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO", ",")
+}
+
+// dernierVentDans : « Dernier vent reçu : Vent 12 nœuds, rafales 18 nœuds,
+// 250° (OSO), prévision de 10:25 — Météo-France » (RG-NAV-56, D-373) ;
+// vide sans vent.
+func dernierVentDans(l string, brut json.RawMessage, h formatHeure, decalage *int) string {
+	var v ventJSON
+	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
+		return ""
+	}
+	f := int(math.Round(v.VitesseNoeuds))
+	var s string
+	if v.RafalesNoeuds != nil {
+		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, int(math.Round(*v.RafalesNoeuds)), v.DirectionDegres)
+	} else {
+		s = traduire(l, "Vent %d nœuds, %d°", f, v.DirectionDegres)
+	}
+	p := pointsCardinaux(l)
+	c := p[int(math.Round(float64(((v.DirectionDegres%360)+360)%360)/22.5))%16]
+	return traduire(l, "Dernier vent reçu : %s (%s), prévision de %s — %s", s, c, h(v.HeurePrevision, decalage), v.Source)
 }
 
 // meteoDans : vent d'un élément « Météo » du journal (RG-NAV-57) dans la

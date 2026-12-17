@@ -344,6 +344,7 @@
 {{end}}{{end}}
 
 {{define "navigation-journal"}}{{with .D}}
+{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{.DernierVent}}</p>{{end}}
 <section class="carte" aria-labelledby="titre-journal">
 <h2 id="titre-journal">{{t "Journal de bord"}}</h2>
 {{if .Journal}}
