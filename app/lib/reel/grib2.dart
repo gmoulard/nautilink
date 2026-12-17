@@ -109,9 +109,14 @@ int _signe(int v, int bits) {
 
 String _texte(Uint8List b, int o) => String.fromCharCodes(b, o, o + 4);
 
-/// Tous les champs des messages GRIB2 de [b].
-List<ChampGrib> lireGrib2(Uint8List b) {
+/// Champs des messages GRIB2 de [b] ; avec [garder], seuls les champs
+/// retenus (discipline, catégorie, paramètre) sont décodés.
+List<ChampGrib> lireGrib2(
+  Uint8List b, {
+  bool Function(int discipline, int categorie, int parametre)? garder,
+}) {
   final champs = <ChampGrib>[];
+  var messages = 0;
   for (var p = 0; p + 16 <= b.length;) {
     if (_texte(b, p) != 'GRIB') {
       p++;
@@ -123,11 +128,12 @@ List<ChampGrib> lireGrib2(Uint8List b) {
       throw const _Illisible('message tronqué');
     }
     champs.addAll(
-      _lireMessage(Uint8List.sublistView(b, p, p + total), b[p + 6]),
+      _lireMessage(Uint8List.sublistView(b, p, p + total), b[p + 6], garder),
     );
     p += total;
+    messages++;
   }
-  if (champs.isEmpty) throw const _Illisible('aucun message');
+  if (messages == 0) throw const _Illisible('aucun message');
   return champs;
 }
 
@@ -142,7 +148,11 @@ Duration? _pasEcheance(int u) => switch (u) {
   _ => null,
 };
 
-List<ChampGrib> _lireMessage(Uint8List m, int discipline) {
+List<ChampGrib> _lireMessage(
+  Uint8List m,
+  int discipline,
+  bool Function(int, int, int)? garder,
+) {
   final champs = <ChampGrib>[];
   ChampGrib? grille;
   var cat = 0, num = 0;
@@ -213,6 +223,7 @@ List<ChampGrib> _lireMessage(Uint8List m, int discipline) {
         }
       case 7:
         final g = grille, s5 = sec5;
+        if (garder != null && !garder(discipline, cat, num)) break;
         if (g == null || s5 == null) {
           throw const _Illisible('données sans grille');
         }
@@ -486,7 +497,12 @@ class VentFichier {
   static VentFichier lire(Uint8List b) {
     List<ChampGrib> champs;
     try {
-      champs = lireGrib2(b);
+      // Seul le vent est décodé : un fichier AROME de 57 Mo porte aussi
+      // température, pluie, rafales, etc.
+      champs = lireGrib2(
+        b,
+        garder: (d, c, n) => d == 0 && c == 2 && n >= 0 && n <= 3,
+      );
     } on _Illisible {
       throw ErreurFichierMeteo.pasGrib;
     } on RangeError {

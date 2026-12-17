@@ -53,6 +53,7 @@ Aucune question ouverte.
 
 - Priorité : lancement.
 - Question : pour le fichier météo importé ([RG-NAV-57](02-regles-metier.md#rg-nav-57), [D-377](07-decisions.md#d-377)), l'utilisateur n'a pas fixé la taille admise, la distance au point de grille, l'écart admis entre deux heures du fichier, ni le fichier retenu quand plusieurs couvrent une position. Les fichiers GRIB2 lus sont ceux en compression simple ou CCSDS (Météo-France) ; ceux en JPEG 2000 (GFS de la NOAA) ou en GRIB1 sont refusés.
+- Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; il est refusé à 20 Mo. Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
 - Proposition (non validée, appliquée en attendant) : 20 Mo au plus ; point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
 
 ## 5. Évolutions futures

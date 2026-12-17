@@ -36,8 +36,13 @@ type champGRIB struct {
 var errGRIBNonPris = errors.New("GRIB2 : forme non prise en charge")
 
 // lireGRIB2 : tous les champs des messages GRIB2 du fichier.
-func lireGRIB2(b []byte) ([]champGRIB, error) {
+func lireGRIB2(b []byte) ([]champGRIB, error) { return lireGRIB2Filtre(b, nil) }
+
+// lireGRIB2Filtre : champs du fichier ; avec garder, seuls les champs
+// retenus (discipline, catégorie, paramètre) sont décodés.
+func lireGRIB2Filtre(b []byte, garder func(discipline, cat, num int) bool) ([]champGRIB, error) {
 	var champs []champGRIB
+	messages := 0
 	for p := 0; p+16 <= len(b); {
 		if string(b[p:p+4]) != "GRIB" {
 			p++
@@ -50,20 +55,21 @@ func lireGRIB2(b []byte) ([]champGRIB, error) {
 		if total < 16 || p+total > len(b) {
 			return nil, errors.New("GRIB2 : message tronqué")
 		}
-		c, err := lireMessage(b[p:p+total], int(b[p+6]))
+		c, err := lireMessage(b[p:p+total], int(b[p+6]), garder)
 		if err != nil {
 			return nil, err
 		}
 		champs = append(champs, c...)
+		messages++
 		p += total
 	}
-	if len(champs) == 0 {
+	if messages == 0 {
 		return nil, errors.New("GRIB2 : aucun message")
 	}
 	return champs, nil
 }
 
-func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
+func lireMessage(m []byte, discipline int, garder func(int, int, int) bool) ([]champGRIB, error) {
 	var champs []champGRIB
 	var grille champGRIB
 	var cat, num int
@@ -139,6 +145,9 @@ func lireMessage(m []byte, discipline int) ([]champGRIB, error) {
 				return nil, errGRIBNonPris
 			}
 		case 7:
+			if garder != nil && !garder(discipline, cat, num) {
+				break
+			}
 			if !grilleLue || sec5 == nil {
 				return nil, errors.New("GRIB2 : données sans grille ni représentation")
 			}

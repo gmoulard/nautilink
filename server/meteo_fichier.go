@@ -44,7 +44,9 @@ func (f *ventFichier) fin() time.Time   { return f.Pas[len(f.Pas)-1].Heure }
 // 0.2.2 et 0.2.3), sinon force et direction (0.2.1 et 0.2.0), à 10 m
 // au-dessus du sol (surface 103), ou sans niveau donné.
 func lireVentFichier(b []byte) (*ventFichier, error) {
-	champs, err := lireGRIB2(b)
+	// Seul le vent est décodé : un fichier AROME de 57 Mo porte aussi
+	// température, pluie, rafales, etc.
+	champs, err := lireGRIB2Filtre(b, func(d, c, n int) bool { return d == 0 && c == 2 && n <= 3 })
 	if err != nil {
 		return nil, errMeteoGRIB
 	}

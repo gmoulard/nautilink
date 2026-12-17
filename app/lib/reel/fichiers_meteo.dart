@@ -102,6 +102,11 @@ class FichiersMeteo extends ChangeNotifier {
         .listen((e) => unawaited(_recu(e.id)));
   }
 
+  /// Lecture d'un fichier, hors du fil de l'écran (un fichier AROME de
+  /// 57 Mo prend plusieurs secondes) ; remplaçable pour les essais.
+  static Future<VentFichier> Function(Uint8List) lireVent = (b) =>
+      compute(VentFichier.lire, b);
+
   final ClientApi api;
   final BaseLocale base;
   final FileAttente file;
@@ -168,7 +173,7 @@ class FichiersMeteo extends ChangeNotifier {
         'Fichier météo trop gros (20 Mo au plus).',
       );
     }
-    final v = VentFichier.lire(octets);
+    final v = await lireVent(octets);
     final f = FichierMeteo(
       id: file.nouvelId(),
       bateauId: bateauId,
@@ -289,7 +294,7 @@ class FichiersMeteo extends ChangeNotifier {
     try {
       final b = await stockage.lire(id);
       if (b == null) return;
-      _retenir(id, VentFichier.lire(b));
+      _retenir(id, await lireVent(b));
       notifyListeners();
     } on ErreurFichierMeteo {
       // Fichier abîmé sur le téléphone : ignoré.
