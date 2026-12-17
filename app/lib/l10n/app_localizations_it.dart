@@ -558,6 +558,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get knotsUnit => 'nodi';
 
   @override
+  String get speedUnitSetting => 'Unità di velocità';
+
+  @override
+  String get speedUnitHint =>
+      'Per la schermata di velocità e rotta; conservata su questo telefono.';
+
+  @override
+  String get courseLastMinutes => 'Rotta degli ultimi 10 minuti';
+
+  @override
+  String get fullScreenOpen => 'Mostrare a schermo intero';
+
+  @override
+  String get fullScreenClose => 'Tornare a velocità e rotta';
+
+  @override
   String get nightMode => 'Modalità notte';
 
   @override

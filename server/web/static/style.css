@@ -229,6 +229,7 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .vitesse-cap .moitie + .moitie { border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 40%, transparent); }
 .vitesse-cap .titre, .vitesse-cap .unite { font-size: 1.4rem; font-weight: 700; }
 .vitesse-cap .valeur { font-size: min(36vw, 26vh); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vitesse-cap select.unite { width: auto; min-height: 44px; margin: 0; text-align: center; }
 .vitesse-cap .etat { margin: 0 16px; text-align: center; font-size: .95rem; }
 .vitesse-cap .etat:empty { display: none; }
 .vitesse-cap .boutons { display: flex; gap: 16px; padding: 8px 16px 16px; }

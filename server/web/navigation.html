@@ -51,7 +51,7 @@
 </form>
 <div class="vitesse-cap" id="vitesse-cap" role="dialog" aria-modal="true" aria-label="{{t "Vitesse & cap"}}" hidden>
   <div class="moities">
-    <div class="moitie"><span class="titre">{{t "Vitesse"}}</span><strong class="valeur" id="vitesse-valeur">—</strong><span class="unite">{{t "nœuds"}}</span></div>
+    <div class="moitie"><span class="titre">{{t "Vitesse"}}</span><strong class="valeur" id="vitesse-valeur">—</strong><select class="unite" id="vitesse-unite" aria-label="{{t "Unité de vitesse"}}"><option value="kn">{{t "nœuds"}}</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="mph">mph</option></select></div>
     <div class="moitie"><span class="titre">{{t "Route"}}</span><strong class="valeur" id="route-valeur">—</strong><span class="unite">&nbsp;</span></div>
   </div>
   <p class="etat" id="vitesse-etat" role="status" aria-live="polite"></p>

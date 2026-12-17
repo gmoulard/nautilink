@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../reel/historique_vitesse.dart';
+import '../reel/unite_vitesse.dart';
 
 /// Couleurs de la boussole et du graphe de « Vitesse & cap » (D-333) : en
 /// mode jour, cadran clair au bord turquoise comme une boussole de marine ;
@@ -20,6 +21,10 @@ class CouleursVitesseCap {
     required this.aire,
     required this.grille,
     required this.texteAxe,
+    required this.barreGps,
+    required this.bordBarreGps,
+    required this.barreVitesse,
+    required this.fondBarre,
   });
 
   /// Couleurs du mode jour ; grille, heures et nœuds du graphe de la couleur
@@ -36,6 +41,13 @@ class CouleursVitesseCap {
     aire: const Color(0x337EDDE4),
     grille: texte.withValues(alpha: 0.25),
     texteAxe: texte.withValues(alpha: 0.8),
+    barreGps: const Color(0xFFF59E42),
+    bordBarreGps: const Color(0xFFC2560A),
+    // Texte clair : thème sombre, barre claire elle aussi.
+    barreVitesse: texte.computeLuminance() > 0.4
+        ? const Color(0xFF7EDDE4)
+        : const Color(0xFF0B7F86),
+    fondBarre: Colors.transparent,
   );
 
   /// Couleurs du mode nuit, avec le rouge [rouge].
@@ -51,6 +63,10 @@ class CouleursVitesseCap {
     aire: rouge.withValues(alpha: 0.18),
     grille: rouge.withValues(alpha: 0.3),
     texteAxe: rouge.withValues(alpha: 0.7),
+    barreGps: Colors.black,
+    bordBarreGps: rouge,
+    barreVitesse: rouge,
+    fondBarre: Colors.black,
   );
 
   final Color bord;
@@ -64,6 +80,12 @@ class CouleursVitesseCap {
   final Color aire;
   final Color grille;
   final Color texteAxe;
+
+  /// Petites barres du graphe de la vitesse (D-368).
+  final Color barreGps;
+  final Color bordBarreGps;
+  final Color barreVitesse;
+  final Color fondBarre;
 }
 
 /// Rayon du disque central, en part du rayon de la boussole.
@@ -80,7 +102,12 @@ class Boussole extends StatelessWidget {
     required this.routes,
     required this.chiffre,
     required this.couleurs,
+    this.transparente = false,
   });
+
+  /// Cadran et disque un peu transparents, pour voir au travers la courbe
+  /// de cap dessinée derrière (pleine page, D-368).
+  final bool transparente;
 
   /// Routes en degrés, chacune avec vrai si sa pointe est seulement bordée.
   final List<(double?, bool)> routes;
@@ -99,7 +126,7 @@ class Boussole extends StatelessWidget {
             children: [
               CustomPaint(
                 size: Size.square(cote),
-                painter: _PeintreBoussole(routes, couleurs),
+                painter: _PeintreBoussole(routes, couleurs, transparente),
               ),
               SizedBox(
                 width: cote * _rayonDisque * 1.7,
@@ -115,10 +142,11 @@ class Boussole extends StatelessWidget {
 }
 
 class _PeintreBoussole extends CustomPainter {
-  _PeintreBoussole(this.routes, this.c);
+  _PeintreBoussole(this.routes, this.c, this.transparente);
 
   final List<(double?, bool)> routes;
   final CouleursVitesseCap c;
+  final bool transparente;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -132,8 +160,19 @@ class _PeintreBoussole extends CustomPainter {
     }
 
     // Bord fin, de la même épaisseur que celui du disque (D-345).
-    canvas.drawCircle(centre, 146 * k, Paint()..color = c.bord);
-    canvas.drawCircle(centre, 143 * k, Paint()..color = c.cadran);
+    canvas.drawCircle(
+      centre,
+      143 * k,
+      Paint()..color = c.cadran.withValues(alpha: transparente ? 0.4 : 1),
+    );
+    canvas.drawCircle(
+      centre,
+      144.5 * k,
+      Paint()
+        ..color = c.bord
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3 * k,
+    );
     final trait = Paint()..color = c.graduations;
     for (var a = 0; a < 360; a += 5) {
       final long = a % 10 == 0;
@@ -197,7 +236,11 @@ class _PeintreBoussole extends CustomPainter {
       );
     }
 
-    canvas.drawCircle(centre, 96 * k, Paint()..color = c.disque);
+    canvas.drawCircle(
+      centre,
+      96 * k,
+      Paint()..color = c.disque.withValues(alpha: transparente ? 0.65 : 1),
+    );
     canvas.drawCircle(
       centre,
       96 * k,
@@ -212,16 +255,39 @@ class _PeintreBoussole extends CustomPainter {
   bool shouldRepaint(_PeintreBoussole old) => true;
 }
 
+/// Petite barre horizontale au bord droit du graphe de la vitesse, à la
+/// hauteur de [noeuds] (D-368) : « GPS », la vitesse mesurée par le GPS,
+/// deux fois plus courte que « Vitesse », la vitesse pondérée du gros
+/// chiffre ; seulement bordée ([bordee]) pour le lissage « Stable » en
+/// « Mixte ».
+class BarreVitesse {
+  const BarreVitesse(this.noeuds, {this.gps = false, this.bordee = false});
+
+  final double noeuds;
+  final bool gps;
+  final bool bordee;
+
+  /// Longueurs et épaisseur, en points.
+  static const longueurVitesse = 46.0;
+  static const longueurGps = longueurVitesse / 2;
+  static const epaisseur = 5.0;
+
+  double get longueur => gps ? longueurGps : longueurVitesse;
+}
+
 /// Graphe de la vitesse derrière le chiffre (D-333) : temps en abscisse,
 /// heures rondes en hh:mm, depuis l'ouverture de l'écran (deux heures au
-/// plus) ; vitesse en nœuds en ordonnée ; une courbe lissée par historique
-/// de [historiques] (en pointillé pour le lissage « Stable » en « Mixte »).
+/// plus) ; vitesse en ordonnée, dans l'unité choisie (RG-NAV-47) ; une
+/// courbe lissée par historique de [historiques] (en pointillé pour le
+/// lissage « Stable » en « Mixte ») et les petites barres [barres] (D-368).
 class GrapheVitesse extends StatelessWidget {
   const GrapheVitesse({
     super.key,
     required this.historiques,
     required this.maintenant,
     required this.couleurs,
+    this.unite = UniteVitesse.noeuds,
+    this.barres = const [],
   });
 
   /// Historiques, chacun avec vrai si sa courbe est en pointillé ; ils ont
@@ -229,24 +295,121 @@ class GrapheVitesse extends StatelessWidget {
   final List<(HistoriqueVitesse, bool)> historiques;
   final DateTime maintenant;
   final CouleursVitesseCap couleurs;
+  final UniteVitesse unite;
+  final List<BarreVitesse> barres;
 
   @override
   Widget build(BuildContext context) {
     final debut = historiques.first.$1.debut(maintenant);
+    final courbes = [
+      for (final (h, pointille) in historiques)
+        (
+          [
+            for (final morceau in h.courbe(debut, maintenant))
+              [for (final (t, v) in morceau) (t, unite.depuisNoeuds(v))],
+          ],
+          pointille,
+        ),
+    ];
+    var plusGrande = 0.0;
+    for (final (courbe, _) in courbes) {
+      for (final morceau in courbe) {
+        for (final (_, v) in morceau) {
+          plusGrande = max(plusGrande, v);
+        }
+      }
+    }
+    for (final b in barres) {
+      plusGrande = max(plusGrande, unite.depuisNoeuds(b.noeuds));
+    }
+    final pas = unite == UniteVitesse.ms && plusGrande <= 5
+        ? 1.0
+        : plusGrande <= 12
+        ? 2.0
+        : plusGrande <= 30
+        ? 5.0
+        : plusGrande <= 80
+        ? 10.0
+        : 50.0;
     return CustomPaint(
       size: Size.infinite,
       painter: _PeintreGraphe(
-        courbes: [
-          for (final (h, pointille) in historiques)
-            (h.courbe(debut, maintenant), pointille),
-        ],
+        courbes: courbes,
         graduations: HistoriqueVitesse.graduations(debut, maintenant),
         debut: debut,
         fin: maintenant,
+        mini: 0,
+        maxi: max(pas, ((plusGrande + 1) / pas).ceil() * pas),
+        pas: pas,
+        libelle: (v) => v.round().toString(),
+        barres: [for (final b in barres) (b, unite.depuisNoeuds(b.noeuds))],
+        trait: couleurs.ligne,
+        aire: true,
         c: couleurs,
       ),
     );
   }
+}
+
+/// Graphe de la route des dix dernières minutes, derrière la boussole en
+/// pleine page (D-368) : temps en abscisse, route en degrés sur trois
+/// chiffres en ordonnée ; une courbe par historique de [historiques] (en
+/// pointillé pour le lissage « Stable » en « Mixte »).
+class GrapheRoute extends StatelessWidget {
+  const GrapheRoute({
+    super.key,
+    required this.historiques,
+    required this.maintenant,
+    required this.couleurs,
+  });
+
+  final List<(HistoriqueRoute, bool)> historiques;
+  final DateTime maintenant;
+  final CouleursVitesseCap couleurs;
+
+  @override
+  Widget build(BuildContext context) {
+    final debut = historiques.first.$1.debut(maintenant);
+    final courbes = [
+      for (final (h, pointille) in historiques)
+        (h.courbe(debut, maintenant), pointille),
+    ];
+    final (mini, maxi, pas) = echelleRoute([
+      for (final (courbe, _) in courbes)
+        for (final morceau in courbe)
+          for (final (_, v) in morceau) v,
+    ]);
+    return CustomPaint(
+      size: Size.infinite,
+      painter: _PeintreGraphe(
+        courbes: courbes,
+        graduations: HistoriqueVitesse.graduations(debut, maintenant),
+        debut: debut,
+        fin: maintenant,
+        mini: mini,
+        maxi: maxi,
+        pas: pas,
+        libelle: (v) => (v.round() % 360).toString().padLeft(3, '0'),
+        barres: const [],
+        trait: couleurs.bord,
+        aire: false,
+        c: couleurs,
+      ),
+    );
+  }
+}
+
+/// Bas, haut et pas de l'axe de la route (D-368) pour les routes déroulées
+/// [routes] : des nombres ronds, six intervalles environ au plus ; sans
+/// route, le tour complet.
+(double, double, double) echelleRoute(List<double> routes) {
+  if (routes.isEmpty) return (0, 360, 90);
+  final bas = routes.reduce(min) - 2, haut = routes.reduce(max) + 2;
+  final pas = const [10.0, 20.0, 30.0, 45.0, 90.0, 180.0].firstWhere(
+    (p) => (haut - bas) / p <= 5,
+    orElse: () => ((haut - bas) / 5 / 360).ceil() * 360.0,
+  );
+  return ((bas / pas).floor() * pas, (haut / pas).ceil() * pas, pas);
 }
 
 class _PeintreGraphe extends CustomPainter {
@@ -255,6 +418,13 @@ class _PeintreGraphe extends CustomPainter {
     required this.graduations,
     required this.debut,
     required this.fin,
+    required this.mini,
+    required this.maxi,
+    required this.pas,
+    required this.libelle,
+    required this.barres,
+    required this.trait,
+    required this.aire,
     required this.c,
   });
 
@@ -262,9 +432,23 @@ class _PeintreGraphe extends CustomPainter {
   final List<DateTime> graduations;
   final DateTime debut;
   final DateTime fin;
+
+  /// Axe vertical : de [mini] à [maxi], un trait tous les [pas].
+  final double mini;
+  final double maxi;
+  final double pas;
+  final String Function(double) libelle;
+
+  /// Petites barres et leur valeur dans l'unité de l'axe.
+  final List<(BarreVitesse, double)> barres;
+
+  /// Couleur de la courbe ; [aire] : surface colorée sous la courbe.
+  final Color trait;
+  final bool aire;
   final CouleursVitesseCap c;
 
-  static const _gauche = 4.0, _droite = 30.0, _haut = 8.0, _bas = 20.0;
+  static const _gauche = 4.0, _haut = 8.0;
+  static const _droite = margeDroiteGraphe, _bas = margeBasGraphe;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -272,23 +456,7 @@ class _PeintreGraphe extends CustomPainter {
     final y0 = size.height - _bas, yHaut = _haut;
     if (x1 <= x0 || y0 <= yHaut) return;
 
-    var plusGrande = 0.0;
-    for (final (courbe, _) in courbes) {
-      for (final m in courbe) {
-        for (final (_, v) in m) {
-          plusGrande = max(plusGrande, v);
-        }
-      }
-    }
-    final pasV = plusGrande <= 12
-        ? 2.0
-        : plusGrande <= 30
-        ? 5.0
-        : plusGrande <= 80
-        ? 10.0
-        : 50.0;
-    final maxV = max(pasV, ((plusGrande + 1) / pasV).ceil() * pasV);
-    double y(double v) => y0 - v / maxV * (y0 - yHaut);
+    double y(double v) => y0 - (v - mini) / (maxi - mini) * (y0 - yHaut);
     double x(double t) => x0 + t * (x1 - x0);
 
     final grille = Paint()
@@ -305,9 +473,9 @@ class _PeintreGraphe extends CustomPainter {
       tp.paint(canvas, o - Offset(centre ? tp.width / 2 : 0, tp.height / 2));
     }
 
-    for (var v = 0.0; v <= maxV; v += pasV) {
+    for (var v = mini; v <= maxi; v += pas) {
       canvas.drawLine(Offset(x0, y(v)), Offset(x1, y(v)), grille);
-      texte(v.round().toString(), Offset(x1 + 6, y(v)));
+      texte(libelle(v), Offset(x1 + 6, y(v)));
     }
 
     final duree = fin.difference(debut).inMilliseconds;
@@ -324,8 +492,8 @@ class _PeintreGraphe extends CustomPainter {
       texte(heureMinute(h), Offset(xx, y0 + _bas / 2), centre: true);
     }
 
-    final trait = Paint()
-      ..color = c.ligne
+    final pinceau = Paint()
+      ..color = trait
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeJoin = StrokeJoin.round;
@@ -342,16 +510,28 @@ class _PeintreGraphe extends CustomPainter {
           ligne.cubicTo(a.dx, a.dy, b.dx, b.dy, p2.dx, p2.dy);
         }
         if (pointille) {
-          canvas.drawPath(_pointille(ligne), trait);
+          canvas.drawPath(_pointille(ligne), pinceau);
           continue;
         }
-        final aire = Path.from(ligne)
-          ..lineTo(pts.last.dx, y0)
-          ..lineTo(pts.first.dx, y0)
-          ..close();
-        canvas.drawPath(aire, Paint()..color = c.aire);
-        canvas.drawPath(ligne, trait);
+        if (aire) {
+          final surface = Path.from(ligne)
+            ..lineTo(pts.last.dx, y0)
+            ..lineTo(pts.first.dx, y0)
+            ..close();
+          canvas.drawPath(surface, Paint()..color = c.aire);
+        }
+        canvas.drawPath(ligne, pinceau);
       }
+    }
+
+    for (final (b, v) in barres) {
+      final r = Rect.fromLTWH(
+        x1 - b.longueur,
+        y(v) - BarreVitesse.epaisseur / 2,
+        b.longueur,
+        BarreVitesse.epaisseur,
+      );
+      dessinerBarre(canvas, r, c, gps: b.gps, bordee: b.bordee);
     }
   }
 
@@ -383,4 +563,59 @@ List<(DateTime, double)> etiquettesHeures(
   if (l.length > 5 && l.first.$2 < mini) l.removeAt(0);
   if (l.length > 5 && l.last.$2 > maxi) l.removeLast();
   return [for (final (h, x) in l) (h, x.clamp(mini, maxi))];
+}
+
+/// Place des graduations à droite et des heures en bas des graphes.
+const margeDroiteGraphe = 30.0, margeBasGraphe = 20.0;
+
+/// Barre d'une vitesse dans [r], sur le graphe ou dans sa légende (D-368).
+void dessinerBarre(
+  Canvas canvas,
+  Rect r,
+  CouleursVitesseCap c, {
+  required bool gps,
+  bool bordee = false,
+}) {
+  final fond = gps
+      ? c.barreGps
+      : bordee
+      ? c.fondBarre
+      : c.barreVitesse;
+  canvas.drawRect(r, Paint()..color = fond);
+  canvas.drawRect(
+    r.deflate(0.75),
+    Paint()
+      ..color = gps ? c.bordBarreGps : c.barreVitesse
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5,
+  );
+}
+
+/// Barre de la légende, à la même échelle que sur le graphe : celle du GPS
+/// deux fois plus courte.
+class BarreLegende extends StatelessWidget {
+  const BarreLegende({super.key, required this.gps, required this.couleurs});
+
+  final bool gps;
+  final CouleursVitesseCap couleurs;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(gps ? 9 : 18, 7),
+    painter: _PeintreBarre(gps, couleurs),
+  );
+}
+
+class _PeintreBarre extends CustomPainter {
+  _PeintreBarre(this.gps, this.c);
+
+  final bool gps;
+  final CouleursVitesseCap c;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      dessinerBarre(canvas, Offset.zero & size, c, gps: gps);
+
+  @override
+  bool shouldRepaint(_PeintreBarre old) => old.gps != gps || old.c != c;
 }

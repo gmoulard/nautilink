@@ -98,4 +98,41 @@ void main() {
       }
     }
   });
+
+  group('courbe de cap (D-368)', () {
+    test('dix dernières minutes seulement', () {
+      final h = HistoriqueRoute(ouverture);
+      for (var s = 0; s <= 1800; s += 60) {
+        h.ajouterRoute(ouverture.add(Duration(seconds: s)), 45);
+      }
+      expect(h.length, 11);
+      final fin = ouverture.add(const Duration(minutes: 30));
+      expect(h.debut(fin), fin.subtract(const Duration(minutes: 10)));
+    });
+
+    test('route déroulée en passant par le nord', () {
+      final h = HistoriqueRoute(ouverture);
+      for (var s = 0; s < 600; s++) {
+        h.ajouterRoute(
+          ouverture.add(Duration(seconds: s)),
+          s.isEven ? 358 : 2,
+        );
+      }
+      final fin = ouverture.add(const Duration(minutes: 10));
+      final points = h.courbe(ouverture, fin).expand((m) => m);
+      expect(points, isNotEmpty);
+      for (final (_, v) in points) {
+        expect(v, closeTo(360, 1));
+      }
+    });
+
+    test('échelle : nombres ronds autour des routes', () {
+      expect(echelleRoute([22, 48]), (20, 50, 10));
+      expect(echelleRoute([]), (0, 360, 90));
+      final (bas, haut, pas) = echelleRoute([-400, 2000]);
+      expect(bas, lessThanOrEqualTo(-400));
+      expect(haut, greaterThanOrEqualTo(2000));
+      expect((haut - bas) / pas, lessThanOrEqualTo(7));
+    });
+  });
 }

@@ -507,6 +507,7 @@ var anglais = map[string]string{
 	"Vitesse":                          "Speed",
 	"Route":                            "Course",
 	"nœuds":                            "knots",
+	"Unité de vitesse":                 "Speed unit",
 	"Mode nuit":                        "Night mode",
 	"Retour aux messages":              "Back to messages",
 	"Choisir la position sur la carte": "Choose the position on the map",

@@ -9,6 +9,7 @@ import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
+import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'bateaux.dart';
 import 'compte_par_defaut.dart';
@@ -818,7 +819,7 @@ const typesSms = [
 /// champ (RG-COM-04) ; synchronisés avec le Web dans la vraie application.
 /// Vraie application (D-252) : une page à rubriques, « Mon compte » (l'ancien écran « Mon compte », D-239,
 /// D-241), « Bateaux » (RG-BAT-01), « Navigation et SMS », « Météo »
-/// (RG-NAV-45, D-346), « Quand je suis une navigation », « Fond d'écran » (RG-PRM-08), « Supprimer mon
+/// (RG-NAV-45, D-346), « Unité de vitesse » (RG-NAV-47), « Quand je suis une navigation », « Fond d'écran » (RG-PRM-08), « Supprimer mon
 /// compte » (RG-CPT-14), puis « Langue » en dernier (D-255).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -958,6 +959,24 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
+            // RG-NAV-47, D-368 : unité de « Vitesse & cap ».
+            bloc([
+              titre(l.speedUnitSetting, 'settings-speed-unit'),
+              Text(l.speedUnitHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<UniteVitesse>(
+                key: const Key('speed-unit'),
+                isExpanded: true,
+                initialValue: reel.uniteVitesse,
+                items: [
+                  for (final u in UniteVitesse.values)
+                    DropdownMenuItem(value: u, child: Text(u.nom(l.knotsUnit))),
+                ],
+                onChanged: (u) {
+                  if (u != null) reel.choisirUniteVitesse(u);
+                },
+              ),
+            ]),
             // « Quand je suis une navigation » : e-mail du début et
             // notifications push (D-241, RG-IOS-06, RG-AND-08).
             if (reel.profil != null)

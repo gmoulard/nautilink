@@ -22,6 +22,7 @@ import 'sms.dart';
 import 'sms_meteo.dart';
 import 'sms_navigation.dart';
 import 'stockage_session.dart';
+import 'unite_vitesse.dart';
 import 'telephone.dart';
 
 /// Dépôt de la vraie application (D-127) : données relues sur le serveur,
@@ -770,6 +771,15 @@ class DepotReel extends Depot {
     final r = await conduite.terminer();
     unawaited(actualiser());
     return r;
+  }
+
+  /// Unité de la vitesse dans « Vitesse & cap » (RG-NAV-47).
+  UniteVitesse get uniteVitesse =>
+      UniteVitesse.depuisCode(session.uniteVitesse);
+
+  Future<void> choisirUniteVitesse(UniteVitesse unite) async {
+    await session.choisirUniteVitesse(unite.code);
+    _notifier();
   }
 
   /// Langue choisie dans les paramètres ; vide : langue du téléphone (RG-PRM-03).

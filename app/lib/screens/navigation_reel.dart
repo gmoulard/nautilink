@@ -1288,8 +1288,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               label: l.speedCourseButton,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      VitesseCapScreen(positions: depot.positions),
+                  builder: (_) => VitesseCapScreen(
+                    positions: depot.positions,
+                    unite: depot.uniteVitesse,
+                  ),
                 ),
               ),
             ),

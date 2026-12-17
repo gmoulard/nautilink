@@ -1088,6 +1088,36 @@ abstract class AppLocalizations {
   /// **'nœuds'**
   String get knotsUnit;
 
+  /// No description provided for @speedUnitSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité de vitesse'**
+  String get speedUnitSetting;
+
+  /// No description provided for @speedUnitHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.'**
+  String get speedUnitHint;
+
+  /// No description provided for @courseLastMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cap des 10 dernières minutes'**
+  String get courseLastMinutes;
+
+  /// No description provided for @fullScreenOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher en pleine page'**
+  String get fullScreenOpen;
+
+  /// No description provided for @fullScreenClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à la vitesse et à la route'**
+  String get fullScreenClose;
+
   /// No description provided for @nightMode.
   ///
   /// In fr, this message translates to:

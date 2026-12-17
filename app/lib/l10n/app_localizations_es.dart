@@ -560,6 +560,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get knotsUnit => 'nudos';
 
   @override
+  String get speedUnitSetting => 'Unidad de velocidad';
+
+  @override
+  String get speedUnitHint =>
+      'Para la pantalla de velocidad y rumbo; se guarda en este teléfono.';
+
+  @override
+  String get courseLastMinutes => 'Rumbo de los últimos 10 minutos';
+
+  @override
+  String get fullScreenOpen => 'Mostrar en pantalla completa';
+
+  @override
+  String get fullScreenClose => 'Volver a velocidad y rumbo';
+
+  @override
   String get nightMode => 'Modo noche';
 
   @override

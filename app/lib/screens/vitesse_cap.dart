@@ -7,11 +7,13 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/historique_vitesse.dart';
+import '../reel/unite_vitesse.dart';
 import '../theme.dart' show rougeNuit;
 import 'mode_nuit.dart';
 import 'vitesse_cap_dessins.dart';
 
-/// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse en nœuds sur une
+/// Écran « Vitesse & cap » (RG-NAV-44, D-319) : la vitesse, dans l'unité
+/// choisie dans « Paramètres » (RG-NAV-47), sur une
 /// moitié de l'écran, la route au fond en degrés sur l'autre, rafraîchies en
 /// direct par le GPS et lissées par [FiltreVitesseRoute] (D-320, D-326). Le
 /// bouton du mode nuit, le même que sur l'écran de navigation (D-344),
@@ -21,16 +23,22 @@ import 'vitesse_cap_dessins.dart';
 /// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour aux messages »
 /// ramène à l'écran de navigation. Derrière la vitesse, son graphe depuis
 /// l'ouverture de l'écran (deux heures au plus) ; la route au centre d'une
-/// boussole fixe dont une pointe rouge montre la route (D-333). L'écran
+/// boussole fixe dont une pointe rouge montre la route (D-333). Toucher la
+/// vitesse ou la boussole l'affiche en pleine page, la courbe derrière ;
+/// toucher de nouveau ramène aux deux (D-368). L'écran
 /// reste allumé tant qu'il est ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
   const VitesseCapScreen({
     super.key,
     required this.positions,
+    this.unite = UniteVitesse.noeuds,
     this.ecranAllume = garderEcranAllume,
   });
 
   final SourcePosition positions;
+
+  /// Unité de la vitesse affichée (RG-NAV-47).
+  final UniteVitesse unite;
 
   /// Garde l'écran allumé (vrai) ou le rend à la mise en veille habituelle
   /// (faux) ; remplacé dans les essais.
@@ -61,7 +69,16 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   /// Vitesses vues depuis l'ouverture, pour le graphe (D-333).
   late final _histReactif = HistoriqueVitesse(_ouverture);
   late final _histStable = HistoriqueVitesse(_ouverture);
+
+  /// Routes des dix dernières minutes, pour la courbe de cap (D-368).
+  late final _routesReactif = HistoriqueRoute(_ouverture);
+  late final _routesStable = HistoriqueRoute(_ouverture);
   final _ouverture = DateTime.now();
+
+  /// Dernière mesure du GPS qui donne une vitesse, sans filtre : « GPS ».
+  MesureVitesse? _gps;
+
+  _Page _page = _Page.deux;
   Timer? _horloge;
   bool get _nuit => modeNuit.value;
   Lissage _lissage = Lissage.reactif;
@@ -75,6 +92,10 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     unawaited(widget.ecranAllume(true));
     _abonnement = widget.positions.mesuresVitesse().listen(
       (m) => setState(() {
+        if (m.metresParSeconde >= 0 &&
+            (_gps == null || m.heure.isAfter(_gps!.heure))) {
+          _gps = m;
+        }
         _reactif.ajouter(m);
         _stable.ajouter(m);
       }),
@@ -84,12 +105,14 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     _horloge = Timer.periodic(const Duration(seconds: 1), (_) {
       final maintenant = DateTime.now();
       setState(() {
-        for (final (f, h) in [
-          (_reactif, _histReactif),
-          (_stable, _histStable),
+        for (final (f, h, r) in [
+          (_reactif, _histReactif, _routesReactif),
+          (_stable, _histStable, _routesStable),
         ]) {
-          final v = f.valeurA(maintenant).vitesseNoeuds;
+          final valeur = f.valeurA(maintenant);
+          final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
           if (v != null) h.ajouter(maintenant, v);
+          if (route != null) r.ajouterRoute(maintenant, route);
         }
       });
     });
@@ -104,6 +127,19 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     super.dispose();
   }
 
+  /// Vitesse mesurée par le GPS, en nœuds ; vide si elle a plus de 15 s.
+  double? _vitesseGps(DateTime maintenant) {
+    final m = _gps;
+    if (m == null ||
+        maintenant.difference(m.heure) > FiltreVitesseRoute.delaiPeremption) {
+      return null;
+    }
+    return m.metresParSeconde * 3600 / 1852;
+  }
+
+  void _toucher(_Page page) =>
+      setState(() => _page = _page == page ? _Page.deux : page);
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -113,11 +149,16 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final maintenant = DateTime.now();
     // Virgule décimale sauf en anglais (D-356).
     final francais = !l.localeName.startsWith('en');
-    String vitesseDe(FiltreVitesseRoute f) {
-      final v = f.valeurA(maintenant).vitesseNoeuds;
-      final t = v == null ? '—' : v.toStringAsFixed(1);
+    final unite = widget.unite;
+    String vitesse(double? noeuds) {
+      if (noeuds == null) return '—';
+      final t = unite.depuisNoeuds(noeuds).toStringAsFixed(1);
       return francais ? t.replaceAll('.', ',') : t;
     }
+
+    String vitesseDe(FiltreVitesseRoute f) =>
+        vitesse(f.valeurA(maintenant).vitesseNoeuds);
+    final gps = _vitesseGps(maintenant);
 
     String routeDe(FiltreVitesseRoute f) {
       final r = f.valeurA(maintenant).routeDegres;
@@ -126,103 +167,187 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
           : (r.round() % 360).toString().padLeft(3, '0');
     }
 
-    // Étiquette, filtre, suffixe des clés, historique, tracé du lissage
-    // « Stable » en « Mixte » (pointillé, pointe bordée).
+    // Étiquette, filtre, suffixe des clés, historiques de la vitesse et de
+    // la route, tracé du lissage « Stable » en « Mixte » (pointillé, pointe
+    // et barre bordées).
     final filtres = switch (_lissage) {
-      Lissage.reactif => [('', _reactif, '', _histReactif, false)],
-      Lissage.stable => [('', _stable, '', _histStable, false)],
+      Lissage.reactif => [
+        ('', _reactif, '', _histReactif, _routesReactif, false),
+      ],
+      Lissage.stable => [
+        ('', _stable, '', _histStable, _routesStable, false),
+      ],
       Lissage.mixte => [
-        (l.smoothingReactive, _reactif, '-reactif', _histReactif, false),
-        (l.smoothingStable, _stable, '-stable', _histStable, true),
+        (
+          l.smoothingReactive,
+          _reactif,
+          '-reactif',
+          _histReactif,
+          _routesReactif,
+          false,
+        ),
+        (
+          l.smoothingStable,
+          _stable,
+          '-stable',
+          _histStable,
+          _routesStable,
+          true,
+        ),
       ],
     };
     final couleurs = _nuit
         ? CouleursVitesseCap.nuit(rougeNuit)
         : CouleursVitesseCap.jour(texte);
     final paysage = MediaQuery.orientationOf(context) == Orientation.landscape;
-    final moities = [
-      Expanded(
-        child: _Mesure(
-          titre: l.speedLabel,
-          unite: l.knotsUnit,
-          couleur: texte,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              GrapheVitesse(
-                historiques: [
-                  for (final (_, _, _, h, pointille) in filtres) (h, pointille),
-                ],
-                maintenant: maintenant,
-                couleurs: couleurs,
-              ),
-              // Chiffres au milieu du graphe, hors des graduations.
-              Padding(
-                padding: const EdgeInsets.only(right: 30, bottom: 20),
-                child: Center(
-                  child: FractionallySizedBox(
-                    widthFactor: 0.9,
-                    heightFactor: 0.8,
-                    child: _Valeurs(
-                      valeurs: [
-                        for (final (etiquette, f, suffixe, _, _) in filtres)
-                          (
-                            etiquette,
-                            vitesseDe(f),
-                            Key('vitesse-valeur$suffixe'),
-                          ),
-                      ],
-                      couleur: texte,
-                    ),
-                  ),
-                ),
-              ),
+    // Mode nuit : écritures fines, moins de lumière (D-368).
+    final styleChiffre = _styleChiffre.copyWith(
+      fontWeight: _nuit ? FontWeight.w300 : FontWeight.bold,
+    );
+    final moitieVitesse = _Mesure(
+      key: const Key('moitie-vitesse'),
+      titre: l.speedLabel,
+      couleur: texte,
+      nuit: _nuit,
+      indication: _page == _Page.vitesse ? l.fullScreenClose : l.fullScreenOpen,
+      onTap: () => _toucher(_Page.vitesse),
+      pied: _Legende(
+        gps: 'GPS ${vitesse(gps)}',
+        vitesse:
+            '${l.speedLabel} '
+            '${[for (final (_, f, _, _, _, _) in filtres) vitesseDe(f)].join(' / ')}',
+        unite: unite.nom(l.knotsUnit),
+        couleur: texte,
+        couleurs: couleurs,
+        nuit: _nuit,
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          GrapheVitesse(
+            historiques: [
+              for (final (_, _, _, h, _, pointille) in filtres) (h, pointille),
+            ],
+            maintenant: maintenant,
+            couleurs: couleurs,
+            unite: unite,
+            barres: [
+              for (final (_, f, _, _, _, bordee) in filtres)
+                if (f.valeurA(maintenant).vitesseNoeuds case final v?)
+                  BarreVitesse(v, bordee: bordee),
+              if (gps != null) BarreVitesse(gps, gps: true),
             ],
           ),
-        ),
-      ),
-      if (paysage)
-        VerticalDivider(color: texte.withValues(alpha: 0.4), width: 1)
-      else
-        Divider(color: texte.withValues(alpha: 0.4), height: 1),
-      Expanded(
-        child: _Mesure(
-          titre: l.courseLabel,
-          unite: '',
-          couleur: texte,
-          child: Center(
-            child: Boussole(
-              routes: [
-                for (final (_, f, _, _, bordee) in filtres)
-                  (f.valeurA(maintenant).routeDegres, bordee),
-              ],
-              couleurs: couleurs,
-              chiffre: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (etiquette, f, suffixe, _, _) in filtres) ...[
-                    if (etiquette.isNotEmpty)
-                      Text(
-                        etiquette,
-                        style: TextStyle(
-                          color: couleurs.chiffre,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 60,
-                        ),
-                      ),
-                    Text(
-                      routeDe(f),
-                      key: Key('route-valeur$suffixe'),
-                      style: _styleChiffre.copyWith(color: couleurs.chiffre),
-                    ),
+          // Chiffres au milieu du graphe, hors des graduations et des
+          // petites barres.
+          Padding(
+            padding: const EdgeInsets.only(
+              right: margeDroiteGraphe + BarreVitesse.longueurVitesse,
+              bottom: margeBasGraphe,
+            ),
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: 0.9,
+                heightFactor: 0.8,
+                child: _Valeurs(
+                  valeurs: [
+                    for (final (etiquette, f, suffixe, _, _, _) in filtres)
+                      (etiquette, vitesseDe(f), Key('vitesse-valeur$suffixe')),
                   ],
-                ],
+                  couleur: texte,
+                  style: styleChiffre,
+                ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+    final pleineRoute = _page == _Page.route;
+    final boussole = Center(
+      child: Boussole(
+        routes: [
+          for (final (_, f, _, _, _, bordee) in filtres)
+            (f.valeurA(maintenant).routeDegres, bordee),
+        ],
+        couleurs: couleurs,
+        transparente: pleineRoute,
+        chiffre: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (etiquette, f, suffixe, _, _, _) in filtres) ...[
+              if (etiquette.isNotEmpty)
+                Text(
+                  etiquette,
+                  style: TextStyle(
+                    color: couleurs.chiffre,
+                    fontWeight: _nuit ? FontWeight.w400 : FontWeight.bold,
+                    fontSize: 60,
+                  ),
+                ),
+              Text(
+                routeDe(f),
+                key: Key('route-valeur$suffixe'),
+                style: styleChiffre.copyWith(color: couleurs.chiffre),
+              ),
+            ],
+          ],
         ),
       ),
+    );
+    final moitieRoute = _Mesure(
+      key: const Key('moitie-route'),
+      titre: l.courseLabel,
+      couleur: texte,
+      nuit: _nuit,
+      indication: pleineRoute ? l.fullScreenClose : l.fullScreenOpen,
+      onTap: () => _toucher(_Page.route),
+      pied: pleineRoute
+          ? Text(
+              l.courseLastMinutes,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: texte,
+                fontSize: 14,
+                fontWeight: _nuit ? FontWeight.w400 : FontWeight.w600,
+              ),
+            )
+          : null,
+      child: pleineRoute
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                GrapheRoute(
+                  historiques: [
+                    for (final (_, _, _, _, r, pointille) in filtres)
+                      (r, pointille),
+                  ],
+                  maintenant: maintenant,
+                  couleurs: couleurs,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    right: margeDroiteGraphe,
+                    bottom: margeBasGraphe,
+                  ),
+                  child: boussole,
+                ),
+              ],
+            )
+          : boussole,
+    );
+    final moities = [
+      if (_page != _Page.route) Expanded(child: moitieVitesse),
+      if (_page == _Page.deux)
+        if (paysage)
+          VerticalDivider(color: texte.withValues(alpha: 0.4), width: 1)
+        else
+          Divider(color: texte.withValues(alpha: 0.4), height: 1),
+      if (_page != _Page.vitesse) Expanded(child: moitieRoute),
     ];
+    final texteBouton = _nuit
+        ? const TextStyle(fontWeight: FontWeight.w400)
+        : null;
     return Scaffold(
       backgroundColor: fond,
       body: SafeArea(
@@ -251,11 +376,14 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                       () => _lissage = Lissage
                           .values[(_lissage.index + 1) % Lissage.values.length],
                     ),
-                    child: Text(switch (_lissage) {
-                      Lissage.reactif => l.smoothingReactive,
-                      Lissage.stable => l.smoothingStable,
-                      Lissage.mixte => l.smoothingMixed,
-                    }),
+                    child: Text(
+                      switch (_lissage) {
+                        Lissage.reactif => l.smoothingReactive,
+                        Lissage.stable => l.smoothingStable,
+                        Lissage.mixte => l.smoothingMixed,
+                      },
+                      style: texteBouton,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -269,7 +397,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                               minimumSize: const Size.fromHeight(56),
                             ),
                             icon: const Icon(Icons.arrow_back),
-                            label: Text(l.backToMessages),
+                            label: Text(l.backToMessages, style: texteBouton),
                             onPressed: () => Navigator.of(context).pop(),
                           )
                         : FilledButton.icon(
@@ -303,38 +431,127 @@ const _styleChiffre = TextStyle(
   fontFeatures: [FontFeature.tabularFigures()],
 );
 
-/// Une moitié de l'écran : intitulé, contenu (graphe et chiffres de la
-/// vitesse, ou boussole de la route), unité.
+/// Ce que l'écran montre : les deux moitiés, ou une seule en pleine page
+/// (D-368).
+enum _Page { deux, vitesse, route }
+
+/// Une moitié de l'écran, ou toute la page : intitulé, contenu (graphe et
+/// chiffres de la vitesse, ou boussole de la route), pied. Toute sa surface
+/// se touche pour passer en pleine page et en revenir (D-368).
 class _Mesure extends StatelessWidget {
   const _Mesure({
+    super.key,
     required this.titre,
-    required this.unite,
     required this.couleur,
+    required this.nuit,
+    required this.indication,
+    required this.onTap,
     required this.child,
+    this.pied,
   });
 
   final String titre;
-  final String unite;
   final Color couleur;
+  final bool nuit;
+
+  /// Ce que fait le toucher, pour les lecteurs d'écran.
+  final String indication;
+  final VoidCallback onTap;
   final Widget child;
+  final Widget? pied;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      color: couleur,
-      fontWeight: FontWeight.bold,
-      fontSize: 22,
-    );
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        children: [
-          Text(titre, style: style),
-          const SizedBox(height: 4),
-          Expanded(child: child),
-          if (unite.isNotEmpty) Text(unite, style: style),
-        ],
+    return Semantics(
+      button: true,
+      onTapHint: indication,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Text(
+                titre,
+                style: TextStyle(
+                  color: couleur,
+                  fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
+                  fontSize: 22,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Expanded(child: child),
+              ?pied,
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Sous le graphe de la vitesse (D-368) : « GPS » et la vitesse mesurée,
+/// l'unité au milieu, « Vitesse » et la vitesse pondérée, chacune avec sa
+/// barre.
+class _Legende extends StatelessWidget {
+  const _Legende({
+    required this.gps,
+    required this.vitesse,
+    required this.unite,
+    required this.couleur,
+    required this.couleurs,
+    required this.nuit,
+  });
+
+  final String gps;
+  final String vitesse;
+  final String unite;
+  final Color couleur;
+  final CouleursVitesseCap couleurs;
+  final bool nuit;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget entree(String texte, bool estGps) => Expanded(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: estGps ? Alignment.centerLeft : Alignment.centerRight,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BarreLegende(gps: estGps, couleurs: couleurs),
+            const SizedBox(width: 6),
+            Text(
+              texte,
+              key: Key(estGps ? 'legende-gps' : 'legende-vitesse'),
+              style: TextStyle(
+                color: couleur,
+                fontSize: 14,
+                fontWeight: nuit ? FontWeight.w400 : FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        entree(gps, true),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            unite,
+            style: TextStyle(
+              color: couleur,
+              fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
+              fontSize: 20,
+            ),
+          ),
+        ),
+        entree(vitesse, false),
+      ],
     );
   }
 }
@@ -342,11 +559,16 @@ class _Mesure extends StatelessWidget {
 /// Valeur en très gros, ou deux valeurs côte à côte, chacune sous son
 /// étiquette, en « Mixte » (D-329).
 class _Valeurs extends StatelessWidget {
-  const _Valeurs({required this.valeurs, required this.couleur});
+  const _Valeurs({
+    required this.valeurs,
+    required this.couleur,
+    required this.style,
+  });
 
   /// Étiquette (vide pour une valeur seule), valeur affichée, clé.
   final List<(String, String, Key)> valeurs;
   final Color couleur;
+  final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +583,9 @@ class _Valeurs extends StatelessWidget {
                     etiquette,
                     style: TextStyle(
                       color: couleur,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: modeNuit.value
+                          ? FontWeight.w400
+                          : FontWeight.bold,
                       fontSize: 18,
                     ),
                   ),
@@ -371,7 +595,7 @@ class _Valeurs extends StatelessWidget {
                     child: Text(
                       valeur,
                       key: cle,
-                      style: _styleChiffre.copyWith(color: couleur),
+                      style: style.copyWith(color: couleur),
                     ),
                   ),
                 ),

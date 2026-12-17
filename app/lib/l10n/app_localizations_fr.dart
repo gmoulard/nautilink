@@ -559,6 +559,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get knotsUnit => 'nœuds';
 
   @override
+  String get speedUnitSetting => 'Unité de vitesse';
+
+  @override
+  String get speedUnitHint =>
+      'Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.';
+
+  @override
+  String get courseLastMinutes => 'Cap des 10 dernières minutes';
+
+  @override
+  String get fullScreenOpen => 'Afficher en pleine page';
+
+  @override
+  String get fullScreenClose => 'Revenir à la vitesse et à la route';
+
+  @override
   String get nightMode => 'Mode nuit';
 
   @override

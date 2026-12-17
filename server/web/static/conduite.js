@@ -527,7 +527,7 @@
     }
   });
 
-  // Écran « Vitesse & cap » (RG-NAV-44, D-334) : vitesse en nœuds et route
+  // Écran « Vitesse & cap » (RG-NAV-44, D-334) : vitesse et route
   // au fond en degrés lues sur la géolocalisation du navigateur Internet,
   // sans rien envoyer ; même filtre que l'application mobile
   // (FiltreVitesseRoute, app/lib/reel/filtre_vitesse.dart, D-320), sans le
@@ -545,6 +545,15 @@
       var valeurRoute = document.getElementById("route-valeur");
       var etat = document.getElementById("vitesse-etat");
       var retour = document.getElementById("vitesse-retour");
+      // Unité choisie sur cet écran, gardée par le navigateur Internet
+      // (RG-NAV-47, D-368) ; nœuds par défaut.
+      var choixUnite = document.getElementById("vitesse-unite");
+      var UNITES = { "kn": 1, "km/h": 1.852, "m/s": NOEUD, "mph": 1852 / 1609.344 };
+      var CLE_UNITE = "nautilink.uniteVitesse";
+      try {
+        var gardee = window.localStorage.getItem(CLE_UNITE);
+        if (gardee && Object.prototype.hasOwnProperty.call(UNITES, gardee)) { choixUnite.value = gardee; }
+      } catch (e) { /* stockage refusé : nœuds */ }
       var suivi = null, horloge = null, verrou = null, avant = null, f = null;
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
@@ -613,7 +622,7 @@
           valeurRoute.textContent = "—";
           return;
         }
-        var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD).toFixed(1);
+        var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD * UNITES[choixUnite.value]).toFixed(1);
         valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
         valeurRoute.textContent = f.route
           ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) : "—";
@@ -670,6 +679,10 @@
         if (avant && avant.focus) { avant.focus(); }
       }
 
+      choixUnite.addEventListener("change", function () {
+        try { window.localStorage.setItem(CLE_UNITE, choixUnite.value); } catch (e) { /* choix de cette page seulement */ }
+        if (f) { afficher(); }
+      });
       retour.addEventListener("click", fermer);
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }

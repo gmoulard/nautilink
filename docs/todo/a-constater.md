@@ -106,6 +106,7 @@ Total : 217 actions ; Documents / CI : 92, En ligne : 88, Téléphone : 37.
 - [ ] **TODO-5.59** : Demande du 2026-12-08 (conversation, D-283, RG-CPT-22) : accueil sans avertissements de compte.
 - [ ] **TODO-5.64** : Demande du 2026-12-09 (capture, D-288, RG-CPT-22) : « Créer un compte » renommé « Se connecter » dans le menu d'un compte sans mot de passe.
 - [ ] **TODO-5.65** : Demande du 2026-12-09 (conversation, D-289, RG-CPT-23) : un seul compte par défaut par téléphone, repris à la déconnexion.
+- [ ] **TODO-5.88** : Demande du 2026-12-17 (conversation, D-368, RG-NAV-44, RG-NAV-47) : « Vitesse & cap » en pleine page, barres « GPS » et « Vitesse », courbe de cap, unité de vitesse, nuit plus sombre. Dépend de : aucune.
 - [ ] **TODO-5.81** : Demande du 2026-12-16 (conversation, capture d'écran, RG-NAV-44) : heures du graphe de « Vitesse & cap » invisibles en mode jour. Dépend de : aucune.
 - [ ] **TODO-5.82** : Relecture du 2026-12-16 : textes faux de l'application mobile sur les amis prévenus du SOS (RG-SOS-05, D-298). Dépend de : aucune.
 - [ ] **TODO-5.83** : Relecture du 2026-12-16 : textes et réglages morts. Dépend de : aucune.

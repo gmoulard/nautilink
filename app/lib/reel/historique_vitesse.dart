@@ -1,14 +1,17 @@
 /// Vitesses filtrées vues depuis l'ouverture de l'écran « Vitesse & cap »,
 /// pour le graphe dessiné derrière le chiffre de la vitesse (RG-NAV-44,
 /// D-333) : rien n'est enregistré, l'historique repart de zéro à chaque
-/// ouverture de l'écran et ne garde que les [dureeMax] dernières.
+/// ouverture de l'écran et ne garde que la dernière [duree].
 class HistoriqueVitesse {
-  HistoriqueVitesse(this.ouverture);
+  HistoriqueVitesse(this.ouverture, {this.duree = dureeMax});
 
   /// Heure d'ouverture de l'écran : début de l'axe du temps.
   final DateTime ouverture;
 
-  /// Durée gardée et affichée au plus.
+  /// Durée gardée et affichée au plus par cet historique.
+  final Duration duree;
+
+  /// Durée gardée et affichée au plus pour la vitesse.
   static const dureeMax = Duration(hours: 2);
 
   /// Durée affichée au moins, pour que l'axe ne soit pas vide à l'ouverture.
@@ -20,10 +23,10 @@ class HistoriqueVitesse {
   int get length => _mesures.length;
 
   /// Ajoute la vitesse filtrée [noeuds] vue à l'heure [heure] ; oublie les
-  /// mesures de plus de [dureeMax].
+  /// mesures de plus de [duree].
   void ajouter(DateTime heure, double noeuds) {
     _mesures.add((heure, noeuds));
-    final limite = heure.subtract(dureeMax);
+    final limite = heure.subtract(duree);
     var n = 0;
     while (n < _mesures.length && _mesures[n].$1.isBefore(limite)) {
       n++;
@@ -32,11 +35,11 @@ class HistoriqueVitesse {
   }
 
   /// Début de l'axe du temps à l'heure [maintenant] : l'ouverture de
-  /// l'écran, au plus [dureeMax] avant, au moins [dureeMin] avant.
+  /// l'écran, au plus [duree] avant, au moins [dureeMin] avant.
   DateTime debut(DateTime maintenant) {
-    final duree = maintenant.difference(ouverture);
-    if (duree > dureeMax) return maintenant.subtract(dureeMax);
-    if (duree < dureeMin) return maintenant.subtract(dureeMin);
+    final ecoulee = maintenant.difference(ouverture);
+    if (ecoulee > duree) return maintenant.subtract(duree);
+    if (ecoulee < dureeMin) return maintenant.subtract(dureeMin);
     return ouverture;
   }
 
@@ -123,6 +126,27 @@ class HistoriqueVitesse {
     // Trop serrées : une sur deux.
     if (resultat.length < 9) return resultat;
     return [for (var i = 0; i < resultat.length; i += 2) resultat[i]];
+  }
+}
+
+/// Routes filtrées des [dureeRoute] dernières minutes, pour la courbe de cap
+/// derrière la boussole en pleine page (RG-NAV-44, D-368). Les routes sont
+/// déroulées : en passant par le nord, 359° est suivi de 361° et non de 1°,
+/// et la courbe ne traverse pas tout le graphe.
+class HistoriqueRoute extends HistoriqueVitesse {
+  HistoriqueRoute(super.ouverture) : super(duree: dureeRoute);
+
+  /// Durée gardée et affichée au plus.
+  static const dureeRoute = Duration(minutes: 10);
+
+  double? _derniere;
+
+  /// Ajoute la route [degres] (0 à 360) vue à l'heure [heure].
+  void ajouterRoute(DateTime heure, double degres) {
+    final d = _derniere;
+    final r = d == null ? degres : d + (degres - d + 180) % 360 - 180;
+    _derniere = r;
+    ajouter(heure, r);
   }
 }
 

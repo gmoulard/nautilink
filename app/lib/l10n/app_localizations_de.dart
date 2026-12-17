@@ -558,6 +558,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get knotsUnit => 'Knoten';
 
   @override
+  String get speedUnitSetting => 'Geschwindigkeitseinheit';
+
+  @override
+  String get speedUnitHint =>
+      'Für die Anzeige von Fahrt und Kurs; auf diesem Telefon gespeichert.';
+
+  @override
+  String get courseLastMinutes => 'Kurs der letzten 10 Minuten';
+
+  @override
+  String get fullScreenOpen => 'Im Vollbild anzeigen';
+
+  @override
+  String get fullScreenClose => 'Zurück zu Fahrt und Kurs';
+
+  @override
   String get nightMode => 'Nachtmodus';
 
   @override

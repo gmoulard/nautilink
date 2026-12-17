@@ -47,6 +47,7 @@ var textesAutres = []traduction{
 	{"Tirant d'eau", "Calado", "Pescaggio", "Tiefgang"},
 	{"pieds", "pies", "piedi", "Fuß"},
 	{"nœuds", "nudos", "nodi", "Knoten"},
+	{"Unité de vitesse", "Unidad de velocidad", "Unità di velocità", "Geschwindigkeitseinheit"},
 	{"Position", "Posición", "Posizione", "Position"},
 	{"Dernière position", "Última posición", "Ultima posizione", "Letzte Position"},
 	{"Dernière position connue", "Última posición conocida", "Ultima posizione nota", "Letzte bekannte Position"},

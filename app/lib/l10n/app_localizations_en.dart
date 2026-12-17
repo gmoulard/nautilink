@@ -557,6 +557,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get knotsUnit => 'knots';
 
   @override
+  String get speedUnitSetting => 'Speed unit';
+
+  @override
+  String get speedUnitHint =>
+      'For the “Speed & course” screen; kept on this phone.';
+
+  @override
+  String get courseLastMinutes => 'Course over the last 10 minutes';
+
+  @override
+  String get fullScreenOpen => 'Show full screen';
+
+  @override
+  String get fullScreenClose => 'Back to speed and course';
+
+  @override
   String get nightMode => 'Night mode';
 
   @override

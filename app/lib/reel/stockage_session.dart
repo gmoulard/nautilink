@@ -225,6 +225,13 @@ class StockageSession {
   Future<void> choisirLangue(String? l) =>
       l == null ? _p.remove(_langue) : _p.setString(_langue, l);
 
+  /// Unité de la vitesse dans « Vitesse & cap » (RG-NAV-47), gardée sur le
+  /// téléphone seulement ; vide : les nœuds.
+  static const _uniteVitesse = 'nautilink.uniteVitesse';
+  String? get uniteVitesse => _p.getString(_uniteVitesse);
+  Future<void> choisirUniteVitesse(String code) =>
+      _p.setString(_uniteVitesse, code);
+
   /// Identifiant du téléphone (`PUT /v1/appareils/{id}`), tiré au hasard à
   /// la première ouverture puis gardé.
   Future<String> appareilId() async {

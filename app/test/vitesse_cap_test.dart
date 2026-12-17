@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/filtre_vitesse.dart';
+import 'package:nautilink/reel/unite_vitesse.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
 import 'package:nautilink/screens/vitesse_cap_dessins.dart';
 import 'package:nautilink/theme.dart' show rougeNuit;
@@ -222,6 +223,46 @@ void main() {
     expect(routes, hasLength(1));
     expect(routes.single.$1, closeTo(7, 0.001));
 
+    // Petites barres du GPS et de la vitesse pondérée, et leur légende
+    // (D-368).
+    final barres = tester
+        .widget<GrapheVitesse>(find.byType(GrapheVitesse))
+        .barres;
+    expect(barres, hasLength(2));
+    final barreGps = barres.singleWhere((b) => b.gps);
+    final barreVitesse = barres.singleWhere((b) => !b.gps);
+    expect(barreGps.noeuds, closeTo(6.24, 0.01));
+    expect(barreVitesse.longueur, barreGps.longueur * 2);
+    expect(find.text('GPS 6,2'), findsOneWidget);
+    expect(find.text('Vitesse 6,2'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('6,2')).style?.fontWeight,
+      FontWeight.bold,
+    );
+
+    // Pleine page au toucher, retour aux deux en touchant de nouveau
+    // (D-368).
+    await tester.tap(find.byKey(const Key('moitie-vitesse')));
+    await tester.pump();
+    expect(find.byType(GrapheVitesse), findsOneWidget);
+    expect(find.byType(Boussole), findsNothing);
+    await tester.tap(find.byKey(const Key('moitie-vitesse')));
+    await tester.pump();
+    expect(find.byType(GrapheRoute), findsNothing);
+    await tester.tap(find.byKey(const Key('moitie-route')));
+    await tester.pump();
+    expect(find.byType(GrapheVitesse), findsNothing);
+    expect(find.byType(GrapheRoute), findsOneWidget);
+    expect(find.text('Cap des 10 dernières minutes'), findsOneWidget);
+    expect(
+      tester.widget<Boussole>(find.byType(Boussole)).transparente,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const Key('moitie-route')));
+    await tester.pump();
+    expect(find.byType(GrapheVitesse), findsOneWidget);
+    expect(find.byType(Boussole), findsOneWidget);
+
     // Mode nuit : fond noir, chiffres rouges ; puis retour au mode jour.
     await tester.tap(find.byKey(const Key('mode-nuit')));
     await tester.pump();
@@ -231,6 +272,13 @@ void main() {
     );
     expect(tester.widget<Text>(find.text('6,2')).style?.color, rougeNuit);
     expect(tester.widget<Text>(find.text('007')).style?.color, rougeNuit);
+    // Chiffres fins, moins de lumière (D-368).
+    for (final t in ['6,2', '007']) {
+      expect(
+        tester.widget<Text>(find.text(t)).style?.fontWeight,
+        FontWeight.w300,
+      );
+    }
     // Aucun blanc ni fond clair en mode nuit (D-328) : boutons noirs ou
     // rouges.
     for (final cle in ['lissage', 'retour-messages']) {
@@ -291,5 +339,46 @@ void main() {
     expect(find.byType(VitesseCapScreen), findsNothing);
     // Mise en veille rendue au système en quittant l'écran.
     expect(allume, [true, false]);
+  });
+
+  testWidgets('unité choisie : chiffre, légende et graphe (RG-NAV-47)', (
+    tester,
+  ) async {
+    final gps = FauxGps();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VitesseCapScreen(
+          positions: gps,
+          unite: UniteVitesse.kmh,
+          ecranAllume: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    gps.vitesses.add(
+      MesureVitesse(heure: DateTime.now(), metresParSeconde: 3, degres: 90),
+    );
+    await tester.pump();
+    await tester.pump();
+    // 3 m/s = 10,8 km/h.
+    expect(find.text('10,8'), findsOneWidget);
+    expect(find.text('GPS 10,8'), findsOneWidget);
+    expect(find.text('km/h'), findsOneWidget);
+    expect(find.text('nœuds'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('unités de vitesse : conversions et valeur gardée (RG-NAV-47)', () {
+    expect(UniteVitesse.kmh.depuisNoeuds(10), closeTo(18.52, 0.001));
+    expect(UniteVitesse.ms.depuisNoeuds(10), closeTo(5.144, 0.001));
+    expect(UniteVitesse.mph.depuisNoeuds(10), closeTo(11.508, 0.001));
+    for (final u in UniteVitesse.values) {
+      expect(UniteVitesse.depuisCode(u.code), u);
+    }
+    expect(UniteVitesse.depuisCode(null), UniteVitesse.noeuds);
+    expect(UniteVitesse.depuisCode('inconnu'), UniteVitesse.noeuds);
   });
 }
