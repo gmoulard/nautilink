@@ -206,6 +206,31 @@ Variante écartée pour commencer : charger les polygones dans PostgreSQL avec P
 7. Codes MCC+MNC des principaux opérateurs virtuels et leur réseau.
 8. Débit autorisé par le stockage de l'Arcep (téléchargement trimestriel d'environ 8 à 20 fichiers).
 
+### 9.1 Constats du 2026-12-17 (réseau public)
+
+Consulté le 2026-12-17 : `https://data.arcep.fr/mobile/couvertures_theoriques/` et ses sous-dossiers (listes de fichiers lues). **Bloqué dans cette session** : `arcep.s3.rbx.io.cloud.ovh.net` (le stockage où `data.arcep.fr` redirige, en 302, chaque fichier : `.7z`, `documentation_couverture.md`, `localisation_donnees.txt`) et `monreseaumobile.arcep.fr` : refus du proxy (HTTP 403). Aucun fichier n'a donc été téléchargé ni ouvert.
+
+| Point | Constat | Statut |
+|-------|---------|--------|
+| 1. Tailles, durée | Non mesurables : les octets sont servis par le stockage OVH, bloqué ; les pages d'index ne donnent pas la taille. | **Ouvert** : autoriser `arcep.s3.rbx.io.cloud.ovh.net`, puis `HEAD` de chaque fichier |
+| 2. Mer | Un fichier est à ouvrir. | **Ouvert** (même blocage) |
+| 3. Champ `niveau` | Un fichier est à ouvrir. | **Ouvert** (même blocage) |
+| 4. « Mon réseau mobile » | `monreseaumobile.arcep.fr` refusé ; de toute façon à voir dans un navigateur. | **Ouvert** |
+| 5, 6. Android, iPhone | Exigent un téléphone. | **Ouvert** |
+| 7. MCC+MNC des MVNO et d'outre-mer | Les codes Arcep (`ORCA`, `OMT`, `FRCA`, `DAUPH`, `UTS`, `DIGIC`, `SRR`, `TELC`, `ZEOP`…) sont constatés ; la correspondance avec les MCC+MNC n'est pas dans les listes : elle est dans le champ `operateur` des fichiers ou dans la documentation (bloquées). Les MVNO ne figurent pas dans les cartes (seuls les opérateurs de réseau) : à confirmer dans la documentation. | **Ouvert** pour les codes, constat fait pour la liste des opérateurs |
+| 8. Débit | Non mesurable (même blocage). | **Ouvert** |
+
+Constats utiles, sans ouvrir de fichier :
+
+- **Licence** : la page d'accueil du dossier dit seulement que les fichiers font partie du jeu de données « Mon Réseau Mobile » de l'Arcep, hébergé sur data.gouv.fr (<https://www.data.gouv.fr/datasets/mon-reseau-mobile>) ; la Licence Ouverte 2.0 du § 2.1 n'est pas relue ici (data.gouv.fr non consulté) : **à confirmer**.
+- **Trimestres** : les dossiers vont de `2018_T1` à **`2026_T3`**, et `last/` y renvoie : le § 2.1 (« `2026_T2` ») est dépassé. Un dossier `archives/` existe (`2015_T2`, `2017_T1` à `2017_T4`).
+- **Arborescence** : `<trimestre>/Metropole/00_Metropole/` (un dossier de fichiers) et `<trimestre>/Outremer/<code>_<nom>/` pour `971_Guadeloupe`, `972_Martinique`, `973_Guyane`, `974_LaReunion`, `976_Mayotte`, `977_SaintBarthelemy`, `978_SaintMartin`. Nom : `<trimestre>_couv_<zone>_<opérateur>_<techno>_<usage>.gpkg.7z`, un fichier par opérateur, zone, techno (la zone est `Metropole` ou le code du département).
+- **`last/` = 2026_T3, 4G seulement** : en métropole `BOUY`, `FREE`, `OF`, `SFR0` en `4G_data` ; **aucun fichier de voix (2G, 2G3G)** dans `last/`, ils sont dans `2026_T2` (et `2026_T4` plus tard) : le script de préparation doit prendre la voix dans le dernier trimestre qui en a.
+- **Outre-mer en `last/` (4G data)** : Guadeloupe, Martinique, Guyane : `DIGIC`, `FRCA`, `OMT`, `ORCA` ; La Réunion : `OF`, `SRR`, `TELC`, **`ZEOP`** ; Mayotte : `OF`, `SRR`, `TELC` ; Saint-Barthélemy : `DAUPH`, `DIGIC`, `FRCA`, `ORCA` ; Saint-Martin : `DAUPH`, `DIGIC`, `FRCA`, `ORCA`, `UTS`. **`ZEOP`** n'est pas dans le tableau du § 2.2 (à compléter, MCC+MNC à lire dans un fichier). Pas de Saint-Pierre-et-Miquelon ni de Polynésie, Nouvelle-Calédonie, Wallis (hors du jeu de données).
+- **5G existe** à La Réunion et à Mayotte (`OF`, `ZEOP`, `5G_data` dans `2026_T2`) : le § 2.1 (« pas de 5G ») est faux pour l'outre-mer ; sans effet : la 4G suffit.
+- **Voix en `2026_T2`** : `2G_voix` et `2G3G_voix` par opérateur (`3G_data` aussi) ; `FREE` n'a pas de `2G_voix`.
+- **cartefibre.arcep.fr** : joignable (page d'accueil 200), sans rapport avec le mobile ; pas utilisé.
+
 ## 10. Travail ([TODO](../todo/TODO.md))
 
 | Action | Contenu | Dépend de |
