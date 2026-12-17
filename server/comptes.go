@@ -449,6 +449,7 @@ type pushJSON struct {
 	Fin              bool `json:"fin"`
 	Photo            bool `json:"photo"`
 	PositionEnRetard bool `json:"positionEnRetard"`
+	ToutVaBien       bool `json:"toutVaBien"` // « Tout va bien » d'une sortie de Fil de Route (RG-SOR-05)
 }
 
 type profilJSON struct {
@@ -474,10 +475,10 @@ func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 	var p profilJSON
 	var verifie *time.Time
 	err := a.b.pool.QueryRow(ctx, `SELECT id, email, email_verifie_le, mot_de_passe <> '', nom, telephone, recevoir_sms, langue,
-		emails_debut, push_debut, push_fin, push_photo, push_position_en_retard,
+		emails_debut, push_debut, push_fin, push_photo, push_position_en_retard, push_tout_va_bien,
 		avertissement_version, avertissement_accepte_le, lien_public, par_defaut, coalesce(libelle, '') FROM utilisateurs WHERE id = $1`, id).Scan(
 		&p.ID, &p.Email, &verifie, &p.AvecMotDePasse, &p.Nom, &p.Telephone, &p.RecevoirSms, &p.Langue, &p.EmailsDebut,
-		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard,
+		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard, &p.Push.ToutVaBien,
 		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle)
 	p.EmailVerifie = verifie != nil
 	if err == nil && p.ParDefaut {
@@ -550,7 +551,7 @@ func (a *app) modifierProfil(ctx context.Context, id string, c champs) (profilJS
 			return p, err
 		}
 		for nom, v := range map[string]*bool{"debut": &p.Push.Debut, "fin": &p.Push.Fin,
-			"photo": &p.Push.Photo, "positionEnRetard": &p.Push.PositionEnRetard} {
+			"photo": &p.Push.Photo, "positionEnRetard": &p.Push.PositionEnRetard, "toutVaBien": &p.Push.ToutVaBien} {
 			if push.a(nom) {
 				if err := push.lire(nom, v); err != nil {
 					return p, err
@@ -560,9 +561,9 @@ func (a *app) modifierProfil(ctx context.Context, id string, c champs) (profilJS
 	}
 	_, err = a.b.pool.Exec(ctx, `UPDATE utilisateurs SET nom = $2, telephone = $3, recevoir_sms = $4, langue = $5,
 		emails_debut = $6, push_debut = $7, push_fin = $8, push_photo = $9, push_position_en_retard = $10,
-		lien_public = $11
+		lien_public = $11, push_tout_va_bien = $12
 		WHERE id = $1`, id, p.Nom, p.Telephone, p.RecevoirSms, p.Langue, p.EmailsDebut,
-		p.Push.Debut, p.Push.Fin, p.Push.Photo, p.Push.PositionEnRetard, p.LienPublic)
+		p.Push.Debut, p.Push.Fin, p.Push.Photo, p.Push.PositionEnRetard, p.LienPublic, p.Push.ToutVaBien)
 	return p, err
 }
 

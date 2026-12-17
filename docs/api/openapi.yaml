@@ -2366,6 +2366,7 @@ components:
             fin: {type: boolean, default: true}
             photo: {type: boolean, default: true}
             positionEnRetard: {type: boolean, default: true, deprecated: true, description: 'Sans effet depuis l''API 0.2.12 : l''alerte de retard, qui remplace la notification « position en retard », n''est pas désactivable (D-217, D-218).'}
+            toutVaBien: {type: boolean, default: true, description: 'Fil de Route (ajout A3) : notification « Tout va bien » des sorties des amis (RG-SOR-05 de Fil de Route).'}
 
     Appareil:
       type: object
@@ -2780,8 +2781,8 @@ components:
         id: {type: string, format: uuid, description: Tiré par le téléphone (ou le Web) à la création ; clé contre les doublons.}
         type:
           type: string
-          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo]
-          description: 'RG-JRN-02. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
+          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo, tout_va_bien]
+          description: 'RG-JRN-02. `tout_va_bien` : Fil de Route (ajout A3, RG-SOR-05 de Fil de Route), envoyé par le téléphone, avec l''heure et le point ; refusé (422) dans une navigation de NautiLink ; notifie les amis (push.toutVaBien), sans e-mail. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
         heureAcquisition: {type: string, format: date-time}
         numeroOrdre: {type: integer, description: Rang de création sur le téléphone pour cette navigation (08-architecture.md §5).}
         position: {$ref: '#/components/schemas/Position'}

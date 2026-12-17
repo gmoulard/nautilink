@@ -191,6 +191,7 @@ var colonnePush = map[string]string{
 	"debut":              "u.push_debut",
 	"fin":                "u.push_fin",
 	"photo":              "u.push_photo",
+	"tout_va_bien":       "u.push_tout_va_bien",       // Fil de Route (RG-SOR-05), désactivable par l'ami
 	"position_en_retard": "u.push_position_en_retard", // plus envoyée : remplacée par l'alerte de retard (D-217)
 	"retard":             "true",                      // alerte de retard, non désactivable (RG-NOT-09, D-218)
 	"sos":                "true",
@@ -306,6 +307,8 @@ func (a *app) notifierNavigation(ctx context.Context, navigation, typ string, he
 			return enLangue(l, qui+" a terminé sa navigation", qui+" has ended the trip", qui+" ha terminado su navegación", qui+" ha terminato la navigazione", qui+" hat den Törn beendet"), nomNav + " · " + bateau + " · " + h
 		case "photo":
 			return enLangue(l, "Nouvelle photo", "New photo"), nomNav + " · " + qui + " · " + h
+		case "tout_va_bien": // sortie de Fil de Route : sans « navigation » ni « bateau » (RG-SOR-05)
+			return qui + " : " + enLangue(l, "Tout va bien", "All is well", "Todo va bien", "Tutto bene", "Alles in Ordnung"), nomNav + " · " + h
 		}
 		return nomNav, bateau
 	})
