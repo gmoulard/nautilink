@@ -286,7 +286,7 @@ func lireBateauAdmin(l pgx.CollectableRow) (bateauAdminJSON, error) {
 	var b bateauAdminJSON
 	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
 		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
-		&b.AppareilAssocieID, &b.AUnePhoto, &b.ProprietaireEmail)
+		&b.AppareilAssocieID, &b.AUnePhoto, &b.Voiles, &b.ProprietaireEmail)
 	b.longueurEnMetres()
 	return b, err
 }

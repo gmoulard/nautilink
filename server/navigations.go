@@ -32,6 +32,11 @@ type positionJSON struct {
 	// ChoisieSurCarte : position choisie sur la carte de l'Application
 	// web, faute de position du navigateur Internet (RG-WEB-05, D-212).
 	ChoisieSurCarte bool `json:"choisieSurCarte,omitempty"`
+	// VitesseNoeuds, RouteDegres : vitesse et route au fond données par le
+	// GPS à l'acquisition (RG-NAV-51, D-371) ; absentes si le GPS ne les
+	// donne pas.
+	VitesseNoeuds *float64 `json:"vitesseNoeuds,omitempty"`
+	RouteDegres   *float64 `json:"routeDegres,omitempty"`
 }
 
 func (p *positionJSON) valider() error {
@@ -44,6 +49,12 @@ func (p *positionJSON) valider() error {
 	}
 	if p.HeureAcquisition.IsZero() {
 		return errInvalide("Heure d'acquisition de la position manquante.")
+	}
+	if v := p.VitesseNoeuds; v != nil && (math.IsNaN(*v) || *v < 0 || *v > 100) {
+		return errInvalide("Vitesse invalide : de 0 à 100 nœuds.")
+	}
+	if r := p.RouteDegres; r != nil && (math.IsNaN(*r) || *r < 0 || *r >= 360) {
+		return errInvalide("Route invalide : de 0 à 359 degrés.")
 	}
 	return nil
 }
@@ -80,6 +91,9 @@ type evenementJSON struct {
 	Masque           bool          `json:"masque"`
 	RecuLe           time.Time     `json:"recuLe"`
 	AlerteSosID      *string       `json:"alerteSosId"`
+	// Etat : « Moteur », « Voilure » ou « Vent » d'un événement
+	// « parametres » (RG-NAV-53, D-372) ; écrit par le serveur.
+	Etat *etatPolaireJSON `json:"etat,omitempty"`
 }
 
 // empreinte : contenu envoyé par le téléphone, pour reconnaître un renvoi
@@ -174,6 +188,7 @@ type navLigne struct {
 	id, navigateur, bateau, appareil, nom string
 	destination                           *destinationJSON
 	frequence, personnes, version         int
+	frequenceSecondes                     int // RG-NAV-05, D-372 ; celle en minutes × 60 avant
 	parametres                            []byte
 	alertees                              []string
 	debutEnr                              time.Time
@@ -192,13 +207,15 @@ type navLigne struct {
 
 const colonnesNav = `id, navigateur_id, bateau_id, coalesce(appareil_id::text, ''), nom, destination, frequence_minutes, parametres,
 	personnes_a_bord, personnes_alertees::text[], debut_enregistre, fin_enregistree, debut, fin, meteo_depart, meteo_arrivee,
-	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero, cases_amis, jeton_public`
+	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero, cases_amis, jeton_public,
+	coalesce(frequence_secondes, frequence_minutes * 60)`
 
 func lireNav(l pgx.Row) (navLigne, error) {
 	var n navLigne
 	err := l.Scan(&n.id, &n.navigateur, &n.bateau, &n.appareil, &n.nom, &n.destination, &n.frequence, &n.parametres,
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
-		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis, &n.jetonPublic)
+		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis, &n.jetonPublic,
+		&n.frequenceSecondes)
 	return n, err
 }
 
@@ -340,6 +357,7 @@ type navigationJSON struct {
 	DebutEnregistre           *time.Time       `json:"debutEnregistre,omitempty"`
 	FinEnregistree            *time.Time       `json:"finEnregistree,omitempty"`
 	FrequenceMinutes          int              `json:"frequenceMinutes,omitempty"`
+	FrequenceSecondes         int              `json:"frequenceSecondes,omitempty"` // RG-NAV-05, D-372
 	PersonnesABord            int              `json:"personnesABord,omitempty"`
 	MeteoDepart               json.RawMessage  `json:"meteoDepart,omitempty"`
 	MeteoArrivee              json.RawMessage  `json:"meteoArrivee,omitempty"`
@@ -466,6 +484,7 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	r.DebutEnregistre = &n.debutEnr
 	r.FinEnregistree = n.finEnr
 	r.FrequenceMinutes = n.frequence
+	r.FrequenceSecondes = n.frequenceSecondes
 	r.PersonnesABord = n.personnes
 	r.MeteoDepart, r.MeteoArrivee = n.meteoDepart, n.meteoArrivee // RG-NAV-28, RG-NAV-38 : Météo-France
 	r.ClotureAutomatiqueLe = n.cloture
@@ -583,6 +602,9 @@ type demarrageJSON struct {
 	AppareilID        string           `json:"appareilId"`
 	Destination       *destinationJSON `json:"destination"`
 	FrequenceMinutes  int              `json:"frequenceMinutes"`
+	// FrequenceSecondes : 30, 60, 120 ou 300 (RG-NAV-05, D-372) ; absente
+	// (ancienne application) : celle en minutes.
+	FrequenceSecondes int             `json:"frequenceSecondes,omitempty"`
 	Parametres        json.RawMessage  `json:"parametres"`
 	PersonnesABord    int              `json:"personnesABord"`
 	PersonnesAlertees *[]string        `json:"personnesAlertees"`
@@ -610,6 +632,9 @@ func (d *demarrageJSON) empreinte() []byte {
 	if d.CasesAmis != nil { // absentes : même empreinte qu'avant les cases (TODO-4.26)
 		l = append(l, *d.CasesAmis)
 	}
+	if d.FrequenceSecondes != 0 { // absente : même empreinte qu'avant D-372
+		l = append(l, "s", d.FrequenceSecondes)
+	}
 	b, _ := json.Marshal(l)
 	h := sha256.Sum256(b)
 	return h[:]
@@ -633,7 +658,14 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	if err := validerEvenement(&d.Debut, "debut"); err != nil {
 		return 0, navigationJSON{}, err
 	}
-	d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
+	if d.FrequenceSecondes != 0 {
+		if !frequenceSecondesValide(d.FrequenceSecondes) {
+			return 0, navigationJSON{}, errFrequence()
+		}
+		d.FrequenceMinutes = minutesDe(d.FrequenceSecondes)
+	} else {
+		d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
+	}
 	if d.PersonnesABord < 1 || d.PersonnesABord > personnesABordMax { // RG-NAV-27
 		return 0, navigationJSON{}, errPersonnesABord()
 	}
@@ -732,12 +764,12 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
-		jeton_public)
+		jeton_public, frequence_secondes)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
-		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END)`,
+		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0))`,
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
-		nouveauJeton()) // RG-PAR-15 : selon le réglage du compte
+		nouveauJeton(), d.FrequenceSecondes) // RG-PAR-15 : selon le réglage du compte
 	if estDoublon(err) {
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
@@ -786,12 +818,13 @@ func errCloturee() error {
 }
 
 func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evenementJSON) error {
-	var lat, lon, prec *float64
+	var lat, lon, prec, vitesse, route *float64
 	var hp *time.Time
 	choisie := false
 	if e.Position != nil {
 		lat, lon, prec, hp = &e.Position.Latitude, &e.Position.Longitude, e.Position.PrecisionMetres, &e.Position.HeureAcquisition
 		choisie = e.Position.ChoisieSurCarte
+		vitesse, route = e.Position.VitesseNoeuds, e.Position.RouteDegres
 	}
 	var ft *string
 	var taille, duree *int
@@ -799,10 +832,11 @@ func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evene
 		ft, taille, duree = &e.Fichier.TypeMedia, e.Fichier.TailleOctets, e.Fichier.DureeSecondes
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO evenements (id, navigation_id, type, heure_acquisition, numero_ordre, latitude, longitude,
-		precision_metres, heure_position, gps_disponible, texte, fichier_type, fichier_taille, fichier_duree, origine, alerte_sos_id, empreinte, position_choisie)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18)`,
+		precision_metres, heure_position, gps_disponible, texte, fichier_type, fichier_taille, fichier_duree, origine, alerte_sos_id, empreinte, position_choisie,
+		vitesse_noeuds, route_degres, etat)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18, $19, $20, $21)`,
 		e.ID, navigation, e.Type, e.HeureAcquisition, e.NumeroOrdre, lat, lon, prec, hp, e.GpsDisponible, e.Texte,
-		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie)
+		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie, vitesse, route, e.Etat)
 	if estDoublon(err) {
 		return errEvenementDifferent()
 	}
@@ -878,19 +912,21 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
-	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie`
+	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie,
+	vitesse_noeuds, route_degres, etat`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
-	var lat, lon, prec *float64
+	var lat, lon, prec, vitesse, route *float64
 	var hp *time.Time
 	var ft *string
 	var taille, duree *int
 	var recu, efface, choisie bool
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat)
 	if lat != nil && lon != nil {
-		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie}
+		e.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: e.HeureAcquisition, ChoisieSurCarte: choisie,
+			VitesseNoeuds: vitesse, RouteDegres: route}
 		if hp != nil {
 			e.Position.HeureAcquisition = *hp
 		}

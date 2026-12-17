@@ -719,6 +719,27 @@ var migrations = []string{
 	ALTER TABLE evenements ADD COLUMN fichier_efface_le timestamptz;
 	UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL
 		WHERE fin_enregistree IS NULL AND epuise_le IS NOT NULL;`,
+
+	// 47 — RG-NAV-05, RG-NAV-51 à RG-NAV-54, RG-BAT-01, RG-PRM-10, D-371,
+	// D-372 : polaire des vitesses. Vitesse et route du GPS de chaque
+	// position ; état « Moteur », « Voilure » ou « Vent » des événements
+	// « parametres » ; voiles de la fiche bateau ; fréquence des positions
+	// automatiques en secondes (null : celle en minutes) ; vent relevé par
+	// le serveur pour chaque heure de la navigation.
+	`ALTER TABLE evenements ADD COLUMN vitesse_noeuds double precision, ADD COLUMN route_degres double precision, ADD COLUMN etat jsonb;
+	ALTER TABLE bateaux ADD COLUMN voiles jsonb NOT NULL DEFAULT '[]';
+	ALTER TABLE navigations ADD COLUMN frequence_secondes integer;
+	ALTER TABLE parametres ADD COLUMN frequence_secondes_defaut integer;
+	CREATE TABLE vents_navigation (
+		navigation_id uuid NOT NULL REFERENCES navigations(id) ON DELETE CASCADE,
+		heure timestamptz NOT NULL,
+		vitesse_noeuds double precision,
+		direction_degres double precision,
+		modele text,
+		indisponible boolean NOT NULL DEFAULT false,
+		releve_le timestamptz NOT NULL DEFAULT now(),
+		PRIMARY KEY (navigation_id, heure)
+	);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

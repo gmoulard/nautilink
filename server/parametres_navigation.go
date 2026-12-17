@@ -99,6 +99,15 @@ func texteDestination(l string, d *destinationJSON) string {
 	return d.Texte
 }
 
+// libelleFrequenceDemarrage : fréquence du démarrage, en secondes si
+// l'application l'a donnée (D-372), sinon en minutes.
+func libelleFrequenceDemarrage(l string, d demarrageJSON) string {
+	if d.FrequenceSecondes != 0 {
+		return frequenceSecondesDans(l, d.FrequenceSecondes)
+	}
+	return libelleFrequenceLangue(l, d.FrequenceMinutes)
+}
+
 // insererParametresInitiaux : paramètres du démarrage inscrits dans le
 // journal (RG-NAV-42, RG-NAV-08).
 func (a *app) insererParametresInitiaux(ctx context.Context, tx pgx.Tx, id, navigateur, bateau string, d demarrageJSON) error {
@@ -121,9 +130,12 @@ func (a *app) insererParametresInitiaux(ctx context.Context, tx pgx.Tx, id, navi
 	texte := enLangue(l, "Paramètres initiaux : bateau ", "Initial settings: boat ") + bateau +
 		enLangue(l, " ; destination : ", "; destination: ") + texteDestination(l, d.Destination) +
 		enLangue(l, " ; personnes à bord : ", "; people on board: ") + fmt.Sprint(d.PersonnesABord) +
-		enLangue(l, " ; positions automatiques : ", "; automatic positions: ") + libelleFrequenceLangue(l, d.FrequenceMinutes) +
+		enLangue(l, " ; positions automatiques : ", "; automatic positions: ") + libelleFrequenceDemarrage(l, d) +
 		enLangue(l, " ; amis alertés : ", "; alerted friends: ") + pers + "."
-	return insererEvenement(ctx, tx, id, evenementParametres(d.Debut.HeureAcquisition, texte))
+	if err := insererEvenement(ctx, tx, id, evenementParametres(d.Debut.HeureAcquisition, texte)); err != nil {
+		return err
+	}
+	return a.voilureInitiale(ctx, tx, id, d.BateauID, l, d.Debut.HeureAcquisition) // RG-NAV-53
 }
 
 // changerParametres : PATCH /v1/navigations/{id}/parametres : seuls les
@@ -205,6 +217,20 @@ func (a *app) changerParametres(ctx context.Context, utilisateur, id string, c c
 			n.frequence = f
 		}
 	}
+	if c.a("frequenceSecondes") { // RG-NAV-05, RG-NAV-42, D-372
+		var s int
+		if err := c.lire("frequenceSecondes", &s); err != nil {
+			return navigationJSON{}, err
+		}
+		if !frequenceSecondesValide(s) {
+			return navigationJSON{}, errFrequence()
+		}
+		if s != n.frequenceSecondes {
+			changements = append(changements, enLangue(l, "Positions automatiques : ", "Automatic positions: ")+
+				frequenceSecondesDans(l, n.frequenceSecondes)+fleche+frequenceSecondesDans(l, s))
+			n.frequenceSecondes, n.frequence = s, minutesDe(s)
+		}
+	}
 	alerteesChangees := false
 	if c.a("casesAmis") || c.a("personnesAlertees") {
 		var d demarrageJSON
@@ -245,7 +271,11 @@ func (a *app) changerParametres(ctx context.Context, utilisateur, id string, c c
 			alerteesChangees = true
 		}
 	}
-	if len(changements) == 0 {
+	polaire, err := a.changementsPolaire(ctx, n, c, l) // RG-NAV-53
+	if err != nil {
+		return navigationJSON{}, err
+	}
+	if len(changements) == 0 && len(polaire) == 0 {
 		return a.detailler(ctx, n, "navigateur")
 	}
 	// Adresses de l'e-mail de début avant le changement (RG-NAV-42).
@@ -272,13 +302,20 @@ func (a *app) changerParametres(ctx context.Context, utilisateur, id string, c c
 			RETURNING navigations_numerotees)
 		UPDATE navigations SET bateau_id = $2, destination = $3, personnes_a_bord = $4, frequence_minutes = $5,
 		personnes_alertees = $6, cases_amis = $7, numero = coalesce((SELECT navigations_numerotees FROM nouveau), numero),
+		frequence_secondes = CASE WHEN $8 = frequence_minutes * 60 AND frequence_secondes IS NULL THEN NULL ELSE $8 END,
 		version = version + 1, modifiee_le = now() WHERE id = $1`,
-		id, n.bateau, n.destination, n.personnes, n.frequence, n.alertees, cases); err != nil {
+		id, n.bateau, n.destination, n.personnes, n.frequence, n.alertees, cases, n.frequenceSecondes); err != nil {
 		return navigationJSON{}, err
 	}
 	h := a.maintenant()
 	for _, x := range changements {
 		if err := insererEvenement(ctx, tx, id, evenementParametres(h, x)); err != nil {
+			return navigationJSON{}, err
+		}
+	}
+	for _, e := range polaire {
+		e.HeureAcquisition = h
+		if err := insererEvenement(ctx, tx, id, e); err != nil {
 			return navigationJSON{}, err
 		}
 	}
