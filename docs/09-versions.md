@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.137 | 0.2.46 | 0.6.37 | 0.0.45 | Couverture : Orange par défaut quand l'opérateur est inconnu, page et carte du Web, carte de l'application ([RG-NAV-58](02-regles-metier.md#rg-nav-58), [D-391](07-decisions.md#d-391)). |
 | 2026-12-17 | 0.2.136 | 0.2.46 | 0.6.36 | 0.0.45 | Polaire : case dessinée dès 1 point, serveur et application ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-393](07-decisions.md#d-393)). |
 | 2026-12-17 | 0.2.135 | 0.2.46 | 0.6.35 | 0.0.45 | Boutons identiques Web / mobile : lignes d'export de largeur égale ([RG-WEB-22](02-regles-metier.md#rg-web-22), [D-392](07-decisions.md#d-392)). |
 | 2026-12-17 | 0.2.134 | 0.2.46 | 0.6.34 | 0.0.45 | Application mobile : plus de MMS, `photoEnMms` n'est plus envoyé ni lu (le serveur l'ignore et le rend à faux depuis la 0.2.131 environ) ([RG-SMS-05](02-regles-metier.md#rg-sms-05), [D-388](07-decisions.md#d-388)). |
