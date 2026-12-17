@@ -1,0 +1,99 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Faux jeu de grilles : 3 cases de 0,001° au sud-ouest de Toulon (étude § 8.2).
+func fausseGrille(niveaux ...byte) *grilleCouverture {
+	return &grilleCouverture{lat0: 43.1, lon0: 5.9, pasLat: 0.001, pasLon: 0.001, lignes: 1, colonnes: len(niveaux), cases: niveaux}
+}
+
+func fauxDossierCouverture(t *testing.T) string {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "trimestre.txt"), []byte("2026 T2\n"), 0o644)
+	for nom, g := range map[string]*grilleCouverture{
+		"orange_internet.grille": fausseGrille(niveauLimite, niveauBon, niveauAucun),
+		"orange_sms.grille":      fausseGrille(niveauBon, niveauBon, niveauTresBon),
+	} {
+		var b bytes.Buffer
+		if err := g.ecrire(&b); err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(filepath.Join(d, nom), b.Bytes(), 0o644)
+	}
+	return d
+}
+
+func TestReseauDe(t *testing.T) {
+	for in, want := range map[string]string{"20801": "orange", " Orange ": "orange", "20810": "sfr", "20815": "free", "20820": "bouygues", "": "", "99999": ""} {
+		if got := reseauDe(in); got != want {
+			t.Errorf("reseauDe(%q) = %q, attendu %q", in, got, want)
+		}
+	}
+}
+
+func TestCouvertureAuPoint(t *testing.T) {
+	c, err := chargerCouvertures(fauxDossierCouverture(t))
+	if err != nil || c == nil {
+		t.Fatal(err)
+	}
+	if c.trimestre != "2026 T2" {
+		t.Errorf("trimestre %q", c.trimestre)
+	}
+	lat := 43.0995
+	for lon, want := range map[float64]int{5.9005: niveauLimite, 5.9015: niveauBon, 5.9025: niveauAucun, 6.5: niveauPasDeCarte} {
+		if got := c.niveauAu("orange", usageInternet, lat, lon); got != want {
+			t.Errorf("internet lon %v : %d, attendu %d", lon, got, want)
+		}
+	}
+	if got := c.niveauAu("orange", usageSms, lat, 5.9025); got != niveauTresBon {
+		t.Errorf("sms : %d", got)
+	}
+	if got := c.niveauAu("sfr", usageInternet, lat, 5.9005); got != niveauPasDeCarte {
+		t.Errorf("réseau sans grille : %d", got)
+	}
+	var nul *couvertures
+	if got := nul.niveauAu("orange", usageSms, lat, 5.9); got != niveauPasDeCarte {
+		t.Errorf("sans dossier : %d", got)
+	}
+}
+
+func TestPartCouverte(t *testing.T) {
+	c, _ := chargerCouvertures(fauxDossierCouverture(t))
+	// Grille d'une ligne et de trois colonnes : 2 cases couvertes sur 3
+	// dans un cercle qui ne sort pas de la grille (rayon 0,1 km au centre).
+	p, ok := c.partCouverte("orange", usageInternet, 43.0995, 5.9015, 0.001)
+	if !ok || p <= 0 {
+		t.Errorf("part %v %v", p, ok)
+	}
+	if _, ok := c.partCouverte("orange", usageInternet, 10, 10, 1); ok {
+		t.Error("hors carte : ok attendu faux")
+	}
+	if _, ok := c.partCouverte("sfr", usageInternet, 43.0995, 5.9015, 1); ok {
+		t.Error("sans grille : ok attendu faux")
+	}
+}
+
+func TestCouvertureDeInconnu(t *testing.T) {
+	c, _ := chargerCouvertures(fauxDossierCouverture(t))
+	j := c.couvertureDe("", 43.0995, 5.9015, 0)
+	if len(j.Reseaux) != 4 || j.Trimestre != "2026 T2" {
+		t.Fatalf("%+v", j)
+	}
+	if j.Reseaux[0].Operateur != "orange" || j.Reseaux[0].Internet != "bonne" || j.Reseaux[0].AppelsSms != "bonne" || j.Reseaux[1].Internet != "pas_de_carte" {
+		t.Errorf("%+v", j.Reseaux)
+	}
+	if j := c.couvertureDe("20801", 43.0995, 5.9015, 0); len(j.Reseaux) != 1 {
+		t.Errorf("un seul réseau attendu : %+v", j)
+	}
+}
+
+func TestGrilleIllisible(t *testing.T) {
+	if _, err := lireGrilleCouverture(bytes.NewReader([]byte("pas une grille"))); err == nil {
+		t.Error("erreur attendue")
+	}
+}

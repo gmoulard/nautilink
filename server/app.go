@@ -55,6 +55,7 @@ type app struct {
 	// Dernière demande au service de mise à jour (mise_a_jour.go, D-292).
 	miseAJour etatMiseAJour
 	dalles    *fournisseurDalles // fond de carte du PDF (dalles.go)
+	couv      *couvertures       // couverture du réseau mobile (couverture.go) ; nil : pas de carte
 
 	// Vérification des sites météo (sites_meteo.go), remplacé dans les essais.
 	clientSites *http.Client
@@ -96,6 +97,11 @@ func nouvelleApp(cfg config, b *base) *app {
 		a.meteo.cache = cacheMeteoBase{b} // D-374 : cache gardé en base
 	}
 	a.dalles = nouveauxDalles()
+	if c, err := chargerCouvertures(cfg.Couverture); err != nil {
+		log.Printf("couverture du réseau mobile : %v", err)
+	} else {
+		a.couv = c
+	}
 	return a
 }
 

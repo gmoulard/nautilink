@@ -28,6 +28,8 @@ type appareilJSON struct {
 	JetonPush          *string `json:"jetonPush"`
 	VersionApplication string  `json:"versionApplication"`
 	Application        string  `json:"application,omitempty"` // absent pour NautiLink (RG-APP-05)
+	// Operateur : MCC+MNC du réseau du téléphone (RG-PRM-10) ; vide : inconnu.
+	Operateur string `json:"operateur,omitempty"`
 }
 
 type bateauJSON struct {
@@ -188,6 +190,14 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	if ap.Application, err = lireApplication(c); err != nil {
 		return ap, err
 	}
+	if c.a("operateur") {
+		if err := c.lire("operateur", &ap.Operateur); err != nil {
+			return ap, err
+		}
+		if ap.Operateur != "" && reseauDe(ap.Operateur) == "" {
+			return ap, errInvalide("Opérateur inconnu : orange, sfr, bouygues, free ou un code MCC+MNC connu.")
+		}
+	}
 	if len(ap.Nom) > 100 || len(ap.VersionApplication) > 50 || (ap.JetonPush != nil && len(*ap.JetonPush) > 4096) {
 		return ap, errInvalide("Champ trop long.")
 	}
@@ -210,6 +220,13 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 		return ap, err
 	}
 	ap.ID = id
+	if c.a("operateur") { // absent : réglage gardé (RG-PRM-10)
+		if _, err = a.b.pool.Exec(ctx, "UPDATE appareils SET operateur = $2 WHERE id = $1", id, ap.Operateur); err != nil {
+			return ap, err
+		}
+	} else if err = a.b.pool.QueryRow(ctx, "SELECT operateur FROM appareils WHERE id = $1", id).Scan(&ap.Operateur); err != nil {
+		return ap, err
+	}
 	// La session de ce téléphone le connaît : elle n'expire pas pendant une
 	// navigation en cours (RG-CPT-08).
 	if !s.parCookie {
@@ -276,14 +293,14 @@ func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string) err
 
 func (a *app) appareils(ctx context.Context, utilisateur string) ([]appareilJSON, error) {
 	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, nom, jeton_push, version_application,
-		CASE WHEN application = 'nautilink' THEN '' ELSE application END FROM appareils
+		CASE WHEN application = 'nautilink' THEN '' ELSE application END, operateur FROM appareils
 		WHERE utilisateur_id = $1 ORDER BY mis_a_jour_le DESC`, utilisateur)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(lignes, func(l pgx.CollectableRow) (appareilJSON, error) {
 		var ap appareilJSON
-		err := l.Scan(&ap.ID, &ap.Plateforme, &ap.Nom, &ap.JetonPush, &ap.VersionApplication, &ap.Application)
+		err := l.Scan(&ap.ID, &ap.Plateforme, &ap.Nom, &ap.JetonPush, &ap.VersionApplication, &ap.Application, &ap.Operateur)
 		return ap, err
 	})
 }

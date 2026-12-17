@@ -33,7 +33,8 @@ type pasVent struct {
 // ventFichier : le vent d'un fichier, heures croissantes.
 type ventFichier struct {
 	Pas                            []pasVent
-	Reference                      time.Time // calcul le plus récent du fichier
+	Vagues                         []champGRIB // hauteur significative des vagues (10.0.3), heures croissantes (D-390)
+	Reference                      time.Time   // calcul le plus récent du fichier
 	LatMin, LatMax, LonMin, LonMax float64
 }
 
@@ -46,14 +47,19 @@ func (f *ventFichier) fin() time.Time   { return f.Pas[len(f.Pas)-1].Heure }
 func lireVentFichier(b []byte) (*ventFichier, error) {
 	// Seul le vent est décodé : un fichier AROME de 57 Mo porte aussi
 	// température, pluie, rafales, etc.
-	champs, err := lireGRIB2Filtre(b, func(d, c, n int) bool { return d == 0 && c == 2 && n <= 3 })
+	champs, err := lireGRIB2Filtre(b, func(d, c, n int) bool { return (d == 0 && c == 2 && n <= 3) || (d == 10 && c == 0 && n == 3) })
 	if err != nil {
 		return nil, errMeteoGRIB
 	}
 	type quatre struct{ u, v, force, dir *champGRIB }
 	parHeure := map[time.Time]*quatre{}
+	var vagues []champGRIB
 	for i := range champs {
 		c := &champs[i]
+		if c.Discipline == 10 && c.Categorie == 0 && c.Parametre == 3 && !c.Heure.IsZero() {
+			vagues = append(vagues, *c)
+			continue
+		}
 		if c.Discipline != 0 || c.Categorie != 2 || c.Heure.IsZero() {
 			continue
 		}
@@ -105,6 +111,8 @@ func lireVentFichier(b []byte) (*ventFichier, error) {
 		return nil, errMeteoSansVent
 	}
 	sort.Slice(f.Pas, func(i, j int) bool { return f.Pas[i].Heure.Before(f.Pas[j].Heure) })
+	sort.Slice(vagues, func(i, j int) bool { return vagues[i].Heure.Before(vagues[j].Heure) })
+	f.Vagues = vagues
 	return f, nil
 }
 
@@ -134,6 +142,10 @@ func etendue(c champGRIB) (latMin, lonMin, latMax, lonMax float64) {
 type ventPrevu struct {
 	VitesseNoeuds, DirectionDegres float64
 	Heure                          time.Time
+	// HauteurVaguesM : hauteur significative des vagues en mètres, si le
+	// fichier en contient à ce point et à cette heure (D-390).
+	HauteurVaguesM float64
+	AVagues        bool
 }
 
 // ventAu : vent au point de grille le plus proche (à un pas au plus),
@@ -169,11 +181,44 @@ func (f *ventFichier) ventAu(lat, lon float64, t time.Time) (ventPrevu, bool) {
 	}
 	u, v := u0+(u1-u0)*x, v0+(v1-v0)*x
 	dir := math.Mod(math.Atan2(-u, -v)*180/math.Pi+360, 360)
+	h, aVagues := f.vaguesAu(lat, lon, t)
 	return ventPrevu{
 		VitesseNoeuds:   math.Round(math.Hypot(u, v)*msEnNoeuds*10) / 10,
 		DirectionDegres: math.Round(dir),
 		Heure:           proche,
+		HauteurVaguesM:  h,
+		AVagues:         aVagues,
 	}, true
+}
+
+// vaguesAu : hauteur significative des vagues (m, au dixième) au point de
+// grille le plus proche, entre les deux heures qui entourent t ; false si
+// le fichier n'en a pas ou ne couvre pas ce point (D-390).
+func (f *ventFichier) vaguesAu(lat, lon float64, t time.Time) (float64, bool) {
+	l := f.Vagues
+	i := sort.Search(len(l), func(k int) bool { return !l[k].Heure.Before(t) })
+	var a, b *champGRIB
+	switch {
+	case i < len(l) && l[i].Heure.Equal(t):
+		a, b = &l[i], &l[i]
+	case i == 0 || i == len(l):
+		return 0, false
+	default:
+		a, b = &l[i-1], &l[i]
+		if b.Heure.Sub(a.Heure) > ecartMaxHeuresMeteo {
+			return 0, false
+		}
+	}
+	h0, ok1 := a.valeurPres(lat, lon, 1)
+	h1, ok2 := b.valeurPres(lat, lon, 1)
+	if !ok1 || !ok2 || h0 < 0 || h1 < 0 || h0 > 100 || h1 > 100 {
+		return 0, false
+	}
+	x := 0.0
+	if d := b.Heure.Sub(a.Heure); d > 0 {
+		x = float64(t.Sub(a.Heure)) / float64(d)
+	}
+	return math.Round((h0+(h1-h0)*x)*10) / 10, true
 }
 
 const msEnNoeuds = 3600.0 / 1852

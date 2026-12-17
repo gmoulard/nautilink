@@ -46,6 +46,7 @@ func (a *app) routeur() http.Handler {
 	a.routesWebComptesParDefaut(mux, c)
 	a.routesWebIdentites(mux, c)
 	a.routesBateaux(mux, c+"/api/v1")
+	a.routesCouverture(mux, c+"/api/v1", c)
 	a.routesWebBateaux(mux, c)
 	a.routesContacts(mux, c+"/api/v1")
 	a.routesWebContacts(mux, c)

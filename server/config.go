@@ -53,6 +53,10 @@ type config struct {
 	// de Météo-France encodé pour « Authorization: Basic » (RG-NAV-38,
 	// D-172), jamais écrit dans le dépôt ; vide : pas de météo relevée.
 	MeteoFrance string
+	// Couverture : NAUTILINK_COUVERTURE, dossier des grilles et des dalles de
+	// couverture de l'Arcep préparées par le service « couverture » (RG-NAV-58,
+	// D-381) ; vide : « pas de carte » partout.
+	Couverture string
 	// MiseAJour : NAUTILINK_MISE_A_JOUR, adresse de l'API du service de mise
 	// à jour (Watchtower, D-292), ex. http://mise-a-jour:8080/v1/update ;
 	// vide : pas de mise à jour automatique. MiseAJourJeton :
@@ -119,6 +123,7 @@ func configDepuisEnv() config {
 		CopieForum:      env("NAUTILINK_COPIE_FORUM", "nautilink.admin@gmail.com"),
 		Nominatim:       strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_NOMINATIM")), "/"),
 		MeteoFrance:     strings.TrimSpace(os.Getenv("NAUTILINK_METEOFRANCE")),
+		Couverture:      strings.TrimSpace(os.Getenv("NAUTILINK_COUVERTURE")),
 		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),
 		MiseAJourJeton:  os.Getenv("NAUTILINK_MISE_A_JOUR_JETON"),
 

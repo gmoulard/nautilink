@@ -813,6 +813,7 @@ var anglais = map[string]string{
 	"Aucun fichier météo.":      "No weather file.",
 	"Choisissez un fichier GRIB2 (80 Mo au plus).": "Choose a GRIB2 file (80 MB at most).",
 	"Fichier météo trop gros (80 Mo au plus).":     "Weather file too large (80 MB at most).",
+	"Vagues prévues (GRIB) : %s m":                 "Forecast waves (GRIB): %s m",
 	"Vent prévu (GRIB) : %d nœuds du %03d° à %s":   "Forecast wind (GRIB): %d knots from %03d° at %s",
 	"Nœuds":                   "Knots",
 	"% du vent":               "% of wind",

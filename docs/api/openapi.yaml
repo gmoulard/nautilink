@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.44
+  version: 0.2.45
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1165,6 +1165,38 @@ paths:
                 type: object
                 properties:
                   nom: {type: [string, 'null'], examples: ['Port-Tudy']}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '422': {$ref: '#/components/responses/Invalide'}
+  /v1/couverture:
+    get:
+      tags: [Navigations]
+      summary: 'Couverture du réseau mobile au point, d''après les cartes théoriques de l''Arcep. Ajouté par l''API 0.2.45.'
+      description: 'RG-NAV-58, RG-NOT-11, D-381. Niveaux : `aucune`, `limitee`, `bonne`, `tres_bonne`, `pas_de_carte` (hors de France ou serveur sans cartes). `operateur` : `orange`, `sfr`, `bouygues`, `free` ou un MCC+MNC connu ; absent ou inconnu : les quatre réseaux. Avec `rayonKm`, `partInternet` donne la part (0 à 1) de la zone couverte en Internet dans ce rayon. Les dalles PNG sont servies sans session à `<chemin>/couverture/{operateur}/{usage}/{z}/{x}/{y}.png` (`usage` : `internet` ou `sms`), avec un cache d''un mois.'
+      x-regles: [RG-NAV-58, RG-NOT-11]
+      parameters:
+        - {name: latitude, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: longitude, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: operateur, in: query, schema: {type: string}}
+        - {name: rayonKm, in: query, schema: {type: number, minimum: 0, maximum: 50}}
+      responses:
+        '200':
+          description: Couverture au point.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  trimestre: {type: string, examples: ['2026 T2']}
+                  rayonKm: {type: number}
+                  reseaux:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        operateur: {type: string, enum: [orange, sfr, bouygues, free]}
+                        internet: {type: string, enum: [aucune, limitee, bonne, tres_bonne, pas_de_carte]}
+                        appelsSms: {type: string, enum: [aucune, limitee, bonne, tres_bonne, pas_de_carte]}
+                        partInternet: {type: number}
         '401': {$ref: '#/components/responses/NonAuthentifie'}
         '422': {$ref: '#/components/responses/Invalide'}
   /v1/sites-meteo:
@@ -2378,6 +2410,7 @@ components:
         jetonPush: {type: [string, 'null'], description: Jeton APNs ou FCM.}
         versionApplication: {type: string}
         application: {$ref: '#/components/schemas/Application'}
+        operateur: {type: string, description: 'Réseau du téléphone, pour la couverture des alertes (RG-PRM-10, D-379) : `orange`, `sfr`, `bouygues`, `free` ou un MCC+MNC connu (`20801`…) ; vide : « Je ne sais pas ». Absent d''un `PUT`, le réglage est gardé. Ajouté par l''API 0.2.45.'}
 
     Application:
       type: string

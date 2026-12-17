@@ -805,6 +805,9 @@ var migrations = []string{
 	// 57 — MMS interdits par le serveur (D-388) : photo jointe en MMS
 	// décochée pour tous les comptes.
 	`UPDATE parametres SET photo_en_mms = false WHERE photo_en_mms IS DISTINCT FROM false;`,
+	// 58 — opérateur du téléphone (MCC+MNC), pour la couverture du réseau
+	// mobile des alertes (RG-PRM-10, D-379) ; vide : inconnu.
+	`ALTER TABLE appareils ADD COLUMN operateur text NOT NULL DEFAULT '';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

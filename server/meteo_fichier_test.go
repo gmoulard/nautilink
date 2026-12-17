@@ -16,7 +16,16 @@ import (
 // paramètre num) à 10 m, calculé à ref, valable ref + echeance heures,
 // sur une grille de 3 × 3 points au pas de 0,1° depuis (la1, lo1).
 func grib2Vent(num int, ref time.Time, echeance int, la1, lo1 float64, valeurs []float64) []byte {
-	b := grib2Simple(0, 2, num, 3, 3, la1, lo1, 0.1, valeurs, 1)
+	return grib2Champ(0, 2, num, ref, echeance, la1, lo1, valeurs)
+}
+
+// grib2Vagues : hauteur significative des vagues (10.0.3).
+func grib2Vagues(ref time.Time, echeance int, la1, lo1 float64, valeurs []float64) []byte {
+	return grib2Champ(10, 0, 3, ref, echeance, la1, lo1, valeurs)
+}
+
+func grib2Champ(disc, cat, num int, ref time.Time, echeance int, la1, lo1 float64, valeurs []float64) []byte {
+	b := grib2Simple(disc, cat, num, 3, 3, la1, lo1, 0.1, valeurs, 1)
 	for p := 16; p+5 <= len(b); {
 		l := int(binary.BigEndian.Uint32(b[p:]))
 		if string(b[p:p+4]) == "7777" || l < 5 {
@@ -74,6 +83,25 @@ func TestVentFichier(t *testing.T) {
 	}
 	if _, ok := f.ventAu(45, -3.4, ref); ok {
 		t.Error("hors de la grille : vent donné")
+	}
+
+	// Vagues (D-390) : absentes du premier fichier ; 1,0 m à 06 h et 2,0 m
+	// à 07 h, donc 1,5 m à 06 h 30.
+	if v, _ := f.ventAu(47.7, -3.4, ref); v.AVagues {
+		t.Errorf("vagues données sans fichier de vagues : %+v", v)
+	}
+	w := append([]byte{}, b...)
+	w = append(w, grib2Vagues(ref, 0, 47.8, -3.5, neuf(1))...)
+	w = append(w, grib2Vagues(ref, 1, 47.8, -3.5, neuf(2))...)
+	fw, err := lireVentFichier(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := fw.ventAu(47.7, -3.4, ref.Add(30*time.Minute)); !ok || !v.AVagues || v.HauteurVaguesM != 1.5 {
+		t.Errorf("vagues 06 h 30 : %+v %v", v, ok)
+	}
+	if v, _ := fw.ventAu(47.7, -3.4, ref); !v.AVagues || v.HauteurVaguesM != 1 {
+		t.Errorf("vagues 06 h : %+v", v)
 	}
 
 	// Force et direction ; heures trop espacées.
