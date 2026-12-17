@@ -545,6 +545,8 @@ paths:
       tags: [Appareils et bateaux]
       summary: 'Bateaux du compte.'
       x-regles: [RG-CPT-04, RG-NAV-02]
+      parameters:
+        - {$ref: '#/components/parameters/Application'}
       responses:
         '200':
           description: 'Liste.'
@@ -1309,6 +1311,7 @@ paths:
         - name: bateauId
           in: query
           schema: {type: string, format: uuid}
+        - {$ref: '#/components/parameters/Application'}
         - {$ref: '#/components/parameters/Curseur'}
       responses:
         '200':
@@ -2172,6 +2175,11 @@ components:
       description: 'Session de l''espace administrateur, distincte de celle des utilisateurs ; expire après 1 heure sans usage ; cookie persistant si « Rester connecté » est coché, cookie de session sinon (RG-ADM-07, D-160).'
 
   parameters:
+    Application:
+      name: application
+      in: query
+      description: 'Application dont on veut la liste ; absent : `nautilink`, si bien qu''une application NautiLink déjà installée ne voit pas les sorties de Fil de Route.'
+      schema: {$ref: '#/components/schemas/Application'}
     NavigationId:
       name: navigationId
       in: path
@@ -2368,6 +2376,12 @@ components:
         nom: {type: string, description: 'Nom du modèle, pour le reconnaître dans la liste.'}
         jetonPush: {type: [string, 'null'], description: Jeton APNs ou FCM.}
         versionApplication: {type: string}
+        application: {$ref: '#/components/schemas/Application'}
+
+    Application:
+      type: string
+      enum: [nautilink, fil_de_route]
+      description: 'Application qui a créé le bateau, l''appareil ou la navigation (API commune avec Fil de Route). Facultatif : absent, c''est `nautilink`, et il n''apparaît pas dans les réponses de NautiLink. Une navigation prend celle de son bateau.'
 
     BateauModifiable:
       type: object
@@ -2390,6 +2404,8 @@ components:
           maxItems: 20
           items: {type: string, maxLength: 40}
           description: 'Voiles du bateau (RG-BAT-01, D-372) : proposées par « Voilure » pendant la navigation. Espaces retirés, vides et doublons (sans tenir compte des majuscules) écartés ; une virgule ou un retour à la ligne dans un nom est refusé (422). Ajouté par l''API 0.2.43.'
+        application: {$ref: '#/components/schemas/Application'}
+        masque: {type: boolean, description: 'Fil de Route seulement : type de sortie retiré (plus proposé, ses sorties gardées). Un bateau `fil_de_route` est un type de sortie : sans fiche, `type` vaut `sortie`, nom de 20 caractères au plus ; créer un type de même nom (sans majuscules, accents ni espaces en trop) renvoie l''existant, remis en service ; un type qui a des sorties ne se supprime pas (409 `type_utilise`) ; la liste `?application=fil_de_route` vient du dernier créé ou utilisé au plus ancien.'}
 
     FichierMeteo:
       type: object

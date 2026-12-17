@@ -781,9 +781,10 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
-		jeton_public, frequence_secondes)
+		jeton_public, frequence_secondes, application)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
-		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0))`,
+		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0),
+		(SELECT application FROM bateaux WHERE id = $3))`, // celle du bateau (API commune, A1)
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
 		nouveauJeton(), d.FrequenceSecondes) // RG-PAR-15 : selon le réglage du compte
@@ -1099,8 +1100,21 @@ func (a *app) evenementModifiable(ctx context.Context, utilisateur, navID, id st
 // navigations : GET /v1/navigations : en cours d'abord, puis de la plus
 // récente à la plus ancienne ; comme navigateur et comme ami.
 func (a *app) navigations(ctx context.Context, utilisateur, role, etat, bateau string, decalage int) ([]navigationJSON, int, error) {
+	return a.navigationsDe(ctx, utilisateur, role, etat, bateau, appNautiLink, decalage)
+}
+
+// navigationsDe : navigations de l'application donnée (« tous » pour l'export
+// du compte) ; sans filtre, une application NautiLink déjà installée ne voit
+// pas les sorties de Fil de Route (RG-APP-05, RG-APP-08).
+func (a *app) navigationsDe(ctx context.Context, utilisateur, role, etat, bateau, application string, decalage int) ([]navigationJSON, int, error) {
 	const parPage = 50
 	conditions := []string{}
+	if application != "tous" {
+		if application != appFilDeRoute {
+			application = appNautiLink
+		}
+		conditions = append(conditions, "n.application = '"+application+"'") // valeur fixe, jamais celle de la requête
+	}
 	switch role {
 	case "navigateur":
 		conditions = append(conditions, "n.navigateur_id = $1 AND n.supprimee_le IS NULL")
@@ -1409,7 +1423,11 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 	mux.HandleFunc("GET "+v+"/navigations", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 		q := r.URL.Query()
 		decalage, _ := strconv.Atoi(q.Get("curseur"))
-		l, suivant, err := a.navigations(r.Context(), s.utilisateur, q.Get("role"), q.Get("etat"), q.Get("bateauId"), max(0, decalage))
+		app, err := normaliserApplication(q.Get("application"))
+		if err != nil {
+			return err
+		}
+		l, suivant, err := a.navigationsDe(r.Context(), s.utilisateur, q.Get("role"), q.Get("etat"), q.Get("bateauId"), enBase(app), max(0, decalage))
 		if err != nil {
 			return err
 		}
