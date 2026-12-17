@@ -6,20 +6,21 @@ import (
 	"testing"
 )
 
-// TestRenduMenuAdministration : menu « Administration » pour un
-// administrateur seulement (RG-WEB-03).
+// TestRenduMenuAdministration : plus de menu « Administration » dans
+// l'Application web, même pour un administrateur (RG-WEB-03, D-404).
 func TestRenduMenuAdministration(t *testing.T) {
-	if s := rendu(t, "message.html", &donneesPage{Base: "/nautilink", BaseAdmin: "/nautilink-admin", Connecte: true, Admin: true}); !strings.Contains(s, `href="/nautilink-admin/">Administration</a>`) {
-		t.Error("administrateur : menu absent")
+	if s := rendu(t, "message.html", &donneesPage{Base: "/nautilink", BaseAdmin: "/nautilink-admin", Connecte: true, Admin: true}); strings.Contains(s, "Administration") {
+		t.Error("administrateur : menu affiché")
 	}
 	if s := rendu(t, "message.html", &donneesPage{Base: "/nautilink", Connecte: true}); strings.Contains(s, "Administration") {
 		t.Error("utilisateur : menu affiché")
 	}
 }
 
-// TestMenuAdministrationWeb : avec PostgreSQL : TS-WEB-03 : lien pour un
-// compte de NAUTILINK_ADMINS dont l'adresse est confirmée, absent sinon ;
-// l'espace administrateur demande toujours sa propre connexion.
+// TestMenuAdministrationWeb : avec PostgreSQL : TS-WEB-03 : aucun lien
+// vers l'espace administrateur dans l'Application web, même pour un compte
+// de NAUTILINK_ADMINS (D-404) ; l'espace administrateur, ouvert à son
+// adresse, demande toujours sa propre connexion.
 func TestMenuAdministrationWeb(t *testing.T) {
 	e := nouvelEssai(t)
 	e.a.cfg.Admins = []string{"admin@exemple.org", "pasconfirme@exemple.org"}
@@ -31,11 +32,8 @@ func TestMenuAdministrationWeb(t *testing.T) {
 	e.confirmerEmail("marin@exemple.org")
 
 	admin := e.webConnecte("admin@exemple.org")
-	if page := admin.envoyer("GET", "/nautilink/", nil).Body.String(); !strings.Contains(page, `href="/nautilink-admin/">Administration</a>`) {
-		t.Fatalf("administrateur sans menu : %s", page)
-	}
-	for _, email := range []string{"marin@exemple.org", "pasconfirme@exemple.org"} {
-		if page := e.webConnecte(email).envoyer("GET", "/nautilink/", nil).Body.String(); strings.Contains(page, "/admin/") {
+	for _, email := range []string{"admin@exemple.org", "marin@exemple.org", "pasconfirme@exemple.org"} {
+		if page := e.webConnecte(email).envoyer("GET", "/nautilink/", nil).Body.String(); strings.Contains(page, "-admin/") {
 			t.Fatalf("%s : menu « Administration » affiché", email)
 		}
 	}
