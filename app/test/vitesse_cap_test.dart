@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
+import 'package:nautilink/reel/angle_vent.dart';
 import 'package:nautilink/reel/filtre_vitesse.dart';
 import 'package:nautilink/reel/unite_vitesse.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
@@ -368,6 +369,56 @@ void main() {
     expect(find.text('GPS 10,8'), findsOneWidget);
     expect(find.text('km/h'), findsOneWidget);
     expect(find.text('nœuds'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('angle du vent réel : signé, tribord positif (RG-NAV-44, D-394)', () {
+    expect(angleVentReel(250, 200), 50);
+    expect(angleVentReel(150, 200), -50);
+    expect(angleVentReel(10, 350), 20);
+    expect(angleVentReel(350, 10), -20);
+    expect(angleVentReel(20, 200), 180);
+    expect(angleVentReel(200, 200), 0);
+  });
+
+  testWidgets('angle du vent réel : rose, tribord, vent reçu (D-394)', (
+    tester,
+  ) async {
+    final gps = FauxGps();
+    Map<String, Object?>? vent = {
+      'vitesseNoeuds': 12,
+      'rafalesNoeuds': 18,
+      'directionDegres': 250,
+      'heurePrevision': '2026-12-17T10:25:00',
+      'source': 'Météo-France',
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VitesseCapScreen(
+          positions: gps,
+          ecranAllume: (_) async {},
+          ventRecu: () => vent,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Sans route : pas d'angle.
+    expect(find.text('Vent réel —'), findsOneWidget);
+    expect(find.byKey(const Key('rose-vent')), findsNothing);
+    gps.vitesses.add(
+      MesureVitesse(heure: DateTime.now(), metresParSeconde: 3.21, degres: 200),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('rose-vent')), findsOneWidget);
+    expect(find.textContaining('tribord'), findsOneWidget);
+    expect(find.textContaining('Météo-France'), findsOneWidget);
+    vent = null;
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Vent réel —'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

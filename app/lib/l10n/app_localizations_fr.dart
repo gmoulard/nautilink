@@ -2368,6 +2368,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get windAngleLabel => 'Vent réel';
+
+  @override
+  String windAngleStarboard(String degres) {
+    return '$degres° tribord';
+  }
+
+  @override
+  String windAnglePort(String degres) {
+    return '$degres° bâbord';
+  }
+
+  @override
+  String windAngleSource(String wind, String source, String time) {
+    return '$wind — $source, $time';
+  }
+
+  @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
 

@@ -619,3 +619,77 @@ class _PeintreBarre extends CustomPainter {
   @override
   bool shouldRepaint(_PeintreBarre old) => old.gps != gps || old.c != c;
 }
+
+/// Rose de l'angle du vent réel (RG-NAV-44, D-394) : le bateau vers le haut,
+/// une flèche à l'angle d'où vient le vent, positif vers tribord (à droite).
+class RoseVent extends StatelessWidget {
+  const RoseVent({
+    super.key,
+    required this.angle,
+    required this.couleurs,
+    required this.couleurFleche,
+    this.taille = 72,
+  });
+
+  final double angle;
+  final CouleursVitesseCap couleurs;
+  final Color couleurFleche;
+  final double taille;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(taille),
+    painter: _RoseVentPainter(angle, couleurs, couleurFleche),
+  );
+}
+
+class _RoseVentPainter extends CustomPainter {
+  _RoseVentPainter(this.angle, this.couleurs, this.couleurFleche);
+  final double angle;
+  final CouleursVitesseCap couleurs;
+  final Color couleurFleche;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 200;
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(k);
+    canvas.drawCircle(
+      Offset.zero,
+      90,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = couleurs.bord,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, -40)
+        ..lineTo(14, 25)
+        ..lineTo(0, 15)
+        ..lineTo(-14, 25)
+        ..close(),
+      Paint()..color = couleurs.graduations.withValues(alpha: 0.6),
+    );
+    canvas.rotate(angle * pi / 180);
+    final p = Paint()
+      ..color = couleurFleche
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawLine(const Offset(0, -88), const Offset(0, -50), p);
+    canvas.drawPath(
+      Path()
+        ..moveTo(-9, -60)
+        ..lineTo(0, -45)
+        ..lineTo(9, -60)
+        ..close(),
+      p..style = PaintingStyle.fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RoseVentPainter o) =>
+      o.angle != angle ||
+      o.couleurs != couleurs ||
+      o.couleurFleche != couleurFleche;
+}

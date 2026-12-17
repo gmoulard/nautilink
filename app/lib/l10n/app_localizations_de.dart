@@ -2370,6 +2370,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get windAngleLabel => 'Wahrer Wind';
+
+  @override
+  String windAngleStarboard(String degres) {
+    return '$degres° Steuerbord';
+  }
+
+  @override
+  String windAnglePort(String degres) {
+    return '$degres° Backbord';
+  }
+
+  @override
+  String windAngleSource(String wind, String source, String time) {
+    return '$wind — $source, $time';
+  }
+
+  @override
   String get compassPoints =>
       'N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW';
 

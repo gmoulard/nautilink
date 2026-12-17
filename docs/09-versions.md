@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-17 | 0.2.137 | 0.2.46 | 0.6.38 | 0.0.45 | Angle du vent réel sur « Vitesse & cap » de l'application, rose avec flèche ([RG-NAV-44](02-regles-metier.md#rg-nav-44), [D-394](07-decisions.md#d-394)). |
 | 2026-12-17 | 0.2.137 | 0.2.46 | 0.6.37 | 0.0.45 | Couverture : Orange par défaut quand l'opérateur est inconnu, page et carte du Web, carte de l'application ([RG-NAV-58](02-regles-metier.md#rg-nav-58), [D-391](07-decisions.md#d-391)). |
 | 2026-12-17 | 0.2.136 | 0.2.46 | 0.6.36 | 0.0.45 | Polaire : case dessinée dès 1 point, serveur et application ([RG-NAV-52](02-regles-metier.md#rg-nav-52), [D-393](07-decisions.md#d-393)). |
 | 2026-12-17 | 0.2.135 | 0.2.46 | 0.6.35 | 0.0.45 | Boutons identiques Web / mobile : lignes d'export de largeur égale ([RG-WEB-22](02-regles-metier.md#rg-web-22), [D-392](07-decisions.md#d-392)). |

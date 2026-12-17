@@ -5,6 +5,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../data.dart' show fmtTime;
+import '../reel/angle_vent.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/historique_vitesse.dart';
 import '../reel/unite_vitesse.dart';
@@ -35,6 +37,7 @@ class VitesseCapScreen extends StatefulWidget {
     this.ecranAllume = garderEcranAllume,
     this.lissage = Lissage.reactif,
     this.surLissage,
+    this.ventRecu,
   });
 
   final SourcePosition positions;
@@ -43,6 +46,11 @@ class VitesseCapScreen extends StatefulWidget {
   /// direct » (RG-NAV-44, RG-NAV-63).
   final Lissage lissage;
   final void Function(Lissage)? surLissage;
+
+  /// Dernier vent reçu du serveur pour la navigation (`dernierVent`,
+  /// RG-NAV-56), relu à chaque rafraîchissement ; null : pas d'angle du
+  /// vent (RG-NAV-44, D-394).
+  final Map<String, Object?>? Function()? ventRecu;
 
   /// Unité de la vitesse affichée (RG-NAV-47).
   final UniteVitesse unite;
@@ -348,6 +356,15 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
           Divider(color: texte.withValues(alpha: 0.4), height: 1),
       if (_page != _Page.vitesse) Expanded(child: moitieRoute),
     ];
+    final bandeVent = widget.ventRecu == null
+        ? null
+        : _BandeVent(
+            vent: widget.ventRecu!(),
+            route: _reactif.valeurA(maintenant).routeDegres,
+            couleur: texte,
+            couleurs: couleurs,
+            nuit: _nuit,
+          );
     final texteBouton = _nuit
         ? const TextStyle(fontWeight: FontWeight.w400)
         : null;
@@ -361,6 +378,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   ? Row(children: moities)
                   : Column(children: moities),
             ),
+            if (bandeVent != null && _page == _Page.deux) bandeVent,
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(
@@ -615,6 +633,105 @@ class _Valeurs extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Angle du vent réel (RG-NAV-44, D-394) : la rose, le bateau vers le haut,
+/// « 50° tribord » et le vent reçu avec sa source et l'heure de la prévision.
+/// Sans vent reçu, ou sans route, « — ».
+class _BandeVent extends StatelessWidget {
+  const _BandeVent({
+    required this.vent,
+    required this.route,
+    required this.couleur,
+    required this.couleurs,
+    required this.nuit,
+  });
+
+  final Map<String, Object?>? vent;
+  final double? route;
+  final Color couleur;
+  final CouleursVitesseCap couleurs;
+  final bool nuit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final direction = (vent?['directionDegres'] as num?)?.toDouble();
+    final force = vent?['vitesseNoeuds'] as num?;
+    final heure = DateTime.tryParse('${vent?['heurePrevision']}');
+    final angle = direction == null || route == null
+        ? null
+        : angleVentReel(direction, route!);
+    String? angleTexte;
+    if (angle != null) {
+      final n = angle.abs().round().toString();
+      angleTexte = angle.round() == 0 || angle.abs().round() == 180
+          ? '$n°'
+          : angle > 0
+          ? l.windAngleStarboard(n)
+          : l.windAnglePort(n);
+    }
+    String? detail;
+    if (force != null && direction != null && heure != null) {
+      final rafales = vent?['rafalesNoeuds'] as num?;
+      final v = rafales == null
+          ? l.weatherLogWindNoGusts('${force.round()}', '${direction.round()}')
+          : l.weatherLogWind(
+              '${force.round()}',
+              '${rafales.round()}',
+              '${direction.round()}',
+            );
+      detail = l.windAngleSource(
+        v,
+        (vent?['source'] as String?) ?? 'Météo-France',
+        fmtTime(heure.toLocal()),
+      );
+    }
+    final fleche = nuit ? rougeNuit : const Color(0xFFCC0033);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Row(
+        key: const Key('bande-vent'),
+        children: [
+          if (angle != null)
+            RoseVent(
+              key: const Key('rose-vent'),
+              angle: angle,
+              couleurs: couleurs,
+              couleurFleche: fleche,
+              taille: 64,
+            ),
+          if (angle != null) const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l.windAngleLabel} ${angleTexte ?? '—'}',
+                  key: const Key('angle-vent'),
+                  style: TextStyle(
+                    color: couleur,
+                    fontSize: 22,
+                    fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
+                  ),
+                ),
+                if (detail != null)
+                  Text(
+                    detail,
+                    key: const Key('detail-vent'),
+                    style: TextStyle(
+                      color: couleur,
+                      fontSize: 13,
+                      fontWeight: nuit ? FontWeight.w400 : FontWeight.normal,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

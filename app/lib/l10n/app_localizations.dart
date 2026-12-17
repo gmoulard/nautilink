@@ -4092,6 +4092,30 @@ abstract class AppLocalizations {
   /// **'Dernier vent reçu : {wind} ({cardinal}), prévision de {time} — {source}'**
   String latestWind(String wind, String cardinal, String time, String source);
 
+  /// Intitulé de l'angle du vent réel sur « Vitesse & cap » (RG-NAV-44).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent réel'**
+  String get windAngleLabel;
+
+  /// Angle du vent réel, venant de tribord.
+  ///
+  /// In fr, this message translates to:
+  /// **'{degres}° tribord'**
+  String windAngleStarboard(String degres);
+
+  /// Angle du vent réel, venant de bâbord.
+  ///
+  /// In fr, this message translates to:
+  /// **'{degres}° bâbord'**
+  String windAnglePort(String degres);
+
+  /// Vent, source et heure sous l'angle du vent réel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{wind} — {source}, {time}'**
+  String windAngleSource(String wind, String source, String time);
+
   /// Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56).
   ///
   /// In fr, this message translates to:
