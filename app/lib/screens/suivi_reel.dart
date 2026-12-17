@@ -451,11 +451,21 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
     final (icone, titre) = iconeTitreEvenement(l, e.type);
     final p = e.position;
     final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
+    // Position automatique sur une seule ligne : heure, lieu, position
+    // (TODO-6.74).
+    final auto = e.type == 'position_automatique';
+    final ligne = [
+      fmtTime(e.heure),
+      if (auto && e.lieu != null) e.lieu!,
+      if (auto && p != null)
+        '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}',
+      if (!auto) titre,
+    ].join(' · ');
     final details = [
       ?meteo,
       if (e.texte != null && e.texte!.isNotEmpty) e.texte!,
-      if (e.lieu != null) e.lieu!,
-      if (p != null)
+      if (!auto && e.lieu != null) e.lieu!,
+      if (!auto && p != null)
         '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}',
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
       if (e.type == 'note_vocale' && e.fichierEfface) l.mediaErased,
@@ -468,7 +478,7 @@ class _EvenementSuiviTileState extends State<EvenementSuiviTile> {
           contentPadding: EdgeInsets.zero,
           leading: Icon(icone, color: sos ? NlColors.alert : NlColors.teal),
           title: Text(
-            '${fmtTime(e.heure)} · $titre',
+            ligne,
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: sos ? NlColors.alert : null,

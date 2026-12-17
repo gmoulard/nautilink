@@ -2177,6 +2177,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noSail => 'aucune voile';
 
   @override
+  String get defaultSails =>
+      'Grand-voile,Génois,Spinnaker symétrique,Spinnaker asymétrique,Foc';
+
+  @override
   String get otherSail => 'Autre voile';
 
   @override
@@ -2370,5 +2374,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get compassPoints => 'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
+  String get compassPoints =>
+      'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
 }
