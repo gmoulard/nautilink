@@ -280,7 +280,8 @@ class BarreVitesse {
 /// « GPS », la route mesurée par le GPS, et « Route », la route filtrée de
 /// la boussole.
 class BarreRoute extends BarreVitesse {
-  const BarreRoute(double degres, {super.gps, super.bordee}) : super(degres);
+  /// [noeuds] porte la route en degrés (0 à 360).
+  const BarreRoute(super.noeuds, {super.gps, super.bordee});
 
   double get degres => noeuds;
 }
