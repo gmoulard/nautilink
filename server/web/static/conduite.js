@@ -550,6 +550,12 @@
       var valeurVitesse = document.getElementById("vitesse-valeur");
       var valeurRoute = document.getElementById("route-valeur");
       var etat = document.getElementById("vitesse-etat");
+      var graphe = document.getElementById("graphe-vitesse");
+      var boussole = document.getElementById("boussole");
+      var moities = ecranVitesse.querySelector(".moities");
+      var legendeVitesseGps = document.getElementById("vitesse-gps"), legendeVitesse = document.getElementById("vitesse-lisse");
+      var legendeRouteGps = document.getElementById("route-gps"), legendeRoute = document.getElementById("route-lisse");
+      var dernierPoint = 0, HISTORIQUE_MAX_MS = 2 * 3600 * 1000;
       var retour = document.getElementById("vitesse-retour");
       // Unité choisie sur cet écran, gardée par le navigateur Internet
       // (RG-NAV-47, D-368) ; nœuds par défaut.
@@ -603,6 +609,7 @@
           return;
         }
         f.rejets = 0;
+        f.gps = { v: v, cap: cap, heure: Date.now() };
         var rad = cap !== null ? cap * Math.PI / 180
           : (f.nord !== null && (f.nord !== 0 || f.est !== 0)) ? Math.atan2(f.est, f.nord) : 0;
         var vn = v * Math.cos(rad), ve = v * Math.sin(rad);
@@ -655,13 +662,52 @@
           valeurVitesse.textContent = "—";
           valeurRoute.textContent = "—";
           afficherVent(null);
+          dessiner(null, null);
           return;
         }
         var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD * UNITES[choixUnite.value]).toFixed(1);
         valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
         valeurRoute.textContent = f.route
           ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) : "—";
-        afficherVent(f.route ? degres(Math.atan2(f.est, f.nord)) : null);
+        var routeFiltree = f.route ? degres(Math.atan2(f.est, f.nord)) : null;
+        afficherVent(routeFiltree);
+        dessiner(noeuds, routeFiltree);
+      }
+
+      // Graphe de la vitesse, boussole et légendes, comme l'application
+      // mobile : « GPS » est la dernière mesure brute (15 s au plus).
+      function dessiner(noeuds, routeFiltree) {
+        var nuit = document.documentElement.classList.contains("nuit");
+        var maintenant = Date.now(), k = UNITES[choixUnite.value];
+        var gps = f.gps && maintenant - f.gps.heure <= PEREMPTION_MS ? f.gps : null;
+        var gpsNoeuds = gps ? gps.v / NOEUD : null;
+        var routeGps = gps && gps.cap !== null ? Math.round(gps.cap) % 360 : null;
+        function nombre(n) { var t = n.toFixed(1); return anglais ? t : t.replace(".", ","); }
+        function trois(r) { return ("00" + r).slice(-3); }
+        legendeVitesseGps.textContent = "GPS " + (gpsNoeuds === null ? "—" : nombre(gpsNoeuds * k));
+        legendeVitesse.textContent = legendeVitesse.getAttribute("data-titre") + " " + (noeuds === null ? "—" : nombre(noeuds * k));
+        legendeRouteGps.textContent = "GPS " + (routeGps === null ? "—" : trois(routeGps));
+        legendeRoute.textContent = legendeRoute.getAttribute("data-titre") + " " + (routeFiltree === null ? "—" : trois(Math.round(routeFiltree) % 360));
+        if (noeuds !== null && maintenant - dernierPoint >= 1000) {
+          dernierPoint = maintenant;
+          f.hist.push([maintenant, noeuds]);
+          while (f.hist.length && maintenant - f.hist[0][0] > HISTORIQUE_MAX_MS) { f.hist.shift(); }
+        }
+        if (window.NLVitesse) {
+          var barres = [];
+          if (noeuds !== null) { barres.push({ v: noeuds * k, gps: false }); }
+          if (gpsNoeuds !== null) { barres.push({ v: gpsNoeuds * k, gps: true }); }
+          window.NLVitesse.graphe(graphe, {
+            historique: f.hist.map(function (q) { return [q[0], q[1] * k]; }),
+            debut: Math.max(f.ouverture, maintenant - HISTORIQUE_MAX_MS), fin: maintenant,
+            barres: barres, nuit: nuit, unite: choixUnite.value
+          });
+          var v = document.querySelector("#vent-donnees [data-direction]");
+          window.NLVitesse.boussole(boussole, {
+            route: routeFiltree, nuit: nuit,
+            vent: v ? Number(v.getAttribute("data-direction")) : null
+          });
+        }
       }
 
       function garderAllume() {
@@ -681,7 +727,8 @@
       });
 
       function ouvrir() {
-        f = { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null };
+        f = { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null, gps: null, hist: [], ouverture: Date.now() };
+        moities.className = "moities";
         avant = document.activeElement;
         ecranVitesse.hidden = false;
         document.documentElement.style.overflow = "hidden";
@@ -726,6 +773,21 @@
         if (f) { afficher(); }
       });
       retour.addEventListener("click", fermer);
+      // Toucher une moitié l'affiche en pleine page, de nouveau pour
+      // revenir aux deux (D-368) ; le choix de l'unité ne compte pas.
+      [["moitie-vitesse", "pleine-vitesse"], ["moitie-route", "pleine-route"]].forEach(function (m) {
+        var el = document.getElementById(m[0]);
+        function basculer() {
+          var ouverte = moities.classList.contains(m[1]);
+          moities.className = ouverte ? "moities" : "moities " + m[1];
+          if (f) { afficher(); }
+        }
+        el.addEventListener("click", function (ev) { if (!ev.target.closest("select")) { basculer(); } });
+        el.addEventListener("keydown", function (ev) {
+          if ((ev.key === "Enter" || ev.key === " ") && ev.target === el) { ev.preventDefault(); basculer(); }
+        });
+      });
+      window.addEventListener("resize", function () { if (f && !ecranVitesse.hidden) { afficher(); } });
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }
       });

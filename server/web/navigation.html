@@ -58,8 +58,17 @@
 </form>
 <div class="vitesse-cap" id="vitesse-cap" role="dialog" aria-modal="true" aria-label="{{t "Vitesse & cap"}}" hidden>
   <div class="moities">
-    <div class="moitie"><span class="titre">{{t "Vitesse"}}</span><strong class="valeur" id="vitesse-valeur">—</strong><select class="unite" id="vitesse-unite" aria-label="{{t "Unité de vitesse"}}"><option value="kn">{{t "nœuds"}}</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="mph">mph</option></select></div>
-    <div class="moitie"><span class="titre">{{t "Route"}}</span><strong class="valeur" id="route-valeur">—</strong><span class="unite">&nbsp;</span></div>
+    {{/* Mêmes dessins que l'application mobile (static/vitesse-dessins.js) ; toucher une moitié l'affiche en pleine page, de nouveau pour revenir (D-368). */}}
+    <div class="moitie" id="moitie-vitesse" role="button" tabindex="0" aria-label="{{t "Vitesse"}}">
+      <span class="titre">{{t "Vitesse"}}</span>
+      <div class="zone"><canvas id="graphe-vitesse" aria-hidden="true"></canvas><strong class="valeur" id="vitesse-valeur">—</strong></div>
+      <div class="legende"><span><i class="barre gps"></i><span id="vitesse-gps">GPS —</span></span><select class="unite" id="vitesse-unite" aria-label="{{t "Unité de vitesse"}}"><option value="kn">{{t "nœuds"}}</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="mph">mph</option></select><span><i class="barre"></i><span id="vitesse-lisse" data-titre="{{t "Vitesse"}}">{{t "Vitesse"}} —</span></span></div>
+    </div>
+    <div class="moitie" id="moitie-route" role="button" tabindex="0" aria-label="{{t "Route"}}">
+      <span class="titre">{{t "Route"}}</span>
+      <div class="zone"><canvas id="boussole" aria-hidden="true"></canvas><strong class="valeur" id="route-valeur">—</strong></div>
+      <div class="legende"><span><i class="barre gps"></i><span id="route-gps">GPS —</span></span><span><i class="barre"></i><span id="route-lisse" data-titre="{{t "Route"}}">{{t "Route"}} —</span></span></div>
+    </div>
   </div>
   <p class="etat" id="vitesse-etat" role="status" aria-live="polite"></p>
   {{/* Angle du vent réel (RG-NAV-44, D-394) : rose, bateau vers le haut, flèche à l'angle d'où vient le vent ; rempli par static/conduite.js. */}}
@@ -232,7 +241,7 @@
 {{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
 {{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
-{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/vitesse-dessins.js"></script><script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 
