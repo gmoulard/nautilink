@@ -719,6 +719,11 @@ var migrations = []string{
 	ALTER TABLE evenements ADD COLUMN fichier_efface_le timestamptz;
 	UPDATE navigations SET epuise_le = NULL, avis_epuise_le = NULL, avis_cloture_le = NULL
 		WHERE fin_enregistree IS NULL AND epuise_le IS NOT NULL;`,
+	// 47 — application qui a créé le bateau, la navigation ou l'appareil
+	// (Fil de Route, API commune) : « nautilink » pour tout ce qui existe.
+	`ALTER TABLE bateaux ADD COLUMN application text NOT NULL DEFAULT 'nautilink';
+	ALTER TABLE navigations ADD COLUMN application text NOT NULL DEFAULT 'nautilink';
+	ALTER TABLE appareils ADD COLUMN application text NOT NULL DEFAULT 'nautilink';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

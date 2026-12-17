@@ -26,6 +26,7 @@ type appareilJSON struct {
 	Nom                string  `json:"nom"`
 	JetonPush          *string `json:"jetonPush"`
 	VersionApplication string  `json:"versionApplication"`
+	Application        string  `json:"application,omitempty"` // absent pour NautiLink (RG-APP-05)
 }
 
 type bateauJSON struct {
@@ -45,10 +46,48 @@ type bateauJSON struct {
 	TirantEauMetres         *float64 `json:"tirantEauMetres,omitempty"`
 	AppareilAssocieID       *string  `json:"appareilAssocieId"`
 	AUnePhoto               bool     `json:"aUnePhoto"`
+	Application             string   `json:"application,omitempty"` // absent pour NautiLink (RG-APP-05)
+}
+
+// Applications qui partagent le serveur ; sans champ, c'est NautiLink.
+const (
+	appNautiLink  = "nautilink"
+	appFilDeRoute = "fil_de_route"
+)
+
+// lireApplication : champ facultatif « application » ; vide pour NautiLink,
+// afin que les réponses de NautiLink restent identiques (RG-APP-05).
+func lireApplication(c champs) (string, error) {
+	if !c.a("application") {
+		return "", nil
+	}
+	var v string
+	if err := c.lire("application", &v); err != nil {
+		return "", err
+	}
+	return normaliserApplication(v)
+}
+
+func normaliserApplication(v string) (string, error) {
+	switch v {
+	case "", appNautiLink:
+		return "", nil
+	case appFilDeRoute:
+		return v, nil
+	}
+	return "", errInvalide("Application invalide : nautilink ou fil_de_route.")
+}
+
+// enBase : valeur de la colonne « application ».
+func enBase(application string) string {
+	if application == "" {
+		return appNautiLink
+	}
+	return application
 }
 
 const colonnesBateau = `id, proprietaire_id, nom, type, longueur_pieds, largeur_metres, immatriculation, port_attache,
-	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL`
+	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL, application`
 
 // metresParPied : un pied international.
 const metresParPied = 0.3048
@@ -57,7 +96,10 @@ func lireBateau(l pgx.Row) (bateauJSON, error) {
 	var b bateauJSON
 	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
 		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
-		&b.AppareilAssocieID, &b.AUnePhoto)
+		&b.AppareilAssocieID, &b.AUnePhoto, &b.Application)
+	if b.Application == appNautiLink {
+		b.Application = ""
+	}
 	b.longueurEnMetres()
 	return b, err
 }
@@ -112,6 +154,10 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 			}
 		}
 	}
+	var err error
+	if ap.Application, err = lireApplication(c); err != nil {
+		return ap, err
+	}
 	if len(ap.Nom) > 100 || len(ap.VersionApplication) > 50 || (ap.JetonPush != nil && len(*ap.JetonPush) > 4096) {
 		return ap, errInvalide("Champ trop long.")
 	}
@@ -119,12 +165,14 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 		return ap, err
 	}
 	var proprietaire string
-	err := a.b.pool.QueryRow(ctx, `INSERT INTO appareils (id, utilisateur_id, plateforme, nom, jeton_push, version_application)
-		VALUES ($1, $2, $3, $4, $5, $6)
+	err = a.b.pool.QueryRow(ctx, `INSERT INTO appareils (id, utilisateur_id, plateforme, nom, jeton_push, version_application, application)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		ON CONFLICT (id) DO UPDATE SET plateforme = EXCLUDED.plateforme, nom = EXCLUDED.nom,
-			jeton_push = EXCLUDED.jeton_push, version_application = EXCLUDED.version_application, mis_a_jour_le = now()
+			jeton_push = EXCLUDED.jeton_push, version_application = EXCLUDED.version_application,
+			application = EXCLUDED.application, mis_a_jour_le = now()
 			WHERE appareils.utilisateur_id = EXCLUDED.utilisateur_id
-		RETURNING utilisateur_id`, id, s.utilisateur, ap.Plateforme, ap.Nom, ap.JetonPush, ap.VersionApplication).Scan(&proprietaire)
+		RETURNING utilisateur_id`, id, s.utilisateur, ap.Plateforme, ap.Nom, ap.JetonPush, ap.VersionApplication,
+		enBase(ap.Application)).Scan(&proprietaire)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ap, errInterdit("interdit", "Ce téléphone est enregistré par un autre compte.")
 	}
@@ -197,22 +245,31 @@ func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string) err
 }
 
 func (a *app) appareils(ctx context.Context, utilisateur string) ([]appareilJSON, error) {
-	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, nom, jeton_push, version_application FROM appareils
+	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, nom, jeton_push, version_application,
+		CASE WHEN application = 'nautilink' THEN '' ELSE application END FROM appareils
 		WHERE utilisateur_id = $1 ORDER BY mis_a_jour_le DESC`, utilisateur)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(lignes, func(l pgx.CollectableRow) (appareilJSON, error) {
 		var ap appareilJSON
-		err := l.Scan(&ap.ID, &ap.Plateforme, &ap.Nom, &ap.JetonPush, &ap.VersionApplication)
+		err := l.Scan(&ap.ID, &ap.Plateforme, &ap.Nom, &ap.JetonPush, &ap.VersionApplication, &ap.Application)
 		return ap, err
 	})
 }
 
 // ------------------------------------------------------------------ bateaux
 
+// bateaux : bateaux de NautiLink ; ceux de Fil de Route n'apparaissent pas
+// dans une application NautiLink déjà installée (RG-APP-05, RG-APP-08).
 func (a *app) bateaux(ctx context.Context, utilisateur string) ([]bateauJSON, error) {
-	lignes, err := a.b.pool.Query(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE proprietaire_id = $1 ORDER BY cree_le", utilisateur)
+	return a.bateauxDe(ctx, utilisateur, appNautiLink)
+}
+
+// bateauxDe : bateaux de l'application donnée ; « tous » pour l'export du compte.
+func (a *app) bateauxDe(ctx context.Context, utilisateur, application string) ([]bateauJSON, error) {
+	lignes, err := a.b.pool.Query(ctx, "SELECT "+colonnesBateau+
+		" FROM bateaux WHERE proprietaire_id = $1 AND ($2 = 'tous' OR application = $2) ORDER BY cree_le", utilisateur, application)
 	if err != nil {
 		return nil, err
 	}
@@ -346,8 +403,8 @@ func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool)
 	var requete string
 	if creation {
 		requete = `INSERT INTO bateaux (proprietaire_id, nom, type, longueur_pieds, immatriculation, port_attache, moteur,
-			autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, largeur_metres)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ` + colonnesBateau
+			autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, largeur_metres, application)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING ` + colonnesBateau
 	} else {
 		requete = `UPDATE bateaux SET nom = $2, type = $3, longueur_pieds = $4, immatriculation = $5, port_attache = $6,
 			moteur = $7, autonomie = $8, capacite_carburant_litres = $9, vitesse_noeuds = $10, tirant_eau_metres = $11,
@@ -355,7 +412,9 @@ func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool)
 	}
 	args := []any{b.ProprietaireID, b.Nom, b.Type, b.LongueurPieds, b.Immatriculation, b.PortAttache, b.Moteur,
 		b.Autonomie, b.CapaciteCarburantLitres, b.VitesseNoeuds, b.TirantEauMetres, b.LargeurMetres}
-	if !creation {
+	if creation {
+		args = append(args, enBase(b.Application))
+	} else {
 		args = append(args, b.ID)
 	}
 	return lireBateau(a.b.pool.QueryRow(ctx, requete, args...))
@@ -363,6 +422,10 @@ func (a *app) enregistrerFiche(ctx context.Context, b bateauJSON, creation bool)
 
 func (a *app) creerBateau(ctx context.Context, utilisateur string, c champs) (bateauJSON, error) {
 	b := bateauJSON{ProprietaireID: utilisateur}
+	var err error
+	if b.Application, err = lireApplication(c); err != nil {
+		return b, err
+	}
 	if err := appliquerFiche(&b, c, true); err != nil {
 		return b, err
 	}
@@ -437,7 +500,11 @@ func (a *app) routesBateaux(mux *http.ServeMux, v string) {
 	}))
 
 	mux.HandleFunc("GET "+v+"/bateaux", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		l, err := a.bateaux(r.Context(), s.utilisateur)
+		app, err := normaliserApplication(r.URL.Query().Get("application"))
+		if err != nil {
+			return err
+		}
+		l, err := a.bateauxDe(r.Context(), s.utilisateur, enBase(app))
 		if err != nil {
 			return err
 		}

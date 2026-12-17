@@ -542,6 +542,8 @@ paths:
       tags: [Appareils et bateaux]
       summary: 'Bateaux du compte.'
       x-regles: [RG-CPT-04, RG-NAV-02]
+      parameters:
+        - {$ref: '#/components/parameters/Application'}
       responses:
         '200':
           description: 'Liste.'
@@ -1173,6 +1175,7 @@ paths:
         - name: bateauId
           in: query
           schema: {type: string, format: uuid}
+        - {$ref: '#/components/parameters/Application'}
         - {$ref: '#/components/parameters/Curseur'}
       responses:
         '200':
@@ -2029,6 +2032,11 @@ components:
       description: 'Session de l''espace administrateur, distincte de celle des utilisateurs ; expire après 1 heure sans usage ; cookie persistant si « Rester connecté » est coché, cookie de session sinon (RG-ADM-07, D-160).'
 
   parameters:
+    Application:
+      name: application
+      in: query
+      description: 'Application dont on veut la liste ; absent : `nautilink`, si bien qu''une application NautiLink déjà installée ne voit pas les sorties de Fil de Route.'
+      schema: {$ref: '#/components/schemas/Application'}
     NavigationId:
       name: navigationId
       in: path
@@ -2225,6 +2233,12 @@ components:
         nom: {type: string, description: 'Nom du modèle, pour le reconnaître dans la liste.'}
         jetonPush: {type: [string, 'null'], description: Jeton APNs ou FCM.}
         versionApplication: {type: string}
+        application: {$ref: '#/components/schemas/Application'}
+
+    Application:
+      type: string
+      enum: [nautilink, fil_de_route]
+      description: 'Application qui a créé le bateau, l''appareil ou la navigation (API commune avec Fil de Route). Facultatif : absent, c''est `nautilink`, et il n''apparaît pas dans les réponses de NautiLink. Une navigation prend celle de son bateau.'
 
     BateauModifiable:
       type: object
@@ -2242,6 +2256,7 @@ components:
         capaciteCarburantLitres: {type: number}
         vitesseNoeuds: {type: number}
         tirantEauMetres: {type: number}
+        application: {$ref: '#/components/schemas/Application'}
 
     Bateau:
       allOf:
