@@ -172,12 +172,35 @@ var textesAutres = []traduction{
 	{"Langue", "Idioma", "Lingua", "Sprache"},
 	{"Langue des pages de l'Application web et des e-mails que vous recevez.", "Idioma de las páginas de la aplicación web y de los correos que recibe.", "Lingua delle pagine dell'applicazione web e delle e-mail che riceve.", "Sprache der Seiten der Web-App und der E-Mails, die Sie erhalten."},
 	{"Langue invalide : fr, en, es, it ou de.", "Idioma no válido: fr, en, es, it o de.", "Lingua non valida: fr, en, es, it o de.", "Ungültige Sprache: fr, en, es, it oder de."},
+	// Polaire des vitesses du log de nav (RG-NAV-52, TODO-6.58), à relire
+	// par une personne de chaque langue.
+	{"Polaire des vitesses", "Polar de velocidades", "Polare delle velocità", "Polardiagramm"},
+	{"Vent réel", "Viento real", "Vento reale", "Wahrer Wind"},
+	{"Près serré", "Ceñida cerrada", "Bolina stretta", "Hoch am Wind"},
+	{"Près", "Ceñida", "Bolina", "Am Wind"},
+	{"Bon plein", "Descuartelar", "Bolina larga", "Voll und bei"},
+	{"Petit largue", "Largo", "Lasco", "Leicht raumer Wind"},
+	{"Vent de travers", "Través", "Traverso", "Halber Wind"},
+	{"Grand largue", "Aleta", "Gran lasco", "Raumschots"},
+	{"Vent arrière", "Popa", "Poppa", "Vor dem Wind"},
+	{"%d nd", "%d nd", "%d nd", "%d kn"},
+	{"%d nds", "%d nd", "%d nd", "%d kn"},
+	{"%d nœuds", "%d nudos", "%d nodi", "%d Knoten"},
+	{mentionPolaire, "Polar calculada con el viento previsto por Météo-France y la velocidad sobre el fondo, motor incluido.", "Polare calcolata con il vento previsto da Météo-France e la velocità sul fondo, motore compreso.", "Polardiagramm berechnet mit dem von Météo-France vorhergesagten Wind und der Geschwindigkeit über Grund, Motor eingeschlossen."},
 }
 
 // Texte anglais du message d'erreur de la langue, ajouté ici pour garder
 // langue_textes.go tel quel.
 func init() {
 	anglais["Langue invalide : fr, en, es, it ou de."] = "Invalid language: fr, en, es, it or de."
+	// Polaire des vitesses (RG-NAV-52, TODO-6.58)
+	for fr, en := range map[string]string{"Polaire des vitesses": "Speed polar", "Vent réel": "True wind",
+		"Près serré": "Hard on the wind", "Près": "Close-hauled", "Bon plein": "Close reach", "Petit largue": "Reach",
+		"Vent de travers": "Beam reach", "Grand largue": "Broad reach", "Vent arrière": "Running",
+		"%d nd": "%d kn", "%d nds": "%d kn", "%d nœuds": "%d knots",
+		mentionPolaire: "Polar computed with the wind forecast by Météo-France and the speed over ground, engine included."} {
+		anglais[fr] = en
+	}
 }
 
 // catalogues : textesAutres par langue (« es », « it », « de »).

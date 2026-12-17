@@ -2124,4 +2124,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get limitEmailsSms => 'SMS werden weiterhin gesendet.';
+
+  @override
+  String get polarTitle => 'Polardiagramm';
+
+  @override
+  String get polarTrueWind => 'Wahrer Wind';
+
+  @override
+  String get polarCloseHauledTight => 'Hoch am Wind';
+
+  @override
+  String get polarCloseHauled => 'Am Wind';
+
+  @override
+  String get polarCloseReach => 'Voll und bei';
+
+  @override
+  String get polarReach => 'Leicht raumer Wind';
+
+  @override
+  String get polarBeamReach => 'Halber Wind';
+
+  @override
+  String get polarBroadReach => 'Raumschots';
+
+  @override
+  String get polarRunning => 'Vor dem Wind';
+
+  @override
+  String get polarNote => 'Polardiagramm berechnet mit dem von Météo-France vorhergesagten Wind und der Geschwindigkeit über Grund, Motor eingeschlossen.';
+
+  @override
+  String get polarSpeedOne => '1 kn';
+
+  @override
+  String polarSpeed(int n) {
+    return '$n kn';
+  }
+
+  @override
+  String polarForce(int n) {
+    return '$n Knoten';
+  }
 }

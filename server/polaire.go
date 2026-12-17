@@ -9,10 +9,13 @@ package main
 // l'Application web.
 
 import (
+	"fmt"
+	"html"
 	"math"
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 // forcesPolaire : forces de vent de la polaire, en nœuds (RG-NAV-52).
@@ -397,5 +400,77 @@ func (a *app) routesPolaire(mux *http.ServeMux, v string) {
 		}
 		ecrireJSON(w, http.StatusOK, calculerPolaire(r.PathValue("bateauId"), l))
 		return nil
+	}))
+}
+
+// libellesPolaireDans : textes du dessin dans la langue l de la page
+// (TODO-6.58) ; en français, ceux du PDF.
+func libellesPolaireDans(l string) libellesPolaire {
+	if l == "fr" || l == "" {
+		return libellesPolaireFr
+	}
+	var x libellesPolaire
+	x.ventReel = traduire(l, "Vent réel")
+	for i, a := range libellesPolaireFr.allures {
+		x.allures[i] = traduire(l, a)
+	}
+	x.vitesse = func(n int) string {
+		if n == 1 {
+			return traduire(l, "%d nd", n)
+		}
+		return traduire(l, "%d nds", n)
+	}
+	x.force = func(n int) string { return traduire(l, "%d nœuds", n) }
+	return x
+}
+
+// svgPolaire : la polaire en SVG, sans bibliothèque, pour le log de nav de
+// l'Application web (RG-NAV-52, TODO-6.58) ; même dessin que le PDF.
+func svgPolaire(p polaireJSON, l libellesPolaire) []byte {
+	d := dessinerPolaire(p, l)
+	var b strings.Builder
+	coul := func(c [3]int) string { return fmt.Sprintf("rgb(%d,%d,%d)", c[0], c[1], c[2]) }
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" width="%.0f" height="%.0f" font-family="sans-serif">`,
+		d.Largeur, d.Hauteur, d.Largeur, d.Hauteur)
+	b.WriteString(`<rect width="100%" height="100%" fill="white"/>`)
+	for _, t := range d.Traits {
+		var pts []string
+		for _, q := range t.Points {
+			pts = append(pts, fmt.Sprintf("%.1f,%.1f", q[0], q[1]))
+		}
+		fmt.Fprintf(&b, `<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linejoin="round" stroke-linecap="round"/>`,
+			strings.Join(pts, " "), coul(t.Couleur), t.Epaisseur)
+	}
+	for _, q := range d.Points {
+		fmt.Fprintf(&b, `<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>`, q.X, q.Y, coul(q.Couleur))
+	}
+	for _, t := range d.Textes {
+		poids := ""
+		if t.Gras {
+			poids = ` font-weight="bold"`
+		}
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%.0f"%s>%s</text>`, t.X, t.Y, t.Ancre, t.Taille, poids, html.EscapeString(t.Texte))
+	}
+	for _, g := range d.Legende {
+		fmt.Fprintf(&b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>`, g.X, g.Y-3, g.X+20, g.Y-3, coul(g.Couleur))
+		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" font-size="10">%s</text>`, g.X+24, g.Y, html.EscapeString(g.Texte))
+	}
+	b.WriteString(`</svg>`)
+	return []byte(b.String())
+}
+
+// routesPolaireWeb : GET /log/{bateau}/polaire.svg, image de la polaire
+// sous chaque « Log de nav de <navigateur> sur <bateau> » (TODO-6.58),
+// avec les droits du log de nav.
+func (a *app) routesPolaireWeb(mux *http.ServeMux, c string) {
+	mux.HandleFunc("GET "+c+"/log/{bateau}/polaire.svg", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		l, err := a.logAvecJournal(r.Context(), s.utilisateur, r.PathValue("bateau"))
+		if err != nil {
+			return err
+		}
+		w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
+		w.Header().Set("Cache-Control", "private, no-cache")
+		_, err = w.Write(svgPolaire(calculerPolaire(r.PathValue("bateau"), l), libellesPolaireDans(d.langue())))
+		return err
 	}))
 }

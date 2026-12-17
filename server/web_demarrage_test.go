@@ -23,6 +23,14 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 	if p := positionWeb(r, h); p == nil || p.Latitude != 47.7 || p.Longitude != -3.36 || *p.PrecisionMetres != 12 || !p.HeureAcquisition.Equal(h) {
 		t.Errorf("positionWeb : %+v", p)
 	}
+	// RG-NAV-51 : vitesse et route du navigateur Internet, quand il les donne
+	r = formulaireEssai(url.Values{"latitude": {"47.7"}, "longitude": {"-3.36"}, "vitesse": {"2.5"}, "route": {"90"}})
+	if p := positionWeb(r, h); p == nil || p.VitesseMetresSeconde == nil || *p.VitesseMetresSeconde != 2.5 || p.RouteDegres == nil || *p.RouteDegres != 90 {
+		t.Errorf("positionWeb avec vitesse et route : %+v", p)
+	}
+	if p := positionWeb(formulaireEssai(url.Values{"latitude": {"47.7"}, "longitude": {"-3.36"}, "vitesse": {""}}), h); p == nil || p.VitesseMetresSeconde != nil || p.RouteDegres != nil {
+		t.Errorf("positionWeb sans vitesse : %+v", p)
+	}
 	if positionWeb(formulaireEssai(url.Values{"latitude": {""}}), h) != nil {
 		t.Error("sans position : position non nulle")
 	}

@@ -25,6 +25,11 @@
 <ul class="log" id="liste-log-{{$i}}">
 {{range $g.Lignes}}{{template "ligne-navigation" (ligne $.Base .)}}{{end}}
 </ul>
+{{if $g.ID}}<figure class="polaire">
+<figcaption>{{t "Polaire des vitesses"}}</figcaption>
+<img src="{{$.Base}}/log/{{$g.ID}}/polaire.svg" alt="{{t "Polaire des vitesses"}}" loading="lazy" width="420">
+<p class="aide">{{t "Polaire calculée avec le vent prévu par Météo-France et la vitesse sur le fond, moteur compris."}}</p>
+</figure>{{end}}
 </section>
 {{else}}<p class="aide">{{t "Aucune navigation."}}</p>{{end}}
 {{if .Suivant}}<p><a class="lien" href="{{$.Base}}/?curseur={{.Suivant}}">{{t "Navigations plus anciennes"}}</a></p>{{end}}

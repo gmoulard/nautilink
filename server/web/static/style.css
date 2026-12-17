@@ -523,3 +523,8 @@ html.nuit .erreur, html.nuit .erreur a { background: #000000; color: #E00000; }
 html.nuit svg.carte, html.nuit .choix-carte-vue, html.nuit main img, html.nuit header img, html.nuit footer img {
   filter: grayscale(1) brightness(.45) sepia(1) hue-rotate(-50deg) saturate(8) brightness(.5); }
 html.nuit footer a { color: #E00000; }
+
+/* Polaire des vitesses sous chaque log de nav (RG-NAV-52, TODO-6.58) */
+figure.polaire { margin: 1rem 0; }
+figure.polaire figcaption { font-weight: bold; margin-bottom: .5rem; }
+figure.polaire img { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 4px; }

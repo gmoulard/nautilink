@@ -161,12 +161,48 @@ func TestPolaireAPI(t *testing.T) {
 	if code, _ := e.appel("GET", "/bateaux/"+bateau+"/polaire", autre, nil); code != http.StatusNotFound {
 		t.Errorf("polaire d'un autre bateau : %d", code)
 	}
+	// Application web (TODO-6.58) : polaire sous le log de nav, SVG du
+	// serveur, pour le navigateur et l'ami ; textes dans la langue de la page
+	page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/", nil).Body.String()
+	for _, attendu := range []string{`/log/` + bateau + `/polaire.svg"`, "Polaire des vitesses", "moteur compris."} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("log de nav du Web : %q absent", attendu)
+		}
+	}
+	for _, email := range []string{"nav@exemple.org", "ami@exemple.org"} {
+		rec := e.webConnecte(email).envoyer("GET", "/nautilink/log/"+bateau+"/polaire.svg", nil)
+		svg := rec.Body.String()
+		if rec.Code != 200 || !strings.HasPrefix(rec.Header().Get("Content-Type"), "image/svg+xml") || !strings.HasPrefix(svg, "<svg") ||
+			!strings.Contains(svg, "Vent réel") || !strings.Contains(svg, "Près serré") || !strings.Contains(svg, "12 nœuds") {
+			t.Errorf("polaire SVG pour %s : %d %s", email, rec.Code, svg)
+		}
+	}
+	if rec := e.webConnecte("autre@exemple.org").envoyer("GET", "/nautilink/log/"+bateau+"/polaire.svg", nil); rec.Code == 200 {
+		t.Errorf("polaire SVG d'un autre bateau : %d", rec.Code)
+	}
 	// PDF du log de nav : polaire et mention de ses limites
 	_, doc := e.appelBrut("GET", "/bateaux/"+bateau+"/log.pdf", nav, nil)
 	texte := textePDF(t, doc)
 	for _, attendu := range []string{"Polaire des vitesses", "Vent r\xe9el", "Pr\xe8s serr\xe9", "12 n\x9cuds", "moteur compris."} {
 		if !strings.Contains(texte, attendu) {
 			t.Errorf("PDF du log de nav : %q absent", attendu)
+		}
+	}
+}
+
+// TestSVGPolaire : dessin SVG sans bibliothèque, textes échappés et
+// traduits (TODO-6.58).
+func TestSVGPolaire(t *testing.T) {
+	p := polaireJSON{Courbes: []courbePolaire{{ForceNoeuds: 12, Points: []pointPolaire{{AngleDegres: 45, VitesseNoeuds: 5, Nombre: 3}, {AngleDegres: 55, VitesseNoeuds: 6, Nombre: 3}}}}}
+	svg := string(svgPolaire(p, libellesPolaireDans("en")))
+	for _, attendu := range []string{`<svg xmlns="http://www.w3.org/2000/svg"`, "True wind", "Hard on the wind", "Running", "12 knots", "6 kn", "<polyline", "</svg>"} {
+		if !strings.Contains(svg, attendu) {
+			t.Errorf("SVG : %q absent", attendu)
+		}
+	}
+	for l, attendu := range map[string]string{"fr": "Près serré", "es": "Ceñida cerrada", "it": "Bolina stretta", "de": "Hoch am Wind"} {
+		if !strings.Contains(string(svgPolaire(p, libellesPolaireDans(l))), attendu) {
+			t.Errorf("SVG en %s : %q absent", l, attendu)
 		}
 	}
 }

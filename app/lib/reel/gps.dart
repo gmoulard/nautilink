@@ -60,6 +60,18 @@ class GpsTelephone implements SourcePosition {
     longitude: p.longitude,
     heureAcquisition: p.timestamp.toLocal(),
     precisionMetres: p.accuracy > 0 ? p.accuracy : null,
+    // RG-NAV-51 : vitesse et route du GPS. Inconnues : négatives sur
+    // iPhone, 0 sur Android (gardées seulement si une précision les
+    // accompagne) ; le serveur calcule alors la vitesse sur le fond.
+    vitesseMetresSeconde: p.speed > 0 || (p.speed == 0 && p.speedAccuracy > 0)
+        ? p.speed
+        : null,
+    routeDegres:
+        p.heading >= 0 &&
+            p.heading < 360 &&
+            (p.heading > 0 || p.headingAccuracy > 0)
+        ? p.heading
+        : null,
   );
 
   /// Vrai si la localisation précise est déjà accordée (sans demande).

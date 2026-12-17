@@ -11,6 +11,7 @@ import '../reel/depot_reel.dart';
 import '../reel/exports.dart';
 import '../theme.dart';
 import 'pied.dart';
+import 'polaire.dart';
 import 'compte.dart';
 import 'compte_par_defaut.dart';
 import 'connexion.dart';
@@ -626,6 +627,15 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
             ),
             if (ouvert)
               for (final n in navigations) ligne(n),
+            // RG-NAV-52 : polaire des vitesses sous le log de nav.
+            if (ouvert &&
+                depot is DepotReel &&
+                navigations.first.bateauId != null)
+              PolaireDuBateau(
+                key: Key('polaire-$cle'),
+                depot: depot,
+                bateauId: navigations.first.bateauId!,
+              ),
           ];
         }(),
     ];

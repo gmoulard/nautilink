@@ -79,6 +79,14 @@ func positionWeb(r *http.Request, h time.Time) *positionJSON {
 	if prec, err := strconv.ParseFloat(r.FormValue("precision"), 64); err == nil && prec >= 0 {
 		p.PrecisionMetres = &prec
 	}
+	// RG-NAV-51 : vitesse et route quand le navigateur Internet les donne
+	// (valeur impossible ignorée par la validation de la position).
+	if v, err := strconv.ParseFloat(r.FormValue("vitesse"), 64); err == nil {
+		p.VitesseMetresSeconde = &v
+	}
+	if c, err := strconv.ParseFloat(r.FormValue("route"), 64); err == nil {
+		p.RouteDegres = &c
+	}
 	return p
 }
 

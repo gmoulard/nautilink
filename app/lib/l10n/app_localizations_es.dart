@@ -2124,4 +2124,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get limitEmailsSms => 'Los SMS siguen saliendo.';
+
+  @override
+  String get polarTitle => 'Polar de velocidades';
+
+  @override
+  String get polarTrueWind => 'Viento real';
+
+  @override
+  String get polarCloseHauledTight => 'Ceñida cerrada';
+
+  @override
+  String get polarCloseHauled => 'Ceñida';
+
+  @override
+  String get polarCloseReach => 'Descuartelar';
+
+  @override
+  String get polarReach => 'Largo';
+
+  @override
+  String get polarBeamReach => 'Través';
+
+  @override
+  String get polarBroadReach => 'Aleta';
+
+  @override
+  String get polarRunning => 'Popa';
+
+  @override
+  String get polarNote => 'Polar calculada con el viento previsto por Météo-France y la velocidad sobre el fondo, motor incluido.';
+
+  @override
+  String get polarSpeedOne => '1 nd';
+
+  @override
+  String polarSpeed(int n) {
+    return '$n nd';
+  }
+
+  @override
+  String polarForce(int n) {
+    return '$n nudos';
+  }
 }

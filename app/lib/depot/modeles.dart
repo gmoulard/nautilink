@@ -24,16 +24,26 @@ class PositionGps {
     required this.longitude,
     required this.heureAcquisition,
     this.precisionMetres,
+    this.vitesseMetresSeconde,
+    this.routeDegres,
   });
   final double latitude;
   final double longitude;
   final DateTime heureAcquisition;
   final double? precisionMetres;
 
+  /// Vitesse et route données par le GPS à l'acquisition (RG-NAV-51),
+  /// vides s'il ne les connaît pas.
+  final double? vitesseMetresSeconde;
+  final double? routeDegres;
+
   Map<String, Object?> versJson() => {
     'latitude': latitude,
     'longitude': longitude,
     if (precisionMetres != null) 'precisionMetres': precisionMetres,
+    if (vitesseMetresSeconde != null)
+      'vitesseMetresSeconde': vitesseMetresSeconde,
+    if (routeDegres != null) 'routeDegres': routeDegres,
     'heureAcquisition': heureRfc3339(heureAcquisition),
   };
 
@@ -47,6 +57,8 @@ class PositionGps {
       longitude: lo.toDouble(),
       heureAcquisition: h,
       precisionMetres: (j['precisionMetres'] as num?)?.toDouble(),
+      vitesseMetresSeconde: (j['vitesseMetresSeconde'] as num?)?.toDouble(),
+      routeDegres: (j['routeDegres'] as num?)?.toDouble(),
     );
   }
 }

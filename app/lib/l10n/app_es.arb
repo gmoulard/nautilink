@@ -609,5 +609,18 @@
   "deleteAccountDefault": "Cuenta sin contraseña: la eliminación se confirma sin contraseña.",
   "limitEmails": "Límite de {n} correos electrónicos al día alcanzado: sus amigos ya no reciben hoy correos de NautiLink de su parte.",
   "@limitEmails": {"placeholders": {"n": {"type": "int"}}},
-  "limitEmailsSms": "Los SMS siguen saliendo."
+  "limitEmailsSms": "Los SMS siguen saliendo.",
+  "polarTitle": "Polar de velocidades",
+  "polarTrueWind": "Viento real",
+  "polarCloseHauledTight": "Ceñida cerrada",
+  "polarCloseHauled": "Ceñida",
+  "polarCloseReach": "Descuartelar",
+  "polarReach": "Largo",
+  "polarBeamReach": "Través",
+  "polarBroadReach": "Aleta",
+  "polarRunning": "Popa",
+  "polarNote": "Polar calculada con el viento previsto por Météo-France y la velocidad sobre el fondo, motor incluido.",
+  "polarSpeedOne": "1 nd",
+  "polarSpeed": "{n} nd",
+  "polarForce": "{n} nudos"
 }

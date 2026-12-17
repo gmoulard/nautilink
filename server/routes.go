@@ -72,6 +72,7 @@ func (a *app) routeur() http.Handler {
 	a.routesExportsCompte(mux, c+"/api/v1", c)
 	a.routesExportsLog(mux, c+"/api/v1", c)
 	a.routesPolaire(mux, c+"/api/v1") // RG-NAV-52
+	a.routesPolaireWeb(mux, c)        // TODO-6.58
 	a.routesQuota(mux, c+"/api/v1")
 	a.routesAchats(mux, c+"/api/v1")
 	a.routesStripe(mux, c+"/api/v1")

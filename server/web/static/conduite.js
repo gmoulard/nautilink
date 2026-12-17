@@ -225,6 +225,9 @@
       valeurs.latitude = String(p.coords.latitude);
       valeurs.longitude = String(p.coords.longitude);
       valeurs.precision = p.coords.accuracy ? String(Math.round(p.coords.accuracy)) : "";
+      // RG-NAV-51 : vitesse (m/s) et route (degrés) quand le navigateur Internet les donne.
+      if (typeof p.coords.speed === "number" && isFinite(p.coords.speed) && p.coords.speed >= 0) { valeurs.vitesse = String(p.coords.speed); }
+      if (typeof p.coords.heading === "number" && isFinite(p.coords.heading) && p.coords.heading >= 0) { valeurs.route = String(p.coords.heading); }
     }
     return valeurs;
   }

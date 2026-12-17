@@ -3674,6 +3674,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les SMS partent toujours.'**
   String get limitEmailsSms;
+
+  /// No description provided for @polarTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire des vitesses'**
+  String get polarTitle;
+
+  /// No description provided for @polarTrueWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent réel'**
+  String get polarTrueWind;
+
+  /// No description provided for @polarCloseHauledTight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Près serré'**
+  String get polarCloseHauledTight;
+
+  /// No description provided for @polarCloseHauled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Près'**
+  String get polarCloseHauled;
+
+  /// No description provided for @polarCloseReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon plein'**
+  String get polarCloseReach;
+
+  /// No description provided for @polarReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petit largue'**
+  String get polarReach;
+
+  /// No description provided for @polarBeamReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent de travers'**
+  String get polarBeamReach;
+
+  /// No description provided for @polarBroadReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand largue'**
+  String get polarBroadReach;
+
+  /// No description provided for @polarRunning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent arrière'**
+  String get polarRunning;
+
+  /// No description provided for @polarNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire calculée avec le vent prévu par Météo-France et la vitesse sur le fond, moteur compris.'**
+  String get polarNote;
+
+  /// No description provided for @polarSpeedOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 nd'**
+  String get polarSpeedOne;
+
+  /// No description provided for @polarSpeed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} nds'**
+  String polarSpeed(int n);
+
+  /// No description provided for @polarForce.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} nœuds'**
+  String polarForce(int n);
 }
 
 class _AppLocalizationsDelegate
