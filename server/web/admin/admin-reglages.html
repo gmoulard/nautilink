@@ -1,6 +1,26 @@
 {{define "admin-reglages.html"}}{{template "admin-haut" .}}
 <h1>Réglages</h1>
 {{with .D}}
+{{with .Admins}}
+<div class="carte">
+<h2>Administrateurs</h2>
+<p class="aide">Liste blanche des adresses e-mail qui ont accès à l'espace administrateur, par « Continuer avec Google » (adresse garantie par Google) ou par leur compte NautiLink (adresse confirmée). Une adresse retirée perd l'accès aussitôt. Les adresses de la variable NAUTILINK_ADMINS du serveur se changent sur le serveur.</p>
+<table>
+<thead><tr><th>Adresse</th><th>Origine</th><th></th></tr></thead>
+<tbody>
+{{range .Adresses}}<tr><td>{{.Email}}</td><td>{{if .Variable}}Variable du serveur{{else}}Cet écran{{end}}</td>
+<td>{{if and (not .Variable) (ne .Email $.Email)}}<form class="enligne" method="post" action="{{$.BaseAdmin}}/reglages/admins/suppression"><input type="hidden" name="email" value="{{.Email}}"><button class="danger" type="submit">Retirer</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="3">Aucune adresse : seule la variable NAUTILINK_ADMINS donnerait l'accès.</td></tr>{{end}}
+</tbody>
+</table>
+{{if not .Le.IsZero}}<p class="aide">Liste de cet écran changée le {{.Le.UTC.Format "02/01/2006 à 15:04"}} UTC par {{.Par}}.</p>{{end}}
+<form method="post" action="{{$.BaseAdmin}}/reglages/admins" autocomplete="off">
+  <label for="admin-email">Ajouter une adresse e-mail</label>
+  <input id="admin-email" name="email" type="email" required maxlength="254" spellcheck="false">
+  <button type="submit">Ajouter</button>
+</form>
+</div>
+{{end}}
 <div class="carte">
 <h2>Météo-France</h2>
 <p class="aide">Code d'accès aux API de Météo-France, pour la météo du départ et de l'arrivée de chaque navigation. Il n'est jamais réaffiché.</p>

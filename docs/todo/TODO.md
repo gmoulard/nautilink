@@ -867,6 +867,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : sur `app.nautilink.org`, « Continuer avec Google » de `/nautilink-admin/connexion` ouvre l'espace administrateur avec `tomtomone247@gmail.com` ; une adresse hors de `NAUTILINK_ADMINS` est refusée ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
   - Fait (2026-12-17) : serveur 0.2.118 (`server/web_admin_google.go`, repère `admin=1` du départ dans `server/web_identites.go`, `ouvrirSessionAdmin` de `server/admin.go`, bouton dans `server/web/admin/admin-cadre.html`, essai `TestConnexionAdminGoogle`) ; `tomtomone247@gmail.com` ajoutée à la valeur par défaut de `NAUTILINK_ADMINS` dans `server/compose.yaml` et `server/compose.oracle.yaml`. Reste : constater en production ; si le `.env` du serveur pose `NAUTILINK_ADMINS`, y ajouter l'adresse.
 
+- [~] **TODO-7.13**: Demande du 2026-12-17 (conversation, [D-376](../07-decisions.md#d-376), [RG-ADM-18](../02-regles-metier.md#rg-adm-18)) : liste blanche des administrateurs modifiable dans l'espace administrateur, gardée en base. Dépend de : TODO-7.12.
+  - Critères d'acceptation : sur `app.nautilink.org`, `tomtomone247@gmail.com` ajoutée dans « Réglages » se connecte par « Continuer avec Google » ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
+  - Fait (2026-12-17) : serveur 0.2.120 (`server/web_reglages_admins.go`, `estAdmin` lit la base, carte dans `server/web/admin/admin-reglages.html`, essai `TestReglagesAdmins`). Reste : ajout de l'adresse en production par un administrateur.
+
 ## 8. Lancement
 
 - [~] **TODO-8.2**: Disponibilité du nom, domaines, réseaux sociaux ([Q-26](../06-questions-ouvertes.md#q-26)). Dépend de : aucune.

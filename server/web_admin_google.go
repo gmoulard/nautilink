@@ -10,8 +10,8 @@ import (
 // administrateur suit le même flux que l'Application web (web_identites.go),
 // avec la même adresse de retour déclarée chez Google ; le cookie d'état porte
 // le repère retourAdmin. Au retour, l'adresse doit être garantie vérifiée par
-// Google et figurer dans NAUTILINK_ADMINS, la liste blanche des
-// administrateurs ; sinon la connexion est refusée. Le compte NautiLink de
+// Google et figurer dans la liste blanche des administrateurs
+// (NAUTILINK_ADMINS et écran « Réglages », web_reglages_admins.go) ; sinon la connexion est refusée. Le compte NautiLink de
 // cette adresse est ouvert, ou créé s'il n'existe pas (avertissement bêta
 // tenu pour accepté), comme par « Continuer avec Google » de l'Application
 // web, puis la session de l'espace administrateur est ouverte, « Rester
@@ -36,7 +36,15 @@ func (a *app) pageConnexionAdmin(w http.ResponseWriter, r *http.Request, statut 
 // administrateur.
 func (a *app) connexionAdminFournisseur(w http.ResponseWriter, r *http.Request, f *fournisseurWeb, jeton string, idt identiteExterne) {
 	email, err := normaliserEmail(idt.Email)
-	if err != nil || !idt.EmailVerifie || !a.estAdmin(email) {
+	autorise := false
+	if err == nil && idt.EmailVerifie {
+		if autorise, err = a.estAdmin(r.Context(), email); err != nil {
+			log.Printf("connexion %s à l'espace administrateur : %v", f.nom, err)
+			a.pageConnexionAdmin(w, r, http.StatusInternalServerError, "La connexion par "+f.libelle+" n'a pas abouti : recommencez.")
+			return
+		}
+	}
+	if !autorise {
 		log.Printf("connexion %s à l'espace administrateur (IP %s) refusée : adresse %q (vérifiée : %t) hors de NAUTILINK_ADMINS",
 			f.nom, adresseClient(r), idt.Email, idt.EmailVerifie)
 		a.pageConnexionAdmin(w, r, http.StatusForbidden, "Cette adresse "+f.libelle+" n'est pas autorisée comme administrateur.")

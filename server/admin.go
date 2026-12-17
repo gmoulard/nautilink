@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -39,10 +38,6 @@ type sessionAdmin struct {
 	persistante            bool // « Rester connecté » coché (D-160)
 }
 
-func (a *app) estAdmin(email string) bool {
-	return slices.Contains(a.cfg.Admins, strings.ToLower(strings.TrimSpace(email)))
-}
-
 // adminValide : le compte existe, son adresse est confirmée et figure dans
 // NAUTILINK_ADMINS (relu à chaque requête : retirer une adresse retire l'accès).
 func (a *app) adminValide(ctx context.Context, utilisateur string) (string, bool, error) {
@@ -53,7 +48,11 @@ func (a *app) adminValide(ctx context.Context, utilisateur string) (string, bool
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", false, nil
 	}
-	return email, err == nil && verifie != nil && a.estAdmin(email), err
+	if err != nil || verifie == nil {
+		return email, false, err
+	}
+	ok, err := a.estAdmin(ctx, email)
+	return email, ok, err
 }
 
 // connexionAdmin : e-mail et mot de passe du compte NautiLink, avec la même
