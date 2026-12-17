@@ -150,11 +150,11 @@ var anglais = map[string]string{
 	"ou":                                                  "or",
 
 	// Assistance
-	"Écrire à l'équipe NautiLink":                   "Write to the NautiLink team",
-	"Page de suivi du projet NautiLink sur GitHub.": "NautiLink project tracking page on GitHub.",
-	"Avertissement bêta":                            "Beta warning",
-	"Version du %s, acceptée le %s.":                "Version of %s, accepted on %s.",
-	"Canal 16 de la VHF, 196.":                      "VHF channel 16, 196.",
+	"Écrire à l'équipe NautiLink":                  "Write to the NautiLink team",
+	"Adresse de l'équipe : contact@nautilink.org.": "Team address: contact@nautilink.org.",
+	"Avertissement bêta":                           "Beta warning",
+	"Version du %s, acceptée le %s.":               "Version of %s, accepted on %s.",
+	"Canal 16 de la VHF, 196.":                     "VHF channel 16, 196.",
 
 	// Log de nav
 	"Fermer":              "Close",
