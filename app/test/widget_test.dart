@@ -199,7 +199,7 @@ void main() {
       await openHome(tester);
       await reveal(tester, find.text('Site de NautiLink'));
       expect(find.text('Site de NautiLink'), findsOneWidget);
-      expect(siteUrl, 'https://nautilink.org/index.html');
+      expect(siteUrl, 'https://nautilink.org');
     },
   );
 

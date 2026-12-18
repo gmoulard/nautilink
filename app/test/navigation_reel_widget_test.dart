@@ -213,6 +213,15 @@ void main() {
       expect(find.byKey(const Key('home-memo')), findsOneWidget);
       await reveal(tester, find.byKey(const Key('footer-memo')));
       expect(find.byKey(const Key('footer-memo')), findsOneWidget);
+      // RG-WEB-24 : ligne du Web.
+      for (final k in [
+        'footer-site',
+        'footer-beta',
+        'footer-privacy',
+        'footer-version',
+      ]) {
+        expect(find.byKey(Key(k)), findsOneWidget);
+      }
       // Nom du navigateur dans le pied de page (D-287).
       expect(find.text('Navigateur : Marin'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
