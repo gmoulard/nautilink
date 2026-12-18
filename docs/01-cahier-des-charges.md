@@ -169,7 +169,7 @@ Pendant une navigation en cours, la page se met à jour à mesure que les positi
 
 ### 6.4 Côté ami
 
-L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les consulte en lecture seule ; il voit aussi la fiche du bateau, la liste « Amis » de la navigation, et peut exporter en PDF (RG-PAR-07, RG-PAR-08). Le suivi est gratuit (RG-ECO-08).
+L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les consulte en lecture seule ; il voit aussi la fiche du bateau (pas la liste « Amis », D-431), et peut exporter en PDF (RG-PAR-07, RG-PAR-08). Le suivi est gratuit (RG-ECO-08).
 
 ### 6.5 Fonctions de l'application mobile
 

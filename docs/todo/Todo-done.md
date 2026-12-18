@@ -52,6 +52,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.39**: Compte et connexion de l'Application web alignés sur l'iPhone, suppression du compte sans nouvelle connexion au fournisseur ni compte par défaut recréé (2026-12-18, D-412).
 - [x] **TODO-1.40**: Menus, « Paramètres », pied de page et logo identiques sur les trois supports (2026-12-18, D-413 ; place des nouvelles rubriques : D-416).
 - [x] **TODO-1.41**: Position, conduite de la navigation et navigations terminées alignées (2026-12-18, D-414, RG-IOS-11 ; limites des navigateurs en arrière-plan : D-417).
+- [x] **TODO-1.42**: Décisions de sécurité et de confidentialité (2026-12-18, D-430 à D-435 ; RG-PAR-08, RG-CPT-12, RG-NAV-45, RG-ADM-16, RG-PAR-16).
 
 ## 2. Études techniques
 
