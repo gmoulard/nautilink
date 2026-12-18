@@ -71,7 +71,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-59 | Application web : SMS et notifications push | TODO-6.80, TODO-6.81 | LOT-58 | [ ] |
 | LOT-60 | Application web : compte par défaut, session, connexion avec Apple, suppression du compte | TODO-6.82, TODO-6.83, TODO-6.84, TODO-6.85 | LOT-58 | [ ] |
 | LOT-61 | Application web : menu et « Paramètres » comme les applications, drapeaux, pied de page et logo, suppression d'un bateau | TODO-6.86, TODO-6.87, TODO-6.88, TODO-6.89 | LOT-57 | [~] (TODO-6.86 attend Q-121) |
-| LOT-62 | Application web : navigation en arrière-plan, reprise, « Vitesse & cap », « Polaire en direct », proposition de terminer, fichiers météo | TODO-6.90, TODO-6.91, TODO-6.92, TODO-6.93, TODO-6.94, TODO-6.95, TODO-6.96 | LOT-57 | [ ] |
+| LOT-62 | Application web : navigation en arrière-plan, reprise, « Vitesse & cap », « Polaire en direct », proposition de terminer, fichiers météo | TODO-6.90, TODO-6.91, TODO-6.92, TODO-6.93, TODO-6.94, TODO-6.95, TODO-6.96 | LOT-57 | [~] (TODO-6.93, TODO-6.94 non commencées) |
 | LOT-63 | Application mobile : position choisie sur la carte, refus de la localisation, reprise sans question, proposition de terminer à 10 m, SOS sans attendre le GPS | TODO-5.100, TODO-5.101, TODO-5.102, TODO-5.103, TODO-5.112 | LOT-58 | [ ] |
 | LOT-64 | Application mobile : navigations terminées (« Modification », détail) | TODO-5.104, TODO-5.105 | LOT-57 | [~] |
 | LOT-65 | Application mobile : « Mes données », « Corbeille », « Forum », pied de page et logo, suppression du compte | TODO-5.106, TODO-5.107, TODO-5.108, TODO-5.109, TODO-5.110 | LOT-58 | [ ] |
