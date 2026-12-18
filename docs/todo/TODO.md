@@ -75,7 +75,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-63 | Application mobile : position choisie sur la carte, refus de la localisation, reprise sans question, proposition de terminer à 10 m, SOS sans attendre le GPS | TODO-5.100, TODO-5.101, TODO-5.102, TODO-5.103, TODO-5.112 | LOT-58 | [~] Fait : 5.103 ; `[~]` : 5.100 (SOS : route de l'API manquante pour la position choisie sur la carte), 5.101, 5.102, 5.112 (constat sur téléphone) ; application 0.6.42 |
 | LOT-64 | Application mobile : navigations terminées (« Modification », détail) | TODO-5.104, TODO-5.105 | LOT-57 | [~] |
 | LOT-65 | Application mobile : « Mes données », « Corbeille », « Forum », pied de page et logo, suppression du compte | TODO-5.106, TODO-5.107, TODO-5.108, TODO-5.109, TODO-5.110 | LOT-58 | [~] `[~]` : 5.106 à 5.110 (constat sur téléphone) ; application 0.6.43 |
-| LOT-66 | Applications mobiles : SMS météo d'Android, lien vers la navigation dans les SMS, SOS de l'iPhone (sans Internet, copie au navigateur), deux cartes SIM | TODO-5.111, TODO-5.113, TODO-10.13, TODO-10.14, TODO-10.15 | LOT-58 | [ ] |
+| LOT-66 | Applications mobiles : SMS météo d'Android, lien vers la navigation dans les SMS, SOS de l'iPhone (sans Internet, copie au navigateur), deux cartes SIM | TODO-5.111, TODO-5.113, TODO-10.13, TODO-10.14, TODO-10.15 | LOT-58 | [~] `[~]` : 5.111, 5.113, 10.13, 10.14 (constat sur téléphone), 10.15 (étude faite, constat sur un iPhone à deux lignes) ; application 0.6.44 |
 
 ## 0. Ménage du dépôt
 
