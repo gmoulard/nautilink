@@ -212,6 +212,11 @@ func TestCompteParDefautFusion(t *testing.T) {
 	j, _, _ := e.compteParDefaut()
 	e.appel("PATCH", "/compte", j, map[string]any{"nom": "Pierre"})
 	e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
+	// Accès donné et téléphone du compte par défaut : ne passent pas (D-426).
+	tiers := e.compte("tiers@exemple.org", "Tiers")
+	e.sql("INSERT INTO acces (navigateur_id, ami_id, perimetre) VALUES ($1, $2, 'navigateur')", e.id(j), e.id(tiers))
+	appareil := uuid(t)
+	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
 	// Adresse déjà prise : lien envoyé à cette adresse, puis fusion.
 	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "autremotdepasse"}); code != 409 || r["code"] != "email_deja_utilise_lien_envoye" {
 		t.Fatalf("adresse prise : %d %v", code, r)
@@ -227,6 +232,12 @@ func TestCompteParDefautFusion(t *testing.T) {
 	amis := l["contacts"].([]any)
 	if len(amis) != 1 || amis[0].(map[string]any)["nom"] != "Léa" {
 		t.Fatalf("amis après fusion : %v", amis)
+	}
+	if n := e.compter("SELECT count(*) FROM acces WHERE navigateur_id = $1", e.id(ancien)); n != 0 {
+		t.Fatalf("accès du compte par défaut passés : %d", n)
+	}
+	if n := e.compter("SELECT count(*) FROM appareils WHERE id = $1", appareil); n != 0 {
+		t.Fatalf("téléphone du compte par défaut passé : %d", n)
 	}
 	// « Mon bateau » vide ne passe pas.
 	_, bateaux := e.liste("GET", "/bateaux", ancien, nil)
@@ -443,8 +454,8 @@ func TestPagesWebCompteParDefaut(t *testing.T) {
 	j, _, _ := e.compteParDefaut()
 	e.appel("POST", "/compte/protection", j, map[string]string{"email": "ancien@exemple.org", "motDePasse": "motdepasse"})
 	jeton := jetonDuTexte(t, e.courrier.dernier(t, "ancien@exemple.org"))
-	if page := web.envoyer("GET", "/nautilink/fusion?jeton="+jeton, nil).Body.String(); !strings.Contains(page, "Fusionner dans mon compte") {
-		t.Fatal("page de fusion")
+	if page := web.envoyer("GET", "/nautilink/fusion?jeton="+jeton, nil).Body.String(); !strings.Contains(page, "Fusionner dans mon compte") || !strings.Contains(page, "Amis : 0") {
+		t.Fatal("page de fusion : ce qui sera repris")
 	}
 	if rec := web.envoyer("POST", "/nautilink/fusion", map[string]string{"jeton": jeton, "choix": "ancien"}); rec.Code != 303 {
 		t.Fatalf("choix : %d", rec.Code)

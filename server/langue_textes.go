@@ -27,6 +27,7 @@ var anglais = map[string]string{
 	"Fusionner dans mon compte": "Merge into my account",
 	"Ses bateaux, navigations, journaux, alertes SOS et amis passent dans votre compte.": "Its boats, trips, logbooks, SOS alerts and friends move to your account.",
 	"Garder mon compte seul": "Keep my account alone",
+	"Navigations":            "Trips",
 	"Le compte sans mot de passe et ses données sont supprimés.": "The account without a password and its data are deleted.",
 	"Votre nom (facultatif)": "Your name (optional)",
 	"Un e-mail vous a été envoyé : ouvrez le lien pour confirmer votre adresse et protéger votre compte.": "An e-mail has been sent to you: open the link to confirm your address and protect your account.",

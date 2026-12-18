@@ -65,6 +65,7 @@ var textesAutres = []traduction{
 	{"votre téléphone", "su teléfono", "il suo telefono", "Ihr Telefon"},
 	{"Téléphone connecté à un autre compte", "Teléfono conectado a otra cuenta", "Telefono collegato a un altro account", "Telefon mit einem anderen Konto verbunden"},
 	{"Confirmez votre adresse e-mail", "Confirme su dirección de correo electrónico", "Confermi il suo indirizzo e-mail", "Bestätigen Sie Ihre E-Mail-Adresse"},
+	{"Navigations", "Navegaciones", "Navigazioni", "Fahrten"},
 	{"Réunir vos comptes NautiLink", "Unir sus cuentas NautiLink", "Unire i suoi account NautiLink", "Ihre NautiLink-Konten zusammenführen"},
 	{"Compte NautiLink bientôt supprimé", "Cuenta NautiLink eliminada pronto", "Account NautiLink presto eliminato", "NautiLink-Konto wird bald gelöscht"},
 	{"Choisir un nouveau mot de passe", "Elegir una nueva contraseña", "Scegliere una nuova password", "Neues Passwort wählen"},

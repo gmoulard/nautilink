@@ -238,6 +238,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-4.72**: Rattachement d'une identité Google ou Apple à un compte trouvé par son adresse ([RG-CPT-02](../02-regles-metier.md#rg-cpt-02), `rattacherIdentite` et `connexionExterneVerifiee` de `server/comptes.go`, note de sécurité du 2026-12-18, privée, constat NL-02). Dépend de : aucune.
   - Critères d'acceptation : compte dont l'adresse n'est pas confirmée : mot de passe effacé et sessions fermées avant le rattachement (ou nouveau compte) ; jamais de rattachement par l'adresse à un compte par défaut ; essais Go de ces deux cas ; comportement tracé en `D-nn` et dans [RG-CPT-02](../02-regles-metier.md#rg-cpt-02).
   - Fait le 2026-12-18 ([D-425](../07-decisions.md#d-425)) : essais `TestConnexionGoogle`.
+- [x] **TODO-4.73**: Fusion d'un compte par défaut ([RG-CPT-24](../02-regles-metier.md#rg-cpt-24), `fusionner` et `choisirFusion` de `server/comptes_par_defaut.go`, note de sécurité du 2026-12-18, privée, constat NL-03). Dépend de : aucune.
+  - Critères d'acceptation : les accès donnés par le compte par défaut et ses téléphones ne passent pas au compte qui accepte ; la page « Réunir vos comptes » montre ce qui sera repris (bateaux, navigations, amis) ; lien consommé en une seule requête ; essais Go ; comportement tracé en `D-nn` et dans [RG-CPT-24](../02-regles-metier.md#rg-cpt-24).
+  - Fait le 2026-12-18 ([D-426](../07-decisions.md#d-426)) : essais `TestCompteParDefautFusion` et `TestPagesWebCompteParDefaut`.
 
 ## 5. Étape 2 — Android
 

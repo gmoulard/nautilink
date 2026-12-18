@@ -43,7 +43,10 @@ func gesteUtile(retour string) bool {
 	return false
 }
 
-type donneesFusion struct{ Jeton string }
+type donneesFusion struct {
+	Jeton   string
+	Reprise repriseFusion
+}
 
 // nomCookieGarde : jeton du compte par défaut gardé de côté sur ce
 // navigateur Internet pendant qu'un autre compte y est ouvert (RG-CPT-23,
@@ -199,10 +202,15 @@ func (a *app) routesWebComptesParDefaut(mux *http.ServeMux, c string) {
 	}))
 	mux.HandleFunc("GET "+c+"/fusion", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		jeton := r.URL.Query().Get("jeton")
-		if _, _, err := a.lienFusion(r.Context(), jeton); err != nil {
+		_, parDefaut, err := a.lienFusion(r.Context(), jeton)
+		if err != nil {
 			return err
 		}
-		d.Titre, d.D = "Réunir vos comptes", donneesFusion{jeton}
+		reprise, err := a.aReprendre(r.Context(), parDefaut)
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "Réunir vos comptes", donneesFusion{jeton, reprise}
 		a.rendre(w, "fusion.html", d)
 		return nil
 	}))

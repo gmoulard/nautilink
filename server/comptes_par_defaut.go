@@ -370,21 +370,39 @@ func (a *app) lienFusion(ctx context.Context, jeton string) (autre, parDefaut st
 	return autre, strings.TrimPrefix(objet, "fusion:"), err
 }
 
+// repriseFusion : ce que la fusion fait passer dans l'autre compte, montré
+// sur la page « Réunir vos comptes » (D-426).
+type repriseFusion struct{ Bateaux, Navigations, Amis int }
+
+func (a *app) aReprendre(ctx context.Context, parDefaut string) (repriseFusion, error) {
+	var r repriseFusion
+	err := a.b.pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM bateaux b WHERE b.proprietaire_id = $1 AND NOT (b.nom = '`+nomBateauParDefaut+`'
+			AND NOT EXISTS (SELECT 1 FROM navigations n WHERE n.bateau_id = b.id)
+			AND NOT EXISTS (SELECT 1 FROM alertes_sos s WHERE s.bateau_id = b.id))),
+		(SELECT count(*) FROM navigations WHERE navigateur_id = $1),
+		(SELECT count(*) FROM contacts WHERE navigateur_id = $1 AND supprime_le IS NULL)`, parDefaut).Scan(&r.Bateaux, &r.Navigations, &r.Amis)
+	return r, err
+}
+
 // choisirFusion : « fusionner » ou « ancien » (garder l'ancien compte seul,
-// le compte par défaut étant supprimé) (RG-CPT-22, RG-CPT-24).
+// le compte par défaut étant supprimé) (RG-CPT-22, RG-CPT-24). Le lien est
+// consommé par une seule requête : deux envois simultanés n'en font qu'un.
 func (a *app) choisirFusion(ctx context.Context, jeton, choix string) error {
-	autre, parDefaut, err := a.lienFusion(ctx, jeton)
-	if err != nil {
-		return err
-	}
 	if choix != "fusionner" && choix != "ancien" {
 		return errInvalide("Choix invalide : fusionner ou ancien.")
 	}
-	if _, err := a.b.pool.Exec(ctx, "UPDATE jetons_email SET utilise_le = now() WHERE jeton = $1", empreinte(jeton)); err != nil {
+	var autre, objet string
+	err := a.b.pool.QueryRow(ctx, `UPDATE jetons_email SET utilise_le = now() WHERE jeton = $1 AND objet LIKE 'fusion:%'
+		AND utilise_le IS NULL AND expire_le > now() RETURNING utilisateur_id, objet`, empreinte(jeton)).Scan(&autre, &objet)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return &erreurAPI{http.StatusNotFound, "introuvable", "Ce lien n'est plus valable.", 0}
+	}
+	if err != nil {
 		return err
 	}
+	parDefaut := strings.TrimPrefix(objet, "fusion:")
 	if choix == "fusionner" {
-		return a.fusionner(ctx, parDefaut, autre)
+		return a.fusionner(ctx, parDefaut, autre, true)
 	}
 	_, err = a.b.pool.Exec(ctx, "DELETE FROM utilisateurs WHERE id = $1 AND par_defaut", parDefaut)
 	return err
@@ -404,8 +422,10 @@ func (a *app) compteVide(ctx context.Context, utilisateur string) (bool, error) 
 // fusionner : tout le compte par défaut passe à l'autre compte, puis il est
 // supprimé ; « Mon bateau » vide ne passe pas ; un ami présent dans les deux
 // comptes (même e-mail ou même téléphone) garde la fiche de l'autre compte,
-// complétée.
-func (a *app) fusionner(ctx context.Context, parDefaut, autre string) error {
+// complétée. Par le lien envoyé à l'adresse de l'autre compte (parLien), les
+// accès donnés par le compte par défaut, ses invitations en attente et ses
+// téléphones ne passent pas : ils sont supprimés (D-426).
+func (a *app) fusionner(ctx context.Context, parDefaut, autre string, parLien bool) error {
 	if parDefaut == autre {
 		return nil
 	}
@@ -421,7 +441,14 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string) error {
 	if !ok {
 		return errInvalide("Seul un compte sans mot de passe peut être fusionné.")
 	}
-	etapes := []string{
+	var etapes []string
+	if parLien {
+		etapes = append(etapes,
+			`DELETE FROM acces WHERE navigateur_id = $1`,
+			`DELETE FROM invitations WHERE navigateur_id = $1 AND acceptee_le IS NULL`,
+			`DELETE FROM appareils WHERE utilisateur_id = $1`)
+	}
+	etapes = append(etapes, []string{
 		// Bateau « Mon bateau » sans navigation ni alerte : supprimé.
 		`DELETE FROM bateaux b WHERE b.proprietaire_id = $1 AND b.nom = '` + nomBateauParDefaut + `'
 			AND NOT EXISTS (SELECT 1 FROM navigations n WHERE n.bateau_id = b.id)
@@ -455,7 +482,7 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string) error {
 			WHERE y.site_id = x.site_id AND y.utilisateur_id = $2)`,
 		`UPDATE utilisateurs u SET nom = d.nom FROM utilisateurs d WHERE u.id = $2 AND d.id = $1 AND u.nom = ''`,
 		`DELETE FROM utilisateurs WHERE id = $1`,
-	}
+	}...)
 	for _, e := range etapes {
 		args := []any{parDefaut, autre}
 		switch {
@@ -503,7 +530,7 @@ func (a *app) absorber(ctx context.Context, utilisateur, jetonParDefaut, choix s
 		return "", &erreurAPI{http.StatusConflict, "choix_requis",
 			"Ce téléphone porte un compte sans mot de passe qui a des données : fusionnez-le ou abandonnez-le.", 0}
 	}
-	return "fusionne", a.fusionner(ctx, parDefaut, utilisateur)
+	return "fusionne", a.fusionner(ctx, parDefaut, utilisateur, false)
 }
 
 // ------------------------------------------------------------------ purge (RG-CPT-25)
