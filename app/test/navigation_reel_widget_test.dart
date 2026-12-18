@@ -667,10 +667,14 @@ void main() {
       await toucher(tester, 'Confirmer le SOS');
       await attendre(tester);
       expect(find.byKey(const Key('sos-distress')), findsOneWidget);
+      // RG-SOS-23 : dernière position connue sans attendre le GPS, puis
+      // « Position du SOS ».
+      expect(find.textContaining('Dernière position connue'), findsOneWidget);
       expect(
-        find.textContaining('Position 47.38000, -2.95000'),
+        find.textContaining('Position du SOS envoyée : 47.38000, -2.95000'),
         findsOneWidget,
       );
+      expect(serveur.positionsSos.length, 1);
       expect(
         find.text(
           'SMS SOS prérempli ouvert dans l\'application SMS : appuyez sur « Envoyer ».',

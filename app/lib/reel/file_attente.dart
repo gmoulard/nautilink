@@ -99,7 +99,12 @@ class FileAttente implements Envois {
   /// Délai du prochain essai programmé, s'il y en a un.
   Duration? prochainEssai;
 
-  static const _sansCorps = {'statuts_sms', 'sms_navigation', 'fichier'};
+  static const _sansCorps = {
+    'statuts_sms',
+    'sms_navigation',
+    'fichier',
+    'position_sos',
+  };
 
   bool _sortie(String operation, int statut) =>
       statut == 200 ||
@@ -214,6 +219,34 @@ class FileAttente implements Envois {
     );
     await base.ajouterElement(e);
     // Sans attendre la file : l'alerte part tout de suite, même pendant une passe.
+    try {
+      if (await _envoyerSos(e) == _Issue.garde) _programmer();
+    } on HorsConnexion {
+      _programmer();
+    }
+  }
+
+  /// « Position du SOS » (RG-SOS-23, D-411) : `PUT
+  /// /v1/alertes-sos/{alerteId}/position`, avec les alertes SOS, après
+  /// celle qu'elle complète ; un envoi répété ne refait rien (204).
+  Future<void> positionSos(
+    String alerteId,
+    Map<String, Object?> position,
+  ) async {
+    final e = ElementFile(
+      operation: 'position_sos',
+      id: alerteId,
+      contenu: position,
+      priorite: Priorite.sos,
+    );
+    await base.ajouterElement(e);
+    // L'alerte attend encore : la position part après elle, à la passe.
+    if ((await base.elementsAEnvoyer()).any(
+      (x) => x.cle == 'alerte_sos:$alerteId',
+    )) {
+      _programmer();
+      return;
+    }
     try {
       if (await _envoyerSos(e) == _Issue.garde) _programmer();
     } on HorsConnexion {
@@ -382,7 +415,9 @@ class FileAttente implements Envois {
   Future<_Issue> _envoyerSos(ElementFile e) async {
     final r = await api.requete(
       'PUT',
-      '/v1/alertes-sos/${e.id}',
+      e.operation == 'position_sos'
+          ? '/v1/alertes-sos/${e.id}/position'
+          : '/v1/alertes-sos/${e.id}',
       json: e.contenu,
     );
     return _traiter(e, r.statut, r.corps);
@@ -406,8 +441,18 @@ class FileAttente implements Envois {
     }
     try {
       // 1. Alertes SOS, une par une, avant tout le reste.
+      final alertesRestees = <String>{};
       for (final e in elements.where((e) => e.priorite == Priorite.sos)) {
-        switch (await _envoyerSos(e)) {
+        // « Position du SOS » : seulement après son alerte (RG-SOS-23).
+        if (e.operation == 'position_sos' && alertesRestees.contains(e.id)) {
+          joignable = false;
+          continue;
+        }
+        final issue = await _envoyerSos(e);
+        if (issue != _Issue.sorti && e.operation == 'alerte_sos') {
+          alertesRestees.add(e.id);
+        }
+        switch (issue) {
           case _Issue.sorti:
             envoyes++;
           case _Issue.misDeCote:

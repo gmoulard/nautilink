@@ -1946,7 +1946,8 @@ Future<void> openNavigationReel(BuildContext context) async {
   // RG-NAV-33, D-414 : reprise sans question, positions automatiques
   // d'office ; une navigation que ce téléphone avait rejointe le reste
   // (RG-NAV-39 : la fin reste au téléphone qui l'a démarrée).
-  final rejointe = depot.navigationInconnue != null &&
+  final rejointe =
+      depot.navigationInconnue != null &&
       await depot.envoieLesPositionsAutomatiques() == false;
   await depot.reprendre(rejointe: rejointe);
   if (!context.mounted) return;
@@ -2054,6 +2055,9 @@ class _SosReelScreenState extends State<SosReelScreen> {
   String? alerteId;
   AlerteEnvoyee? alerte;
 
+  /// « Position du SOS » envoyée après l'alerte (RG-SOS-23).
+  PositionGps? positionGps;
+
   @override
   void initState() {
     super.initState();
@@ -2135,7 +2139,7 @@ class _SosReelScreenState extends State<SosReelScreen> {
   Future<void> _lancer() async {
     final d = _depot(context);
     final l = AppLocalizations.of(context);
-    // 1. Position (RG-SOS-09 à RG-SOS-11, RG-SOS-23).
+    // 1. Dernière position connue, sans attendre le GPS (RG-SOS-23).
     final pos = await d.conduite.positionSos();
     if (!mounted) return;
     final id = d.file.nouvelId();
@@ -2165,7 +2169,27 @@ class _SosReelScreenState extends State<SosReelScreen> {
     }
     final a = await envoi;
     if (mounted) setState(() => alerte = a);
+    // 4. « Position du SOS » dès que le GPS répond (RG-SOS-23, D-411).
+    final g = await d.conduite.positionGpsApresSos(id);
+    if (g == null || !mounted) return;
+    setState(() => positionGps = g);
+    final b =
+        widget.bateau ??
+        d.bateaux
+            .where((x) => x.id == d.conduite.enCours?.bateauId)
+            .firstOrNull;
+    final nom = b?.nom ?? d.conduite.enCours?.bateauNom ?? '';
+    await d.sms.positionSos(
+      alerteId: id,
+      navigation: d.conduite.enCours,
+      texte:
+          '${l.sosPositionSms(nom, _coord(g), heureEnvoyee(l, g.heureAcquisition))}'
+          ' : ${lienCarte(g)}',
+    );
   }
+
+  static String _coord(PositionGps p) =>
+      '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}';
 
   /// Ligne d'un SMS SOS envoyé automatiquement, avec son état (RG-SOS-12).
   Widget _ligneSms(AppLocalizations l, SmsSuivi s) {
@@ -2338,6 +2362,18 @@ class _SosReelScreenState extends State<SosReelScreen> {
                 a.etat.recu ? l.sosReelServerReceived : l.sosReelServerQueued,
                 null,
                 couleur: a.etat.recu ? null : NlColors.alert,
+              ),
+            if (positionGps case final g?)
+              Container(
+                key: const Key('sos-position-gps'),
+                child: ligne(
+                  Icons.my_location,
+                  l.sosPositionSent(
+                    _coord(g),
+                    heureEnvoyee(l, g.heureAcquisition),
+                  ),
+                  null,
+                ),
               ),
             const SizedBox(height: 12),
             FilledButton(
@@ -2702,13 +2738,13 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
                   TileLayer(
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                    tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                   TileLayer(
                     urlTemplate:
                         'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                    tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                 ],

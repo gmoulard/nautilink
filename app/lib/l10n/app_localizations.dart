@@ -4292,6 +4292,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réseau souvent absent (positions des utilisateurs)'**
   String get networkGapsLegend;
+
+  /// No description provided for @sosPositionSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS {boat} : position GPS {position} à {time}'**
+  String sosPositionSms(String boat, String position, String time);
+
+  /// No description provided for @sosPositionSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position du SOS envoyée : {position} à {time}.'**
+  String sosPositionSent(String position, String time);
 }
 
 class _AppLocalizationsDelegate

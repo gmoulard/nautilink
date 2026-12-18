@@ -717,5 +717,7 @@
   "lateSegments": "Positions that arrived late (no network?)",
   "contributeGaps": "Contribute to the network gaps map",
   "contributeGapsHelp": "When ticked, the positions of your navigations that arrived late (no network) feed the network gaps map, without your name: the server only keeps counts per 100 m square. Unticked, they no longer count.",
-  "networkGapsLegend": "Network often missing (users' positions)"
+  "networkGapsLegend": "Network often missing (users' positions)",
+  "sosPositionSms": "SOS {boat}: GPS position {position} at {time}",
+  "sosPositionSent": "SOS position sent: {position} at {time}."
 }

@@ -2488,4 +2488,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get networkGapsLegend =>
       'Red a menudo ausente (posiciones de los usuarios)';
+
+  @override
+  String sosPositionSms(String boat, String position, String time) {
+    return 'SOS $boat: posición GPS $position a las $time';
+  }
+
+  @override
+  String sosPositionSent(String position, String time) {
+    return 'Posición del SOS enviada: $position a las $time.';
+  }
 }

@@ -2485,4 +2485,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get networkGapsLegend =>
       'Réseau souvent absent (positions des utilisateurs)';
+
+  @override
+  String sosPositionSms(String boat, String position, String time) {
+    return 'SOS $boat : position GPS $position à $time';
+  }
+
+  @override
+  String sosPositionSent(String position, String time) {
+    return 'Position du SOS envoyée : $position à $time.';
+  }
 }

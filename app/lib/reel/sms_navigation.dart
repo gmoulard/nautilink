@@ -627,4 +627,22 @@ class SmsNavigation {
       return (IssueSms.echec, 0);
     }
   }
+
+  /// SMS « Position du SOS » (RG-SOS-23, D-411) : position du GPS reçue après
+  /// une alerte partie avec la dernière position connue ; avec la permission,
+  /// aux amis du SOS et au navigateur (copie, RG-SMS-08). Sans elle, rien ne
+  /// s'ouvre : le serveur l'envoie pour un abonné (RG-SMS-11).
+  Future<(IssueSms, int)> positionSos({
+    required String alerteId,
+    required NavigationLocale? navigation,
+    required String texte,
+  }) async {
+    if (!disponible) return (IssueSms.aucun, 0);
+    final d = amisSos(navigation);
+    if (d.isEmpty) return (IssueSms.sansDestinataire, 0);
+    if (!await canal.autorise()) return (IssueSms.aucun, 0);
+    final tous = [...d, ?_copie];
+    await envois.envoyer('sos-position:$alerteId', tous, [texte], sos: true);
+    return (IssueSms.automatique, tous.length);
+  }
 }

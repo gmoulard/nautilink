@@ -132,6 +132,9 @@ class FauxServeurNautiLink {
   /// Navigation « Alizé — Houat » en cours sur le serveur.
   bool navigationEnCours = true;
 
+  /// « Position du SOS » reçues (`PUT /v1/alertes-sos/{id}/position`).
+  final positionsSos = <String, Map>{};
+
   /// Téléphones qui ont rejoint la navigation n1 (RG-NAV-39).
   List<String> telephonesRejointsN1 = [];
   bool quotaEpuise = false;
@@ -540,6 +543,16 @@ class FauxServeurNautiLink {
     }
     if (chemin.startsWith('/v1/appareils/')) {
       return reponse(200, {...c as Map, 'id': chemin.split('/').last});
+    }
+    if (r.method == 'PUT' &&
+        chemin.startsWith('/v1/alertes-sos/') &&
+        chemin.endsWith('/position')) {
+      final id = chemin.split('/')[3];
+      if (!alertesRecues.containsKey(id)) {
+        return erreur(404, 'introuvable', 'Alerte inconnue.');
+      }
+      positionsSos.putIfAbsent(id, () => c as Map);
+      return reponse(204);
     }
     if (r.method == 'PUT' && chemin.startsWith('/v1/alertes-sos/')) {
       final id = chemin.split('/')[3];
