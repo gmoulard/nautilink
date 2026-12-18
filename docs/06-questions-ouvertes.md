@@ -47,6 +47,12 @@ Aucune question ouverte.
 - Constat du 2026-12-17 : un fichier AROME 0,025° de Météo-France tel que publié (« SP1 », France entière, 6 heures) pèse 57 Mo ; la taille admise est passée à 80 Mo ([D-385](07-decisions.md#d-385)). Les logiciels de routage (qtVlm, OpenCPN, XyGrib) téléchargent des fichiers découpés sur une zone, de quelques Mo.
 - Proposition (non validée, appliquée en attendant) : point de grille à moins d'un pas de grille, sinon pas de vent ; heures du fichier à 6 heures au plus l'une de l'autre ; la prévision la plus récente l'emporte ; fichiers gardés jusqu'à « Supprimer » ou la suppression du bateau.
 
+### <a id="q-123"></a>Q-123 — Lien vers la navigation dans la notification push d'un SOS hors navigation
+
+- Priorité : lancement.
+- Question : [RG-SMS-09](02-regles-metier.md#rg-sms-09) veut un lien vers la navigation dans les alertes, notifications push comprises, et, pour un SOS lancé hors navigation, celui de la dernière navigation du bateau. Les notifications push ne portent pas de lien dans leur texte : elles ouvrent la navigation jointe, et un SOS hors navigation n'en a pas (TODO-4.69). Faut-il un lien dans le texte de la notification, ou que la notification ouvre la dernière navigation du bateau ?
+- Proposition (non validée) : pas de lien dans le texte ; la notification d'un SOS hors navigation ouvre la dernière navigation du bateau, comme le lien de ses SMS et e-mails.
+
 ## 5. Évolutions futures
 
 ### <a id="q-120"></a>Q-120 — Épaves du SHOM : autorisation d'usage

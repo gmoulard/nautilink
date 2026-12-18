@@ -352,7 +352,7 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 }
 
 // notifierPositionSos : seconde alerte « Position du SOS » (RG-SOS-23,
-// D-411) : position du GPS, ou choisie sur la carte de l'Application web,
+// D-411) : position du GPS, ou choisie sur la carte (Web et applications),
 // aux mêmes amis que la notification SOS.
 func (a *app) notifierPositionSos(ctx context.Context, alerte string) {
 	if !a.push.actif() {

@@ -495,7 +495,7 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		return i, a.annoncerLesAcces(nouveaux), err
 	}
 	if canal != "email" {
-		return i, nil, nil
+		return i, a.smsInvitationWeb(ctx, navigateur, i), nil
 	}
 	p, err := a.profil(ctx, navigateur)
 	if err != nil {
@@ -1262,4 +1262,46 @@ func (a *app) routesContacts(mux *http.ServeMux, v string) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+}
+
+// smsInvitationWeb : invitation par téléphone faite sur l'Application web
+// (TODO-4.64, RG-PAR-04, D-411) : pour un navigateur abonné, le serveur
+// envoie le SMS d'invitation par Octopush, sans attendre (la page n'ouvre
+// pas de SMS prérempli), selon l'interrupteur SMS de « Paramètres » ; sans
+// abonnement, la ligne gardée dit qu'il n'est pas parti (RG-ECO-15). Rien
+// pour les applications mobiles, qui l'envoient elles-mêmes. Rendue à part,
+// pour partir après la validation de la transaction.
+func (a *app) smsInvitationWeb(ctx context.Context, navigateur string, i invitationJSON) func() {
+	if s := sessionDuContexte(ctx); s == nil || s.support != "web" || i.Telephone == nil {
+		return nil
+	}
+	return func() {
+		c := context.Background()
+		if p, err := a.parametres(c, navigateur); err != nil || p.SmsActifs != nil && !*p.SmsActifs {
+			return
+		}
+		p, err := a.profil(c, navigateur)
+		if err != nil {
+			log.Printf("invitation %s : SMS du serveur : %v", i.ID, err)
+			return
+		}
+		nom, contact := "", ""
+		if i.ContactID != nil {
+			contact = *i.ContactID
+			if k, err := a.contact(c, a.b.pool, navigateur, contact); err == nil {
+				nom = k.Nom
+			}
+		}
+		if err := a.mettreSmsEnFile(c, navigateur, nil, nil, "invitation", "invitation:"+i.ID, texteSmsInvitation(p.Langue, p.Nom, i.Lien),
+			[]destinataireSms{{contact: contact, nom: nom, telephone: *i.Telephone}}); err != nil {
+			log.Printf("invitation %s : SMS du serveur : %v", i.ID, err)
+		}
+	}
+}
+
+// texteSmsInvitation : texte du SMS d'invitation, comme celui du téléphone.
+func texteSmsInvitation(l, nom, lien string) string {
+	return enLangue(l, nom+" vous invite à suivre ses navigations sur NautiLink : ", nom+" invites you to follow their trips on NautiLink: ",
+		nom+" le invita a seguir sus navegaciones en NautiLink: ", nom+" la invita a seguire le sue navigazioni su NautiLink: ",
+		nom+" lädt Sie ein, Törns auf NautiLink zu folgen: ") + lien
 }
