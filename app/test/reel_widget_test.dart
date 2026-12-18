@@ -20,6 +20,30 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Comme [reveal], dans l'écran de détail d'une navigation : la liste est
+/// déplacée sans glisser, la carte, au milieu, gardant les gestes pour elle.
+Future<void> revealDetail(WidgetTester tester, Finder finder) async {
+  final position = tester
+      .state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byKey(const Key('detail')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position;
+  position.jumpTo(0);
+  await tester.pump();
+  while (finder.evaluate().isEmpty &&
+      position.pixels < position.maxScrollExtent) {
+    position.jumpTo(position.pixels + 200);
+    await tester.pump();
+  }
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapText(WidgetTester tester, String text) async {
   final f = find.text(text).hitTestable();
   if (f.evaluate().isEmpty) await reveal(tester, find.text(text));

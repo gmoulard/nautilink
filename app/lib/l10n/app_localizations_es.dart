@@ -1817,6 +1817,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detailNumber => 'Número';
 
   @override
+  String get detailInfoTitle => 'Información';
+
+  @override
+  String get detailMapTitle => 'Mapa';
+
+  @override
   String get backgroundTitle => 'Fondo de pantalla';
 
   @override

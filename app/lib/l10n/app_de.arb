@@ -515,6 +515,8 @@
   "logMiles": "{miles} Meilen",
   "logTowards": "nach {place}",
   "detailNumber": "Nummer",
+  "detailInfoTitle": "Informationen",
+  "detailMapTitle": "Karte",
   "backgroundTitle": "Hintergrund",
   "backgroundDefault": "Standardbild: das Segelboot auf See. Sie können es durch Ihr eigenes Bild ersetzen, in der App und im Web.",
   "backgroundCustom": "Ihr Bild ist der Hintergrund der App und der Web-App, für dieses Konto.",

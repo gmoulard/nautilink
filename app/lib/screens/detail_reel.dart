@@ -14,7 +14,13 @@ import 'connexion.dart' show messageErreur;
 import 'navigation_reel.dart' show EnregistrementVocal;
 import 'pied.dart';
 import 'recapitulatif_reel.dart' show texteMeteo;
-import 'suivi_reel.dart' show CarteSuivi, EvenementSuiviTile;
+import 'suivi_reel.dart'
+    show
+        AlertesSosSuivi,
+        AmisSuivi,
+        CarteSuivi,
+        EvenementSuiviTile,
+        FicheBateauSuivi;
 import 'polaire.dart';
 import 'polaire_directe.dart';
 
@@ -175,6 +181,24 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                // RG-NAV-50 : exports une fois la navigation terminée (D-260).
+                if (!r.enCours) ...[
+                  const SizedBox(height: 8),
+                  BarreExports(
+                    key: const Key('detail-exports'),
+                    prefixe: 'export-detail',
+                    exporterAu: (ctx, f) => exporter(
+                      ctx,
+                      DepotScope.of(context) as DepotReel,
+                      cheminExportNavigation(r.id, f),
+                      f,
+                    ),
+                  ),
+                ],
+                // Rubriques dans l'ordre de la page du Web (RG-WEB-12, D-414) :
+                // informations, carte, alertes SOS, polaire, bateau, lien
+                // public, amis, journal de bord, puis « Modification ».
+                _Rubrique(l.detailInfoTitle),
                 if (r.numero != null) InfoGras(l.detailNumber, '${r.numero}'),
                 InfoGras(l.boat, r.bateauNom),
                 if (d.personnesABord != null)
@@ -202,22 +226,8 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     l.infoDistance,
                     l.distanceNm(fmtMilles(l, r.distanceMetres!)),
                   ),
-                // RG-NAV-50 : exports une fois la navigation terminée (D-260).
-                if (!r.enCours) ...[
-                  const SizedBox(height: 8),
-                  BarreExports(
-                    key: const Key('detail-exports'),
-                    prefixe: 'export-detail',
-                    exporterAu: (ctx, f) => exporter(
-                      ctx,
-                      DepotScope.of(context) as DepotReel,
-                      cheminExportNavigation(r.id, f),
-                      f,
-                    ),
-                  ),
-                ],
                 if (s.trace.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  _Rubrique(l.detailMapTitle),
                   SizedBox(
                     height: 260,
                     child: CarteSuivi(
@@ -227,27 +237,9 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in s.journal.reversed)
-                  EvenementSuiviTile(evenement: e, suivi: s),
-                if (d.brut['role'] == 'navigateur' &&
-                    d.brut['lienPublic'] is String)
-                  _LienPublic(lien: d.brut['lienPublic'] as String),
-                if (modifiable) ...[
-                  const SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const Key('detail-edit'),
-                      icon: const Icon(Icons.edit),
-                      label: Text(l.detailEdit),
-                      onPressed: () => _modifier(s),
-                    ),
-                  ),
-                ],
+                if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
                 // « Polaire de la navigation », une fois terminée (RG-NAV-52) ;
-                // en bas, après le journal de bord.
+                // après les alertes SOS, comme sur le Web.
                 if (!r.enCours) ...[
                   const SizedBox(height: 16),
                   PolaireVitesses(
@@ -273,6 +265,28 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     ),
                   ),
                 ],
+                if (d.fiche != null)
+                  FicheBateauSuivi(fiche: d.fiche!, titre: l.boat),
+                if (d.brut['role'] == 'navigateur' &&
+                    d.brut['lienPublic'] is String)
+                  _LienPublic(lien: d.brut['lienPublic'] as String),
+                if (d.amis.isNotEmpty) AmisSuivi(amis: d.amis),
+                const SizedBox(height: 16),
+                Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
+                for (final e in s.journal.reversed)
+                  EvenementSuiviTile(evenement: e, suivi: s),
+                if (modifiable) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('detail-edit'),
+                      icon: const Icon(Icons.edit),
+                      label: Text(l.detailEdit),
+                      onPressed: () => _modifier(s),
+                    ),
+                  ),
+                ],
                 if (widget.apresFin) ...[
                   const SizedBox(height: 16),
                   FilledButton(
@@ -290,6 +304,19 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
       },
     );
   }
+}
+
+/// Titre d'une rubrique de l'écran de détail, comme les sections de la
+/// page du Web (RG-WEB-12).
+class _Rubrique extends StatelessWidget {
+  const _Rubrique(this.titre);
+  final String titre;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 4),
+    child: Text(titre, style: Theme.of(context).textTheme.titleMedium),
+  );
 }
 
 /// Section « Lien public » du navigateur (RG-PAR-15, D-233) : le lien de la

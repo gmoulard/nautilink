@@ -606,6 +606,8 @@
   "logTowards": "vers {place}",
   "@logTowards": {"placeholders": {"place": {"type": "String"}}},
   "detailNumber": "Numéro",
+  "detailInfoTitle": "Informations",
+  "detailMapTitle": "Carte",
   "backgroundTitle": "Fond d'écran",
   "backgroundDefault": "Image par défaut : le voilier sur la mer. Vous pouvez la remplacer par votre propre image, dans l'application et sur le Web.",
   "backgroundCustom": "Votre image est le fond de l'application et de l'Application web, sur ce compte.",

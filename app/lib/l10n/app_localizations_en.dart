@@ -1808,6 +1808,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailNumber => 'Number';
 
   @override
+  String get detailInfoTitle => 'Information';
+
+  @override
+  String get detailMapTitle => 'Map';
+
+  @override
   String get backgroundTitle => 'Background';
 
   @override

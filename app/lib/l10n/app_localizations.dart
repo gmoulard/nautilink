@@ -3111,6 +3111,18 @@ abstract class AppLocalizations {
   /// **'Numéro'**
   String get detailNumber;
 
+  /// No description provided for @detailInfoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get detailInfoTitle;
+
+  /// No description provided for @detailMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get detailMapTitle;
+
   /// No description provided for @backgroundTitle.
   ///
   /// In fr, this message translates to:
