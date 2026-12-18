@@ -26,6 +26,7 @@ class PositionGps {
     this.precisionMetres,
     this.vitesseNoeuds,
     this.routeDegres,
+    this.choisieSurCarte = false,
   });
   final double latitude;
   final double longitude;
@@ -37,6 +38,10 @@ class PositionGps {
   final double? vitesseNoeuds;
   final double? routeDegres;
 
+  /// Position choisie sur la carte, faute de position du GPS (RG-WEB-05,
+  /// D-212, D-414) : marquée « choisie sur la carte ».
+  final bool choisieSurCarte;
+
   Map<String, Object?> versJson() => {
     'latitude': latitude,
     'longitude': longitude,
@@ -44,6 +49,7 @@ class PositionGps {
     if (vitesseNoeuds != null) 'vitesseNoeuds': vitesseNoeuds,
     if (routeDegres != null) 'routeDegres': routeDegres,
     'heureAcquisition': heureRfc3339(heureAcquisition),
+    if (choisieSurCarte) 'choisieSurCarte': true,
   };
 
   static PositionGps? depuisJson(Object? j) {
@@ -58,6 +64,7 @@ class PositionGps {
       precisionMetres: (j['precisionMetres'] as num?)?.toDouble(),
       vitesseNoeuds: (j['vitesseNoeuds'] as num?)?.toDouble(),
       routeDegres: (j['routeDegres'] as num?)?.toDouble(),
+      choisieSurCarte: j['choisieSurCarte'] == true,
     );
   }
 }

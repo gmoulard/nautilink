@@ -832,5 +832,8 @@
   "@sosPositionSent": {"placeholders": {"position": {"type": "String"}, "time": {"type": "String"}}},
   "positionCauseDenied": "Position non envoyée : localisation refusée pour NautiLink.",
   "positionCauseOff": "Position non envoyée : localisation du téléphone coupée.",
-  "positionCauseTimeout": "Position non envoyée : délai dépassé, le GPS n'a pas répondu."
+  "positionCauseTimeout": "Position non envoyée : délai dépassé, le GPS n'a pas répondu.",
+  "positionMapTitle": "Position sur la carte",
+  "positionMapHint": "Touchez la carte pour placer la position.",
+  "positionChosenOnMap": "choisie sur la carte"
 }

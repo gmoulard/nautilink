@@ -973,10 +973,7 @@ class DepotReel extends Depot {
     if (media != null) {
       await file.fichier(evenementId, media.chemin, typeMedia);
     }
-    return file.etatApresPasse(
-      'evenement:$evenementId',
-      conduite.attenteEnvoi,
-    );
+    return file.etatApresPasse('evenement:$evenementId', conduite.attenteEnvoi);
   }
 
   /// Suppression d'une navigation terminée depuis l'écran « Modification »
@@ -1094,6 +1091,7 @@ class DepotReel extends Depot {
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
     String? chefDeBord,
+    Future<PositionGps?> Function()? surCarte,
   }) async {
     final appareil = await session.appareilId();
     final q = quota;
@@ -1123,6 +1121,7 @@ class DepotReel extends Depot {
       parametres: parametres,
       quota: quota,
       chefDeBord: chefDeBord,
+      surCarte: surCarte,
     );
     await session.retenirNombrePersonnes(personnesABord);
     unawaited(actualiser());
@@ -1160,7 +1159,10 @@ class DepotReel extends Depot {
 
   /// Trimestre des cartes, lu par `GET /v1/couverture` ; hors connexion, le
   /// dernier connu reste.
-  Future<void> lireTrimestreCouverture(double latitude, double longitude) async {
+  Future<void> lireTrimestreCouverture(
+    double latitude,
+    double longitude,
+  ) async {
     try {
       final r = await api.appelObjet(
         'GET',
@@ -1195,12 +1197,7 @@ class DepotReel extends Depot {
     );
     return [
       for (final o in (r['reseaux'] as List?) ?? const [])
-        if (o is Map)
-          (
-            '${o['nom']}',
-            '${o['internet']}',
-            '${o['appelsSms']}',
-          ),
+        if (o is Map) ('${o['nom']}', '${o['internet']}', '${o['appelsSms']}'),
     ];
   }
 
@@ -1711,7 +1708,9 @@ class DepotReel extends Depot {
   /// quand il est inconnu (RG-NAV-58, D-391).
   ReseauTelephone get reseauCouverture {
     final r = reseauTelephone;
-    return r == null || r == ReseauTelephone.inconnu ? ReseauTelephone.orange : r;
+    return r == null || r == ReseauTelephone.inconnu
+        ? ReseauTelephone.orange
+        : r;
   }
 
   ReseauTelephone? get reseauTelephone => session.reseauTelephone == null

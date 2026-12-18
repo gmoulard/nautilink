@@ -722,5 +722,8 @@
   "sosPositionSent": "Posición del SOS enviada: {position} a las {time}.",
   "positionCauseDenied": "Posición no enviada: ubicación denegada para NautiLink.",
   "positionCauseOff": "Posición no enviada: la ubicación del teléfono está desactivada.",
-  "positionCauseTimeout": "Posición no enviada: tiempo agotado, el GPS no respondió."
+  "positionCauseTimeout": "Posición no enviada: tiempo agotado, el GPS no respondió.",
+  "positionMapTitle": "Posición en el mapa",
+  "positionMapHint": "Toque el mapa para colocar la posición.",
+  "positionChosenOnMap": "elegida en el mapa"
 }

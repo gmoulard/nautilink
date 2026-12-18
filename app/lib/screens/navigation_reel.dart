@@ -438,6 +438,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
         ),
         destination: destination.text,
         parametres: _parametres(depot),
+        surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
       );
       if (!mounted) return;
@@ -1266,7 +1267,17 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     _envoyer(l.incidentSent, 'incident', () async {
       final s = await _saisieNote(depot.medias != null, incident: true);
       if (s == null) return null;
-      return _incident(depot, s);
+      final etat = await _incident(depot, s);
+      // GPS sans position : celle de l'incident se choisit sur la carte et
+      // part comme une position manuelle (RG-WEB-05, D-302, D-414).
+      if (etat != null &&
+          !etat.refuse &&
+          mounted &&
+          depot.positions.causeSansPosition != null) {
+        final choisie = await choisirPositionSurCarte(context);
+        if (choisie != null) await depot.conduite.positionChoisie(choisie);
+      }
+      return etat;
     });
   }
 
@@ -1369,7 +1380,9 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                   : () => _envoyer(
                       l.positionSent,
                       'position_manuelle',
-                      c.positionManuelle,
+                      () => c.positionManuelle(
+                        surCarte: () => choisirPositionSurCarte(context),
+                      ),
                     ),
             ),
           ),
@@ -2599,6 +2612,7 @@ class EvenementTile extends StatelessWidget {
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
       if (p != null && !auto)
         '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
+            '${p.choisieSurCarte ? ' (${l.positionChosenOnMap})' : ''}'
       else if (p == null && positionnable)
         l.gpsUnavailable,
     ];
@@ -2689,6 +2703,123 @@ class ChampDestination extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Position choisie sur une carte quand le GPS n'en donne pas (RG-WEB-05,
+/// D-414) : « Position », début de la navigation, incident. Vide si la
+/// personne revient sans valider.
+Future<PositionGps?> choisirPositionSurCarte(BuildContext context) {
+  final d = _depot(context);
+  return Navigator.of(context).push<PositionGps>(
+    MaterialPageRoute(
+      builder: (_) => PositionCarteScreen(
+        initiale: d.positions.derniereConnue,
+        cause: texteCauseSansPosition(
+          AppLocalizations.of(context),
+          d.positions.causeSansPosition,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Carte de [choisirPositionSurCarte] : un toucher place le point,
+/// « Valider » le rend, marqué « choisie sur la carte ».
+class PositionCarteScreen extends StatefulWidget {
+  const PositionCarteScreen({super.key, this.initiale, this.cause});
+  final PositionGps? initiale;
+  final String? cause;
+
+  @override
+  State<PositionCarteScreen> createState() => _PositionCarteScreenState();
+}
+
+class _PositionCarteScreenState extends State<PositionCarteScreen> {
+  LatLng? point;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = point;
+    final i = widget.initiale;
+    final centre = i == null ? null : LatLng(i.latitude, i.longitude);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.positionMapTitle),
+        actions: [
+          TextButton(
+            key: const Key('position-map-validate'),
+            onPressed: p == null
+                ? null
+                : () => Navigator.of(context).pop(
+                    PositionGps(
+                      latitude: p.latitude,
+                      longitude: p.longitude,
+                      heureAcquisition: DateTime.now(),
+                      choisieSurCarte: true,
+                    ),
+                  ),
+            child: Text(l.validate),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              [?widget.cause, l.positionMapHint].join('\n'),
+              key: const Key('position-map-hint'),
+            ),
+          ),
+          Expanded(
+            child: FlutterMap(
+              key: const Key('position-map'),
+              options: MapOptions(
+                initialCenter: centre ?? const LatLng(47.0, -2.5),
+                initialZoom: centre == null ? 6 : 11,
+                backgroundColor: const Color(0xFFDCEFF8),
+                onTap: (_, q) => setState(() => point = q),
+              ),
+              children: [
+                if (SeaMap.tilesEnabled) ...[
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    tileProvider: fondsEnCache(),
+                    userAgentPackageName: 'fr.nautilink.nautilink',
+                  ),
+                  TileLayer(
+                    urlTemplate:
+                        'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+                    tileProvider: fondsEnCache(),
+                    userAgentPackageName: 'fr.nautilink.nautilink',
+                  ),
+                ],
+                if (p != null)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: p,
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.topCenter,
+                        child: const Icon(
+                          Icons.place,
+                          color: NlColors.alert,
+                          size: 40,
+                        ),
+                      ),
+                    ],
+                  ),
+                const MentionCarte(),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

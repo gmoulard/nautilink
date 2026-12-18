@@ -650,16 +650,28 @@ void main() {
       gps.position = null;
       await toucher(tester, 'Position');
       await attendre(tester);
+      // La carte est proposée, avec la cause (RG-WEB-05, D-414) ; retour
+      // sans choisir : envoi sans position.
+      expect(find.byKey(const Key('position-map')), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Position non envoyée : localisation refusée pour NautiLink.',
+        ),
+        findsOneWidget,
+      );
+      Navigator.of(tester.element(find.byKey(const Key('position-map')))).pop();
+      await attendre(tester);
       expect(
         find.text(
           'Position non envoyée : localisation refusée pour NautiLink.',
         ),
         findsOneWidget,
       );
-      await tester.tapAt(const Offset(5, 5));
-      await attendre(tester);
+      await toucher(tester, 'OK');
       gps.cause = CauseSansPosition.delai;
       await toucher(tester, 'Position');
+      await attendre(tester);
+      Navigator.of(tester.element(find.byKey(const Key('position-map')))).pop();
       await attendre(tester);
       expect(
         find.text(
@@ -667,6 +679,27 @@ void main() {
         ),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'Position choisie sur la carte quand le GPS n\'en donne pas (RG-WEB-05, D-414)',
+    (tester) async {
+      await naviguer(tester);
+      gps.position = null;
+      await toucher(tester, 'Position');
+      await attendre(tester);
+      await tester.tap(find.byKey(const Key('position-map')));
+      await attendre(tester);
+      await tester.tap(find.byKey(const Key('position-map-validate')));
+      await attendre(tester);
+      final e = serveur.elements.lastWhere(
+        (e) =>
+            e.$1 == 'evenement' && (e.$3 as Map)['type'] == 'position_manuelle',
+      );
+      final pos = (e.$3 as Map)['position'] as Map;
+      expect(pos['choisieSurCarte'], isTrue);
+      expect((e.$3 as Map).containsKey('gpsDisponible'), isFalse);
     },
   );
 

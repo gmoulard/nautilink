@@ -2510,4 +2510,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get positionCauseTimeout =>
       'Posición no enviada: tiempo agotado, el GPS no respondió.';
+
+  @override
+  String get positionMapTitle => 'Posición en el mapa';
+
+  @override
+  String get positionMapHint => 'Toque el mapa para colocar la posición.';
+
+  @override
+  String get positionChosenOnMap => 'elegida en el mapa';
 }

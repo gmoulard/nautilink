@@ -2507,4 +2507,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get positionCauseTimeout =>
       'Position nicht gesendet: Zeit überschritten, das GPS hat nicht geantwortet.';
+
+  @override
+  String get positionMapTitle => 'Position auf der Karte';
+
+  @override
+  String get positionMapHint =>
+      'Tippen Sie auf die Karte, um die Position zu setzen.';
+
+  @override
+  String get positionChosenOnMap => 'auf der Karte gewählt';
 }

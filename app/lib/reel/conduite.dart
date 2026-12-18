@@ -965,6 +965,7 @@ class ConduiteNavigation extends ChangeNotifier {
     ParametresGeneraux? parametres,
     EtatQuota? quota,
     String? chefDeBord,
+    Future<PositionGps?> Function()? surCarte,
   }) async {
     if (quota != null && quota.epuise && !quota.abonnementActif) {
       throw RefusDemarrage(
@@ -974,7 +975,9 @@ class ConduiteNavigation extends ChangeNotifier {
     }
     final id = file.nouvelId();
     final debut = maintenant;
-    final position = await positions.positionActuelle(demander: true);
+    var position = await positions.positionActuelle(demander: true);
+    // Sans position du GPS : choisie sur une carte (RG-WEB-05, D-414).
+    if (position == null && surCarte != null) position = await surCarte();
     final dest = destination?.trim();
     // RG-NAV-35, RG-NAV-36 : chef de bord ; vide, le serveur prend le
     // nom du navigateur.
@@ -1063,13 +1066,26 @@ class ConduiteNavigation extends ChangeNotifier {
       : file.etatApresPasse(cle, attenteEnvoi);
 
   /// « Envoyer information position » (RG-NAV-11) : position acquise à
-  /// l'écran, l'autorisation refusée est redemandée (RG-AND-03).
-  Future<EtatEnvoi> positionManuelle() async {
-    final p = await positions.positionActuelle(demander: true);
+  /// l'écran, l'autorisation refusée est redemandée (RG-AND-03) ; sans
+  /// position du GPS, [surCarte] propose de la choisir sur une carte
+  /// (RG-WEB-05, D-414).
+  Future<EtatEnvoi> positionManuelle({
+    Future<PositionGps?> Function()? surCarte,
+  }) async {
+    var p = await positions.positionActuelle(demander: true);
+    if (p == null && surCarte != null) {
+      final choisie = await surCarte();
+      if (choisie != null) return positionChoisie(choisie);
+    }
     return _etat(
       await enregistrer('position_manuelle', position: p, gps: true),
     );
   }
+
+  /// Position choisie sur la carte, envoyée comme une position manuelle,
+  /// marquée « choisie sur la carte » (RG-WEB-05, D-212).
+  Future<EtatEnvoi> positionChoisie(PositionGps p) async =>
+      _etat(await enregistrer('position_manuelle', position: p));
 
   /// « NOTE » : note écrite (RG-JRN-02).
   Future<EtatEnvoi> note(String texte) async =>

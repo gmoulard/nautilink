@@ -4322,6 +4322,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.'**
   String get positionCauseTimeout;
+
+  /// No description provided for @positionMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position sur la carte'**
+  String get positionMapTitle;
+
+  /// No description provided for @positionMapHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte pour placer la position.'**
+  String get positionMapHint;
+
+  /// No description provided for @positionChosenOnMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'choisie sur la carte'**
+  String get positionChosenOnMap;
 }
 
 class _AppLocalizationsDelegate
