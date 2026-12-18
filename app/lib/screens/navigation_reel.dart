@@ -2155,8 +2155,16 @@ class _SosReelScreenState extends State<SosReelScreen> {
     final b =
         widget.bateau ??
         d.bateaux.where((x) => x.id == n?.bateauId).firstOrNull;
-    return d.sms.secondSos(b, b?.nom ?? n?.bateauNom ?? '');
+    return d.sms.secondSos(b, b?.nom ?? n?.bateauNom ?? '', lien: _lienSos(d));
   }
+
+  /// Lien vers la navigation du SOS (RG-SMS-09) ; hors navigation, la
+  /// dernière navigation du bateau.
+  String? _lienSos(DepotReel d) => d.sms.lienSos(
+    d.conduite.enCours,
+    widget.bateau?.id ?? d.conduite.enCours?.bateauId,
+    d.navigations,
+  );
 
   /// Après le résultat : écran « Que faire maintenant » à la place de
   /// celui-ci, avec le nom du bateau de l'alerte (RG-SOS-24, D-226).
@@ -2222,9 +2230,11 @@ class _SosReelScreenState extends State<SosReelScreen> {
     await d.sms.positionSos(
       alerteId: id,
       navigation: d.conduite.enCours,
-      texte:
-          '${l.sosPositionSms(nom, _coord(g), heureEnvoyee(l, g.heureAcquisition))}'
-          ' : ${lienCarte(g)}',
+      texte: [
+        '${l.sosPositionSms(nom, _coord(g), heureEnvoyee(l, g.heureAcquisition))}'
+            ' : ${lienCarte(g)}',
+        if (_lienSos(d) case final lien?) l.smsFollowLine(lien),
+      ].join('\n'),
     );
   }
 
