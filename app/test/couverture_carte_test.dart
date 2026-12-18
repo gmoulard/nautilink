@@ -198,6 +198,38 @@ void main() {
       expect(find.byKey(const Key('map-legend')), findsNothing);
     });
 
+    testWidgets('petite carte : ni boutons ni légende, plein écran au '
+        'toucher avec boutons, légende et « Retour » (D-422)', (tester) async {
+      final d = serveur.depot(session, BaseMemoire());
+      await tester.pumpWidget(
+        app(
+          SizedBox(
+            height: 260,
+            child: CarteSuivi(
+              trace: trace,
+              enCours: true,
+              retards: const {2},
+              reduite: true,
+            ),
+          ),
+          depot: d,
+        ),
+      );
+      expect(find.byKey(const Key('coverage-toggle')), findsNothing);
+      expect(find.byKey(const Key('my-position')), findsNothing);
+      expect(find.byKey(const Key('late-legend')), findsNothing);
+      await tester.tap(find.byKey(const Key('follow-map')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-map-full')), findsOneWidget);
+      expect(find.byKey(const Key('coverage-toggle')), findsOneWidget);
+      expect(find.byKey(const Key('my-position')), findsOneWidget);
+      expect(find.byKey(const Key('late-legend')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('follow-map-back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('follow-map-full')), findsNothing);
+    });
+
     testWidgets('positions en retard : légende du pointillé', (tester) async {
       await tester.pumpWidget(
         app(CarteSuivi(trace: trace, enCours: false, retards: const {2})),

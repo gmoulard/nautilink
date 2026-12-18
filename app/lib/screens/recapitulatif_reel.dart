@@ -179,6 +179,7 @@ class _RecapitulatifScreenState extends State<RecapitulatifScreen> {
                 trace: trace,
                 enCours: false,
                 retards: s?.indicesEnRetard ?? const {},
+                reduite: true,
               ),
             ),
           ],

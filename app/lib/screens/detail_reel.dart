@@ -234,6 +234,7 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                       trace: s.trace,
                       enCours: r.enCours,
                       retards: s.indicesEnRetard,
+                      reduite: true,
                     ),
                   ),
                 ],

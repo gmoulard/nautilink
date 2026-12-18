@@ -298,6 +298,7 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                     trace: s.trace,
                     enCours: r.enCours,
                     retards: s.indicesEnRetard,
+                    reduite: true,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -475,9 +476,15 @@ class CarteSuivi extends StatefulWidget {
     required this.trace,
     required this.enCours,
     this.retards = const {},
+    this.reduite = false,
   });
   final List<PositionGps> trace;
   final bool enCours;
+
+  /// Petite carte d'une page (D-422, RG-NAV-66) : ni boutons ni légende,
+  /// seulement la mention des fonds ; un toucher l'ouvre en plein écran,
+  /// où boutons et légende restent.
+  final bool reduite;
 
   /// Rangs, dans [trace], des positions arrivées en retard.
   final Set<int> retards;
@@ -559,6 +566,53 @@ class _CarteSuiviState extends State<CarteSuivi> {
     return _fournisseur!;
   }
 
+  /// Plein écran de la petite carte (D-422) : même carte, boutons et
+  /// légende compris, « Retour » en bas à droite.
+  void _pleinEcran() {
+    final l = AppLocalizations.of(context);
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (c) => _avecDepot(
+            Scaffold(
+              body: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CarteSuivi(
+                      key: const Key('follow-map-full'),
+                      trace: widget.trace,
+                      enCours: widget.enCours,
+                      retards: widget.retards,
+                    ),
+                  ),
+                  SafeArea(
+                    child: Align(
+                      alignment: Alignment.bottomRight,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
+                        child: FilledButton(
+                          key: const Key('follow-map-back'),
+                          onPressed: () => Navigator.of(c).pop(),
+                          child: Text(l.back),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Le plein écran garde le dépôt de la page (couverture, opérateur).
+  Widget _avecDepot(Widget w) {
+    final d = context.getInheritedWidgetOfExactType<DepotScope>()?.notifier;
+    return d == null ? w : DepotScope(depot: d, child: w);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -594,7 +648,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
             maxZoom: 14,
           ),
           backgroundColor: const Color(0xFFDCEFF8),
-          onTap: (_, q) => _poser(q),
+          onTap: (_, q) => widget.reduite ? _pleinEcran() : _poser(q),
         ),
         children: [
           if (SeaMap.tilesEnabled) ...[
@@ -681,7 +735,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
                 ),
             ],
           ),
-          if (couche || retards.isNotEmpty)
+          if (!widget.reduite && (couche || retards.isNotEmpty))
             Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
@@ -696,7 +750,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
               ),
             ),
           const MentionCarte(),
-          if (_choisi != null)
+          if (_choisi != null && !widget.reduite)
             Align(
               alignment: Alignment.topLeft,
               child: Padding(
@@ -740,35 +794,36 @@ class _CarteSuiviState extends State<CarteSuivi> {
                 ),
               ),
             ),
-          Align(
-            alignment: Alignment.topRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (depot != null)
-                    FilledButton.tonalIcon(
-                      key: const Key('coverage-toggle'),
-                      onPressed: _basculer,
-                      icon: const Icon(Icons.signal_cellular_alt, size: 18),
-                      label: Text(couche ? l.coverageHide : l.coverageButton),
+          if (!widget.reduite)
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (depot != null)
+                      FilledButton.tonalIcon(
+                        key: const Key('coverage-toggle'),
+                        onPressed: _basculer,
+                        icon: const Icon(Icons.signal_cellular_alt, size: 18),
+                        label: Text(couche ? l.coverageHide : l.coverageButton),
+                      ),
+                    FilledButton.icon(
+                      key: const Key('my-position'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1A73E8),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _maPosition,
+                      icon: const Icon(Icons.my_location, size: 18),
+                      label: Text(l.mapMyPosition),
                     ),
-                  FilledButton.icon(
-                    key: const Key('my-position'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A73E8),
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: _maPosition,
-                    icon: const Icon(Icons.my_location, size: 18),
-                    label: Text(l.mapMyPosition),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

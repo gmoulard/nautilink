@@ -740,6 +740,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-5.117**: Bouton bleu « Carte » de l'écran de navigation, mobile et Web : carte plein écran, point bleu de la position, trait rouge du cap, zoom, « Retour » en bas à droite (demande du 2026-12-18, [D-421](../07-decisions.md#d-421), [RG-NAV-65](../02-regles-metier.md#rg-nav-65)) ;
   - Critères d'acceptation : bouton sur la ligne de « Vitesse & cap » et « Polaire en direct », même largeur ; carte qui suit la position ; trait absent à l'arrêt ; `flutter analyze`, `flutter test`, `go test` sans erreur ;
   - Fait (2026-12-18, application 0.6.48, serveur 0.2.157) : `lib/screens/carte_cap.dart` (`CarteCapScreen`), bouton `carte-ouvrir` ; Web : `ouvrir-carte-cap` (`web/navigation.html`, `static/conduite.js`) ; essais `test/carte_cap_test.dart`, `web_navigation_test.go`. Reste à constater sur un téléphone et un navigateur Internet.
+- [~] **TODO-5.118**: Petite carte d'une navigation sans boutons ni légende, plein écran au toucher avec boutons, légende et « Retour » (demande du 2026-12-18, [D-422](../07-decisions.md#d-422), [RG-NAV-66](../02-regles-metier.md#rg-nav-66)) ;
+  - Critères d'acceptation : dans « Log de nav », la carte n'est plus recouverte ; en plein écran, « Couverture » et « Ma position » marchent ; `flutter analyze` et `flutter test` sans erreur ;
+  - Fait (2026-12-18, application 0.6.49) : `CarteSuivi(reduite: true)` (`lib/screens/suivi_reel.dart`), aux trois petites cartes ; essai dans `test/couverture_carte_test.dart`. Reste à constater sur un téléphone.
 
 ## 6. Étape 3 — Application web
 
