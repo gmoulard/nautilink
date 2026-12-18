@@ -367,7 +367,9 @@ class SmsNavigation {
       if (type == 'note_vocale') l.smsVoiceLine(lienEvenement),
       // RG-JRN-11 : incident ou avarie, mis en évidence sur la page de la navigation.
       if (type == 'incident') l.smsIncidentLine(lienEvenement),
-      if (type == 'debut') l.smsFollowLine(base),
+      // RG-SMS-09 : lien vers la navigation dans chaque SMS.
+      if (const {'debut', 'position_manuelle', 'note', 'fin'}.contains(type))
+        l.smsFollowLine(type == 'debut' ? base : lienEvenement),
     ].join('\n');
   }
 
@@ -493,8 +495,30 @@ class SmsNavigation {
     }
   }
 
-  /// Second SMS SOS (RG-SOS-08) : autres informations de la fiche bateau.
-  String secondSos(BateauNl? b, String nom) {
+  /// Lien vers la navigation d'un SOS (RG-SMS-09) : celle en cours, sinon
+  /// la dernière navigation du bateau [bateauId] ; lien public quand le
+  /// téléphone le connaît, sinon la page avec connexion. Vide sans
+  /// navigation.
+  String? lienSos(
+    NavigationLocale? n,
+    String? bateauId,
+    List<ResumeNavigation> navigations,
+  ) {
+    if (n != null) return n.lienPublic ?? pageNavigation(n.id);
+    final derniere = [
+      for (final x in navigations)
+        if (x.bateauId == bateauId && !x.commeAmi) x,
+    ]..sort((a, b) => b.debut.compareTo(a.debut));
+    final d = derniere.firstOrNull;
+    return d == null ? null : pageNavigation(d.id);
+  }
+
+  /// Second SMS SOS (RG-SOS-08) : autres informations de la fiche bateau,
+  /// puis le lien vers la navigation (RG-SMS-09).
+  String secondSos(BateauNl? b, String nom, {String? lien}) =>
+      [_secondSos(b, nom), if (lien != null) _l.smsFollowLine(lien)].join('\n');
+
+  String _secondSos(BateauNl? b, String nom) {
     String v(String? s) => s == null || s.trim().isEmpty ? '—' : s.trim();
     String n(double? x, String u) => x == null
         ? '—'

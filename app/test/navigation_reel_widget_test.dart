@@ -767,6 +767,9 @@ void main() {
       // SOS depuis l'accueil, sans navigation : chef de bord inconnu.
       expect(texte, isNot(contains('Chef de bord')));
       expect(texte, contains('https://maps.google.com/?q=47.38000,-2.95000'));
+      // RG-SMS-09 : SOS hors navigation, lien de la dernière navigation du
+      // bateau dans le second SMS.
+      expect(texte, contains('Suivre la navigation : '));
       final alerte = serveur.alertesRecues.values.single as Map;
       expect(alerte['bateauId'], 'b1');
       expect(alerte['problemeRencontre'], 'Avarie moteur');
@@ -1350,6 +1353,8 @@ void main() {
       );
       expect(sms.envoyes.length, 2);
       expect(sms.envoyes.any((e) => e.$3.contains('météo')), isFalse);
+      // RG-SMS-09 : lien vers la navigation dans le SMS de position.
+      expect(sms.envoyes[1].$3, contains('Suivre la navigation : '));
       expect(sms.preremplis, isEmpty);
     },
   );
