@@ -162,9 +162,37 @@ func TestPagesAnglaises(t *testing.T) {
 		D: donneesParametres{}}); err != nil {
 		t.Fatal(err)
 	}
-	if p := b.String(); !strings.Contains(p, `action="/nautilink/parametres/langue"`) || !strings.Contains(p, `<option value="en" lang="en" selected>English</option>`) ||
+	if p := b.String(); !strings.Contains(p, `<form class="drapeaux" method="post" action="/nautilink/langue" aria-label="Language">`) ||
+		!strings.Contains(p, `<button type="submit" name="langue" value="en" lang="en" title="English" aria-label="English" aria-pressed="true" class="choisi">`) || strings.Count(p, `name="langue"`) != 5 ||
 		!strings.Contains(p, "Language") {
 		t.Fatalf("choix « Langue » de « Paramètres » : %s", p)
+	}
+}
+
+// TestDrapeaux : drapeau touché hors session (langue gardée dans un cookie)
+// puis connecté (langue du compte aussi) ; retour à l'accueil sans page
+// d'origine (RG-PRM-03, D-413).
+func TestDrapeaux(t *testing.T) {
+	r := httptest.NewRequest("GET", "/nautilink/connexion", nil)
+	r.Header.Set("Accept-Language", "en")
+	r.AddCookie(&http.Cookie{Name: cookieLangue, Value: "de"})
+	if langueDePage(r) != "de" {
+		t.Fatal("langue du cookie ignorée")
+	}
+	e := nouvelEssai(t)
+	n := e.navigateur()
+	if rec := n.envoyer("POST", "/nautilink/langue", map[string]string{"langue": "it"}); rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/" {
+		t.Fatalf("drapeau hors session : %d %s", rec.Code, rec.Header().Get("Location"))
+	}
+	if rec := n.envoyer("GET", "/nautilink/connexion", nil); !strings.Contains(rec.Body.String(), `<html lang="it">`) {
+		t.Fatal("langue du drapeau non gardée")
+	}
+	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
+		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+	n.envoyer("POST", "/nautilink/langue", map[string]string{"langue": "en"})
+	var l string
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT langue FROM utilisateurs WHERE email = 'paul@exemple.org'").Scan(&l); err != nil || l != "en" {
+		t.Fatalf("langue du compte : %q %v", l, err)
 	}
 }
 

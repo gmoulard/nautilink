@@ -1880,6 +1880,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailAddPhoto => 'Add a photo';
 
   @override
+  String get detailAddVoice => 'Add a voice note';
+
+  @override
   String get detailAddHint =>
       'The addition takes the time at which you make it and goes at the end of the logbook.';
 
@@ -1888,6 +1891,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailAdded => 'Addition saved in the logbook.';
+
+  @override
+  String get detailAddPending =>
+      'Entry kept on the phone, sent when the connection returns.';
 
   @override
   String get detailDelete => 'Delete the trip';

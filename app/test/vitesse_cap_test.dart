@@ -349,7 +349,7 @@ void main() {
     expect(find.text('Réactif'), findsOneWidget);
     expect(find.byKey(const Key('vitesse-valeur')), findsOneWidget);
 
-    await tester.tap(find.text('Retour aux messages'));
+    await tester.tap(find.byKey(const Key('retour-messages')));
     await tester.pumpAndSettle();
     expect(find.text('messages'), findsOneWidget);
     expect(find.byType(VitesseCapScreen), findsNothing);

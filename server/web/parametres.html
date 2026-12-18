@@ -2,10 +2,8 @@
 <h1>{{t "Paramètres"}}</h1>
 <section class="carte" id="langue-pages" aria-labelledby="titre-langue">
 <h2 id="titre-langue">{{t "Langue"}}</h2>
-<form method="post" action="{{.Base}}/parametres/langue">
-  {{template "choix-langue" .Langue}}
-  <button type="submit">{{t "Enregistrer"}}</button>
-</form>
+{{template "drapeaux" .}}
+<p class="aide">{{t "Langue des pages de l'Application web et des e-mails que vous recevez."}}</p>
 </section>
 {{with .D.P}}
 <div class="carte">
@@ -89,3 +87,8 @@
   <option value="de" lang="de" {{if eq . "de"}}selected{{end}}>Deutsch</option>
 </select>
 <p class="aide">{{t "Langue des pages de l'Application web et des e-mails que vous recevez."}}</p>{{end}}
+
+{{/* Drapeaux des langues, comme l'iPhone (RG-PRM-03, D-413) : un toucher change la langue des pages, et celle du compte une fois connecté. */}}
+{{define "drapeaux"}}<form class="drapeaux" method="post" action="{{.Base}}/langue" aria-label="{{t "Langue"}}">
+{{- range $l := langues}}<button type="submit" name="langue" value="{{$l.Code}}" lang="{{$l.Code}}" title="{{$l.Nom}}" aria-label="{{$l.Nom}}"{{if eq $l.Code langue}} aria-pressed="true" class="choisi"{{else}} aria-pressed="false"{{end}}><span aria-hidden="true">{{$l.Drapeau}}</span></button>{{end -}}
+</form>{{end}}

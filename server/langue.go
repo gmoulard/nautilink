@@ -49,6 +49,26 @@ func langueConnue(l string) bool {
 // texte absent y est pris dans le catalogue anglais, en attendant sa
 // traduction.
 
+// drapeauLangue : un drapeau du choix de la langue (RG-PRM-03, D-413).
+type drapeauLangue struct{ Code, Drapeau, Nom string }
+
+var drapeauxLangues = []drapeauLangue{{"fr", "🇫🇷", "Français"}, {"en", "🇬🇧", "English"},
+	{"es", "🇪🇸", "Español"}, {"it", "🇮🇹", "Italiano"}, {"de", "🇩🇪", "Deutsch"}}
+
+// cookieLangue : langue choisie par les drapeaux de l'Application web
+// (RG-PRM-03, D-413), gardée dans le navigateur Internet.
+const cookieLangue = "nautilink_langue"
+
+// langueDePage : langue des pages hors session (celle du compte la remplace
+// une fois connecté) : celle choisie par les drapeaux, sinon celle du
+// navigateur Internet.
+func langueDePage(r *http.Request) string {
+	if k, err := r.Cookie(cookieLangue); err == nil && langueConnue(k.Value) {
+		return k.Value
+	}
+	return langueNavigateur(r)
+}
+
 // langueNavigateur : la langue préférée du navigateur Internet parmi les
 // languesConnues (poids q de l'en-tête Accept-Language), sinon le
 // français.

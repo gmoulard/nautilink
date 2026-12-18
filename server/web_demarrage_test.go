@@ -111,8 +111,9 @@ func TestRenduDemarrage(t *testing.T) {
 	nav := enCours.D.(donneesNavigation)
 	nav.AvecTelephone = true
 	enCours.D = nav
-	if page := rendu(t, "navigation.html", enCours); strings.Contains(page, `id="positions-auto"`) || !strings.Contains(page, "Le téléphone associé au bateau envoie") {
-		t.Error("navigation rattachée au téléphone : positions automatiques du Web")
+	// RG-NAV-39, D-414 : la page envoie aussi ses positions automatiques.
+	if page := rendu(t, "navigation.html", enCours); !strings.Contains(page, `id="positions-auto"`) || !strings.Contains(page, "Le téléphone associé au bateau envoie") {
+		t.Error("navigation rattachée au téléphone : positions automatiques du Web absentes")
 	}
 	if page := rendu(t, "navigation.html", donneesNavEssai(false, true)); strings.Contains(page, "conduite.js") {
 		t.Error("ami : script de conduite chargé")
@@ -236,8 +237,12 @@ func TestDemarrageWeb(t *testing.T) {
 	if e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND appareil_id = $2", id, tel) != 1 {
 		t.Fatal("navigation non rattachée au téléphone associé")
 	}
-	if page := web.envoyer("GET", base, nil).Body.String(); strings.Contains(page, `id="positions-auto"`) {
-		t.Fatal("téléphone rattaché : positions automatiques du Web encore envoyées")
+	// RG-NAV-39, D-414 : la page continue d'envoyer ses positions automatiques.
+	if page := web.envoyer("GET", base, nil).Body.String(); !strings.Contains(page, `id="positions-auto"`) {
+		t.Fatal("téléphone rattaché : positions automatiques du Web arrêtées")
+	}
+	if rec := web.envoyer("POST", base+"/position", map[string]string{"type": "position_automatique", "latitude": "47.76", "longitude": "-3.40"}); rec.Code != 204 {
+		t.Fatalf("position automatique du Web, téléphone rattaché : %d", rec.Code)
 	}
 
 	// Fin depuis le Web, avec position.

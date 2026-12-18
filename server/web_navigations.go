@@ -218,6 +218,10 @@ type donneesTableau struct {
 	Bateaux             []groupeBateau
 	Suivant             int        // décalage de la page suivante de l'historique, 0 sans suite
 	Quota               *quotaJSON // résumé du quota (RG-ECO-09)
+	// Reprendre : navigation en cours du compte rouverte par « Reprendre la
+	// dernière navigation » (RG-NAV-12, D-414) ; vide sans navigation en
+	// cours : la plus récemment démarrée.
+	Reprendre string
 }
 
 // traceDe : positions non masquées d'une navigation, dans l'ordre
@@ -306,6 +310,12 @@ func (a *app) tableauDeBord(ctx context.Context, utilisateur string, decalage in
 		}
 		if d.EnCours, err = a.lignesDe(ctx, enCours, l); err != nil {
 			return d, err
+		}
+		var debut time.Time
+		for _, n := range enCours {
+			if n.Role == "navigateur" && (d.Reprendre == "" || n.Debut.After(debut)) {
+				d.Reprendre, debut = n.ID, n.Debut
+			}
 		}
 	}
 	hist, suivant, err := a.navigations(ctx, utilisateur, "", "terminee", "", decalage)

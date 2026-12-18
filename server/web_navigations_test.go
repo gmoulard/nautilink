@@ -237,3 +237,16 @@ func TestTableauDeBordWeb(t *testing.T) {
 		t.Fatalf("tableau de bord du navigateur : %s", p)
 	}
 }
+
+// TestRenduReprendre : « Reprendre la dernière navigation » sur l'accueil
+// quand une navigation du compte est en cours, vers sa page (RG-NAV-12,
+// D-414, TODO-6.91) ; rien sinon.
+func TestRenduReprendre(t *testing.T) {
+	if page := rendu(t, "tableau.html", &donneesPage{Base: "/nautilink", Connecte: true, D: donneesTableau{}}); strings.Contains(page, "Reprendre") {
+		t.Error("bouton sans navigation en cours")
+	}
+	page := rendu(t, "tableau.html", &donneesPage{Base: "/nautilink", Connecte: true, D: donneesTableau{Reprendre: "n1"}})
+	if !strings.Contains(page, `<a class="bouton" href="/nautilink/navigations/n1">Reprendre la dernière navigation</a>`) {
+		t.Errorf("bouton « Reprendre » : %s", page)
+	}
+}
