@@ -95,6 +95,7 @@ var anglais = map[string]string{
 	"SMS envoyés par NautiLink": "Text messages sent by NautiLink",
 	"SMS que votre téléphone n'a pas envoyés : NautiLink les envoie à sa place, avec l'abonnement.": "Text messages your phone did not send: NautiLink sends them instead, with the subscription.",
 	"Corbeille":            "Trash",
+	"Rubriques":            "Sections",
 	"Mon compte":           "My account",
 	"Assistance":           "Support",
 	"Administration":       "Administration",
