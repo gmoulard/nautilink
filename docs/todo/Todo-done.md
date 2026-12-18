@@ -223,6 +223,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-4.67**: « Supprimer mon compte » d'un compte créé par Google ou Apple sans nouvelle connexion au fournisseur ([DIF-17](../etudes/differences-web-iphone-android.md#dif-17), [RG-CPT-14](../02-regles-metier.md#rg-cpt-14)) : `POST /v1/compte/suppression` accepte une simple confirmation pour un compte sans mot de passe. Dépend de : TODO-1.39.
   - Critères d'acceptation : essai Go avec PostgreSQL : compte Google ou Apple supprimé sans jeton du fournisseur, plus aucune donnée du compte ; compte avec mot de passe : mot de passe toujours demandé (TODO-1.39) ; `openapi.yaml` à jour.
   - Fait (2026-12-18) : `supprimerCompte` (`server/suppression_compte.go`) supprime un compte sans mot de passe par simple confirmation (corps vide), champs `fournisseur` et `jetonIdentite` ignorés ; `openapi.yaml` à jour. Constaté : `TestSupprimerMonCompteGoogle` (plus aucune ligne du compte) et `TestSupprimerMonCompte` (mot de passe faux refusé) réussis avec PostgreSQL jetable local ; `gofmt`, `go vet`, `go test` réussis.
+- [x] **TODO-4.66**: E-mail météo du début aussi pour une navigation démarrée sur Android ([DIF-40](../etudes/differences-web-iphone-android.md#dif-40), [RG-NOT-07](../02-regles-metier.md#rg-not-07)). Dépend de : TODO-1.38.
+  - Critères d'acceptation : e-mail météo envoyé par le serveur au début d'une navigation démarrée sur Android, comme sur l'iPhone et le Web ; essai Go.
+  - Fait (2026-12-18) : `emailMeteoDebut` (`server/sos.go`) n'écarte plus une navigation démarrée sur Android. Constaté : `TestEmailMeteoDebut` (`server/meteo_debut_test.go`) réussi avec PostgreSQL jetable local : e-mail météo à l'ami et copie au navigateur pour Android comme pour l'iPhone, une seule fois ; `gofmt`, `go vet`, `go test` réussis.
 
 ## 5. Étape 2 — Android
 
