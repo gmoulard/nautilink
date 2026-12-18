@@ -207,6 +207,36 @@ Constats :
 - **Mémoire du serveur** : 213 Mo sur 256 au plus fort (169 Mo à l'essai précédent) : marge réduite, à surveiller.
 - **Erreur de fond toujours présente** : écriture d'un événement pour une navigation déjà supprimée avec son compte (`evenements_navigation_id_fkey`, 17:29:02 UTC).
 
+### 2026-12-18 — NAV_TYPE1 à débit constant, 100 navigateurs sans photo toutes les 2 s pendant 400 s, rade de Toulon, 25 tunnels, serveur 0.2.158
+
+Demande : 200 vagues de 100 navigateurs sans photo toutes les 2 s (20 000 parcours), tous dans la rade de Toulon, par 25 tunnels SSH. Pour ne pas créer 20 000 navigateurs simulés à la fois sur le poste, k6 garde le même rythme en réutilisant les navigateurs simulés qui ont fini (`DEBIT=100 PERIODE=2s DUREE=400s MAX_VUS=3000`, exécuteur `constant-arrival-rate`), `DISPERSER=rade` (position et direction propres à chaque navigateur, dans la rade), `XFF_RESEAU=111`. Environ 5 fois la charge qui saturait le processeur aux essais précédents ; lancé en production, service dégradé accepté.
+
+Bilan : **le serveur ne tient pas**. 12 007 parcours lancés sur 20 000 (7 993 non lancés : les 3 000 navigateurs simulés attendaient tous le serveur) ; **371 parcours complets** ; 101 135 requêtes (195 par seconde), 11,5 % en échec.
+
+| Étape | Réussies | Médiane | p95 |
+|-------|----------|---------|-----|
+| Version de l'avertissement | 98 % | 115 ms | 145 ms |
+| Création du compte par défaut | 98 % | 5,49 s | 10,98 s |
+| Nom du compte | 96 % | 7,92 s | 13,43 s |
+| Enregistrement du téléphone | 94 % | 11,25 s | 15,87 s |
+| Liste des bateaux | 97 % | 3,72 s | 5,43 s |
+| Association du téléphone au bateau | 92 % | 9,42 s | 13,24 s |
+| Démarrage de la navigation | 55 % | 38,54 s | 59,79 s |
+| Position automatique | 85 % | 11,26 s | 17,43 s |
+| Fin de la navigation | 26 % | 30,31 s | 55,48 s |
+| PDF de la navigation | 66 % | 5,83 s | 52,74 s |
+| Suppression du compte | 94 % | 2,27 s | 9,55 s |
+
+Machine pendant l'essai (relevés toutes les 2 à 4 s) : charge moyenne jusqu'à 9,5 sur un cœur ; serveur à 250 Mo de mémoire sur 256 ; PostgreSQL entre 34 et 64 %, 341 Mo au plus.
+
+Constats :
+
+- **Premier point de rupture : la mémoire du serveur.** Le conteneur a été arrêté 4 fois par le noyau, faute de mémoire (limite de 256 Mo ; arrêt de 17:54:04 UTC relevé dans `dmesg` : 251 Mo résidents), puis relancé par Docker ; chaque arrêt coupe toutes les connexions en cours (`EOF` dans k6, l'essentiel des 11 636 échecs). Le processeur était saturé aussi, mais c'est la mémoire qui fait tomber le service.
+- **Processeur** : les requêtes ordinaires passent de 1 s (essais précédents) à 4 à 11 s en médiane ; démarrage et fin de navigation, les plus lourds en écriture, dépassent le délai de 60 s de k6. 476 requêtes abandonnées par k6 pendant leur traitement (`erreur interne : context canceled` dans le journal du serveur).
+- **Tunnels** : 25 tunnels, 120 navigateurs simulés au plus chacun ; aucune perte due aux tunnels.
+- **Nettoyage** : les parcours interrompus n'ont pas supprimé leur compte ; 11 410 comptes d'essai (10 915 « Banc NAV_TYPE1 111-… » et 495 sans nom, créés pendant l'essai) et leurs 8 246 navigations ont été supprimés de la base après l'essai.
+- **À retenir** : avant de chercher plus de débit, relever la limite de mémoire du conteneur (256 Mo) et passer la machine à plusieurs cœurs ; un serveur arrêté faute de mémoire coupe aussi les vrais navigateurs en cours.
+
 ## Estimation de la capacité
 
 Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs), à confirmer par des essais à plus de navigateurs.
@@ -217,4 +247,4 @@ Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs)
 - **PDF** : limité par le téléchargement des dalles du fond de carte plus que par le processeur ; 10 PDF simultanés rendus en moins de 5 s. Depuis [D-424](../07-decisions.md#d-424), au plus 60 dalles par minute et 2 000 par jour par serveur de dalles : quand les PDF demandent plus de 60 dalles nouvelles par minute, les suivants n'ont qu'un fond incomplet ou uni. Les autres pages lourdes (cartes, polaires) restent à mesurer, par exemple une régate suivie en direct.
 - **Base** : 4 connexions ; au-delà, les requêtes attendent leur tour. Réglable par `pool_max_conns` dans `NAUTILINK_BASE`.
 
-Pistes, non décidées : passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, demander un quota plus élevé à Météo-France.
+Pistes, non décidées : relever la limite de mémoire du conteneur du serveur (256 Mo, arrêté faute de mémoire à environ 50 parcours par seconde) ; passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, demander un quota plus élevé à Météo-France.
