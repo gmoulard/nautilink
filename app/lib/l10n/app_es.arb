@@ -725,5 +725,8 @@
   "positionCauseTimeout": "Posición no enviada: tiempo agotado, el GPS no respondió.",
   "positionMapTitle": "Posición en el mapa",
   "positionMapHint": "Toque el mapa para colocar la posición.",
-  "positionChosenOnMap": "elegida en el mapa"
+  "positionChosenOnMap": "elegida en el mapa",
+  "myDataTitle": "Mis datos",
+  "myDataExportJson": "Exportar mis datos (JSON)",
+  "myDataExportGpx": "Exportar mis trazas (GPX)"
 }

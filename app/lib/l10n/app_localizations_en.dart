@@ -2506,4 +2506,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get positionChosenOnMap => 'chosen on the map';
+
+  @override
+  String get myDataTitle => 'My data';
+
+  @override
+  String get myDataExportJson => 'Export my data (JSON)';
+
+  @override
+  String get myDataExportGpx => 'Export my tracks (GPX)';
 }

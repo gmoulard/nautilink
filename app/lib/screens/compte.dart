@@ -7,6 +7,8 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
+import '../reel/exports.dart'
+    show exporter, cheminExportDonnees, cheminExportTraces;
 import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
 import '../reel/unite_vitesse.dart';
@@ -930,6 +932,28 @@ class SettingsScreen extends StatelessWidget {
             bloc([
               titre(l.menuAccount, 'settings-account'),
               RubriqueCompte(depot: reel),
+              // RG-DON-02 : « Mes données », proposées au partage du
+              // téléphone, comme sur l'Application web.
+              const SizedBox(height: 12),
+              titre(l.myDataTitle, 'settings-my-data'),
+              Builder(
+                builder: (ctx) => TextButton.icon(
+                  key: const Key('export-my-data'),
+                  icon: const Icon(Icons.download_outlined),
+                  label: Text(l.myDataExportJson),
+                  onPressed: () =>
+                      exporter(ctx, reel, cheminExportDonnees, 'json'),
+                ),
+              ),
+              Builder(
+                builder: (ctx) => TextButton.icon(
+                  key: const Key('export-my-tracks'),
+                  icon: const Icon(Icons.route_outlined),
+                  label: Text(l.myDataExportGpx),
+                  onPressed: () =>
+                      exporter(ctx, reel, cheminExportTraces, 'gpx'),
+                ),
+              ),
             ]),
           if (reel != null)
             bloc([
@@ -947,9 +971,9 @@ class SettingsScreen extends StatelessWidget {
                 title: Text(l.weatherButton),
                 subtitle: Text(l.weatherSettingHint),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MeteoScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const MeteoScreen())),
               ),
             ),
             // RG-NAV-47, D-368 : unité de « Vitesse & cap ».

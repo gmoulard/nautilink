@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/reel/exports.dart' show partageExports;
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:nautilink/screens/compte.dart' show SettingsScreen;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,6 +76,38 @@ void main() {
     await tester.tap(find.text('Paramètres'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('« Mes données » de « Mon compte » : JSON et GPX au partage, '
+      'message sans réseau (RG-DON-02)', (tester) async {
+    final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));
+    final partages = <(String, String)>[];
+    partageExports = (octets, nom, type, origine) async {
+      partages.add((nom, type));
+    };
+    await parametres(tester);
+    await voir(tester, 'export-my-data');
+    await tester.pumpAndSettle();
+    expect(find.text('Mes données'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('export-my-data')));
+    await tester.pumpAndSettle();
+    expect(partages, hasLength(1));
+    await voir(tester, 'export-my-tracks');
+    await tester.tap(find.byKey(const Key('export-my-tracks')));
+    await tester.pumpAndSettle();
+    expect(serveur.appels, contains('GET /v1/compte/export.json'));
+    expect(serveur.appels, contains('GET /v1/compte/traces.gpx'));
+    expect(partages, [
+      ('export-export.json', 'application/json'),
+      ('export-traces.gpx', 'application/gpx+xml'),
+    ]);
+    serveur.coupe = true;
+    await voir(tester, 'export-my-data');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('export-my-data')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pas de réseau : rien n\'a été exporté.'), findsOneWidget);
+    expect(partages, hasLength(2));
+  });
 
   testWidgets('« Météo » de « Paramètres » : site choisi dans la liste '
       'commune, ajout vérifié (RG-NAV-45, D-346)', (tester) async {

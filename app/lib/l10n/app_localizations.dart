@@ -4340,6 +4340,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'choisie sur la carte'**
   String get positionChosenOnMap;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes données'**
+  String get myDataTitle;
+
+  /// No description provided for @myDataExportJson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes données (JSON)'**
+  String get myDataExportJson;
+
+  /// No description provided for @myDataExportGpx.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes traces (GPX)'**
+  String get myDataExportGpx;
 }
 
 class _AppLocalizationsDelegate

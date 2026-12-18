@@ -530,7 +530,8 @@ class FauxServeurNautiLink {
     if (r.method == 'GET' &&
         RegExp(
           r'^/v1/(bateaux/[^/]+/(log\.\w+|polaire\.pol)|'
-          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol))$',
+          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol)|'
+          r'compte/(export\.json|traces\.gpx))$',
         ).hasMatch(chemin)) {
       return http.Response.bytes(
         utf8.encode('fichier $chemin'),
