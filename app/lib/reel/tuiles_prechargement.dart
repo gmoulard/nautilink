@@ -191,3 +191,54 @@ Future<bool> _une(
     return false;
   }
 }
+
+/// Adresse directe chez OpenStreetMap ou OpenSeaMap d'une dalle relayée
+/// par le serveur (D-450) ; `null` pour toute autre adresse.
+String? adresseDirecteDalle(String adresse) {
+  final m = RegExp(r'/dalles/(osm|seamark)/(\d+)/(\d+)/(\d+)\.png$')
+      .firstMatch(adresse);
+  if (m == null) return null;
+  final chemin = '${m[2]}/${m[3]}/${m[4]}.png';
+  return m[1] == 'osm'
+      ? 'https://tile.openstreetmap.org/$chemin'
+      : 'https://tiles.openseamap.org/seamark/$chemin';
+}
+
+/// Client des cartes de l'application mobile (D-450, RG-NAV-69) : demande
+/// la dalle au serveur NautiLink ; quand il la refuse (503, plafond) ou ne
+/// répond pas, la télécharge directement chez OpenStreetMap ou OpenSeaMap,
+/// en s'identifiant. La dalle ainsi obtenue va dans le cache du téléphone
+/// (sous l'adresse du serveur) et n'est jamais envoyée au serveur. Le
+/// préchargement n'utilise pas ce client : il passe par le serveur seul.
+class ClientDallesSecours extends http.BaseClient {
+  ClientDallesSecours([http.Client? interne])
+    : _interne = interne ?? http.Client();
+  final http.Client _interne;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final directe = adresseDirecteDalle(request.url.toString());
+    if (directe == null || request is! http.Request) {
+      return _interne.send(request);
+    }
+    try {
+      final r = await _interne
+          .send(_copie(request, request.url))
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode < 500) return r;
+      await r.stream.drain<void>();
+    } catch (_) {}
+    return _interne.send(_copie(request, Uri.parse(directe)));
+  }
+
+  http.Request _copie(http.Request r, Uri url) => http.Request(r.method, url)
+    ..headers.addAll(r.headers)
+    ..headers['User-Agent'] = agentDirect
+    ..bodyBytes = r.bodyBytes;
+
+  @override
+  void close() => _interne.close();
+}
+
+/// Identification de NautiLink auprès des serveurs de dalles (D-450).
+const agentDirect = 'NautiLink/1.0 (+https://nautilink.org; $agentCarte)';

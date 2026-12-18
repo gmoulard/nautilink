@@ -463,8 +463,10 @@ TileProvider? _fonds;
 
 /// Fournisseur de dalles des fonds de carte, avec le cache de [cacheCarte] :
 /// les dalles déjà vues ne sont pas retéléchargées.
-TileProvider fondsEnCache() =>
-    _fonds ??= NetworkTileProvider(cachingProvider: cacheCarte());
+TileProvider fondsEnCache() => _fonds ??= NetworkTileProvider(
+  cachingProvider: cacheCarte(),
+  httpClient: ClientDallesSecours(),
+);
 
 /// Teintes des niveaux de la couche « Couverture » (légende de la carte du
 /// Web : `style.css`, `.pastille.tres-bonne`, `.bonne`, `.limitee`).
