@@ -311,7 +311,7 @@ func TestTexteSmsSos(t *testing.T) {
 	d := donneesSos{lng: "fr", navigateur: "Marc", telNav: "+33600000000", chef: "Anne",
 		bateau: bateauJSON{Nom: "Alizé", Type: "Voilier", LongueurPieds: &lp, LargeurMetres: &lm, Immatriculation: "AB123"},
 		al:     alerteSosJSON{PersonnesABord: &p, ProblemeRencontre: &pb, Position: &positionJSON{Latitude: 47.5, Longitude: -3.25, HeureAcquisition: time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)}}}
-	s := texteSmsSos(d)
+	s := texteSmsSos(d, "")
 	for _, attendu := range []string{"SOS Alizé, Voilier, longueur 30 pieds, largeur 3.2 m, AB123.", "2 personnes à bord.", "Chef de bord : Anne.",
 		"Problème : Voie d'eau.", "https://www.google.com/maps?q=47.50000,-3.25000", "Appelez d'abord Marc au +33600000000", "SOS Alizé (suite). Port d'attache : —."} {
 		if !strings.Contains(s, attendu) {
@@ -319,7 +319,7 @@ func TestTexteSmsSos(t *testing.T) {
 		}
 	}
 	d.lng = "en"
-	if s := texteSmsSos(d); !strings.Contains(s, "2 people on board.") || !strings.Contains(s, "First call Marc on") {
+	if s := texteSmsSos(d, ""); !strings.Contains(s, "2 people on board.") || !strings.Contains(s, "First call Marc on") {
 		t.Errorf("anglais : %q", s)
 	}
 }

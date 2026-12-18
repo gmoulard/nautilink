@@ -399,6 +399,28 @@ type donneesSos struct {
 	debut                     *time.Time  // début de la navigation, pour le titre (RG-NOT-10) ; nul hors navigation
 	reseau                    *reseauMail // couverture du réseau mobile (RG-NOT-11) ; nul sans cartes
 	lienPublic                string      // lien public valable de la navigation (RG-PAR-15), donné à la place du lien avec connexion
+	// navLien : navigation des liens : celle de l'alerte, sinon, hors
+	// navigation, la dernière du bateau (RG-SMS-09, D-411) ; vide sans
+	// navigation.
+	navLien string
+}
+
+// lien : lien vers la navigation des liens (lienDe), vide sans navigation
+// ou sans adresse.
+func (d donneesSos) lien(adresse string) string {
+	if d.navLien == "" || adresse == "" {
+		return ""
+	}
+	return d.lienDe(adresse, d.navLien)
+}
+
+// ligneSuivre : « Suivre la navigation : <lien> » des SMS (RG-SMS-09),
+// vide sans lien.
+func ligneSuivre(l, lien string) string {
+	if lien == "" {
+		return ""
+	}
+	return enLangue(l, "Suivre la navigation : ", "Follow the voyage: ", "Seguir la navegación: ", "Segui la navigazione: ", "Törn verfolgen: ") + lien
 }
 
 // lienDe : lien de l'e-mail vers la navigation : le lien public s'il y en a
@@ -487,7 +509,20 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 			return d, nil, err
 		}
 		d.nomNavigation, d.chef, d.debut = n.nom, chefDeBord(n, d.navigateur), &n.debut
-		d.lienPublic = a.lienPublicValable(n)
+		d.lienPublic, d.navLien = a.lienPublicValable(n), n.id
+	} else {
+		// SOS hors navigation : lien de la dernière navigation du bateau
+		// (RG-SMS-09, D-411).
+		var der string
+		err := a.b.pool.QueryRow(ctx, `SELECT id::text FROM navigations WHERE bateau_id = $1 AND supprimee_le IS NULL
+			ORDER BY debut DESC LIMIT 1`, al.BateauID).Scan(&der)
+		if err == nil {
+			if n, err := a.navigation(ctx, a.b.pool, der); err == nil {
+				d.lienPublic, d.navLien = a.lienPublicValable(n), n.id
+			}
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return d, nil, err
+		}
 	}
 	if p := al.Position; p != nil && !p.ChoisieSurCarte && al.NaturePosition != "derniere_connue" { // RG-NOT-11
 		d.reseau = a.reseauPour(ctx, al.AppareilID, p.Latitude, p.Longitude, 0)
@@ -667,9 +702,7 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
 	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
 		suite: nilSiVide(d.reseau.ligneSos(l)), desabonnement: lienDesabonnement(adresse, l)}
-	if al.NavigationID != nil && adresse != "" {
-		m.lien = d.lienDe(adresse, *al.NavigationID)
-	}
+	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
 
@@ -1193,9 +1226,7 @@ func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 	m := messageNL{langue: l, rouge: true, gras: gras,
 		champs:        champsBateau(l, b, al.PersonnesABord, d.chef, pos, libelle, d.decalage),
 		desabonnement: lienDesabonnement(adresse, l)}
-	if al.NavigationID != nil && adresse != "" {
-		m.lien = d.lienDe(adresse, *al.NavigationID)
-	}
+	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
 

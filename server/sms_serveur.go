@@ -202,7 +202,7 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 	if err != nil {
 		return err
 	}
-	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d), reste)
+	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d, a.cfg.AdressePublique), reste)
 }
 
 // smsPositionSos : SMS « Position du SOS » du serveur (D-411), mêmes
@@ -219,7 +219,7 @@ func (a *app) smsPositionSos(ctx context.Context, id, navigateur string) error {
 	if err != nil {
 		return err
 	}
-	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos-position:"+id, texteSmsPositionSos(d), dests)
+	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos-position:"+id, texteSmsPositionSos(d, a.cfg.AdressePublique), dests)
 }
 
 // destinatairesSmsSos : tous les amis qui ont un numéro, même ceux que le
@@ -244,14 +244,18 @@ func (a *app) destinatairesSmsSos(ctx context.Context, navigateur string) ([]des
 
 // texteSmsPositionSos : « SOS <bateau> : position GPS à <heure> : <lien> »,
 // ou « position … (position choisie sur la carte) » sur l'Application web.
-func texteSmsPositionSos(d donneesSos) string {
+func texteSmsPositionSos(d donneesSos, adresse string) string {
 	l, p := d.lng, d.al.Position
 	quoi := enLangue(l, " : position GPS ", ": GPS position ", ": posición GPS ", ": posizione GPS ", ": GPS-Position ")
 	if p.ChoisieSurCarte {
 		quoi = enLangue(l, " : position ", ": position ", ": posición ", ": posizione ", ": Position ")
 	}
-	return "SOS " + d.bateau.Nom + quoi + coordonneesDans(l, *p) + enLangue(l, " à ", " at ", " a las ", " alle ", " um ") +
+	t := "SOS " + d.bateau.Nom + quoi + coordonneesDans(l, *p) + enLangue(l, " à ", " at ", " a las ", " alle ", " um ") +
 		heureEnvoyee(p.HeureAcquisition, d.decalage, true) + suffixeChoisie(l, p.ChoisieSurCarte) + " : " + lienCarteSms(p.Latitude, p.Longitude)
+	if s := ligneSuivre(l, d.lien(adresse)); s != "" {
+		t += "\n" + s
+	}
+	return t
 }
 
 // smsNavNonEnvoyes : début ou fin des navigations dont le délai est passé.
@@ -473,7 +477,7 @@ func lienCarteSms(lat, lon float64) string {
 
 // texteSmsSos : les deux SMS SOS (RG-SOS-07, RG-SOS-08) en un seul
 // message, comme l'iPhone (RG-IOS-02), dans la langue du navigateur.
-func texteSmsSos(d donneesSos) string {
+func texteSmsSos(d donneesSos, adresse string) string {
 	l, b, al := d.lng, d.bateau, d.al
 	longueur, largeur := nombreTexte(b.LongueurPieds, enLangue(l, "pieds", "ft")), nombreTexte(b.LargeurMetres, "m")
 	premier := []string{"SOS " + b.Nom + ", " + valeurOuTiret(b.Type) + ", " + enLangue(l, "longueur ", "length ") + valeurOuTiret(longueur) +
@@ -505,6 +509,10 @@ func texteSmsSos(d donneesSos) string {
 		enLangue(l, ". Vitesse : ", ". Speed: ") + valeurOuTiret(nombreTexte(b.VitesseNoeuds, enLangue(l, "nœuds", "kn"))) +
 		enLangue(l, ". Largeur : ", ". Beam: ") + valeurOuTiret(largeur) +
 		enLangue(l, ". Tirant d'eau : ", ". Draught: ") + valeurOuTiret(nombreTexte(b.TirantEauMetres, "m")) + "."
+	// Lien vers la navigation dans le second SMS (RG-SMS-09, D-411).
+	if s := ligneSuivre(l, d.lien(adresse)); s != "" {
+		second += "\n" + s
+	}
 	return strings.Join(premier, "\n") + "\n" + second
 }
 
@@ -553,13 +561,8 @@ func (a *app) texteSmsNavigation(ctx context.Context, n navLigne, typ string) (s
 		p := positionJSON{Latitude: pos.lat, Longitude: pos.lon}
 		l = append(l, enLangue(lng, "Position ", "Position ")+coordonneesDans(lng, p)+" : "+lienCarteSms(pos.lat, pos.lon))
 	}
-	if typ == "debut" {
-		lien := a.lienPublicValable(n)
-		if lien == "" {
-			lien = a.cfg.AdressePublique + "/navigations/" + n.id
-		}
-		l = append(l, enLangue(lng, "Suivre la navigation : ", "Follow the voyage: ")+lien)
-	}
+	// Lien vers la navigation, au début comme à la fin (RG-SMS-09, D-411).
+	l = append(l, ligneSuivre(lng, a.lienNavigationSms(n)))
 	return strings.Join(l, "\n"), nil
 }
 
@@ -601,12 +604,10 @@ func (a *app) texteSmsEvenement(ctx context.Context, n navLigne, typ, evenement 
 	if note != nil && strings.TrimSpace(*note) != "" {
 		l = append(l, enLangue(lng, "Note : ", "Note: ", "Nota: ", "Nota: ", "Notiz: ")+strings.TrimSpace(*note))
 	}
-	lien := a.lienPublicValable(n)
-	if lien == "" {
-		lien = a.cfg.AdressePublique + "/navigations/" + n.id
-	}
-	lien += "#evenement-" + evenement
+	lien := a.lienNavigationSms(n) + "#evenement-" + evenement
 	switch typ {
+	case "position_manuelle", "note":
+		l = append(l, ligneSuivre(lng, lien))
 	case "photo":
 		l = append(l, enLangue(lng, "Photo : ", "Photo: ", "Foto: ", "Foto: ", "Foto: ")+lien)
 	case "note_vocale":
@@ -615,6 +616,15 @@ func (a *app) texteSmsEvenement(ctx context.Context, n navLigne, typ, evenement 
 		l = append(l, enLangue(lng, "Détails : ", "Details: ", "Detalles: ", "Dettagli: ", "Details: ")+lien)
 	}
 	return strings.Join(l, "\n"), nil
+}
+
+// lienNavigationSms : lien public valable de la navigation, sinon sa page
+// avec connexion (RG-SMS-09, RG-PAR-15).
+func (a *app) lienNavigationSms(n navLigne) string {
+	if lien := a.lienPublicValable(n); lien != "" {
+		return lien
+	}
+	return a.cfg.AdressePublique + "/navigations/" + n.id
 }
 
 // destinationTexte : destination en texte (RG-NAV-04), sinon ses
