@@ -728,5 +728,11 @@
   "positionChosenOnMap": "auf der Karte gewählt",
   "myDataTitle": "Meine Daten",
   "myDataExportJson": "Meine Daten exportieren (JSON)",
-  "myDataExportGpx": "Meine Tracks exportieren (GPX)"
+  "myDataExportGpx": "Meine Tracks exportieren (GPX)",
+  "trashTitle": "Papierkorb",
+  "trashHint": "Ein gelöschter Törn bleibt 30 Tage hier und wird dann endgültig gelöscht. Ihre Freunde haben keinen Zugriff darauf, solange er im Papierkorb ist.",
+  "trashEmpty": "Der Papierkorb ist leer.",
+  "trashRestore": "Wiederherstellen",
+  "trashDeletedOn": "Endgültige Löschung am {date}",
+  "trashRestored": "Törn wiederhergestellt."
 }

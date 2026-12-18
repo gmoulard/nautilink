@@ -2525,4 +2525,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get myDataExportGpx => 'Exporter mes traces (GPX)';
+
+  @override
+  String get trashTitle => 'Corbeille';
+
+  @override
+  String get trashHint =>
+      'Une navigation supprimée reste ici 30 jours, puis elle est supprimée définitivement. Vos amis n\'y ont plus accès tant qu\'elle est dans la corbeille.';
+
+  @override
+  String get trashEmpty => 'La corbeille est vide.';
+
+  @override
+  String get trashRestore => 'Restaurer';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Suppression définitive le $date';
+  }
+
+  @override
+  String get trashRestored => 'Navigation restaurée.';
 }

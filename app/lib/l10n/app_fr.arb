@@ -838,5 +838,12 @@
   "positionChosenOnMap": "choisie sur la carte",
   "myDataTitle": "Mes données",
   "myDataExportJson": "Exporter mes données (JSON)",
-  "myDataExportGpx": "Exporter mes traces (GPX)"
+  "myDataExportGpx": "Exporter mes traces (GPX)",
+  "trashTitle": "Corbeille",
+  "trashHint": "Une navigation supprimée reste ici 30 jours, puis elle est supprimée définitivement. Vos amis n'y ont plus accès tant qu'elle est dans la corbeille.",
+  "trashEmpty": "La corbeille est vide.",
+  "trashRestore": "Restaurer",
+  "trashDeletedOn": "Suppression définitive le {date}",
+  "trashRestored": "Navigation restaurée.",
+  "@trashDeletedOn": {"placeholders": {"date": {"type": "String"}}}
 }

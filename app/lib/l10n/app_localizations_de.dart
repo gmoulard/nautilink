@@ -2526,4 +2526,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get myDataExportGpx => 'Meine Tracks exportieren (GPX)';
+
+  @override
+  String get trashTitle => 'Papierkorb';
+
+  @override
+  String get trashHint =>
+      'Ein gelöschter Törn bleibt 30 Tage hier und wird dann endgültig gelöscht. Ihre Freunde haben keinen Zugriff darauf, solange er im Papierkorb ist.';
+
+  @override
+  String get trashEmpty => 'Der Papierkorb ist leer.';
+
+  @override
+  String get trashRestore => 'Wiederherstellen';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Endgültige Löschung am $date';
+  }
+
+  @override
+  String get trashRestored => 'Törn wiederhergestellt.';
 }

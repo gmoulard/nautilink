@@ -14,6 +14,7 @@ import '../reel/sms_navigation.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'bateaux.dart';
+import 'corbeille.dart';
 import 'compte_par_defaut.dart';
 import 'meteo.dart';
 import 'mon_compte.dart';
@@ -960,6 +961,23 @@ class SettingsScreen extends StatelessWidget {
               titre(l.settingsBoats, 'settings-boats'),
               RubriqueBateaux(depot: reel),
             ]),
+          // Ordre du 2026-12-18 (Q-121) : Mon compte, Bateaux, Corbeille,
+          // Forum, Notez NautiLink, puis le reste.
+          if (reel != null)
+            Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: ListTile(
+                key: const Key('settings-trash'),
+                leading: const Icon(Icons.delete_outline),
+                title: Text(l.trashTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CorbeilleScreen(depot: reel),
+                  ),
+                ),
+              ),
+            ),
           bloc(navigationSms),
           if (reel != null) ...[
             // RG-NAV-45, D-346 : site ouvert par « Météo ».

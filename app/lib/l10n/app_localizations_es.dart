@@ -2528,4 +2528,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myDataExportGpx => 'Exportar mis trazas (GPX)';
+
+  @override
+  String get trashTitle => 'Papelera';
+
+  @override
+  String get trashHint =>
+      'Una navegación eliminada permanece aquí 30 días y luego se elimina definitivamente. Sus amigos no tienen acceso a ella mientras está en la papelera.';
+
+  @override
+  String get trashEmpty => 'La papelera está vacía.';
+
+  @override
+  String get trashRestore => 'Restaurar';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Eliminación definitiva el $date';
+  }
+
+  @override
+  String get trashRestored => 'Navegación restaurada.';
 }

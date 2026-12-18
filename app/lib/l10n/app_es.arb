@@ -728,5 +728,11 @@
   "positionChosenOnMap": "elegida en el mapa",
   "myDataTitle": "Mis datos",
   "myDataExportJson": "Exportar mis datos (JSON)",
-  "myDataExportGpx": "Exportar mis trazas (GPX)"
+  "myDataExportGpx": "Exportar mis trazas (GPX)",
+  "trashTitle": "Papelera",
+  "trashHint": "Una navegación eliminada permanece aquí 30 días y luego se elimina definitivamente. Sus amigos no tienen acceso a ella mientras está en la papelera.",
+  "trashEmpty": "La papelera está vacía.",
+  "trashRestore": "Restaurar",
+  "trashDeletedOn": "Eliminación definitiva el {date}",
+  "trashRestored": "Navegación restaurada."
 }

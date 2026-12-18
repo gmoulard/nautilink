@@ -77,6 +77,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('« Corbeille » de « Paramètres » : navigation supprimée, '
+      '« Restaurer » (RG-NAV-20, RG-NAV-30)', (tester) async {
+    final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));
+    serveur.n0Supprimee = true;
+    await parametres(tester);
+    await voir(tester, 'settings-trash');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-trash')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Suppression définitive le'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('trash-restore-n0')));
+    await tester.pumpAndSettle();
+    expect(serveur.n0Supprimee, isFalse);
+    expect(find.text('Navigation restaurée.'), findsOneWidget);
+    expect(find.byKey(const Key('trash-restore-n0')), findsNothing);
+  });
+
   testWidgets('« Mes données » de « Mon compte » : JSON et GPX au partage, '
       'message sans réseau (RG-DON-02)', (tester) async {
     final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));

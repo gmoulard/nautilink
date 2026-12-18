@@ -2515,4 +2515,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDataExportGpx => 'Export my tracks (GPX)';
+
+  @override
+  String get trashTitle => 'Trash';
+
+  @override
+  String get trashHint =>
+      'A deleted trip stays here for 30 days, then it is permanently deleted. Your friends no longer have access to it while it is in the trash.';
+
+  @override
+  String get trashEmpty => 'The trash is empty.';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Permanent deletion on $date';
+  }
+
+  @override
+  String get trashRestored => 'Trip restored.';
 }
