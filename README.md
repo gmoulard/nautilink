@@ -120,6 +120,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/etudes/sms-mms-android.md`](docs/etudes/sms-mms-android.md) | Étude : envoi de SMS et MMS sur Android, règles Google Play, voies possibles. |
 | [`docs/etudes/sms-serveur.md`](docs/etudes/sms-serveur.md) | Étude : SMS envoyés par le serveur, prestataire retenu (Octopush), autres options (AWS, Twilio, Gammu, téléphone passerelle), coût, réglage du serveur ([D-313](docs/07-decisions.md#d-313)). |
 | [`docs/etudes/gps-arriere-plan-android.md`](docs/etudes/gps-arriere-plan-android.md) | Étude : GPS en arrière-plan sur Android, batterie, constructeurs, reprise après redémarrage. |
+| [`docs/etudes/navigation-web-arriere-plan.md`](docs/etudes/navigation-web-arriere-plan.md) | Étude : navigation de l'Application web au second plan, minuteries, géolocalisation et verrou d'écran selon les navigateurs Internet (TODO-6.90). |
 | [`docs/etudes/autorisations-android.md`](docs/etudes/autorisations-android.md) | Étude : autorisations Android, versions concernées, règles Google Play, parcours de demande. |
 | [`docs/etudes/localisation-arriere-plan-iphone.md`](docs/etudes/localisation-arriere-plan-iphone.md) | Étude : localisation en arrière-plan sur iPhone, batterie, règles de l'App Store. |
 | [`docs/etudes/notes-vocales.md`](docs/etudes/notes-vocales.md) | Étude : notes vocales, formats audio, durée, transcription en français hors connexion. |

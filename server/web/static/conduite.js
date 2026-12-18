@@ -810,5 +810,20 @@
     });
   }
 
-  minuterie = window.setInterval(envoyer, secondes * 1000);
+  // Arrière-plan (RG-WEB-05, D-414, étude navigation-web-arriere-plan.md) :
+  // les navigateurs Internet retardent les minuteries d'un onglet caché
+  // (au plus une par minute) ; l'envoi part donc dès que l'échéance est
+  // passée, vérifiée toutes les 15 secondes, et dès que la page revient au
+  // premier plan.
+  var dernierEnvoi = Date.now();
+  function echeance() {
+    if (Date.now() - dernierEnvoi >= secondes * 1000) {
+      dernierEnvoi = Date.now();
+      envoyer();
+    }
+  }
+  minuterie = window.setInterval(echeance, Math.min(15, secondes) * 1000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { echeance(); }
+  });
 }());
