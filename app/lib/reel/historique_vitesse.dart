@@ -1,11 +1,13 @@
-/// Vitesses filtrées vues depuis l'ouverture de l'écran « Vitesse & cap »,
+/// Vitesses filtrées de la navigation en cours (RG-NAV-67, D-443), ou depuis
+/// l'ouverture de l'écran « Vitesse & cap » sans navigation,
 /// pour le graphe dessiné derrière le chiffre de la vitesse (RG-NAV-44,
-/// D-333) : rien n'est enregistré, l'historique repart de zéro à chaque
-/// ouverture de l'écran et ne garde que la dernière [duree].
+/// D-333) : refait à chaque ouverture avec le journal du GPS
+/// ([rejouerMesures]), il ne garde que la dernière [duree].
 class HistoriqueVitesse {
   HistoriqueVitesse(this.ouverture, {this.duree = dureeMax});
 
-  /// Heure d'ouverture de l'écran : début de l'axe du temps.
+  /// Début de la navigation, ou ouverture de l'écran : début de l'axe du
+  /// temps.
   final DateTime ouverture;
 
   /// Durée gardée et affichée au plus par cet historique.

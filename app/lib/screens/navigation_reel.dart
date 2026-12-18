@@ -1333,6 +1333,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                     lissage: Lissage.depuisCode(depot.lissage),
                     surLissage: (v) => unawaited(depot.choisirLissage(v.name)),
                     ventRecu: () => c.enCours?.dernierVent,
+                    journal: () => depot.journalGps.pour(c.enCours?.id),
                   ),
                 ),
               ),

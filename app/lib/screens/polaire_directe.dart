@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/journal_gps.dart';
 import '../reel/polaire_calcul.dart';
 import '../theme.dart' show estNuit, rougeNuit;
 import 'bord.dart';
@@ -133,11 +134,12 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
         _debut = DateTime.tryParse('${r['debut']}')?.toLocal();
         _fin = DateTime.tryParse('${r['fin']}')?.toLocal();
         _charge = true;
+        _rejouerJournal();
       });
     } on HorsConnexion {
-      if (mounted) setState(() => _charge = true);
+      if (mounted) setState(() => _charge = _rejouerJournalPuisVrai());
     } on ErreurApi {
-      if (mounted) setState(() => _charge = true);
+      if (mounted) setState(() => _charge = _rejouerJournalPuisVrai());
     }
   }
 
@@ -155,13 +157,18 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
 
   /// Point du moment d'après le GPS du téléphone ; vide au moteur, sans
   /// vitesse ou sans vent.
-  PointPolaire? _pointGps(DateTime t) {
+  PointPolaire? _pointGps(
+    DateTime t, [
+    FiltreVitesseRoute? filtre,
+    MesureVitesse? mesure,
+  ]) {
     final n = depot.conduite.enCours;
     if (n == null || n.id != e.navigationId || n.moteur) return null;
-    final v = _filtre.valeurA(t);
+    final v = (filtre ?? _filtre).valeurA(t);
     final vitesse = v.vitesseNoeuds, route = v.routeDegres;
     if (vitesse == null || route == null) return null;
-    final vent = _vent(t, _mesure?.latitude, _mesure?.longitude);
+    final m = mesure ?? _mesure;
+    final vent = _vent(t, m?.latitude, m?.longitude);
     if (vent == null || vent.$1 <= 0) return null;
     final (angle, tribord) = angleVentReel(vent.$2, route);
     return PointPolaire(
@@ -173,6 +180,41 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
       vitesse: vitesse,
       voilure: n.voilure.join(', '),
     );
+  }
+
+  bool _journalRejoue = false;
+
+  bool _rejouerJournalPuisVrai() {
+    _rejouerJournal();
+    return true;
+  }
+
+  /// Points du téléphone refaits avec toutes les mesures du GPS de la
+  /// navigation, écran ouvert ou non (RG-NAV-67), une fois le vent du
+  /// serveur lu ; le vent du moment sert à tous les points.
+  void _rejouerJournal() {
+    if (_journalRejoue || !e.enCours) return;
+    _journalRejoue = true;
+    final mesures = depot.journalGps.pour(e.navigationId);
+    if (mesures.isEmpty) return;
+    final filtre = FiltreVitesseRoute(tau: _tau(_lissage));
+    MesureVitesse? derniere;
+    final points = <PointPolaire>[];
+    rejouerMesures(
+      mesures,
+      e.maintenant(),
+      pas: pasPointTelephone,
+      ajouter: (m) {
+        filtre.ajouter(m);
+        _filtre.ajouter(m);
+        derniere = m;
+      },
+      chaqueSeconde: (t) {
+        if (_pointGps(t, filtre, derniere) case final p?) points.add(p);
+      },
+    );
+    _mesure ??= derniere;
+    depot.pointsPolaireTelephone[e.navigationId] = points;
   }
 
   void _ajouterPoint() {

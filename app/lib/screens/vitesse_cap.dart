@@ -7,6 +7,7 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/historique_vitesse.dart';
+import '../reel/journal_gps.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart' show rougeNuit;
 import 'mode_nuit.dart';
@@ -41,7 +42,13 @@ class VitesseCapScreen extends StatefulWidget {
     this.lissage = Lissage.reactif,
     this.surLissage,
     this.ventRecu,
+    this.journal,
   });
+
+  /// Mesures du GPS de la navigation en cours (RG-NAV-67) : rejouées à
+  /// l'ouverture, les historiques partent du début de la navigation ; vide
+  /// sans navigation : ils partent de l'ouverture de l'écran.
+  final List<MesureVitesse> Function()? journal;
 
   final SourcePosition positions;
 
@@ -92,7 +99,13 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   /// Routes des dix dernières minutes, pour la courbe de cap (D-368).
   late final _routesReactif = HistoriqueRoute(_ouverture);
   late final _routesStable = HistoriqueRoute(_ouverture);
-  final _ouverture = DateTime.now();
+  late final List<MesureVitesse> _journal = widget.journal?.call() ?? const [];
+
+  /// Début des historiques : la première mesure de la navigation, sinon
+  /// l'ouverture de l'écran (RG-NAV-67).
+  late final DateTime _ouverture = _journal.isEmpty
+      ? DateTime.now()
+      : _journal.first.heure;
 
   /// Dernière mesure du GPS qui donne une vitesse, sans filtre : « GPS ».
   MesureVitesse? _gps;
@@ -109,6 +122,22 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     super.initState();
     modeNuit.addListener(_changerNuit);
     unawaited(widget.ecranAllume(true));
+    // Historiques refaits avec les mesures de la navigation (RG-NAV-67) :
+    // la courbe de la vitesse garde deux heures au plus.
+    final debut = DateTime.now().subtract(
+      HistoriqueVitesse.dureeMax + const Duration(minutes: 1),
+    );
+    rejouerMesures(
+      _journal,
+      DateTime.now(),
+      depuis: debut,
+      ajouter: (m) {
+        if (m.metresParSeconde >= 0) _gps = m;
+        _reactif.ajouter(m);
+        _stable.ajouter(m);
+      },
+      chaqueSeconde: _ajouterAuxHistoriques,
+    );
     _abonnement = widget.positions.mesuresVitesse().listen(
       (m) => setState(() {
         if (m.metresParSeconde >= 0 &&
@@ -122,19 +151,20 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     // Chaque seconde : vitesses ajoutées au graphe ; sans mesure récente
     // (GPS perdu), « — » et rien d'ajouté.
     _horloge = Timer.periodic(const Duration(seconds: 1), (_) {
-      final maintenant = DateTime.now();
-      setState(() {
-        for (final (f, h, r) in [
-          (_reactif, _histReactif, _routesReactif),
-          (_stable, _histStable, _routesStable),
-        ]) {
-          final valeur = f.valeurA(maintenant);
-          final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
-          if (v != null) h.ajouter(maintenant, v);
-          if (route != null) r.ajouterRoute(maintenant, route);
-        }
-      });
+      setState(() => _ajouterAuxHistoriques(DateTime.now()));
     });
+  }
+
+  void _ajouterAuxHistoriques(DateTime maintenant) {
+    for (final (f, h, r) in [
+      (_reactif, _histReactif, _routesReactif),
+      (_stable, _histStable, _routesStable),
+    ]) {
+      final valeur = f.valeurA(maintenant);
+      final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
+      if (v != null) h.ajouter(maintenant, v);
+      if (route != null) r.ajouterRoute(maintenant, route);
+    }
   }
 
   @override

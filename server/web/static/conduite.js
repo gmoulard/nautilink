@@ -559,6 +559,16 @@
   // tri sur la précision de la vitesse, que le navigateur Internet ne donne
   // pas. Écran gardé allumé tant qu'il est ouvert, si le navigateur Internet
   // le permet (Screen Wake Lock).
+  // Journal du GPS de la navigation en cours (RG-NAV-67, D-443,
+  // static/journal-gps.js) : toutes les positions reçues tant que la page
+  // de la navigation est ouverte, écrans fermés compris.
+  var pageAuto = document.getElementById("positions-auto");
+  var idNav = pageAuto ? ((pageAuto.getAttribute("data-adresse") || "").match(/navigations\/([^\/]+)\/position/) || [])[1] : null;
+  var journal = idNav && window.NautiJournal ? window.NautiJournal : null;
+  if (journal && geo && window.isSecureContext !== false) {
+    geo.watchPosition(function (p) { journal.ajouter(idNav, p); }, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
+  }
+
   var ouvrirVitesse = document.getElementById("ouvrir-vitesse-cap");
   var ecranVitesse = document.getElementById("vitesse-cap");
   if (ouvrirVitesse && ecranVitesse) {
@@ -770,6 +780,22 @@
         filtres = [nouveauFiltre(), nouveauFiltre()];
         f = filtres[0];
         histoire = [];
+        // Historiques refaits avec les positions de la navigation
+        // (RG-NAV-67) : le graphe part de son début, deux heures au plus.
+        var ms = journal ? journal.mesures(idNav) : [];
+        if (ms.length) {
+          var k = 0, t = Math.max(ms[0][0], Date.now() - GRAPHE_MS - 60000);
+          var tous = function (x) {
+            var p = journal.position(x);
+            for (var i = 0; i < filtres.length; i++) { f = filtres[i]; tau = TAUS[i]; ajouter(p); }
+          };
+          for (; t < Date.now(); t += 1000) {
+            while (k < ms.length && ms[k][0] <= t) { tous(ms[k++]); }
+            histoire.push({ t: t, v: filtres[0].heure === null || t - filtres[0].heure > PEREMPTION_MS ? null : [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
+          }
+          while (k < ms.length) { tous(ms[k++]); }
+          f = filtres[0];
+        }
         ecranVitesse.classList.remove("une-seule");
         avant = document.activeElement;
         ecranVitesse.hidden = false;

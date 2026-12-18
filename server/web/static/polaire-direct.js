@@ -67,12 +67,12 @@
   }
 
   if (avecLocaux) {
-    try { locaux = JSON.parse(window.localStorage.getItem(cle) || "[]") || []; } catch (e) { locaux = []; }
     var lissage = "reactif";
     try { lissage = window.localStorage.getItem("nautilink.lissage") || "reactif"; } catch (e) { /* « Réactif » */ }
     var tau = lissage === "stable" ? 6 : 3;
     var nord = null, est = null, heure = null;
-    navigator.geolocation.watchPosition(function (p) {
+    var journal = window.NautiJournal, id = zone.getAttribute("data-id");
+    var filtrer = function (p) {
       var c = p.coords;
       if (c.accuracy > 20 || typeof c.speed !== "number" || c.speed < 0 || (heure !== null && p.timestamp <= heure)) { return; }
       var rad = (typeof c.heading === "number" && c.heading >= 0 ? c.heading : 0) * Math.PI / 180;
@@ -83,15 +83,38 @@
         est += k * (ve - est);
       }
       heure = p.timestamp;
-    }, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
-    window.setInterval(function () {
-      if (heure === null || Date.now() - heure > 15000) { return; }
+    };
+    var pointA = function (t) {
+      if (heure === null || t - heure > 15000) { return; }
       var noeuds = Math.sqrt(nord * nord + est * est) / (1852 / 3600);
       if (noeuds < 0.5) { return; }
       var route = (Math.atan2(est, nord) * 180 / Math.PI + 360) % 360;
       var angle = ((directionVent - route) % 360 + 360) % 360;
       if (angle > 180) { angle -= 360; }
-      locaux.push({ h: Date.now(), a: Math.abs(angle), t: angle > 0, v: noeuds, w: vent });
+      locaux.push({ h: t, a: Math.abs(angle), t: angle > 0, v: noeuds, w: vent });
+    };
+    // Points refaits avec toutes les positions de la navigation (RG-NAV-67,
+    // static/journal-gps.js), toutes les 5 secondes, avec le vent du moment ;
+    // sans journal, ceux gardés par cette page.
+    var ms = journal ? journal.mesures(id) : [];
+    if (ms.length) {
+      var n = 0;
+      for (var t = ms[0][0]; t < Date.now(); t += 5000) {
+        while (n < ms.length && ms[n][0] <= t) { filtrer(journal.position(ms[n++])); }
+        pointA(t);
+      }
+      while (n < ms.length) { filtrer(journal.position(ms[n++])); }
+    } else {
+      try { locaux = JSON.parse(window.localStorage.getItem(cle) || "[]") || []; } catch (e) { locaux = []; }
+    }
+    navigator.geolocation.watchPosition(function (p) {
+      if (journal) { journal.ajouter(id, p); }
+      filtrer(p);
+    }, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
+    window.setInterval(function () {
+      var avant = locaux.length;
+      pointA(Date.now());
+      if (locaux.length === avant) { return; }
       try { window.localStorage.setItem(cle, JSON.stringify(locaux)); } catch (e) { /* gardés pour cette page */ }
       if (!rejeu) { cadre.querySelectorAll("g.locaux").forEach(function (x) { x.remove(); }); dessinerLocaux(); }
     }, 5000);

@@ -16,6 +16,7 @@ import 'conduite.dart';
 import 'file_attente.dart';
 import 'gps.dart';
 import 'identites.dart';
+import 'journal_gps.dart';
 import 'lecture_fichier.dart';
 import 'medias.dart';
 import 'notifications.dart';
@@ -71,6 +72,11 @@ class DepotReel extends Depot {
       maintenant: horloge,
       pasVerification: pasVerification,
     )..addListener(_notifier);
+    // Journal du GPS de la navigation en cours (RG-NAV-67, D-443).
+    journalGps = JournalGps(base: base, positions: this.positions);
+    conduite.addListener(
+      () => unawaited(journalGps.suivre(conduite.enCours?.id)),
+    );
     envoisSms = EnvoisSms(canal: this.canalSms, nouvelId: this.file.nouvelId)
       ..addListener(_notifier);
     sms = SmsNavigation(
@@ -870,6 +876,9 @@ class DepotReel extends Depot {
   /// navigation en cours (RG-NAV-63) : gardés en mémoire tant que
   /// l'application reste ouverte, jamais envoyés.
   final pointsPolaireTelephone = <String, List<PointPolaire>>{};
+
+  /// Mesures du GPS de la navigation en cours (RG-NAV-67, D-443).
+  late final JournalGps journalGps;
 
   /// Langue choisie dans les paramètres ; vide : langue du téléphone (RG-PRM-03).
   String? get langueChoisie => session.langue;
@@ -1983,6 +1992,7 @@ class DepotReel extends Depot {
     _ferme = true;
     _minuterieVent?.cancel();
     conduite.dispose();
+    journalGps.dispose();
     envoisSms.dispose();
     _fichiersDeposes?.cancel();
     _reseau?.cancel();
