@@ -1,5 +1,14 @@
 {{template "haut" .}}
 <h1>{{t "Paramètres"}}</h1>
+{{/* Rubriques en tête, dans l'ordre de RG-CPT-15 (D-413, D-416). */}}<nav class="carte rubriques" aria-label="{{t "Rubriques"}}">
+<ul>
+<li><a href="{{.Base}}/compte">{{t "Mon compte"}}</a></li>
+<li><a href="{{.Base}}/bateaux">{{t "Bateaux"}}</a></li>
+<li><a href="{{.Base}}/corbeille">{{t "Corbeille"}}</a></li>
+<li><a href="{{.Base}}/forum">{{t "Forum"}}</a></li>
+<li><a href="{{.Base}}/forum#note">{{t "Notez NautiLink"}}</a></li>
+</ul>
+</nav>
 <section class="carte" id="langue-pages" aria-labelledby="titre-langue">
 <h2 id="titre-langue">{{t "Langue"}}</h2>
 {{template "drapeaux" .}}

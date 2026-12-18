@@ -232,8 +232,8 @@ type session struct {
 
 const (
 	nomCookie         = "nautilink_session"
-	dureeSansUsage    = 90 * 24 * time.Hour // applications mobiles, RG-CPT-08
-	dureeSansUsageWeb = time.Hour           // Application web, RG-CPT-08, D-160
+	dureeSansUsage    = 90 * 24 * time.Hour // applications mobiles et Application web, RG-CPT-08, D-412
+	dureeSansUsageWeb = dureeSansUsage      // Application web, RG-CPT-08, D-412 (TODO-6.83)
 )
 
 // jetonDe : jeton porteur (applications mobiles) ou cookie (Application web).
@@ -249,9 +249,9 @@ func jetonDe(r *http.Request) (string, bool) {
 
 // sessionDe : session de la requête, ou nil. Une session des applications
 // mobiles expire après 90 jours sans usage, jamais sur le téléphone associé
-// pendant une navigation en cours ; une session de l'Application web expire
-// après 1 heure sans usage (RG-CPT-08, D-160). Chaque usage repousse
-// l'expiration.
+// pendant une navigation en cours ; une session de l'Application web de même,
+// jamais pendant une navigation en cours du compte (RG-CPT-08, D-412). Chaque
+// usage repousse l'expiration.
 func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) {
 	jeton, parCookie := jetonDe(r)
 	if jeton == "" || !a.b.prete() {
@@ -273,7 +273,8 @@ func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) 
 	if s.support != "mobile" {
 		duree = dureeSansUsageWeb
 	}
-	if !parDefaut && time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) {
+	if !parDefaut && time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) &&
+		!(s.support != "mobile" && a.navigationEnCoursDuCompte(ctx, s.utilisateur)) {
 		_, err := a.b.pool.Exec(ctx, "DELETE FROM sessions WHERE id = $1", s.id)
 		a.noterActionServeur(ctx, s.utilisateur, "Session expirée") // RG-ADM-12, D-222
 		return nil, err
@@ -293,6 +294,15 @@ func (a *app) navigationEnCoursSurAppareil(ctx context.Context, appareil string)
 	var ok bool
 	_ = a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations WHERE appareil_id = $1 AND fin_enregistree IS NULL)",
 		appareil).Scan(&ok)
+	return ok
+}
+
+// navigationEnCoursDuCompte : vrai si le compte mène une navigation en
+// cours (session de l'Application web, RG-CPT-08).
+func (a *app) navigationEnCoursDuCompte(ctx context.Context, utilisateur string) bool {
+	var ok bool
+	_ = a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations WHERE navigateur_id = $1 AND fin_enregistree IS NULL AND supprimee_le IS NULL)",
+		utilisateur).Scan(&ok)
 	return ok
 }
 
@@ -325,7 +335,7 @@ func nouvelleSessionJSON(acces, renouvellement string) sessionJSON {
 }
 
 // poserCookie : cookie de l'Application web, prolongé à chaque page.
-// « Rester connecté » coché : cookie persistant d'une heure, qui survit à la
+// « Rester connecté » coché : cookie persistant de 90 jours, qui survit à la
 // fermeture du navigateur Internet ; décoché : cookie de session, sans date
 // d'expiration (RG-CPT-08, D-160).
 func (a *app) poserCookie(w http.ResponseWriter, jeton string, persistante bool) {

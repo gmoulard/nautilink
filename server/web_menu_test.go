@@ -8,8 +8,8 @@ import (
 // TestRubriqueDe : entrée du menu de chaque page (D-178, RG-WEB-10).
 func TestRubriqueDe(t *testing.T) {
 	for chemin, attendu := range map[string]string{"/": "log", "": "log", "/navigations/abc": "log", "/navigations/abc/pdf": "log",
-		"/demarrer": "log", "/bateaux": "bateaux", "/bateaux/b1": "bateaux", "/contacts/c1": "contacts", "/quota": "quota",
-		"/quota/abonnement/retour": "quota", "/alertes-sos": "alertes-sos", "/mot-de-passe": "compte", "/mot-de-passe-oublie": "connexion"} {
+		"/demarrer": "log", "/bateaux": "parametres", "/bateaux/b1": "parametres", "/contacts/c1": "contacts", "/quota": "quota",
+		"/quota/abonnement/retour": "quota", "/alertes-sos": "alertes-sos", "/mot-de-passe": "parametres", "/compte": "parametres", "/corbeille": "parametres", "/forum/s1": "parametres", "/mot-de-passe-oublie": "connexion"} {
 		if r := rubriqueDe(chemin); r != attendu {
 			t.Errorf("%q : %q, attendu %q", chemin, r, attendu)
 		}
@@ -26,6 +26,28 @@ func TestRenduMenu(t *testing.T) {
 	}
 	if s := rendu(t, "message.html", &donneesPage{Base: "/nautilink", Rubrique: "connexion"}); !strings.Contains(s, `<a href="/nautilink/connexion" aria-current="page">Se connecter</a>`) {
 		t.Fatal("menu hors connexion")
+	}
+	// TODO-6.86 : menu comme celui des applications ; « Mon compte »,
+	// « Bateaux », « Corbeille » et « Forum » passent dans « Paramètres ».
+	for _, absent := range []string{">Bateaux<", ">Corbeille<", ">Mon compte<", ">Forum<"} {
+		if strings.Contains(s, absent) {
+			t.Errorf("menu : %s encore présent", absent)
+		}
+	}
+}
+
+// TestRubriquesParametres : rubriques en tête de « Paramètres », dans
+// l'ordre de RG-CPT-15 (D-416).
+func TestRubriquesParametres(t *testing.T) {
+	s := rendu(t, "parametres.html", &donneesPage{Base: "/nautilink", Connecte: true, Rubrique: "parametres", F: map[string]string{}, D: donneesParametres{}})
+	ordre := []string{`/nautilink/compte">Mon compte`, `/nautilink/bateaux">Bateaux`, `/nautilink/corbeille">Corbeille`, `/nautilink/forum">Forum`, `/nautilink/forum#note">Notez NautiLink`}
+	prec := -1
+	for _, o := range ordre {
+		i := strings.Index(s, o)
+		if i < prec {
+			t.Fatalf("rubrique %q absente ou mal placée", o)
+		}
+		prec = i
 	}
 }
 

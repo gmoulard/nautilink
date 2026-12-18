@@ -106,8 +106,10 @@ func (a *app) routesWebSuppressionCompte(mux *http.ServeMux, c string) {
 			a.rendre(w, "compte.html", d)
 			return nil
 		}
+		// Écran de connexion, sans compte par défaut recréé d'office
+		// (RG-CPT-14, D-412, TODO-6.85).
 		a.effacerCookie(w)
-		http.Redirect(w, r, c+"/?ok=compte_supprime", http.StatusSeeOther)
+		http.Redirect(w, r, c+"/connexion?ok=compte_supprime", http.StatusSeeOther)
 		return nil
 	}))
 }

@@ -148,8 +148,9 @@ func rubriqueDe(chemin string) string {
 	switch premier {
 	case "", "navigations", "demarrer":
 		return "log"
-	case "mot-de-passe":
-		return "compte"
+	case "mot-de-passe", "compte", "bateaux", "corbeille", "forum":
+		// Rubriques de « Paramètres » (RG-CPT-15, D-413, D-416).
+		return "parametres"
 	case "mot-de-passe-oublie":
 		return "connexion"
 	}

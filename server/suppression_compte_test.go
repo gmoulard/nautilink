@@ -203,7 +203,7 @@ func TestSupprimerMonCompteWeb(t *testing.T) {
 		t.Fatalf("mauvais mot de passe : %d", rec.Code)
 	}
 	rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "motdepasse", "confirmation": "oui"})
-	if rec.Code != 303 || !strings.Contains(rec.Header().Get("Location"), "ok=compte_supprime") {
+	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/connexion?ok=compte_supprime" {
 		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 	if e.compter("SELECT count(*) FROM utilisateurs WHERE email = 'web@exemple.org'") != 0 {
@@ -217,8 +217,7 @@ func TestSupprimerMonCompteWeb(t *testing.T) {
 // TestRenduSuppressionCompteParDefaut : « Mon compte » de l'Application web
 // propose « Supprimer mon compte » à un compte par défaut, sans mot de passe
 // (RG-CPT-14, RG-CPT-25, TS-CPT-26) ; avec un mot de passe, il est demandé ;
-// un autre compte sans mot de passe (Google, Apple) est renvoyé à
-// l'application mobile.
+// un compte Google ou Apple, sans mot de passe, par simple confirmation.
 func TestRenduSuppressionCompteParDefaut(t *testing.T) {
 	// Seule la carte « Supprimer mon compte » compte : celle de « Protéger
 	// mon compte » a ses propres champs de mot de passe.
@@ -241,8 +240,9 @@ func TestRenduSuppressionCompteParDefaut(t *testing.T) {
 	if !strings.Contains(mdp, formulaire) || !strings.Contains(mdp, `name="confirmation"`) || !strings.Contains(mdp, `name="motdepasse"`) || strings.Contains(mdp, renvoi) {
 		t.Errorf("compte avec mot de passe : confirmation et mot de passe attendus :\n%s", mdp)
 	}
+	// Compte Google ou Apple : simple confirmation (D-412, TODO-6.85).
 	autre := carte(profilJSON{})
-	if strings.Contains(autre, formulaire) || !strings.Contains(autre, renvoi) {
-		t.Errorf("compte sans mot de passe (Google, Apple) : renvoi à l'application mobile attendu :\n%s", autre)
+	if !strings.Contains(autre, formulaire) || !strings.Contains(autre, `name="confirmation"`) || strings.Contains(autre, `name="motdepasse"`) || strings.Contains(autre, renvoi) {
+		t.Errorf("compte sans mot de passe (Google, Apple) : simple confirmation attendue :\n%s", autre)
 	}
 }

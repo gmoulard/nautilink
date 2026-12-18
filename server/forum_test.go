@@ -8,18 +8,18 @@ import (
 	"time"
 )
 
-// TestRenduForum : menu « Forum », page des sujets et page d'un sujet, sans
+// TestRenduForum : « Forum » sous « Paramètres » (TODO-6.86), page des sujets et page d'un sujet, sans
 // base (RG-WEB-17, RG-WEB-20).
 func TestRenduForum(t *testing.T) {
-	if r := rubriqueDe("/forum/abc"); r != "forum" {
+	if r := rubriqueDe("/forum/abc"); r != "parametres" {
 		t.Fatalf("rubrique : %q", r)
 	}
 	quand := time.Date(2026, 12, 13, 9, 30, 0, 0, time.UTC)
-	d := &donneesPage{Base: "/nautilink", Connecte: true, Rubrique: "forum", F: map[string]string{"moyenne": "4,5"},
+	d := &donneesPage{Base: "/nautilink", Connecte: true, Rubrique: "parametres", F: map[string]string{"moyenne": "4,5"},
 		D: donneesForum{Notes: notesForum{Moyenne: 4.5, Nombre: 2, Mien: 4},
 			Sujets: []sujetForum{{ID: "s1", Titre: "Traversée <Groix>", Auteur: "Marie", Retour: true, Reponses: 2, ActifLe: quand}}}}
 	s := rendu(t, "forum.html", d)
-	for _, attendu := range []string{`<a href="/nautilink/forum" aria-current="page">Forum</a>`, "Note moyenne : 4,5 sur 5 (2 avis)",
+	for _, attendu := range []string{`<a href="/nautilink/parametres" aria-current="page">Paramètres</a>`, "Note moyenne : 4,5 sur 5 (2 avis)",
 		`value="4" required checked`, "Traversée &lt;Groix&gt;", "Retour d'expérience", "2 réponses", "13/12/2026 10:30", `action="/nautilink/forum/note"`} {
 		if !strings.Contains(s, attendu) {
 			t.Errorf("%q absent de la page du forum", attendu)
