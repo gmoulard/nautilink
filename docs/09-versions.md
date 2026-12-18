@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.174 | 0.2.57 | 0.6.64 | 0.0.45 | Champs `hauteurVaguesMetres` et `etatMer` du vent décrits dans l'API (TODO-6.107, [D-449](07-decisions.md#d-449)) |
 | 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.64 | 0.0.45 | Secours direct de l'application mobile quand le relais de dalles refuse ([D-450](07-decisions.md#d-450)) |
 | 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.63 | 0.0.45 | État de la mer et son modèle sous le dernier vent reçu ([D-449](07-decisions.md#d-449)) |
 | 2026-12-18 | 0.2.173 | 0.2.56 | 0.6.62 | 0.0.45 | Journal de bord sans positions automatiques répétées ([D-448](07-decisions.md#d-448)) |

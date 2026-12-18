@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.56
+  version: 0.2.57
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2682,6 +2682,8 @@ components:
         heurePrevision: {type: string, format: date-time, description: 'Heure pour laquelle le vent est calculé : celle de la position, à la minute.'}
         source: {type: string, description: '« Météo-France ».'}
         modele: {type: string, description: 'AROME, ARPEGE Europe ou ARPEGE Globe.'}
+        hauteurVaguesMetres: {type: number, description: 'Hauteur significative des vagues, modèle MFWAM ; absente si inconnue (RG-NAV-56, D-449). Ajouté par l''API 0.2.57.'}
+        etatMer: {type: string, description: 'Terme de l''échelle de Douglas pour cette hauteur (« peu agitée »…) ; absent sans hauteur (RG-NAV-56, D-449). Ajouté par l''API 0.2.57.'}
         releveLe: {type: string, format: date-time, description: 'Heure du relevé par le serveur.'}
 
     CaseAmi:
