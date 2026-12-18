@@ -22,6 +22,11 @@
   <label class="case"><input type="checkbox" name="pushDebut" {{if .Push.Debut}}checked{{end}}><span>{{t "Début de navigation"}}</span></label>
   <label class="case"><input type="checkbox" name="pushFin" {{if .Push.Fin}}checked{{end}}><span>{{t "Fin de navigation"}}</span></label>
   <label class="case"><input type="checkbox" name="pushPhoto" {{if .Push.Photo}}checked{{end}}><span>{{t "Nouvelle photo"}}</span></label>
+  {{if $.CleWebPush}}<div id="notifications-navigateur" data-base="{{$.Base}}" data-cle="{{$.CleWebPush}}">
+  <p class="aide">{{t "Notifications de ce navigateur Internet : mêmes types, même page fermée. Sur iPhone, ajoutez d'abord l'Application web à l'écran d'accueil (iOS 16.4 ou plus récent)."}}</p>
+  <p class="aide" data-etat aria-live="polite"><span data-texte="actives" hidden>{{t "Notifications activées sur ce navigateur Internet."}}</span><span data-texte="inactives" hidden>{{t "Notifications non activées sur ce navigateur Internet."}}</span><span data-texte="refusees" hidden>{{t "Notifications refusées : autorisez-les dans les réglages du site de votre navigateur Internet."}}</span><span data-texte="impossible" hidden>{{t "Ce navigateur Internet ne reçoit pas de notifications."}}</span><span data-texte="erreur" hidden>{{t "Abonnement impossible pour le moment."}}</span></p>
+  <button class="secondaire" type="button" data-activer hidden>{{t "Activer les notifications"}}</button> <button class="secondaire" type="button" data-desactiver hidden>{{t "Désactiver les notifications"}}</button>
+  </div>{{end}}
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
@@ -60,4 +65,5 @@
 {{end}}
 </div>
 {{end}}
+{{if $.CleWebPush}}<script src="{{$.Base}}/static/push.js"></script>{{end}}
 {{template "bas" .}}

@@ -1,0 +1,55 @@
+// Notifications du navigateur Internet (TODO-6.81, D-414) : « Activer »
+// demande l'autorisation au moment où elle sert, abonne le navigateur
+// Internet (service worker sw.js, clé VAPID du serveur) et envoie
+// l'abonnement au serveur ; « Désactiver » le retire.
+(function () {
+  "use strict";
+  var bloc = document.getElementById("notifications-navigateur");
+  if (!bloc) { return; }
+  var base = bloc.getAttribute("data-base"), cle = bloc.getAttribute("data-cle");
+  var etat = bloc.querySelector("[data-etat]");
+  var activer = bloc.querySelector("[data-activer]"), desactiver = bloc.querySelector("[data-desactiver]");
+  function dire(id) {
+    Array.prototype.forEach.call(etat.querySelectorAll("[data-texte]"), function (s) { s.hidden = s.getAttribute("data-texte") !== id; });
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    dire("impossible");
+    return;
+  }
+  function octets(b64) {
+    var s = atob((b64 + "===".slice((b64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+    var o = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) { o[i] = s.charCodeAt(i); }
+    return o;
+  }
+  function envoyer(chemin, ab) {
+    return fetch(base + chemin, { method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(ab) });
+  }
+  var inscription = navigator.serviceWorker.register(base + "/sw.js", { scope: base + "/" });
+  function montrer(ab) {
+    activer.hidden = !!ab;
+    desactiver.hidden = !ab;
+    dire(ab ? "actives" : (Notification.permission === "denied" ? "refusees" : "inactives"));
+  }
+  inscription.then(function (r) { return r.pushManager.getSubscription(); }).then(function (ab) {
+    if (ab) { envoyer("/notifications-navigateur", ab); }
+    montrer(ab);
+  });
+  activer.addEventListener("click", function () {
+    Notification.requestPermission().then(function (p) {
+      if (p !== "granted") { montrer(null); return null; }
+      return inscription.then(function (r) {
+        return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
+      }).then(function (ab) {
+        return envoyer("/notifications-navigateur", ab).then(function () { montrer(ab); });
+      });
+    }).catch(function () { dire("erreur"); });
+  });
+  desactiver.addEventListener("click", function () {
+    inscription.then(function (r) { return r.pushManager.getSubscription(); }).then(function (ab) {
+      if (!ab) { montrer(null); return null; }
+      return envoyer("/notifications-navigateur/retrait", ab).then(function () { return ab.unsubscribe(); }).then(function () { montrer(null); });
+    });
+  });
+})();

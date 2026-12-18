@@ -81,11 +81,15 @@ type config struct {
 	StripeSecretRappel string // NAUTILINK_STRIPE_SECRET_RAPPEL, secret de signature des avis
 
 	// Notifications push (RG-IOS-06, RG-AND-08, D-86) ; vides : pas de push.
-	FCMCompte   string // NAUTILINK_FCM_COMPTE, fichier JSON du compte de service Firebase
-	APNsCle     string // NAUTILINK_APNS_CLE, fichier .p8 d'APNs
-	APNsCleID   string // NAUTILINK_APNS_CLE_ID
-	APNsEquipe  string // NAUTILINK_APNS_EQUIPE, « Team ID »
-	APNsSandbox bool   // NAUTILINK_APNS_SANDBOX=1 : applications d'essai
+	FCMCompte string // NAUTILINK_FCM_COMPTE, fichier JSON du compte de service Firebase
+	APNsCle   string // NAUTILINK_APNS_CLE, fichier .p8 d'APNs
+	// VapidPrivee : NAUTILINK_VAPID_PRIVEE, clé privée VAPID (P-256, 32
+	// octets en base64url) des notifications Web Push ; VapidSujet :
+	// NAUTILINK_VAPID_SUJET, « mailto: » de contact (TODO-6.81).
+	VapidPrivee, VapidSujet string
+	APNsCleID               string // NAUTILINK_APNS_CLE_ID
+	APNsEquipe              string // NAUTILINK_APNS_EQUIPE, « Team ID »
+	APNsSandbox             bool   // NAUTILINK_APNS_SANDBOX=1 : applications d'essai
 
 	// SMS envoyés par le serveur par l'API d'Octopush (RG-SMS-11, D-313) ;
 	// identifiant ou clé vides : aucun SMS du serveur (statut
@@ -142,6 +146,8 @@ func configDepuisEnv() config {
 		APNsCleID:          os.Getenv("NAUTILINK_APNS_CLE_ID"),
 		APNsEquipe:         os.Getenv("NAUTILINK_APNS_EQUIPE"),
 		APNsSandbox:        os.Getenv("NAUTILINK_APNS_SANDBOX") == "1",
+		VapidPrivee:        os.Getenv("NAUTILINK_VAPID_PRIVEE"),
+		VapidSujet:         os.Getenv("NAUTILINK_VAPID_SUJET"),
 
 		OctopushLogin:       strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_LOGIN")),
 		OctopushCle:         strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_CLE")),
