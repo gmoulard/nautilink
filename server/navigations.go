@@ -525,6 +525,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	if err != nil {
 		return r, err
 	}
+	if role != "navigateur" {
+		b.AppareilAssocieID = nil // TODO-4.74 : jamais montré aux amis
+	}
 	r.Fiche = &b
 	if role == "navigateur" {
 		if r.TelephonesRejoints, err = a.telephonesRejoints(ctx, n.id); err != nil {

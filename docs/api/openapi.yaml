@@ -2499,7 +2499,7 @@ components:
           properties:
             id: {type: string, format: uuid}
             proprietaireId: {type: string, format: uuid}
-            appareilAssocieId: {type: [string, 'null'], format: uuid, description: RG-BAT-02.}
+            appareilAssocieId: {type: [string, 'null'], format: uuid, description: "RG-BAT-02. Toujours null dans la fiche d'une navigation lue par un ami (TODO-4.74)."}
             aUnePhoto: {type: boolean}
 
     Perimetre:
