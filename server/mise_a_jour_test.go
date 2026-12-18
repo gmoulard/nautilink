@@ -80,7 +80,7 @@ func TestMiseAJourAutoAdmin(t *testing.T) {
 	attendreDemandes(t, e.a, n, 2)
 
 	nav := e.navigateur()
-	if rec := nav.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := nav.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	rec := nav.envoyer("GET", "/nautilink-admin/reglages", nil)

@@ -189,7 +189,7 @@ func TestSitesMeteo(t *testing.T) {
 	if rec := n.envoyer("GET", "/nautilink-admin/sites-meteo", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("administration sans session : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	if p := n.envoyer("GET", "/nautilink-admin/sites-meteo", nil).Body.String(); !strings.Contains(p, "Sites proposés") || !strings.Contains(p, "PredictWind</a> : pas encore essayé") || !strings.Contains(p, "<h2>Vent</h2>") {

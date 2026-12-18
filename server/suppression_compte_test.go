@@ -116,7 +116,7 @@ func TestSupprimerMonCompte(t *testing.T) {
 	if code, _ := e.appel("GET", "/compte", nav, nil); code != 200 {
 		t.Fatal("compte supprimé malgré un mauvais mot de passe")
 	}
-	if code, _ := e.appel("POST", "/compte/suppression", "", map[string]any{"motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/compte/suppression", "", map[string]any{"motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("sans session : %d", code)
 	}
 
@@ -125,7 +125,7 @@ func TestSupprimerMonCompte(t *testing.T) {
 		t.Fatalf("tables qui citent le compte avant la suppression : %v", l)
 	}
 	n0 := e.courrier.nombre()
-	if code, r := e.appel("POST", "/compte/suppression", nav, map[string]any{"motDePasse": "motdepasse"}); code != 204 {
+	if code, r := e.appel("POST", "/compte/suppression", nav, map[string]any{"motDePasse": "essai-nautilink"}); code != 204 {
 		t.Fatalf("suppression : %d %v", code, r)
 	}
 	if e.courrier.nombre() != n0+1 || !strings.Contains(e.courrier.dernier(t, "nav@exemple.org"), "supprimés") {
@@ -153,7 +153,7 @@ func TestSupprimerMonCompte(t *testing.T) {
 		t.Fatal("le compte de Tom doit rester")
 	}
 	// Plus de connexion possible avec l'adresse ; elle peut créer un nouveau compte.
-	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "nav@exemple.org", "motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "nav@exemple.org", "motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("connexion après suppression : %d", code)
 	}
 	e.compte("nav@exemple.org", "Navigateur")
@@ -195,14 +195,14 @@ func TestSupprimerMonCompteWeb(t *testing.T) {
 	if rec := web.envoyer("GET", "/nautilink/compte", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Supprimer mon compte") {
 		t.Fatalf("page Mon compte : %d", rec.Code)
 	}
-	if rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "motdepasse"}); rec.Code != 422 {
+	if rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "essai-nautilink"}); rec.Code != 422 {
 		t.Fatalf("sans la case : %d", rec.Code)
 	}
 	if rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "faux", "confirmation": "oui"}); rec.Code != 422 ||
 		!strings.Contains(rec.Body.String(), "Mot de passe incorrect") {
 		t.Fatalf("mauvais mot de passe : %d", rec.Code)
 	}
-	rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "motdepasse", "confirmation": "oui"})
+	rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "essai-nautilink", "confirmation": "oui"})
 	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/connexion?ok=compte_supprime" {
 		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
 	}

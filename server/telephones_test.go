@@ -10,7 +10,7 @@ import (
 // propre session et enregistré sur le compte (RG-BAT-05).
 func (e *essai) secondTelephone(email string) (jeton, appareil string) {
 	e.t.Helper()
-	code, s := e.appel("POST", "/sessions", "", map[string]string{"email": email, "motDePasse": "motdepasse"})
+	code, s := e.appel("POST", "/sessions", "", map[string]string{"email": email, "motDePasse": "essai-nautilink"})
 	if code != 200 && code != 201 {
 		e.t.Fatalf("connexion du second téléphone : %d %v", code, s)
 	}

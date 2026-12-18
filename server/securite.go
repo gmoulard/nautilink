@@ -96,6 +96,28 @@ type limiteur struct {
 	blocage time.Duration
 	essais  map[string][]time.Time
 	maint   func() time.Time
+	// series : blocages déjà subis par clé ; chacun double le suivant,
+	// oubliés 24 heures après le dernier (TODO-4.77).
+	series map[string]serieBlocages
+}
+
+type serieBlocages struct {
+	n  int
+	le time.Time
+}
+
+// dureeBlocage : blocage doublé à chaque série d'échecs sur 24 heures,
+// plafonné à 24 heures.
+func (l *limiteur) dureeBlocage(cle string) time.Duration {
+	s, ok := l.series[cle]
+	if !ok || l.maint().Sub(s.le) > 24*time.Hour {
+		return l.blocage
+	}
+	d := l.blocage
+	for i := 0; i < s.n && d < 24*time.Hour; i++ {
+		d *= 2
+	}
+	return min(d, 24*time.Hour)
 }
 
 func nouveauLimiteur(max int, fenetre time.Duration) *limiteur {
@@ -107,11 +129,16 @@ func nouveauLimiteur(max int, fenetre time.Duration) *limiteur {
 func nouveauLimiteurBlocage(max int, fenetre, blocage time.Duration) *limiteur {
 	l := nouveauLimiteur(max, fenetre)
 	l.blocage = blocage
+	l.series = map[string]serieBlocages{}
 	return l
 }
 
 func (l *limiteur) recents(cle string) []time.Time {
-	limite := l.maint().Add(-l.fenetre)
+	fenetre := l.fenetre
+	if l.blocage > 0 {
+		fenetre += l.dureeBlocage(cle)
+	}
+	limite := l.maint().Add(-fenetre)
 	garde := l.essais[cle][:0]
 	for _, t := range l.essais[cle] {
 		if t.After(limite) {
@@ -135,8 +162,16 @@ func (l *limiteur) bloque(cle string) time.Duration {
 		return 0
 	}
 	if l.blocage > 0 {
-		if reste := r[len(r)-1].Add(l.blocage).Sub(l.maint()); reste > 0 {
+		if reste := r[len(r)-1].Add(l.dureeBlocage(cle)).Sub(l.maint()); reste > 0 {
 			return reste
+		}
+		n := 1
+		if s, ok := l.series[cle]; ok && l.maint().Sub(s.le) <= 24*time.Hour {
+			n = s.n + 1
+		}
+		l.series[cle] = serieBlocages{n, l.maint()}
+		if len(l.series) > 100000 { // garde-fou mémoire
+			l.series = map[string]serieBlocages{cle: l.series[cle]}
 		}
 		delete(l.essais, cle) // blocage fini : les essais repartent de zéro
 		return 0
@@ -158,6 +193,7 @@ func (l *limiteur) oublier(cle string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	delete(l.essais, cle)
+	delete(l.series, cle)
 }
 
 // adresseClient : adresse IP du client. Derrière Traefik (pi-appliance), la

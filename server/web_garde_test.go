@@ -27,7 +27,7 @@ func TestCompteParDefautWebGarde(t *testing.T) {
 	}
 	defaut := web.cookies[nomCookie].Value
 	// Vide : gardé de côté sans question.
-	rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "autre@exemple.org", "motdepasse": "motdepasse", "rester": "oui"})
+	rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "autre@exemple.org", "motdepasse": "essai-nautilink", "rester": "oui"})
 	if rec.Code != 303 || strings.Contains(rec.Header().Get("Location"), "compte-par-defaut") || web.cookies[nomCookieGarde] == nil {
 		t.Fatalf("connexion, compte vide : %d %s", rec.Code, rec.Header().Get("Location"))
 	}
@@ -40,7 +40,7 @@ func TestCompteParDefautWebGarde(t *testing.T) {
 	if code, r := e.appel("POST", "/contacts", defaut, map[string]any{"nom": "Léa", "telephone": "+33611111111", "inviter": false}); code != 201 {
 		t.Fatalf("ami : %d %v", code, r)
 	}
-	rec = web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "autre@exemple.org", "motdepasse": "motdepasse"})
+	rec = web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "autre@exemple.org", "motdepasse": "essai-nautilink"})
 	if !strings.Contains(rec.Header().Get("Location"), "/nautilink/compte-par-defaut") {
 		t.Fatalf("connexion, compte non vide : %s", rec.Header().Get("Location"))
 	}

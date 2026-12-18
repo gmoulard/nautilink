@@ -216,7 +216,7 @@ func TestTableauDeBordWeb(t *testing.T) {
 	e.suivre(nav, lea, "lea@exemple.org", "navigateur", "")
 
 	web := e.navigateur()
-	rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "motdepasse"})
+	rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "essai-nautilink"})
 	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/" {
 		t.Fatalf("connexion : %d %q", rec.Code, rec.Header().Get("Location"))
 	}

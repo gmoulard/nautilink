@@ -32,7 +32,7 @@ func TestParametres(t *testing.T) {
 	// Modification sur le Web, puis sur le téléphone (hors connexion, reçue ensuite) :
 	// champ par champ, la dernière reçue l'emporte (RG-COM-04).
 	web := e.navigateur()
-	web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "nav@exemple.org", "motdepasse": "motdepasse"})
+	web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "nav@exemple.org", "motdepasse": "essai-nautilink"})
 	rec := web.envoyer("POST", "/nautilink/parametres", map[string]string{"smsActifs": "on", "debut": "on", "fin": "on",
 		"notes": "on"})
 	if rec.Code != 303 {

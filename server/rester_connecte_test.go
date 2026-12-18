@@ -51,7 +51,7 @@ func TestResterConnecteWeb(t *testing.T) {
 	}
 
 	// Cochée : cookie persistant, prolongé à chaque page.
-	rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "motdepasse", "rester": "oui"})
+	rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "essai-nautilink", "rester": "oui"})
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
@@ -60,7 +60,7 @@ func TestResterConnecteWeb(t *testing.T) {
 
 	// Décochée : cookie de session, y compris quand il est prolongé.
 	n2 := e.navigateur()
-	rec = n2.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "motdepasse"})
+	rec = n2.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "essai-nautilink"})
 	verifierCookie(t, rec, nomCookie, false, "connexion décochée")
 	if rec := n2.envoyer("GET", "/nautilink/compte", nil); rec.Code != http.StatusOK {
 		t.Fatalf("page, case décochée : %d", rec.Code)
@@ -101,7 +101,7 @@ func TestResterConnecteWeb(t *testing.T) {
 
 	// Inscription sur le Web : sans case, comme la case cochée par défaut.
 	rec = e.navigateur().envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Lou", "email": "lou@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("inscription : %d %s", rec.Code, rec.Body.String())
 	}
@@ -120,7 +120,7 @@ func TestResterConnecteAdmin(t *testing.T) {
 	if !strings.Contains(page, `name="rester" value="oui" checked`) || !strings.Contains(page, "Rester connecté") {
 		t.Fatalf("case « Rester connecté » absente ou décochée : %s", page)
 	}
-	rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse", "rester": "oui"})
+	rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink", "rester": "oui"})
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d %s", rec.Code, rec.Body.String())
 	}
@@ -128,7 +128,7 @@ func TestResterConnecteAdmin(t *testing.T) {
 	verifierCookie(t, n.envoyer("GET", "/nautilink-admin/", nil), nomCookieAdmin, true, "page, case cochée")
 
 	n2 := e.navigateur()
-	rec = n2.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"})
+	rec = n2.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"})
 	verifierCookie(t, rec, nomCookieAdmin, false, "connexion décochée")
 	verifierCookie(t, n2.envoyer("GET", "/nautilink-admin/", nil), nomCookieAdmin, false, "page, case décochée")
 

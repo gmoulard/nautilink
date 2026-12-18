@@ -133,7 +133,7 @@ func (e *essai) liste(methode, chemin, jeton string, corps any) (int, []map[stri
 // compte : crée un compte et rend son jeton d'accès.
 func (e *essai) compte(email, nom string) string {
 	e.t.Helper()
-	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": email, "motDePasse": "motdepasse",
+	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": email, "motDePasse": "essai-nautilink",
 		"nom": nom, "avertissementVersion": versionAvertissement})
 	if code != http.StatusCreated {
 		e.t.Fatalf("création du compte %s : %d %v", email, code, s)

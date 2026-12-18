@@ -412,7 +412,7 @@ func TestReglagesSmsAdmin(t *testing.T) {
 	e.compte("admin@exemple.org", "Admin")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	if page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String(); !strings.Contains(page, "Aucun : aucun SMS ne part du serveur.") {

@@ -127,7 +127,7 @@ func TestCompteRecreeRetrouveSesAmis(t *testing.T) {
 		t.Fatalf("retrait : %d", code)
 	}
 	// Anne supprime son compte, puis le recrée avec la même adresse.
-	if code, r := e.appel("POST", "/compte/suppression", anne, map[string]any{"motDePasse": "motdepasse"}); code != 204 {
+	if code, r := e.appel("POST", "/compte/suppression", anne, map[string]any{"motDePasse": "essai-nautilink"}); code != 204 {
 		t.Fatalf("suppression : %d %v", code, r)
 	}
 	n0 := e.courrier.nombre()

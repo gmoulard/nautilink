@@ -78,6 +78,9 @@ func validerMotDePasse(mdp string) error {
 	if len([]rune(mdp)) < 8 || len(mdp) > 256 {
 		return errInvalide("Le mot de passe doit faire au moins 8 caractères.")
 	}
+	if motDePasseCourant(mdp) {
+		return errInvalide("Ce mot de passe est trop courant : choisissez-en un autre.")
+	}
 	return nil
 }
 
@@ -222,7 +225,7 @@ func (a *app) connexionEmail(ctx context.Context, r *http.Request, email, mdp, a
 	requete := "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE email = $1"
 	if parNom {
 		requete = "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE " +
-			fmt.Sprintf(cleNomSQL, "nom") + " = " + fmt.Sprintf(cleNomSQL, "$1") + " ORDER BY cree_le, id LIMIT 20"
+			fmt.Sprintf(cleNomSQL, "nom") + " = " + fmt.Sprintf(cleNomSQL, "$1") + " ORDER BY cree_le, id LIMIT 5"
 	}
 	lignes, err := a.b.pool.Query(ctx, requete, email)
 	if err != nil {

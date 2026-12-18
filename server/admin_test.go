@@ -72,18 +72,18 @@ func TestEspaceAdministrateur(t *testing.T) {
 		t.Fatalf("jeton utilisateur sur l'API admin : %d", code)
 	}
 	// Adresse non confirmée : refus ; compte non listé : refus.
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusUnauthorized {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("adresse non confirmée : %d", rec.Code)
 	}
 	e.confirmerEmail("admin@exemple.org")
 	e.confirmerEmail("marin@exemple.org")
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "marin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusUnauthorized {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "marin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("non administrateur : %d", rec.Code)
 	}
 	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "faux"}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("mot de passe faux : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d %s", rec.Code, rec.Body.String())
 	}
 	if _, ok := n.cookies[nomCookieAdmin]; !ok {
@@ -128,7 +128,7 @@ func TestEspaceAdministrateur(t *testing.T) {
 		t.Fatalf("annonces vues : %d %v", code, l)
 	}
 	web := e.navigateur()
-	web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "marin@exemple.org", "motdepasse": "motdepasse"})
+	web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "marin@exemple.org", "motdepasse": "essai-nautilink"})
 	if rec := web.envoyer("GET", "/nautilink/", nil); !strings.Contains(rec.Body.String(), "Maintenance dimanche") {
 		t.Fatal("bandeau absent du tableau de bord")
 	}

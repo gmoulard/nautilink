@@ -188,7 +188,7 @@ func TestDrapeaux(t *testing.T) {
 		t.Fatal("langue du drapeau non gardée")
 	}
 	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	n.envoyer("POST", "/nautilink/langue", map[string]string{"langue": "en"})
 	var l string
 	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT langue FROM utilisateurs WHERE email = 'paul@exemple.org'").Scan(&l); err != nil || l != "en" {
@@ -229,7 +229,7 @@ func TestLangueDuCompteWeb(t *testing.T) {
 	e := nouvelEssai(t)
 	e.compte("paul@exemple.org", "Paul")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "motdepasse"}, "Accept-Language", "en"); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "essai-nautilink"}, "Accept-Language", "en"); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	// Compte créé par l'API sans langue ni en-tête : français, même si le

@@ -157,7 +157,7 @@ func TestPagesWebBateaux(t *testing.T) {
 	e := nouvelEssai(t)
 	n := e.navigateur()
 	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	if rec := n.envoyer("GET", "/nautilink/bateaux", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "pas encore de bateau") {
 		t.Fatalf("liste vide : %d", rec.Code)
 	}
@@ -201,7 +201,7 @@ func TestPagesWebBateaux(t *testing.T) {
 	// Fiche d'un autre compte : introuvable.
 	n2 := e.navigateur()
 	n2.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Eve", "email": "eve@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	if rec := n2.envoyer("GET", fiche, nil); rec.Code != 404 {
 		t.Fatalf("fiche d'un autre compte : %d", rec.Code)
 	}
@@ -256,7 +256,7 @@ func TestPageWebSupprimerBateau(t *testing.T) {
 	e := nouvelEssai(t)
 	n := e.navigateur()
 	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	rec := n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier"})
 	fiche := strings.Split(rec.Header().Get("Location"), "?")[0]
 	// RG-BAT-07 : boîtes de bateau.js, pages de confirmation sans JavaScript.

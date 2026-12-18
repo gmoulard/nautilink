@@ -32,7 +32,7 @@ func TestInscriptionDepuisLInvitation(t *testing.T) {
 
 	// Téléphone invalide : rien n'est créé, la saisie et l'invitation restent.
 	formulaire := map[string]string{"nom": "Léa", "email": "lea.perso@exemple.org", "telephone": "abc",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement, "invitation": jeton,
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement, "invitation": jeton,
 		"retour": "/nautilink/invitation?jeton=" + jeton}
 	rec = n.envoyer("POST", "/nautilink/inscription", formulaire)
 	if rec.Code != 422 || !strings.Contains(rec.Body.String(), `name="invitation" value="`+jeton+`"`) ||
