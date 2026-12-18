@@ -2,7 +2,9 @@ package main
 
 import (
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 )
 
 // Page « Paramètres » (TODO-4.4) : paramètres généraux, les mêmes que sur le
@@ -77,6 +79,28 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 			return page(w, r, s, d)
 		}
 		http.Redirect(w, r, c+"/parametres?ok=parametres", http.StatusSeeOther)
+		return nil
+	}))
+	// Drapeaux des langues (RG-PRM-03, D-413) : langue des pages gardée dans
+	// le navigateur Internet, et celle du compte une fois connecté ; retour à
+	// la page d'où vient le toucher.
+	mux.HandleFunc("POST "+c+"/langue", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		l := r.FormValue("langue")
+		if !langueConnue(l) {
+			return errInvalide("Langue inconnue.")
+		}
+		if s != nil {
+			if _, err := a.modifierProfil(r.Context(), s.utilisateur, champs{"langue": enJSON(l)}); err != nil {
+				return err
+			}
+		}
+		http.SetCookie(w, &http.Cookie{Name: cookieLangue, Value: l, Path: c + "/", MaxAge: 365 * 24 * 3600,
+			HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
+		retour := c + "/"
+		if u, err := url.Parse(r.Referer()); err == nil && u.Host == r.Host && strings.HasPrefix(u.Path, c+"/") {
+			retour = u.RequestURI()
+		}
+		http.Redirect(w, r, retour, http.StatusSeeOther)
 		return nil
 	}))
 	// Choix « Langue » (RG-PRM-03, D-231) : la langue du compte, la même que

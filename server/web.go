@@ -14,6 +14,9 @@ import (
 
 // fonctionsPages : petites aides des gabarits.
 var fonctionsPages = template.FuncMap{
+	// langues : drapeaux des langues (RG-PRM-03, D-413), dans l'ordre de
+	// l'application mobile, nom de chaque langue écrit dans cette langue.
+	"langues": func() []drapeauLangue { return drapeauxLangues },
 	// geste : page de premier geste utile, où un compte par défaut peut
 	// être créé (RG-CPT-18).
 	"geste": func(retour string) bool { return gesteUtile(retour) },
@@ -157,7 +160,7 @@ func rubriqueDe(chemin string) string {
 // cookie de session prolongé.
 func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueNavigateur(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
+		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueDePage(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
 		d.ConnexionGoogle, d.ConnexionApple = a.fournisseursWeb["google"] != nil, a.fournisseursWeb["apple"] != nil
