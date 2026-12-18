@@ -725,6 +725,22 @@ void main() {
   });
 
   testWidgets(
+    'SOS sans Internet : SMS SOS prérempli ouvert tout de suite, alerte gardée pour le retour de la connexion (RG-IOS-03, RG-COM-01)',
+    (tester) async {
+      await connecter(tester);
+      serveur.coupe = true;
+      await toucher(tester, 'SOS - Mayday');
+      await toucher(tester, 'Confirmer le SOS');
+      await attendre(tester);
+      expect(sms.preremplis, hasLength(1));
+      expect(serveur.alertesRecues, isEmpty);
+      serveur.coupe = false;
+      await tester.runAsync(() => serveur.dernierDepot!.file.envoyer());
+      expect(serveur.alertesRecues, hasLength(1));
+    },
+  );
+
+  testWidgets(
     'SOS : copie au navigateur toujours, même sans ami qui a un numéro (RG-SMS-08, D-303)',
     (tester) async {
       serveur.sansAmi = true;
