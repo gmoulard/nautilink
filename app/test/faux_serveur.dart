@@ -530,7 +530,8 @@ class FauxServeurNautiLink {
     if (r.method == 'GET' &&
         RegExp(
           r'^/v1/(bateaux/[^/]+/(log\.\w+|polaire\.pol)|'
-          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol))$',
+          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol)|'
+          r'compte/(export\.json|traces\.gpx))$',
         ).hasMatch(chemin)) {
       return http.Response.bytes(
         utf8.encode('fichier $chemin'),
@@ -628,6 +629,22 @@ class FauxServeurNautiLink {
         chemin.startsWith('/v1/navigations/n0/evenements/')) {
       journalN0.removeWhere((e) => e['id'] == chemin.split('/').last);
       return reponse(204);
+    }
+    // Corbeille (RG-NAV-20, RG-NAV-30).
+    if (r.method == 'GET' && chemin == '/v1/corbeille') {
+      return reponse(200, [
+        if (n0Supprimee)
+          {
+            ...n0,
+            'etat': 'corbeille',
+            'debut': '2026-11-20T09:00:00+01:00',
+            'supprimeeDefinitivementLe': '2026-12-20T09:00:00+01:00',
+          },
+      ]);
+    }
+    if (r.method == 'POST' && chemin == '/v1/navigations/n0/restauration') {
+      n0Supprimee = false;
+      return reponse(200, n0);
     }
     if (chemin == '/v1/navigations/n0') {
       switch (r.method) {

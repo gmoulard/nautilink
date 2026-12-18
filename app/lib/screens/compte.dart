@@ -7,11 +7,15 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
+import '../reel/exports.dart'
+    show exporter, cheminExportDonnees, cheminExportTraces;
 import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'bateaux.dart';
+import 'corbeille.dart';
+import 'home.dart' show forumUrl;
 import 'compte_par_defaut.dart';
 import 'meteo.dart';
 import 'mon_compte.dart';
@@ -930,12 +934,80 @@ class SettingsScreen extends StatelessWidget {
             bloc([
               titre(l.menuAccount, 'settings-account'),
               RubriqueCompte(depot: reel),
+              // RG-DON-02 : « Mes données », proposées au partage du
+              // téléphone, comme sur l'Application web.
+              const SizedBox(height: 12),
+              titre(l.myDataTitle, 'settings-my-data'),
+              Builder(
+                builder: (ctx) => TextButton.icon(
+                  key: const Key('export-my-data'),
+                  icon: const Icon(Icons.download_outlined),
+                  label: Text(l.myDataExportJson),
+                  onPressed: () =>
+                      exporter(ctx, reel, cheminExportDonnees, 'json'),
+                ),
+              ),
+              Builder(
+                builder: (ctx) => TextButton.icon(
+                  key: const Key('export-my-tracks'),
+                  icon: const Icon(Icons.route_outlined),
+                  label: Text(l.myDataExportGpx),
+                  onPressed: () =>
+                      exporter(ctx, reel, cheminExportTraces, 'gpx'),
+                ),
+              ),
             ]),
           if (reel != null)
             bloc([
               titre(l.settingsBoats, 'settings-boats'),
               RubriqueBateaux(depot: reel),
             ]),
+          // Ordre du 2026-12-18 (D-416) : Mon compte, Bateaux, Corbeille,
+          // Forum, Notez NautiLink, puis le reste.
+          if (reel != null)
+            Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: ListTile(
+                key: const Key('settings-trash'),
+                leading: const Icon(Icons.delete_outline),
+                title: Text(l.trashTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CorbeilleScreen(depot: reel),
+                  ),
+                ),
+              ),
+            ),
+          // RG-WEB-17, D-413 : « Forum » et « Notez NautiLink » ouvrent le
+          // forum de l'Application web dans le navigateur Internet.
+          Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              children: [
+                ListTile(
+                  key: const Key('settings-forum'),
+                  leading: const Icon(Icons.forum_outlined),
+                  title: Text(l.forumMenu),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse(forumUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ListTile(
+                  key: const Key('settings-rate'),
+                  leading: const Icon(Icons.star_outline),
+                  title: Text(l.rateMenu),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse('$forumUrl#note'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
+            ),
+          ),
           bloc(navigationSms),
           if (reel != null) ...[
             // RG-NAV-45, D-346 : site ouvert par « Météo ».
@@ -947,9 +1019,9 @@ class SettingsScreen extends StatelessWidget {
                 title: Text(l.weatherButton),
                 subtitle: Text(l.weatherSettingHint),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MeteoScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const MeteoScreen())),
               ),
             ),
             // RG-NAV-47, D-368 : unité de « Vitesse & cap ».

@@ -725,5 +725,16 @@
   "positionCauseTimeout": "Position not sent: timed out, the GPS did not respond.",
   "positionMapTitle": "Position on the map",
   "positionMapHint": "Tap the map to place the position.",
-  "positionChosenOnMap": "chosen on the map"
+  "positionChosenOnMap": "chosen on the map",
+  "myDataTitle": "My data",
+  "myDataExportJson": "Export my data (JSON)",
+  "myDataExportGpx": "Export my tracks (GPX)",
+  "trashTitle": "Trash",
+  "trashHint": "A deleted trip stays here for 30 days, then it is permanently deleted. Your friends no longer have access to it while it is in the trash.",
+  "trashEmpty": "The trash is empty.",
+  "trashRestore": "Restore",
+  "trashDeletedOn": "Permanent deletion on {date}",
+  "trashRestored": "Trip restored.",
+  "forumMenu": "Forum",
+  "rateMenu": "Rate NautiLink"
 }

@@ -4340,6 +4340,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'choisie sur la carte'**
   String get positionChosenOnMap;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes données'**
+  String get myDataTitle;
+
+  /// No description provided for @myDataExportJson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes données (JSON)'**
+  String get myDataExportJson;
+
+  /// No description provided for @myDataExportGpx.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes traces (GPX)'**
+  String get myDataExportGpx;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corbeille'**
+  String get trashTitle;
+
+  /// No description provided for @trashHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une navigation supprimée reste ici 30 jours, puis elle est supprimée définitivement. Vos amis n\'y ont plus accès tant qu\'elle est dans la corbeille.'**
+  String get trashHint;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'La corbeille est vide.'**
+  String get trashEmpty;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get trashRestore;
+
+  /// No description provided for @trashDeletedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression définitive le {date}'**
+  String trashDeletedOn(String date);
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation restaurée.'**
+  String get trashRestored;
+
+  /// No description provided for @forumMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forum'**
+  String get forumMenu;
+
+  /// No description provided for @rateMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez NautiLink'**
+  String get rateMenu;
 }
 
 class _AppLocalizationsDelegate

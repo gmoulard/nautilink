@@ -2518,4 +2518,40 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get positionChosenOnMap => 'scelta sulla mappa';
+
+  @override
+  String get myDataTitle => 'I miei dati';
+
+  @override
+  String get myDataExportJson => 'Esporta i miei dati (JSON)';
+
+  @override
+  String get myDataExportGpx => 'Esporta le mie tracce (GPX)';
+
+  @override
+  String get trashTitle => 'Cestino';
+
+  @override
+  String get trashHint =>
+      'Una navigazione eliminata resta qui 30 giorni, poi viene eliminata definitivamente. I suoi amici non vi hanno accesso finché è nel cestino.';
+
+  @override
+  String get trashEmpty => 'Il cestino è vuoto.';
+
+  @override
+  String get trashRestore => 'Ripristina';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Eliminazione definitiva il $date';
+  }
+
+  @override
+  String get trashRestored => 'Navigazione ripristinata.';
+
+  @override
+  String get forumMenu => 'Forum';
+
+  @override
+  String get rateMenu => 'Valuti NautiLink';
 }
