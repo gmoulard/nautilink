@@ -221,6 +221,14 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				}
 			}
 		}
+		if s == nil && r.Method == http.MethodGet && a.b.prete() {
+			// Compte par défaut gardé de côté, l'autre compte quitté (session
+			// perdue) : repris sans écran de connexion (RG-CPT-23, D-412).
+			if jeton := a.reprendreGarde(r.Context(), w, r); jeton != "" {
+				http.Redirect(w, r, r.URL.RequestURI(), http.StatusSeeOther)
+				return
+			}
+		}
 		if connecte && s == nil {
 			// Geste utile hors session (« Démarrer navigation », « SOS -
 			// Mayday ») : entrée sans compte, l'avertissement à cocher (D-307).
@@ -291,6 +299,14 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		if s != nil {
 			// Connecté : tableau de bord (TODO-6.1, web_navigations.go).
 			return a.pageTableau(w, r, s, d)
+		}
+		// Première ouverture hors session : compte par défaut créé d'office,
+		// une fois l'avertissement accepté et le défi anti-robot passé
+		// (RG-CPT-18, D-412) ; après « Supprimer mon compte » ou un lien de
+		// confirmation, la page « Se connecter ».
+		if ok := r.URL.Query().Get("ok"); ok != "verifie" && ok != "compte_supprime" && a.b.prete() {
+			http.Redirect(w, r, c+"/sans-compte", http.StatusSeeOther)
+			return nil
 		}
 		// Hors session, l'accueil est la page « Se connecter », avec la
 		// présentation, « Démarrer navigation » et « SOS - Mayday » (D-306).
@@ -374,8 +390,9 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		if err == nil {
 			var jeton string
 			if jeton, _, err = a.ouvrirSession(r.Context(), id, "web", rester); err == nil {
+				suite := a.apresConnexion(r.Context(), w, r, id, a.retourSur(d.Retour)) // RG-CPT-23, D-412
 				a.poserCookie(w, jeton, rester)
-				http.Redirect(w, r, a.retourSur(d.Retour), http.StatusSeeOther)
+				http.Redirect(w, r, suite, http.StatusSeeOther)
 				return nil
 			}
 		}
@@ -393,6 +410,11 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 			if _, err := a.b.pool.Exec(r.Context(), "DELETE FROM sessions WHERE id = $1", s.id); err != nil {
 				return err
 			}
+		}
+		// Compte par défaut gardé de côté : repris (RG-CPT-23, D-412).
+		if a.reprendreGarde(r.Context(), w, r) != "" {
+			http.Redirect(w, r, c+"/?ok=deconnecte", http.StatusSeeOther)
+			return nil
 		}
 		a.effacerCookie(w)
 		http.Redirect(w, r, c+"/?ok=deconnecte", http.StatusSeeOther)

@@ -1,9 +1,9 @@
 {{template "haut" .}}
 {{template "acces-haut" .}}
-{{/* Entrée sans compte (D-307) : « Démarrer navigation » ou « SOS - Mayday »
-   cliqué hors session mène ici ; l'avertissement coché, un compte par défaut
-   est créé et la page demandée s'ouvre (RG-CPT-18). */}}
-<h1 id="titre-acces">{{t "Avant de commencer"}}</h1>
+{{/* Première ouverture hors session (D-412) : l'avertissement coché et le
+   défi anti-robot passé, un compte par défaut est créé et la page demandée
+   s'ouvre (RG-CPT-18). */}}
+<h1 id="titre-acces">{{t "Avertissement"}}</h1>
 <p class="acces-sous-titre">{{t "Pas de compte ? Continuez sans mot de passe : un compte est créé sur ce navigateur Internet. Vous pourrez le protéger plus tard."}}</p>
 <form method="post" action="{{.Base}}/par-defaut" class="sans-compte">
   <input type="hidden" name="retour" value="{{.Retour}}">
