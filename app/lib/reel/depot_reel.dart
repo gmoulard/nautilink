@@ -936,42 +936,46 @@ class DepotReel extends Depot {
   }
 
   /// Ajout au journal d'une navigation terminée depuis l'écran
-  /// « Modification » (RG-JRN-05, RG-NAV-41) : texte, photo ou les deux ;
-  /// il prend l'heure à laquelle il est fait. La photo est prise par
-  /// [Medias.photo] avec l'identifiant [evenementId].
-  Future<void> ajouterAuJournal(
+  /// « Modification » (RG-JRN-05, RG-NAV-41, D-414) : texte (information
+  /// complémentaire), photo ou note vocale, comme la page « Modification » du
+  /// Web ; il prend l'heure à laquelle il est fait. Il passe par la file
+  /// d'attente : sans Internet, il est gardé sur le téléphone et envoyé au
+  /// retour de la connexion (RG-COM-05). La photo ([Medias.photo]) ou la note
+  /// vocale ([Medias.commencerVocal]) porte l'identifiant [evenementId].
+  Future<EtatEnvoi> ajouterAuJournal(
     String navigationId, {
     required String evenementId,
     String? texte,
     FichierMedia? photo,
+    FichierMedia? vocal,
+    int? dureeSecondes,
   }) async {
     final t = texte?.trim();
-    await api.appel(
-      'PUT',
-      '/v1/navigations/$navigationId/evenements/$evenementId',
-      json: {
-        'id': evenementId,
-        'type': 'ajout',
-        'heureAcquisition': heureRfc3339(DateTime.now()),
-        'origine': conduite.origine,
-        if (t != null && t.isNotEmpty) 'texte': t,
-        if (photo != null)
-          'fichier': {
-            'typeMedia': 'image/jpeg',
-            'tailleOctets': photo.tailleOctets,
-          },
-      },
-    );
-    if (photo != null) {
-      final r = await api.requete(
-        'PUT',
-        '/v1/fichiers/$evenementId',
-        octets: await lireFichier(photo.chemin),
-        typeContenu: 'image/jpeg',
-      );
-      if (!r.reussie) throw ErreurApi.depuis(r);
-      await medias?.oublier(evenementId);
+    final media = photo ?? vocal;
+    final typeMedia = photo != null ? 'image/jpeg' : 'audio/mp4';
+    final duree = vocal != null && photo == null
+        ? (dureeSecondes ?? 1).clamp(1, 60)
+        : null;
+    await file.evenement(navigationId, {
+      'id': evenementId,
+      'type': 'ajout',
+      'heureAcquisition': heureRfc3339(DateTime.now()),
+      'origine': conduite.origine,
+      if (t != null && t.isNotEmpty) 'texte': t,
+      if (media != null)
+        'fichier': {
+          'typeMedia': typeMedia,
+          'tailleOctets': media.tailleOctets,
+          'dureeSecondes': ?duree,
+        },
+    });
+    if (media != null) {
+      await file.fichier(evenementId, media.chemin, typeMedia);
     }
+    return file.etatApresPasse(
+      'evenement:$evenementId',
+      conduite.attenteEnvoi,
+    );
   }
 
   /// Suppression d'une navigation terminée depuis l'écran « Modification »

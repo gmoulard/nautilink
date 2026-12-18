@@ -1889,6 +1889,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detailAddPhoto => 'Añadir una foto';
 
   @override
+  String get detailAddVoice => 'Añadir una nota de voz';
+
+  @override
   String get detailAddHint =>
       'La entrada toma la hora en que la hace y va al final del cuaderno de bitácora.';
 
@@ -1897,6 +1900,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get detailAdded => 'Entrada guardada en el cuaderno de bitácora.';
+
+  @override
+  String get detailAddPending =>
+      'Entrada guardada en el teléfono, enviada al volver la conexión.';
 
   @override
   String get detailDelete => 'Eliminar la navegación';

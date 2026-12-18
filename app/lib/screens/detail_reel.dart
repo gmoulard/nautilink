@@ -11,6 +11,7 @@ import '../reel/medias.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
 import 'connexion.dart' show messageErreur;
+import 'navigation_reel.dart' show EnregistrementVocal;
 import 'pied.dart';
 import 'recapitulatif_reel.dart' show texteMeteo;
 import 'suivi_reel.dart' show CarteSuivi, EvenementSuiviTile;
@@ -383,6 +384,8 @@ class _ModificationNavigationScreenState
   late DateTime debut;
   DateTime? fin;
   FichierMedia? photo;
+  FichierMedia? vocal;
+  int? dureeVocal;
   String? photoId;
   bool occupe = false;
 
@@ -583,6 +586,8 @@ class _ModificationNavigationScreenState
     return ok == true;
   }
 
+  /// Photo ou note vocale : un seul fichier par ajout, comme sur la page
+  /// « Modification » du Web (RG-JRN-05, D-414).
   Future<void> _prendrePhoto() async {
     final medias = depot.medias;
     if (medias == null) return;
@@ -591,30 +596,89 @@ class _ModificationNavigationScreenState
     if (f == null || !mounted) return;
     setState(() {
       photo = f;
+      vocal = null;
+      dureeVocal = null;
       photoId = id;
     });
   }
 
+  /// Note vocale d'une minute au plus (RG-JRN-04), enregistrée comme
+  /// pendant la navigation.
+  Future<void> _enregistrerVocal() async {
+    final l = AppLocalizations.of(context);
+    final medias = depot.medias;
+    if (medias == null) return;
+    final id = depot.file.nouvelId();
+    if (!await medias.commencerVocal(id)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.micRefused)));
+      }
+      return;
+    }
+    if (!mounted) return;
+    final r = await showDialog<(FichierMedia, int)>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => EnregistrementVocal(medias: medias),
+    );
+    if (r == null || !mounted) return;
+    setState(() {
+      vocal = r.$1;
+      dureeVocal = r.$2;
+      photo = null;
+      photoId = id;
+    });
+  }
+
+  /// « Ajouter » : envoyé tout de suite, ou gardé sur le téléphone et envoyé
+  /// au retour de la connexion (RG-COM-05).
   Future<void> _ajouter() async {
     final l = AppLocalizations.of(context);
     final texte = ajout.text.trim();
-    if (texte.isEmpty && photo == null) return;
+    if (texte.isEmpty && photo == null && vocal == null) return;
     final id = photoId ?? depot.file.nouvelId();
-    final ok = await _faire(
-      () => depot.ajouterAuJournal(
+    setState(() => occupe = true);
+    try {
+      final etat = await depot.ajouterAuJournal(
         d.resume.id,
         evenementId: id,
         texte: texte,
         photo: photo,
-      ),
-      ok: l.detailAdded,
-    );
-    if (ok && mounted) {
-      setState(() {
-        ajout.clear();
-        photo = null;
-        photoId = null;
-      });
+        vocal: vocal,
+        dureeSecondes: dureeVocal,
+      );
+      if (etat.recu) await widget.suivi.recharger();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              etat.refuse
+                  ? messageErreur(l, etat.refus!)
+                  : etat.recu
+                  ? l.detailAdded
+                  : l.detailAddPending,
+            ),
+          ),
+        );
+      if (!etat.refuse) {
+        setState(() {
+          ajout.clear();
+          photo = null;
+          vocal = null;
+          dureeVocal = null;
+          photoId = null;
+        });
+      }
+    } catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(messageErreur(l, err))));
+      }
+    } finally {
+      if (mounted) setState(() => occupe = false);
     }
   }
 
@@ -767,6 +831,15 @@ class _ModificationNavigationScreenState
                     icon: const Icon(Icons.photo_camera_outlined),
                     label: Text(photo == null ? l.detailAddPhoto : l.photo),
                     onPressed: _prendrePhoto,
+                  ),
+                if (depot.medias != null)
+                  OutlinedButton.icon(
+                    key: const Key('detail-add-voice'),
+                    icon: const Icon(Icons.mic_none),
+                    label: Text(
+                      vocal == null ? l.detailAddVoice : l.voiceButton,
+                    ),
+                    onPressed: _enregistrerVocal,
                   ),
                 Text(
                   l.detailAddHint,
