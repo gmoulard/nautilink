@@ -76,6 +76,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-64 | Application mobile : navigations terminées (« Modification », détail) | TODO-5.104, TODO-5.105 | LOT-57 | [~] |
 | LOT-65 | Application mobile : « Mes données », « Corbeille », « Forum », pied de page et logo, suppression du compte | TODO-5.106, TODO-5.107, TODO-5.108, TODO-5.109, TODO-5.110 | LOT-58 | [~] `[~]` : 5.106 à 5.110 (constat sur téléphone) ; application 0.6.43 |
 | LOT-66 | Applications mobiles : SMS météo d'Android, lien vers la navigation dans les SMS, SOS de l'iPhone (sans Internet, copie au navigateur), deux cartes SIM | TODO-5.111, TODO-5.113, TODO-10.13, TODO-10.14, TODO-10.15 | LOT-58 | [~] `[~]` : 5.111, 5.113, 10.13, 10.14 (constat sur téléphone), 10.15 (étude faite, RG-IOS-12 écrite ; essai sur un iPhone à deux lignes) ; application 0.6.44 |
+| LOT-67 | Sécurité, priorité haute (note de sécurité du 2026-12-18, privée) : lecture des fichiers GRIB2, rattachement d'une identité Google ou Apple, fusion de comptes, reprise d'un téléphone | TODO-4.71, TODO-4.72, TODO-4.73, TODO-4.74, TODO-5.119 | aucun ; TODO-4.71 avant tout le reste | [ ] |
+| LOT-68 | Sécurité, suite (même note) : décisions, fichiers météo, e-mails, connexion, push du Web, achats, secrets, déploiement, application Android, durcissements | TODO-1.42, TODO-3.37, TODO-3.38, TODO-4.75, TODO-4.76, TODO-4.77, TODO-4.78, TODO-4.79, TODO-4.80, TODO-4.81, TODO-4.82, TODO-4.83, TODO-5.120 | LOT-67 ; TODO-1.42 pour TODO-4.75, TODO-4.76, TODO-4.80, TODO-4.82 et TODO-5.120 | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -86,6 +88,15 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 Pour chaque action : critères d'acceptation communs — choix de l'utilisateur tracé en `D-nn`, règle écrite dans les règles métier, question retirée des questions ouvertes.
 
 Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-done.md).
+
+- [ ] **TODO-1.42**: Décisions de sécurité et de confidentialité (note de sécurité du 2026-12-18, privée, constats NL-05, NL-06, NL-11, NL-12, NL-13, NL-14, NL-15). Dépend de : aucune.
+  - Critères d'acceptation : chaque point tranché par l'utilisateur et tracé en `D-nn` ; règles touchées réécrites.
+  - Lien public : réglage « Lien public pour mes nouvelles navigations » décoché par défaut, et durée après la fin raccourcie ? ([D-233](../07-decisions.md#d-233), [RG-PAR-15](../02-regles-metier.md#rg-par-15)) Proposition non validée : décoché, un mois.
+  - Liste des amis d'une navigation : noms seuls pour un ami, sans l'e-mail ni le téléphone des autres amis ? ([RG-PAR-08](../02-regles-metier.md#rg-par-08)) Proposition non validée : oui.
+  - Jetons de l'application Android gardés dans le Keystore et exclus de la sauvegarde Google ? ([RG-CPT-12](../02-regles-metier.md#rg-cpt-12), [D-116](../07-decisions.md#d-116)) Proposition non validée : oui, comme le trousseau de l'iPhone.
+  - Sauvegardes de la base chiffrées ? ([D-352](../07-decisions.md#d-352), [RG-DON-02](../02-regles-metier.md#rg-don-02)) Proposition non validée : oui, clé gardée hors de la machine sauvegardée.
+  - Quotas : fichiers météo par bateau (nombre, place, durée de garde ; [D-385](../07-decisions.md#d-385), [RG-NAV-61](../02-regles-metier.md#rg-nav-61)) et e-mails d'invitation par compte et par jour, pour tous les comptes. Proposition non validée : 10 fichiers et 300 Mo par bateau, purge 7 jours après la fin de la prévision ; 50 e-mails par jour, une invitation par destinataire et par semaine.
+  - Sites météo ajoutés par un utilisateur : relus par un administrateur avant d'entrer dans la liste commune ? Proposition non validée : oui.
 
 
 ## 2. Études techniques
@@ -167,6 +178,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : une étude donne les différences entre l'Application web, l'application iPhone et l'application Android, chacune sous un numéro `DIF-nn` ; les écarts entre documents trouvés en la préparant sont corrigés ; le code suit les règles corrigées.
   - Fait (2026-12-17, [D-410](../07-decisions.md#d-410)) : étude [`differences-web-iphone-android.md`](../etudes/differences-web-iphone-android.md) (77 différences, `DIF-01` à `DIF-77`) ; libellé « Position » et « Vitesse & cap », menu de l'Application web, fréquence des positions du Web, photo et note vocale du Web, assistance, ajouts après la navigation, fichiers météo et case « SMS » du Web corrigés dans les règles, le cahier des charges, le glossaire, le parcours, l'architecture, les scénarios, les études et le `README` du serveur ; `minSdk` d'Android fixé à 26 ([RG-AND-01](../02-regles-metier.md#rg-and-01), application 0.6.40) ; « Supprimer mon compte » proposé à un compte par défaut sur l'Application web ([RG-CPT-14](../02-regles-metier.md#rg-cpt-14), serveur 0.2.145, essai `TestRenduSuppressionCompteParDefaut`).
   - Reste : `flutter analyze` et `flutter test` n'ont pas été lancés (Flutter absent de la session), ni les essais du serveur qui demandent PostgreSQL (`NAUTILINK_BASE_TEST`) ; à constater : l'APK 0.6.40 s'installe sur Android 8.0 (API 26) ; cinq points ouverts (étude, § 5.2) à poser comme questions si l'utilisateur veut les trancher.
+- [ ] **TODO-3.37**: Configuration du Pi retirée, le Pi n'étant plus utilisé (note de sécurité du 2026-12-18, privée, constat NL-08). Dépend de : aucune.
+  - Critères d'acceptation : `server/Caddyfile.oracle` sans le bloc du relais (`https://{$NAUTILINK_IP_RELAIS}`), sans `default_sni` et sans renvoi vers le Pi ; bloc de l'ancien nom gardé tant que d'anciennes applications et l'onglet « Versions » de NautiLink-techDoc (`pages/js/versions.js`) l'appellent ; `server/compose.yaml`, `server/compose.relais.yaml` et `server/Caddyfile.relais` supprimés ou rangés à part ; `CLAUDE.md`, `README.md`, `README.en.md` et `docs/08-architecture.md` à jour ; décision tracée en `D-nn` (suite de [D-362](../07-decisions.md#d-362) et [D-363](../07-decisions.md#d-363)).
+- [ ] **TODO-3.38**: Durcissement du déploiement et de l'intégration continue (note de sécurité du 2026-12-18, privée, constat NL-15). Dépend de : aucune.
+  - Critères d'acceptation : en-tête `Strict-Transport-Security` posé par Caddy ; plus de valeur par défaut pour le mot de passe de la base ni pour le jeton de la mise à jour automatique dans `server/compose.oracle.yaml` (démarrage refusé sans elles) ; actions des workflows épinglées par commit ; `govulncheck` lancé par `.github/workflows/webSite.yml` ; mise à jour automatique de l'image `:latest` ([D-292](../07-decisions.md#d-292)) rediscutée avec l'utilisateur.
 
 ## 4. Étape 1 — Serveur
 
@@ -343,6 +358,33 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-4.70**: Nombre de dalles demandées aux serveurs d'OpenStreetMap et d'OpenSeaMap limité ([D-424](../07-decisions.md#d-424), [RG-NAV-29](../02-regles-metier.md#rg-nav-29)) : cache en base, demandes conditionnelles, un seul téléchargement par dalle, plafond par minute et par jour, pause après un refus.
   - Critères d'acceptation : essais Go (demande conditionnelle et 304, plafond, pause sur 429, téléchargement unique, fraîcheur, cache en mémoire borné) ; migration 63 passée sur la base de production ; PDF regardé deux fois de suite sur la machine Oracle, le second sans téléchargement (journal) ; aucun refus d'OpenStreetMap dans le journal après un banc d'essai NAV_TYPE1.
   - Fait (2026-12-18), serveur 0.2.158 : `server/dalles.go` (`cacheDallesBase`, `cacheDallesMemoire`, `autoriser`, `suspendre`, `fraicheurDalle`), migration 63 `dalles_carte`, tâche horaire `purgerDalles`, `Referrer-Policy: strict-origin-when-cross-origin` ; essais Go passés sans PostgreSQL (`TestDalleConditionnelle`, `TestPlafondDalles`, `TestPauseDalles`, `TestUnSeulTelechargement`, `TestFraicheurDalle`, `TestCacheMemoireBorne`). Reste : essai avec PostgreSQL (`cacheDallesBase`), déploiement et constat sur la machine Oracle.
+- [ ] **TODO-4.71**: **Priorité absolue.** Lecture des fichiers GRIB2 bornée (`server/grib2.go`, note de sécurité du 2026-12-18, privée, constat NL-01). Dépend de : aucune.
+  - Critères d'acceptation : taille de la grille plafonnée, multiplication contrôlée ; nombre de valeurs de la section 5 égal au nombre de points de la grille ou du masque ; section 7 assez longue pour ce nombre ; au plus 32 bits par valeur ; tous ces contrôles avant toute allocation ; essais Go avec des fichiers mal formés, refusés sans allocation importante ; essai de fuzzing de `lireGRIB2Filtre` lancé 10 minutes sans plantage ; `gofmt -l .` vide, `go vet ./...` et `go test ./...` sans erreur ; serveur déployé.
+  - Mesure d'attente possible, en attendant le correctif : import des fichiers météo suspendu.
+- [ ] **TODO-4.72**: Rattachement d'une identité Google ou Apple à un compte trouvé par son adresse ([RG-CPT-02](../02-regles-metier.md#rg-cpt-02), `rattacherIdentite` et `connexionExterneVerifiee` de `server/comptes.go`, note de sécurité du 2026-12-18, privée, constat NL-02). Dépend de : aucune.
+  - Critères d'acceptation : compte dont l'adresse n'est pas confirmée : mot de passe effacé et sessions fermées avant le rattachement (ou nouveau compte) ; jamais de rattachement par l'adresse à un compte par défaut ; essais Go de ces deux cas ; comportement tracé en `D-nn` et dans [RG-CPT-02](../02-regles-metier.md#rg-cpt-02).
+- [ ] **TODO-4.73**: Fusion d'un compte par défaut ([RG-CPT-24](../02-regles-metier.md#rg-cpt-24), `fusionner` et `choisirFusion` de `server/comptes_par_defaut.go`, note de sécurité du 2026-12-18, privée, constat NL-03). Dépend de : aucune.
+  - Critères d'acceptation : les accès donnés par le compte par défaut et ses téléphones ne passent pas au compte qui accepte ; la page « Réunir vos comptes » montre ce qui sera repris (bateaux, navigations, amis) ; lien consommé en une seule requête ; essais Go ; comportement tracé en `D-nn` et dans [RG-CPT-24](../02-regles-metier.md#rg-cpt-24).
+- [ ] **TODO-4.74**: Téléphone associé à un bateau (note de sécurité du 2026-12-18, privée, constat NL-04). Dépend de : TODO-5.119 pour la preuve de possession.
+  - Critères d'acceptation : `appareilAssocieId` absent de la fiche du bateau envoyée à un ami (`detailler`, `server/navigations.go`) ; reprise d'un téléphone par un autre compte (`reprendreAppareil`, `server/bateaux.go`) seulement avec le secret tiré par ce téléphone à son premier enregistrement ; anciennes applications sans secret traitées comme décidé avec l'utilisateur ; `openapi.yaml` à jour ; essais Go.
+- [ ] **TODO-4.75**: Import des fichiers météo (note de sécurité du 2026-12-18, privée, constat NL-05). Dépend de : TODO-4.71, TODO-1.42 (quotas).
+  - Critères d'acceptation : un seul import à la fois ; quota par bateau et purge comme décidé ; trois envois simultanés de 80 Mo tenus dans les 256 Mo du conteneur ; essais Go.
+- [ ] **TODO-4.76**: Limites d'envoi des e-mails pour tous les comptes (note de sécurité du 2026-12-18, privée, constat NL-06). Dépend de : TODO-1.42 (quotas).
+  - Critères d'acceptation : quota journalier par compte ; une invitation au plus par destinataire et par semaine, renvois compris (`renvoyerInvitation`, `server/contacts.go`) ; vrai désabonnement par lien signé, avec une liste d'adresses bloquées respectée par tous les envois sauf les SOS ; essais Go.
+- [ ] **TODO-4.77**: Protection de la connexion (note de sécurité du 2026-12-18, privée, constat NL-07). Dépend de : aucune.
+  - Critères d'acceptation : blocage progressif par compte (durée doublée à chaque série d'échecs, sur 24 heures) ; mots de passe courants refusés à la création et au changement ; connexion par nom limitée en nombre de comptes essayés ; essais Go.
+- [ ] **TODO-4.78**: Abonnements Web Push limités aux services de push connus (`server/webpush.go`, note de sécurité du 2026-12-18, privée, constat NL-09). Dépend de : aucune.
+  - Critères d'acceptation : adresse d'abonnement hors des services de Google, Mozilla, Apple et Microsoft refusée ; essais Go.
+- [ ] **TODO-4.79**: Un achat n'ouvre qu'un abonnement (`ouvrirAbonnement`, `server/achats.go`, note de sécurité du 2026-12-18, privée, constat NL-10). Dépend de : aucune.
+  - Critères d'acceptation : index unique sur la référence d'achat non vide (nouvelle migration), conflit rendu comme « achat déjà utilisé » ; essai Go de deux demandes simultanées.
+- [ ] **TODO-4.80**: Liste des amis d'une navigation vue par un ami ([RG-PAR-08](../02-regles-metier.md#rg-par-08), `amisQuiSuivent`, `server/navigations.go`, note de sécurité du 2026-12-18, privée, constat NL-11). Dépend de : TODO-1.42.
+  - Critères d'acceptation : réponse conforme à la décision ; `openapi.yaml`, Application web et applications mobiles à jour ; essais Go.
+- [ ] **TODO-4.81**: Jetons et secrets gardés en base (note de sécurité du 2026-12-18, privée, constat NL-12). Dépend de : aucune.
+  - Critères d'acceptation : jetons d'invitation et de lien public gardés hachés (migration, liens existants toujours valables) ; mot de passe SMTP, clé Octopush et identifiant Météo-France des réglages chiffrés avec une clé fournie par l'environnement ; essais Go.
+- [ ] **TODO-4.82**: Lien public d'une navigation par défaut ([RG-PAR-15](../02-regles-metier.md#rg-par-15), note de sécurité du 2026-12-18, privée, constat NL-14). Dépend de : TODO-1.42.
+  - Critères d'acceptation : réglage par défaut et durée conformes à la décision ; navigations existantes traitées comme décidé ; essais Go.
+- [ ] **TODO-4.83**: Durcissements du serveur (note de sécurité du 2026-12-18, privée, constat NL-15). Dépend de : aucune.
+  - Critères d'acceptation : `/api/sante` sans l'état de la base pour le public (version, build et commit gardés pour l'onglet « Versions » de la documentation technique) ; jeton des accusés Octopush comparé en temps constant ; démarrage refusé sans `NAUTILINK_ADRESSE_PUBLIQUE` ; essais Go.
 ## 5. Étape 2 — Android
 
 - [~] **TODO-4.50**: Demande du 2026-12-16 (conversation, [D-366](../07-decisions.md#d-366)) : « les email de fin doivent partir avec les mêmes règles que les email de début ».
@@ -746,6 +788,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-5.118**: Petite carte d'une navigation sans boutons ni légende, plein écran au toucher avec boutons, légende et « Retour » (demande du 2026-12-18, [D-422](../07-decisions.md#d-422), [RG-NAV-66](../02-regles-metier.md#rg-nav-66)) ;
   - Critères d'acceptation : dans « Log de nav », la carte n'est plus recouverte ; en plein écran, « Couverture » et « Ma position » marchent ; `flutter analyze` et `flutter test` sans erreur ;
   - Fait (2026-12-18, application 0.6.49) : `CarteSuivi(reduite: true)` (`lib/screens/suivi_reel.dart`), aux trois petites cartes ; essai dans `test/couverture_carte_test.dart`. Reste à constater sur un téléphone.
+- [ ] **TODO-5.119**: Secret du téléphone (note de sécurité du 2026-12-18, privée, constat NL-04) : tiré au premier lancement, gardé dans le Keystore ou le trousseau, envoyé à l'enregistrement du téléphone (`PUT /v1/appareils/{id}`). Dépend de : aucune.
+  - Critères d'acceptation : secret envoyé par l'iPhone et Android ; jamais affiché ni journalisé ; `flutter analyze` et `flutter test` sans erreur.
+- [ ] **TODO-5.120**: Jetons de session sur Android ([RG-CPT-12](../02-regles-metier.md#rg-cpt-12), `app/lib/reel/stockage_session.dart`, note de sécurité du 2026-12-18, privée, constat NL-13). Dépend de : TODO-1.42.
+  - Critères d'acceptation : stockage conforme à la décision ; préférences exclues de la sauvegarde Google (`dataExtractionRules`) ; session reprise après mise à jour de l'application ; `flutter analyze` et `flutter test` sans erreur.
 
 ## 6. Étape 3 — Application web
 
