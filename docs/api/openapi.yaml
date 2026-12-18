@@ -2854,7 +2854,7 @@ components:
         bateauId: {type: string, format: uuid}
         navigationId: {type: [string, 'null'], format: uuid, description: Absent pour un SOS depuis l'accueil (RG-SOS-15).}
         appareilId: {type: string, format: uuid}
-        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) ; sans déclaration 2 minutes après, le serveur envoie le SOS aux numéros non déclarés. Sans appareilId (Application web), le serveur envoie sans attendre (RG-SMS-12, D-313).'}
+        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) . Pour un navigateur abonné, le serveur envoie le SOS sans attendre à tous les amis qui ont un numéro, déclarés compris, et en copie au navigateur (RG-SMS-11, RG-SMS-12, D-411).'}
         heureDeclenchement:
           type: string
           format: date-time

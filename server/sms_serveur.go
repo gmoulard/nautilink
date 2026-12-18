@@ -21,10 +21,9 @@ import (
 // d'Octopush (D-313, docs/etudes/sms-serveur.md), seulement quand le
 // téléphone ne l'a pas fait :
 //
-//   - SOS : à tous les amis qui ont un numéro (RG-SOS-05), 2 minutes après
-//     la réception de l'alerte, pour chaque numéro que le téléphone n'a pas
-//     déclaré envoyé (PUT /v1/alertes-sos/{id}/sms) ; sans attendre pour un
-//     SOS de l'Application web ; hors plafond ;
+//   - SOS : sans attendre, à tous les amis qui ont un numéro (RG-SOS-05),
+//     même quand le téléphone l'a déjà envoyé ou déclaré, et en copie au
+//     navigateur s'il a un numéro (D-411) ; hors plafond ;
 //   - début et fin : aux amis cochés « SMS » selon les réglages de
 //     RG-SMS-02, 10 minutes après la réception du début ou de la fin, pour
 //     chaque numéro que le téléphone n'a pas déclaré (PUT
@@ -35,14 +34,13 @@ import (
 //
 // Seulement avec un abonnement actif (RG-ECO-15, D-367). Une ancienne
 // application, qui ne déclare rien (declareSms faux), ne
-// reçoit aucun SMS du serveur : sans cela, ses amis en recevraient deux.
+// reçoit aucun SMS du serveur, hors SOS et alerte de retard : sans cela, ses amis en recevraient deux.
 // Plafond de 20 SMS du serveur par navigation, SOS non compté. Un ami qui a
 // refusé les SMS dans son profil (« Recevoir les SMS », RG-SMS-01) ne reçoit
 // ni le début ni la fin ; le SOS, l'alerte de retard et sa fin lui parviennent
 // toujours (D-347).
 
 const (
-	delaiSmsSos       = 2 * time.Minute
 	delaiSmsNav       = 10 * time.Minute
 	plafondSmsServeur = 20 // par navigation, SOS non compté (D-313)
 	essaisSmsServeur  = 3  // nouvel essai à la minute suivante
@@ -158,17 +156,11 @@ func (a *app) smsDuServeur(ctx context.Context) error {
 	return a.envoyerFileSms(ctx)
 }
 
-// smsSosNonEnvoyes : alertes SOS dont le délai est passé.
+// smsSosNonEnvoyes : alertes SOS pas encore traitées, sans attendre (D-411).
 func (a *app) smsSosNonEnvoyes(ctx context.Context) error {
 	t := a.maintenant()
-	// Ancienne application : rien (elle ne déclare pas ses SMS).
-	if _, err := a.b.pool.Exec(ctx, `UPDATE alertes_sos SET sms_serveur_traite_le = $1
-		WHERE sms_serveur_traite_le IS NULL AND NOT declare_sms AND appareil_id IS NOT NULL`, t); err != nil {
-		return err
-	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT id::text, navigateur_id::text FROM alertes_sos
-		WHERE sms_serveur_traite_le IS NULL AND (appareil_id IS NULL OR recue_le + make_interval(secs => $2) <= $1)`,
-		t, delaiSmsSos.Seconds())
+		WHERE sms_serveur_traite_le IS NULL`)
 	if err != nil {
 		return err
 	}
@@ -200,29 +192,23 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 	if err != nil {
 		return err
 	}
-	declares := map[string]bool{}
-	lignes, err := a.b.pool.Query(ctx, `SELECT telephone FROM statuts_sms WHERE alerte_id = $1 AND rang = 1
-		AND statut IN `+smsDeclareEnvoye, id)
-	if err != nil {
-		return err
-	}
-	tels, err := pgx.CollectRows(lignes, pgx.RowTo[string])
-	if err != nil {
-		return err
-	}
-	for _, x := range tels {
-		declares[telephoneComparable(x)] = true
-	}
+	// Tous les amis qui ont un numéro, même ceux que le téléphone a déclarés
+	// (D-411), puis la copie au navigateur (RG-SMS-08).
 	dests, err := a.amisAvecTelephone(ctx, navigateur, false, nil)
 	if err != nil {
 		return err
 	}
-	var reste []destinataireSms
-	for _, x := range dests {
-		if !declares[x.telephone] {
-			reste = append(reste, x)
+	var nom, tel string
+	if err := a.b.pool.QueryRow(ctx, "SELECT nom, coalesce(telephone, '') FROM utilisateurs WHERE id = $1", navigateur).Scan(&nom, &tel); err != nil {
+		return err
+	}
+	if tel != "" {
+		tel = telephoneComparable(tel)
+		if !slices.ContainsFunc(dests, func(x destinataireSms) bool { return x.telephone == tel }) {
+			dests = append(dests, destinataireSms{nom: nom, telephone: tel})
 		}
 	}
+	reste := dests
 	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d), reste)
 }
 
