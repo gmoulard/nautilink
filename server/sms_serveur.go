@@ -26,9 +26,12 @@ import (
 //     navigateur s'il a un numéro (D-411) ; hors plafond ;
 //   - début et fin : aux amis cochés « SMS » selon les réglages de
 //     RG-SMS-02, 10 minutes après la réception du début ou de la fin, pour
-//     chaque numéro que le téléphone n'a pas déclaré (PUT
+//     chaque numéro que le téléphone ou la page n'a pas déclaré (PUT
 //     /v1/navigations/{id}/sms) ; sans attendre pour une navigation de
-//     l'Application web ;
+//     l'Application web dont la page n'ouvre pas de SMS (ordinateur) ;
+//   - position envoyée à la main, note, photo, note vocale, incident ou
+//     avarie (D-411) : comme le début et la fin, selon les préférences par
+//     type (RG-SMS-02), déclaration par événement ;
 //   - alerte de retard (RG-NOT-09) : le téléphone ne l'envoie jamais ; à
 //     tous les amis qui ont un numéro, avec l'e-mail.
 //
@@ -153,6 +156,9 @@ func (a *app) smsDuServeur(ctx context.Context) error {
 	if err := a.smsNavNonEnvoyes(ctx, "fin"); err != nil {
 		return err
 	}
+	if err := a.smsEvenementsNonEnvoyes(ctx); err != nil {
+		return err
+	}
 	return a.envoyerFileSms(ctx)
 }
 
@@ -192,15 +198,40 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 	if err != nil {
 		return err
 	}
-	// Tous les amis qui ont un numéro, même ceux que le téléphone a déclarés
-	// (D-411), puis la copie au navigateur (RG-SMS-08).
-	dests, err := a.amisAvecTelephone(ctx, navigateur, false, nil)
+	reste, err := a.destinatairesSmsSos(ctx, navigateur)
 	if err != nil {
 		return err
 	}
+	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d), reste)
+}
+
+// smsPositionSos : SMS « Position du SOS » du serveur (D-411), mêmes
+// destinataires que le SMS SOS, mis en file pour la minute suivante.
+func (a *app) smsPositionSos(ctx context.Context, id, navigateur string) error {
+	if !a.sosEmailPermis(ctx, navigateur, id) {
+		return nil
+	}
+	d, _, err := a.donneesEtDestinatairesSos(ctx, id)
+	if err != nil || d.al.Position == nil {
+		return err
+	}
+	dests, err := a.destinatairesSmsSos(ctx, navigateur)
+	if err != nil {
+		return err
+	}
+	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos-position:"+id, texteSmsPositionSos(d), dests)
+}
+
+// destinatairesSmsSos : tous les amis qui ont un numéro, même ceux que le
+// téléphone a déclarés (D-411), puis la copie au navigateur (RG-SMS-08).
+func (a *app) destinatairesSmsSos(ctx context.Context, navigateur string) ([]destinataireSms, error) {
+	dests, err := a.amisAvecTelephone(ctx, navigateur, false, nil)
+	if err != nil {
+		return nil, err
+	}
 	var nom, tel string
 	if err := a.b.pool.QueryRow(ctx, "SELECT nom, coalesce(telephone, '') FROM utilisateurs WHERE id = $1", navigateur).Scan(&nom, &tel); err != nil {
-		return err
+		return nil, err
 	}
 	if tel != "" {
 		tel = telephoneComparable(tel)
@@ -208,8 +239,19 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 			dests = append(dests, destinataireSms{nom: nom, telephone: tel})
 		}
 	}
-	reste := dests
-	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d), reste)
+	return dests, nil
+}
+
+// texteSmsPositionSos : « SOS <bateau> : position GPS à <heure> : <lien> »,
+// ou « position … (position choisie sur la carte) » sur l'Application web.
+func texteSmsPositionSos(d donneesSos) string {
+	l, p := d.lng, d.al.Position
+	quoi := enLangue(l, " : position GPS ", ": GPS position ", ": posición GPS ", ": posizione GPS ", ": GPS-Position ")
+	if p.ChoisieSurCarte {
+		quoi = enLangue(l, " : position ", ": position ", ": posición ", ": posizione ", ": Position ")
+	}
+	return "SOS " + d.bateau.Nom + quoi + coordonneesDans(l, *p) + enLangue(l, " à ", " at ", " a las ", " alle ", " um ") +
+		heureEnvoyee(p.HeureAcquisition, d.decalage, true) + suffixeChoisie(l, p.ChoisieSurCarte) + " : " + lienCarteSms(p.Latitude, p.Longitude)
 }
 
 // smsNavNonEnvoyes : début ou fin des navigations dont le délai est passé.
@@ -225,7 +267,7 @@ func (a *app) smsNavNonEnvoyes(ctx context.Context, typ string) error {
 		return err
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT id::text FROM navigations WHERE `+colonne+` IS NULL AND `+condition+`
-		AND (appareil_id IS NULL OR `+recu+` + make_interval(secs => $2) <= $1)`, t, delaiSmsNav.Seconds())
+		AND ((appareil_id IS NULL AND NOT declare_sms) OR `+recu+` + make_interval(secs => $2) <= $1)`, t, delaiSmsNav.Seconds())
 	if err != nil {
 		return err
 	}
@@ -261,14 +303,73 @@ func (a *app) smsPrevu(ctx context.Context, n navLigne, typ string) (bool, error
 	if p.SmsActifs != nil && !*p.SmsActifs {
 		return false, nil
 	}
-	v := p.SmsParType.Debut
-	if typ == "fin" {
-		v = p.SmsParType.Fin
+	t := p.SmsParType
+	switch typ {
+	case "fin":
+		return t.Fin == nil || *t.Fin, nil
+	case "position_manuelle": // désactivés par défaut (D-304)
+		return t.PositionsManuelles != nil && *t.PositionsManuelles, nil
+	case "note":
+		return t.Notes != nil && *t.Notes, nil
+	case "photo":
+		return t.Photos != nil && *t.Photos, nil
+	case "note_vocale":
+		return t.NotesVocales != nil && *t.NotesVocales, nil
+	case "incident":
+		return t.Incidents == nil || *t.Incidents, nil
 	}
-	return v == nil || *v, nil
+	return t.Debut == nil || *t.Debut, nil
+}
+
+// typesSmsEvenement : événements du journal qui donnent un SMS ordinaire,
+// en plus du début et de la fin (RG-SMS-02, RG-SMS-11).
+var typesSmsEvenement = []string{"position_manuelle", "note", "photo", "note_vocale", "incident"}
+
+// smsEvenementsNonEnvoyes : événements dont le délai est passé (10 minutes
+// après la réception, sans attendre pour une page qui n'ouvre pas de SMS) ;
+// rien pour une ancienne application qui ne déclare pas ses SMS.
+func (a *app) smsEvenementsNonEnvoyes(ctx context.Context) error {
+	t := a.maintenant()
+	if _, err := a.b.pool.Exec(ctx, `UPDATE evenements e SET sms_traite_le = $1 FROM navigations n
+		WHERE n.id = e.navigation_id AND e.sms_traite_le IS NULL AND e.type = ANY($2)
+		AND (e.supprime_le IS NOT NULL OR (NOT n.declare_sms AND n.appareil_id IS NOT NULL))`, t, typesSmsEvenement); err != nil {
+		return err
+	}
+	lignes, err := a.b.pool.Query(ctx, `SELECT e.id::text, e.navigation_id::text, e.type FROM evenements e JOIN navigations n ON n.id = e.navigation_id
+		WHERE e.sms_traite_le IS NULL AND e.type = ANY($2)
+		AND ((n.appareil_id IS NULL AND NOT n.declare_sms) OR e.recu_le + make_interval(secs => $3) <= $1)
+		ORDER BY e.recu_le`, t, typesSmsEvenement, delaiSmsNav.Seconds())
+	if err != nil {
+		return err
+	}
+	type ev struct{ id, navigation, typ string }
+	l, err := pgx.CollectRows(lignes, func(r pgx.CollectableRow) (ev, error) {
+		var x ev
+		err := r.Scan(&x.id, &x.navigation, &x.typ)
+		return x, err
+	})
+	if err != nil {
+		return err
+	}
+	for _, x := range l {
+		if _, err := a.b.pool.Exec(ctx, "UPDATE evenements SET sms_traite_le = $2 WHERE id = $1", x.id, t); err != nil {
+			return err
+		}
+		if err := a.smsOrdinaire(ctx, x.navigation, x.typ, x.id); err != nil {
+			log.Printf("navigation %s : SMS du serveur (%s) : %v", x.navigation, x.typ, err)
+		}
+	}
+	return nil
 }
 
 func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
+	return a.smsOrdinaire(ctx, id, typ, "")
+}
+
+// smsOrdinaire : SMS ordinaire de la navigation [id] (début, fin, ou
+// événement [evenement] du journal) aux amis cochés « SMS » dont le numéro
+// n'a pas été déclaré.
+func (a *app) smsOrdinaire(ctx context.Context, id, typ, evenement string) error {
 	n, err := a.navigation(ctx, a.b.pool, id)
 	if err != nil {
 		return err
@@ -292,7 +393,7 @@ func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
 		return err
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT telephone FROM sms_declares WHERE navigation_id = $1 AND type = $2
-		AND statut IN `+smsDeclareEnvoye, id, typ)
+		AND evenement_id = $3 AND statut IN `+smsDeclareEnvoye, id, typ, evenement)
 	if err != nil {
 		return err
 	}
@@ -313,11 +414,18 @@ func (a *app) smsNavigation(ctx context.Context, id, typ string) error {
 	if len(reste) == 0 {
 		return nil
 	}
-	texte, err := a.texteSmsNavigation(ctx, n, typ)
+	cle := typ + ":" + n.id
+	var texte string
+	if evenement == "" {
+		texte, err = a.texteSmsNavigation(ctx, n, typ)
+	} else {
+		cle = typ + ":" + evenement
+		texte, err = a.texteSmsEvenement(ctx, n, typ, evenement)
+	}
 	if err != nil {
 		return err
 	}
-	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, typ+":"+n.id, texte, reste)
+	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, cle, texte, reste)
 }
 
 // cleSmsRetard : clé des SMS d'une alerte de retard ; la réception de la
@@ -451,6 +559,60 @@ func (a *app) texteSmsNavigation(ctx context.Context, n navLigne, typ string) (s
 			lien = a.cfg.AdressePublique + "/navigations/" + n.id
 		}
 		l = append(l, enLangue(lng, "Suivre la navigation : ", "Follow the voyage: ")+lien)
+	}
+	return strings.Join(l, "\n"), nil
+}
+
+// texteSmsEvenement : SMS d'une position envoyée à la main, d'une note,
+// d'une photo, d'une note vocale ou d'un incident, comme celui du téléphone
+// (RG-SMS-04 à RG-SMS-06, RG-SMS-09, RG-JRN-11) : en-tête, position ou
+// « GPS NON DISPONIBLE » pour une position, note, lien de l'événement.
+func (a *app) texteSmsEvenement(ctx context.Context, n navLigne, typ, evenement string) (string, error) {
+	var lng string
+	if err := a.b.pool.QueryRow(ctx, "SELECT langue FROM utilisateurs WHERE id = $1", n.navigateur).Scan(&lng); err != nil {
+		return "", err
+	}
+	nomBateau, err := a.nomBateau(ctx, n.bateau)
+	if err != nil {
+		return "", err
+	}
+	var heure time.Time
+	var lat, lon *float64
+	var note *string
+	if err := a.b.pool.QueryRow(ctx, `SELECT heure_acquisition, latitude, longitude, texte FROM evenements WHERE id = $1`, evenement).
+		Scan(&heure, &lat, &lon, &note); err != nil {
+		return "", err
+	}
+	quoi := map[string]string{
+		"position_manuelle": enLangue(lng, "position", "position", "posición", "posizione", "Position"),
+		"note":              enLangue(lng, "note", "note", "nota", "nota", "Notiz"),
+		"photo":             enLangue(lng, "photo", "photo", "foto", "foto", "Foto"),
+		"note_vocale":       enLangue(lng, "note vocale", "voice note", "nota de voz", "nota vocale", "Sprachnotiz"),
+		"incident":          enLangue(lng, "incident - avarie", "incident - damage", "incidente - avería", "incidente - avaria", "Vorfall - Schaden"),
+	}[typ]
+	l := []string{"NautiLink " + nomBateau + " — " + quoi + enLangue(lng, " à ", " at ", " a las ", " alle ", " um ") + heureEnvoyee(heure, n.decalage, false) + "."}
+	if typ == "position_manuelle" {
+		if lat == nil || lon == nil {
+			l = append(l, enLangue(lng, "GPS NON DISPONIBLE", "GPS UNAVAILABLE"))
+		} else {
+			l = append(l, enLangue(lng, "Position ", "Position ")+coordonneesDans(lng, positionJSON{Latitude: *lat, Longitude: *lon})+" : "+lienCarteSms(*lat, *lon))
+		}
+	}
+	if note != nil && strings.TrimSpace(*note) != "" {
+		l = append(l, enLangue(lng, "Note : ", "Note: ", "Nota: ", "Nota: ", "Notiz: ")+strings.TrimSpace(*note))
+	}
+	lien := a.lienPublicValable(n)
+	if lien == "" {
+		lien = a.cfg.AdressePublique + "/navigations/" + n.id
+	}
+	lien += "#evenement-" + evenement
+	switch typ {
+	case "photo":
+		l = append(l, enLangue(lng, "Photo : ", "Photo: ", "Foto: ", "Foto: ", "Foto: ")+lien)
+	case "note_vocale":
+		l = append(l, enLangue(lng, "Note vocale : ", "Voice note: ", "Nota de voz: ", "Nota vocale: ", "Sprachnotiz: ")+lien)
+	case "incident":
+		l = append(l, enLangue(lng, "Détails : ", "Details: ", "Detalles: ", "Dettagli: ", "Details: ")+lien)
 	}
 	return strings.Join(l, "\n"), nil
 }
@@ -672,6 +834,9 @@ type smsDeclareJSON struct {
 	Type      string `json:"type"`
 	Telephone string `json:"telephone"`
 	Statut    string `json:"statut"`
+	// EvenementID : événement du journal d'un SMS de position, note,
+	// photo, note vocale ou incident (D-411) ; absent pour le début et la fin.
+	EvenementID string `json:"evenementId,omitempty"`
 }
 
 // declarerSmsNavigation : PUT /v1/navigations/{id}/sms (RG-SMS-12) : SMS
@@ -692,14 +857,16 @@ func (a *app) declarerSmsNavigation(ctx context.Context, utilisateur, id string,
 		return errIntrouvable()
 	}
 	for _, s := range l {
-		if (s.Type != "debut" && s.Type != "fin") || strings.TrimSpace(s.Telephone) == "" || !slices.Contains(statutsSmsPermis, s.Statut) {
-			return errInvalide("SMS invalide : type debut ou fin, téléphone, statut en_attente, accepte_pour_envoi, livraison_confirmee ou echec.")
+		evenement := s.Type != "debut" && s.Type != "fin"
+		if (evenement && (!slices.Contains(typesSmsEvenement, s.Type) || !estUUID(s.EvenementID))) || (!evenement && s.EvenementID != "") ||
+			strings.TrimSpace(s.Telephone) == "" || !slices.Contains(statutsSmsPermis, s.Statut) {
+			return errInvalide("SMS invalide : type debut, fin, position_manuelle, note, photo, note_vocale ou incident (avec evenementId), téléphone, statut en_attente, accepte_pour_envoi, livraison_confirmee ou echec.")
 		}
 	}
 	for _, s := range l {
-		if _, err := a.b.pool.Exec(ctx, `INSERT INTO sms_declares (navigation_id, type, telephone, statut)
-			VALUES ($1, $2, $3, $4) ON CONFLICT (navigation_id, type, telephone) DO UPDATE SET statut = EXCLUDED.statut,
-			mis_a_jour_le = now()`, id, s.Type, telephoneComparable(s.Telephone), s.Statut); err != nil {
+		if _, err := a.b.pool.Exec(ctx, `INSERT INTO sms_declares (navigation_id, type, evenement_id, telephone, statut)
+			VALUES ($1, $2, $3, $4, $5) ON CONFLICT (navigation_id, type, evenement_id, telephone) DO UPDATE SET statut = EXCLUDED.statut,
+			mis_a_jour_le = now()`, id, s.Type, s.EvenementID, telephoneComparable(s.Telephone), s.Statut); err != nil {
 			return err
 		}
 	}
@@ -804,6 +971,16 @@ func libelleTypeSms(l, typ string) string {
 		return enLangue(l, "Début", "Start")
 	case "fin":
 		return enLangue(l, "Fin", "End")
+	case "position_manuelle":
+		return enLangue(l, "Position", "Position", "Posición", "Posizione", "Position")
+	case "note":
+		return enLangue(l, "Note", "Note", "Nota", "Nota", "Notiz")
+	case "photo":
+		return enLangue(l, "Photo", "Photo", "Foto", "Foto", "Foto")
+	case "note_vocale":
+		return enLangue(l, "Note vocale", "Voice note", "Nota de voz", "Nota vocale", "Sprachnotiz")
+	case "incident":
+		return enLangue(l, "Incident - avarie", "Incident - damage", "Incidente - avería", "Incidente - avaria", "Vorfall - Schaden")
 	}
 	return typ
 }
