@@ -349,12 +349,14 @@
 {{end}}{{end}}
 
 {{/* Dernier vent reçu, dans le chronomètre (RG-NAV-56, TODO-6.70). */}}
-{{define "chrono-vent"}}{{.DernierVent}}{{end}}
+{{define "chrono-vent"}}{{template "vent-lignes" .DernierVent}}{{end}}
+{{/* Deux lignes au plus (D-420) : static/navigation.js garde la première forme qui tient. */}}
+{{define "vent-lignes"}}{{with .}}<span class="vent-ligne" data-complet="{{.Complet}}" data-abrege="{{.Abrege}}" data-court="{{.Court}}">{{.Complet}}</span><span class="vent-source">{{.Source}}</span>{{end}}{{end}}
 {{/* Vent de « Vitesse & cap » (D-420) : direction de la flèche « Vent prévu », relue par static/conduite.js. */}}
 {{define "vent-donnees"}}{{with .VentReel}}<i data-direction="{{.Direction}}"></i>{{end}}{{end}}
 
 {{define "navigation-journal"}}{{with .D}}
-{{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{.DernierVent}}</p>{{end}}{{end}}
+{{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{template "vent-lignes" .DernierVent}}</p>{{end}}{{end}}
 <section class="carte" aria-labelledby="titre-journal">
 <h2 id="titre-journal">{{t "Journal de bord"}}</h2>
 {{if .Journal}}

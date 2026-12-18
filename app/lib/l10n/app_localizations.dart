@@ -2815,7 +2815,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherSiteToReview.
   ///
   /// In fr, this message translates to:
-  /// **'Site vérifié : il entrera dans la liste une fois accepté par un administrateur.'**
+  /// **'Site vérifié et ajouté : vous pouvez le choisir ; il sera proposé aux autres une fois accepté par un administrateur.'**
   String get weatherSiteToReview;
 
   /// No description provided for @weatherCheckAndAdd.

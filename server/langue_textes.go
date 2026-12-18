@@ -520,7 +520,7 @@ var anglais = map[string]string{
 	"Adresse (URL)":              "Address (URL)",
 	"L'adresse est vérifiée avant l'enregistrement : le site doit répondre. Pour l'ouvrir à l'endroit du bateau, mettez {latitude}, {longitude} ou {commune} dans l'adresse.": "The address is checked before it is saved: the site must respond. To open it at the boat's location, put {latitude}, {longitude} or {commune} (town) in the address.",
 	"Vérifier et ajouter": "Check and add",
-	"Site vérifié : il entrera dans la liste une fois accepté par un administrateur.": "Site checked: it will join the list once accepted by an administrator.",
+	"Site vérifié et ajouté : vous pouvez le choisir ; il sera proposé aux autres une fois accepté par un administrateur.": "Site checked and added: you can choose it; it will be offered to others once accepted by an administrator.",
 	"Donnez un nom au site météo.":                                             "Give the weather site a name.",
 	"Le nom du site météo est trop long (60 caractères au plus).":              "The weather site's name is too long (60 characters at most).",
 	"Cette adresse n'est pas valide : elle commence par https:// ou http://.":  "This address is not valid: it starts with https:// or http://.",

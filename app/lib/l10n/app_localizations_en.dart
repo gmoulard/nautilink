@@ -1613,7 +1613,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherSiteToReview =>
-      'Site checked: it will join the list once accepted by an administrator.';
+      'Site checked and added: you can choose it; it will be offered to others once accepted by an administrator.';
 
   @override
   String get weatherCheckAndAdd => 'Check and add';

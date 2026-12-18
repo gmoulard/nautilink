@@ -629,3 +629,7 @@ form.drapeaux button.choisi { border-color: var(--action); }
 .carte-cap .boutons { position: absolute; right: 12px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .carte-cap .boutons button { width: auto; min-width: 48px; margin: 0; }
 .carte-cap button.retour { padding: 8px 20px; border-radius: 999px; }
+/* Dernier vent reçu sur deux lignes au plus (RG-NAV-56, D-420) : la
+   première ligne ne passe jamais à la ligne, navigation.js choisit sa forme. */
+.dernier-vent .vent-ligne, .dernier-vent .vent-source { display: block; }
+.dernier-vent .vent-ligne, .dernier-vent .vent-source { white-space: nowrap; overflow: hidden; }

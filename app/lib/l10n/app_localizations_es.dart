@@ -1621,7 +1621,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weatherSiteToReview =>
-      'Sitio verificado: entrará en la lista cuando lo acepte un administrador.';
+      'Sitio verificado y añadido: puedes elegirlo; se ofrecerá a los demás cuando lo acepte un administrador.';
 
   @override
   String get weatherCheckAndAdd => 'Comprobar y añadir';

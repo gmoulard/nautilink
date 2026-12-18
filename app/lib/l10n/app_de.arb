@@ -466,7 +466,7 @@
   "weatherSiteName": "Name der Website",
   "weatherSiteUrl": "Adresse (URL)",
   "weatherSiteMissing": "Geben Sie einen Namen und eine Adresse ein.",
-  "weatherSiteToReview": "Website geprüft: Sie kommt in die Liste, sobald ein Administrator sie annimmt.",
+  "weatherSiteToReview": "Website geprüft und hinzugefügt: Sie können sie wählen; anderen wird sie angeboten, sobald ein Administrator sie annimmt.",
   "weatherCheckAndAdd": "Prüfen und hinzufügen",
   "weatherChecking": "Website wird geprüft…",
   "weatherSiteUrlHelp": "Die Adresse wird vor dem Speichern geprüft: Die Website muss antworten. Um sie am Ort des Boots zu öffnen, setzen Sie {latitude}, {longitude} oder {town} (Gemeinde) in die Adresse.",

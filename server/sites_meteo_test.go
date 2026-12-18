@@ -118,12 +118,16 @@ func TestSitesMeteo(t *testing.T) {
 		t.Fatalf("ajout : %d %v %v", code, x, demandes)
 	}
 	vent := x["id"].(string)
-	// D-435 : à relire par un administrateur, ni listé ni choisi avant.
-	if code, _ := e.appelBrut("PUT", "/sites-meteo/"+vent+"/choix", paul, nil); code != 404 || x["aRelire"] != true {
-		t.Fatalf("site à relire choisi : %d %v", code, x)
+	// D-439 : à relire par un administrateur, listé pour son auteur seul,
+	// choisi par lui seul avant l'acceptation.
+	if code, _ := e.appelBrut("PUT", "/sites-meteo/"+vent+"/choix", lea, nil); code != 404 || x["aRelire"] != true {
+		t.Fatalf("site à relire choisi par un autre : %d %v", code, x)
 	}
-	if _, l := e.liste("GET", "/sites-meteo", paul, nil); len(l) != 2 {
-		t.Fatalf("site à relire listé : %v", l)
+	if _, l := e.liste("GET", "/sites-meteo", lea, nil); len(l) != 2 {
+		t.Fatalf("site à relire listé pour un autre : %v", l)
+	}
+	if _, l := e.liste("GET", "/sites-meteo", paul, nil); len(l) != 3 {
+		t.Fatalf("site à relire absent pour son auteur : %v", l)
 	}
 	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sites_meteo SET a_relire = false WHERE id = $1", vent); err != nil {
 		t.Fatal(err)
@@ -278,12 +282,7 @@ func TestPageMeteoWeb(t *testing.T) {
 	}
 	ouvre("https://meteofrance.com/meteo-marine") // ajouté, pas choisi
 	vent := e.texte("SELECT id::text FROM sites_meteo WHERE nom = 'Vent'")
-	if rec := n.envoyer("POST", parametres+"/meteo", map[string]string{"site": vent}); rec.Code != http.StatusNotFound {
-		t.Fatalf("site à relire choisi : %d", rec.Code) // D-435
-	}
-	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sites_meteo SET a_relire = false WHERE id = $1", vent); err != nil {
-		t.Fatal(err)
-	}
+	// D-439 : son auteur le choisit avant l'acceptation.
 	if rec := n.envoyer("POST", parametres+"/meteo", map[string]string{"site": vent}); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != parametres+"?ok=meteo#meteo" {
 		t.Fatalf("choix : %d", rec.Code)
 	}

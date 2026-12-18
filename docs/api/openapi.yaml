@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.53
+  version: 0.2.54
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2268,7 +2268,7 @@ components:
         lien: {type: string, format: uri, description: 'À ouvrir, variables remplacées.'}
         choix: {type: integer, description: 'Nombre de navigateurs qui l''ont choisi.'}
         choisi: {type: boolean, description: 'Site ouvert par « Météo » pour ce compte : choisi dans « Paramètres », sinon le site par défaut (D-346). Ajouté par l''API 0.2.31.'}
-        aRelire: {type: boolean, description: 'Réponse de l''ajout seulement : site vérifié qui attend l''acceptation d''un administrateur, ni listé ni choisi avant (RG-NAV-45, D-435). Ajouté par l''API 0.2.53.'}
+        aRelire: {type: boolean, description: 'Site vérifié qui attend l''acceptation d''un administrateur : listé et choisissable par son auteur seul, invisible aux autres avant (RG-NAV-45, D-435, D-439). Ajouté par l''API 0.2.53, aussi dans la liste depuis 0.2.54.'}
     Erreur:
       type: object
       required: [code, message]

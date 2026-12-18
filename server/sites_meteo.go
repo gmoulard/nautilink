@@ -202,7 +202,8 @@ func (a *app) verifierSiteMeteo(ctx context.Context, adresse string) error {
 
 // sitesMeteo : la liste commune, les plus choisis d'abord, liens au lieu l ;
 // utilisateur vide : sans site choisi, sites à relire compris, en tête
-// (espace administrateur, D-435).
+// (espace administrateur, D-435) ; un site à relire n'est montré qu'à son
+// auteur, qui peut l'utiliser avant l'acceptation (D-439).
 func (a *app) sitesMeteo(ctx context.Context, utilisateur string, l *lieuJSON) ([]siteMeteo, error) {
 	lignes, err := a.b.pool.Query(ctx, `SELECT s.id, s.nom, s.adresse, coalesce(s.adresse_secours, ''), s.choix,
 		$1 <> '' AND s.id IS NOT DISTINCT FROM coalesce(
@@ -210,7 +211,7 @@ func (a *app) sitesMeteo(ctx context.Context, utilisateur string, l *lieuJSON) (
 			(SELECT id FROM sites_meteo WHERE par_defaut LIMIT 1)),
 		s.a_relire, coalesce(u.nom, '')
 		FROM sites_meteo s LEFT JOIN utilisateurs u ON u.id = s.createur_id
-		WHERE $1 = '' OR NOT s.a_relire ORDER BY s.a_relire DESC, s.choix DESC, lower(s.nom), s.id`, utilisateur)
+		WHERE $1 = '' OR NOT s.a_relire OR s.createur_id = nullif($1, '')::uuid ORDER BY s.a_relire DESC, s.choix DESC, lower(s.nom), s.id`, utilisateur)
 	if err != nil {
 		return nil, err
 	}
@@ -342,7 +343,7 @@ func (a *app) choisirSiteMeteo(ctx context.Context, utilisateur, id string, regl
 		return err
 	}
 	defer tx.Rollback(ctx)
-	if err := tx.QueryRow(ctx, "SELECT id FROM sites_meteo WHERE id = $1 AND NOT a_relire FOR UPDATE", id).Scan(&id); err != nil {
+	if err := tx.QueryRow(ctx, "SELECT id FROM sites_meteo WHERE id = $1 AND (NOT a_relire OR createur_id = $2) FOR UPDATE", id, utilisateur).Scan(&id); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(ctx, `WITH nouveau AS (INSERT INTO sites_meteo_choix (site_id, utilisateur_id) VALUES ($1, $2)

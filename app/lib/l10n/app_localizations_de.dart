@@ -1619,7 +1619,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get weatherSiteToReview =>
-      'Website geprüft: Sie kommt in die Liste, sobald ein Administrator sie annimmt.';
+      'Website geprüft und hinzugefügt: Sie können sie wählen; anderen wird sie angeboten, sobald ein Administrator sie annimmt.';
 
   @override
   String get weatherCheckAndAdd => 'Prüfen und hinzufügen';
