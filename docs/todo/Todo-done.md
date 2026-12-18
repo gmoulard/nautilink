@@ -49,6 +49,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-1.37**: Polaire des vitesses précisée (deux côtés, % du vent, polaire de chaque navigation, moteur, voilure, vent saisi, export « Polaire ») et fréquence des positions automatiques de nouveau réglable (2026-12-17, D-372).
 - [x] **TODO-1.14**: Prix et paiement de l'abonnement : 15 € payés une seule fois pour 10 ans (2026-11-25, D-94).
 - [x] **TODO-1.38**: SMS de l'Application web comme l'iPhone (SMS prérempli + serveur), SOS du serveur sans attendre pour un abonné, copie SOS toujours, SOS mobile sans attendre le GPS puis « Position du SOS », plus de SMS météo, lien vers la navigation dans les alertes et SMS (2026-12-18, D-411).
+- [x] **TODO-1.39**: Compte et connexion de l'Application web alignés sur l'iPhone, suppression du compte sans nouvelle connexion au fournisseur ni compte par défaut recréé (2026-12-18, D-412).
 
 ## 2. Études techniques
 
