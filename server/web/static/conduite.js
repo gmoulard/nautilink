@@ -742,6 +742,41 @@
   var texte = auto.textContent;
   var minuterie;
 
+  // Proposition de terminer (RG-NAV-24, D-414) : 2 heures sans s'éloigner
+  // de plus de 10 mètres d'après les positions de la page : « Terminer la
+  // navigation » (fenêtre de confirmation habituelle) ou « Continuer » (la
+  // proposition revient après 2 nouvelles heures) ; jamais de fin d'office.
+  var proposer = document.getElementById("proposer-fin");
+  var ancre = null;
+  var DUREE_IMMOBILE = 2 * 3600 * 1000, ECART_IMMOBILE = 10;
+  function metres(a, b) {
+    var r = Math.PI / 180, la1 = a.latitude * r, la2 = b.latitude * r;
+    var dla = la2 - la1, dlo = (b.longitude - a.longitude) * r;
+    var h = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dlo / 2) * Math.sin(dlo / 2);
+    return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function surveiller(p) {
+    if (!proposer || typeof proposer.showModal !== "function") { return; }
+    var c = p.coords, maintenant = Date.now();
+    if (!ancre || metres(ancre, c) > ECART_IMMOBILE) {
+      ancre = { latitude: c.latitude, longitude: c.longitude, depuis: maintenant };
+      return;
+    }
+    if (maintenant - ancre.depuis >= DUREE_IMMOBILE && !proposer.open) {
+      proposer.showModal();
+    }
+  }
+  if (proposer) {
+    proposer.querySelector("[data-continuer]").addEventListener("click", function () {
+      if (ancre) { ancre.depuis = Date.now(); }
+      proposer.close();
+    });
+    proposer.querySelector("[data-terminer]").addEventListener("click", function () {
+      proposer.close();
+      if (fenetre && typeof fenetre.showModal === "function") { fenetre.showModal(); } else if (terminer) { terminer.submit(); }
+    });
+  }
+
   function annoncer(s) {
     auto.textContent = texte ? texte + " " + s : s;
   }
@@ -754,6 +789,7 @@
           : tr(" Nouvel essai au prochain envoi.", " New try at the next sending.")));
         return;
       }
+      surveiller(p);
       var v = remplir({ type: "position_automatique" }, p);
       var corps = new URLSearchParams();
       Object.keys(v).forEach(function (nom) { corps.set(nom, v[nom]); });
