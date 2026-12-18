@@ -33,8 +33,20 @@ enum ReseauTelephone {
   /// Tous les réseaux des cartes de l'Arcep (D-378, D-395), métropole puis
   /// outre-mer.
   static const operateurs = [
-    orange, sfr, bouygues, free, orca, omt, frca, dauph, uts, digic, srr,
-    telc, maor, zeop,
+    orange,
+    sfr,
+    bouygues,
+    free,
+    orca,
+    omt,
+    frca,
+    dauph,
+    uts,
+    digic,
+    srr,
+    telc,
+    maor,
+    zeop,
   ];
 
   static ReseauTelephone depuisCode(String? code) => values.firstWhere(

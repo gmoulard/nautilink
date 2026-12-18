@@ -116,11 +116,7 @@ class HistoriqueVitesse {
       debut.minute - debut.minute % pas,
     );
     final resultat = <DateTime>[];
-    for (
-      var h = premiere;
-      !h.isAfter(fin);
-      h = h.add(Duration(minutes: pas))
-    ) {
+    for (var h = premiere; !h.isAfter(fin); h = h.add(Duration(minutes: pas))) {
       if (!h.isBefore(debut)) resultat.add(h);
     }
     // Trop serrées : une sur deux.

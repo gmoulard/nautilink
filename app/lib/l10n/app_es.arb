@@ -736,5 +736,7 @@
   "smsServerFailed": "Error",
   "smsServerLimit": "No enviado: límite alcanzado",
   "smsServerNoSubscription": "No enviado: reservado a la suscripción",
-  "smsServerNotSetUp": "No enviado: SMS del servidor no configurados"
+  "smsServerNotSetUp": "No enviado: SMS del servidor no configurados",
+  "accountUnsubscribed": "Se ha dado de baja: NautiLink ya no envía correos a esta dirección, salvo las alertas SOS, la confirmación de dirección y la contraseña olvidada.",
+  "accountResubscribe": "Volver a recibir los correos de NautiLink"
 }

@@ -633,7 +633,11 @@ class ProfilNl {
     this.parDefaut = false,
     this.libelle,
     this.emailsRestants,
+    this.desabonne = false,
   });
+
+  /// Adresse désabonnée par le lien des e-mails (RG-NOT-12, D-440).
+  final bool desabonne;
 
   /// Compte par défaut : e-mails que le serveur peut encore envoyer
   /// aujourd'hui pour lui (RG-CPT-21) ; 0 : limite atteinte.
@@ -698,6 +702,7 @@ class ProfilNl {
       parDefaut: j['parDefaut'] == true,
       libelle: j['libelle'] as String?,
       emailsRestants: (j['emailsRestants'] as num?)?.toInt(),
+      desabonne: j['desabonne'] == true,
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)

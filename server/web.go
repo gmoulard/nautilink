@@ -117,6 +117,7 @@ var messages = map[string]string{
 	"verifie":         "Adresse e-mail confirmée.",
 	"lien":            "Un nouveau lien vous a été envoyé par e-mail.",
 	"enregistre":      "Modifications enregistrées.",
+	"reabonne":        "Vous recevez de nouveau les e-mails de NautiLink.",
 	"deconnecte":      "Vous êtes déconnecté.",
 	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
 	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",

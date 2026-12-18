@@ -736,5 +736,7 @@
   "smsServerFailed": "Failed",
   "smsServerLimit": "Not sent: limit reached",
   "smsServerNoSubscription": "Not sent: subscription only",
-  "smsServerNotSetUp": "Not sent: server text messages not set up"
+  "smsServerNotSetUp": "Not sent: server text messages not set up",
+  "accountUnsubscribed": "You have unsubscribed: NautiLink no longer sends e-mails to this address, except SOS alerts, address confirmation and forgotten password.",
+  "accountResubscribe": "Receive NautiLink e-mails again"
 }

@@ -239,6 +239,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(serveur.lienPublic, isFalse);
 
+    // RG-NOT-12 : pas de réabonnement tant que l'adresse n'est pas désabonnée.
+    expect(find.byKey(const Key('account-resubscribe')), findsNothing);
+
     // Téléphone : enregistré au format donné, vidé pour le retirer (D-241).
     await voir(tester, 'account-phone');
     await tester.enterText(

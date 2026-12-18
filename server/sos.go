@@ -554,7 +554,7 @@ func (a *app) emailsSosSuite(ctx context.Context, adresse, id string, d donneesS
 		if deja[strings.ToLower(dest)] {
 			return
 		}
-		if err := a.envoyer(dest, nil, sujet, m.texte(), m.html()); err != nil {
+		if err := a.envoyer(dest, nil, sujet, m.texte(), m.html(), ""); err != nil {
 			if premiere == nil {
 				premiere = fmt.Errorf("%s : %w", dest, err)
 			}
@@ -701,7 +701,7 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	}
 	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
 	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
-		suite: nilSiVide(d.reseau.ligneSos(l)), desabonnement: lienDesabonnement(adresse, l)}
+		suite: nilSiVide(d.reseau.ligneSos(l)), essentiel: true} // RG-NOT-12
 	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
@@ -1233,8 +1233,8 @@ func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 	}
 	pos := &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: p.ChoisieSurCarte}
 	m := messageNL{langue: l, rouge: true, gras: gras,
-		champs:        champsBateau(l, b, al.PersonnesABord, d.chef, pos, libelle, d.decalage),
-		desabonnement: lienDesabonnement(adresse, l)}
+		champs:    champsBateau(l, b, al.PersonnesABord, d.chef, pos, libelle, d.decalage),
+		essentiel: true} // RG-NOT-12
 	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }

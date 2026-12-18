@@ -216,8 +216,8 @@ func TestCourrielJournalise(t *testing.T) {
 		r := nouveauRelais(t, c.refus)
 		cfg := r.config()
 		a := &app{cfg: cfg, mailSynchrone: true}
-		a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
-			return envoyerSMTP(smtpDeConfig(cfg), dest, copie, sujet, texte, html)
+		a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
+			return envoyerSMTP(smtpDeConfig(cfg), dest, copie, sujet, texte, html, desab)
 		}
 		a.courriel("lea@exemple.org", "fr", "NautiLink : Gaëlle vous invite à suivre ses navigations", "Bonjour\n")
 		j := journal.String()
@@ -229,8 +229,8 @@ func TestCourrielJournalise(t *testing.T) {
 		}
 	}
 	a := &app{cfg: config{}, mailSynchrone: true}
-	a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
-		return envoyerSMTP(smtpDeConfig(config{}), dest, copie, sujet, texte, html)
+	a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
+		return envoyerSMTP(smtpDeConfig(config{}), dest, copie, sujet, texte, html, desab)
 	}
 	journal.Reset()
 	a.courriel("lea@exemple.org", "fr", "Essai", "Bonjour\n")
@@ -250,7 +250,7 @@ func TestEnvoiSMTPIdentifie(t *testing.T) {
 	if err := verifierSMTP(reg); err != nil {
 		t.Fatalf("vérification : %v", err)
 	}
-	if err := envoyerSMTP(reg, "lea@exemple.org", nil, "Essai", "Bonjour\n", ""); err != nil {
+	if err := envoyerSMTP(reg, "lea@exemple.org", nil, "Essai", "Bonjour\n", "", ""); err != nil {
 		t.Fatalf("envoi : %v", err)
 	}
 	<-r.rcptTo
@@ -277,7 +277,7 @@ func TestEnvoiSMTPIdentifie(t *testing.T) {
 func TestEnvoiSMTPCopie(t *testing.T) {
 	r := nouveauRelais(t, "")
 	cfg := r.config()
-	if err := envoyerSMTP(smtpDeConfig(cfg), "lea@exemple.org", []string{"admin@exemple.org"}, "Essai", "Bonjour\n", ""); err != nil {
+	if err := envoyerSMTP(smtpDeConfig(cfg), "lea@exemple.org", []string{"admin@exemple.org"}, "Essai", "Bonjour\n", "", ""); err != nil {
 		t.Fatalf("envoi : %v", err)
 	}
 	if a, b := <-r.rcptTo, <-r.rcptTo; !strings.Contains(a, "<lea@exemple.org>") || !strings.Contains(b, "<admin@exemple.org>") {
@@ -290,7 +290,7 @@ func TestEnvoiSMTPCopie(t *testing.T) {
 	if m.Header.Get("To") != "lea@exemple.org" || m.Header.Get("Cc") != "admin@exemple.org" || m.Header.Get("Reply-To") != "admin@exemple.org" {
 		t.Fatalf("en-têtes : %v", m.Header)
 	}
-	if err := envoyerSMTP(smtpDeConfig(cfg), "lea@exemple.org", []string{"x\r\nBcc: y@z.org"}, "Essai", "Bonjour\n", ""); err == nil {
+	if err := envoyerSMTP(smtpDeConfig(cfg), "lea@exemple.org", []string{"x\r\nBcc: y@z.org"}, "Essai", "Bonjour\n", "", ""); err == nil {
 		t.Fatal("adresse en copie invalide acceptée")
 	}
 }

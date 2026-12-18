@@ -4407,6 +4407,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Non envoyé : SMS du serveur non réglés'**
   String get smsServerNotSetUp;
+
+  /// No description provided for @accountUnsubscribed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vous êtes désabonné : NautiLink n\'envoie plus d\'e-mails à cette adresse, sauf les alertes SOS, la confirmation d\'adresse et le mot de passe oublié.'**
+  String get accountUnsubscribed;
+
+  /// No description provided for @accountResubscribe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir de nouveau les e-mails de NautiLink'**
+  String get accountResubscribe;
 }
 
 class _AppLocalizationsDelegate

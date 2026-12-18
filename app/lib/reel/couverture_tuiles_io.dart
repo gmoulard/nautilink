@@ -86,7 +86,9 @@ class TuilesCouvertureDossier implements TuilesCouverture {
             continue;
           }
           final r = await _client
-              .get(Uri.parse('$racine/couverture/$operateur/$usage/$z/$x/$y.png'))
+              .get(
+                Uri.parse('$racine/couverture/$operateur/$usage/$z/$x/$y.png'),
+              )
               .timeout(const Duration(seconds: 20));
           if (r.statusCode != 200) continue; // pas de dalle : hors couverture
           await f.parent.create(recursive: true);

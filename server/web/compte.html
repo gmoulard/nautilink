@@ -30,6 +30,12 @@
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
+{{if .Desabonne}}
+<div class="carte" id="desabonnement">
+<p>{{t "Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié."}}</p>
+<form method="post" action="{{$.Base}}/compte/reabonnement"><button type="submit">{{t "Recevoir de nouveau les e-mails de NautiLink"}}</button></form>
+</div>
+{{end}}
 {{if .ParDefaut}}
 <div class="carte" id="proteger">
 <h2>{{t "Protéger mon compte"}}</h2>

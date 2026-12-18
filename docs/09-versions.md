@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.167 | 0.2.55 | 0.6.54 | 0.0.45 | Vrai désabonnement : lien signé et en-tête List-Unsubscribe sur tous les e-mails sauf SOS, confirmation d'adresse et mot de passe oublié, réabonnement depuis « Mon compte » ([D-440](07-decisions.md#d-440)) |
 | 2026-12-18 | 0.2.166 | 0.2.54 | 0.6.53 | 0.0.45 | Application web : dernier vent reçu toujours sur deux lignes, direction en clair si elle tient, sinon abrégée, puis nœuds abrégés ([D-420](07-decisions.md#d-420), TODO-6.97) |
 | 2026-12-18 | 0.2.165 | 0.2.54 | 0.6.53 | 0.0.45 | Site météo ajouté utilisable par son auteur avant l'acceptation, partagé ensuite ([D-439](07-decisions.md#d-439)) |
 | 2026-12-18 | 0.2.164 | 0.2.53 | 0.6.52 | 0.0.45 | Jetons du lien public et des invitations, réglages SMTP, Octopush et Météo-France chiffrés en base ([D-437](07-decisions.md#d-437)) |

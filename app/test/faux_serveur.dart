@@ -86,6 +86,7 @@ class FauxServeurNautiLink {
 
   /// « Lien public pour mes nouvelles navigations » (RG-PAR-15).
   bool lienPublic = true;
+  bool desabonne = false;
 
   /// « Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382).
   bool contribuerTrousReseau = true;
@@ -852,6 +853,7 @@ class FauxServeurNautiLink {
           'telephone': ?telephoneNavigateur,
           'langue': 'fr',
           'lienPublic': lienPublic,
+          'desabonne': desabonne,
           'contribuerTrousReseau': contribuerTrousReseau,
           'recevoirSms': recevoirSms,
           'emailsDebut': emailsDebut,

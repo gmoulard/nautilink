@@ -2533,4 +2533,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get smsServerNotSetUp =>
       'Nicht gesendet: Server-SMS nicht eingerichtet';
+
+  @override
+  String get accountUnsubscribed =>
+      'Sie haben sich abgemeldet: NautiLink sendet keine E-Mails mehr an diese Adresse, außer SOS-Alarmen, Adressbestätigung und vergessenem Passwort.';
+
+  @override
+  String get accountResubscribe => 'NautiLink-E-Mails wieder erhalten';
 }

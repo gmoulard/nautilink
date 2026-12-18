@@ -44,6 +44,7 @@ func (a *app) routeur() http.Handler {
 	a.routesComptesParDefaut(mux, c+"/api/v1")
 	a.routesWebComptes(mux, c)
 	a.routesWebComptesParDefaut(mux, c)
+	a.routesDesabonnement(mux, c, c+"/api/v1")
 	a.routesWebIdentites(mux, c)
 	a.routesBateaux(mux, c+"/api/v1")
 	a.routesCouverture(mux, c+"/api/v1", c)

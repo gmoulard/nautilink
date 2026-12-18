@@ -164,6 +164,17 @@ class _RubriqueCompteState extends State<RubriqueCompte> {
           value: profil.contribuerTrousReseau,
           onChanged: (v) => depot.modifierContribuerTrousReseau(v),
         ),
+        // RG-NOT-12, D-440 : réabonnement, comme sur le Web.
+        if (profil.desabonne) ...[
+          const SizedBox(height: 8),
+          Text(l.accountUnsubscribed),
+          const SizedBox(height: 8),
+          FilledButton(
+            key: const Key('account-resubscribe'),
+            onPressed: () => depot.reabonner(),
+            child: Text(l.accountResubscribe),
+          ),
+        ],
       ],
     );
   }

@@ -2521,4 +2521,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsServerNotSetUp => 'Not sent: server text messages not set up';
+
+  @override
+  String get accountUnsubscribed =>
+      'You have unsubscribed: NautiLink no longer sends e-mails to this address, except SOS alerts, address confirmation and forgotten password.';
+
+  @override
+  String get accountResubscribe => 'Receive NautiLink e-mails again';
 }

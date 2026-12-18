@@ -13,6 +13,15 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// Désabonnement (RG-NOT-12)
+	{"Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.",
+		"Se ha dado de baja: NautiLink ya no envía correos a esta dirección, salvo las alertas SOS, la confirmación de dirección y la contraseña olvidada.",
+		"Ha annullato l'iscrizione: NautiLink non invia più e-mail a questo indirizzo, tranne le allerte SOS, la conferma dell'indirizzo e la password dimenticata.",
+		"Sie haben sich abgemeldet: NautiLink sendet keine E-Mails mehr an diese Adresse, außer SOS-Alarmen, Adressbestätigung und vergessenem Passwort."},
+	{"Recevoir de nouveau les e-mails de NautiLink", "Volver a recibir los correos de NautiLink", "Ricevere di nuovo le e-mail di NautiLink", "NautiLink-E-Mails wieder erhalten"},
+	{"Vous recevez de nouveau les e-mails de NautiLink.", "Vuelve a recibir los correos de NautiLink.", "Riceve di nuovo le e-mail di NautiLink.", "Sie erhalten wieder NautiLink-E-Mails."},
+	{"Se désabonner", "Darse de baja", "Annulla l'iscrizione", "Abmelden"},
+	{"Lien de désabonnement invalide", "Enlace de baja no válido", "Link di annullamento non valido", "Ungültiger Abmeldelink"},
 	// Commun
 	{"Bonjour,", "Hola:", "Buongiorno,", "Hallo,"},
 	{" : ", ": ", ": ", ": "},
@@ -225,6 +234,11 @@ var textesAutres = []traduction{
 // langue_textes.go tel quel.
 func init() {
 	anglais["Langue invalide : fr, en, es, it ou de."] = "Invalid language: fr, en, es, it or de."
+	anglais["Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié."] = "You have unsubscribed: NautiLink no longer sends e-mails to this address, except SOS alerts, address confirmation and forgotten password."
+	anglais["Recevoir de nouveau les e-mails de NautiLink"] = "Receive NautiLink e-mails again"
+	anglais["Vous recevez de nouveau les e-mails de NautiLink."] = "You receive NautiLink e-mails again."
+	anglais["Se désabonner"] = "Unsubscribe"
+	anglais["Lien de désabonnement invalide"] = "Invalid unsubscribe link"
 	for fr, en := range map[string]string{
 		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°"} {
 		anglais[fr] = en

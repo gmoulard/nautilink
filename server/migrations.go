@@ -882,6 +882,12 @@ var migrations = []string{
 	ALTER TABLE navigations ADD COLUMN jeton_public_empreinte bytea;
 	UPDATE navigations SET jeton_public_empreinte = sha256(convert_to(jeton_public, 'UTF8')) WHERE jeton_public IS NOT NULL;
 	CREATE UNIQUE INDEX navigations_jeton_public_empreinte ON navigations (jeton_public_empreinte);`,
+	// 70 — RG-NOT-12, D-440 : adresses désabonnées par le lien signé des
+	// e-mails, clé de signature de ces liens, lien gardé avec l'e-mail en
+	// file (en-tête List-Unsubscribe).
+	`CREATE TABLE emails_desabonnes (email text PRIMARY KEY, desabonne_le timestamptz NOT NULL DEFAULT now());
+	CREATE TABLE cle_desabonnement (id integer PRIMARY KEY CHECK (id = 1), cle bytea NOT NULL);
+	ALTER TABLE emails_a_envoyer ADD COLUMN desabonnement text;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

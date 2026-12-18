@@ -217,7 +217,7 @@ func (a *app) copieForum(ctx context.Context, auteur, sujet, titre, texte string
 		corps += "\n\n[" + strconv.Itoa(photos) + " photo(s) : voir le sujet]"
 	}
 	corps += "\n\n" + a.cfg.AdressePublique + "/forum/" + sujet + "\n"
-	a.mettreEnFile(dest, nil, "Nautilink - Forum - "+titre, corps, "", nil)
+	a.mettreEnFile(dest, nil, "Nautilink - Forum - "+titre, corps, "", nil, a.lienDesabonnementSigne(context.Background(), dest, "fr"))
 }
 
 // sujetsForum : sujets, le plus récemment actif d'abord ; les sujets masqués

@@ -30,6 +30,7 @@ type courrierEssai struct {
 type courrierRecu struct {
 	A, Sujet, Texte, HTML string
 	Copie                 []string
+	Desab                 string // lien « Se désabonner » (List-Unsubscribe)
 }
 
 func (c *courrierEssai) dernier(t *testing.T, a string) string {
@@ -84,10 +85,10 @@ func nouvelEssai(t *testing.T) *essai {
 	a := nouvelleApp(config{Chemin: "/nautilink", AdressePublique: "https://exemple.org/nautilink"}, b)
 	c := &courrierEssai{}
 	a.mailSynchrone = true
-	a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
+	a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
 		c.mu.Lock()
 		defer c.mu.Unlock()
-		c.recus = append(c.recus, courrierRecu{dest, sujet, texte, html, copie})
+		c.recus = append(c.recus, courrierRecu{dest, sujet, texte, html, copie, desab})
 		return nil
 	}
 	return &essai{t: t, a: a, h: a.routeur(), courrier: c}

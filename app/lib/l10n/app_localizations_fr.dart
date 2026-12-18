@@ -2532,4 +2532,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get smsServerNotSetUp => 'Non envoyé : SMS du serveur non réglés';
+
+  @override
+  String get accountUnsubscribed =>
+      'Vous vous êtes désabonné : NautiLink n\'envoie plus d\'e-mails à cette adresse, sauf les alertes SOS, la confirmation d\'adresse et le mot de passe oublié.';
+
+  @override
+  String get accountResubscribe =>
+      'Recevoir de nouveau les e-mails de NautiLink';
 }

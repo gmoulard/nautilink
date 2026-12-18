@@ -1017,6 +1017,13 @@ class DepotReel extends Depot {
     await actualiser();
   }
 
+  /// « Recevoir de nouveau les e-mails de NautiLink » : réabonnement de
+  /// l'adresse désabonnée par le lien des e-mails (RG-NOT-12, D-440).
+  Future<void> reabonner() async {
+    await api.appel('DELETE', '/v1/compte/desabonnement');
+    await actualiser();
+  }
+
   /// « Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382), réglage
   /// du compte, comme sur le Web.
   Future<void> modifierContribuerTrousReseau(bool actif) async {

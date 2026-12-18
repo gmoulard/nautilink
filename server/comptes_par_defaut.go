@@ -371,7 +371,7 @@ func (a *app) envoyerLienFusion(ctx context.Context, r *http.Request, parDefaut,
 		return err
 	}
 	lien := a.adressePublique(r) + "/fusion?jeton=" + jeton
-	a.courriel(email, l, titreMail(l, false, enLangue(l, "Réunir vos comptes NautiLink", "Merge your NautiLink accounts")),
+	a.courrielEssentiel(email, l, titreMail(l, false, enLangue(l, "Réunir vos comptes NautiLink", "Merge your NautiLink accounts")),
 		enLangue(l, "Bonjour,\n\nUn téléphone ou un navigateur Internet veut protéger son compte NautiLink sans mot de passe avec cette adresse, qui a déjà un compte. "+
 			"Ouvrez ce lien pour choisir de fusionner ce compte dans le vôtre, ou de garder votre compte seul :\n\n"+lien+"\n\n"+
 			"Ce lien est valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.",

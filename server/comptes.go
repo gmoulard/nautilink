@@ -163,7 +163,7 @@ func (a *app) envoyerVerification(ctx context.Context, r *http.Request, utilisat
 		return err
 	}
 	lien := a.adressePublique(r) + "/verification?jeton=" + jeton
-	a.courriel(email, l, titreMail(l, false, enLangue(l, "Confirmez votre adresse e-mail", "Confirm your e-mail address")),
+	a.courrielEssentiel(email, l, titreMail(l, false, enLangue(l, "Confirmez votre adresse e-mail", "Confirm your e-mail address")),
 		enLangue(l, "Bonjour "+nom+",\n\nPour confirmer l'adresse e-mail de votre compte NautiLink, ouvrez ce lien :\n\n"+lien+"\n\n"+
 			"Ce lien est valable 7 jours. Si vous n'avez pas créé de compte NautiLink, ignorez cet e-mail.",
 			"Hello "+nom+",\n\nTo confirm the e-mail address of your NautiLink account, open this link:\n\n"+lien+"\n\n"+
@@ -487,6 +487,7 @@ type profilJSON struct {
 	ParDefaut                    bool      `json:"parDefaut"`                // compte par défaut, sans mot de passe (RG-CPT-18)
 	Libelle                      string    `json:"libelle,omitempty"`        // anonyme_<6 chiffres> (RG-CPT-19)
 	EmailsRestants               *int      `json:"emailsRestants,omitempty"` // compte par défaut : e-mails encore permis aujourd'hui (RG-CPT-21)
+	Desabonne                    bool      `json:"desabonne"`                // adresse désabonnée par le lien des e-mails (RG-NOT-12)
 }
 
 func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
@@ -499,6 +500,9 @@ func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard, &p.Push.ToutVaBien,
 		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle, &p.ContribuerTrousReseau)
 	p.EmailVerifie = verifie != nil
+	if err == nil && p.Email != "" {
+		p.Desabonne = a.desabonne(ctx, p.Email)
+	}
 	if err == nil && p.ParDefaut {
 		n := a.emailsRestants(ctx, id)
 		p.EmailsRestants = &n

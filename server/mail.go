@@ -36,7 +36,7 @@ func smtpDeConfig(cfg config) reglageSMTP {
 
 // envoyerMail : envoi avec le réglage des variables (commande mail-essai).
 func envoyerMail(cfg config, a, sujet, texte string) error {
-	return envoyerSMTP(smtpDeConfig(cfg), a, nil, sujet, texte, "")
+	return envoyerSMTP(smtpDeConfig(cfg), a, nil, sujet, texte, "", "")
 }
 
 const delaiSMTP = 20 * time.Second
@@ -142,7 +142,7 @@ func verifierSMTP(r reglageSMTP) error {
 // envoyerSMTP : un e-mail (utf-8), texte brut et HTML ; html vide : HTML
 // fabriqué depuis le texte ; copie : adresses en copie (Cc), qui reçoivent
 // aussi les réponses (Reply-To).
-func envoyerSMTP(r reglageSMTP, a string, copie []string, sujet, texte, html string) error {
+func envoyerSMTP(r reglageSMTP, a string, copie []string, sujet, texte, html, desab string) error {
 	if r.Hote == "" {
 		return errors.New("serveur d'envoi des e-mails non réglé (NAUTILINK_SMTP_HOTE ou espace administrateur)")
 	}
@@ -171,7 +171,7 @@ func envoyerSMTP(r reglageSMTP, a string, copie []string, sujet, texte, html str
 	if err != nil {
 		return err
 	}
-	if _, err := w.Write([]byte(messageMail(r.Expediteur, a, copie, sujet, texte, html))); err != nil {
+	if _, err := w.Write([]byte(messageMail(r.Expediteur, a, copie, sujet, texte, html, desab))); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
@@ -184,8 +184,9 @@ func envoyerSMTP(r reglageSMTP, a string, copie []string, sujet, texte, html str
 // joint, et version HTML avec le logo NautiLink en image jointe au message
 // (cid, sans téléchargement d'image externe), chacune avec le pied de page
 // et le lien vers le site (mail_html.go, RG-NOT-10) ; html vide : HTML
-// fabriqué depuis le texte ; copie : en-têtes Cc et Reply-To.
-func messageMail(de, a string, copie []string, sujet, texte, html string) string {
+// fabriqué depuis le texte ; copie : en-têtes Cc et Reply-To ; desab : lien
+// « Se désabonner », en-têtes List-Unsubscribe et List-Unsubscribe-Post.
+func messageMail(de, a string, copie []string, sujet, texte, html, desab string) string {
 	if html == "" {
 		html = htmlMail(texte)
 	}
@@ -198,6 +199,10 @@ func messageMail(de, a string, copie []string, sujet, texte, html string) string
 	if len(copie) > 0 {
 		m.WriteString("Cc: " + strings.Join(copie, ", ") + "\r\n" +
 			"Reply-To: " + strings.Join(copie, ", ") + "\r\n")
+	}
+	if desab != "" && !strings.ContainsAny(desab, "\r\n<>") { // RG-NOT-12, RFC 8058
+		m.WriteString("List-Unsubscribe: <" + desab + ">\r\n" +
+			"List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n")
 	}
 	m.WriteString("Subject: " + mime.QEncoding.Encode("utf-8", sujet) + "\r\n" +
 		"Date: " + time.Now().Format(time.RFC1123Z) + "\r\n" +
