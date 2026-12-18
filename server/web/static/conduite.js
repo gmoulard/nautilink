@@ -545,7 +545,7 @@
   if (ouvrirVitesse && ecranVitesse) {
     (function () {
       var NOEUD = 1852 / 3600; // m/s
-      var TAU = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
+      var TAUS = [3, 6], tau = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
       var SECOURS_MS = 10000, PEREMPTION_MS = 15000, SEUIL_AFFICHAGE = 0.5, SEUIL_MASQUAGE = 0.3;
       var valeurVitesse = document.getElementById("vitesse-valeur");
       var valeurRoute = document.getElementById("route-valeur");
@@ -561,6 +561,22 @@
         if (gardee && Object.prototype.hasOwnProperty.call(UNITES, gardee)) { choixUnite.value = gardee; }
       } catch (e) { /* stockage refusé : nœuds */ }
       var suivi = null, horloge = null, verrou = null, avant = null, f = null;
+      // Lissage « Réactif » (3 s), « Stable » (6 s) ou « Mixte » (les deux),
+      // calculés en permanence, choix gardé par le navigateur Internet
+      // (RG-NAV-44, D-329) ; « Réactif » par défaut.
+      var LISSAGES = ["reactif", "stable", "mixte"], CLE_LISSAGE = "nautilink.lissage";
+      var boutonLissage = document.getElementById("vitesse-lissage");
+      var lissage = "reactif";
+      try {
+        var lu = window.localStorage.getItem(CLE_LISSAGE);
+        if (LISSAGES.indexOf(lu) >= 0) { lissage = lu; }
+      } catch (e) { /* stockage refusé : « Réactif » */ }
+      var filtres = [], histoire = [];
+      var GRAPHE_MS = 2 * 3600 * 1000;
+      var graphe = document.getElementById("vitesse-graphe");
+      var boussole = document.getElementById("route-boussole");
+      function nomLissage(l) { return boutonLissage ? boutonLissage.getAttribute("data-" + l) : l; }
+      function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null }; }
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
 
@@ -610,7 +626,7 @@
           f.nord = vn;
           f.est = ve;
         } else {
-          var a = 1 - Math.exp(-dt / TAU);
+          var a = 1 - Math.exp(-dt / tau);
           f.nord += a * (vn - f.nord);
           f.est += a * (ve - f.est);
         }
@@ -650,18 +666,85 @@
 
       // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
       // de 15 s ; route masquée sous 0,3 nœud.
+      function vitesseDe(g) { return Math.sqrt(g.nord * g.nord + g.est * g.est) / NOEUD * UNITES[choixUnite.value]; }
+      function routeDe(g) { return g.route ? degres(Math.atan2(g.est, g.nord)) : null; }
+      function texteVitesse(g) { var v = vitesseDe(g).toFixed(1); return anglais ? v : v.replace(".", ","); }
+      function texteRoute(g) { var r = routeDe(g); return r === null ? "—" : ("00" + Math.round(r) % 360).slice(-3); }
+      // En « Mixte », les deux valeurs côte à côte, chacune sous son nom.
+      function ecrire(zone, textes) {
+        while (zone.firstChild) { zone.removeChild(zone.firstChild); }
+        if (textes.length === 1) { zone.textContent = textes[0]; return; }
+        ["reactif", "stable"].forEach(function (l, i) {
+          var b = document.createElement("span");
+          b.className = "double";
+          var n = document.createElement("small");
+          n.textContent = nomLissage(l);
+          b.appendChild(n);
+          b.appendChild(document.createTextNode(textes[i]));
+          zone.appendChild(b);
+        });
+      }
+      function choisis() { return lissage === "mixte" ? filtres : [filtres[lissage === "stable" ? 1 : 0]]; }
+
+      // Graphe de la vitesse filtrée (D-333) : depuis l'ouverture de
+      // l'écran, sur deux heures au plus ; courbe coupée sans mesure.
+      function dessinerGraphe() {
+        if (!graphe) { return; }
+        var maintenant = Date.now();
+        while (histoire.length && maintenant - histoire[0].t > GRAPHE_MS) { histoire.shift(); }
+        var debut = histoire.length ? histoire[0].t : maintenant, duree = Math.max(maintenant - debut, 60000);
+        var max = 1;
+        histoire.forEach(function (h) { if (h.v) { max = Math.max(max, h.v[0], h.v[1]); } });
+        var traces = choisis().map(function (g) { return g === filtres[0] ? 0 : 1; });
+        var d = traces.map(function () { return ""; });
+        traces.forEach(function (k, n) {
+          var leve = true;
+          histoire.forEach(function (h) {
+            if (!h.v) { leve = true; return; }
+            var x = (h.t - debut) / duree * 1000, y = 1000 - h.v[k] / (max * 1.1) * 1000;
+            d[n] += (leve ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+            leve = false;
+          });
+        });
+        var chemins = graphe.querySelectorAll("path");
+        for (var i = 0; i < chemins.length; i++) {
+          chemins[i].setAttribute("d", d[i] || "");
+        }
+      }
+
+      // Boussole fixe, nord en haut, pointe rouge sur la route ; en
+      // « Mixte », pointe « Stable » seulement bordée.
+      function pointer(id, route) {
+        var p = boussole && boussole.querySelector(id);
+        if (!p) { return; }
+        p.style.visibility = route === null ? "hidden" : "visible";
+        p.setAttribute("transform", "rotate(" + (route === null ? 0 : route) + ")");
+      }
+
+      // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
+      // de 15 s ; route masquée sous 0,3 nœud.
       function afficher() {
+        f = filtres[0];
+        if (boutonLissage) { boutonLissage.textContent = nomLissage(lissage); }
+        var vus = choisis();
         if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
-          valeurVitesse.textContent = "—";
-          valeurRoute.textContent = "—";
+          ecrire(valeurVitesse, ["—"]);
+          ecrire(valeurRoute, ["—"]);
+          pointer("#pointe-reactif", null);
+          pointer("#pointe-stable", null);
           afficherVent(null);
+          histoire.push({ t: Date.now(), v: null });
+          dessinerGraphe();
           return;
         }
-        var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD * UNITES[choixUnite.value]).toFixed(1);
-        valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
-        valeurRoute.textContent = f.route
-          ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) : "—";
-        afficherVent(f.route ? degres(Math.atan2(f.est, f.nord)) : null);
+        ecrire(valeurVitesse, vus.map(texteVitesse));
+        ecrire(valeurRoute, vus.map(texteRoute));
+        pointer("#pointe-reactif", lissage === "stable" ? null : routeDe(filtres[0]));
+        pointer("#pointe-stable", lissage === "reactif" ? null : routeDe(filtres[1]));
+        var principal = vus[0];
+        afficherVent(routeDe(principal));
+        histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
+        dessinerGraphe();
       }
 
       function garderAllume() {
@@ -681,7 +764,10 @@
       });
 
       function ouvrir() {
-        f = { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null };
+        filtres = [nouveauFiltre(), nouveauFiltre()];
+        f = filtres[0];
+        histoire = [];
+        ecranVitesse.classList.remove("une-seule");
         avant = document.activeElement;
         ecranVitesse.hidden = false;
         document.documentElement.style.overflow = "hidden";
@@ -700,7 +786,7 @@
               ? tr("Position trop imprécise (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m au plus) : vitesse et route indisponibles.",
                 "Position too inaccurate (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m at most): speed and course unavailable.")
               : "";
-            ajouter(p);
+            for (var i = 0; i < filtres.length; i++) { f = filtres[i]; tau = TAUS[i]; ajouter(p); }
             afficher();
           }, function (e) {
             var c = e && e.code;
@@ -726,6 +812,24 @@
         if (f) { afficher(); }
       });
       retour.addEventListener("click", fermer);
+      if (boutonLissage) {
+        boutonLissage.addEventListener("click", function () {
+          lissage = LISSAGES[(LISSAGES.indexOf(lissage) + 1) % LISSAGES.length];
+          try { window.localStorage.setItem(CLE_LISSAGE, lissage); } catch (e) { /* choix de cette page seulement */ }
+          if (filtres.length) { afficher(); }
+        });
+      }
+      // Toucher une moitié l'affiche seule en pleine page ; de nouveau,
+      // retour aux deux moitiés (D-368).
+      Array.prototype.forEach.call(ecranVitesse.querySelectorAll(".moitie"), function (m) {
+        m.addEventListener("click", function (ev) {
+          if (ev.target.closest("select")) { return; }
+          var seule = !m.classList.contains("seule");
+          Array.prototype.forEach.call(ecranVitesse.querySelectorAll(".moitie"), function (x) { x.classList.remove("seule"); });
+          m.classList.toggle("seule", seule);
+          ecranVitesse.classList.toggle("une-seule", seule);
+        });
+      });
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }
       });
