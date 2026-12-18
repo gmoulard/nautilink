@@ -2398,12 +2398,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get monthsShort => 'gen,feb,mar,apr,mag,giu,lug,ago,set,ott,nov,dic';
 
   @override
-  String get phoneNetwork =>
-      'Rete del mio telefono';
+  String get phoneNetwork => 'Rete del mio telefono';
 
   @override
-  String get phoneNetworkChoose =>
-      'Scegliere il mio operatore';
+  String get phoneNetworkChoose => 'Scegliere il mio operatore';
 
   @override
   String get phoneNetworkHelpAndroid =>
@@ -2414,32 +2412,26 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'iPhone non comunica l\'operatore alle applicazioni: lo scelga lei. Valido solo per questo telefono: serve alla copertura della rete mobile negli avvisi e sulle mappe.';
 
   @override
-  String get networkUnknown =>
-      'Non lo so';
+  String get networkUnknown => 'Non lo so';
 
   @override
-  String get coverageButton =>
-      'Copertura';
+  String get coverageButton => 'Copertura';
 
   @override
   String get coveragePointNone =>
       'Nessuna mappa di copertura per questo punto.';
 
   @override
-  String get coverageLevelNone =>
-      'nessuna';
+  String get coverageLevelNone => 'nessuna';
 
   @override
-  String get coverageUseInternet =>
-      'Internet';
+  String get coverageUseInternet => 'Internet';
 
   @override
-  String get coverageUseSms =>
-      'Chiamate e SMS';
+  String get coverageUseSms => 'Chiamate e SMS';
 
   @override
-  String get mapMyPosition =>
-      'La mia posizione';
+  String get mapMyPosition => 'La mia posizione';
 
   @override
   String get mapPositionDenied =>
@@ -2450,24 +2442,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Rotta sconosciuta: appare quando la barca avanza.';
 
   @override
-  String get coverageHide =>
-      'Nascondere la copertura';
+  String get coverageHide => 'Nascondere la copertura';
 
   @override
-  String get coverageVeryGood =>
-      'copertura ottima';
+  String get coverageVeryGood => 'copertura ottima';
 
   @override
-  String get coverageGood =>
-      'buona copertura';
+  String get coverageGood => 'buona copertura';
 
   @override
-  String get coverageLimited =>
-      'copertura limitata';
+  String get coverageLimited => 'copertura limitata';
 
   @override
-  String get coverageNone =>
-      "trasparente: zona sconosciuta all'Arcep";
+  String get coverageNone => 'trasparente: zona sconosciuta all\'Arcep';
 
   @override
   String coverageSource(String quarter) {
@@ -2475,8 +2462,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get coverageSourceNoQuarter =>
-      'Fonte: Arcep, Mon réseau mobile';
+  String get coverageSourceNoQuarter => 'Fonte: Arcep, Mon réseau mobile';
 
   @override
   String get coverageDisclaimer =>
@@ -2487,12 +2473,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La rete del suo telefono è sconosciuta: è mostrata la copertura di Orange. Scelga la sua in «Impostazioni».';
 
   @override
-  String get lateSegments =>
-      'Posizioni arrivate in ritardo (nessuna rete?)';
+  String get lateSegments => 'Posizioni arrivate in ritardo (nessuna rete?)';
 
   @override
-  String get contributeGaps =>
-      'Contribuire alla mappa dei buchi di rete';
+  String get contributeGaps => 'Contribuire alla mappa dei buchi di rete';
 
   @override
   String get contributeGapsHelp =>

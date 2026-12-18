@@ -2393,15 +2393,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
 
   @override
-  String get monthsShort => 'janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc';
+  String get monthsShort =>
+      'janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc';
 
   @override
-  String get phoneNetwork =>
-      'Réseau de mon téléphone';
+  String get phoneNetwork => 'Réseau de mon téléphone';
 
   @override
-  String get phoneNetworkChoose =>
-      'Choisir mon opérateur';
+  String get phoneNetworkChoose => 'Choisir mon opérateur';
 
   @override
   String get phoneNetworkHelpAndroid =>
@@ -2412,32 +2411,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'iPhone ne donne pas l\'opérateur aux applications : choisissez-le. Gardé pour ce téléphone seulement : il sert à la couverture du réseau mobile dans les alertes et sur les cartes.';
 
   @override
-  String get networkUnknown =>
-      'Je ne sais pas';
+  String get networkUnknown => 'Je ne sais pas';
 
   @override
-  String get coverageButton =>
-      'Couverture';
+  String get coverageButton => 'Couverture';
 
   @override
-  String get coveragePointNone =>
-      'Aucune carte de couverture pour ce point.';
+  String get coveragePointNone => 'Aucune carte de couverture pour ce point.';
 
   @override
-  String get coverageLevelNone =>
-      'aucune';
+  String get coverageLevelNone => 'aucune';
 
   @override
-  String get coverageUseInternet =>
-      'Internet';
+  String get coverageUseInternet => 'Internet';
 
   @override
-  String get coverageUseSms =>
-      'Appels et SMS';
+  String get coverageUseSms => 'Appels et SMS';
 
   @override
-  String get mapMyPosition =>
-      'Ma position';
+  String get mapMyPosition => 'Ma position';
 
   @override
   String get mapPositionDenied =>
@@ -2448,24 +2440,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cap inconnu : il apparaît quand le bateau avance.';
 
   @override
-  String get coverageHide =>
-      'Masquer la couverture';
+  String get coverageHide => 'Masquer la couverture';
 
   @override
-  String get coverageVeryGood =>
-      'très bonne couverture';
+  String get coverageVeryGood => 'très bonne couverture';
 
   @override
-  String get coverageGood =>
-      'bonne couverture';
+  String get coverageGood => 'bonne couverture';
 
   @override
-  String get coverageLimited =>
-      'couverture limitée';
+  String get coverageLimited => 'couverture limitée';
 
   @override
-  String get coverageNone =>
-      "transparent : zone inconnue de l'Arcep";
+  String get coverageNone => 'transparent : zone inconnue de l\'Arcep';
 
   @override
   String coverageSource(String quarter) {
@@ -2473,8 +2460,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get coverageSourceNoQuarter =>
-      'Source : Arcep, Mon réseau mobile';
+  String get coverageSourceNoQuarter => 'Source : Arcep, Mon réseau mobile';
 
   @override
   String get coverageDisclaimer =>
@@ -2485,12 +2471,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réseau de votre téléphone inconnu : couverture d\'Orange affichée. Choisissez le vôtre dans « Paramètres ».';
 
   @override
-  String get lateSegments =>
-      'Positions arrivées en retard (pas de réseau ?)';
+  String get lateSegments => 'Positions arrivées en retard (pas de réseau ?)';
 
   @override
-  String get contributeGaps =>
-      'Contribuer à la carte des trous de réseau';
+  String get contributeGaps => 'Contribuer à la carte des trous de réseau';
 
   @override
   String get contributeGapsHelp =>
