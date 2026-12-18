@@ -257,6 +257,8 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Fait le 2026-12-18 : grille plafonnée à 2^24 points avant toute allocation, nombre de valeurs égal aux points de la grille ou du masque, section 7 assez longue, 32 bits au plus, blocs AEC bornés ; essais `TestGRIB2MalForme` et `FuzzLireGRIB2Filtre` (10 minutes sans plantage). Reste : serveur déployé.
 - [x] **TODO-4.75**: ~~Import des fichiers météo (note de sécurité du 2026-12-18, privée, constat NL-05). Dépend de : TODO-4.71, TODO-1.42 (quotas).~~ Abandonné le 2026-12-18 : import des fichiers météo supprimé ([D-428](../07-decisions.md#d-428)).
   - Critères d'acceptation : un seul import à la fois ; quota par bateau et purge comme décidé ; trois envois simultanés de 80 Mo tenus dans les 256 Mo du conteneur ; essais Go.
+- [x] **TODO-4.77**: Protection de la connexion (2026-12-18, `server/securite.go`, `server/motdepasse_courants.go`, RG-CPT-16, RG-CPT-17 ; valeurs validées : D-438).
+- [x] **TODO-4.82**: Lien public d'une navigation par défaut (2026-12-18) : coché par défaut et durée inchangés (D-430), rien à changer au code ni aux navigations existantes.
 
 ## 5. Étape 2 — Android
 
