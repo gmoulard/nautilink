@@ -119,7 +119,6 @@ paths:
                   version: {type: string, description: 'Version du serveur (server/VERSION, D-128), par exemple 0.0.1.'}
                   build: {type: string, description: 'Nombre de commits de main au commit construit (D-223) ; « local » hors image.'}
                   commit: {type: string, description: 'SHA complet du commit construit ; vide hors image.'}
-                  base: {type: string, enum: [ok, absente, erreur]}
 
   # ---------------------------------------------------------------- Comptes
   /v1/avertissement:

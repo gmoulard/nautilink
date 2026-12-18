@@ -244,6 +244,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-4.78**: Abonnements Web Push limités aux services de push connus (`server/webpush.go`, note de sécurité du 2026-12-18, privée, constat NL-09). Dépend de : aucune.
   - Critères d'acceptation : adresse d'abonnement hors des services de Google, Mozilla, Apple et Microsoft refusée ; essais Go.
   - Fait (2026-12-18) : `servicePushConnu` (`server/webpush.go`), hôtes acceptés : `fcm.googleapis.com`, `android.googleapis.com`, `push.services.mozilla.com`, `push.apple.com`, `notify.windows.com` et leurs sous-domaines ; essai Go `webpush_test.go`.
+- [x] **TODO-4.83**: Durcissements du serveur (note de sécurité du 2026-12-18, privée, constat NL-15). Dépend de : aucune.
+  - Critères d'acceptation : `/api/sante` sans l'état de la base pour le public (version, build et commit gardés pour l'onglet « Versions » de la documentation technique) ; jeton des accusés Octopush comparé en temps constant ; démarrage refusé sans `NAUTILINK_ADRESSE_PUBLIQUE` ; essais Go.
+  - Fait (2026-12-18) : `/api/sante` sans le champ `base` (l'état de la base reste dans la supervision de l'administration) ; jeton des accusés Octopush comparé par `subtle.ConstantTimeCompare` ; `servir` refuse de démarrer sans `NAUTILINK_ADRESSE_PUBLIQUE` ; `openapi.yaml` et `server/README.md` à jour ; essai Go `TestSanteSansBase`.
 
 ## 5. Étape 2 — Android
 

@@ -18,7 +18,7 @@ func nouveauRouteur(cfg config, b *base) http.Handler {
 }
 
 func (a *app) routeur() http.Handler {
-	cfg, b := a.cfg, a.b
+	cfg := a.cfg
 	c := cfg.Chemin
 	mux := http.NewServeMux()
 
@@ -29,14 +29,14 @@ func (a *app) routeur() http.Handler {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		// Lecture publique depuis une autre page (onglet « Versions » de la
-		// documentation technique) : rien de personnel, pas de cookie.
+		// documentation technique) : rien de personnel, pas de cookie,
+		// pas l'état de la base (TODO-4.83).
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"etat":    "ok",
 			"version": version,
 			"build":   build,
 			"commit":  commit,
-			"base":    b.etat(r.Context()),
 		})
 	})
 

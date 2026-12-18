@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -815,7 +816,7 @@ func (a *app) envoyerOctopush(ctx context.Context, client *http.Client, o reglag
 // « Callbacks ») ; réponse vide et rapide, comme Octopush le demande.
 func (a *app) accuseOctopush(w http.ResponseWriter, r *http.Request) {
 	jeton := r.PathValue("jeton")
-	if j := a.reglageOctopushEnService().Jeton; j == "" || jeton != j {
+	if j := a.reglageOctopushEnService().Jeton; j == "" || subtle.ConstantTimeCompare([]byte(jeton), []byte(j)) != 1 {
 		http.NotFound(w, r)
 		return
 	}

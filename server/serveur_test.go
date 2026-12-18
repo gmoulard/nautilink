@@ -86,7 +86,7 @@ func TestSanteSansBase(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &corps); err != nil {
 		t.Fatal(err)
 	}
-	if rec.Code != 200 || corps["etat"] != "ok" || corps["base"] != "absente" {
+	if rec.Code != 200 || corps["etat"] != "ok" || corps["base"] != "" {
 		t.Fatalf("santé : %d %v", rec.Code, corps)
 	}
 	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "*" {

@@ -379,8 +379,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : jetons d'invitation et de lien public gardés hachés (migration, liens existants toujours valables) ; mot de passe SMTP, clé Octopush et identifiant Météo-France des réglages chiffrés avec une clé fournie par l'environnement ; essais Go.
 - [ ] **TODO-4.82**: Lien public d'une navigation par défaut ([RG-PAR-15](../02-regles-metier.md#rg-par-15), note de sécurité du 2026-12-18, privée, constat NL-14). Dépend de : TODO-1.42.
   - Critères d'acceptation : réglage par défaut et durée conformes à la décision ; navigations existantes traitées comme décidé ; essais Go.
-- [ ] **TODO-4.83**: Durcissements du serveur (note de sécurité du 2026-12-18, privée, constat NL-15). Dépend de : aucune.
-  - Critères d'acceptation : `/api/sante` sans l'état de la base pour le public (version, build et commit gardés pour l'onglet « Versions » de la documentation technique) ; jeton des accusés Octopush comparé en temps constant ; démarrage refusé sans `NAUTILINK_ADRESSE_PUBLIQUE` ; essais Go.
 ## 5. Étape 2 — Android
 
 - [~] **TODO-4.50**: Demande du 2026-12-16 (conversation, [D-366](../07-decisions.md#d-366)) : « les email de fin doivent partir avec les mêmes règles que les email de début ».

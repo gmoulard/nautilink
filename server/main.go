@@ -54,6 +54,9 @@ func main() {
 }
 
 func servir(cfg config) error {
+	if cfg.AdressePublique == "" {
+		return errors.New("NAUTILINK_ADRESSE_PUBLIQUE manque : démarrage refusé")
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
