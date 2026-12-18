@@ -66,21 +66,22 @@ type donneesNavigation struct {
 	Journal            []ligneJournal
 	Alertes            []ligneAlerte
 	Curseur            int64
-	Suppression        string            // date de suppression définitive, dans la corbeille
-	Modifier           *modificationNav  // formulaires du navigateur (TODO-6.3), hors corbeille
-	AvecTelephone      bool              // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
-	Edition            bool              // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
-	Polaire            *donneesPolaire   // navigation terminée, navigateur et amis (RG-NAV-52, D-372)
-	Bord               *bordWeb          // « Moteur », « Voilure », « Vent » pendant la navigation (RG-NAV-53)
-	Parametres         *parametresNav    // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
-	Public             bool              // page ouverte par le lien public, sans compte (RG-PAR-15)
-	Liens, Fichiers    string            // début des adresses de la page (exports, direct) et des photos et notes vocales, après Base
-	LienPublic         string            // lien public complet, pour son navigateur ; vide sans lien
-	LienPublicFin      string            // fin de validité du lien public d'une navigation terminée
-	SmsServeur         []ligneSmsServeur // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
-	DernierVent        string            // dernier vent reçu, navigation en cours (RG-NAV-56) ; vide sans vent
-	VentReel           *ventReelAffiche  // vent pour l'angle du vent réel de « Vitesse & cap » (RG-NAV-44, D-394)
-	DistanceChrono     string            // « 12,3 milles » dans le chronomètre (RG-NAV-10, TODO-6.71)
+	Suppression        string              // date de suppression définitive, dans la corbeille
+	Modifier           *modificationNav    // formulaires du navigateur (TODO-6.3), hors corbeille
+	AvecTelephone      bool                // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
+	Edition            bool                // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
+	Polaire            *donneesPolaire     // navigation terminée, navigateur et amis (RG-NAV-52, D-372)
+	Bord               *bordWeb            // « Moteur », « Voilure », « Vent » pendant la navigation (RG-NAV-53)
+	FichiersMeteo      []ligneFichierMeteo // fichiers météo du bateau, en lecture seule, navigation en cours (RG-NAV-61, D-414)
+	Parametres         *parametresNav      // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
+	Public             bool                // page ouverte par le lien public, sans compte (RG-PAR-15)
+	Liens, Fichiers    string              // début des adresses de la page (exports, direct) et des photos et notes vocales, après Base
+	LienPublic         string              // lien public complet, pour son navigateur ; vide sans lien
+	LienPublicFin      string              // fin de validité du lien public d'une navigation terminée
+	SmsServeur         []ligneSmsServeur   // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
+	DernierVent        string              // dernier vent reçu, navigation en cours (RG-NAV-56) ; vide sans vent
+	VentReel           *ventReelAffiche    // vent pour l'angle du vent réel de « Vitesse & cap » (RG-NAV-44, D-394)
+	DistanceChrono     string              // « 12,3 milles » dans le chronomètre (RG-NAV-10, TODO-6.71)
 }
 
 // ligneSmsServeur : SMS envoyé par le serveur, sur la page de la
@@ -265,6 +266,11 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 		if d.Parametres, err = a.parametresNavDe(ctx, utilisateur, n, l); err != nil {
 			return d, err
 		}
+		f, err := a.fichiersMeteo(ctx, n.bateau)
+		if err != nil {
+			return d, err
+		}
+		d.FichiersMeteo = lignesFichiersMeteo(f)
 	}
 	evts, _, curseur, err := a.journalDeBord(ctx, n, 0)
 	if err != nil {

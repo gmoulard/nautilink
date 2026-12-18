@@ -30,6 +30,24 @@ func coordonneeMeteo(v float64, plus, moins string) string {
 	return fmt.Sprintf("%.1f° %s", v, s)
 }
 
+// lignesFichiersMeteo : nom, zone, premières et dernières heures, date
+// d'import de chaque fichier (cadre « Fichiers météo » et page de la
+// navigation en cours, RG-NAV-61).
+func lignesFichiersMeteo(l []fichierMeteoJSON) []ligneFichierMeteo {
+	var lignes []ligneFichierMeteo
+	z := zoneParis()
+	for _, x := range l {
+		lignes = append(lignes, ligneFichierMeteo{
+			ID:      x.ID,
+			Nom:     x.Nom,
+			Zone:    coordonneeMeteo(x.LatMin, "N", "S") + " – " + coordonneeMeteo(x.LatMax, "N", "S") + ", " + coordonneeMeteo(x.LonMin, "E", "W") + " – " + coordonneeMeteo(x.LonMax, "E", "W"),
+			Heures:  x.Debut.In(z).Format("02/01 15:04") + " → " + x.Fin.In(z).Format("02/01 15:04"),
+			Importe: x.ImporteLe.In(z).Format("02/01/2006"),
+		})
+	}
+	return lignes
+}
+
 func (a *app) routesWebFichiersMeteo(mux *http.ServeMux, c string) {
 	page := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, erreur string) error {
 		bateau := r.PathValue("bateau")
@@ -41,16 +59,7 @@ func (a *app) routesWebFichiersMeteo(mux *http.ServeMux, c string) {
 			return err
 		}
 		f := donneesFichiersMeteo{Action: d.Base + "/log/" + bateau + "/fichiers-meteo", Erreur: erreur, Importe: r.URL.Query().Get("ok") == "importe"}
-		z := zoneParis()
-		for _, x := range l {
-			f.Fichiers = append(f.Fichiers, ligneFichierMeteo{
-				ID:      x.ID,
-				Nom:     x.Nom,
-				Zone:    coordonneeMeteo(x.LatMin, "N", "S") + " – " + coordonneeMeteo(x.LatMax, "N", "S") + ", " + coordonneeMeteo(x.LonMin, "E", "W") + " – " + coordonneeMeteo(x.LonMax, "E", "W"),
-				Heures:  x.Debut.In(z).Format("02/01 15:04") + " → " + x.Fin.In(z).Format("02/01 15:04"),
-				Importe: x.ImporteLe.In(z).Format("02/01/2006"),
-			})
-		}
+		f.Fichiers = lignesFichiersMeteo(l)
 		d.D = f
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'self'; form-action 'self'; base-uri 'none'")
