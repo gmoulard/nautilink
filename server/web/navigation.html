@@ -126,6 +126,12 @@
   <button class="pleine" type="submit" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>{{t "Terminer la navigation"}}</button>
 </form>
 <dialog id="confirmer-fin" aria-labelledby="titre-confirmer-fin">{{template "confirmer-fin" $}}</dialog>
+{{/* Proposition de terminer (RG-NAV-24, D-414) : ouverte par static/conduite.js après 2 heures sans s'éloigner de plus de 10 mètres ; jamais de fin d'office. */}}
+<dialog id="proposer-fin" aria-labelledby="titre-proposer-fin">
+<h2 id="titre-proposer-fin">{{t "Navigation terminée ?"}}</h2>
+<p>{{t "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures."}}</p>
+<div class="choix"><button type="button" data-terminer>{{t "Terminer la navigation"}}</button> <button type="button" class="secondaire" data-continuer>{{t "Continuer"}}</button></div>
+</dialog>
 </section>
 {{end}}{{end}}{{end}}
 
