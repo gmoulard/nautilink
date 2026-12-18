@@ -25,7 +25,7 @@ type champGRIB struct {
 	Present                          []bool // nil : tous les points ont une valeur
 	// Heure de validité (référence de la section 1 et échéance de la
 	// section 4) et niveau (type de surface, valeur en mètres pour une
-	// hauteur), pour les fichiers météo importés (RG-NAV-61) ; Heure nulle
+	// hauteur) ; Heure nulle
 	// si le message ne la donne pas.
 	Heure        time.Time
 	Reference    time.Time // heure du calcul de la prévision (section 1)

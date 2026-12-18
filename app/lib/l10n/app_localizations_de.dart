@@ -2283,58 +2283,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportPolar => 'Polare';
 
   @override
-  String get weatherFiles => 'Wetterdateien';
-
-  @override
-  String get importWeatherFile => 'Wetterdatei importieren';
-
-  @override
-  String get weatherFilesHelp =>
-      'GRIB2-Datei mit Wind in 10 m, zum Beispiel ein AROME- oder ARPEGE-Export von Météo-France (höchstens 80 MB). Ihr Wind dient der Polare, nach dem mit „Wind“ eingegebenen Wind und vor dem von Météo-France, und wird während der Fahrt angezeigt, auch ohne Netz.';
-
-  @override
-  String get weatherFileImported => 'Wetterdatei importiert.';
-
-  @override
-  String get weatherFileWaiting => 'Wartet auf Versand';
-
-  @override
-  String get weatherFileNotGrib =>
-      'Die Datei ist kein GRIB2, das NautiLink lesen kann (reguläres Gitter in Breite und Länge, einfache oder CCSDS-Kompression, wie die Dateien von Météo-France).';
-
-  @override
-  String get weatherFileNoWind =>
-      'Die Datei enthält keinen Wind in 10 m (Komponenten U und V, oder Stärke und Richtung) mit seiner Uhrzeit.';
-
-  @override
-  String get weatherFileTooBig => 'Wetterdatei zu groß (höchstens 80 MB).';
-
-  @override
-  String get noWeatherFile => 'Keine Wetterdatei.';
-
-  @override
-  String weatherFileDetails(String zone, String heures, String date) {
-    return '$zone\n$heures\nimportiert am $date';
-  }
-
-  @override
-  String get weatherFileDeleteOffline =>
-      'Löschen ohne Netz nicht möglich: mit Netz erneut versuchen.';
-
-  @override
-  String get weatherFileDelete => 'Löschen';
-
-  @override
-  String forecastWindGrib(String vitesse, String direction, String heure) {
-    return 'Vorhergesagter Wind (GRIB): $vitesse Knoten aus $direction° um $heure';
-  }
-
-  @override
-  String forecastWavesGrib(String m) {
-    return 'Vorhergesagte Wellen (GRIB): $m m';
-  }
-
-  @override
   String latestWind(String wind, String cardinal, String time, String source) {
     return '$wind ($cardinal)\n$source $time';
   }

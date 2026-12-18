@@ -14,7 +14,6 @@ import 'base_locale.dart';
 import 'compte.dart';
 import 'conduite.dart';
 import 'file_attente.dart';
-import 'fichiers_meteo.dart';
 import 'gps.dart';
 import 'identites.dart';
 import 'lecture_fichier.dart';
@@ -22,7 +21,6 @@ import 'medias.dart';
 import 'notifications.dart';
 import 'sms.dart';
 import 'sms_navigation.dart';
-import 'stockage_meteo.dart';
 import 'stockage_session.dart';
 import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
@@ -54,8 +52,6 @@ class DepotReel extends Depot {
     this.pageNavigation = _pageParDefaut,
     Stream<bool>? reseau,
     this.choisirImage = choisirImageDansGalerie,
-    this.choisirFichierMeteo = choisirFichierMeteoDuTelephone,
-    StockageMeteo? stockageMeteo,
     this.tuilesCouverture = const TuilesAbsentes(),
   }) : positions = positions ?? const PositionsIndisponibles(),
        canalSms = canalSms ?? const SmsIndisponible() {
@@ -113,14 +109,6 @@ class DepotReel extends Depot {
       if (!session.reseauEnvoye) unawaited(associerTelephone());
     });
     // Photo ou note vocale déposée : sa copie locale n'est plus utile.
-    // Fichiers météo du bateau (RG-NAV-61, RG-NAV-62).
-    meteo = FichiersMeteo(
-      api: api,
-      base: base,
-      file: this.file,
-      stockage: stockageMeteo,
-      horloge: horloge,
-    )..addListener(_notifier);
     _fichiersDeposes = this.file.reussis
         .where((e) => e.operation == 'fichier')
         .listen((e) => medias?.oublier(e.id));
@@ -198,13 +186,6 @@ class DepotReel extends Depot {
   /// Image choisie pour le fond d'écran (RG-PRM-08) : octets et type
   /// (`image/jpeg` ou `image/png`) ; vide si l'utilisateur annule.
   final Future<(Uint8List, String)?> Function() choisirImage;
-
-  /// Fichier météo choisi dans les fichiers du téléphone (RG-NAV-61) : nom
-  /// et octets ; vide si l'utilisateur annule.
-  final Future<(String, Uint8List)?> Function() choisirFichierMeteo;
-
-  /// Fichiers météo importés des bateaux (RG-NAV-61, RG-NAV-62).
-  late final FichiersMeteo meteo;
 
   /// Version du fond d'écran reçue (`fondEcranVersion` des paramètres).
   String? _versionFond;
@@ -363,7 +344,11 @@ class DepotReel extends Depot {
   }
 
   Future<void> _chargerCopies() async {
-    await meteo.charger();
+    // Fichiers météo importés avant D-428 : effacés du téléphone.
+    if (await base.lireCopie('fichiers_meteo') != null) {
+      await base.ecrireCopie('fichiers_meteo', null, DateTime.now());
+    }
+    unawaited(effacerFichiersMeteo().catchError((_) {}));
     final p = await base.lireCopie('profil');
     final avant = _profil;
     _profil = ProfilNl.depuisJson(p?.valeur);
@@ -472,12 +457,6 @@ class DepotReel extends Depot {
 
       final bateaux = await api.appel('GET', '/v1/bateaux');
       await base.ecrireCopie('bateaux', bateaux, maintenant);
-
-      // Fichiers météo du bateau de la navigation en cours, pour la ligne
-      // « Vent prévu (GRIB) » sans réseau (RG-NAV-62).
-      if (conduite.enCours case final n? when !n.rejointe) {
-        await meteo.actualiser(n.bateauId);
-      }
 
       await _actualiserContacts(maintenant);
       final parametres = await api.appel('GET', '/v1/parametres');
@@ -1974,7 +1953,6 @@ class DepotReel extends Depot {
         } catch (_) {}
       }
     }
-    await meteo.effacerTout();
     await base.effacerTout();
     await compte.charger();
     await _chargerCopies();
@@ -1999,7 +1977,6 @@ class DepotReel extends Depot {
     _minuterieVent?.cancel();
     conduite.dispose();
     envoisSms.dispose();
-    meteo.dispose();
     _fichiersDeposes?.cancel();
     _reseau?.cancel();
     _jetons?.cancel();

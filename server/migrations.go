@@ -862,6 +862,9 @@ var migrations = []string{
 		WHERE a.reference <> '' AND EXISTS (SELECT 1 FROM abonnements b
 			WHERE b.reference = a.reference AND b.utilisateur_id < a.utilisateur_id);
 	CREATE UNIQUE INDEX abonnements_reference ON abonnements (reference) WHERE reference <> '';`,
+	// 65 — D-428 : import des fichiers météo GRIB2 supprimé ; fichiers
+	// importés effacés.
+	`DROP TABLE IF EXISTS fichiers_meteo;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

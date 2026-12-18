@@ -2284,59 +2284,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportPolar => 'Polar';
 
   @override
-  String get weatherFiles => 'Archivos meteorológicos';
-
-  @override
-  String get importWeatherFile => 'Importar un archivo meteorológico';
-
-  @override
-  String get weatherFilesHelp =>
-      'Archivo GRIB2 de viento a 10 m, por ejemplo una exportación AROME o ARPEGE de Météo-France (80 MB como máximo). Su viento sirve para la polar, después del viento introducido con «Viento» y antes del de Météo-France, y se muestra durante la navegación, incluso sin red.';
-
-  @override
-  String get weatherFileImported => 'Archivo meteorológico importado.';
-
-  @override
-  String get weatherFileWaiting => 'Pendiente de envío';
-
-  @override
-  String get weatherFileNotGrib =>
-      'El archivo no es un GRIB2 que NautiLink sepa leer (cuadrícula regular en latitud y longitud, compresión simple o CCSDS, como los archivos de Météo-France).';
-
-  @override
-  String get weatherFileNoWind =>
-      'El archivo no contiene viento a 10 m (componentes U y V, o fuerza y dirección) con su hora.';
-
-  @override
-  String get weatherFileTooBig =>
-      'Archivo meteorológico demasiado grande (80 MB como máximo).';
-
-  @override
-  String get noWeatherFile => 'Ningún archivo meteorológico.';
-
-  @override
-  String weatherFileDetails(String zone, String heures, String date) {
-    return '$zone\n$heures\nimportado el $date';
-  }
-
-  @override
-  String get weatherFileDeleteOffline =>
-      'No se puede eliminar sin red: inténtelo de nuevo con red.';
-
-  @override
-  String get weatherFileDelete => 'Eliminar';
-
-  @override
-  String forecastWindGrib(String vitesse, String direction, String heure) {
-    return 'Viento previsto (GRIB): $vitesse nudos del $direction° a las $heure';
-  }
-
-  @override
-  String forecastWavesGrib(String m) {
-    return 'Olas previstas (GRIB): $m m';
-  }
-
-  @override
   String latestWind(String wind, String cardinal, String time, String source) {
     return '$wind ($cardinal)\n$source $time';
   }

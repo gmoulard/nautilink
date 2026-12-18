@@ -569,11 +569,6 @@ iframe.cadre-polaire { display: block; width: 100%; height: 820px; border: 1px s
 body.cadre-polaire { margin: 0; padding: 12px; background: var(--surface); }
 iframe.cadre-meteo { display: block; width: 100%; height: 620px; border: 1px solid var(--filet); border-radius: 16px; background: var(--surface); }
 form.import-meteo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
-table.fichiers-meteo { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-table.fichiers-meteo th, table.fichiers-meteo td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--filet); vertical-align: middle; }
-table.fichiers-meteo th, table.fichiers-meteo td:nth-child(4), table.fichiers-meteo button { white-space: nowrap; }
-table.fichiers-meteo td:first-child { word-break: break-word; }
-p.vent-grib { margin: 4px 0; }
 .conduite .chrono .chrono-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 12px; }
 .conduite .chrono .chrono-distance { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.75rem; font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--texte); }

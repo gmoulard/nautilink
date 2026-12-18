@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.159 | 0.2.49 | 0.6.50 | 0.0.45 | Import des fichiers météo GRIB2 supprimé ([D-428](07-decisions.md#d-428)) : routes `/v1/bateaux/{id}/fichiers-meteo` retirées (une application d'avant ne peut plus importer), fichiers effacés (migration 65) |
 | 2026-12-18 | 0.2.158 | 0.2.48 | 0.6.49 | 0.0.45 | Dalles d'OpenStreetMap et d'OpenSeaMap du PDF gardées en base, téléchargements plafonnés, pause après un refus ([D-424](07-decisions.md#d-424)) ; API inchangée |
 | 2026-12-18 | 0.2.157 | 0.2.48 | 0.6.49 | 0.0.45 | Petite carte d'une navigation sans boutons ni légende, plein écran au toucher ([D-422](07-decisions.md#d-422), RG-NAV-66) ; serveur et API inchangés |
 | 2026-12-18 | 0.2.157 | 0.2.48 | 0.6.48 | 0.0.45 | Bouton bleu « Carte » de l'écran de navigation ([D-421](07-decisions.md#d-421), RG-NAV-65) : carte plein écran, position, trait rouge du cap, zoom, « Retour » (application et Application web) ; API inchangée |

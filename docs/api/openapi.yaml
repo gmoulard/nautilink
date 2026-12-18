@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.48
+  version: 0.2.49
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -797,61 +797,6 @@ paths:
           description: 'Photo.'
           content:
             image/jpeg: {schema: {type: string, contentMediaType: image/jpeg}}
-  /v1/bateaux/{bateauId}/fichiers-meteo:
-    parameters:
-      - {$ref: '#/components/parameters/BateauId'}
-    get:
-      tags: [Appareils et bateaux]
-      summary: 'Fichiers météo GRIB2 du bateau, la prévision la plus récente d''abord (propriétaire seulement).'
-      x-regles: [RG-NAV-61]
-      responses:
-        '200':
-          description: 'Fichiers.'
-          content:
-            application/json:
-              schema: {type: array, items: {$ref: '#/components/schemas/FichierMeteo'}}
-        '404': {$ref: '#/components/responses/Introuvable'}
-  /v1/bateaux/{bateauId}/fichiers-meteo/{fichierId}:
-    parameters:
-      - {$ref: '#/components/parameters/BateauId'}
-      - {name: fichierId, in: path, required: true, description: 'UUID choisi par l''application : un envoi repris rend le fichier déjà reçu, sans doublon.', schema: {type: string, format: uuid}}
-    put:
-      tags: [Appareils et bateaux]
-      summary: 'Importer un fichier météo GRIB2 (vent à 10 m, 80 Mo au plus ; propriétaire seulement).'
-      description: 'Corps : le fichier tel quel. Seul le vent à 10 m est lu (composantes U et V, ou force et direction) ; un fichier sans ce vent, ou dans une forme que le serveur ne lit pas, est refusé (422) avec un message qui dit pourquoi. Son vent sert à la polaire, après le vent saisi et avant Météo-France (RG-NAV-51). Ajouté par l''API 0.2.43.'
-      x-regles: [RG-NAV-61, RG-NAV-51]
-      parameters:
-        - {name: nom, in: query, required: false, description: 'Nom du fichier affiché dans « Fichiers météo » (120 caractères au plus, sans chemin).', schema: {type: string}}
-      requestBody:
-        required: true
-        content:
-          application/octet-stream: {schema: {type: string, contentMediaType: application/octet-stream}}
-      responses:
-        '200':
-          description: 'Fichier rangé (ou déjà reçu).'
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/FichierMeteo'}
-        '404': {$ref: '#/components/responses/Introuvable'}
-        '413': {description: Fichier trop gros.}
-        '422': {$ref: '#/components/responses/Invalide'}
-    get:
-      tags: [Appareils et bateaux]
-      summary: 'Contenu du fichier météo, pour que l''application le lise sans réseau (RG-NAV-62).'
-      x-regles: [RG-NAV-61, RG-NAV-62]
-      responses:
-        '200':
-          description: 'Fichier GRIB2 tel qu''importé.'
-          content:
-            application/octet-stream: {schema: {type: string, contentMediaType: application/octet-stream}}
-        '404': {$ref: '#/components/responses/Introuvable'}
-    delete:
-      tags: [Appareils et bateaux]
-      summary: 'Supprimer un fichier météo du bateau.'
-      x-regles: [RG-NAV-61]
-      responses:
-        '204': {description: Fichier supprimé.}
-        '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/telephone:
     parameters:
       - {$ref: '#/components/parameters/BateauId'}
@@ -2475,22 +2420,6 @@ components:
         application: {$ref: '#/components/schemas/Application'}
         masque: {type: boolean, description: 'Fil de Route seulement : type de sortie retiré (plus proposé, ses sorties gardées). Un bateau `fil_de_route` est un type de sortie : sans fiche, `type` vaut `sortie`, nom de 20 caractères au plus ; créer un type de même nom (sans majuscules, accents ni espaces en trop) renvoie l''existant, remis en service ; un type qui a des sorties ne se supprime pas (409 `type_utilise`) ; la liste `?application=fil_de_route` vient du dernier créé ou utilisé au plus ancien.'}
 
-    FichierMeteo:
-      type: object
-      description: 'Fichier météo GRIB2 du bateau (RG-NAV-61) : zone et heures couvertes.'
-      required: [id, nom, taille, debut, fin, latMin, latMax, lonMin, lonMax, importeLe]
-      properties:
-        id: {type: string, format: uuid}
-        nom: {type: string}
-        taille: {type: integer, description: 'Octets.'}
-        reference: {type: string, format: date-time, description: 'Heure du calcul de la prévision.'}
-        debut: {type: string, format: date-time}
-        fin: {type: string, format: date-time}
-        latMin: {type: number}
-        latMax: {type: number}
-        lonMin: {type: number}
-        lonMax: {type: number}
-        importeLe: {type: string, format: date-time}
     Bateau:
       allOf:
         - {$ref: '#/components/schemas/BateauModifiable'}
@@ -2616,7 +2545,7 @@ components:
               heure: {type: string, format: date-time, description: 'Heure de la position.'}
               angleDegres: {type: number, minimum: 0, maximum: 180, description: 'Angle du vent réel.'}
               tribord: {type: boolean, description: 'Vent reçu à tribord (tribord amures).'}
-              ventNoeuds: {type: number, description: 'Force du vent réel retenu (saisi, fichier météo ou Météo-France).'}
+              ventNoeuds: {type: number, description: 'Force du vent réel retenu (saisi ou Météo-France).'}
               directionVentDegres: {type: number, description: 'Direction d''où vient ce vent.'}
               vitesseNoeuds: {type: number}
               voilure: {type: string, description: 'Voiles envoyées, séparées par « , » ; vide si inconnues.'}

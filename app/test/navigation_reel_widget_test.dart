@@ -285,11 +285,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
-      // RG-NAV-61, D-387 : plus d'import sur cet écran ; sans fichier, ni
-      // liste des fichiers météo ni ligne « Vent prévu (GRIB) » (RG-NAV-62).
-      expect(find.byKey(const Key('nav-meteo-importer')), findsNothing);
-      expect(find.byKey(const Key('meteo-aucun')), findsNothing);
-      expect(find.byKey(const Key('vent-grib')), findsNothing);
       // D-387 : « Polaire en direct » à côté de « Vitesse & cap », tous deux
       // en bleu ; « Position » en turquoise, comme « Note ».
       expect(find.byKey(const Key('polaire-direct-ouvrir')), findsOneWidget);

@@ -24,7 +24,6 @@ import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'detail_reel.dart' show DetailNavigationScreen;
-import 'fichiers_meteo.dart';
 import 'home.dart';
 import 'mode_nuit.dart';
 import 'navigation.dart';
@@ -1591,25 +1590,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             key: const Key('next-auto-position'),
                           ),
                         ],
-                        // RG-NAV-62, D-383 : vent du fichier météo du
-                        // bateau à la dernière position, maintenant.
-                        if (n.dernierePositionConnue case final p?)
-                          LigneVentGrib(
-                            depot: depot,
-                            bateauId: n.bateauId,
-                            lat: p.latitude,
-                            lon: p.longitude,
-                            heure: maintenant,
-                          ),
-                        // RG-NAV-61, D-387 : fichiers météo du bateau, en
-                        // lecture seule ; l'import est dans le log de nav.
-                        if (!n.rejointe)
-                          FichiersMeteoBateau(
-                            key: const Key('nav-meteo-fichiers'),
-                            depot: depot,
-                            bateauId: n.bateauId,
-                            lectureSeule: true,
-                          ),
                         // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
                         ListenableBuilder(
                           listenable: depot.envoisSms,

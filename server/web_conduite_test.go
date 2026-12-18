@@ -250,24 +250,6 @@ func TestPositionChoisieSurCarte(t *testing.T) {
 	}
 }
 
-// TestRenduFichiersMeteoNavigation : liste « Fichiers météo » du bateau en
-// lecture seule sur la page de la navigation en cours ; rien sans fichier
-// (RG-NAV-61, D-414, TODO-6.96).
-func TestRenduFichiersMeteoNavigation(t *testing.T) {
-	enCours := donneesNavEssai(true, true)
-	if s := rendu(t, "navigation.html", enCours); strings.Contains(s, "fichiers-meteo-nav") {
-		t.Error("liste affichée sans fichier")
-	}
-	nav := enCours.D.(donneesNavigation)
-	nav.FichiersMeteo = []ligneFichierMeteo{{ID: "f1", Nom: "arome.grb2", Zone: "43.0° N – 44.0° N, 5.0° E – 6.0° E", Heures: "18/12 06:00 → 19/12 06:00", Importe: "18/12/2026"}}
-	enCours.D = nav
-	s := rendu(t, "navigation.html", enCours)
-	if !strings.Contains(s, "<td>arome.grb2</td><td>43.0° N – 44.0° N, 5.0° E – 6.0° E</td><td>18/12 06:00 → 19/12 06:00</td><td>18/12/2026</td>") ||
-		strings.Contains(s, "/f1/supprimer") || strings.Contains(s, "Importer un fichier météo") {
-		t.Errorf("liste des fichiers météo : %s", s)
-	}
-}
-
 // TestRenduProposerFin : fenêtre « Navigation terminée ? » de la page de la
 // navigation en cours, ouverte par conduite.js (RG-NAV-24, D-414).
 func TestRenduProposerFin(t *testing.T) {

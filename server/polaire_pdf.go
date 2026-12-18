@@ -18,8 +18,7 @@ func (a *app) pointsPolaireExport(ctx context.Context, navs []navigationExport) 
 		if n.Etat == "en_cours" {
 			continue
 		}
-		grib, _ := a.ventsFichiersBateau(ctx, n.Bateau.ID)
-		pts = append(pts, pointsDeNavigation(n.Evenements, grib)...)
+		pts = append(pts, pointsDeNavigation(n.Evenements)...)
 	}
 	return pts
 }
@@ -130,6 +129,6 @@ func polairePDF(doc *docPDF, pts []pointPolaire) {
 		x += 62
 	}
 	doc.espace(8)
-	doc.paragraphe("Vent prévu par Météo-France, sauf vent saisi à bord ou fichier météo importé, et vitesse sur le fond (le courant compte) ; moments au moteur écartés ; 90e centile par tranche de 10° ; "+
+	doc.paragraphe("Vent prévu par Météo-France, sauf vent saisi à bord, et vitesse sur le fond (le courant compte) ; moments au moteur écartés ; 90e centile par tranche de 10° ; "+
 		strconv.Itoa(p.Points)+" points. Choix des forces, voilure et pourcentage du vent : sur l'Application web.", 8, false, 0)
 }

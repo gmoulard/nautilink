@@ -38,13 +38,6 @@
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Envois position"}} <span data-dernier-heure>{{.L.HeureD}}</span> ok<span data-prochain hidden>, {{t "prochain"}} <span data-prochain-heure></span></span></p>
-{{/* Fichiers météo du bateau, en lecture seule, comme l'application mobile (RG-NAV-61, D-414) ; rien sans fichier. */}}
-{{if .FichiersMeteo}}<div class="fichiers-meteo-nav"><h3>{{t "Fichiers météo"}}</h3>
-<table class="fichiers-meteo">
-<thead><tr><th>{{t "Fichier"}}</th><th>{{t "Zone"}}</th><th>{{t "Heures"}}</th><th>{{t "Importé le"}}</th></tr></thead>
-<tbody>{{range .FichiersMeteo}}<tr><td>{{.Nom}}</td><td>{{.Zone}}</td><td>{{.Heures}}</td><td>{{.Importe}}</td></tr>{{end}}</tbody>
-</table></div>{{end}}
-{{with .Bord}}{{if .VentGRIB}}<p class="infos-nav vent-grib" id="vent-grib">{{.VentGRIB}}</p>{{if .VaguesGRIB}}<p class="infos-nav vagues-grib" id="vagues-grib">{{.VaguesGRIB}}</p>{{end}}{{end}}{{end}}
 <div class="rangee">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>

@@ -78,8 +78,6 @@ func (a *app) routeur() http.Handler {
 	a.routesExportsLog(mux, c+"/api/v1", c)
 	a.routesPolaire(mux, c+"/api/v1", c)
 	a.routesPolaireDirecte(mux, c+"/api/v1", c)
-	routesFichiersMeteo(a, mux, c+"/api/v1")
-	a.routesWebFichiersMeteo(mux, c)
 	a.routesWebPolaire(mux, c)
 	a.routesQuota(mux, c+"/api/v1")
 	a.routesAchats(mux, c+"/api/v1")

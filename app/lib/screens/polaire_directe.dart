@@ -141,18 +141,13 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     }
   }
 
-  /// Vent du moment (RG-NAV-63) : vent saisi, sinon fichier météo, sinon le
+  /// Vent du moment (RG-NAV-63) : vent saisi, sinon le
   /// dernier vent de Météo-France reçu du serveur.
   (double, double)? _vent(DateTime t, double? lat, double? lon) {
     final n = depot.conduite.enCours;
     if (n == null) return null;
     if (n.ventSaisi case final v? when v.valableA(t)) {
       return (v.vitesseNoeuds, v.directionDegres);
-    }
-    if (lat != null && lon != null) {
-      if (depot.meteo.ventPrevu(n.bateauId, lat, lon, t) case final g?) {
-        return (g.vitesseNoeuds, g.directionDegres);
-      }
     }
     if (_serveur.lastOrNull case final p?) return (p.vent, p.direction);
     return null;

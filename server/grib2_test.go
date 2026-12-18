@@ -160,7 +160,7 @@ func TestGRIB2Simple(t *testing.T) {
 	}
 }
 
-// TestGRIB2MalForme : TODO-4.71 : fichiers mal formés refusés avant toute
+// TestGRIB2MalForme : fichiers mal formés refusés avant toute
 // allocation importante.
 func TestGRIB2MalForme(t *testing.T) {
 	base := grib2Simple(0, 2, 2, 3, 3, 47.56, -3.56, 0.01, []float64{1, 2, 3, 4, 5.5, 6, 7, 8, 9}, 1)
