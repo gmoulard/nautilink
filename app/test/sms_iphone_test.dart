@@ -25,20 +25,23 @@ void main() {
     }
   });
 
-  test('iPhone : la fenêtre de message reçoit les numéros et le texte', () async {
-    MethodCall? recu;
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('fr.nautilink/sms'),
-      (appel) async {
-        recu = appel;
-        return true;
-      },
-    );
-    expect(await SmsIPhone().ouvrirPrerempli(['0600000000'], 'SOS'), isTrue);
-    expect(recu?.method, 'ouvrirPrerempli');
-    expect(recu?.arguments, {
-      'numeros': ['0600000000'],
-      'texte': 'SOS',
-    });
-  });
+  test(
+    'iPhone : la fenêtre de message reçoit les numéros et le texte',
+    () async {
+      MethodCall? recu;
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('fr.nautilink/sms'),
+        (appel) async {
+          recu = appel;
+          return true;
+        },
+      );
+      expect(await SmsIPhone().ouvrirPrerempli(['0600000000'], 'SOS'), isTrue);
+      expect(recu?.method, 'ouvrirPrerempli');
+      expect(recu?.arguments, {
+        'numeros': ['0600000000'],
+        'texte': 'SOS',
+      });
+    },
+  );
 }

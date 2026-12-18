@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/reel/api.dart';
@@ -27,6 +28,7 @@ void main() {
     'bout en bout : compte, téléphone, bateau, accueil, file d\'attente, renouvellement',
     () async {
       SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
       final session = await StockageSession.ouvrir();
       final d = DepotReel(
         api: ClientApi(base: adresse!, session: session),

@@ -10,9 +10,9 @@ void main() {
     final h = HistoriqueVitesse(ouverture);
     expect(
       h.debut(ouverture.add(const Duration(seconds: 10))),
-      ouverture.add(const Duration(seconds: 10)).subtract(
-        const Duration(minutes: 1),
-      ),
+      ouverture
+          .add(const Duration(seconds: 10))
+          .subtract(const Duration(minutes: 1)),
     );
     expect(h.debut(ouverture.add(const Duration(minutes: 37))), ouverture);
     final tard = ouverture.add(const Duration(hours: 3));
@@ -65,14 +65,7 @@ void main() {
     expect(heures(15), ['14:06', '14:09', '14:12', '14:15', '14:18']);
     expect(heures(37), hasLength(7));
     expect(heures(80), ['14:15', '14:30', '14:45', '15:00', '15:15']);
-    expect(heures(120), [
-      '14:20',
-      '14:40',
-      '15:00',
-      '15:20',
-      '15:40',
-      '16:00',
-    ]);
+    expect(heures(120), ['14:20', '14:40', '15:00', '15:20', '15:40', '16:00']);
     expect(heureMinute(DateTime(2026, 1, 1, 9, 5)), '09:05');
   });
 
@@ -113,10 +106,7 @@ void main() {
     test('route déroulée en passant par le nord', () {
       final h = HistoriqueRoute(ouverture);
       for (var s = 0; s < 600; s++) {
-        h.ajouterRoute(
-          ouverture.add(Duration(seconds: s)),
-          s.isEven ? 358 : 2,
-        );
+        h.ajouterRoute(ouverture.add(Duration(seconds: s)), s.isEven ? 358 : 2);
       }
       final fin = ouverture.add(const Duration(minutes: 10));
       final points = h.courbe(ouverture, fin).expand((m) => m);

@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -19,6 +20,7 @@ void main() {
   setUp(() async {
     heure = DateTime(2026, 11, 25, 10);
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     session = await StockageSession.ouvrir();
     base = BaseMemoire();
     serveur = FauxServeurNautiLink()..navigationEnCours = false;

@@ -7,13 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 /// Jetons de la session et identifiant du téléphone, gardés dans les
-/// préférences de l'application, sans chiffrement matériel (RG-CPT-12, D-116).
+/// préférences de l'application (RG-CPT-12, D-116) ; sur Android, les jetons
+/// sont dans le Keystore, lus en mémoire à l'ouverture (D-432).
 ///
 /// Sur iPhone, les jetons sont aussi gardés dans le trousseau, qui survit à
 /// la désinstallation : réinstaller l'application retrouve le compte par
 /// défaut (RG-CPT-19).
 class StockageSession {
-  StockageSession(this._p, {this.trousseau, this.coffre});
+  StockageSession(this._p, {this.trousseau, this.coffre, this.keystore});
 
   static Future<StockageSession> ouvrir() async {
     final s = StockageSession(
@@ -22,7 +23,11 @@ class StockageSession {
           ? TrousseauIphone()
           : null,
       coffre: kIsWeb ? null : CoffreTelephone(),
+      keystore: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? CoffreTelephone()
+          : null,
     );
+    await s.chargerDuKeystore();
     await s.retrouverDuTrousseau();
     return s;
   }
@@ -35,6 +40,68 @@ class StockageSession {
   /// Keystore d'Android ou trousseau de l'iPhone, pour le secret du
   /// téléphone ; vide sur le Web.
   final Trousseau? coffre;
+
+  /// Keystore d'Android, pour les jetons (D-432) ; vide ailleurs.
+  final Trousseau? keystore;
+
+  static const _clesJetons = [
+    _acces,
+    _renouvellement,
+    _pdAcces,
+    _pdRenouvellement,
+  ];
+
+  /// Vrai une fois le Keystore lu ; sinon, les jetons restent dans les
+  /// préférences.
+  bool _keystoreActif = false;
+
+  /// Jetons lus du Keystore, gardés en mémoire.
+  final Map<String, String> _memoire = {};
+
+  /// Lit les jetons du Keystore ; ceux qu'une version précédente avait
+  /// laissés dans les préférences y passent, puis en sont retirés (session
+  /// reprise après la mise à jour).
+  Future<void> chargerDuKeystore() async {
+    final k = keystore;
+    if (k == null) return;
+    try {
+      await k.lire(_acces);
+    } catch (e) {
+      debugPrint('Keystore indisponible, préférences : $e');
+      return;
+    }
+    _keystoreActif = true;
+    for (final cle in _clesJetons) {
+      try {
+        final ancien = _p.getString(cle);
+        if (ancien != null) {
+          await k.ecrire(cle, ancien);
+          await _p.remove(cle);
+        }
+        final v = await k.lire(cle);
+        if (v != null) _memoire[cle] = v;
+      } catch (e) {
+        debugPrint('Keystore : $e');
+      }
+    }
+  }
+
+  String? _jeton(String cle) =>
+      _keystoreActif ? _memoire[cle] : _p.getString(cle);
+
+  Future<void> _garderJeton(String cle, String? v) async {
+    final k = keystore;
+    if (k == null || !_keystoreActif) {
+      v == null ? await _p.remove(cle) : await _p.setString(cle, v);
+      return;
+    }
+    v == null ? _memoire.remove(cle) : _memoire[cle] = v;
+    try {
+      await k.ecrire(cle, v);
+    } catch (e) {
+      debugPrint('Keystore : $e');
+    }
+  }
 
   /// Jetons du trousseau remis dans les préférences, après une réinstallation.
   Future<void> retrouverDuTrousseau() async {
@@ -111,8 +178,8 @@ class StockageSession {
   static const _appareil = 'nautilink.appareilId';
   static const _compte = 'nautilink.compteEmail';
 
-  String? get jetonAcces => _p.getString(_acces);
-  String? get jetonRenouvellement => _p.getString(_renouvellement);
+  String? get jetonAcces => _jeton(_acces);
+  String? get jetonRenouvellement => _jeton(_renouvellement);
   bool get ouverte => jetonAcces != null && jetonRenouvellement != null;
 
   /// Adresse du dernier compte connecté sur ce téléphone (changement de compte : D-133).
@@ -133,8 +200,8 @@ class StockageSession {
     if (a is! String || r is! String) {
       throw const FormatException('Session sans jetons');
     }
-    await _p.setString(_acces, a);
-    await _p.setString(_renouvellement, r);
+    await _garderJeton(_acces, a);
+    await _garderJeton(_renouvellement, r);
     await _versTrousseau(_acces, a);
     await _versTrousseau(_renouvellement, r);
     final e = session['expireLe'];
@@ -143,8 +210,8 @@ class StockageSession {
 
   /// Oublie les jetons ; l'identifiant du téléphone et la file d'attente restent (RG-CPT-08).
   Future<void> effacer() async {
-    await _p.remove(_acces);
-    await _p.remove(_renouvellement);
+    await _garderJeton(_acces, null);
+    await _garderJeton(_renouvellement, null);
     await _p.remove(_expire);
     await _versTrousseau(_acces, null);
     await _versTrousseau(_renouvellement, null);
@@ -158,12 +225,12 @@ class StockageSession {
 
   /// Vrai quand un compte par défaut est gardé de côté sur ce téléphone.
   bool get parDefautGarde =>
-      _p.getString(_pdAcces) != null &&
-      _p.getString(_pdRenouvellement) != null &&
+      _jeton(_pdAcces) != null &&
+      _jeton(_pdRenouvellement) != null &&
       _p.getString(_pdCompte) != null;
 
   /// Jeton d'accès du compte par défaut gardé de côté.
-  String? get jetonParDefautGarde => _p.getString(_pdAcces);
+  String? get jetonParDefautGarde => _jeton(_pdAcces);
 
   /// Garde de côté la session ouverte, celle du compte par défaut, avant la
   /// connexion à un autre compte.
@@ -175,7 +242,9 @@ class StockageSession {
       (_pdRenouvellement, r),
       (_pdCompte, c),
     ]) {
-      await _p.setString(cle, v);
+      cle == _pdCompte
+          ? await _p.setString(cle, v)
+          : await _garderJeton(cle, v);
       await _versTrousseau(cle, v);
     }
   }
@@ -184,7 +253,7 @@ class StockageSession {
   /// rend son compte (`par-defaut:<libellé>`), ou null s'il n'y en a pas.
   /// Il cesse d'être gardé de côté : il est la session.
   Future<String?> reprendreParDefaut() async {
-    final a = _p.getString(_pdAcces), r = _p.getString(_pdRenouvellement);
+    final a = _jeton(_pdAcces), r = _jeton(_pdRenouvellement);
     final c = _p.getString(_pdCompte);
     if (a == null || r == null || c == null) return null;
     await enregistrer({'jetonAcces': a, 'jetonRenouvellement': r});
@@ -196,7 +265,7 @@ class StockageSession {
   /// Oublie le compte par défaut gardé de côté (fusionné, ou disparu).
   Future<void> oublierParDefaut() async {
     for (final cle in [_pdAcces, _pdRenouvellement, _pdCompte]) {
-      await _p.remove(cle);
+      cle == _pdCompte ? await _p.remove(cle) : await _garderJeton(cle, null);
       await _versTrousseau(cle, null);
     }
   }

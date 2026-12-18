@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -42,6 +43,7 @@ void main() {
       // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
       'nautilink.compteEmail': 'ancien@exemple.fr',
     });
+    FlutterSecureStorage.setMockInitialValues({});
     tester.platformDispatcher.localeTestValue = locale;
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearAllTestValues);

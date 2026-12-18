@@ -12,7 +12,12 @@ void main() {
     for (final cle in ['debut', 'positionsAutomatiques', 'incidents', 'fin']) {
       expect(p.smsParType[cle] ?? smsParDefaut(cle), isTrue, reason: cle);
     }
-    for (final cle in ['positionsManuelles', 'notes', 'photos', 'notesVocales']) {
+    for (final cle in [
+      'positionsManuelles',
+      'notes',
+      'photos',
+      'notesVocales',
+    ]) {
       expect(p.smsParType[cle] ?? smsParDefaut(cle), isFalse, reason: cle);
     }
   });

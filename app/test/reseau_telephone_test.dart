@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -27,6 +28,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     session = await StockageSession.ouvrir();
     base = BaseMemoire();
     serveur = FauxServeurNautiLink();
@@ -53,7 +55,10 @@ void main() {
     expect(ReseauTelephone.depuisMccMnc('34099'), ReseauTelephone.inconnu);
     expect(ReseauTelephone.depuisCode('zeop'), ReseauTelephone.zeop);
     expect(ReseauTelephone.operateurs, hasLength(14));
-    expect(ReseauTelephone.operateurs, isNot(contains(ReseauTelephone.inconnu)));
+    expect(
+      ReseauTelephone.operateurs,
+      isNot(contains(ReseauTelephone.inconnu)),
+    );
   });
 
   test('codes gardés et envoyés au serveur', () {
@@ -75,22 +80,31 @@ void main() {
     await d.connexion('marin@example.org', 'secret123');
     final id = await session.appareilId();
     expect(d.reseauTelephone, ReseauTelephone.orange);
-    expect(serveur.corps['PUT /v1/appareils/$id'], containsPair('operateur', 'orange'));
+    expect(
+      serveur.corps['PUT /v1/appareils/$id'],
+      containsPair('operateur', 'orange'),
+    );
     expect(session.reseauEnvoye, isTrue);
   });
 
-  test('Android : carte SIM inconnue ou absente, rien n\'est proposé', () async {
-    final d = serveur.depot(
-      session,
-      base,
-      telephone: const FauxTelephone(''),
-    );
-    await d.ouvrir();
-    await d.connexion('marin@example.org', 'secret123');
-    final id = await session.appareilId();
-    expect(d.reseauTelephone, isNull);
-    expect(serveur.corps['PUT /v1/appareils/$id'], isNot(contains('operateur')));
-  });
+  test(
+    'Android : carte SIM inconnue ou absente, rien n\'est proposé',
+    () async {
+      final d = serveur.depot(
+        session,
+        base,
+        telephone: const FauxTelephone(''),
+      );
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      final id = await session.appareilId();
+      expect(d.reseauTelephone, isNull);
+      expect(
+        serveur.corps['PUT /v1/appareils/$id'],
+        isNot(contains('operateur')),
+      );
+    },
+  );
 
   test('iPhone : rien n\'est choisi ; le choix est gardé et envoyé', () async {
     final d = serveur.depot(session, base, plateforme: 'ios');
@@ -102,13 +116,19 @@ void main() {
     final id = await session.appareilId();
     expect(d.reseauTelephone, ReseauTelephone.sfr);
     expect(session.reseauTelephone, 'sfr');
-    expect(serveur.corps['PUT /v1/appareils/$id'], containsPair('operateur', 'sfr'));
+    expect(
+      serveur.corps['PUT /v1/appareils/$id'],
+      containsPair('operateur', 'sfr'),
+    );
     expect(session.reseauEnvoye, isTrue);
 
     // « Je ne sais pas » : réglage vide, envoyé comme tel.
     await d.choisirReseauTelephone(ReseauTelephone.inconnu);
     expect(d.reseauTelephone, ReseauTelephone.inconnu);
-    expect(serveur.corps['PUT /v1/appareils/$id'], containsPair('operateur', ''));
+    expect(
+      serveur.corps['PUT /v1/appareils/$id'],
+      containsPair('operateur', ''),
+    );
   });
 
   test('un choix déjà fait n\'est pas remplacé par la carte SIM', () async {
@@ -124,54 +144,60 @@ void main() {
     expect(d.reseauTelephone, ReseauTelephone.free);
   });
 
-  test('hors connexion : le choix est gardé puis envoyé au retour (RG-COM-04)', () async {
-    final d = serveur.depot(session, base, plateforme: 'ios');
-    await d.ouvrir();
-    await d.connexion('marin@example.org', 'secret123');
-    serveur.coupe = true;
-    await d.choisirReseauTelephone(ReseauTelephone.bouygues);
-    expect(session.reseauTelephone, 'bouygues');
-    expect(session.reseauEnvoye, isFalse);
-
-    serveur.coupe = false;
-    await d.associerTelephone();
-    final id = await session.appareilId();
-    expect(
-      serveur.corps['PUT /v1/appareils/$id'],
-      containsPair('operateur', 'bouygues'),
-    );
-    expect(session.reseauEnvoye, isTrue);
-  });
-
-  testWidgets('« Réseau de mon téléphone » : iPhone sans choix, puis choix d\'un opérateur', (tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final d = serveur.depot(session, base, plateforme: 'ios');
-    await tester.runAsync(() async {
+  test(
+    'hors connexion : le choix est gardé puis envoyé au retour (RG-COM-04)',
+    () async {
+      final d = serveur.depot(session, base, plateforme: 'ios');
       await d.ouvrir();
       await d.connexion('marin@example.org', 'secret123');
-    });
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('fr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: ReglageReseauTelephone(depot: d)),
-      ),
-    );
-    expect(find.text('Réseau de mon téléphone'), findsOneWidget);
-    expect(find.text('Choisir mon opérateur'), findsOneWidget);
-    await tester.tap(find.byType(DropdownButtonFormField<ReseauTelephone>));
-    await tester.pumpAndSettle();
-    expect(find.text('Bouygues Telecom'), findsOneWidget);
-    expect(find.text('Je ne sais pas'), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Free').last);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
-    await tester.pumpAndSettle();
-    expect(d.reseauTelephone, ReseauTelephone.free);
-    expect(find.text('Free'), findsOneWidget);
-  });
+      serveur.coupe = true;
+      await d.choisirReseauTelephone(ReseauTelephone.bouygues);
+      expect(session.reseauTelephone, 'bouygues');
+      expect(session.reseauEnvoye, isFalse);
+
+      serveur.coupe = false;
+      await d.associerTelephone();
+      final id = await session.appareilId();
+      expect(
+        serveur.corps['PUT /v1/appareils/$id'],
+        containsPair('operateur', 'bouygues'),
+      );
+      expect(session.reseauEnvoye, isTrue);
+    },
+  );
+
+  testWidgets(
+    '« Réseau de mon téléphone » : iPhone sans choix, puis choix d\'un opérateur',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final d = serveur.depot(session, base, plateforme: 'ios');
+      await tester.runAsync(() async {
+        await d.ouvrir();
+        await d.connexion('marin@example.org', 'secret123');
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ReglageReseauTelephone(depot: d)),
+        ),
+      );
+      expect(find.text('Réseau de mon téléphone'), findsOneWidget);
+      expect(find.text('Choisir mon opérateur'), findsOneWidget);
+      await tester.tap(find.byType(DropdownButtonFormField<ReseauTelephone>));
+      await tester.pumpAndSettle();
+      expect(find.text('Bouygues Telecom'), findsOneWidget);
+      expect(find.text('Je ne sais pas'), findsOneWidget);
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Free').last);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(d.reseauTelephone, ReseauTelephone.free);
+      expect(find.text('Free'), findsOneWidget);
+    },
+  );
 }

@@ -303,11 +303,7 @@ void main() {
     for (final autorisee in [false, true]) {
       canal.autorisee = autorisee;
       for (final t in ['position_manuelle', 'note', 'photo', 'note_vocale']) {
-        final r = await sms.ordinaire(
-          reglagesParDefaut,
-          t,
-          evenementId: 'e1',
-        );
+        final r = await sms.ordinaire(reglagesParDefaut, t, evenementId: 'e1');
         expect(r, (IssueSms.aucun, 0), reason: t);
       }
     }
@@ -446,26 +442,29 @@ void main() {
     expect(canal.preremplis.single.$2, 'SOS 1\nSOS 2');
   });
 
-  test('iPhone : « Envoyer » touché, SMS SOS déclarés avec le rang 1 (RG-SMS-12)', () async {
-    canal
-      ..automatique = false
-      ..touche = true;
-    final (i, _) = await sms.sos(
-      alerteId: 'a4',
-      navigation: navigation(),
-      premier: 'SOS 1',
-      second: 'SOS 2',
-    );
-    expect(i, IssueSms.prerempli);
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(Duration.zero);
-    expect(statuts.single.$1, 'a4');
-    expect(statuts.single.$2, hasLength(3)); // les 3 amis, sans la copie
-    for (final s in statuts.single.$2) {
-      expect(s['rang'], 1);
-      expect(s['statut'], 'accepte_pour_envoi');
-    }
-  });
+  test(
+    'iPhone : « Envoyer » touché, SMS SOS déclarés avec le rang 1 (RG-SMS-12)',
+    () async {
+      canal
+        ..automatique = false
+        ..touche = true;
+      final (i, _) = await sms.sos(
+        alerteId: 'a4',
+        navigation: navigation(),
+        premier: 'SOS 1',
+        second: 'SOS 2',
+      );
+      expect(i, IssueSms.prerempli);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(statuts.single.$1, 'a4');
+      expect(statuts.single.$2, hasLength(3)); // les 3 amis, sans la copie
+      for (final s in statuts.single.$2) {
+        expect(s['rang'], 1);
+        expect(s['statut'], 'accepte_pour_envoi');
+      }
+    },
+  );
 
   test('second SMS SOS : fiche du bateau (RG-SOS-08)', () {
     const b = BateauNl(
@@ -663,24 +662,27 @@ void main() {
       expect(declares, isEmpty);
     });
 
-    test('iPhone : SOS déclaré pour chaque ami quand « Envoyer » est touché', () async {
-      canal
-        ..automatique = false
-        ..touche = true;
-      await sms.sos(
-        alerteId: 'a9',
-        navigation: navigation(),
-        premier: 'SOS 1',
-        second: 'SOS 2',
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(statuts.single.$1, 'a9');
-      expect(statuts.single.$2.map((x) => x['telephone']), [
-        '+33611111111',
-        '+33622222222',
-        '+33644444444',
-      ]);
-      expect(statuts.single.$2.first['statut'], 'accepte_pour_envoi');
-    });
+    test(
+      'iPhone : SOS déclaré pour chaque ami quand « Envoyer » est touché',
+      () async {
+        canal
+          ..automatique = false
+          ..touche = true;
+        await sms.sos(
+          alerteId: 'a9',
+          navigation: navigation(),
+          premier: 'SOS 1',
+          second: 'SOS 2',
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(statuts.single.$1, 'a9');
+        expect(statuts.single.$2.map((x) => x['telephone']), [
+          '+33611111111',
+          '+33622222222',
+          '+33644444444',
+        ]);
+        expect(statuts.single.$2.first['statut'], 'accepte_pour_envoi');
+      },
+    );
   });
 }

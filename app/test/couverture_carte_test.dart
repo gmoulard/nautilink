@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:nautilink/depot/depot.dart';
@@ -23,6 +24,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     session = await StockageSession.ouvrir();
     serveur = FauxServeurNautiLink();
     SeaMap.tilesEnabled = false; // aucun accès réseau pendant les essais
@@ -60,7 +62,10 @@ void main() {
         expect(d, contains((z, colonneDalle(lon, z), ligneDalle(lat, z))));
         final x = d.where((e) => e.$1 == z);
         final n = 1 << z;
-        expect(x.every((e) => e.$2 >= 0 && e.$2 < n && e.$3 >= 0 && e.$3 < n), isTrue);
+        expect(
+          x.every((e) => e.$2 >= 0 && e.$2 < n && e.$3 >= 0 && e.$3 < n),
+          isTrue,
+        );
       }
       // Quelques centaines de dalles, pas des milliers.
       expect(d.length, inInclusiveRange(200, 900));
@@ -85,13 +90,16 @@ void main() {
       expect(t.single.points, pts);
     });
 
-    test('la position en retard est jointe à la précédente par un pointillé', () {
-      final t = traitsDuTrace(pts, {2});
-      expect(t.map((e) => e.enRetard), [false, true, false]);
-      expect(t[0].points, pts.sublist(0, 2));
-      expect(t[1].points, pts.sublist(1, 3));
-      expect(t[2].points, pts.sublist(2));
-    });
+    test(
+      'la position en retard est jointe à la précédente par un pointillé',
+      () {
+        final t = traitsDuTrace(pts, {2});
+        expect(t.map((e) => e.enRetard), [false, true, false]);
+        expect(t[0].points, pts.sublist(0, 2));
+        expect(t[1].points, pts.sublist(1, 3));
+        expect(t[2].points, pts.sublist(2));
+      },
+    );
 
     test('retards consécutifs réunis ; tout en retard', () {
       final t = traitsDuTrace(pts, {1, 2});
@@ -106,64 +114,67 @@ void main() {
       expect(traitsDuTrace([pts.first], const {1}), isEmpty);
     });
 
-    test('événement marqué par le serveur, rangs relus dans le journal', () async {
-      expect(
-        EvenementSuivi.depuisJson({
-          'id': 'x',
-          'type': 'position_automatique',
-          'heureAcquisition': '2026-11-26T10:00:00+01:00',
-          'enRetard': true,
-        })!.enRetard,
-        isTrue,
-      );
-      expect(
-        EvenementSuivi.depuisJson({
-          'id': 'y',
-          'type': 'position_automatique',
-          'heureAcquisition': '2026-11-26T10:00:00+01:00',
-        })!.enRetard,
-        isFalse,
-      );
+    test(
+      'événement marqué par le serveur, rangs relus dans le journal',
+      () async {
+        expect(
+          EvenementSuivi.depuisJson({
+            'id': 'x',
+            'type': 'position_automatique',
+            'heureAcquisition': '2026-11-26T10:00:00+01:00',
+            'enRetard': true,
+          })!.enRetard,
+          isTrue,
+        );
+        expect(
+          EvenementSuivi.depuisJson({
+            'id': 'y',
+            'type': 'position_automatique',
+            'heureAcquisition': '2026-11-26T10:00:00+01:00',
+          })!.enRetard,
+          isFalse,
+        );
 
-      await session.enregistrer({
-        'jetonAcces': 'A1',
-        'jetonRenouvellement': 'R1',
-        'expireLe': '2027-02-23T10:00:00Z',
-      });
-      for (final (i, h, retard) in [
-        (3, '10:00', false),
-        (4, '10:40', true),
-        (5, '11:00', false),
-      ]) {
-        serveur.journalSuivi.add({
-          '_rang': i,
-          'id': 'e$i',
-          'type': 'position_automatique',
-          'heureAcquisition': '2026-11-26T$h:00+01:00',
-          'position': {
-            'latitude': 47.7 + i / 100,
-            'longitude': -3.9,
-            'heureAcquisition': '2026-11-26T$h:00+01:00',
-          },
-          if (retard) 'enRetard': true,
+        await session.enregistrer({
+          'jetonAcces': 'A1',
+          'jetonRenouvellement': 'R1',
+          'expireLe': '2027-02-23T10:00:00Z',
         });
-      }
-      final suivi = SuiviNavigation(
-        api: ClientApi(
-          base: 'https://essai.example/nautilink/api',
-          session: session,
-          client: serveur.client,
-        ),
-        navigationId: 's1',
-        pas: null,
-      );
-      await suivi.charger();
-      // Le début (rang 0), puis les trois positions : seule la deuxième est
-      // arrivée en retard.
-      expect(suivi.trace.length, 4);
-      expect(suivi.indicesEnRetard, {2});
-      suivi.dispose();
-    });
+        for (final (i, h, retard) in [
+          (3, '10:00', false),
+          (4, '10:40', true),
+          (5, '11:00', false),
+        ]) {
+          serveur.journalSuivi.add({
+            '_rang': i,
+            'id': 'e$i',
+            'type': 'position_automatique',
+            'heureAcquisition': '2026-11-26T$h:00+01:00',
+            'position': {
+              'latitude': 47.7 + i / 100,
+              'longitude': -3.9,
+              'heureAcquisition': '2026-11-26T$h:00+01:00',
+            },
+            if (retard) 'enRetard': true,
+          });
+        }
+        final suivi = SuiviNavigation(
+          api: ClientApi(
+            base: 'https://essai.example/nautilink/api',
+            session: session,
+            client: serveur.client,
+          ),
+          navigationId: 's1',
+          pas: null,
+        );
+        await suivi.charger();
+        // Le début (rang 0), puis les trois positions : seule la deuxième est
+        // arrivée en retard.
+        expect(suivi.trace.length, 4);
+        expect(suivi.indicesEnRetard, {2});
+        suivi.dispose();
+      },
+    );
   });
 
   group('carte', () {
@@ -189,10 +200,10 @@ void main() {
       );
     }
 
-    testWidgets('sans retard, sans dépôt : ni bouton ni légende', (tester) async {
-      await tester.pumpWidget(
-        app(CarteSuivi(trace: trace, enCours: false)),
-      );
+    testWidgets('sans retard, sans dépôt : ni bouton ni légende', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(CarteSuivi(trace: trace, enCours: false)));
       expect(find.byKey(const Key('follow-map')), findsOneWidget);
       expect(find.byKey(const Key('coverage-toggle')), findsNothing);
       expect(find.byKey(const Key('map-legend')), findsNothing);
@@ -241,49 +252,52 @@ void main() {
       );
     });
 
-    testWidgets('« Couverture » : masquée à l\'ouverture, légende et source au toucher, sans opérateur Orange et un message', (tester) async {
-      final d = serveur.depot(session, BaseMemoire());
-      await tester.pumpWidget(
-        app(CarteSuivi(trace: trace, enCours: true), depot: d),
-      );
-      expect(find.text('Couverture'), findsOneWidget);
-      expect(find.byKey(const Key('map-legend')), findsNothing);
+    testWidgets(
+      '« Couverture » : masquée à l\'ouverture, légende et source au toucher, sans opérateur Orange et un message',
+      (tester) async {
+        final d = serveur.depot(session, BaseMemoire());
+        await tester.pumpWidget(
+          app(CarteSuivi(trace: trace, enCours: true), depot: d),
+        );
+        expect(find.text('Couverture'), findsOneWidget);
+        expect(find.byKey(const Key('map-legend')), findsNothing);
 
-      await tester.runAsync(() async {
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const Key('coverage-toggle')));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        await tester.pump();
+        expect(find.text('Masquer la couverture'), findsOneWidget);
+        expect(find.byKey(const Key('coverage-no-operator')), findsOneWidget);
+        expect(find.text('très bonne couverture'), findsOneWidget);
+
+        await tester.runAsync(
+          () => d.choisirReseauTelephone(ReseauTelephone.orange),
+        );
+        await tester.pump();
+        expect(find.byKey(const Key('coverage-no-operator')), findsNothing);
+        expect(find.text('très bonne couverture'), findsOneWidget);
+        expect(find.text('bonne couverture'), findsOneWidget);
+        expect(find.text('couverture limitée'), findsOneWidget);
+        expect(
+          find.textContaining('Source : Arcep, Mon réseau mobile'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Carte théorique de l\'Arcep, qui ne garantit rien.'),
+          findsOneWidget,
+        );
+        // RG-NAV-60 : cases « Réseau souvent absent » avec la couche.
+        expect(find.byKey(const Key('gaps-legend')), findsOneWidget);
+        expect(
+          find.text('Réseau souvent absent (positions des utilisateurs)'),
+          findsOneWidget,
+        );
+
         await tester.tap(find.byKey(const Key('coverage-toggle')));
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pump();
-      expect(find.text('Masquer la couverture'), findsOneWidget);
-      expect(find.byKey(const Key('coverage-no-operator')), findsOneWidget);
-      expect(find.text('très bonne couverture'), findsOneWidget);
-
-      await tester.runAsync(
-        () => d.choisirReseauTelephone(ReseauTelephone.orange),
-      );
-      await tester.pump();
-      expect(find.byKey(const Key('coverage-no-operator')), findsNothing);
-      expect(find.text('très bonne couverture'), findsOneWidget);
-      expect(find.text('bonne couverture'), findsOneWidget);
-      expect(find.text('couverture limitée'), findsOneWidget);
-      expect(
-        find.textContaining('Source : Arcep, Mon réseau mobile'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Carte théorique de l\'Arcep, qui ne garantit rien.'),
-        findsOneWidget,
-      );
-      // RG-NAV-60 : cases « Réseau souvent absent » avec la couche.
-      expect(find.byKey(const Key('gaps-legend')), findsOneWidget);
-      expect(
-        find.text('Réseau souvent absent (positions des utilisateurs)'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('coverage-toggle')));
-      await tester.pump();
-      expect(find.byKey(const Key('map-legend')), findsNothing);
-    });
+        await tester.pump();
+        expect(find.byKey(const Key('map-legend')), findsNothing);
+      },
+    );
   });
 }

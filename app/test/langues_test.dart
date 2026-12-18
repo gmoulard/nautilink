@@ -12,9 +12,8 @@ void main() {
       jsonDecode(File('lib/l10n/app_$langue.arb').readAsStringSync())
           as Map<String, Object?>;
 
-  Set<String> parametres(String texte) => RegExp(
-    r'\{(\w+)[,}]',
-  ).allMatches(texte).map((m) => m.group(1)!).toSet();
+  Set<String> parametres(String texte) =>
+      RegExp(r'\{(\w+)[,}]').allMatches(texte).map((m) => m.group(1)!).toSet();
 
   final en = arb('en');
   final cles = en.keys.where((k) => !k.startsWith('@')).toSet();

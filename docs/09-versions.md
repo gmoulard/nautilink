@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.163 | 0.2.53 | 0.6.52 | 0.0.45 | Android : jetons de session dans le Keystore, préférences hors de la sauvegarde Google ([D-432](07-decisions.md#d-432)) |
 | 2026-12-18 | 0.2.163 | 0.2.53 | 0.6.51 | 0.0.45 | Site météo ajouté : message d'attente de l'acceptation par un administrateur ([D-435](07-decisions.md#d-435)) |
 | 2026-12-18 | 0.2.163 | 0.2.53 | 0.6.50 | 0.0.45 | Sites météo ajoutés par un navigateur relus par un administrateur avant d'entrer dans la liste ([D-435](07-decisions.md#d-435)) |
 | 2026-12-18 | 0.2.162 | 0.2.52 | 0.6.50 | 0.0.45 | Limites d'envoi pour tout compte : 50 e-mails et 10 invitations par jour, SOS non limités ([D-434](07-decisions.md#d-434)) |

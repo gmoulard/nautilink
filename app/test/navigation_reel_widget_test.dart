@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/data.dart' show fmtTime;
 import 'package:nautilink/depot/depot.dart'
@@ -33,6 +34,7 @@ void main() {
       // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
       'nautilink.compteEmail': 'ancien@exemple.fr',
     });
+    FlutterSecureStorage.setMockInitialValues({});
     serveur = FauxServeurNautiLink()..navigationEnCours = false;
     gps = FauxGps(positionEssai());
     medias = FauxMedias();

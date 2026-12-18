@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
@@ -29,6 +30,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     session = await StockageSession.ouvrir();
     serveur = FauxServeurNautiLink();
   });
@@ -205,6 +207,8 @@ void main() {
     await avant.retenirCompte('par-defaut:anonyme_042917');
 
     SharedPreferences.setMockInitialValues({});
+
+    FlutterSecureStorage.setMockInitialValues({});
     final apres = StockageSession(
       await SharedPreferences.getInstance(),
       trousseau: t,
@@ -214,6 +218,30 @@ void main() {
     expect(apres.ouverte, isTrue);
     expect(apres.jetonAcces, 'A9');
     expect(apres.compteEmail, 'par-defaut:anonyme_042917');
+  });
+
+  test('Android : jetons dans le Keystore, repris des préférences après '
+      'la mise à jour (D-432, TODO-5.120)', () async {
+    SharedPreferences.setMockInitialValues({
+      'nautilink.jetonAcces': 'a1',
+      'nautilink.jetonRenouvellement': 'r1',
+    });
+    FlutterSecureStorage.setMockInitialValues({});
+    final p = await SharedPreferences.getInstance();
+    final k = FauxTrousseau();
+    final s = StockageSession(p, keystore: k);
+    await s.chargerDuKeystore();
+    expect(s.ouverte, isTrue);
+    expect(s.jetonAcces, 'a1');
+    expect(p.getString('nautilink.jetonAcces'), isNull);
+    expect(k.valeurs['nautilink.jetonRenouvellement'], 'r1');
+    await s.enregistrer({'jetonAcces': 'a2', 'jetonRenouvellement': 'r2'});
+    expect(p.getString('nautilink.jetonAcces'), isNull);
+    final apres = StockageSession(p, keystore: k);
+    await apres.chargerDuKeystore();
+    expect(apres.jetonAcces, 'a2');
+    await apres.effacer();
+    expect(k.valeurs, isEmpty);
   });
 
   test('secret du téléphone tiré une fois, gardé dans le coffre '
