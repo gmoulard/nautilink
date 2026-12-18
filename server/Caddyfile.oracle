@@ -9,6 +9,7 @@
 }
 {$NAUTILINK_DOMAINE} {
 	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	# robots.txt et security.txt, servis à la racine du domaine.
 	@fichiers path /robots.txt /.well-known/security.txt
@@ -39,6 +40,7 @@
 # autres services sous NAUTILINK_NOM_PI.
 {$NAUTILINK_ANCIEN_DOMAINE} {
 	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	@sans_barre path /nautilink /nautilink-admin
 	handle @sans_barre {

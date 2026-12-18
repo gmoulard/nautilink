@@ -28,7 +28,7 @@ services:
       NAUTILINK_ADRESSE: ":8080"
       NAUTILINK_CHEMIN: "/nautilink"
       NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
-      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}@base:5432/nautilink?sslmode=disable"
+      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable"
       # Serveur d'envoi : plutôt réglé dans l'espace administrateur (D-205),
       # qui l'emporte sur ces variables.
       NAUTILINK_SMTP_HOTE: "${NAUTILINK_SMTP_HOTE:-}"
@@ -71,7 +71,7 @@ services:
       NAUTILINK_APP_STORE_SANDBOX: "${NAUTILINK_APP_STORE_SANDBOX:-}"
       NAUTILINK_GOOGLE_PLAY_COMPTE: "${NAUTILINK_GOOGLE_PLAY_COMPTE:-}"
       NAUTILINK_MISE_A_JOUR: "http://mise-a-jour:8080/v1/update"
-      NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+      NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:?NAUTILINK_MISE_A_JOUR_JETON manque}"
     labels:
       com.centurylinklabs.watchtower.enable: "true"
       com.centurylinklabs.watchtower.scope: "nautilink"
@@ -135,7 +135,7 @@ services:
     restart: unless-stopped
     environment:
       WATCHTOWER_HTTP_API_UPDATE: "true"
-      WATCHTOWER_HTTP_API_TOKEN: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+      WATCHTOWER_HTTP_API_TOKEN: "${NAUTILINK_MISE_A_JOUR_JETON:?NAUTILINK_MISE_A_JOUR_JETON manque}"
       WATCHTOWER_LABEL_ENABLE: "true"
       WATCHTOWER_SCOPE: "nautilink"
       WATCHTOWER_CLEANUP: "true"
@@ -157,7 +157,7 @@ services:
     shm_size: 2g
     environment:
       POSTGRES_USER: nautilink
-      POSTGRES_PASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+      POSTGRES_PASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}"
       POSTGRES_DB: nautilink
     volumes:
       - nautilink-base:/var/lib/postgresql/data
@@ -188,7 +188,7 @@ services:
     depends_on:
       - base
     environment:
-      PGPASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+      PGPASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}"
     volumes:
       # Dossier qui appartient déjà au compte postgres dans l'image.
       - nautilink-sauvegardes:/var/lib/postgresql/data
