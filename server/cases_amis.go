@@ -16,8 +16,8 @@ type caseAmiJSON struct {
 	AlerteSeulement *bool `json:"alerteSeulement"`
 	// Email : absente, celle de personnesAlertees (cochée sans liste).
 	Email *bool `json:"email"`
-	// Sms : nulle quand le support ne l'affiche pas (Application web,
-	// RG-WEB-01).
+	// Sms : nulle quand le support ne l'affiche pas (ami sans numéro,
+	// ancienne Application web) ; cochée par défaut (RG-NAV-25, D-411).
 	Sms *bool `json:"sms"`
 }
 

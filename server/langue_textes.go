@@ -402,11 +402,16 @@ var anglais = map[string]string{
 	"Votre ami est ajouté à « Mes amis », coché pour cette navigation, et reçoit une invitation à suivre toutes vos navigations. Un numéro de téléphone ou une adresse e-mail au moins.": "Your friend is added to “My friends”, ticked for this trip, and receives an invitation to follow all your trips. At least a phone number or an e-mail address.",
 	"Position et SMS": "Position and text messages",
 	"Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent toutes les 5 minutes tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte.": "At the start, your web browser asks you to give your position: accept to attach it to the start of the trip and to the following sendings. Automatic positions are sent every 5 minutes while the trip page stays open; they stop if you close it or if the screen goes to sleep. The phone linked to the boat takes over the trip if it signs in.",
-	"NautiLink envoie par SMS le début et la fin de cette navigation à vos amis qui ont un numéro, selon vos réglages des SMS, si votre compte est validé et si vous avez l'abonnement.":                                                                                                                                                                                                                               "NautiLink sends the start and end of this trip by text message to your friends who have a number, according to your text message settings, if your account is confirmed and you have the subscription.",
-	"Choisissez la position du début sur la carte, ou démarrez sans position.": "Choose the start position on the map, or start without a position.",
-	"Démarrer avec cette position":                                             "Start with this position",
-	"Démarrer sans position":                                                   "Start without a position",
-	"Annuler":                                                                  "Cancel",
+	"« SMS » cochée, l'ami reçoit les SMS de cette navigation selon vos réglages des SMS. Sur un téléphone, la page ouvre chaque SMS prérempli ; avec l'abonnement et un compte validé, NautiLink envoie ceux que vous n'avez pas ouverts, 10 minutes après, ou tout de suite depuis un ordinateur.":                                                                                                                   "« SMS » checked, the friend receives this trip's text messages according to your text message settings. On a phone, the page opens each pre-filled text message; with the subscription and a confirmed account, NautiLink sends those you did not open 10 minutes later, or at once from a computer.",
+	"Envoyer les SMS": "Send the text messages",
+	"copie":           "copy",
+	"SMS":             "Text message",
+	"Touchez chaque nom pour ouvrir le SMS SOS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie aussi le SMS SOS à tous vos amis.":                                "Tap each name to open the pre-filled SOS text message, then « Send ». With the subscription, NautiLink also sends the SOS text message to all your friends.",
+	"Touchez chaque nom pour ouvrir le SMS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie le SMS 10 minutes après aux amis dont vous n'avez pas ouvert le SMS.": "Tap each name to open the pre-filled text message, then « Send ». With the subscription, NautiLink sends the text message 10 minutes later to the friends whose text message you did not open.",
+	"Choisissez la position du début sur la carte, ou démarrez sans position.":                                                                                                    "Choose the start position on the map, or start without a position.",
+	"Démarrer avec cette position": "Start with this position",
+	"Démarrer sans position":       "Start without a position",
+	"Annuler":                      "Cancel",
 
 	// Photo à la caméra et note vocale au micro (Application web)
 

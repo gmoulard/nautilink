@@ -183,6 +183,22 @@ var textesAutres = []traduction{
 	// Positions de la navigation en cours (D-400)
 	{"Envois position", "Posición enviada", "Posizione inviata", "Position gesendet"},
 	{"prochain", "siguiente", "prossima", "nächste"},
+	// SMS préremplis de l'Application web (D-411, TODO-6.80)
+	{"Envoyer les SMS", "Enviar los SMS", "Invia gli SMS", "SMS senden"},
+	{"copie", "copia", "copia", "Kopie"},
+	{"SMS", "SMS", "SMS", "SMS"},
+	{"Touchez chaque nom pour ouvrir le SMS SOS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie aussi le SMS SOS à tous vos amis.",
+		"Toque cada nombre para abrir el SMS SOS prellenado y luego « Enviar ». Con la suscripción, NautiLink también envía el SMS SOS a todos sus amigos.",
+		"Tocca ogni nome per aprire l'SMS SOS precompilato, poi « Invia ». Con l'abbonamento, NautiLink invia anche l'SMS SOS a tutti i tuoi amici.",
+		"Tippen Sie auf jeden Namen, um die vorausgefüllte SOS-SMS zu öffnen, dann auf « Senden ». Mit dem Abonnement sendet NautiLink die SOS-SMS auch an alle Ihre Freunde."},
+	{"Touchez chaque nom pour ouvrir le SMS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie le SMS 10 minutes après aux amis dont vous n'avez pas ouvert le SMS.",
+		"Toque cada nombre para abrir el SMS prellenado y luego « Enviar ». Con la suscripción, NautiLink envía el SMS 10 minutos después a los amigos cuyo SMS no abrió.",
+		"Tocca ogni nome per aprire l'SMS precompilato, poi « Invia ». Con l'abbonamento, NautiLink invia l'SMS 10 minuti dopo agli amici di cui non hai aperto l'SMS.",
+		"Tippen Sie auf jeden Namen, um die vorausgefüllte SMS zu öffnen, dann auf « Senden ». Mit dem Abonnement sendet NautiLink die SMS 10 Minuten später an die Freunde, deren SMS Sie nicht geöffnet haben."},
+	{"« SMS » cochée, l'ami reçoit les SMS de cette navigation selon vos réglages des SMS. Sur un téléphone, la page ouvre chaque SMS prérempli ; avec l'abonnement et un compte validé, NautiLink envoie ceux que vous n'avez pas ouverts, 10 minutes après, ou tout de suite depuis un ordinateur.",
+		"« SMS » marcada, el amigo recibe los SMS de esta navegación según sus ajustes de SMS. En un teléfono, la página abre cada SMS prellenado; con la suscripción y una cuenta validada, NautiLink envía los que no abrió, 10 minutos después, o de inmediato desde un ordenador.",
+		"« SMS » selezionata, l'amico riceve gli SMS di questa navigazione secondo le tue impostazioni SMS. Su un telefono, la pagina apre ogni SMS precompilato; con l'abbonamento e un account convalidato, NautiLink invia quelli che non hai aperto, 10 minuti dopo, o subito da un computer.",
+		"« SMS » angekreuzt, erhält der Freund die SMS dieses Törns gemäß Ihren SMS-Einstellungen. Auf einem Telefon öffnet die Seite jede vorausgefüllte SMS; mit dem Abonnement und einem bestätigten Konto sendet NautiLink die nicht geöffneten 10 Minuten später, oder sofort von einem Computer aus."},
 }
 
 // Texte anglais du message d'erreur de la langue, ajouté ici pour garder
