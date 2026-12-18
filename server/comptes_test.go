@@ -447,6 +447,7 @@ func TestConnexionGoogle(t *testing.T) {
 	// Adresse d'un compte NautiLink existant (RG-CPT-11) : refusée si le
 	// fournisseur ne la garantit pas vérifiée, rattachée sinon.
 	jetonPris := e.compte("pris@exemple.org", "Pris")
+	idPris := e.id(jetonPris)
 	rev["sub"], rev["email"], rev["email_verified"] = "g-456", "pris@exemple.org", false
 	corps["jetonIdentite"] = f.jeton(rev)
 	delete(corps, "avertissementVersion")
@@ -456,14 +457,42 @@ func TestConnexionGoogle(t *testing.T) {
 	rev["email_verified"] = "true" // forme d'Apple
 	corps["jetonIdentite"] = f.jeton(rev)
 	code, s = e.appel("POST", "/sessions", "", corps)
-	if code != 200 || e.id(s["jetonAcces"].(string)) != e.id(jetonPris) {
+	if code != 200 || e.id(s["jetonAcces"].(string)) != idPris {
 		t.Fatalf("rattachement au compte existant : %d %v", code, s)
 	}
-	if _, p := e.appel("GET", "/compte", jetonPris, nil); p["emailVerifie"] != true {
+	// Adresse pas encore confirmée (D-425) : mot de passe effacé, sessions fermées.
+	if code, _ := e.appel("GET", "/compte", jetonPris, nil); code != 401 {
+		t.Fatalf("session d'avant le rattachement gardée : %d", code)
+	}
+	if mdp := e.texte("SELECT mot_de_passe FROM utilisateurs WHERE email = 'pris@exemple.org'"); mdp != "" {
+		t.Fatal("mot de passe gardé au rattachement")
+	}
+	if _, p := e.appel("GET", "/compte", s["jetonAcces"].(string), nil); p["emailVerifie"] != true {
 		t.Fatalf("adresse garantie par le fournisseur non tenue pour confirmée : %v", p)
 	}
+	// Adresse confirmée : mot de passe et sessions gardés.
+	jetonConf := e.compte("conf@exemple.org", "Conf")
+	e.confirmerEmail("conf@exemple.org")
+	rev["sub"], rev["email"] = "g-457", "conf@exemple.org"
+	corps["jetonIdentite"] = f.jeton(rev)
+	if code, _ := e.appel("POST", "/sessions", "", corps); code != 200 {
+		t.Fatalf("rattachement au compte confirmé : %d", code)
+	}
+	if code, _ := e.appel("GET", "/compte", jetonConf, nil); code != 200 {
+		t.Fatalf("session d'un compte confirmé fermée : %d", code)
+	}
+	// Compte par défaut (D-425) : jamais rattaché par son adresse.
+	accesDefaut, _, _ := e.compteParDefaut()
+	e.sql("UPDATE utilisateurs SET email = 'defaut@exemple.org' WHERE id = $1", e.id(accesDefaut))
+	rev["sub"], rev["email"] = "g-458", "defaut@exemple.org"
+	corps["jetonIdentite"] = f.jeton(rev)
+	if code, _ := e.appel("POST", "/sessions", "", corps); code != 409 {
+		t.Fatalf("identité rattachée à un compte par défaut : %d", code)
+	}
+	rev["sub"], rev["email"] = "g-456", "pris@exemple.org"
+	corps["jetonIdentite"] = f.jeton(rev)
 	// Seconde connexion : par l'identité rattachée.
-	if code, s2 := e.appel("POST", "/sessions", "", corps); code != 200 || e.id(s2["jetonAcces"].(string)) != e.id(jetonPris) {
+	if code, s2 := e.appel("POST", "/sessions", "", corps); code != 200 || e.id(s2["jetonAcces"].(string)) != idPris {
 		t.Fatalf("seconde connexion après rattachement : %d", code)
 	}
 }

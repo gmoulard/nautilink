@@ -362,10 +362,14 @@ func (a *app) connexionExterneVerifiee(ctx context.Context, r *http.Request, fou
 	if err != nil {
 		return "", errInvalide("Le fournisseur n'a pas donné d'adresse e-mail.")
 	}
-	err = a.b.pool.QueryRow(ctx, "SELECT id, avertissement_version FROM utilisateurs WHERE email = $1",
-		email).Scan(&id, &version)
+	var parDefaut, confirme bool
+	err = a.b.pool.QueryRow(ctx, "SELECT id, avertissement_version, par_defaut, email_verifie_le IS NOT NULL FROM utilisateurs WHERE email = $1",
+		email).Scan(&id, &version, &parDefaut, &confirme)
 	if err == nil {
-		return id, a.rattacherIdentite(ctx, fournisseur, idt, id, version, avertissement)
+		if parDefaut {
+			return "", errEmailDejaUtilise
+		}
+		return id, a.rattacherIdentite(ctx, fournisseur, idt, id, version, avertissement, confirme)
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return "", err
@@ -414,8 +418,10 @@ func (a *app) connexionExterneVerifiee(ctx context.Context, r *http.Request, fou
 
 // rattacherIdentite : identité Google ou Apple rattachée au compte existant
 // de même adresse, seulement si le fournisseur garantit l'adresse vérifiée
-// (RG-CPT-11) ; l'adresse du compte est alors tenue pour confirmée.
-func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt identiteExterne, id, version, avertissement string) error {
+// (RG-CPT-11) ; l'adresse du compte est alors tenue pour confirmée. Adresse
+// pas encore confirmée : mot de passe effacé et sessions fermées avant le
+// rattachement (D-425).
+func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt identiteExterne, id, version, avertissement string, confirme bool) error {
 	if !idt.EmailVerifie {
 		return &erreurAPI{http.StatusConflict, "email_deja_utilise",
 			"Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre adresse e-mail et votre mot de passe.", 0}
@@ -428,6 +434,14 @@ func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt ide
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if !confirme {
+		if _, err := tx.Exec(ctx, "UPDATE utilisateurs SET mot_de_passe = '' WHERE id = $1", id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, "DELETE FROM sessions WHERE utilisateur_id = $1", id); err != nil {
+			return err
+		}
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO identites_externes (fournisseur, sujet, utilisateur_id) VALUES ($1, $2, $3)
 		ON CONFLICT DO NOTHING`, fournisseur, idt.Sujet, id); err != nil {
 		return err
