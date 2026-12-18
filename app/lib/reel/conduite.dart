@@ -496,8 +496,8 @@ class ConduiteNavigation extends ChangeNotifier {
   /// d'acquisition, que le serveur soit joignable ou non.
   void _lancerAutomatiques() {
     final n = _nav;
-    // Navigation rejointe : pas de positions automatiques (RG-NAV-39).
-    if (n == null || n.rejointe || _suivi != null) return;
+    // Navigation rejointe : positions automatiques aussi (RG-NAV-39, D-414).
+    if (n == null || _suivi != null) return;
     _suivi = positions.suivre(frequence).listen((p) {
       _derniereRecue = p;
       unawaited(verifierPositionAutomatique());
@@ -843,7 +843,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Heure de la prochaine position automatique.
   DateTime? get prochaineAutomatique {
     final n = _nav;
-    if (n == null || n.rejointe) return null;
+    if (n == null) return null;
     return (n.derniereAutomatique ?? n.debut).add(frequence);
   }
 
@@ -1177,7 +1177,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Reprend sur ce téléphone une navigation en cours qu'il ne connaît pas
   /// (copie locale perdue : réinstallation, autre compte entre-temps), d'après
   /// le serveur (D-140), ou la rejoint ([NavigationLocale.rejointe], sans
-  /// positions automatiques, RG-NAV-39).
+  /// la fin, RG-NAV-39) ; positions automatiques dans les deux cas (D-414).
   Future<void> adopter(NavigationLocale n) async {
     if (_nav != null) return;
     _nav = n;

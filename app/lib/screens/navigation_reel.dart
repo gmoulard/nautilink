@@ -1943,42 +1943,12 @@ class Chronos extends StatelessWidget {
 /// « Reprendre la dernière navigation » de la vraie application (RG-NAV-12).
 Future<void> openNavigationReel(BuildContext context) async {
   final depot = _depot(context);
-  final inconnue = depot.navigationInconnue;
-  var automatiques = true;
-  if (inconnue != null) {
-    // D-184 : navigation en cours sur un bateau du compte, inconnue du
-    // téléphone : il la reprend (RG-NAV-33) ou la rejoint (RG-NAV-39).
-    final l = AppLocalizations.of(context);
-    final connu = await depot.envoieLesPositionsAutomatiques();
-    if (!context.mounted) return;
-    final choix =
-        connu ??
-        await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            content: Text(
-              l.joinQuestion(inconnue.bateauNom ?? inconnue.nom),
-              key: const Key('join-question'),
-            ),
-            actions: [
-              TextButton(
-                key: const Key('join-no'),
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l.joinNo),
-              ),
-              FilledButton(
-                key: const Key('join-yes'),
-                style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l.joinYes),
-              ),
-            ],
-          ),
-        );
-    if (choix == null) return;
-    automatiques = choix;
-  }
-  await depot.reprendre(automatiques: automatiques);
+  // RG-NAV-33, D-414 : reprise sans question, positions automatiques
+  // d'office ; une navigation que ce téléphone avait rejointe le reste
+  // (RG-NAV-39 : la fin reste au téléphone qui l'a démarrée).
+  final rejointe = depot.navigationInconnue != null &&
+      await depot.envoieLesPositionsAutomatiques() == false;
+  await depot.reprendre(rejointe: rejointe);
   if (!context.mounted) return;
   await Navigator.of(context)
       .push(MaterialPageRoute(builder: (_) => const NavigationReelScreen()));

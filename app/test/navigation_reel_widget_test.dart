@@ -61,6 +61,14 @@ void main() {
     }
   }
 
+  /// Le serveur dit que ce téléphone a déjà rejoint la navigation n1.
+  Future<void> rejointeParCeTelephone(WidgetTester tester) async {
+    final id = await tester.runAsync(
+      () async => (await StockageSession.ouvrir()).appareilId(),
+    );
+    serveur.telephonesRejointsN1 = [id!];
+  }
+
   Future<void> connecter(
     WidgetTester tester, {
     String plateforme = 'android',
@@ -879,36 +887,31 @@ void main() {
       serveur.navigationEnCours = true;
       await connecter(tester);
       await toucher(tester, 'Reprendre la dernière navigation');
-      // D-184 : navigation inconnue du téléphone : l'application demande.
-      expect(
-        find.text(
-          'Une navigation est en cours sur Alizé. Envoyer les positions '
-          'automatiques depuis ce téléphone ?',
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('join-yes')));
+      // D-414 : navigation inconnue du téléphone : reprise sans question.
       await attendre(tester);
+      expect(find.byKey(const Key('join-question')), findsNothing);
       expect(find.byKey(const Key('voyage-name')), findsOneWidget);
       expect(find.text('Alizé — Houat'), findsOneWidget);
       expect(find.text('Position'), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsOneWidget);
       expect(serveur.elements.where((e) => e.$1 == 'rejoindre'), isEmpty);
+      // Positions automatiques d'office (RG-NAV-33).
+      expect(find.byKey(const Key('next-auto-position')), findsOneWidget);
     },
   );
 
   testWidgets(
-    'rejoindre depuis un autre téléphone du compte : ajouts sans positions automatiques ni fin (D-177, D-184, RG-NAV-39)',
+    'navigation déjà rejointe par ce téléphone : ajouts et positions automatiques, sans la fin (D-414, RG-NAV-39)',
     (tester) async {
       serveur.navigationEnCours = true;
       await connecter(tester);
+      await rejointeParCeTelephone(tester);
       await toucher(tester, 'Reprendre la dernière navigation');
-      await tester.tap(find.byKey(const Key('join-no')));
       await attendre(tester);
       expect(find.text('Alizé — Houat'), findsOneWidget);
       expect(find.byKey(const Key('joined-info')), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsNothing);
-      expect(find.byKey(const Key('next-auto-position')), findsNothing);
+      expect(find.byKey(const Key('next-auto-position')), findsOneWidget);
       final rejoindre = serveur.elements.firstWhere((e) => e.$1 == 'rejoindre');
       expect(rejoindre.$2, 'n1');
       expect((rejoindre.$3 as Map)['appareilId'], isNotEmpty);
@@ -935,12 +938,12 @@ void main() {
   );
 
   testWidgets(
-    'iPhone : rejoindre une navigation d\'un autre téléphone du compte, sans SMS (D-177, D-184, RG-IOS-02)',
+    'iPhone : navigation d\'un autre téléphone déjà rejointe, sans SMS (D-414, RG-IOS-02)',
     (tester) async {
       serveur.navigationEnCours = true;
       await connecter(tester, plateforme: 'ios');
+      await rejointeParCeTelephone(tester);
       await toucher(tester, 'Reprendre la dernière navigation');
-      await tester.tap(find.byKey(const Key('join-no')));
       await attendre(tester);
       expect(find.byKey(const Key('joined-info')), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsNothing);

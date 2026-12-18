@@ -1697,19 +1697,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterFriend => 'Mis amigos en el mar';
 
   @override
-  String joinQuestion(String boat) {
-    return 'Hay una navegación en curso en $boat. ¿Enviar las posiciones automáticas desde este teléfono?';
-  }
-
-  @override
-  String get joinYes => 'Sí';
-
-  @override
-  String get joinNo => 'No, solo unirme';
-
-  @override
   String get joinedInfo =>
-      'Navegación compartida: usted añade posiciones, notas, fotos, notas de voz y SOS; las posiciones automáticas y el fin quedan en el teléfono que la inició.';
+      'Navegación compartida: usted añade posiciones, notas, fotos, notas de voz y SOS, y este teléfono también envía las posiciones automáticas; el fin queda en el teléfono que la inició.';
 
   @override
   String get recapBackHome => 'Volver al inicio';

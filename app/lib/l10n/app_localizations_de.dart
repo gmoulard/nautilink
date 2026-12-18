@@ -1695,19 +1695,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filterFriend => 'Meine Freunde auf See';
 
   @override
-  String joinQuestion(String boat) {
-    return 'Auf $boat läuft ein Törn. Automatische Positionen von diesem Telefon senden?';
-  }
-
-  @override
-  String get joinYes => 'Ja';
-
-  @override
-  String get joinNo => 'Nein, nur beitreten';
-
-  @override
   String get joinedInfo =>
-      'Törn beigetreten: Sie fügen Positionen, Notizen, Fotos, Sprachnotizen und SOS hinzu; automatische Positionen und das Ende bleiben auf dem Telefon, das ihn gestartet hat.';
+      'Törn beigetreten: Sie fügen Positionen, Notizen, Fotos, Sprachnotizen und SOS hinzu, und dieses Telefon sendet auch automatische Positionen; das Ende bleibt auf dem Telefon, das ihn gestartet hat.';
 
   @override
   String get recapBackHome => 'Zurück zur Startseite';

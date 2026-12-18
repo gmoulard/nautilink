@@ -2925,28 +2925,10 @@ abstract class AppLocalizations {
   /// **'Mes amis en mer'**
   String get filterFriend;
 
-  /// No description provided for @joinQuestion.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une navigation est en cours sur {boat}. Envoyer les positions automatiques depuis ce téléphone ?'**
-  String joinQuestion(String boat);
-
-  /// No description provided for @joinYes.
-  ///
-  /// In fr, this message translates to:
-  /// **'Oui'**
-  String get joinYes;
-
-  /// No description provided for @joinNo.
-  ///
-  /// In fr, this message translates to:
-  /// **'Non, rejoindre seulement'**
-  String get joinNo;
-
   /// No description provided for @joinedInfo.
   ///
   /// In fr, this message translates to:
-  /// **'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS ; les positions automatiques et la fin restent sur le téléphone qui l\'a démarrée.'**
+  /// **'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS, et ce téléphone envoie aussi les positions automatiques ; la fin reste sur le téléphone qui l\'a démarrée.'**
   String get joinedInfo;
 
   /// No description provided for @recapBackHome.

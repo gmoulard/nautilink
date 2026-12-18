@@ -772,9 +772,10 @@ class DepotReel extends Depot {
   /// sur le téléphone ; sinon celle que le serveur dit en cours, relue sur le
   /// serveur (personnes à bord) ou, hors connexion, d'après la
   /// dernière liste reçue (D-140). Vide s'il n'y en a pas.
-  /// [automatiques] faux : le téléphone la rejoint seulement, sans en
-  /// envoyer les positions automatiques ni la fin (RG-NAV-39, D-184).
-  Future<NavigationLocale?> reprendre({bool automatiques = true}) async {
+  /// [rejointe] vrai : le téléphone la rejoint (il l'avait déjà rejointe) ;
+  /// il en envoie aussi les positions automatiques, mais pas la fin
+  /// (RG-NAV-39, D-414).
+  Future<NavigationLocale?> reprendre({bool rejointe = false}) async {
     final locale = conduite.enCours;
     if (locale != null) return locale;
     final r = super.navigationEnCours;
@@ -786,7 +787,7 @@ class DepotReel extends Depot {
       debugPrint('Reprise : $e');
     }
     // Rejoindre, par la file d'attente : avant les événements de ce téléphone.
-    if (!automatiques) await file.rejoindre(r.id);
+    if (rejointe) await file.rejoindre(r.id);
     final dest = detail['destination'];
     final cases = lireCasesAmis(detail['casesAmis']);
     await conduite.adopter(
@@ -811,7 +812,7 @@ class DepotReel extends Depot {
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],
         personnesSms: cases?.sms,
         derniereAutomatique: conduite.maintenant,
-        rejointe: !automatiques,
+        rejointe: rejointe,
         frequenceSecondes: frequenceAdmise(
           (detail['frequenceSecondes'] as num?)?.toInt(),
         ),

@@ -131,6 +131,9 @@ class FauxServeurNautiLink {
 
   /// Navigation « Alizé — Houat » en cours sur le serveur.
   bool navigationEnCours = true;
+
+  /// Téléphones qui ont rejoint la navigation n1 (RG-NAV-39).
+  List<String> telephonesRejointsN1 = [];
   bool quotaEpuise = false;
 
   /// Clôture automatique annoncée par `GET /v1/quota` (RG-ECO-05).
@@ -755,6 +758,7 @@ class FauxServeurNautiLink {
           'debut': '2026-11-25T09:00:00+01:00',
           'frequenceMinutes': 60,
           'personnesABord': 3,
+          'telephonesRejoints': telephonesRejointsN1,
         });
       }
     }

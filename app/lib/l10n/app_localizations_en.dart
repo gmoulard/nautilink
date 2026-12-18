@@ -1689,19 +1689,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterFriend => 'My friends at sea';
 
   @override
-  String joinQuestion(String boat) {
-    return 'A voyage is in progress on $boat. Send automatic positions from this phone?';
-  }
-
-  @override
-  String get joinYes => 'Yes';
-
-  @override
-  String get joinNo => 'No, just join';
-
-  @override
   String get joinedInfo =>
-      'Joined voyage: you add positions, notes, photos, voice notes and SOS; automatic positions and the end stay on the phone that started it.';
+      'Joined voyage: you add positions, notes, photos, voice notes and SOS, and this phone also sends automatic positions; the end stays on the phone that started it.';
 
   @override
   String get recapBackHome => 'Back to home';
