@@ -220,6 +220,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Constaté : `avis_purge` n'est jamais remis à zéro ; un compte prévenu, redevenu actif puis abandonné est supprimé sans nouvel avis (`purgerComptesParDefaut` de `server/comptes_par_defaut.go`).
   - Fait (2026-12-16), serveur 0.2.107 : aucun avis pour un compte vide, de sa création à sa suppression ([D-349](../07-decisions.md#d-349)) ; `avis_purge` remis à zéro quand le compte n'est plus à moins de 30 jours de sa suppression, les avis repartent donc. Essai Go `TestAvisDePurge` (horloge simulée, faux service de notifications), réussi avec PostgreSQL. Reste : validation en service.
   - Constaté (2026-12-17) : `TestAvisDePurge` (`server/comptes_par_defaut_test.go`) réussi avec PostgreSQL jetable local, `go test ./...` entier réussi.
+- [x] **TODO-4.67**: « Supprimer mon compte » d'un compte créé par Google ou Apple sans nouvelle connexion au fournisseur ([DIF-17](../etudes/differences-web-iphone-android.md#dif-17), [RG-CPT-14](../02-regles-metier.md#rg-cpt-14)) : `POST /v1/compte/suppression` accepte une simple confirmation pour un compte sans mot de passe. Dépend de : TODO-1.39.
+  - Critères d'acceptation : essai Go avec PostgreSQL : compte Google ou Apple supprimé sans jeton du fournisseur, plus aucune donnée du compte ; compte avec mot de passe : mot de passe toujours demandé (TODO-1.39) ; `openapi.yaml` à jour.
+  - Fait (2026-12-18) : `supprimerCompte` (`server/suppression_compte.go`) supprime un compte sans mot de passe par simple confirmation (corps vide), champs `fournisseur` et `jetonIdentite` ignorés ; `openapi.yaml` à jour. Constaté : `TestSupprimerMonCompteGoogle` (plus aucune ligne du compte) et `TestSupprimerMonCompte` (mot de passe faux refusé) réussis avec PostgreSQL jetable local ; `gofmt`, `go vet`, `go test` réussis.
 
 ## 5. Étape 2 — Android
 
