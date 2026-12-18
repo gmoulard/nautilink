@@ -207,6 +207,66 @@ Constats :
 - **Mémoire du serveur** : 213 Mo sur 256 au plus fort (169 Mo à l'essai précédent) : marge réduite, à surveiller.
 - **Erreur de fond toujours présente** : écriture d'un événement pour une navigation déjà supprimée avec son compte (`evenements_navigation_id_fkey`, 17:29:02 UTC).
 
+### 2026-12-18 — NAV_TYPE1 à débit constant, 100 navigateurs sans photo toutes les 2 s pendant 400 s, rade de Toulon, 25 tunnels, serveur 0.2.158
+
+Demande : 200 vagues de 100 navigateurs sans photo toutes les 2 s (20 000 parcours), tous dans la rade de Toulon, par 25 tunnels SSH. Pour ne pas créer 20 000 navigateurs simulés à la fois sur le poste, k6 garde le même rythme en réutilisant les navigateurs simulés qui ont fini (`DEBIT=100 PERIODE=2s DUREE=400s MAX_VUS=3000`, exécuteur `constant-arrival-rate`), `DISPERSER=rade` (position et direction propres à chaque navigateur, dans la rade), `XFF_RESEAU=111`. Environ 5 fois la charge qui saturait le processeur aux essais précédents ; lancé en production, service dégradé accepté.
+
+Bilan : **le serveur ne tient pas**. 12 007 parcours lancés sur 20 000 (7 993 non lancés : les 3 000 navigateurs simulés attendaient tous le serveur) ; **371 parcours complets** ; 101 135 requêtes (195 par seconde), 11,5 % en échec.
+
+| Étape | Réussies | Médiane | p95 |
+|-------|----------|---------|-----|
+| Version de l'avertissement | 98 % | 115 ms | 145 ms |
+| Création du compte par défaut | 98 % | 5,49 s | 10,98 s |
+| Nom du compte | 96 % | 7,92 s | 13,43 s |
+| Enregistrement du téléphone | 94 % | 11,25 s | 15,87 s |
+| Liste des bateaux | 97 % | 3,72 s | 5,43 s |
+| Association du téléphone au bateau | 92 % | 9,42 s | 13,24 s |
+| Démarrage de la navigation | 55 % | 38,54 s | 59,79 s |
+| Position automatique | 85 % | 11,26 s | 17,43 s |
+| Fin de la navigation | 26 % | 30,31 s | 55,48 s |
+| PDF de la navigation | 66 % | 5,83 s | 52,74 s |
+| Suppression du compte | 94 % | 2,27 s | 9,55 s |
+
+Machine pendant l'essai (relevés toutes les 2 à 4 s) : charge moyenne jusqu'à 9,5 sur un cœur ; serveur à 250 Mo de mémoire sur 256 ; PostgreSQL entre 34 et 64 %, 341 Mo au plus.
+
+Constats :
+
+- **Premier point de rupture : la mémoire du serveur.** Le conteneur a été arrêté 4 fois par le noyau, faute de mémoire (limite de 256 Mo ; arrêt de 17:54:04 UTC relevé dans `dmesg` : 251 Mo résidents), puis relancé par Docker ; chaque arrêt coupe toutes les connexions en cours (`EOF` dans k6, l'essentiel des 11 636 échecs). Le processeur était saturé aussi, mais c'est la mémoire qui fait tomber le service.
+- **Processeur** : les requêtes ordinaires passent de 1 s (essais précédents) à 4 à 11 s en médiane ; démarrage et fin de navigation, les plus lourds en écriture, dépassent le délai de 60 s de k6. 476 requêtes abandonnées par k6 pendant leur traitement (`erreur interne : context canceled` dans le journal du serveur).
+- **Tunnels** : 25 tunnels, 120 navigateurs simulés au plus chacun ; aucune perte due aux tunnels.
+- **Nettoyage** : les parcours interrompus n'ont pas supprimé leur compte ; 11 410 comptes d'essai (10 915 « Banc NAV_TYPE1 111-… » et 495 sans nom, créés pendant l'essai) et leurs 8 246 navigations ont été supprimés de la base après l'essai.
+- **À retenir** : avant de chercher plus de débit, relever la limite de mémoire du conteneur (256 Mo) et passer la machine à plusieurs cœurs ; un serveur arrêté faute de mémoire coupe aussi les vrais navigateurs en cours.
+
+## Pistes d'optimisation pour résister à une forte montée en charge
+
+Propositions **non décidées** (à trancher par une décision `D-nn`), en actions du TODO pour les points 1 et 2 : LOT-69, TODO-4.84 à TODO-4.88, TODO-5.121, TODO-6.98, tirées de l'essai à débit constant ci-dessus et du code du serveur 0.2.158. But : sous une charge trop forte, **les utilisateurs attendent ou sont priés de réessayer, le serveur ne tombe pas**. Aujourd'hui, rien ne limite le travail accepté : `server/main.go` crée le serveur HTTP avec le seul `ReadHeaderTimeout`, chaque requête reçue est traitée tout de suite, et la mémoire grimpe jusqu'à l'arrêt du conteneur par le noyau (256 Mo, `mem_limit` de `server/compose.oracle.yaml`).
+
+### 1. Faire attendre au lieu de planter (serveur)
+
+- **File d'attente à l'entrée** : intergiciel qui borne le nombre de requêtes traitées en même temps (par exemple 32 sur un cœur), fait attendre les suivantes dans une file bornée (par exemple 500 places, 20 s au plus), puis répond `503 Service Unavailable` avec `Retry-After` (par exemple 30 s) quand la file est pleine ou l'attente trop longue. La mémoire reste bornée et chaque refus est rapide et propre, au lieu d'un arrêt qui coupe tout le monde.
+- **Priorités** : une file par classe, servie dans cet ordre : 1) SOS, alertes et positions (`/v1/alertes-sos`, événements d'une navigation en cours), cœur de la sécurité, jamais refusés tant qu'il reste de la place ; 2) démarrage et fin de navigation ; 3) consultation (pages de l'Application web, log de nav) ; 4) travaux lourds et différables : PDF, exports, création de compte par défaut. Les dernières classes sont refusées les premières (`503`), les premières gardent une réserve de places.
+- **PDF et exports à part** : 2 PDF au plus en même temps (sémaphore dans `server/web_pdf.go`, comme les `jetons` des dalles dans `server/dalles.go`) ; le PDF d'une navigation terminée gardé une fois produit (il ne change plus), ce qui évite de recomposer la carte (image `RGBA` de la toile, photos de 1 Mo chargées en mémoire) à chaque demande.
+- **Limite de mémoire connue du Go** : `GOMEMLIMIT` à environ 80 % de `mem_limit` (par exemple 200 MiB pour 256 Mo) : le ramasse-miettes travaille plus avant d'atteindre la limite du conteneur au lieu de la dépasser ; à combiner avec la file d'attente, qui borne la mémoire en cours d'usage.
+- **Délais du serveur HTTP** : `ReadTimeout`, `WriteTimeout` (plus long pour les routes de fichiers et de PDF), `IdleTimeout`, `MaxHeaderBytes`, et un nombre maximal de connexions ouvertes (`netutil.LimitListener`) : une connexion lente ou abandonnée ne garde pas de mémoire indéfiniment.
+- **Base de données** : fixer `pool_max_conns` (aujourd'hui 4, défaut de `pgxpool` sur un cœur) et un délai d'obtention d'une connexion (contexte de quelques secondes) : quand la base est saturée, la requête échoue vite en `503` au lieu d'attendre 60 s.
+- **Tâches de fond** : ralentir les tâches non urgentes de `server/taches.go` (météo, vent des positions, purges, comptage) quand la file d'attente est chargée ; corriger au passage l'écriture d'un événement pour une navigation supprimée (`evenements_navigation_id_fkey`).
+- **Caddy** : limite de débit par adresse IP (module `rate_limit`) et nombre maximal de requêtes vers le serveur, en premier rempart ; Caddy répond lui-même `503` quand le serveur est indisponible.
+
+### 2. Applications : attendre et réessayer
+
+- **Respect de `503` et `429` avec `Retry-After`** sur Android, iPhone et l'Application web : nouvel essai après le délai indiqué, puis attente croissante avec une part de hasard (par exemple 5 s, 15 s, 45 s, au plus 5 minutes), pour que des milliers d'appareils ne reviennent pas tous à la même seconde.
+- **File d'envoi** : positions, notes, photos et fin de navigation déjà gardées sur le téléphone et envoyées plus tard (synchronisation) ; le refus temporaire du serveur doit les laisser dans la file, pas les perdre ni afficher une erreur bloquante.
+- **Message à l'utilisateur** : « Serveur très chargé, nouvel essai dans 30 s » au lieu d'une erreur, pour les actions faites à la main (PDF, export, création du compte) ; le SOS garde ses autres voies (SMS du téléphone, même sans Internet, [RG-SOS-04](../02-regles-metier.md#rg-sos-04), [RG-SOS-05](../02-regles-metier.md#rg-sos-05)) si le serveur ne répond pas.
+
+### 3. Machine
+
+- Passer la machine Oracle à 4 cœurs et 24 Go (offre gratuite) et relever `mem_limit` du serveur (par exemple 1 Go) : à 1 cœur, Caddy, sshd, PostgreSQL et le serveur se partagent le même processeur.
+- Avec plusieurs cœurs, plusieurs copies du serveur derrière Caddy deviennent possibles (le verrou consultatif de `server/migrations.go` protège déjà les migrations).
+
+### 4. Mesurer l'effet
+
+Rejouer l'essai à débit constant (`DEBIT=100 PERIODE=2s DUREE=400s`) après chaque changement : critères proposés, aucun arrêt du conteneur (`docker inspect`, `RestartCount` inchangé), mémoire sous `mem_limit`, refus en `503` plutôt qu'en `EOF`, positions et SOS acceptés pendant que les PDF sont refusés.
+
 ## Estimation de la capacité
 
 Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs), à confirmer par des essais à plus de navigateurs.
@@ -217,4 +277,4 @@ Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs)
 - **PDF** : limité par le téléchargement des dalles du fond de carte plus que par le processeur ; 10 PDF simultanés rendus en moins de 5 s. Depuis [D-424](../07-decisions.md#d-424), au plus 60 dalles par minute et 2 000 par jour par serveur de dalles : quand les PDF demandent plus de 60 dalles nouvelles par minute, les suivants n'ont qu'un fond incomplet ou uni. Les autres pages lourdes (cartes, polaires) restent à mesurer, par exemple une régate suivie en direct.
 - **Base** : 4 connexions ; au-delà, les requêtes attendent leur tour. Réglable par `pool_max_conns` dans `NAUTILINK_BASE`.
 
-Pistes, non décidées : passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, demander un quota plus élevé à Météo-France.
+Pistes, non décidées : relever la limite de mémoire du conteneur du serveur (256 Mo, arrêté faute de mémoire à environ 50 parcours par seconde) ; passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, demander un quota plus élevé à Météo-France.
