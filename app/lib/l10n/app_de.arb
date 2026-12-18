@@ -666,6 +666,8 @@
   "pointBroadReach": "Raumer Wind",
   "pointRunning": "Vor dem Wind",
   "exportPolar": "Polare",
+  "seaStateLine": "{state} {height} m",
+  "@seaStateLine": {"placeholders": {"state": {"type": "String"}, "height": {"type": "String"}}},
   "latestWind": "{wind} ({cardinal})\n{source} {time}",
   "forecastWindLegend": "Vorhergesagter Wind",
   "compassPoints": "N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW",

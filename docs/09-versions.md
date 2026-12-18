@@ -1,6 +1,6 @@
 # NautiLink — Versions et compatibilité
 
-Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-17.
+Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-18.
 
 ## 1. Composants et numéro de version
 
@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.63 | 0.0.45 | État de la mer et son modèle sous le dernier vent reçu ([D-449](07-decisions.md#d-449)) |
 | 2026-12-18 | 0.2.173 | 0.2.56 | 0.6.62 | 0.0.45 | Journal de bord sans positions automatiques répétées ([D-448](07-decisions.md#d-448)) |
 | 2026-12-18 | 0.2.172 | 0.2.56 | 0.6.61 | 0.0.45 | Mesures du GPS toutes les 5 secondes sur les écrans vitesse, polaire et carte, 5 minutes ailleurs ([D-447](07-decisions.md#d-447)) |
 | 2026-12-18 | 0.2.172 | 0.2.56 | 0.6.60 | 0.0.45 | Dalles de carte prises au serveur NautiLink seulement, préchargement au zoom 14 sur 5 milles ([D-446](07-decisions.md#d-446)) |

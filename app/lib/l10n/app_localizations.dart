@@ -3994,6 +3994,12 @@ abstract class AppLocalizations {
   /// **'Polaire'**
   String get exportPolar;
 
+  /// No description provided for @seaStateLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mer {state} {height} m'**
+  String seaStateLine(String state, String height);
+
   /// No description provided for @latestWind.
   ///
   /// In fr, this message translates to:

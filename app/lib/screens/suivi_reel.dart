@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart' show Distance, LatLng;
 import 'package:path_provider/path_provider.dart';
 
 import '../reel/journal_affiche.dart';
+import '../reel/sms_navigation.dart' show etatMerTraduit;
 import '../reel/tuiles_prechargement.dart';
 import '../data.dart';
 import '../depot/depot.dart';
@@ -59,7 +60,8 @@ String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
 
 /// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373, D-401), sur
 /// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (ouest-sud-ouest) »
-/// puis « Météo-France Arome 17 déc 10:25 ». La première ligne a des formes
+/// puis « Arome 17 déc 10:25 » ou « Mer peu agitée 0,6 m MFWAM 17 déc
+/// 10:25 » (D-449). La première ligne a des formes
 /// plus courtes, pour une largeur moindre (D-420) : direction abrégée
 /// (« OSO »), puis nœuds abrégés (« nd »).
 class TexteDernierVent {
@@ -97,15 +99,26 @@ TexteDernierVent? texteDernierVent(AppLocalizations l, Object? v) {
   final enClair = l.compassPointsFull.split(',')[i];
   final local = h.toLocal();
   final mois = l.monthsShort.split(',')[local.month - 1];
-  final source = (m['source'] as String?) ?? 'Météo-France';
+  // Seconde ligne : état de la mer et son modèle, sinon le modèle du vent,
+  // puis l'heure (D-449).
   final modele = nomModele((m['modele'] as String?) ?? '');
+  final hv = m['hauteurVaguesMetres'] as num?;
+  final etat = m['etatMer'] as String?;
+  final langue = l.localeName;
+  var hauteur = hv?.toStringAsFixed(1) ?? '';
+  if (langue != 'en') hauteur = hauteur.replaceFirst('.', ',');
+  final source = hv != null && etat != null && etat.isNotEmpty
+      ? '${l.seaStateLine(etatMerTraduit(etat, langue), hauteur)} MFWAM'
+      : modele.isEmpty
+      ? ((m['source'] as String?) ?? 'Météo-France')
+      : modele;
   // « {vent} ({direction}) », puis la source à la ligne.
   List<String> lignes(String vent, String cardinal) => l
       .latestWind(
         vent,
         cardinal,
         '${local.day} $mois ${fmtTime(local)}',
-        modele.isEmpty ? source : '$source $modele',
+        source,
       )
       .split('\n');
   final complet = lignes(vent, enClair);

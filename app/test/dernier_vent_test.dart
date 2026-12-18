@@ -24,7 +24,23 @@ void main() {
       'Vent 25 nœuds, rafales 34 nœuds, 123° (ESE)',
       'Vent 25 nd, rafales 34 nd, 123° (ESE)',
     ]);
-    expect(t.source, 'Météo-France Arome 17 déc 21:40');
+    expect(t.source, 'Arome 17 déc 21:40');
+  });
+
+  test('état de la mer et son modèle à la place de la source (D-449)', () {
+    final v = {
+      ...vent(modele: 'AROME'),
+      'hauteurVaguesMetres': 0.6,
+      'etatMer': 'peu agitée',
+    };
+    expect(
+      texteDernierVent(lookupAppLocalizations(const Locale('fr')), v)!.source,
+      'Mer peu agitée 0,6 m MFWAM 17 déc 21:40',
+    );
+    expect(
+      texteDernierVent(lookupAppLocalizations(const Locale('en')), v)!.source,
+      'Sea slight 0.6 m MFWAM 17 dec 21:40',
+    );
   });
 
   test('anglais ; sans modèle, la source seule', () {

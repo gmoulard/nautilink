@@ -2297,6 +2297,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportPolar => 'Polaire';
 
   @override
+  String seaStateLine(String state, String height) {
+    return 'Mer $state $height m';
+  }
+
+  @override
   String latestWind(String wind, String cardinal, String time, String source) {
     return '$wind ($cardinal)\n$source $time';
   }

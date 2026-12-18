@@ -498,8 +498,8 @@ func (v *ventRecuAffiche) String() string {
 }
 
 // dernierVentDans : dernier vent reçu, sur deux lignes : « Vent 12 nœuds,
-// rafales 18 nœuds, 250° (ouest-sud-ouest) » puis « Météo-France Arome
-// 17 déc 10:25 » (RG-NAV-56, D-373, D-401, D-420) ; nil sans vent.
+// rafales 18 nœuds, 250° (ouest-sud-ouest) » puis « Arome 17 déc 10:25 »
+// ou « Mer peu agitée 0,6 m MFWAM 17 déc 10:25 » (RG-NAV-56, D-373, D-401, D-420) ; nil sans vent.
 func dernierVentDans(l string, brut json.RawMessage, decalage *int) *ventRecuAffiche {
 	var v ventJSON
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
@@ -517,12 +517,13 @@ func dernierVentDans(l string, brut json.RawMessage, decalage *int) *ventRecuAff
 	}
 	i := int(math.Round(float64(((v.DirectionDegres%360)+360)%360)/22.5)) % 16
 	c := pointsCardinaux(l)[i]
-	source := v.Source
-	if source == "" {
-		source = "Météo-France"
-	}
-	if m := nomModele(v.Modele); m != "" {
-		source += " " + m
+	// Seconde ligne : état de la mer et son modèle, sinon le modèle du
+	// vent, puis l'heure (D-449).
+	source := nomModele(v.Modele)
+	if v.HauteurVaguesMetres != nil && v.EtatMer != "" {
+		source = ligneMer(l, v.EtatMer, *v.HauteurVaguesMetres) + " MFWAM"
+	} else if source == "" {
+		source = v.Source
 	}
 	return &ventRecuAffiche{
 		Complet: s + " (" + pointsCardinauxComplets(l)[i] + ")",
@@ -530,6 +531,33 @@ func dernierVentDans(l string, brut json.RawMessage, decalage *int) *ventRecuAff
 		Court:   court + " (" + c + ")",
 		Source:  source + " " + jourMoisHeure(l, v.HeurePrevision, decalage),
 	}
+}
+
+// ligneMer : « Mer peu agitée 0,6 m », mêmes textes que seaStateLine de
+// l'application mobile (D-449).
+func ligneMer(l, etat string, h float64) string {
+	hauteur := strconv.FormatFloat(h, 'f', 1, 64)
+	if l != "en" {
+		hauteur = strings.Replace(hauteur, ".", ",", 1)
+	}
+	autres := map[string][3]string{
+		"calme": {"calma", "calmo", "spiegelglatte See"}, "calme, ridée": {"rizada", "quasi calmo", "ruhige See"},
+		"belle": {"marejadilla", "poco mosso", "schwach bewegte See"}, "peu agitée": {"marejada", "mosso", "leicht bewegte See"},
+		"agitée": {"fuerte marejada", "molto mosso", "mäßig bewegte See"}, "forte": {"gruesa", "agitato", "grobe See"},
+		"très forte": {"muy gruesa", "molto agitato", "sehr grobe See"}, "grosse": {"arbolada", "grosso", "hohe See"},
+		"très grosse": {"montañosa", "molto grosso", "sehr hohe See"}, "énorme": {"enorme", "tempestoso", "außergewöhnlich schwere See"},
+	}[etat]
+	switch l {
+	case "en":
+		return "Sea " + etatMerAnglais(etat) + " " + hauteur + " m"
+	case "es":
+		return "Mar " + autres[0] + " " + hauteur + " m"
+	case "it":
+		return "Mare " + autres[1] + " " + hauteur + " m"
+	case "de":
+		return autres[2] + " " + hauteur + " m"
+	}
+	return "Mer " + etat + " " + hauteur + " m"
 }
 
 // ventCourt : vent avec les nœuds abrégés, mêmes textes que

@@ -762,6 +762,8 @@
   "pointBroadReach": "Grand largue",
   "pointRunning": "Vent arrière",
   "exportPolar": "Polaire",
+  "seaStateLine": "Mer {state} {height} m",
+  "@seaStateLine": {"placeholders": {"state": {"type": "String"}, "height": {"type": "String"}}},
   "latestWind": "{wind} ({cardinal})\n{source} {time}",
   "@latestWind": {"placeholders": {"wind": {"type": "String"}, "cardinal": {"type": "String"}, "time": {"type": "String"}, "source": {"type": "String"}}},
   "forecastWindLegend": "Vent prévu",

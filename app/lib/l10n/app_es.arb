@@ -666,6 +666,8 @@
   "pointBroadReach": "Largo",
   "pointRunning": "Empopada",
   "exportPolar": "Polar",
+  "seaStateLine": "Mar {state} {height} m",
+  "@seaStateLine": {"placeholders": {"state": {"type": "String"}, "height": {"type": "String"}}},
   "latestWind": "{wind} ({cardinal})\n{source} {time}",
   "forecastWindLegend": "Viento previsto",
   "compassPoints": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO",
