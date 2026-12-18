@@ -188,10 +188,11 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			}
 		}
 		if e.Type == "incident" && e.Position == nil { // RG-WEB-05 : la position choisie sur la carte peut suivre
-			http.Redirect(w, r, c+"/navigations/"+id+"/incident/position?cause="+url.QueryEscape(r.FormValue("cause")), http.StatusSeeOther)
+			suite := c + "/navigations/" + id + "/incident/position?cause=" + url.QueryEscape(r.FormValue("cause"))
+			http.Redirect(w, r, pageSms(c, r, "/navigations/"+id+"/sms", e.Type, e.ID, suite), http.StatusSeeOther)
 			return nil
 		}
-		http.Redirect(w, r, page(id, "envoye")+"#evenement-"+e.ID, http.StatusSeeOther)
+		http.Redirect(w, r, pageSms(c, r, "/navigations/"+id+"/sms", e.Type, e.ID, page(id, "envoye")+"#evenement-"+e.ID), http.StatusSeeOther)
 		return nil
 	}))
 
@@ -219,7 +220,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		if _, err := a.terminer(r.Context(), s.utilisateur, id, fin); err != nil {
 			return echec(w, r, s, d, err)
 		}
-		http.Redirect(w, r, page(id, "terminee"), http.StatusSeeOther)
+		http.Redirect(w, r, pageSms(c, r, "/navigations/"+id+"/sms", "fin", "", page(id, "terminee")), http.StatusSeeOther)
 		return nil
 	}))
 
@@ -251,7 +252,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		case err != nil:
 			return echec(w, r, s, d, err)
 		default:
-			http.Redirect(w, r, page(id, "position")+"#evenement-"+e.ID, http.StatusSeeOther)
+			http.Redirect(w, r, pageSms(c, r, "/navigations/"+id+"/sms", e.Type, e.ID, page(id, "position")+"#evenement-"+e.ID), http.StatusSeeOther)
 		}
 		return nil
 	}))
@@ -341,10 +342,11 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		if res.NaturePosition != "actuelle" {
 			// RG-WEB-05, D-217 : l'alerte est partie ; la position
 			// choisie sur la carte peut suivre.
-			http.Redirect(w, r, c+"/alertes-sos/"+res.ID+"/position?cause="+url.QueryEscape(r.FormValue("cause")), http.StatusSeeOther)
+			http.Redirect(w, r, pageSms(c, r, "/alertes-sos/"+res.ID+"/sms", "", "",
+				c+"/alertes-sos/"+res.ID+"/position?cause="+url.QueryEscape(r.FormValue("cause"))), http.StatusSeeOther)
 			return nil
 		}
-		http.Redirect(w, r, c+"/alertes-sos/"+res.ID+"/que-faire?ok=sos", http.StatusSeeOther) // RG-SOS-24, D-226
+		http.Redirect(w, r, pageSms(c, r, "/alertes-sos/"+res.ID+"/sms", "", "", c+"/alertes-sos/"+res.ID+"/que-faire?ok=sos"), http.StatusSeeOther) // RG-SOS-24, D-226
 		return nil
 	}))
 

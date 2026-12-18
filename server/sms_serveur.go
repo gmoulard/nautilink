@@ -378,22 +378,8 @@ func (a *app) smsOrdinaire(ctx context.Context, id, typ, evenement string) error
 	if err != nil {
 		return err
 	}
-	if n.supprimee != nil {
-		return nil
-	}
-	if ok, err := a.smsPrevu(ctx, n, typ); err != nil || !ok {
-		return err
-	}
-	// Cases « SMS » de l'écran de démarrage (RG-NAV-25) ; un ami sans case
-	// (ajouté après, ou navigation de l'Application web) est coché.
-	decoches := map[string]bool{}
-	for _, c := range n.casesAmis {
-		if c.Sms != nil && !*c.Sms {
-			decoches[c.ContactID] = true
-		}
-	}
-	dests, err := a.amisAvecTelephone(ctx, n.navigateur, true, func(c string) bool { return !decoches[c] })
-	if err != nil {
+	dests, texte, err := a.smsOrdinairePrevu(ctx, n, typ, evenement)
+	if err != nil || len(dests) == 0 {
 		return err
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT telephone FROM sms_declares WHERE navigation_id = $1 AND type = $2
@@ -419,17 +405,43 @@ func (a *app) smsOrdinaire(ctx context.Context, id, typ, evenement string) error
 		return nil
 	}
 	cle := typ + ":" + n.id
+	if evenement != "" {
+		cle = typ + ":" + evenement
+	}
+	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, cle, texte, reste)
+}
+
+// smsOrdinairePrevu : destinataires et texte du SMS ordinaire [typ] de la
+// navigation [n] (événement [evenement] du journal, sinon début ou fin),
+// déclarés ou non ; aucun quand les réglages SMS l'excluent (RG-SMS-02).
+// Servent au serveur et à la page de l'Application web qui ouvre les SMS
+// préremplis (D-411).
+func (a *app) smsOrdinairePrevu(ctx context.Context, n navLigne, typ, evenement string) ([]destinataireSms, string, error) {
+	if n.supprimee != nil {
+		return nil, "", nil
+	}
+	if ok, err := a.smsPrevu(ctx, n, typ); err != nil || !ok {
+		return nil, "", err
+	}
+	// Cases « SMS » de l'écran de démarrage (RG-NAV-25) ; un ami sans case
+	// (ajouté après) est coché.
+	decoches := map[string]bool{}
+	for _, c := range n.casesAmis {
+		if c.Sms != nil && !*c.Sms {
+			decoches[c.ContactID] = true
+		}
+	}
+	dests, err := a.amisAvecTelephone(ctx, n.navigateur, true, func(c string) bool { return !decoches[c] })
+	if err != nil || len(dests) == 0 {
+		return nil, "", err
+	}
 	var texte string
 	if evenement == "" {
 		texte, err = a.texteSmsNavigation(ctx, n, typ)
 	} else {
-		cle = typ + ":" + evenement
 		texte, err = a.texteSmsEvenement(ctx, n, typ, evenement)
 	}
-	if err != nil {
-		return err
-	}
-	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, cle, texte, reste)
+	return dests, texte, err
 }
 
 // cleSmsRetard : clé des SMS d'une alerte de retard ; la réception de la

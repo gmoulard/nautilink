@@ -235,6 +235,23 @@
     return valeurs;
   }
 
+  // Page ouverte sur un téléphone (iPhone, iPad, Android) : le serveur
+  // renvoie vers les SMS préremplis à ouvrir et déclarer (RG-WEB-01,
+  // D-411) ; sur un ordinateur, rien : le serveur envoie seul.
+  var telephone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (telephone) {
+    Array.prototype.forEach.call(document.querySelectorAll('form[method="post"]'), function (form) {
+      if (!champ(form, "declareSms")) {
+        var i = document.createElement("input");
+        i.type = "hidden";
+        i.name = "declareSms";
+        i.value = "1";
+        form.appendChild(i);
+      }
+    });
+  }
+
   var formulaires = document.querySelectorAll("form.avec-position");
   Array.prototype.forEach.call(formulaires, function (form) {
     var d = champ(form, "decalage");

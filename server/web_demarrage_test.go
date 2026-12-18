@@ -52,12 +52,12 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 func TestRenduDemarrage(t *testing.T) {
 	dd := donneesDemarrage{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}, {ID: "b2", Nom: "Mistral"}}, BateauID: "b2",
 		PersonnesABord: 2, ChefDeBord: "Paul", Nombres: []int{1, 2, 3},
-		Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Sos: true, Cochee: true, SansEmail: true}}}
+		Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Sos: true, Cochee: true, SansEmail: true, AvecTelephone: true, Sms: true}}}
 	page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd})
 	for _, attendu := range []string{"<h1>Démarrer navigation</h1>", `class="avec-position"`, `name="latitude"`, `name="decalage"`,
 		`<option value="b2" selected>Mistral`, `value="Paul"`, `<select id="personnesABord" name="personnesABord" required>`, `<option value="2" selected>2</option>`,
 		`value="c2" checked data-sos`, "aucune adresse connue", "<summary>Ajouter un ami</summary>", "Amis alertés</h2>",
-		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "NautiLink envoie par SMS le début et la fin", "Le SOS et l'alerte de retard partent toujours à tous les amis",
+		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "la page ouvre chaque SMS prérempli", `name="sms"`, "Le SOS et l'alerte de retard partent toujours à tous les amis",
 		"tant que la page de la navigation reste ouverte", ">Début de navigation</button>", "/nautilink/static/conduite.js"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("démarrage : %q absent", attendu)

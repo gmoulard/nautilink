@@ -68,6 +68,7 @@ func (a *app) routeur() http.Handler {
 	a.routesWebJournal(mux, c)
 	a.routesWebConduite(mux, c)
 	a.routesWebDemarrage(mux, c)
+	a.routesWebSms(mux, c)
 	a.routesWebPDF(mux, c)
 	a.routesWebPublic(mux, c)
 	a.routesWebExports(mux, c)
