@@ -259,13 +259,14 @@ func TestPageWebSupprimerBateau(t *testing.T) {
 		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
 	rec := n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier"})
 	fiche := strings.Split(rec.Header().Get("Location"), "?")[0]
-	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), "Je confirme la suppression du bateau") {
+	// RG-BAT-07 : boîtes de bateau.js, pages de confirmation sans JavaScript.
+	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), `data-question="Supprimer ce bateau ?"`) || strings.Contains(rec.Body.String(), "Je confirme") {
 		t.Fatalf("fiche sans suppression : %s", rec.Body.String())
 	}
-	if rec := n.envoyer("POST", fiche+"/suppression", nil); rec.Code != 422 {
-		t.Fatalf("sans case cochée : %d", rec.Code)
+	if rec := n.envoyer("POST", fiche+"/suppression", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "<strong>Supprimer ce bateau ?</strong>") {
+		t.Fatalf("première confirmation : %d", rec.Code)
 	}
-	rec = n.envoyer("POST", fiche+"/suppression", map[string]string{"confirmation": "1"})
+	rec = n.envoyer("POST", fiche+"/suppression", map[string]string{"confirme": "1"})
 	if rec.Code != 303 || !strings.Contains(rec.Header().Get("Location"), "ok=bateau_supprime") {
 		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"net/http"
 )
 
@@ -11,6 +12,10 @@ type donneesBateaux struct {
 	Fiche     bateauJSON
 	Appareils []appareilJSON
 	NbNav     int // navigations du bateau, supprimées avec lui (RG-BAT-05)
+	// Confirmer : page de confirmation de la suppression sans JavaScript
+	// (RG-BAT-07) : « bateau » pour « Supprimer ce bateau ? »,
+	// « navigations » pour « Supprimer aussi ses navigations ? ».
+	Confirmer string
 }
 
 var formulaireFiche = map[string]string{"nom": "texte", "type": "texte", "immatriculation": "texte",
@@ -112,9 +117,28 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 		return nil
 	}))
 	mux.HandleFunc("POST "+c+"/bateaux/{id}/suppression", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		err := errInvalide("Cochez la case pour confirmer la suppression du bateau.")
-		if r.FormValue("confirmation") != "" {
-			err = a.supprimerBateau(r.Context(), s.utilisateur, r.PathValue("id"), true)
+		// Deux confirmations, comme l'iPhone (RG-BAT-07, D-413) : boîtes de
+		// bateau.js, ou pages de confirmation sans JavaScript.
+		confirmer := func(etape string) error {
+			b, err := a.bateauDuProprietaire(r.Context(), s.utilisateur, r.PathValue("id"))
+			if err != nil {
+				return err
+			}
+			nb, _, err := a.nombreNavigations(r.Context(), b.ID)
+			if err != nil {
+				return err
+			}
+			d.Titre, d.D = b.Nom, donneesBateaux{Fiche: b, NbNav: nb, Confirmer: etape}
+			a.rendre(w, "bateau.html", d)
+			return nil
+		}
+		if r.FormValue("confirme") == "" {
+			return confirmer("bateau")
+		}
+		err := a.supprimerBateau(r.Context(), s.utilisateur, r.PathValue("id"), r.FormValue("navigations") != "")
+		var e *erreurAPI
+		if errors.As(err, &e) && e.code == "confirmation_requise" {
+			return confirmer("navigations")
 		}
 		if err != nil {
 			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })

@@ -4,14 +4,13 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
 
 // « Supprimer mon compte » (RG-CPT-14, D-195) : après confirmation, avec le
-// mot de passe du compte (ou, pour un compte sans mot de passe, une nouvelle
-// connexion par Google ou par Apple), suppression immédiate et définitive du
+// mot de passe du compte (un compte sans mot de passe, créé par Google ou par
+// Apple, est supprimé par simple confirmation, D-412), suppression immédiate et définitive du
 // compte et de tout ce qui lui appartient. Les tables qui citent le compte le
 // suppriment avec lui (ON DELETE CASCADE, migrations.go) : bateaux,
 // navigations, événements du journal, fichiers (photos et notes vocales,
@@ -23,12 +22,11 @@ import (
 
 var errConfirmationSuppression = errInterdit("interdit", "Mot de passe incorrect : le compte n'est pas supprimé.")
 
-// confirmationSuppression : mot de passe, ou jeton d'identité Google ou Apple
-// d'une nouvelle connexion pour un compte sans mot de passe.
+// confirmationSuppression : mot de passe d'un compte qui en a un. Les champs
+// fournisseur et jetonIdentite des anciennes versions des applications sont
+// acceptés et ignorés (D-412).
 type confirmationSuppression struct {
-	MotDePasse    string
-	Fournisseur   string
-	JetonIdentite string
+	MotDePasse string
 }
 
 // supprimerCompte : vérifie la confirmation, supprime le compte et envoie un
@@ -47,16 +45,11 @@ func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur 
 	if attente := a.limConnexionEmail.bloque(cle); attente > 0 {
 		return errTropDEssais(attente)
 	}
-	if a.estParDefaut(ctx, utilisateur) {
-		// Compte par défaut : confirmé sans mot de passe (RG-CPT-25).
-	} else if hache != "" {
-		if !verifierMotDePasse(hache, c.MotDePasse) {
-			a.limConnexionEmail.noter(cle)
-			return errConfirmationSuppression
-		}
-	} else if err := a.verifierNouvelleConnexion(ctx, utilisateur, c); err != nil {
+	// Compte par défaut (RG-CPT-25) ou compte Google ou Apple sans mot de
+	// passe : simple confirmation, sans nouvelle connexion (D-412).
+	if hache != "" && !a.estParDefaut(ctx, utilisateur) && !verifierMotDePasse(hache, c.MotDePasse) {
 		a.limConnexionEmail.noter(cle)
-		return err
+		return errConfirmationSuppression
 	}
 	t, err := a.b.pool.Exec(ctx, "DELETE FROM utilisateurs WHERE id = $1", utilisateur)
 	if err != nil {
@@ -75,31 +68,6 @@ func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur 
 				"photos, voice notes, friends and accesses) have been deleted at your request. They cannot be "+
 				"recovered. The server backups are emptied of them within 30 days.\n\n"+
 				"If you did not ask for this deletion, write to the NautiLink team: "+adresseContact, "Hola, "+nom+":\n\nSu cuenta NautiLink y todos sus datos (barcos, navegaciones, cuadernos de bitácora, fotos, notas de voz, amigos y accesos) se han eliminado a petición suya. No se pueden recuperar. Las copias de seguridad del servidor se vacían de ellos en un plazo de 30 días.\n\nSi no ha pedido esta eliminación, escriba al equipo de NautiLink: "+adresseContact, "Buongiorno "+nom+",\n\nil suo account NautiLink e tutti i suoi dati (barche, navigazioni, giornali di bordo, foto, note vocali, amici e accessi) sono stati eliminati su sua richiesta. Non possono essere recuperati. I backup del server ne vengono svuotati entro 30 giorni.\n\nSe non ha chiesto questa eliminazione, scriva al team NautiLink: "+adresseContact, "Hallo "+nom+",\n\nIhr NautiLink-Konto und alle seine Daten (Boote, Törns, Logbücher, Fotos, Sprachnotizen, Freunde und Zugriffe) wurden auf Ihren Wunsch gelöscht. Sie können nicht wiederhergestellt werden. Die Sicherungen des Servers werden innerhalb von 30 Tagen davon geleert.\n\nWenn Sie diese Löschung nicht verlangt haben, schreiben Sie an das NautiLink-Team: "+adresseContact))
-	return nil
-}
-
-// verifierNouvelleConnexion : compte sans mot de passe (créé par Google ou
-// par Apple) : le jeton d'identité, vérifié comme à la connexion, doit être
-// celui d'une identité rattachée à ce compte.
-func (a *app) verifierNouvelleConnexion(ctx context.Context, utilisateur string, c confirmationSuppression) error {
-	refus := errInterdit("interdit",
-		"Pour supprimer ce compte, confirmez avec Google ou Apple, comme pour vous connecter.")
-	v, ok := a.verificateurs[strings.TrimSpace(c.Fournisseur)]
-	if !ok || c.JetonIdentite == "" {
-		return refus
-	}
-	idt, err := v.verifier(ctx, c.JetonIdentite)
-	if err != nil {
-		return refus
-	}
-	var lie bool
-	if err := a.b.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM identites_externes
-		WHERE fournisseur = $1 AND sujet = $2 AND utilisateur_id = $3)`, c.Fournisseur, idt.Sujet, utilisateur).Scan(&lie); err != nil {
-		return err
-	}
-	if !lie {
-		return refus
-	}
 	return nil
 }
 

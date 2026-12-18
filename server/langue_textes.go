@@ -350,6 +350,8 @@ var anglais = map[string]string{
 	"Ajouter le bateau":                 "Add the boat",
 	"Fiche du bateau":                   "Boat details",
 	"Supprimer le bateau":               "Delete the boat",
+	"Supprimer ce bateau ?":             "Delete this boat?",
+	"Supprimer aussi ses navigations ?": "Also delete its trips?",
 	"Ce bateau a %d navigation(s) : elles seront supprimées avec lui, avec leur journal, leurs positions et leurs fichiers. Cette suppression est définitive.": "This boat has %d trip(s): they will be deleted with it, with their logbook, positions and files. This deletion is permanent.",
 	"Cette suppression est définitive.":                                              "This deletion is permanent.",
 	"Je confirme la suppression du bateau et de ses navigations":                     "I confirm the deletion of the boat and its trips",

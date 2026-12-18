@@ -123,7 +123,7 @@ func TestExportPDF(t *testing.T) {
 		"Port d'attache : Lorient", "Amis : Léa, Secours", "Carte", "Alertes SOS", "Voie d'eau",
 		"Journal de bord", "Début de navigation · 2026-11-20 09:00 UTC", "Note vocale, à écouter sur l'Application web.",
 		"en dehors des heures affichées", " · page 2", "NautiLink", "Your sea, your safety, your story.", "Version bêta", "Mémo sécurité en mer",
-		"Tous droits réservés · V1.2.3 · build 7 · commit ", "0123456", "Fond de carte © ", "les contributeurs d'OpenStreetMap", "OpenSeaMap",
+		"Tous droits réservés · V", "1.2.3", "7", "0123456", "Confidentialité", "Fond de carte © ", "les contributeurs d'OpenStreetMap", "OpenSeaMap",
 		"orange : incident ou avarie"} {
 		if !strings.Contains(texte, chainePDF(winAnsi(attendu))[1:len(chainePDF(winAnsi(attendu)))-1]) {
 			t.Errorf("%q absent du PDF", attendu)

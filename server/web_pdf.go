@@ -53,8 +53,9 @@ func piedPDF(v construction) func(doc *docPDF, p int) {
 		}
 		// Un seul « NautiLink », le premier, vers le site (RG-WEB-11, D-215).
 		doc.ligneLiee(-1, hauteurA4-30, 7.5, []morceau{{"NautiLink", v.Site()}, {texte: " · "}, {"Version bêta", adresseAvertissement},
-			{texte: " · "}, {"Mémo sécurité en mer", v.Memo()}, {texte: " · page " + strconv.Itoa(p)}})
-		doc.ligneLiee(-1, hauteurA4-19, 7.5, []morceau{{texte: "Tous droits réservés · V" + v.Numero + " · build " + v.Build + " · commit "}, commit})
+			{texte: " · "}, {"Mémo sécurité en mer", v.Memo()}, {texte: " · "}, {"Confidentialité", v.Confidentialite()}, {texte: " · page " + strconv.Itoa(p)}})
+		// Ligne de RG-WEB-24 : V<version>-<build>-<commit>, chacun lié.
+		doc.ligneLiee(-1, hauteurA4-19, 7.5, []morceau{{texte: "Tous droits réservés · V"}, {v.Numero, v.Releases()}, {texte: "-"}, {v.Build, v.Workflow()}, {texte: "-"}, commit})
 	}
 }
 
