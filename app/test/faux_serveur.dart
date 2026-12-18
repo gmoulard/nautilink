@@ -633,6 +633,20 @@ class FauxServeurNautiLink {
       journalN0.removeWhere((e) => e['id'] == chemin.split('/').last);
       return reponse(204);
     }
+    // SMS envoyés par le serveur (RG-SMS-14).
+    if (r.method == 'GET' && chemin == '/v1/navigations/n0/sms-serveur') {
+      return reponse(200, [
+        {
+          'id': 's-1',
+          'type': 'debut',
+          'telephone': '+33612345678',
+          'nom': 'Claire',
+          'statut': 'envoye',
+          'livraison': 'DELIVERED',
+          'creeLe': '2026-11-20T09:10:00+01:00',
+        },
+      ]);
+    }
     // Corbeille (RG-NAV-20, RG-NAV-30).
     if (r.method == 'GET' && chemin == '/v1/corbeille') {
       return reponse(200, [

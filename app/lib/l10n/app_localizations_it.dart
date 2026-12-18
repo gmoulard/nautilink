@@ -2513,4 +2513,60 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rateMenu => 'Valuti NautiLink';
+
+  @override
+  String get smsServerTitle => 'SMS inviati da NautiLink';
+
+  @override
+  String get smsServerHint =>
+      'SMS che il suo telefono non ha inviato: NautiLink li invia al suo posto, con l\'abbonamento.';
+
+  @override
+  String get smsServerTypeOverdue => 'Allerta di ritardo';
+
+  @override
+  String get smsServerTypeStart => 'Inizio';
+
+  @override
+  String get smsServerTypeEnd => 'Fine';
+
+  @override
+  String get smsServerTypePosition => 'Posizione';
+
+  @override
+  String get smsServerTypeNote => 'Nota';
+
+  @override
+  String get smsServerTypePhoto => 'Foto';
+
+  @override
+  String get smsServerTypeVoice => 'Nota vocale';
+
+  @override
+  String get smsServerTypeIncident => 'Incidente - avaria';
+
+  @override
+  String get smsServerDelivered => 'Ricevuto';
+
+  @override
+  String get smsServerNotDelivered => 'Non ricevuto';
+
+  @override
+  String get smsServerPending => 'Da inviare';
+
+  @override
+  String get smsServerSent => 'Inviato';
+
+  @override
+  String get smsServerFailed => 'Errore';
+
+  @override
+  String get smsServerLimit => 'Non inviato: limite raggiunto';
+
+  @override
+  String get smsServerNoSubscription =>
+      'Non inviato: riservato all\'abbonamento';
+
+  @override
+  String get smsServerNotSetUp => 'Non inviato: SMS del server non configurati';
 }

@@ -4353,6 +4353,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Notez NautiLink'**
   String get rateMenu;
+
+  /// No description provided for @smsServerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS envoyés par NautiLink'**
+  String get smsServerTitle;
+
+  /// No description provided for @smsServerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS que votre téléphone n\'a pas envoyés : NautiLink les envoie à sa place, avec l\'abonnement.'**
+  String get smsServerHint;
+
+  /// No description provided for @smsServerTypeOverdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte de retard'**
+  String get smsServerTypeOverdue;
+
+  /// No description provided for @smsServerTypeStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get smsServerTypeStart;
+
+  /// No description provided for @smsServerTypeEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get smsServerTypeEnd;
+
+  /// No description provided for @smsServerTypePosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position'**
+  String get smsServerTypePosition;
+
+  /// No description provided for @smsServerTypeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get smsServerTypeNote;
+
+  /// No description provided for @smsServerTypePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get smsServerTypePhoto;
+
+  /// No description provided for @smsServerTypeVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale'**
+  String get smsServerTypeVoice;
+
+  /// No description provided for @smsServerTypeIncident.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incident - avarie'**
+  String get smsServerTypeIncident;
+
+  /// No description provided for @smsServerDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get smsServerDelivered;
+
+  /// No description provided for @smsServerNotDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non reçu'**
+  String get smsServerNotDelivered;
+
+  /// No description provided for @smsServerPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À envoyer'**
+  String get smsServerPending;
+
+  /// No description provided for @smsServerSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get smsServerSent;
+
+  /// No description provided for @smsServerFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec'**
+  String get smsServerFailed;
+
+  /// No description provided for @smsServerLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé : plafond atteint'**
+  String get smsServerLimit;
+
+  /// No description provided for @smsServerNoSubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé : réservé à l\'abonnement'**
+  String get smsServerNoSubscription;
+
+  /// No description provided for @smsServerNotSetUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé : SMS du serveur non réglés'**
+  String get smsServerNotSetUp;
 }
 
 class _AppLocalizationsDelegate

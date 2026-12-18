@@ -100,6 +100,13 @@ void main() {
       );
       await revealDetail(tester, find.text('Dauphins par le travers'));
       expect(find.text('Dauphins par le travers'), findsWidgets);
+      // « SMS envoyés par NautiLink » (RG-SMS-14).
+      await revealDetail(tester, find.byKey(const Key('detail-sms-serveur')));
+      expect(find.text('SMS envoyés par NautiLink'), findsOneWidget);
+      expect(
+        find.textContaining('Claire (+33612345678) · Reçu'),
+        findsOneWidget,
+      );
       // Lecture seule : aucun champ de saisie sur l'écran de détail.
       expect(find.byType(TextField), findsNothing);
 

@@ -238,6 +238,12 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                   ),
                 ],
                 if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
+                // « SMS envoyés par NautiLink », après les alertes SOS, comme
+                // sur le Web (RG-SMS-14).
+                SmsServeurDetail(
+                  depot: DepotScope.of(context) as DepotReel,
+                  navigationId: r.id,
+                ),
                 // « Polaire de la navigation », une fois terminée (RG-NAV-52) ;
                 // après les alertes SOS, comme sur le Web.
                 if (!r.enCours) ...[
@@ -898,6 +904,114 @@ class _ModificationNavigationScreenState
           ),
         ),
       ),
+    );
+  }
+}
+
+/// « SMS envoyés par NautiLink » (RG-SMS-14, D-313) : SMS envoyés par le
+/// serveur pour cette navigation (`GET /v1/navigations/{id}/sms-serveur`),
+/// avec type, heure, ami et statut, comme la page du Web ; rien s'il n'y en
+/// a pas ou si la liste ne peut pas être lue.
+class SmsServeurDetail extends StatefulWidget {
+  const SmsServeurDetail({
+    super.key,
+    required this.depot,
+    required this.navigationId,
+  });
+  final DepotReel depot;
+  final String navigationId;
+
+  @override
+  State<SmsServeurDetail> createState() => _SmsServeurDetailState();
+}
+
+class _SmsServeurDetailState extends State<SmsServeurDetail> {
+  List<Map>? sms;
+
+  @override
+  void initState() {
+    super.initState();
+    _lire();
+  }
+
+  Future<void> _lire() async {
+    try {
+      final r = await widget.depot.api.appel(
+        'GET',
+        '/v1/navigations/${widget.navigationId}/sms-serveur',
+      );
+      if (mounted && r is List) {
+        setState(() => sms = r.whereType<Map>().toList());
+      }
+    } catch (e) {
+      debugPrint('SMS du serveur : $e');
+    }
+  }
+
+  static String type(AppLocalizations l, String? t) => switch (t) {
+    'sos' => 'SOS',
+    'retard' => l.smsServerTypeOverdue,
+    'debut' => l.smsServerTypeStart,
+    'fin' => l.smsServerTypeEnd,
+    'position_manuelle' => l.smsServerTypePosition,
+    'note' => l.smsServerTypeNote,
+    'photo' => l.smsServerTypePhoto,
+    'note_vocale' => l.smsServerTypeVoice,
+    'incident' => l.smsServerTypeIncident,
+    _ => t ?? '',
+  };
+
+  static String statut(AppLocalizations l, String? s, String? livraison) =>
+      switch (livraison) {
+        'DELIVERED' => l.smsServerDelivered,
+        'NOT_DELIVERED' ||
+        'BAD_DESTINATION' ||
+        'BLACKLISTED_NUMBER' ||
+        'NOT_ALLOWED' => l.smsServerNotDelivered,
+        _ => switch (s) {
+          'a_envoyer' => l.smsServerPending,
+          'envoye' => l.smsServerSent,
+          'echec' => l.smsServerFailed,
+          'plafond' => l.smsServerLimit,
+          'sans_abonnement' => l.smsServerNoSubscription,
+          'non_configure' => l.smsServerNotSetUp,
+          _ => s ?? '',
+        },
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final liste = sms;
+    if (liste == null || liste.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Column(
+      key: const Key('detail-sms-serveur'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Rubrique(l.smsServerTitle),
+        Text(l.smsServerHint, style: Theme.of(context).textTheme.bodySmall),
+        for (final x in liste)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              type(l, x['type'] as String?),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Text(
+              [
+                if (DateTime.tryParse('${x['creeLe']}') case final h?)
+                  fmtDate(l, h.toLocal()),
+                [
+                  if ('${x['nom'] ?? ''}'.isNotEmpty) x['nom'],
+                  if ('${x['telephone'] ?? ''}'.isNotEmpty)
+                    '(${x['telephone']})',
+                ].join(' '),
+                statut(l, x['statut'] as String?, x['livraison'] as String?),
+              ].where((e) => e.isNotEmpty).join(' · '),
+            ),
+          ),
+      ],
     );
   }
 }
