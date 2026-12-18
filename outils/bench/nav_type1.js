@@ -7,9 +7,14 @@
 // Par vagues : VAGUES=12 PAR_VAGUE=10 INTERVALLE=10 lance 10 navigateurs toutes
 // les 10 s, 12 fois (120 parcours). PHOTOS=0 : parcours sans photo.
 // CIBLES : plusieurs adresses séparées par des virgules (une par tunnel SSH),
-// réparties entre les navigateurs (parcours n vers la n % nombre-ième).
+// réparties entre les navigateurs simulés (k6 : VU n vers la n % nombre-ième).
 // DISPERSER=1 : chaque navigateur navigue à un endroit et dans une direction
-// qui lui sont propres, sur les côtes de France (sinon tous au large de Toulon).
+// qui lui sont propres, sur les côtes de France (sinon tous au large de Toulon) ;
+// DISPERSER=rade : de même, mais tous dans la rade de Toulon.
+// Débit constant : DEBIT=100 PERIODE=2s DUREE=400s lance 100 parcours toutes
+// les 2 s, répartis régulièrement, pendant 400 s, en réutilisant les
+// navigateurs simulés qui ont fini (MAX_VUS au plus en même temps, 3 000 par
+// défaut ; parcours non lancés faute de navigateur libre : dropped_iterations).
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { check, fail } from 'k6';
@@ -22,6 +27,19 @@ const AVEC_PHOTOS = __ENV.PHOTOS !== '0';
 const PHOTOS = AVEC_PHOTOS ? [open('photo1.jpg', 'b'), open('photo2.jpg', 'b'), open('photo3.jpg', 'b')] : [];
 
 function scenarios() {
+  if (__ENV.DEBIT) {
+    return {
+      debit: {
+        executor: 'constant-arrival-rate',
+        rate: Number(__ENV.DEBIT),
+        timeUnit: __ENV.PERIODE || '1s',
+        duration: __ENV.DUREE || '60s',
+        preAllocatedVUs: Number(__ENV.PREALLOUES || 500),
+        maxVUs: Number(__ENV.MAX_VUS || 3000),
+        gracefulStop: '120s',
+      },
+    };
+  }
   const vagues = Number(__ENV.VAGUES || 0);
   if (!vagues) {
     return {
@@ -69,7 +87,10 @@ function uuid() {
 // Numéro du parcours dans l'essai, toutes vagues confondues (0, 1, 2…).
 function numeroParcours() {
   const m = /^vague_(\d+)$/.exec(exec.scenario.name);
-  const vague = m ? Number(m[1]) - 1 : 0;
+  if (!m) {
+    return exec.scenario.iterationInTest;
+  }
+  const vague = Number(m[1]) - 1;
   return vague * Number(__ENV.PAR_VAGUE || 10) + exec.scenario.iterationInTest;
 }
 
@@ -120,17 +141,23 @@ function hasard(n, rang) {
 }
 
 // Point de départ et pas de chaque position (cap propre au navigateur).
+// Rade de Toulon (petite et grande rade), pas plus courts.
+const RADE = [43.080, 5.915, 0.022, 0.060];
+
 function trajet(n) {
   if (!__ENV.DISPERSER) {
     return { lat: 43.08, lon: 5.93, dlat: -0.004, dlon: 0.006 };
   }
-  const z = ZONES[n % ZONES.length];
+  const rade = __ENV.DISPERSER === 'rade';
+  const z = rade ? RADE : ZONES[n % ZONES.length];
+  const pas = rade ? 0.25 : 1;
   const cap = hasard(n, 3) * 2 * Math.PI;
-  return { lat: z[0] + hasard(n, 1) * z[2], lon: z[1] + hasard(n, 2) * z[3], dlat: 0.007 * Math.cos(cap), dlon: 0.009 * Math.sin(cap) };
+  return { lat: z[0] + hasard(n, 1) * z[2], lon: z[1] + hasard(n, 2) * z[3], dlat: pas * 0.007 * Math.cos(cap), dlon: pas * 0.009 * Math.sin(cap) };
 }
 
 export default function () {
-  API = `${CIBLES[numeroParcours() % CIBLES.length]}/v1`;
+  // Un tunnel par navigateur simulé : ses connexions restent sur le même.
+  API = `${CIBLES[exec.vu.idInTest % CIBLES.length]}/v1`;
   // 1. Compte par défaut (premier lancement de l'application, RG-CPT-18).
   const version = appel('avertissement', 'GET', `${API}/avertissement`, null, {}, [200]).json('version');
   const session = appel('creation_compte', 'POST', `${API}/comptes/par-defaut`,
