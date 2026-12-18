@@ -1094,6 +1094,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Reste : constater sur un vrai téléphone et sur le Web que les cartes s'affichent par le serveur.
 - [~] **TODO-6.105**: Mesures du GPS de l'application mobile toutes les 5 secondes sur « Vitesse & cap », « Polaire en direct » et « Carte », toutes les 5 minutes ailleurs (demande de l'utilisateur du 2026-12-18, [D-447](../07-decisions.md#d-447), [RG-NAV-70](../02-regles-metier.md#rg-nav-70)). Fait (2026-12-18) : `frequence_gps.dart`, `gps.dart`, `vitesse_cap.dart`, `polaire_directe.dart`, `carte_cap.dart` ; `flutter test` (`frequence_gps_test.dart`) passé.
   - Reste : constater sur un vrai téléphone.
+- [~] **TODO-6.106**: Journal de bord sans les positions automatiques où seuls l'heure et la position changent, affichées quand le nom du lieu le plus proche change, application mobile et Application web (demande de l'utilisateur du 2026-12-18, [D-448](../07-decisions.md#d-448), [RG-JRN-13](../02-regles-metier.md#rg-jrn-13)). Fait (2026-12-18) : `web_navigation.go`, `journal_affiche.dart` et écrans du journal ; essais Go (`journal_auto_test.go`) et `flutter test` (`journal_affiche_test.dart`) passés.
+  - Reste : constater sur un vrai téléphone et sur le Web.
 ## 7. Étape 4 — Administration
 
 - [~] **TODO-7.1**: Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09). Dépend de : TODO-4.1, TODO-1.15.

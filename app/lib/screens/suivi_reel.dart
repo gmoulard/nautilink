@@ -8,6 +8,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show Distance, LatLng;
 import 'package:path_provider/path_provider.dart';
 
+import '../reel/journal_affiche.dart';
 import '../reel/tuiles_prechargement.dart';
 import '../data.dart';
 import '../depot/depot.dart';
@@ -309,7 +310,11 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                 if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
                 const SizedBox(height: 16),
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in s.journal.reversed)
+                for (final e in journalAffiche(
+                  s.journal,
+                  (e) => e.type,
+                  (e) => e.lieu,
+                ).reversed)
                   EvenementSuiviTile(evenement: e, suivi: s),
                 const PiedDePage(),
               ],

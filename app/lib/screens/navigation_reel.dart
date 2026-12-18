@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../reel/journal_affiche.dart';
 import '../reel/tuiles_prechargement.dart';
 import '../data.dart';
 import '../depot/depot.dart';
@@ -1697,7 +1698,11 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           l.logbook,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        for (final e in n.journal.reversed)
+                        for (final e in journalAffiche(
+                          n.journal,
+                          (e) => e.type,
+                          (e) => null,
+                        ).reversed)
                           EvenementTile(
                             evenement: e,
                             onTap:

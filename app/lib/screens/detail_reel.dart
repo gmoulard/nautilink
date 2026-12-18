@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../reel/journal_affiche.dart';
 import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
@@ -280,7 +281,11 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                 if (d.amis.isNotEmpty) AmisSuivi(amis: d.amis),
                 const SizedBox(height: 16),
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in s.journal.reversed)
+                for (final e in journalAffiche(
+                  s.journal,
+                  (e) => e.type,
+                  (e) => e.lieu,
+                ).reversed)
                   EvenementSuiviTile(evenement: e, suivi: s),
                 if (modifiable) ...[
                   const SizedBox(height: 16),
@@ -830,7 +835,11 @@ class _ModificationNavigationScreenState
               ),
               const SizedBox(height: 24),
               Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-              for (final e in s.journal.reversed)
+              for (final e in journalAffiche(
+                s.journal,
+                (e) => e.type,
+                (e) => e.lieu,
+              ).reversed)
                 if (const {
                   'note',
                   'photo',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../reel/journal_affiche.dart';
 import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
@@ -186,10 +187,19 @@ class _RecapitulatifScreenState extends State<RecapitulatifScreen> {
           const SizedBox(height: 16),
           Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
           if (s != null)
-            for (final e in s.journal.reversed)
+            for (final e in journalAffiche(
+              s.journal,
+              (e) => e.type,
+              (e) => e.lieu,
+            ).reversed)
               EvenementSuiviTile(evenement: e, suivi: s)
           else
-            for (final e in _journalLocal.reversed) EvenementTile(evenement: e),
+            for (final e in journalAffiche(
+              _journalLocal,
+              (e) => e.type,
+              (e) => null,
+            ).reversed)
+              EvenementTile(evenement: e),
           const SizedBox(height: 16),
           FilledButton(
             key: const Key('recap-home'),

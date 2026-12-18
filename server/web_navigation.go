@@ -118,7 +118,13 @@ func journalPresente(evts []evenementJSON, decalage *int, modifiable bool) []lig
 // le traduit).
 func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure, lng string) []ligneJournal {
 	l := []ligneJournal{}
-	for _, e := range evts {
+	var precedente *evenementJSON
+	for i := range evts {
+		e := evts[i]
+		if positionRepetee(precedente, e) { // RG-JRN-13, D-448
+			continue
+		}
+		precedente = &evts[i]
 		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
 			j.Lieu = lieuDans(lng, &lieuJSON{Nom: e.Lieu, Position: e.Position})
@@ -147,6 +153,23 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 		l = append(l, j)
 	}
 	return l
+}
+
+// positionRepetee : position automatique cachée du journal affiché quand
+// l'entrée affichée juste avant est aussi une position automatique avec le
+// même nom de lieu le plus proche : seuls l'heure et la position changent
+// (D-448). Les exports gardent toutes les positions.
+func positionRepetee(precedente *evenementJSON, e evenementJSON) bool {
+	if precedente == nil || e.Type != "position_automatique" || precedente.Type != "position_automatique" {
+		return false
+	}
+	nom := func(l *string) string {
+		if l == nil {
+			return ""
+		}
+		return *l
+	}
+	return nom(precedente.Lieu) == nom(e.Lieu)
 }
 
 // carteDe : tracé des positions non masquées (RG-NAV-22) ; départ, arrivée
