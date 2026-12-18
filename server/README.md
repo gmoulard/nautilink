@@ -64,7 +64,7 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_CHEMIN` | Chemin sous lequel tout est servi (`/nautilink` sur pi-appliance) | racine |
 | `NAUTILINK_CHEMIN_ADMIN` | Chemin de l'espace administrateur (D-312) | `<chemin>-admin`, `/admin` à la racine |
 | `NAUTILINK_ADRESSE_PUBLIQUE` | Adresse vue des utilisateurs, chemin compris, pour les liens des e-mails et les retours de Google, d'Apple et du paiement (`https://app.nautilink.org/nautilink`, D-204) | obligatoire : démarrage refusé sans elle (TODO-4.83) |
-| `NAUTILINK_BASE` | URL PostgreSQL (`postgres://…`) ; vide : pas de base. Sur le Pi : service `base` de `compose.yaml` (D-130) | vide |
+| `NAUTILINK_BASE` | URL PostgreSQL (`postgres://…`) ; vide : pas de base. Service `base` de `compose.oracle.yaml` (D-130, D-427) | vide |
 | `NAUTILINK_SMTP_HOTE`, `NAUTILINK_SMTP_PORT` | Serveur d'envoi des e-mails. Sur le Pi : `${PI_SMTP_HOST}`, `${PI_SMTP_PORT}`, par défaut le relais de pi-appliance (`pi-appliance-mail`, 2525, sans mot de passe). Le serveur d'envoi réglé dans l'espace administrateur (« Réglages », RG-ADM-11, D-205) l'emporte sur ces variables | vide, `25` |
 | `NAUTILINK_SMTP_UTILISATEUR`, `NAUTILINK_SMTP_MOT_DE_PASSE` | Boîte e-mail du serveur d'envoi (par exemple OVH : `ssl0.ovh.net`, port 465) ; port 465 : TLS, autre port : STARTTLS ; mot de passe jamais envoyé en clair. Plutôt à régler dans l'espace administrateur, gardé après une réinstallation | vides (relais sans mot de passe) |
 | `NAUTILINK_EXPEDITEUR` | Adresse de l'expéditeur | `nautilink@moulard.org` |

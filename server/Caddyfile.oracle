@@ -1,12 +1,7 @@
 # Caddy de compose.oracle.yaml : mêmes adresses que les labels Traefik de
-# compose.yaml sur le Pi (D-204, D-312), pour le domaine NAUTILINK_DOMAINE
+# l'ancien compose.yaml du Pi (D-204, D-312), pour le domaine NAUTILINK_DOMAINE
 # (app.nautilink.org par défaut). Certificat Let's Encrypt automatique.
 
-# Le relais du Pi appelle l'adresse IP, sans nom (SNI) : certificat de cette
-# adresse présenté par défaut.
-{
-	default_sni {$NAUTILINK_IP_RELAIS}
-}
 {$NAUTILINK_DOMAINE} {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -36,8 +31,8 @@
 }
 
 # Ancien nom du serveur (D-364), appelé par les applications mobiles
-# installées : NautiLink servi ici ; le reste renvoyé au Pi, qui garde ses
-# autres services sous NAUTILINK_NOM_PI.
+# installées et l'onglet « Versions » de la documentation technique :
+# NautiLink servi ici ; le reste renvoyé sous /nautilink/ (D-427).
 {$NAUTILINK_ANCIEN_DOMAINE} {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
@@ -53,16 +48,6 @@
 	}
 
 	handle {
-		redir https://{$NAUTILINK_NOM_PI}{uri} 307
+		redir /nautilink{uri} 308
 	}
-}
-
-# Relais du Pi (D-363) : le Pi transmet ici, tel quel, ce qui arrive sur
-# vdl.moulard.org/nautilink/ (anciennes applications mobiles) et sur
-# app.nautilink.org tant que le DNS mène au Pi. Certificat de l'autorité
-# interne de Caddy, que le relais vérifie (relais-ca.crt) ; renvois faits par
-# le Traefik du Pi, pas ici.
-https://{$NAUTILINK_IP_RELAIS} {
-	tls internal
-	reverse_proxy nautilink:8080
 }

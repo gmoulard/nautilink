@@ -4,7 +4,7 @@ name: webSite
 # ancien workflow « Serveur », serveur.yml, renommé par D-214) et publie son image arm64 + amd64 sur
 # ghcr.io/gmoulard/nautilink-serveur (D-62, TODO-3.7) à chaque push sur main
 # qui touche server/, avec la version de server/VERSION (D-128) :
-#   :<version>-<build>   immuable, celle à poser dans compose.yaml
+#   :<version>-<build>   immuable, celle à poser dans compose.oracle.yaml
 #   :<version>           dernière construction de cette version
 #   :<sha court>, :latest
 # Build = nombre de commits de main (git rev-list --count HEAD, D-223), comme
