@@ -548,6 +548,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get positionButton => 'Position';
 
   @override
+  String get mapButton => 'Map';
+
+  @override
+  String get mapWaitingPosition => 'Waiting for position…';
+
+  @override
   String get speedCourseButton => 'Speed & course';
 
   @override

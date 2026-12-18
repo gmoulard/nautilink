@@ -182,6 +182,8 @@
   "sinceStart": "Depuis le début",
   "sendPosition": "Envoyer position",
   "positionButton": "Position",
+  "mapButton": "Carte",
+  "mapWaitingPosition": "En attente de la position…",
   "speedCourseButton": "Vitesse & cap",
   "speedLabel": "Vitesse",
   "courseLabel": "Route",

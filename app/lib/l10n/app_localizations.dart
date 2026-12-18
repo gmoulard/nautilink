@@ -1070,6 +1070,18 @@ abstract class AppLocalizations {
   /// **'Position'**
   String get positionButton;
 
+  /// No description provided for @mapButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get mapButton;
+
+  /// No description provided for @mapWaitingPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la position…'**
+  String get mapWaitingPosition;
+
   /// No description provided for @speedCourseButton.
   ///
   /// In fr, this message translates to:

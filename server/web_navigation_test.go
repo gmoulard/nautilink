@@ -162,7 +162,7 @@ func TestRenduNavigation(t *testing.T) {
 	// « Vitesse & cap » à côté de « Position », pour le navigateur
 	// d'une navigation en cours seulement (RG-NAV-44, D-334).
 	conduite := rendu(t, "navigation.html", donneesNavEssai(true, true))
-	for _, attendu := range []string{"Position", `id="ouvrir-vitesse-cap"`, `id="vitesse-cap"`,
+	for _, attendu := range []string{"Position", `id="ouvrir-vitesse-cap"`, `id="vitesse-cap"`, `id="ouvrir-carte-cap"`, `id="carte-cap"`, `id="carte-cap-retour"`,
 		"Vitesse &amp; cap", "Retour", "Mode nuit", "nœuds", `id="vitesse-unite"`, `value="km/h"`, "/nautilink/static/conduite.js"} {
 		if !strings.Contains(conduite, attendu) {
 			t.Errorf("%q absent de la page de conduite", attendu)

@@ -31,6 +31,7 @@ import 'navigation.dart';
 import 'suivi_reel.dart';
 import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
+import 'carte_cap.dart';
 
 /// Écrans de la navigation de la vraie application (D-127) : mêmes écrans que
 /// la démonstration (`navigation.dart`), branchés sur le serveur par
@@ -1355,6 +1356,21 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               ),
             ),
           ],
+          // D-421 : « Carte » plein écran, cap en trait rouge (RG-NAV-65).
+          const SizedBox(width: 8),
+          Expanded(
+            child: BoutonCompact(
+              key: const Key('carte-ouvrir'),
+              icon: Icons.map,
+              label: l.mapButton,
+              bleu: true,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => CarteCapScreen(positions: depot.positions),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       // D-387 : « Position », « Note », « Photo », « Vocal » sur une ligne ;
@@ -1828,17 +1844,18 @@ class _PoliceCommune extends StatelessWidget {
       final l = AppLocalizations.of(context);
       final largeur = contraintes.maxWidth - 32; // marges de la liste
       final deux = (largeur - 12) / 2 - 12, quatre = (largeur - 24) / 4 - 12;
+      final trois = (largeur - 16) / 3 - 12; // D-421 : ligne avec « Carte »
       return TaillePoliceBoutons(
         taille: TaillePoliceBoutons.calculer(context, [
           for (final t in [
             l.weatherButton,
             l.weatherWindy,
-            l.speedCourseButton,
-            l.livePolar,
             l.panButton,
             l.sosButton,
           ])
             (t, deux),
+          for (final t in [l.speedCourseButton, l.livePolar, l.mapButton])
+            (t, trois),
           // D-387 : « Position », « Note », « Photo », « Vocal ».
           for (final t in [
             l.positionButton,

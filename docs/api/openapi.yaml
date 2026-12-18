@@ -93,7 +93,7 @@ x-traitements:
     x-regles: [RG-ECO-06]
 
 # Règles sans échange propre avec le serveur (appliquées par l'application ou l'écran seuls).
-x-regles-sans-serveur: [RG-CPT-03, RG-NAV-09, RG-NAV-12, RG-NAV-23, RG-NAV-24, RG-NAV-29, RG-GPS-01,
+x-regles-sans-serveur: [RG-CPT-03, RG-NAV-65, RG-NAV-12, RG-NAV-23, RG-NAV-24, RG-NAV-29, RG-GPS-01,
   RG-GPS-03, RG-GPS-05, RG-GPS-06, RG-COM-02, RG-COM-03, RG-SMS-03, RG-SMS-04,
   RG-SOS-01, RG-SOS-07, RG-SOS-08, RG-SOS-16, RG-ECO-10, RG-PRM-05, RG-ADM-04, RG-ADM-05,
   RG-IOS-02, RG-IOS-04, RG-IOS-08, RG-IOS-09, RG-AND-01, RG-AND-02, RG-AND-03, RG-AND-04,

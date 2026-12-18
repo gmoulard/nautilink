@@ -172,6 +172,8 @@
   "sinceStart": "Since start",
   "sendPosition": "Send position",
   "positionButton": "Position",
+  "mapButton": "Map",
+  "mapWaitingPosition": "Waiting for position…",
   "speedCourseButton": "Speed & course",
   "speedLabel": "Speed",
   "courseLabel": "Course",

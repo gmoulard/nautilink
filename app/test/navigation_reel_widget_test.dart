@@ -305,6 +305,11 @@ void main() {
           ?.resolve({});
       expect(fond('vitesse-cap'), NlColors.accent);
       expect(fond('polaire-direct-ouvrir'), NlColors.accent);
+      expect(fond('carte-ouvrir'), NlColors.accent); // D-421
+      expect(
+        tester.getTopLeft(find.byKey(const Key('carte-ouvrir'))).dy,
+        tester.getTopLeft(find.byKey(const Key('vitesse-cap'))).dy,
+      );
       expect(fond('send-position'), isNot(NlColors.accent));
       expect(
         tester.getTopLeft(find.byKey(const Key('vitesse-cap'))).dy,
@@ -1313,6 +1318,7 @@ void main() {
         'Position',
         'Vitesse & cap',
         'Polaire en direct',
+        'Carte',
         'Note',
         'Photo',
         'Vocal',

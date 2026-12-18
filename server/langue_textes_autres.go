@@ -33,6 +33,8 @@ var textesAutres = []traduction{
 	{"Comment se désabonner : ", "Cómo darse de baja: ", "Come annullare l'iscrizione: ", "Abmelden: "},
 	{"Comment se désabonner", "Cómo darse de baja", "Come annullare l'iscrizione", "Abmelden"},
 	// Tableau du bateau des e-mails (mail_html.go)
+	{"Carte", "Mapa", "Mappa", "Karte"},
+	{"En attente de la position…", "Esperando la posición…", "In attesa della posizione…", "Warte auf Position…"},
 	{"Bateau", "Barco", "Barca", "Boot"},
 	{"Type", "Tipo", "Tipo", "Typ"},
 	{"Longueur", "Eslora", "Lunghezza", "Länge"},

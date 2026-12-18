@@ -839,6 +839,116 @@
     }());
   }
 
+  // « Carte » plein écran (RG-NAV-65, D-421) : tuiles OpenStreetMap et
+  // OpenSeaMap sans bibliothèque (comme couverture.js), point bleu de la
+  // position du navigateur Internet, trait rouge vers le cap qui sort de
+  // l'écran (rien à l'arrêt) ; carte qui suit la position, nord en haut ;
+  // + et −, molette, deux doigts ; « Retour » en bas à droite.
+  var ouvrirCarte = document.getElementById("ouvrir-carte-cap");
+  var ecranCarte = document.getElementById("carte-cap");
+  if (ouvrirCarte && ecranCarte && navigator.geolocation) {
+    (function () {
+      var T = 256, ZMIN = 3, ZMAX = 18, z = 13, pos = null, cap = null, prec = null, suivi = null;
+      var fond = document.getElementById("carte-cap-fond");
+      var trait = document.getElementById("carte-cap-trait");
+      var ligne = trait.querySelector("line");
+      var point = document.getElementById("carte-cap-point");
+      var attente = document.getElementById("carte-cap-attente");
+      function px(la, lo, zz) {
+        var n = T * Math.pow(2, zz), s = Math.sin(la * Math.PI / 180);
+        return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+      }
+      function dessiner() {
+        var w = ecranCarte.clientWidth, h = ecranCarte.clientHeight;
+        attente.hidden = !!pos;
+        point.hidden = !pos;
+        fond.textContent = "";
+        if (!pos) { trait.style.display = "none"; return; }
+        var c = px(pos[0], pos[1], z), ox = c[0] - w / 2, oy = c[1] - h / 2;
+        var n = Math.pow(2, z);
+        ["https://tile.openstreetmap.org/", "https://tiles.openseamap.org/seamark/"].forEach(function (base) {
+          for (var x = Math.floor(ox / T); x * T < ox + w; x++) {
+            for (var y = Math.max(0, Math.floor(oy / T)); y * T < oy + h && y < n; y++) {
+              var img = document.createElement("img");
+              img.src = base + z + "/" + (((x % n) + n) % n) + "/" + y + ".png";
+              img.alt = "";
+              img.style.left = (x * T - ox) + "px";
+              img.style.top = (y * T - oy) + "px";
+              img.addEventListener("error", function () { this.style.visibility = "hidden"; });
+              fond.appendChild(img);
+            }
+          }
+        });
+        point.style.left = (w / 2) + "px";
+        point.style.top = (h / 2) + "px";
+        if (cap === null) { trait.style.display = "none"; return; }
+        trait.style.display = "";
+        var a = cap * Math.PI / 180, L = 2 * (w + h);
+        ligne.setAttribute("x1", w / 2);
+        ligne.setAttribute("y1", h / 2);
+        ligne.setAttribute("x2", w / 2 + Math.sin(a) * L);
+        ligne.setAttribute("y2", h / 2 - Math.cos(a) * L);
+      }
+      function zoomer(dz) { z = Math.max(ZMIN, Math.min(ZMAX, z + dz)); dessiner(); }
+      function recevoir(p) {
+        var c = p.coords, m = { t: p.timestamp, la: c.latitude, lo: c.longitude };
+        pos = [m.la, m.lo];
+        if (typeof c.speed === "number" && c.speed >= 0) {
+          cap = c.speed * 3600 / 1852 >= 0.5 && typeof c.heading === "number" && c.heading >= 0 ? c.heading : null;
+          prec = null;
+        } else if (prec && m.t - prec.t >= 10000) {
+          var p1 = prec.la * Math.PI / 180, p2 = m.la * Math.PI / 180, dl = (m.lo - prec.lo) * Math.PI / 180;
+          var d = 6371000 * Math.hypot(p2 - p1, dl * Math.cos((p1 + p2) / 2));
+          var v = d / ((m.t - prec.t) / 1000) * 3600 / 1852;
+          cap = v >= 0.5 ? (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360 : null;
+          prec = m;
+        } else if (!prec) { prec = m; }
+        dessiner();
+      }
+      function fermer() {
+        if (suivi !== null) { navigator.geolocation.clearWatch(suivi); suivi = null; }
+        ecranCarte.hidden = true;
+        ouvrirCarte.focus();
+      }
+      ouvrirCarte.addEventListener("click", function () {
+        ecranCarte.hidden = false;
+        dessiner();
+        suivi = navigator.geolocation.watchPosition(recevoir, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
+        document.getElementById("carte-cap-retour").focus();
+      });
+      document.getElementById("carte-cap-retour").addEventListener("click", fermer);
+      document.getElementById("carte-cap-plus").addEventListener("click", function () { zoomer(1); });
+      document.getElementById("carte-cap-moins").addEventListener("click", function () { zoomer(-1); });
+      ecranCarte.addEventListener("keydown", function (e) { if (e.key === "Escape") { fermer(); } });
+      var dernier = 0;
+      ecranCarte.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        var t = Date.now();
+        if (t - dernier < 300) { return; }
+        dernier = t;
+        zoomer(e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+      var doigts = {}, ecart0 = null;
+      function ecart() {
+        var l = Object.keys(doigts).map(function (k) { return doigts[k]; });
+        return l.length === 2 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : null;
+      }
+      fond.addEventListener("pointerdown", function (e) { doigts[e.pointerId] = { x: e.clientX, y: e.clientY }; ecart0 = ecart(); });
+      fond.addEventListener("pointermove", function (e) {
+        if (!doigts[e.pointerId]) { return; }
+        doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var d = ecart();
+        if (d === null || ecart0 === null) { return; }
+        if (d > ecart0 * 1.4) { zoomer(1); ecart0 = d; } else if (d < ecart0 / 1.4) { zoomer(-1); ecart0 = d; }
+      });
+      ["pointerup", "pointercancel"].forEach(function (n) {
+        fond.addEventListener(n, function (e) { delete doigts[e.pointerId]; ecart0 = ecart(); });
+      });
+      window.addEventListener("resize", function () { if (!ecranCarte.hidden) { dessiner(); } });
+      ouvrirCarte.hidden = false;
+    }());
+  }
+
   var auto = document.getElementById("positions-auto");
   var secondes = auto ? parseInt(auto.getAttribute("data-frequence"), 10) : 0;
   if (!auto || !window.fetch || !window.URLSearchParams || !(secondes > 0)) {

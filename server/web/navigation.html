@@ -59,6 +59,20 @@
   {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js. */}}
   <button class="compact bleu" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
   <a class="bouton compact bleu" id="ouvrir-polaire-direct" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12c3-4 5-5 7-5M12 12c-3-4-5-5-7-5"/></svg>{{t "Polaire en direct"}}</a>
+  {{/* « Carte » plein écran avec le cap (RG-NAV-65, D-421) : montré par static/conduite.js. */}}
+  <button class="compact bleu" type="button" id="ouvrir-carte-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>{{t "Carte"}}</button>
+</div>
+<div class="carte-cap" id="carte-cap" role="dialog" aria-modal="true" aria-label="{{t "Carte"}}" hidden>
+  <div class="fond" id="carte-cap-fond"></div>
+  <svg class="trait" id="carte-cap-trait" aria-hidden="true"><line stroke="red" stroke-width="6" stroke-linecap="round"/></svg>
+  <span class="point" id="carte-cap-point" hidden></span>
+  <p class="attente" id="carte-cap-attente">{{t "En attente de la position…"}}</p>
+  <p class="mention">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a></p>
+  <div class="boutons">
+    <button type="button" id="carte-cap-plus" aria-label="+">+</button>
+    <button type="button" id="carte-cap-moins" aria-label="−">−</button>
+    <button type="button" class="retour" id="carte-cap-retour">{{t "Retour"}}</button>
+  </div>
 </div>
 <form id="form-position" class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
