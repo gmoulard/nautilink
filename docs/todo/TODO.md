@@ -371,8 +371,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : quota journalier par compte ; une invitation au plus par destinataire et par semaine, renvois compris (`renvoyerInvitation`, `server/contacts.go`) ; vrai désabonnement par lien signé, avec une liste d'adresses bloquées respectée par tous les envois sauf les SOS ; essais Go.
 - [ ] **TODO-4.77**: Protection de la connexion (note de sécurité du 2026-12-18, privée, constat NL-07). Dépend de : aucune.
   - Critères d'acceptation : blocage progressif par compte (durée doublée à chaque série d'échecs, sur 24 heures) ; mots de passe courants refusés à la création et au changement ; connexion par nom limitée en nombre de comptes essayés ; essais Go.
-- [ ] **TODO-4.79**: Un achat n'ouvre qu'un abonnement (`ouvrirAbonnement`, `server/achats.go`, note de sécurité du 2026-12-18, privée, constat NL-10). Dépend de : aucune.
+- [~] **TODO-4.79**: Un achat n'ouvre qu'un abonnement (`ouvrirAbonnement`, `server/achats.go`, note de sécurité du 2026-12-18, privée, constat NL-10). Dépend de : aucune.
   - Critères d'acceptation : index unique sur la référence d'achat non vide (nouvelle migration), conflit rendu comme « achat déjà utilisé » ; essai Go de deux demandes simultanées.
+  - Fait (2026-12-18) : migration 64 (doublons éventuels marqués `#doublon-`, puis index unique `abonnements_reference` sur la référence non vide), violation d'unicité rendue comme `achat_deja_utilise` ; essai Go `TestAchatSimultane` passé avec PostgreSQL. Reste : migration passée sur la base de production.
 - [ ] **TODO-4.80**: Liste des amis d'une navigation vue par un ami ([RG-PAR-08](../02-regles-metier.md#rg-par-08), `amisQuiSuivent`, `server/navigations.go`, note de sécurité du 2026-12-18, privée, constat NL-11). Dépend de : TODO-1.42.
   - Critères d'acceptation : réponse conforme à la décision ; `openapi.yaml`, Application web et applications mobiles à jour ; essais Go.
 - [ ] **TODO-4.81**: Jetons et secrets gardés en base (note de sécurité du 2026-12-18, privée, constat NL-12). Dépend de : aucune.

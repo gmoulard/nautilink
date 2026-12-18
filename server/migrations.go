@@ -856,6 +856,12 @@ var migrations = []string{
 		le timestamptz NOT NULL
 	);
 	CREATE INDEX dalles_carte_le ON dalles_carte (le);`,
+	// 64 : un achat n'ouvre qu'un abonnement (TODO-4.79) ; doublons
+	// éventuels gardés, marqués, avant l'index unique.
+	`UPDATE abonnements a SET reference = a.reference || '#doublon-' || a.utilisateur_id
+		WHERE a.reference <> '' AND EXISTS (SELECT 1 FROM abonnements b
+			WHERE b.reference = a.reference AND b.utilisateur_id < a.utilisateur_id);
+	CREATE UNIQUE INDEX abonnements_reference ON abonnements (reference) WHERE reference <> '';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
