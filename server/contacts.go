@@ -454,8 +454,16 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 	if err := a.peutEnvoyerAuxAmis(ctx, tx, navigateur, false, errInvitationEmail); err != nil { // RG-CPT-09, RG-CPT-20
 		return invitationJSON{}, nil, err
 	}
-	if canal == "email" && a.reserverEmails(ctx, navigateur, 1) == 0 { // RG-CPT-21
-		return invitationJSON{}, nil, errLimiteParDefaut(fmt.Sprintf("Un compte sans mot de passe fait envoyer au plus %d e-mails par jour.", maxEmailsParDefautParJour))
+	if canal == "email" {
+		if a.reserverEmails(ctx, navigateur, 1) == 0 { // RG-CPT-21, RG-PAR-16
+			if a.estParDefaut(ctx, navigateur) {
+				return invitationJSON{}, nil, errLimiteParDefaut(fmt.Sprintf("Un compte sans mot de passe fait envoyer au plus %d e-mails par jour.", maxEmailsParDefautParJour))
+			}
+			return invitationJSON{}, nil, errLimiteEnvoi
+		}
+		if !a.reserverInvitation(ctx, navigateur) { // RG-PAR-16, D-434
+			return invitationJSON{}, nil, errLimiteEnvoi
+		}
 	}
 	if err := a.perimetreValide(ctx, navigateur, k.Perimetre, k.NavigationID); err != nil {
 		return invitationJSON{}, nil, err

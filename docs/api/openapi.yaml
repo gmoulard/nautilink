@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.51
+  version: 0.2.52
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2282,7 +2282,7 @@ components:
             trop_d_essais, fournisseur_indisponible, service_indisponible, erreur_interne,
             achat_deja_utilise, achat_non_configure, ami_avec_compte, choix_requis, compte_a_proteger,
             confirmation_requise, email_deja_utilise_lien_envoye, invitation_expiree,
-            lien_public_invalide, limite_compte_par_defaut, limite_forum, navigation_corbeille,
+            lien_public_invalide, limite_compte_par_defaut, limite_envoi, limite_forum, navigation_corbeille,
             navigation_terminee, nom_requis, non_disponible, paiement_indisponible,
             paiement_non_confirme, position_actuelle, sans_invitation, telephone_inconnu,
             trop_de_comptes]

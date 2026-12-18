@@ -105,10 +105,21 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 	if _, p := e.appel("GET", "/compte", j, nil); p["emailsRestants"] != float64(0) {
 		t.Fatalf("e-mails restants : %v", p["emailsRestants"])
 	}
-	// Un autre compte n'est pas limité.
+	// Un autre compte : 50 e-mails et 10 invitations par jour (RG-PAR-16, D-434).
 	autre := e.compte("marin@exemple.org", "Marin")
-	if n := e.a.reserverEmails(t.Context(), e.id(autre), 50); n != 50 {
-		t.Fatalf("compte ordinaire limité : %d", n)
+	if n := e.a.reserverEmails(t.Context(), e.id(autre), 60); n != maxEmailsParJour {
+		t.Fatalf("compte ordinaire : %d", n)
+	}
+	if n := e.a.reserverEmails(t.Context(), e.id(autre), 1); n != 0 {
+		t.Fatalf("au-delà de 50 : %d", n)
+	}
+	for i := range maxInvitationsParJour {
+		if !e.a.reserverInvitation(t.Context(), e.id(autre)) {
+			t.Fatalf("invitation %d refusée", i+1)
+		}
+	}
+	if e.a.reserverInvitation(t.Context(), e.id(autre)) {
+		t.Fatal("onzième invitation permise")
 	}
 	if _, p := e.appel("GET", "/compte", autre, nil); p["emailsRestants"] != nil {
 		t.Fatalf("e-mails restants d'un compte ordinaire : %v", p["emailsRestants"])

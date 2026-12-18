@@ -868,6 +868,9 @@ var migrations = []string{
 	// 66 — RG-BAT-04, D-429 : empreinte (SHA-256) du secret tiré par le
 	// téléphone, exigée pour qu'un autre compte le reprenne.
 	`ALTER TABLE appareils ADD COLUMN secret_empreinte text;`,
+	// 67 — RG-PAR-16, D-434 : invitations par e-mail comptées par jour pour
+	// tout compte (la table compte aussi les e-mails des autres comptes).
+	`ALTER TABLE envois_par_defaut ADD COLUMN invitations integer NOT NULL DEFAULT 0;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

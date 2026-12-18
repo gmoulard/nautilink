@@ -25,6 +25,8 @@ const (
 	maxAmisParDefaut           = 2  // RG-CPT-21
 	maxEmailsParDefautParJour  = 20 // RG-CPT-21 : jour civil, heure de Paris
 	maxSosParDefautParJour     = 5  // RG-CPT-21 : alertes SOS envoyées par e-mail
+	maxEmailsParJour           = 50 // RG-PAR-16, D-434 : tout autre compte
+	maxInvitationsParJour      = 10 // RG-PAR-16, D-434 : invitations par e-mail, renvois compris
 	nomBateauParDefaut         = "Mon bateau"
 	signatureSansNom           = "Un utilisateur de NautiLink" // RG-CPT-20, D-266
 	purgeCompteVide            = 30 * 24 * time.Hour           // RG-CPT-25
@@ -145,11 +147,19 @@ func (a *app) emailsRestants(ctx context.Context, utilisateur string) int {
 	return max(0, maxEmailsParDefautParJour-deja)
 }
 
-// reserverEmails : nombre d'e-mails, parmi n, qu'un compte par défaut peut
-// encore faire envoyer aujourd'hui (RG-CPT-21) ; n pour un autre compte.
+var errLimiteEnvoi = &erreurAPI{http.StatusTooManyRequests, "limite_envoi",
+	"Limite d'envoi atteinte pour aujourd'hui. Réessayez demain.", 0}
+
+// reserverEmails : nombre d'e-mails, parmi n, qu'un compte peut encore faire
+// envoyer aujourd'hui : 20 pour un compte par défaut (RG-CPT-21), 50 pour un
+// autre (RG-PAR-16, D-434). Les e-mails SOS n'y passent pas.
 func (a *app) reserverEmails(ctx context.Context, utilisateur string, n int) int {
-	if n <= 0 || !a.estParDefaut(ctx, utilisateur) {
+	if n <= 0 {
 		return n
+	}
+	limite := maxEmailsParJour
+	if a.estParDefaut(ctx, utilisateur) {
+		limite = maxEmailsParDefautParJour
 	}
 	tx, err := a.b.pool.Begin(ctx)
 	if err != nil {
@@ -162,12 +172,25 @@ func (a *app) reserverEmails(ctx context.Context, utilisateur string, n int) int
 		ON CONFLICT (utilisateur_id, jour) DO UPDATE SET emails = envois_par_defaut.emails RETURNING emails`, utilisateur).Scan(&deja); err != nil {
 		return 0
 	}
-	permis := max(0, min(n, maxEmailsParDefautParJour-deja))
+	permis := max(0, min(n, limite-deja))
 	if _, err := tx.Exec(ctx, "UPDATE envois_par_defaut SET emails = emails + $2 WHERE utilisateur_id = $1 AND jour = "+jour,
 		utilisateur, permis); err != nil || tx.Commit(ctx) != nil {
 		return 0
 	}
 	return permis
+}
+
+// reserverInvitation : vrai si le compte peut encore envoyer une invitation
+// par e-mail aujourd'hui, renvois compris (RG-PAR-16, D-434).
+func (a *app) reserverInvitation(ctx context.Context, utilisateur string) bool {
+	var n int
+	if err := a.b.pool.QueryRow(ctx, `INSERT INTO envois_par_defaut (utilisateur_id, jour, invitations)
+		VALUES ($1, (now() AT TIME ZONE 'Europe/Paris')::date, 1)
+		ON CONFLICT (utilisateur_id, jour) DO UPDATE SET invitations = envois_par_defaut.invitations + 1
+		WHERE envois_par_defaut.invitations < $2 RETURNING invitations`, utilisateur, maxInvitationsParJour).Scan(&n); err != nil {
+		return false
+	}
+	return true
 }
 
 func (a *app) estParDefaut(ctx context.Context, utilisateur string) bool {
