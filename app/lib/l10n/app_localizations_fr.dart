@@ -1814,6 +1814,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailNumber => 'Numéro';
 
   @override
+  String get detailInfoTitle => 'Informations';
+
+  @override
+  String get detailMapTitle => 'Carte';
+
+  @override
   String get backgroundTitle => 'Fond d\'écran';
 
   @override

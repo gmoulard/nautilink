@@ -17,7 +17,7 @@ import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show reveal, setPhone;
+import 'reel_widget_test.dart' show reveal, revealDetail, setPhone;
 
 /// Écrans de navigation de la vraie application (TODO-5.2 à TODO-5.6).
 void main() {
@@ -262,10 +262,7 @@ void main() {
       // D-232 : distance parcourue et « Prévision AROME » (RG-NAV-10, RG-NAV-37).
       expect(
         find.byWidgetPredicate(
-          (w) =>
-              w is Text &&
-              RegExp(r'^\d+,\d milles$')
-                  .hasMatch(w.data ?? ''),
+          (w) => w is Text && RegExp(r'^\d+,\d milles$').hasMatch(w.data ?? ''),
         ),
         findsOneWidget,
       );
@@ -831,9 +828,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('follow-map')), findsOneWidget);
-      await reveal(tester, find.text('Bouée verte'));
+      await revealDetail(tester, find.text('Bouée verte'));
       expect(find.text('Bouée verte'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('recap-home')));
+      await revealDetail(tester, find.byKey(const Key('recap-home')));
       await tester.tap(find.byKey(const Key('recap-home')));
       await attendre(tester);
       expect(find.byKey(const Key('detail')), findsNothing);

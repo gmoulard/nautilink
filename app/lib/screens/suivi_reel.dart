@@ -204,8 +204,7 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                   Text(info(l.personsOnBoard, '${d.personnesABord}')),
                 // RG-NAV-56 : dernier vent reçu, pour les amis aussi.
                 if (r.enCours)
-                  if (texteDernierVent(l, d.brut['dernierVent'])
-                      case final t?)
+                  if (texteDernierVent(l, d.brut['dernierVent']) case final t?)
                     Text(t, key: const Key('follow-latest-wind')),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -218,68 +217,10 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                 ),
                 const SizedBox(height: 16),
                 // RG-PAR-08 : fiche du bateau et amis.
-                if (fiche != null)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l.followBoatSheet),
-                    children: [
-                      for (final (t, k, u) in [
-                        (l.boatLength, 'longueurPieds', ' ${l.unitFeet}'),
-                        (l.boatWidth, 'largeurMetres', ' m'),
-                        (l.boatRegistration, 'immatriculation', ''),
-                        (l.boatHomePort, 'portAttache', ''),
-                        (l.boatEngine, 'moteur', ''),
-                        (l.boatDraft, 'tirantEauMetres', ' m'),
-                      ])
-                        if (fiche[k] != null)
-                          ListTile(
-                            dense: true,
-                            title: Text(t),
-                            trailing: Text('${fiche[k]}$u'),
-                          ),
-                    ],
-                  ),
+                if (fiche != null) FicheBateauSuivi(fiche: fiche),
                 // D-176, D-186 : une seule liste « Amis ».
-                if (d.amis.isNotEmpty)
-                  ExpansionTile(
-                    key: const Key('follow-friends'),
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(
-                      '${l.followFollowers} '
-                      '(${d.amis.length})',
-                    ),
-                    children: [
-                      for (final p in d.amis)
-                        ListTile(
-                          dense: true,
-                          title: Text(p.nom),
-                          subtitle: p.telephone == null
-                              ? null
-                              : Text(p.telephone!),
-                        ),
-                    ],
-                  ),
-                if (s.alertes.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    l.followSosAlerts,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: NlColors.alert),
-                  ),
-                  for (final a in s.alertes)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.sos, color: NlColors.alert),
-                      title: Text(fmtDate(l, a.heure)),
-                      subtitle: Text(
-                        [
-                          if (a.probleme != null) a.probleme!,
-                          if (a.position != null)
-                            '${a.position!.latitude.toStringAsFixed(5)}, ${a.position!.longitude.toStringAsFixed(5)}',
-                        ].join('\n'),
-                      ),
-                    ),
-                ],
+                if (d.amis.isNotEmpty) AmisSuivi(amis: d.amis),
+                if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
                 const SizedBox(height: 16),
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
                 for (final e in s.journal.reversed)
@@ -290,6 +231,101 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Fiche du bateau d'une navigation (RG-PAR-08), repliée.
+class FicheBateauSuivi extends StatelessWidget {
+  const FicheBateauSuivi({super.key, required this.fiche, this.titre});
+  final Map<String, Object?> fiche;
+
+  /// Titre de la rubrique, « Fiche du bateau » par défaut.
+  final String? titre;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ExpansionTile(
+      key: const Key('follow-boat'),
+      tilePadding: EdgeInsets.zero,
+      title: Text(titre ?? l.followBoatSheet),
+      children: [
+        for (final (t, k, u) in [
+          (l.boatLength, 'longueurPieds', ' ${l.unitFeet}'),
+          (l.boatWidth, 'largeurMetres', ' m'),
+          (l.boatRegistration, 'immatriculation', ''),
+          (l.boatHomePort, 'portAttache', ''),
+          (l.boatEngine, 'moteur', ''),
+          (l.boatDraft, 'tirantEauMetres', ' m'),
+        ])
+          if (fiche[k] != null)
+            ListTile(
+              dense: true,
+              title: Text(t),
+              trailing: Text('${fiche[k]}$u'),
+            ),
+      ],
+    );
+  }
+}
+
+/// Amis d'une navigation, une seule liste (D-176, D-186).
+class AmisSuivi extends StatelessWidget {
+  const AmisSuivi({super.key, required this.amis});
+  final List<PersonneSuivi> amis;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ExpansionTile(
+      key: const Key('follow-friends'),
+      tilePadding: EdgeInsets.zero,
+      title: Text('${l.followFollowers} (${amis.length})'),
+      children: [
+        for (final p in amis)
+          ListTile(
+            dense: true,
+            title: Text(p.nom),
+            subtitle: p.telephone == null ? null : Text(p.telephone!),
+          ),
+      ],
+    );
+  }
+}
+
+/// Alertes SOS d'une navigation : heure, problème et position.
+class AlertesSosSuivi extends StatelessWidget {
+  const AlertesSosSuivi({super.key, required this.alertes});
+  final List<AlerteSuivie> alertes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      key: const Key('follow-sos'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Text(
+          l.followSosAlerts,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: NlColors.alert),
+        ),
+        for (final a in alertes)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.sos, color: NlColors.alert),
+            title: Text(fmtDate(l, a.heure)),
+            subtitle: Text(
+              [
+                if (a.probleme != null) a.probleme!,
+                if (a.position != null)
+                  '${a.position!.latitude.toStringAsFixed(5)}, ${a.position!.longitude.toStringAsFixed(5)}',
+              ].join('\n'),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -414,9 +450,8 @@ class _CarteSuiviState extends State<CarteSuivi> {
   };
 
   /// Ouvre la carte pleine page avec la position et le cap du bateau.
-  void _maPosition() => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const MaPositionScreen()));
+  void _maPosition() => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const MaPositionScreen()));
 
   void _basculer() {
     setState(() => couche = !couche);
@@ -480,13 +515,13 @@ class _CarteSuiviState extends State<CarteSuivi> {
           if (SeaMap.tilesEnabled) ...[
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+              tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             TileLayer(
               urlTemplate:
                   'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+              tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             if (couche && depot != null)
@@ -1016,13 +1051,13 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
               if (SeaMap.tilesEnabled) ...[
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                  tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
                 TileLayer(
                   urlTemplate:
                       'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                  tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
               ],

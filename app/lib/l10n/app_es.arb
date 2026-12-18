@@ -515,6 +515,8 @@
   "logMiles": "{miles} millas",
   "logTowards": "hacia {place}",
   "detailNumber": "Número",
+  "detailInfoTitle": "Información",
+  "detailMapTitle": "Mapa",
   "backgroundTitle": "Fondo de pantalla",
   "backgroundDefault": "Imagen por defecto: el velero en el mar. Puede sustituirla por su propia imagen, en la aplicación y en la Web.",
   "backgroundCustom": "Su imagen es el fondo de la aplicación y de la Aplicación web, para esta cuenta.",

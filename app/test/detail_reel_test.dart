@@ -11,7 +11,7 @@ import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show reveal, setPhone, tapText;
+import 'reel_widget_test.dart' show reveal, revealDetail, setPhone, tapText;
 
 /// Écran de détail d'une navigation en lecture seule et son écran
 /// « Modification » (RG-NAV-41, D-200 ; bateau : D-199).
@@ -91,6 +91,14 @@ void main() {
         }
       }
       expect(valeurs, containsAll(['1', 'Alizé', '2', 'Marin', 'Belle-Île']));
+      // Rubriques dans l'ordre de la page du Web (RG-WEB-12, D-414).
+      expect(find.text('Informations'), findsOneWidget);
+      expect(find.text('Carte'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Informations')).dy,
+        lessThan(tester.getTopLeft(find.text('Carte')).dy),
+      );
+      await revealDetail(tester, find.text('Dauphins par le travers'));
       expect(find.text('Dauphins par le travers'), findsWidgets);
       // Lecture seule : aucun champ de saisie sur l'écran de détail.
       expect(find.byType(TextField), findsNothing);
@@ -247,6 +255,7 @@ void main() {
     serveur.n0['lienPublic'] = 'https://essai.example/public/jeton1';
     await ouvrirListe(tester);
     await tapText(tester, 'Alizé — Belle-Île');
+    await revealDetail(tester, find.text('Lien public'));
     expect(find.text('Lien public'), findsOneWidget);
     expect(find.text('https://essai.example/public/jeton1'), findsOneWidget);
     await toucher(tester, const Key('detail-copy-public-link'));
