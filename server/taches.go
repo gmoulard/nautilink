@@ -55,7 +55,17 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.meteoDuJournal, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto, a.recompterTrous}
+	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.meteoDuJournal, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto, a.recompterTrous, a.purgerDalles}
+}
+
+// purgerDalles : dalles du fond de carte inutilisées depuis 30 jours
+// effacées, une fois par heure (D-424).
+func (a *app) purgerDalles(ctx context.Context) error {
+	now := a.maintenant()
+	if now.Minute() != 0 {
+		return nil
+	}
+	return a.dalles.purger(ctx, now)
 }
 
 // ------------------------------------------------------------------ lieux

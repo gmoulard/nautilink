@@ -98,6 +98,9 @@ func nouvelleApp(cfg config, b *base) *app {
 		a.meteo.cache = cacheMeteoBase{b} // D-374 : cache gardé en base
 	}
 	a.dalles = nouveauxDalles()
+	if b != nil && b.pool != nil {
+		a.dalles.cache = cacheDallesBase{b} // D-424 : dalles gardées en base
+	}
 	if c, err := chargerCouvertures(cfg.Couverture); err != nil {
 		log.Printf("couverture du réseau mobile : %v", err)
 	} else {

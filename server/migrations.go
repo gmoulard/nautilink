@@ -843,6 +843,19 @@ var migrations = []string{
 		cree_le timestamptz NOT NULL DEFAULT now()
 	);
 	CREATE INDEX abonnements_web_push_utilisateur ON abonnements_web_push (utilisateur_id);`,
+
+	// 63 — RG-NAV-29, D-424 : dalles du fond de carte des PDF gardées en
+	// base (règles d'usage d'OpenStreetMap) ; contenu nul : dalle absente
+	// (404) ; effacées après 30 jours sans usage.
+	`CREATE TABLE dalles_carte (
+		adresse text PRIMARY KEY,
+		contenu bytea,
+		etag text NOT NULL DEFAULT '',
+		modifiee text NOT NULL DEFAULT '',
+		expire timestamptz NOT NULL,
+		le timestamptz NOT NULL
+	);
+	CREATE INDEX dalles_carte_le ON dalles_carte (le);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
