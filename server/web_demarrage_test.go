@@ -103,7 +103,8 @@ func TestRenduDemarrage(t *testing.T) {
 	enCours := donneesNavEssai(true, true)
 	page = rendu(t, "navigation.html", enCours)
 	for _, attendu := range []string{">Position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident"><svg`, `</svg>PAN - Incident</a>`,
-		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position"} {
+		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position",
+		"En arrière-plan ou écran éteint, les positions automatiques peuvent s"} { // D-417
 		if !strings.Contains(page, attendu) {
 			t.Errorf("conduite : %q absent", attendu)
 		}

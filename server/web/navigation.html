@@ -50,6 +50,7 @@
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
 </div>
 {{/* Reprise sans question (RG-NAV-33, RG-NAV-39, D-414) : la page envoie ses positions automatiques d'office, même quand le téléphone associé envoie aussi les siennes. */}}
+{{/* Limites des navigateurs Internet en arrière-plan (RG-WEB-05, D-417) : avertissement seul, pas de verrou d'écran. */}}<p class="message avertissement-arriere-plan" role="note">{{t "En arrière-plan ou écran éteint, les positions automatiques peuvent s'arrêter (surtout sur iPhone)."}}</p>
 {{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>{{end}}
 <p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite"></p>
 {{/* Même ordre que l'application mobile (TODO-6.69) : « Vitesse & cap » et « Polaire en direct »,
