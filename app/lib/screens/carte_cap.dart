@@ -8,6 +8,8 @@ import 'package:latlong2/latlong.dart' show LatLng;
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/frequence_gps.dart';
+import '../reel/tuiles_prechargement.dart';
 import '../theme.dart';
 import 'dashboard.dart' show SeaMap;
 import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
@@ -39,6 +41,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
   @override
   void initState() {
     super.initState();
+    ecransGpsRapides.value++; // RG-NAV-70, D-447
     _abonnement = widget.positions.mesuresVitesse().listen((m) {
       _filtre.ajouter(m);
       final la = m.latitude, lo = m.longitude;
@@ -53,6 +56,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
 
   @override
   void dispose() {
+    ecransGpsRapides.value--;
     unawaited(_abonnement?.cancel());
     super.dispose();
   }
@@ -110,14 +114,12 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
               children: [
                 if (SeaMap.tilesEnabled) ...[
                   TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    urlTemplate: modeleFondCarte,
                     tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                   TileLayer(
-                    urlTemplate:
-                        'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+                    urlTemplate: modeleBaliseCarte,
                     tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),

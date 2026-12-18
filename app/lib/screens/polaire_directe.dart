@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/frequence_gps.dart';
 import '../reel/journal_gps.dart';
 import '../reel/polaire_calcul.dart';
 import '../theme.dart' show estNuit, rougeNuit;
@@ -96,6 +97,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
   @override
   void initState() {
     super.initState();
+    ecransGpsRapides.value++; // RG-NAV-70, D-447
     unawaited(e.ecranAllume(true));
     unawaited(_charger());
     _relire = Timer.periodic(_relecture, (_) => unawaited(_charger()));
@@ -110,6 +112,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
 
   @override
   void dispose() {
+    ecransGpsRapides.value--;
     unawaited(e.ecranAllume(false));
     unawaited(_abonnement?.cancel());
     _tic?.cancel();

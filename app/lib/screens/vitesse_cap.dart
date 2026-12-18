@@ -6,6 +6,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/frequence_gps.dart';
 import '../reel/historique_vitesse.dart';
 import '../reel/journal_gps.dart';
 import '../reel/unite_vitesse.dart';
@@ -120,6 +121,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   @override
   void initState() {
     super.initState();
+    ecransGpsRapides.value++; // RG-NAV-70, D-447
     modeNuit.addListener(_changerNuit);
     unawaited(widget.ecranAllume(true));
     // Historiques refaits avec les mesures de la navigation (RG-NAV-67) :
@@ -169,6 +171,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
 
   @override
   void dispose() {
+    ecransGpsRapides.value--;
     unawaited(widget.ecranAllume(false));
     modeNuit.removeListener(_changerNuit);
     _horloge?.cancel();

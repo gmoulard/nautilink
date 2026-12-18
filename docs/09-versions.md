@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.172 | 0.2.56 | 0.6.61 | 0.0.45 | Mesures du GPS toutes les 5 secondes sur les écrans vitesse, polaire et carte, 5 minutes ailleurs ([D-447](07-decisions.md#d-447)) |
 | 2026-12-18 | 0.2.172 | 0.2.56 | 0.6.60 | 0.0.45 | Dalles de carte prises au serveur NautiLink seulement, préchargement au zoom 14 sur 5 milles ([D-446](07-decisions.md#d-446)) |
 | 2026-12-18 | 0.2.171 | 0.2.55 | 0.6.59 | 0.0.45 | Cache des cartes sans limite de temps, taille dans « Paramètres », préchargement au démarrage ([D-445](07-decisions.md#d-445)) |
 | 2026-12-18 | 0.2.171 | 0.2.55 | 0.6.58 | 0.0.45 | Trajet de la navigation tracé sur la carte « Carte » ([D-444](07-decisions.md#d-444)) |

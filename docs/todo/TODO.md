@@ -1092,6 +1092,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Reste : constater sur un vrai téléphone (carte sans réseau, durée du préchargement, réglage appliqué au redémarrage).
 - [~] **TODO-6.104**: Dalles de carte prises au serveur NautiLink seulement (relais `/dalles/…` avec cache, application mobile et Application web), préchargement réduit au zoom 14 et à 5 milles (demande de l'utilisateur du 2026-12-18, [D-446](../07-decisions.md#d-446), [RG-NAV-69](../02-regles-metier.md#rg-nav-69), [RG-PRM-13](../02-regles-metier.md#rg-prm-13)). Fait (2026-12-18) : `dalles_relais.go`, `dalles.go`, `carte.go`, `conduite.js`, `couverture.js`, `tuiles_prechargement.dart` et cartes de l'application ; essais Go (`dalles_relais_test.go`) et `flutter test` passés.
   - Reste : constater sur un vrai téléphone et sur le Web que les cartes s'affichent par le serveur.
+- [~] **TODO-6.105**: Mesures du GPS de l'application mobile toutes les 5 secondes sur « Vitesse & cap », « Polaire en direct » et « Carte », toutes les 5 minutes ailleurs (demande de l'utilisateur du 2026-12-18, [D-447](../07-decisions.md#d-447), [RG-NAV-70](../02-regles-metier.md#rg-nav-70)). Fait (2026-12-18) : `frequence_gps.dart`, `gps.dart`, `vitesse_cap.dart`, `polaire_directe.dart`, `carte_cap.dart` ; `flutter test` (`frequence_gps_test.dart`) passé.
+  - Reste : constater sur un vrai téléphone.
 ## 7. Étape 4 — Administration
 
 - [~] **TODO-7.1**: Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09). Dépend de : TODO-4.1, TODO-1.15.
