@@ -64,6 +64,13 @@ services:
     networks:
       - default
       - base-interne
+    # Clé .p8 de « Continuer avec Apple » sur le Web (TODO-6.84) : fichier
+    # secrets/apple.p8 à côté de ce fichier, hors du dépôt, lisible par
+    # l'utilisateur du conteneur (chown 65532:65532, chmod 400) ;
+    # NAUTILINK_APPLE_CLE=/run/secrets/apple.p8 dans .env. Sans fichier,
+    # le dossier reste vide et le bouton Apple n'est pas affiché.
+    volumes:
+      - ./secrets:/run/secrets:ro
     mem_limit: 256m
     read_only: true
     security_opt:
