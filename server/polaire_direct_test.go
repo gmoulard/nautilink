@@ -29,6 +29,10 @@ func TestSvgPolaireDirecte(t *testing.T) {
 
 	a := t0.Add(30 * time.Minute)
 	svg := svgPolaireDirecte(pts, a, o, tx, time.UTC)
+	// TODO-6.94 : échelle et centre pour les points du navigateur Internet.
+	if !regexp.MustCompile(`<svg class="polaire" data-echelle="[0-9.]+" data-cx="380" data-cy="300" data-rayon="230"`).MatchString(svg) {
+		t.Error("échelle du dessin absente")
+	}
 	trainee := regexp.MustCompile(`<g class="trainee">(.*?)</g>`).FindStringSubmatch(svg)
 	if trainee == nil {
 		t.Fatal("pas de traînée")

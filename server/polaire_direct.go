@@ -73,6 +73,11 @@ func svgPolaireDirecte(pts []pointPolaire, a time.Time, o optionsPolaire, t text
 	}
 	p := calculerPolaire(vus, o)
 	svg := svgPolaire(p, o, t)
+	// Échelle du dessin pour les points gardés par le navigateur Internet
+	// (static/polaire-direct.js, TODO-6.94) ; 0 : cercle vide.
+	if m := math.Max(p.maximum(), o.Echelle); m > 0 {
+		svg = strings.Replace(svg, `<svg class="polaire"`, fmt.Sprintf(`<svg class="polaire" data-echelle="%g" data-cx="%g" data-cy="%g" data-rayon="%g"`, echelleDessin(m, o.Pourcentage), cxPolaire, cyPolaire, rayonPolaire), 1)
+	}
 	if len(trainee) == 0 {
 		return strings.Replace(svg, "</svg>", horlogePolaire(a, zone)+"</svg>", 1)
 	}
@@ -175,6 +180,14 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		if len(pts) > 0 {
 			dp.Debut = pts[0].Heure.UTC().Format(time.RFC3339)
 		}
+		// Vent du moment pour les points du navigateur Internet (TODO-6.94) :
+		// celui du dernier point du serveur.
+		for i := len(pts) - 1; i >= 0; i-- {
+			if pts[i].Vent > 0 {
+				dp.VentForce, dp.VentDirection = pts[i].Vent, pts[i].Direction
+				break
+			}
+		}
 		// « Moteur », « Voilure », « Vent » sous la polaire, pour le
 		// navigateur pendant la navigation (RG-NAV-53, D-387, TODO-6.68).
 		if role == "navigateur" && dp.EnCours {
@@ -185,6 +198,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 			if dp.Bord, err = a.bordDe(r.Context(), n, evts, d.langue()); err != nil {
 				return err
 			}
+			dp.Locaux = true
 		}
 		d.Titre, d.D = n.nom, dp
 		a.rendre(w, "polaire-direct.html", d)
@@ -212,4 +226,8 @@ type donneesPolaireDirecte struct {
 	Debut, Fin  string // RFC 3339 : premier point et moment montré
 	SVG         template.HTML
 	Bord        *bordWeb // « Moteur », « Voilure », « Vent » (RG-NAV-53)
+	// Points de la géolocalisation gardés par le navigateur Internet, jamais
+	// envoyés (RG-NAV-63, TODO-6.94) : navigateur, navigation en cours.
+	Locaux                   bool
+	VentForce, VentDirection float64 // vent du moment (nœuds, degrés d'où il vient)
 }
