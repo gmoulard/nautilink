@@ -597,7 +597,7 @@ func (a *app) relevesMeteo(ctx context.Context) error {
 			return err
 		}
 		// Météo du départ relevée : e-mail aux amis pour une navigation
-		// démarrée sur un iPhone ou sur l'Application web (RG-NOT-07) ;
+		// démarrée sur l'iPhone, Android ou le Web (RG-NOT-07, D-411) ;
 		// une seule fois (la colonne n'est écrite qu'une fois).
 		if r.colonne == "meteo_depart" && ct.RowsAffected() == 1 && avecMeteo(mj) {
 			if err := a.emailMeteoDebut(ctx, r.id, mj); err != nil {

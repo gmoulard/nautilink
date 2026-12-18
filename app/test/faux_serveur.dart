@@ -328,6 +328,11 @@ class FauxServeurNautiLink {
         final c = e['contenu'];
         if (c is Map) {
           journaux[e['navigationId']]?.add({...c, 'id': id});
+          // Ajout à la navigation terminée n0 (RG-JRN-05), par la file.
+          if (e['navigationId'] == 'n0') {
+            ajoutsN0.add(c);
+            journalN0.add({...c, 'id': id});
+          }
         }
       case 'fin':
         final n = demarrees[id];

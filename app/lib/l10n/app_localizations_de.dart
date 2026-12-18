@@ -1888,6 +1888,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detailAddPhoto => 'Foto hinzufügen';
 
   @override
+  String get detailAddVoice => 'Sprachnotiz hinzufügen';
+
+  @override
   String get detailAddHint =>
       'Der Eintrag erhält die Uhrzeit, zu der Sie ihn machen, und kommt ans Ende des Logbuchs.';
 
@@ -1896,6 +1899,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detailAdded => 'Eintrag im Logbuch gespeichert.';
+
+  @override
+  String get detailAddPending =>
+      'Eintrag auf dem Telefon gespeichert, wird gesendet, sobald die Verbindung zurück ist.';
 
   @override
   String get detailDelete => 'Törn löschen';

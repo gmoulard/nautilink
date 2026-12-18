@@ -3243,6 +3243,12 @@ abstract class AppLocalizations {
   /// **'Ajouter une photo'**
   String get detailAddPhoto;
 
+  /// No description provided for @detailAddVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une note vocale'**
+  String get detailAddVoice;
+
   /// No description provided for @detailAddHint.
   ///
   /// In fr, this message translates to:
@@ -3260,6 +3266,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajout enregistré dans le journal.'**
   String get detailAdded;
+
+  /// No description provided for @detailAddPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout gardé sur le téléphone, envoyé au retour de la connexion.'**
+  String get detailAddPending;
 
   /// No description provided for @detailDelete.
   ///

@@ -1887,6 +1887,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get detailAddPhoto => 'Aggiungi una foto';
 
   @override
+  String get detailAddVoice => 'Aggiungi una nota vocale';
+
+  @override
   String get detailAddHint =>
       'L\'aggiunta prende l\'ora in cui la fa e va alla fine del giornale di bordo.';
 
@@ -1895,6 +1898,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get detailAdded => 'Aggiunta salvata nel giornale di bordo.';
+
+  @override
+  String get detailAddPending =>
+      'Aggiunta salvata sul telefono, inviata al ritorno della connessione.';
 
   @override
   String get detailDelete => 'Elimina la navigazione';

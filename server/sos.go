@@ -859,10 +859,9 @@ func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sans
 }
 
 // emailMeteoDebut : e-mail de la météo du départ (RG-NOT-07), pour une
-// navigation démarrée sur un iPhone (RG-IOS-02) ou sur l'Application web
-// (sans téléphone) ; mêmes destinataires que l'e-mail de début ; rien pour
-// une navigation démarrée sur Android, où la météo part par SMS
-// (RG-SMS-10).
+// navigation démarrée sur l'iPhone, sur Android ou sur l'Application web
+// (D-411 : plus de SMS météo sur Android) ; mêmes destinataires que l'e-mail
+// de début.
 func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error {
 	n, err := a.navigation(ctx, a.b.pool, id)
 	if err != nil {
@@ -870,16 +869,6 @@ func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error
 	}
 	if n.supprimee != nil {
 		return nil
-	}
-	if n.appareil != "" {
-		var plateforme string
-		err := a.b.pool.QueryRow(ctx, "SELECT plateforme FROM appareils WHERE id = $1", n.appareil).Scan(&plateforme)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return err
-		}
-		if plateforme != "ios" {
-			return nil
-		}
 	}
 	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
 	if err != nil {

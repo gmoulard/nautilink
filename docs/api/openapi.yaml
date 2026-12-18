@@ -494,9 +494,9 @@ paths:
       tags: [Comptes]
       summary: '« Supprimer mon compte » : suppression immédiate et définitive du compte et de toutes ses données.'
       description: |
-        Confirmée par le mot de passe du compte ; pour un compte sans mot de passe (`avecMotDePasse`
-        faux, créé par Google ou par Apple), par le jeton d'identité d'une nouvelle connexion avec une
-        identité rattachée au compte. Supprime le compte, ses bateaux, navigations, journaux, fichiers
+        Confirmée par le mot de passe du compte ; un compte sans mot de passe (`avecMotDePasse`
+        faux, créé par Google ou par Apple) ou un compte par défaut est supprimé par simple
+        confirmation, corps vide, sans nouvelle connexion au fournisseur (D-412). Supprime le compte, ses bateaux, navigations, journaux, fichiers
         (photos, notes vocales), alertes SOS, amis, invitations, accès donnés et reçus, appareils et
         jetons push, sessions, paramètres et abonnement (perdu, sans remboursement), puis envoie un
         e-mail court à l'adresse du compte. 3 confirmations fausses bloquent 1 minute, comme la
@@ -509,9 +509,9 @@ paths:
             schema:
               type: object
               properties:
-                motDePasse: {type: string}
-                fournisseur: {type: string, enum: [google, apple]}
-                jetonIdentite: {type: string}
+                motDePasse: {type: string, description: 'Exigé seulement pour un compte qui a un mot de passe.'}
+                fournisseur: {type: string, enum: [google, apple], deprecated: true, description: 'Ignoré (D-412).'}
+                jetonIdentite: {type: string, deprecated: true, description: 'Ignoré (D-412).'}
       responses:
         '204': {description: 'Compte supprimé ; la session n''existe plus.'}
         '401': {$ref: '#/components/responses/NonAuthentifie'}
@@ -2854,7 +2854,7 @@ components:
         bateauId: {type: string, format: uuid}
         navigationId: {type: [string, 'null'], format: uuid, description: Absent pour un SOS depuis l'accueil (RG-SOS-15).}
         appareilId: {type: string, format: uuid}
-        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) ; sans déclaration 2 minutes après, le serveur envoie le SOS aux numéros non déclarés. Sans appareilId (Application web), le serveur envoie sans attendre (RG-SMS-12, D-313).'}
+        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) . Pour un navigateur abonné, le serveur envoie le SOS sans attendre à tous les amis qui ont un numéro, déclarés compris, et en copie au navigateur (RG-SMS-11, RG-SMS-12, D-411).'}
         heureDeclenchement:
           type: string
           format: date-time
