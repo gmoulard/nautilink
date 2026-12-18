@@ -93,7 +93,7 @@ func abonnementDeJeton(j string) (abonnementWeb, bool) {
 // valide : adresse https et clés du navigateur Internet lisibles.
 func (s abonnementWeb) valide() bool {
 	u, err := url.Parse(s.Endpoint)
-	if err != nil || u.Scheme != "https" || u.Host == "" || len(s.Endpoint) > 2000 {
+	if err != nil || u.Scheme != "https" || u.Host == "" || len(s.Endpoint) > 2000 || !servicePushConnu(u.Hostname()) {
 		return false
 	}
 	p, err1 := base64.RawURLEncoding.DecodeString(strings.TrimRight(s.Keys.P256dh, "="))
@@ -223,4 +223,18 @@ func (p *envoiPush) envoyerWebPush(ctx context.Context, jeton string, m messageP
 		return errors.New("Web Push : " + fmt.Sprint(code) + " " + string(b))
 	}
 	return nil
+}
+
+// servicesPush : domaines des services de push des navigateurs (Google,
+// Mozilla, Apple, Microsoft) ; tout autre hôte est refusé (TODO-4.78).
+var servicesPush = []string{"fcm.googleapis.com", "android.googleapis.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"}
+
+func servicePushConnu(hote string) bool {
+	hote = strings.ToLower(hote)
+	for _, d := range servicesPush {
+		if hote == d || strings.HasSuffix(hote, "."+d) {
+			return true
+		}
+	}
+	return false
 }

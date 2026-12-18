@@ -81,12 +81,22 @@ func TestWebPushChiffrement(t *testing.T) {
 	if _, err := lireCleVapid("courte", ""); err == nil {
 		t.Error("clé invalide acceptée")
 	}
-	n, ab := nouveauNavigateurPush(t, "https://push.exemple.org/a")
+	n, ab := nouveauNavigateurPush(t, "https://fcm.googleapis.com/fcm/send/a")
 	if !ab.valide() {
 		t.Error("abonnement refusé")
 	}
-	if x := ab; func() bool { x.Endpoint = "http://push.exemple.org/a"; return x.valide() }() {
+	if x := ab; func() bool { x.Endpoint = "http://fcm.googleapis.com/fcm/send/a"; return x.valide() }() {
 		t.Error("adresse http acceptée")
+	}
+	for _, e := range []string{"https://push.exemple.org/a", "https://fcm.googleapis.com.exemple.org/a", "https://127.0.0.1/a"} {
+		if x := ab; func() bool { x.Endpoint = e; return x.valide() }() {
+			t.Error("service de push inconnu accepté :", e)
+		}
+	}
+	for _, e := range []string{"https://updates.push.services.mozilla.com/wpush/v2/a", "https://web.push.apple.com/a", "https://wns2-par02p.notify.windows.com/w/?token=a"} {
+		if x := ab; func() bool { x.Endpoint = e; return !x.valide() }() {
+			t.Error("service de push connu refusé :", e)
+		}
 	}
 	if s, ok := abonnementDeJeton(ab.jeton()); !ok || s != ab {
 		t.Error("jeton de l'abonnement")

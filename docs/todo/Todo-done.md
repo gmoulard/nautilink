@@ -241,6 +241,9 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
 - [x] **TODO-4.73**: Fusion d'un compte par défaut ([RG-CPT-24](../02-regles-metier.md#rg-cpt-24), `fusionner` et `choisirFusion` de `server/comptes_par_defaut.go`, note de sécurité du 2026-12-18, privée, constat NL-03). Dépend de : aucune.
   - Critères d'acceptation : les accès donnés par le compte par défaut et ses téléphones ne passent pas au compte qui accepte ; la page « Réunir vos comptes » montre ce qui sera repris (bateaux, navigations, amis) ; lien consommé en une seule requête ; essais Go ; comportement tracé en `D-nn` et dans [RG-CPT-24](../02-regles-metier.md#rg-cpt-24).
   - Fait le 2026-12-18 ([D-426](../07-decisions.md#d-426)) : essais `TestCompteParDefautFusion` et `TestPagesWebCompteParDefaut`.
+- [x] **TODO-4.78**: Abonnements Web Push limités aux services de push connus (`server/webpush.go`, note de sécurité du 2026-12-18, privée, constat NL-09). Dépend de : aucune.
+  - Critères d'acceptation : adresse d'abonnement hors des services de Google, Mozilla, Apple et Microsoft refusée ; essais Go.
+  - Fait (2026-12-18) : `servicePushConnu` (`server/webpush.go`), hôtes acceptés : `fcm.googleapis.com`, `android.googleapis.com`, `push.services.mozilla.com`, `push.apple.com`, `notify.windows.com` et leurs sous-domaines ; essai Go `webpush_test.go`.
 
 ## 5. Étape 2 — Android
 
