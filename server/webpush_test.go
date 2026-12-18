@@ -150,3 +150,42 @@ func TestNotificationsWebPush(t *testing.T) {
 		t.Error("abonnement périmé gardé")
 	}
 }
+
+// TestNotificationSosHorsNavigation : la notification d'un SOS lancé hors
+// navigation ouvre la dernière navigation du bateau (RG-SMS-09, D-419).
+func TestNotificationSosHorsNavigation(t *testing.T) {
+	e := nouvelEssai(t)
+	var mu sync.Mutex
+	var recus [][]byte
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		recus = append(recus, b)
+		mu.Unlock()
+		w.WriteHeader(http.StatusCreated)
+	}))
+	defer srv.Close()
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	fin := time.Now().Add(-time.Hour)
+	e.naviguer(nav, bateau, tel, fin.Add(-3*time.Hour), &fin)
+	id, _, _ := e.naviguer(nav, bateau, tel, fin.Add(-time.Minute), &fin)
+	e.a.push = &envoiPush{vapid: cleVapidEssai(t), adresse: "https://exemple.org/nautilink", client: srv.Client(), synchrone: true}
+	ami := e.compte("lea@exemple.org", "Léa")
+	e.suivre(nav, ami, "lea@exemple.org", "navigateur", "")
+	n, ab := nouveauNavigateurPush(t, srv.URL+"/abonnement")
+	e.sql(`INSERT INTO abonnements_web_push (endpoint, utilisateur_id, p256dh, auth)
+		SELECT $1, id, $2, $3 FROM utilisateurs WHERE email = 'lea@exemple.org'`, ab.Endpoint, ab.Keys.P256dh, ab.Keys.Auth)
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, alerteSos(bateau, nil, time.Now(), true)); code != 201 {
+		t.Fatalf("SOS : %d %v", code, r)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(recus) == 0 {
+		t.Fatal("aucune notification SOS")
+	}
+	for _, b := range recus {
+		if m := n.dechiffrer(t, b); m["type"] != "sos" || m["lien"] != "https://exemple.org/nautilink/navigations/"+id {
+			t.Errorf("notification : %v", m)
+		}
+	}
+}

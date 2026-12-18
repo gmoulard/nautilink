@@ -214,13 +214,23 @@ var colonnePush = map[string]string{
 // (RG-NAV-25), sauf pour le SOS et l'alerte de retard, qui partent à tous
 // les amis (D-298, D-301). Lancé sans faire attendre l'appelant.
 func (a *app) notifier(navigateur string, navigation *string, typ string, texte func(langue string) (string, string)) {
+	a.notifierVers(navigateur, navigation, navigation, typ, texte)
+}
+
+// notifierVers : comme notifier, la notification ouvrant la navigation
+// [ouvre] (SOS hors navigation : dernière navigation du bateau, RG-SMS-09,
+// D-419) ; [navigation] choisit les destinataires.
+func (a *app) notifierVers(navigateur string, navigation, ouvre *string, typ string, texte func(langue string) (string, string)) {
 	if !a.push.actif() {
 		return
 	}
 	envoi := func() {
 		ctx, fin := context.WithTimeout(context.Background(), time.Minute)
 		defer fin()
-		if err := a.notifierMaintenant(ctx, navigateur, navigation, typ, texte); err != nil {
+		dests, err := a.telephonesANotifier(ctx, navigateur, navigation, typ)
+		if err == nil {
+			a.notifierTelephones(ctx, dests, ouvre, typ, texte)
+		} else {
 			log.Printf("notifications push %s : %v", typ, err)
 		}
 	}
@@ -325,6 +335,21 @@ func (a *app) notifierNavigation(ctx context.Context, navigation, typ string, he
 	})
 }
 
+// navigationOuverteSos : navigation qu'ouvre la notification d'un SOS : la
+// sienne, sinon (SOS hors navigation) la dernière navigation du bateau,
+// comme le lien de ses SMS et e-mails (RG-SMS-09, D-419).
+func (a *app) navigationOuverteSos(ctx context.Context, alerte string, navigation *string) *string {
+	if navigation != nil {
+		return navigation
+	}
+	var der string
+	if err := a.b.pool.QueryRow(ctx, `SELECT n.id::text FROM navigations n JOIN alertes_sos al ON al.bateau_id = n.bateau_id
+		WHERE al.id = $1 AND n.supprimee_le IS NULL ORDER BY n.debut DESC LIMIT 1`, alerte).Scan(&der); err != nil {
+		return nil
+	}
+	return &der
+}
+
 // notifierSos : alerte SOS, en plus de l'e-mail (RG-IOS-06, RG-AND-08).
 func (a *app) notifierSos(ctx context.Context, alerte string) {
 	if !a.push.actif() {
@@ -341,7 +366,7 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 		log.Printf("notification push SOS : %v", err)
 		return
 	}
-	a.notifier(navigateur, navigation, "sos", func(l string) (string, string) {
+	a.notifierVers(navigateur, navigation, a.navigationOuverteSos(ctx, alerte, navigation), "sos", func(l string) (string, string) {
 		h := heureEnvoyee(heure, decalage, false)
 		t := enLangue(l, qui+" a déclenché une alerte SOS à "+h+".", qui+" raised an SOS alert at "+h+".", qui+" ha activado una alerta SOS a las "+h+".", qui+" ha lanciato un allarme SOS alle "+h+".", qui+" hat um "+h+" einen SOS-Alarm ausgelöst.")
 		if probleme != nil && *probleme != "" {
@@ -370,7 +395,7 @@ func (a *app) notifierPositionSos(ctx context.Context, alerte string) {
 		log.Printf("notification push « Position du SOS » : %v", err)
 		return
 	}
-	a.notifier(navigateur, navigation, "sos", func(l string) (string, string) {
+	a.notifierVers(navigateur, navigation, a.navigationOuverteSos(ctx, alerte, navigation), "sos", func(l string) (string, string) {
 		h := heureEnvoyee(heure, decalage, false)
 		if choisie {
 			return "SOS — " + bateau, enLangue(l, "Position de l'alerte SOS de "+qui+" à "+h, "Position of "+qui+"'s SOS alert at "+h,
