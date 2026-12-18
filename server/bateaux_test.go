@@ -99,7 +99,7 @@ func TestBateaux(t *testing.T) {
 	if code, ap := e.appel("PUT", "/appareils/"+appareil1, j, map[string]any{"plateforme": "android", "nom": "Pixel 8", "jetonPush": "fcm-1"}); code != 200 || ap["nom"] != "Pixel 8" {
 		t.Fatalf("appareil : %d %v", code, ap)
 	}
-	e.appel("PUT", "/appareils/"+appareil2, j, map[string]any{"plateforme": "ios"})
+	e.appel("PUT", "/appareils/"+appareil2, j, map[string]any{"plateforme": "ios", "secretAppareil": "secret-du-telephone-2"})
 	var appareilSession *string
 	_ = e.a.b.pool.QueryRow(t.Context(), "SELECT appareil_id::text FROM sessions WHERE jeton_acces = $1", empreinte(j)).Scan(&appareilSession)
 	if appareilSession == nil || *appareilSession != appareil2 {
@@ -129,8 +129,22 @@ func TestBateaux(t *testing.T) {
 
 	// RG-BAT-04 : le téléphone du bateau 1 se connecte à un autre compte ; il
 	// passe à ce compte, quitte le bateau du premier, qui est prévenu par e-mail.
+	// D-429 : sans le secret du téléphone, ou avec un autre, la reprise est
+	// refusée avec un message clair, sans rien changer.
 	avant := len(e.courrier.recus)
-	if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios", "nom": "iPhone de Paul"}); code != 200 || ap["id"] != appareil2 {
+	for _, secret := range []any{nil, "un-autre-secret"} {
+		corps := map[string]any{"plateforme": "ios"}
+		if secret != nil {
+			corps["secretAppareil"] = secret
+		}
+		if code, r := e.appel("PUT", "/appareils/"+appareil2, autre, corps); code != 403 || r["code"] != "telephone_autre_compte" {
+			t.Fatalf("reprise avec le secret %v : %d %v", secret, code, r)
+		}
+	}
+	if _, b := e.appel("GET", "/bateaux/"+id1, j, nil); b["appareilAssocieId"] != appareil2 || len(e.courrier.recus) != avant {
+		t.Fatalf("reprise refusée mais téléphone retiré : %v", b)
+	}
+	if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios", "nom": "iPhone de Paul", "secretAppareil": "secret-du-telephone-2"}); code != 200 || ap["id"] != appareil2 {
 		t.Fatalf("téléphone repris par un autre compte : %d %v", code, ap)
 	}
 	if _, b := e.appel("GET", "/bateaux/"+id1, j, nil); b["appareilAssocieId"] != nil {

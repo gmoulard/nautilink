@@ -865,6 +865,9 @@ var migrations = []string{
 	// 65 — D-428 : import des fichiers météo GRIB2 supprimé ; fichiers
 	// importés effacés.
 	`DROP TABLE IF EXISTS fichiers_meteo;`,
+	// 66 — RG-BAT-04, D-429 : empreinte (SHA-256) du secret tiré par le
+	// téléphone, exigée pour qu'un autre compte le reprenne.
+	`ALTER TABLE appareils ADD COLUMN secret_empreinte text;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

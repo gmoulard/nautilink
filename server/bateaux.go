@@ -3,6 +3,9 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -201,18 +204,29 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	if len(ap.Nom) > 100 || len(ap.VersionApplication) > 50 || (ap.JetonPush != nil && len(*ap.JetonPush) > 4096) {
 		return ap, errInvalide("Champ trop long.")
 	}
-	if err := a.reprendreAppareil(ctx, s.utilisateur, id); err != nil {
+	var secret string
+	if c.a("secretAppareil") {
+		if err := c.lire("secretAppareil", &secret); err != nil {
+			return ap, err
+		}
+		if len(secret) > 200 {
+			return ap, errInvalide("Champ trop long.")
+		}
+	}
+	empreinte := empreinteSecret(secret)
+	if err := a.reprendreAppareil(ctx, s.utilisateur, id, empreinte); err != nil {
 		return ap, err
 	}
 	var proprietaire string
-	err = a.b.pool.QueryRow(ctx, `INSERT INTO appareils (id, utilisateur_id, plateforme, nom, jeton_push, version_application, application)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+	err = a.b.pool.QueryRow(ctx, `INSERT INTO appareils (id, utilisateur_id, plateforme, nom, jeton_push, version_application, application, secret_empreinte)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 		ON CONFLICT (id) DO UPDATE SET plateforme = EXCLUDED.plateforme, nom = EXCLUDED.nom,
 			jeton_push = EXCLUDED.jeton_push, version_application = EXCLUDED.version_application,
-			application = EXCLUDED.application, mis_a_jour_le = now()
+			application = EXCLUDED.application, mis_a_jour_le = now(),
+			secret_empreinte = coalesce(appareils.secret_empreinte, EXCLUDED.secret_empreinte)
 			WHERE appareils.utilisateur_id = EXCLUDED.utilisateur_id
 		RETURNING utilisateur_id`, id, s.utilisateur, ap.Plateforme, ap.Nom, ap.JetonPush, ap.VersionApplication,
-		enBase(ap.Application)).Scan(&proprietaire)
+		enBase(ap.Application), empreinte).Scan(&proprietaire)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ap, errInterdit("interdit", "Ce téléphone est enregistré par un autre compte.")
 	}
@@ -239,22 +253,42 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	return ap, err
 }
 
+// empreinteSecret : SHA-256 du secret tiré par le téléphone (D-429) ; nil
+// sans secret.
+func empreinteSecret(secret string) *string {
+	if secret == "" {
+		return nil
+	}
+	h := sha256.Sum256([]byte(secret))
+	e := hex.EncodeToString(h[:])
+	return &e
+}
+
+// errSecretAppareil : reprise d'un téléphone refusée (RG-BAT-04, D-429).
+var errSecretAppareil = errInterdit("telephone_autre_compte", "Ce téléphone est enregistré par un autre compte NautiLink. Pour l'utiliser avec ce compte, mettez à jour l'application NautiLink, puis connectez-vous de nouveau. Si le message reste, déconnectez-vous de l'autre compte sur ce téléphone, ou écrivez à contact@nautilink.org.")
+
 // reprendreAppareil : téléphone enregistré par un autre compte, repris par
 // [utilisateur] (RG-BAT-04, D-107) : retiré des bateaux du premier compte,
 // rattaché au nouveau, et le premier propriétaire est prévenu par e-mail.
-func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string) error {
+// Seulement avec le secret tiré par ce téléphone, celui gardé à son
+// enregistrement ([empreinte], D-429) ; sans secret, refusé.
+func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string, empreinte *string) error {
 	tx, err := a.b.pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	var ancien, nomAppareil string
-	err = tx.QueryRow(ctx, "SELECT utilisateur_id, nom FROM appareils WHERE id = $1 FOR UPDATE", id).Scan(&ancien, &nomAppareil)
+	var garde *string
+	err = tx.QueryRow(ctx, "SELECT utilisateur_id, nom, secret_empreinte FROM appareils WHERE id = $1 FOR UPDATE", id).Scan(&ancien, &nomAppareil, &garde)
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && ancien == utilisateur) {
 		return nil
 	}
 	if err != nil {
 		return err
+	}
+	if empreinte == nil || garde == nil || subtle.ConstantTimeCompare([]byte(*empreinte), []byte(*garde)) != 1 {
+		return errSecretAppareil
 	}
 	lignes, err := tx.Query(ctx, `UPDATE bateaux SET appareil_associe_id = NULL
 		WHERE appareil_associe_id = $1 AND proprietaire_id = $2 RETURNING nom`, id, ancien)
