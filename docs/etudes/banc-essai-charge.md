@@ -43,6 +43,16 @@ docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=http://host.docker.internal:
 
 Sans Caddy, les durées ne comptent ni le HTTPS ni le proxy ; le tunnel passe par la liaison montante du poste, qui borne l'envoi des photos.
 
+Arrivées par vagues : `VAGUES`, `PAR_VAGUE` et `INTERVALLE` (secondes) lancent `PAR_VAGUE` navigateurs toutes les `INTERVALLE` secondes, `VAGUES` fois ; `PHOTOS=0` fait le parcours sans photo ; `XFF_RESEAU` (deuxième octet des adresses `10.x.y.z`) sépare les essais lancés en même temps ou le même jour. Exemple, deux essais simultanés :
+
+```bash
+docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=http://host.docker.internal:18080/nautilink/api -e XFF=1 -e XFF_RESEAU=101 -e VAGUES=12 -e PAR_VAGUE=10 -e INTERVALLE=10 grafana/k6 run nav_type1.js &
+docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=http://host.docker.internal:18080/nautilink/api -e XFF=1 -e XFF_RESEAU=102 -e VAGUES=12 -e PAR_VAGUE=100 -e INTERVALLE=10 -e PHOTOS=0 grafana/k6 run nav_type1.js &
+```
+
+!!! warning "Limite du tunnel SSH"
+    Le tunnel ne porte qu'environ 1 000 connexions ouvertes (une par navigateur simulé, gardée ouverte par k6 jusqu'à la fin de l'essai) : au-delà, les nouvelles connexions sont refusées (`EOF` dans k6, HTTP 0), sans que le serveur les voie.
+
 ## Scénarios
 
 ### NAV_TYPE1 : un navigateur, du compte à sa suppression
@@ -116,6 +126,44 @@ Constats :
 - **Photos** : 2,5 s en moyenne pour 1 Mo, bornées par la liaison montante du poste d'essai (2,1 Mo/s pour 10 envois simultanés), pas par le serveur.
 - **Positions, événements, fin** : la médiane reste sous 100 ms ; les pointes (jusqu'à 1,2 s) tombent pendant l'envoi simultané des photos, qui occupe la liaison.
 - À 10 navigateurs simultanés, aucune étape n'approche d'une limite de la machine : il faut monter bien plus haut (50, 100, puis davantage) pour trouver le premier point de saturation.
+
+### 2026-12-18 — NAV_TYPE1 par vagues, 120 navigateurs avec photos et 1 200 sans photo, serveur 0.2.157
+
+Production, par tunnel SSH avec `XFF=1`, deux essais lancés en même temps pendant 120 s :
+
+- **A** : 10 navigateurs avec photos toutes les 10 s (12 vagues, 120 parcours) ;
+- **B** : 100 navigateurs sans photo toutes les 10 s (12 vagues, 1 200 parcours).
+
+Vagues 1 à 9 (990 parcours) : toutes réussies. Vagues 10 à 12 : 303 parcours refusés dès leur première requête par le tunnel SSH (voir « Méthode »), pas par le serveur. Bilan : 1 017 parcours complets sur 1 320, 16 098 requêtes (environ 136 par seconde), aucune erreur du serveur ; tous les comptes créés ont été supprimés.
+
+| Étape | A (avec photos) : médiane | A : p95 | B (sans photo) : médiane | B : p95 |
+|-------|------|-----|------|-----|
+| Version de l'avertissement | 1,63 s | 5,07 s | 977 ms | 3,17 s |
+| Création du compte par défaut | 1,01 s | 2,39 s | 1,09 s | 2,57 s |
+| Nom du compte | 926 ms | 2,88 s | 980 ms | 3,14 s |
+| Enregistrement du téléphone | 712 ms | 1,07 s | 966 ms | 1,39 s |
+| Liste des bateaux | 309 ms | 539 ms | 269 ms | 599 ms |
+| Association du téléphone au bateau | 782 ms | 1,74 s | 647 ms | 1,71 s |
+| Démarrage de la navigation | 3,44 s | 7,91 s | 3,32 s | 7,97 s |
+| Position automatique | 979 ms | 2,92 s | 794 ms | 3,18 s |
+| Événement de photo | 1,31 s | 3,73 s | — | — |
+| Fichier de photo de 1 Mo | 2,76 s | 3,99 s | — | — |
+| Fin de la navigation | 2,67 s | 5,73 s | 2,79 s | 6,99 s |
+| **PDF de la navigation** | **4,37 s** | **12,45 s** | **4,40 s** | **7,74 s** |
+| Suppression du compte | 657 ms | 1,35 s | 984 ms | 2,15 s |
+| **Parcours complet** | **30,6 s** | 56,7 s | **18,2 s** | 37,6 s |
+
+Jusqu'à 450 navigateurs en cours en même temps (A : 50, B : 400).
+
+Machine pendant l'essai (relevés toutes les 4 s) : charge moyenne montée de 0,1 à 3,7 ; serveur entre 20 et 55 % du cœur, 169 Mo de mémoire au plus sur 256 ; PostgreSQL entre 25 et 69 %, 311 Mo. Avec Caddy, sshd (le tunnel) et le système, **le cœur unique est saturé** à partir d'environ 100 parcours en cours.
+
+Constats :
+
+- **Premier point de saturation : le processeur.** Les requêtes ordinaires passent de 25 ms (1 navigateur) à environ 1 s en médiane et 3 s au p95 : elles attendent leur tour, sans erreur. Le démarrage et la fin de navigation (3 à 8 s) sont les plus touchés : ce sont les requêtes qui écrivent le plus dans la base (4 connexions au plus).
+- **Mémoire** : 169 Mo sur 256 pour le serveur au plus fort de l'essai, PDF compris ; marge correcte, mais à surveiller si les PDF se multiplient.
+- **PDF** : médiane de 4,4 s, comme à 10 navigateurs (dalles déjà en mémoire, toutes les navigations au même endroit) ; le p95 monte à 12 s quand les photos se mêlent au calcul.
+- **Erreur de fond relevée** : une tâche de fond a voulu écrire un événement pour une navigation déjà supprimée avec son compte (`evenements_navigation_id_fkey`, 16:45:08) ; sans effet pour l'utilisateur, mais la tâche devrait ignorer une navigation disparue.
+- Pour dépasser 1 000 navigateurs, il faut lancer k6 depuis une autre machine dans le même réseau, ou plusieurs tunnels, et non un seul tunnel SSH.
 
 ## Estimation de la capacité
 

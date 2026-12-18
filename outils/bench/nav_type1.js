@@ -4,24 +4,46 @@
 // supprime son compte. Lancement (Docker) :
 //   docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=https://app.nautilink.org/nautilink/api grafana/k6 run nav_type1.js
 // VUS et ITERATIONS : nombre de navigateurs en parallèle et de parcours (1 et 1 par défaut).
+// Par vagues : VAGUES=12 PAR_VAGUE=10 INTERVALLE=10 lance 10 navigateurs toutes
+// les 10 s, 12 fois (120 parcours). PHOTOS=0 : parcours sans photo.
 import http from 'k6/http';
+import exec from 'k6/execution';
 import { check, fail } from 'k6';
 import { Trend } from 'k6/metrics';
 import crypto from 'k6/crypto';
 
 const CIBLE = __ENV.CIBLE || 'https://app.nautilink.org/nautilink/api';
 const API = `${CIBLE}/v1`;
-const PHOTOS = [open('photo1.jpg', 'b'), open('photo2.jpg', 'b'), open('photo3.jpg', 'b')];
+const AVEC_PHOTOS = __ENV.PHOTOS !== '0';
+const PHOTOS = AVEC_PHOTOS ? [open('photo1.jpg', 'b'), open('photo2.jpg', 'b'), open('photo3.jpg', 'b')] : [];
+
+function scenarios() {
+  const vagues = Number(__ENV.VAGUES || 0);
+  if (!vagues) {
+    return {
+      nav_type1: {
+        executor: 'shared-iterations',
+        vus: Number(__ENV.VUS || 1),
+        iterations: Number(__ENV.ITERATIONS || 1),
+        maxDuration: '30m',
+      },
+    };
+  }
+  const s = {};
+  for (let i = 0; i < vagues; i++) {
+    s[`vague_${String(i + 1).padStart(2, '0')}`] = {
+      executor: 'per-vu-iterations',
+      vus: Number(__ENV.PAR_VAGUE || 10),
+      iterations: 1,
+      startTime: `${i * Number(__ENV.INTERVALLE || 10)}s`,
+      maxDuration: '30m',
+    };
+  }
+  return s;
+}
 
 export const options = {
-  scenarios: {
-    nav_type1: {
-      executor: 'shared-iterations',
-      vus: Number(__ENV.VUS || 1),
-      iterations: Number(__ENV.ITERATIONS || 1),
-      maxDuration: '30m',
-    },
-  },
+  scenarios: scenarios(),
   summaryTrendStats: ['min', 'avg', 'med', 'p(95)', 'max'],
 };
 
@@ -40,6 +62,13 @@ function uuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
+// Numéro du parcours dans l'essai, toutes vagues confondues (0, 1, 2…).
+function numeroParcours() {
+  const m = /^vague_(\d+)$/.exec(exec.scenario.name);
+  const vague = m ? Number(m[1]) - 1 : 0;
+  return vague * Number(__ENV.PAR_VAGUE || 10) + exec.scenario.iterationInTest;
+}
+
 // XFF=1 : adresse d'origine propre à chaque navigateur (X-Forwarded-For),
 // seulement en appelant le conteneur du serveur directement, sans Caddy
 // (tunnel SSH) : la limite de 5 comptes par défaut par adresse IP et par jour
@@ -47,7 +76,10 @@ function uuid() {
 function appel(etape, methode, url, corps, params, attendus) {
   const p = Object.assign({ tags: { etape } }, params);
   if (__ENV.XFF) {
-    p.headers = Object.assign({}, p.headers, { 'X-Forwarded-For': `10.99.${__VU % 250}.${(__ITER % 250) + 1}` });
+    // Une adresse par parcours ; XFF_RESEAU (deuxième octet) sépare les essais.
+    const n = numeroParcours();
+    p.headers = Object.assign({}, p.headers,
+      { 'X-Forwarded-For': `10.${__ENV.XFF_RESEAU || 99}.${(n / 250 | 0) % 256}.${(n % 250) + 1}` });
   }
   const r = http.request(methode, url, corps, p);
   etapes[etape].add(r.timings.duration);
@@ -73,7 +105,7 @@ export default function () {
     JSON.stringify({ avertissementVersion: version, langue: 'fr' }), json(), [201]).json();
   const jeton = session.jetonAcces;
   const p = json(jeton);
-  appel('nom', 'PATCH', `${API}/compte`, JSON.stringify({ nom: `Banc NAV_TYPE1 ${__VU}-${__ITER}` }), p, [200]);
+  appel('nom', 'PATCH', `${API}/compte`, JSON.stringify({ nom: `Banc NAV_TYPE1 ${__ENV.XFF_RESEAU || ''}-${numeroParcours()}` }), p, [200]);
 
   // 2. Téléphone enregistré et associé au bateau « Mon bateau ».
   const appareilId = uuid();
@@ -98,7 +130,7 @@ export default function () {
       id: posId, type: 'position_automatique', heureAcquisition: pos(i).heureAcquisition, numeroOrdre: ordre++,
       position: pos(i), gpsDisponible: true, origine: 'android',
     }), p, [200, 201]);
-    if (i <= 3) {
+    if (AVEC_PHOTOS && i <= 3) {
       const evId = uuid();
       const photo = PHOTOS[i - 1];
       appel('photo_evenement', 'PUT', `${API}/navigations/${navId}/evenements/${evId}`, JSON.stringify({
