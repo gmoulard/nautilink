@@ -94,6 +94,8 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_APNS_CLE`, `NAUTILINK_APNS_CLE_ID`, `NAUTILINK_APNS_EQUIPE` | Clé `.p8` d'APNs, identifiant de la clé, « Team ID » (notifications push iPhone, RG-IOS-06) ; vides : pas de push iPhone | vides |
 | `NAUTILINK_APNS_SANDBOX` | `1` : applications d'essai (APNs « sandbox ») | vide |
 
+Sur la machine Oracle, les fichiers des clés (`.p8` d'Apple, compte de service Firebase) vont dans `secrets/` à côté de `compose.oracle.yaml`, monté en lecture seule sur `/run/secrets` ; noms et variables : commentaire du service `nautilink` de [`compose.oracle.yaml`](compose.oracle.yaml).
+
 ## Base de données
 
 Le schéma est créé puis mis à jour au démarrage ([`migrations.go`](migrations.go)) : migrations numérotées, appliquées une seule fois chacune (table `schema_migrations`), sous un verrou PostgreSQL ; une migration publiée n'est jamais modifiée, on en ajoute une à la fin, sans perte de données. Si la base n'est pas joignable au démarrage, le serveur réessaie toutes les 5 secondes ; le point de santé dit `"base":"erreur"` tant que le schéma n'est pas à jour.
