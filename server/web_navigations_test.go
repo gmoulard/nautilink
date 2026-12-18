@@ -250,3 +250,17 @@ func TestRenduReprendre(t *testing.T) {
 		t.Errorf("bouton « Reprendre » : %s", page)
 	}
 }
+
+// TestMillesChrono : distance du chronomètre sans décimale nulle (D-441).
+func TestMillesChrono(t *testing.T) {
+	for _, c := range []struct {
+		l       string
+		m       float64
+		attendu string
+	}{{"fr", 0, "0 mille"}, {"fr", 1852, "1 mille"}, {"fr", 1.5 * 1852, "1,5 mille"}, {"fr", 2 * 1852, "2 milles"},
+		{"fr", 12.34 * 1852, "12,3 milles"}, {"en", 0, "0 nautical miles"}, {"en", 1852, "1 nautical mile"}, {"de", 1852, "1 Seemeile"}} {
+		if x := millesChronoDans(c.l, c.m); x != c.attendu {
+			t.Errorf("%s %v : %q au lieu de %q", c.l, c.m, x, c.attendu)
+		}
+	}
+}

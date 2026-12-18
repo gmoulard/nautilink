@@ -2540,4 +2540,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountResubscribe => 'NautiLink-E-Mails wieder erhalten';
+
+  @override
+  String distanceNmOne(String distance) {
+    return '$distance Seemeile';
+  }
 }

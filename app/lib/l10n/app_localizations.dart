@@ -4419,6 +4419,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Recevoir de nouveau les e-mails de NautiLink'**
   String get accountResubscribe;
+
+  /// No description provided for @distanceNmOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'{distance} mille'**
+  String distanceNmOne(String distance);
 }
 
 class _AppLocalizationsDelegate

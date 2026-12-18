@@ -353,8 +353,10 @@
     var debutS = chrono ? parseInt(chrono.getAttribute("data-debut"), 10) : 0;
     if (debutS > 0) {
       var s = Math.max(0, Math.floor(Date.now() / 1000) - debutS);
+      // D-441 : sans zéros non significatifs (57 ; 4:05 ; 1:02:03).
+      var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
       document.getElementById("chrono-valeur").textContent =
-        deuxChiffres(Math.floor(s / 3600)) + ":" + deuxChiffres(Math.floor(s / 60) % 60) + ":" + deuxChiffres(s % 60);
+        h > 0 ? h + ":" + deuxChiffres(m) + ":" + deuxChiffres(sec) : m > 0 ? m + ":" + deuxChiffres(sec) : String(sec);
     }
     if (infos) {
       var dernier = parseInt(infos.getAttribute("data-dernier"), 10);

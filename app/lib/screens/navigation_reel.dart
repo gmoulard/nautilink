@@ -1571,9 +1571,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           depuisDebut: maintenant.difference(n.debut),
                           // RG-NAV-10, D-232, TODO-6.71 : distance
                           // parcourue après le temps écoulé.
-                          distance: l.distanceNm(
-                            fmtMilles(l, n.distanceParcourue),
-                          ),
+                          distance: fmtMillesChrono(l, n.distanceParcourue),
                           vent: texteDernierVent(l, n.dernierVent),
                         ),
                         if (refus == null &&
@@ -1929,7 +1927,7 @@ class Chronos extends StatelessWidget {
               spacing: 12,
               children: [
                 Text(
-                  fmtClock(depuisDebut),
+                  fmtChrono(depuisDebut),
                   key: const Key('since-start'),
                   style: const TextStyle(
                     fontFamily: kMonoFont,

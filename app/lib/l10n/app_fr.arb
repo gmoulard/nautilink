@@ -841,5 +841,7 @@
   "smsServerNoSubscription": "Non envoyé : réservé à l'abonnement",
   "smsServerNotSetUp": "Non envoyé : SMS du serveur non réglés",
   "accountUnsubscribed": "Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.",
-  "accountResubscribe": "Recevoir de nouveau les e-mails de NautiLink"
+  "accountResubscribe": "Recevoir de nouveau les e-mails de NautiLink",
+  "distanceNmOne": "{distance} mille",
+  "@distanceNmOne": {"placeholders": {"distance": {"type": "String"}}}
 }

@@ -171,6 +171,28 @@ String fmtClock(Duration d) {
   return '$h:$m:$s';
 }
 
+/// Chronomètre de l'écran de navigation sans zéros non significatifs
+/// (D-441) : « 57 », « 4:05 », « 1:02:03 ».
+String fmtChrono(Duration d) {
+  final h = d.inHours;
+  final m = d.inMinutes.remainder(60);
+  final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  if (h > 0) return '$h:${m.toString().padLeft(2, '0')}:$s';
+  if (m > 0) return '$m:$s';
+  return '${d.inSeconds.remainder(60)}';
+}
+
+/// Distance du chronomètre (D-441) : sans décimale nulle, singulier sous 2
+/// en français, pour 1 dans les autres langues.
+String fmtMillesChrono(AppLocalizations l, double metres) {
+  final v = (metres / 1852 * 10).round() / 10;
+  final n = v == v.truncateToDouble()
+      ? v.toStringAsFixed(0)
+      : fmtMilles(l, metres);
+  final fr = l.localeName.startsWith('fr');
+  return (fr ? v < 2 : v == 1) ? l.distanceNmOne(n) : l.distanceNm(n);
+}
+
 /// Date et heure, au format de la langue de l'interface.
 String fmtDate(AppLocalizations l, DateTime t) =>
     l.dateTime(DateFormat.yMMMd(l.localeName).format(t), fmtTime(t));

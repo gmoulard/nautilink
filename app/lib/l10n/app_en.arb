@@ -738,5 +738,6 @@
   "smsServerNoSubscription": "Not sent: subscription only",
   "smsServerNotSetUp": "Not sent: server text messages not set up",
   "accountUnsubscribed": "You have unsubscribed: NautiLink no longer sends e-mails to this address, except SOS alerts, address confirmation and forgotten password.",
-  "accountResubscribe": "Receive NautiLink e-mails again"
+  "accountResubscribe": "Receive NautiLink e-mails again",
+  "distanceNmOne": "{distance} nautical mile"
 }

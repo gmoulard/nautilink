@@ -317,7 +317,17 @@ func millesDans(l string, metres float64) string {
 // millesChronoDans : « 12,3 milles » (« 12.3 nautical miles »), toujours
 // avec une décimale, pour le chronomètre (RG-NAV-10, TODO-6.71).
 func millesChronoDans(l string, metres float64) string {
-	return decimalDans(l, metres/1852, 1) + " " + traduire(l, "milles")
+	// D-441 : sans décimale nulle (« 0 mille », « 2 milles », « 1,5 mille ») ;
+	// singulier sous 2 en français, pour 1 dans les autres langues.
+	v := math.Round(metres/1852*10) / 10
+	n := decimalDans(l, v, 1)
+	if v == math.Trunc(v) {
+		n = strconv.FormatFloat(v, 'f', 0, 64)
+	}
+	if (l == "fr" || !langueConnue(l)) && v < 2 || v == 1 {
+		return n + " " + enLangue(l, "mille", "nautical mile", "milla náutica", "miglio nautico", "Seemeile")
+	}
+	return n + " " + traduire(l, "milles")
 }
 
 // frequenceSecondesDans : 30 → « 30 secondes », 120 → « 2 minutes »

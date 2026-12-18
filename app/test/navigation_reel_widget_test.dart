@@ -282,7 +282,9 @@ void main() {
       // D-232 : distance parcourue et « Prévision AROME » (RG-NAV-10, RG-NAV-37).
       expect(
         find.byWidgetPredicate(
-          (w) => w is Text && RegExp(r'^\d+,\d milles$').hasMatch(w.data ?? ''),
+          (w) =>
+              w is Text &&
+              RegExp(r'^\d+(,\d)? milles?$').hasMatch(w.data ?? ''),
         ),
         findsOneWidget,
       );
