@@ -548,8 +548,10 @@ class SmsNavigation {
   }) async {
     if (!disponible) return (IssueSms.aucun, 0);
     final d = amisSos(navigation);
-    if (d.isEmpty) return (IssueSms.sansDestinataire, 0);
+    // Copie au navigateur toujours, même sans ami qui a un numéro
+    // (RG-SMS-08, D-303, D-411).
     final tous = [...d, ?_copie];
+    if (tous.isEmpty) return (IssueSms.sansDestinataire, 0);
     if (await canal.autorise()) {
       await envois.envoyer(
         'sos:$alerteId',

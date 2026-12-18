@@ -32,6 +32,9 @@ class FauxServeurNautiLink {
   /// Vrai : `GET /v1/contacts` ne rend aucun ami (D-359).
   bool sansAmi = false;
 
+  /// Dernier dépôt créé par [depot].
+  DepotReel? dernierDepot;
+
   /// Types de SMS réglés dans le compte (RG-SMS-02).
   Map<String, bool> smsParType = {'debut': true};
 
@@ -1082,7 +1085,7 @@ class FauxServeurNautiLink {
       session: session,
       client: client,
     );
-    return DepotReel(
+    return dernierDepot = DepotReel(
       api: api,
       session: session,
       base: base,
