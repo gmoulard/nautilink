@@ -2203,47 +2203,6 @@ abstract class AppLocalizations {
   /// **'NautiLink {boat} — {kind} à {time}.'**
   String smsHeader(String boat, String kind, String time);
 
-  /// SMS météo du début (RG-SMS-10, D-198).
-  ///
-  /// In fr, this message translates to:
-  /// **'NautiLink {boat} — météo au départ à {time} : {weather} ({source}).'**
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  );
-
-  /// No description provided for @smsWeatherWind.
-  ///
-  /// In fr, this message translates to:
-  /// **'vent {direction} {speed} nœuds'**
-  String smsWeatherWind(String direction, String speed);
-
-  /// No description provided for @smsWeatherWindNoDirection.
-  ///
-  /// In fr, this message translates to:
-  /// **'vent {speed} nœuds'**
-  String smsWeatherWindNoDirection(String speed);
-
-  /// No description provided for @smsWeatherSea.
-  ///
-  /// In fr, this message translates to:
-  /// **'mer {state}'**
-  String smsWeatherSea(String state);
-
-  /// No description provided for @smsWeatherPressure.
-  ///
-  /// In fr, this message translates to:
-  /// **'pression {pressure} hPa'**
-  String smsWeatherPressure(String pressure);
-
-  /// No description provided for @smsWeatherModel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Météo-France, modèle {model}'**
-  String smsWeatherModel(String model);
-
   /// No description provided for @smsKindStart.
   ///
   /// In fr, this message translates to:

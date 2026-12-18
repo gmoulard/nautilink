@@ -457,15 +457,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
               recu: etat.recu,
             )
           : null;
-      // SMS météo du début, aux mêmes destinataires, dès que la météo du
-      // départ est relevée (RG-SMS-10).
-      if (depot.canalSms.disponible) {
-        await depot.smsMeteo.attendre(
-          n,
-          depot.sms.destinataires(n, 'debut', depot.parametres),
-        );
-        unawaited(depot.smsMeteo.verifier());
-      }
+      // Plus de SMS météo : la météo du départ part par l'e-mail du
+      // serveur (RG-SMS-10, RG-NOT-07, D-411).
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute(

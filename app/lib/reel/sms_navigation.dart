@@ -466,66 +466,6 @@ class SmsNavigation {
     }
   }
 
-  /// Texte du SMS météo du début (RG-SMS-10, D-198) : « NautiLink Alizé —
-  /// météo au départ à 14:32 (13:32 UTC) : vent du sud-ouest 12 nœuds, mer
-  /// peu agitée, pression 1015 hPa (Météo-France, modèle AROME). »,
-  /// heure du relevé (`releveeLe`) selon RG-PRM-07 ; une donnée absente est
-  /// omise ; `null` sans météo (« Météo indisponible », RG-NAV-38).
-  String? texteMeteo(
-    String bateauNom,
-    Map<String, Object?> m, {
-    Duration? decalage,
-  }) {
-    if (!avecMeteo(m)) return null;
-    final l = _l;
-    final langue = l.localeName.split(RegExp('[_-]')).first;
-    final releve = DateTime.tryParse('${m['releveeLe']}');
-    final vent = m['ventVitesseNoeuds'] as num?;
-    final direction = m['ventDirectionDegres'] as num?;
-    final mer = m['etatMer'] as String?;
-    final pression = m['pressionHpa'] as num?;
-    final modele = m['modele'] as String?;
-    final parties = [
-      if (vent != null)
-        direction == null
-            ? l.smsWeatherWindNoDirection(vent.round().toString())
-            : l.smsWeatherWind(
-                directionVent(direction.round(), langue: langue),
-                vent.round().toString(),
-              ),
-      if (mer != null && mer.isNotEmpty)
-        l.smsWeatherSea(etatMerTraduit(mer, langue)),
-      if (pression != null) l.smsWeatherPressure(pression.round().toString()),
-    ];
-    return l.smsWeatherStart(
-      bateauNom,
-      releve == null ? '—' : heureEnvoyee(l, releve, decalage: decalage),
-      parties.join(', '),
-      modele == null || modele.isEmpty
-          ? 'Météo-France'
-          : l.smsWeatherModel(modele),
-    );
-  }
-
-  /// SMS météo du début (RG-SMS-10) aux destinataires du SMS de début,
-  /// envoyé automatiquement avec la permission d'envoi de SMS (RG-SMS-03),
-  /// avec ses nouvelles tentatives (RG-SMS-07) ; sans la permission, rien,
-  /// comme les positions automatiques (D-91) ; sans météo, rien.
-  Future<IssueSms> meteoDebut(
-    String navigationId,
-    String bateauNom,
-    List<DestinataireSms> dests,
-    Map<String, Object?> meteo,
-  ) async {
-    if (!disponible || !canal.propose('meteo')) return IssueSms.aucun;
-    final t = texteMeteo(bateauNom, meteo);
-    if (t == null) return IssueSms.desactive;
-    if (dests.isEmpty) return IssueSms.sansDestinataire;
-    if (!await canal.autorise()) return IssueSms.sansPermission;
-    await envois.envoyer('meteo:$navigationId', dests, [t]);
-    return IssueSms.automatique;
-  }
-
   /// Invitation par SMS (RG-PAR-11) : envoyée automatiquement à l'invité et
   /// en copie au navigateur avec la permission d'envoi de SMS (D-158) ; sinon
   /// préremplie. Rend l'issue et le nombre de destinataires.

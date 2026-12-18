@@ -1251,41 +1251,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  ) {
-    return 'NautiLink $boat — meteo alla partenza alle $time: $weather ($source).';
-  }
-
-  @override
-  String smsWeatherWind(String direction, String speed) {
-    return 'vento $direction $speed nodi';
-  }
-
-  @override
-  String smsWeatherWindNoDirection(String speed) {
-    return 'vento $speed nodi';
-  }
-
-  @override
-  String smsWeatherSea(String state) {
-    return 'mare $state';
-  }
-
-  @override
-  String smsWeatherPressure(String pressure) {
-    return 'pressione $pressure hPa';
-  }
-
-  @override
-  String smsWeatherModel(String model) {
-    return 'Météo-France, modello $model';
-  }
-
-  @override
   String get smsKindStart => 'inizio della navigazione';
 
   @override
