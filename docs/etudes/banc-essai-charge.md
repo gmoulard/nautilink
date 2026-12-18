@@ -237,6 +237,36 @@ Constats :
 - **Nettoyage** : les parcours interrompus n'ont pas supprimé leur compte ; 11 410 comptes d'essai (10 915 « Banc NAV_TYPE1 111-… » et 495 sans nom, créés pendant l'essai) et leurs 8 246 navigations ont été supprimés de la base après l'essai.
 - **À retenir** : avant de chercher plus de débit, relever la limite de mémoire du conteneur (256 Mo) et passer la machine à plusieurs cœurs ; un serveur arrêté faute de mémoire coupe aussi les vrais navigateurs en cours.
 
+## Pistes d'optimisation pour résister à une forte montée en charge
+
+Propositions **non décidées** (à trancher par une décision `D-nn`), tirées de l'essai à débit constant ci-dessus et du code du serveur 0.2.158. But : sous une charge trop forte, **les utilisateurs attendent ou sont priés de réessayer, le serveur ne tombe pas**. Aujourd'hui, rien ne limite le travail accepté : `server/main.go` crée le serveur HTTP avec le seul `ReadHeaderTimeout`, chaque requête reçue est traitée tout de suite, et la mémoire grimpe jusqu'à l'arrêt du conteneur par le noyau (256 Mo, `mem_limit` de `server/compose.oracle.yaml`).
+
+### 1. Faire attendre au lieu de planter (serveur)
+
+- **File d'attente à l'entrée** : intergiciel qui borne le nombre de requêtes traitées en même temps (par exemple 32 sur un cœur), fait attendre les suivantes dans une file bornée (par exemple 500 places, 20 s au plus), puis répond `503 Service Unavailable` avec `Retry-After` (par exemple 30 s) quand la file est pleine ou l'attente trop longue. La mémoire reste bornée et chaque refus est rapide et propre, au lieu d'un arrêt qui coupe tout le monde.
+- **Priorités** : une file par classe, servie dans cet ordre : 1) SOS, alertes et positions (`/v1/alertes-sos`, événements d'une navigation en cours), cœur de la sécurité, jamais refusés tant qu'il reste de la place ; 2) démarrage et fin de navigation ; 3) consultation (pages de l'Application web, log de nav) ; 4) travaux lourds et différables : PDF, exports, création de compte par défaut. Les dernières classes sont refusées les premières (`503`), les premières gardent une réserve de places.
+- **PDF et exports à part** : 2 PDF au plus en même temps (sémaphore dans `server/web_pdf.go`, comme les `jetons` des dalles dans `server/dalles.go`) ; le PDF d'une navigation terminée gardé une fois produit (il ne change plus), ce qui évite de recomposer la carte (image `RGBA` de la toile, photos de 1 Mo chargées en mémoire) à chaque demande.
+- **Limite de mémoire connue du Go** : `GOMEMLIMIT` à environ 80 % de `mem_limit` (par exemple 200 MiB pour 256 Mo) : le ramasse-miettes travaille plus avant d'atteindre la limite du conteneur au lieu de la dépasser ; à combiner avec la file d'attente, qui borne la mémoire en cours d'usage.
+- **Délais du serveur HTTP** : `ReadTimeout`, `WriteTimeout` (plus long pour les routes de fichiers et de PDF), `IdleTimeout`, `MaxHeaderBytes`, et un nombre maximal de connexions ouvertes (`netutil.LimitListener`) : une connexion lente ou abandonnée ne garde pas de mémoire indéfiniment.
+- **Base de données** : fixer `pool_max_conns` (aujourd'hui 4, défaut de `pgxpool` sur un cœur) et un délai d'obtention d'une connexion (contexte de quelques secondes) : quand la base est saturée, la requête échoue vite en `503` au lieu d'attendre 60 s.
+- **Tâches de fond** : ralentir les tâches non urgentes de `server/taches.go` (météo, vent des positions, purges, comptage) quand la file d'attente est chargée ; corriger au passage l'écriture d'un événement pour une navigation supprimée (`evenements_navigation_id_fkey`).
+- **Caddy** : limite de débit par adresse IP (module `rate_limit`) et nombre maximal de requêtes vers le serveur, en premier rempart ; Caddy répond lui-même `503` quand le serveur est indisponible.
+
+### 2. Applications : attendre et réessayer
+
+- **Respect de `503` et `429` avec `Retry-After`** sur Android, iPhone et l'Application web : nouvel essai après le délai indiqué, puis attente croissante avec une part de hasard (par exemple 5 s, 15 s, 45 s, au plus 5 minutes), pour que des milliers d'appareils ne reviennent pas tous à la même seconde.
+- **File d'envoi** : positions, notes, photos et fin de navigation déjà gardées sur le téléphone et envoyées plus tard (synchronisation) ; le refus temporaire du serveur doit les laisser dans la file, pas les perdre ni afficher une erreur bloquante.
+- **Message à l'utilisateur** : « Serveur très chargé, nouvel essai dans 30 s » au lieu d'une erreur, pour les actions faites à la main (PDF, export, création du compte) ; le SOS garde ses autres voies (SMS du téléphone, même sans Internet, [RG-SOS-04](../02-regles-metier.md#rg-sos-04), [RG-SOS-05](../02-regles-metier.md#rg-sos-05)) si le serveur ne répond pas.
+
+### 3. Machine
+
+- Passer la machine Oracle à 4 cœurs et 24 Go (offre gratuite) et relever `mem_limit` du serveur (par exemple 1 Go) : à 1 cœur, Caddy, sshd, PostgreSQL et le serveur se partagent le même processeur.
+- Avec plusieurs cœurs, plusieurs copies du serveur derrière Caddy deviennent possibles (le verrou consultatif de `server/migrations.go` protège déjà les migrations).
+
+### 4. Mesurer l'effet
+
+Rejouer l'essai à débit constant (`DEBIT=100 PERIODE=2s DUREE=400s`) après chaque changement : critères proposés, aucun arrêt du conteneur (`docker inspect`, `RestartCount` inchangé), mémoire sous `mem_limit`, refus en `503` plutôt qu'en `EOF`, positions et SOS acceptés pendant que les PDF sont refusés.
+
 ## Estimation de la capacité
 
 Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs), à confirmer par des essais à plus de navigateurs.
