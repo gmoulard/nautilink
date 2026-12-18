@@ -104,6 +104,7 @@ type donneesPage struct {
 	DemanderAvertissement  bool
 	ConnexionGoogle        bool              // « Continuer avec Google » sur les écrans d'accès (TODO-6.22)
 	ConnexionApple         bool              // « Continuer avec Apple »
+	CleWebPush             string            // clé publique VAPID : notifications du navigateur Internet proposées (TODO-6.81)
 	Annonces               []annonceJSON     // bandeau du tableau de bord (RG-ADM-06)
 	Rubrique               string            // entrée du menu de la page ouverte, en bleu foncé (D-178)
 	F                      map[string]string // valeurs saisies, renvoyées après une erreur
@@ -164,6 +165,9 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueDePage(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
+		if a.push != nil && a.push.vapid != nil {
+			d.CleWebPush = a.push.vapid.publique
+		}
 		d.ConnexionGoogle, d.ConnexionApple = a.fournisseursWeb["google"] != nil, a.fournisseursWeb["apple"] != nil
 		if !a.b.prete() && (connecte || r.Method != http.MethodGet) {
 			w.WriteHeader(http.StatusServiceUnavailable)
@@ -216,6 +220,14 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				if v, err := a.versionFond(r.Context(), s.utilisateur); err == nil {
 					d.FondPerso = v != versionFondNulle
 				}
+			}
+		}
+		if s == nil && r.Method == http.MethodGet && a.b.prete() {
+			// Compte par défaut gardé de côté, l'autre compte quitté (session
+			// perdue) : repris sans écran de connexion (RG-CPT-23, D-412).
+			if jeton := a.reprendreGarde(r.Context(), w, r); jeton != "" {
+				http.Redirect(w, r, r.URL.RequestURI(), http.StatusSeeOther)
+				return
 			}
 		}
 		if connecte && s == nil {
@@ -288,6 +300,14 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		if s != nil {
 			// Connecté : tableau de bord (TODO-6.1, web_navigations.go).
 			return a.pageTableau(w, r, s, d)
+		}
+		// Première ouverture hors session : compte par défaut créé d'office,
+		// une fois l'avertissement accepté et le défi anti-robot passé
+		// (RG-CPT-18, D-412) ; après « Supprimer mon compte » ou un lien de
+		// confirmation, la page « Se connecter ».
+		if ok := r.URL.Query().Get("ok"); ok != "verifie" && ok != "compte_supprime" && a.b.prete() {
+			http.Redirect(w, r, c+"/sans-compte", http.StatusSeeOther)
+			return nil
 		}
 		// Hors session, l'accueil est la page « Se connecter », avec la
 		// présentation, « Démarrer navigation » et « SOS - Mayday » (D-306).
@@ -371,8 +391,9 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		if err == nil {
 			var jeton string
 			if jeton, _, err = a.ouvrirSession(r.Context(), id, "web", rester); err == nil {
+				suite := a.apresConnexion(r.Context(), w, r, id, a.retourSur(d.Retour)) // RG-CPT-23, D-412
 				a.poserCookie(w, jeton, rester)
-				http.Redirect(w, r, a.retourSur(d.Retour), http.StatusSeeOther)
+				http.Redirect(w, r, suite, http.StatusSeeOther)
 				return nil
 			}
 		}
@@ -390,6 +411,11 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 			if _, err := a.b.pool.Exec(r.Context(), "DELETE FROM sessions WHERE id = $1", s.id); err != nil {
 				return err
 			}
+		}
+		// Compte par défaut gardé de côté : repris (RG-CPT-23, D-412).
+		if a.reprendreGarde(r.Context(), w, r) != "" {
+			http.Redirect(w, r, c+"/?ok=deconnecte", http.StatusSeeOther)
+			return nil
 		}
 		a.effacerCookie(w)
 		http.Redirect(w, r, c+"/?ok=deconnecte", http.StatusSeeOther)

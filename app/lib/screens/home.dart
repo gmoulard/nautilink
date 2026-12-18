@@ -230,9 +230,8 @@ class HomeScreen extends StatelessWidget {
         if (v == 'connexion') {
           // Connexion à un compte existant, puis fusion ou mise de côté du
           // compte sans mot de passe (RG-CPT-22, RG-CPT-23, D-293).
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ConnexionScreen()),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ConnexionScreen()));
           return;
         }
         final page = switch (v) {
@@ -620,10 +619,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                               exporterAu: (ctx, f) => exporter(
                                 ctx,
                                 depot,
-                                cheminExportLog(
-                                  navigations.first.bateauId!,
-                                  f,
-                                ),
+                                cheminExportLog(navigations.first.bateauId!, f),
                                 f,
                               ),
                             ),
@@ -654,8 +650,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
                 children: [
                   PolaireVitesses(
                     depot: depot,
-                    chemin:
-                        '/v1/bateaux/${navigations.first.bateauId}/polaire',
+                    chemin: '/v1/bateaux/${navigations.first.bateauId}/polaire',
                   ),
                 ],
               ),
@@ -705,6 +700,9 @@ String voyagePageUrl(String id) => '$kWebUrl/navigations/$id';
 /// Carte publique « Couverture réseau » de l'Application web : couverture
 /// de l'Arcep par opérateur et trous de réseau vécus (RG-NAV-64, D-408).
 const carteCouvertureUrl = '$kWebUrl/couverture';
+
+/// Forum de l'Application web (RG-WEB-17, D-413).
+const forumUrl = '$kWebUrl/forum';
 
 Future<void> openStart(BuildContext context) async {
   final state = AppScope.of(context);

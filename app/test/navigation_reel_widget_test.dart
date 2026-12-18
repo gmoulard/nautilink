@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/data.dart' show fmtTime;
-import 'package:nautilink/depot/depot.dart' show heureRfc3339;
+import 'package:nautilink/depot/depot.dart'
+    show CauseSansPosition, heureRfc3339;
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
@@ -59,6 +60,14 @@ void main() {
     if (find.text('Envoi de SMS').evaluate().isNotEmpty) {
       await toucher(tester, 'Plus tard');
     }
+  }
+
+  /// Le serveur dit que ce téléphone a déjà rejoint la navigation n1.
+  Future<void> rejointeParCeTelephone(WidgetTester tester) async {
+    final id = await tester.runAsync(
+      () async => (await StockageSession.ouvrir()).appareilId(),
+    );
+    serveur.telephonesRejointsN1 = [id!];
   }
 
   Future<void> connecter(
@@ -204,6 +213,15 @@ void main() {
       expect(find.byKey(const Key('home-memo')), findsOneWidget);
       await reveal(tester, find.byKey(const Key('footer-memo')));
       expect(find.byKey(const Key('footer-memo')), findsOneWidget);
+      // RG-WEB-24 : ligne du Web.
+      for (final k in [
+        'footer-site',
+        'footer-beta',
+        'footer-privacy',
+        'footer-version',
+      ]) {
+        expect(find.byKey(Key(k)), findsOneWidget);
+      }
       // Nom du navigateur dans le pied de page (D-287).
       expect(find.text('Navigateur : Marin'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
@@ -634,6 +652,66 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Position sans GPS : envoi sans position, cause dite (RG-AND-03, RG-IOS-11)',
+    (tester) async {
+      await naviguer(tester);
+      gps.position = null;
+      await toucher(tester, 'Position');
+      await attendre(tester);
+      // La carte est proposée, avec la cause (RG-WEB-05, D-414) ; retour
+      // sans choisir : envoi sans position.
+      expect(find.byKey(const Key('position-map')), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Position non envoyée : localisation refusée pour NautiLink.',
+        ),
+        findsOneWidget,
+      );
+      Navigator.of(tester.element(find.byKey(const Key('position-map')))).pop();
+      await attendre(tester);
+      expect(
+        find.text(
+          'Position non envoyée : localisation refusée pour NautiLink.',
+        ),
+        findsOneWidget,
+      );
+      await toucher(tester, 'OK');
+      gps.cause = CauseSansPosition.delai;
+      await toucher(tester, 'Position');
+      await attendre(tester);
+      Navigator.of(tester.element(find.byKey(const Key('position-map')))).pop();
+      await attendre(tester);
+      expect(
+        find.text(
+          'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Position choisie sur la carte quand le GPS n\'en donne pas (RG-WEB-05, D-414)',
+    (tester) async {
+      await naviguer(tester);
+      gps.position = null;
+      await toucher(tester, 'Position');
+      await attendre(tester);
+      await tester.tap(find.byKey(const Key('position-map')));
+      await attendre(tester);
+      await tester.tap(find.byKey(const Key('position-map-validate')));
+      await attendre(tester);
+      final e = serveur.elements.lastWhere(
+        (e) =>
+            e.$1 == 'evenement' && (e.$3 as Map)['type'] == 'position_manuelle',
+      );
+      final pos = (e.$3 as Map)['position'] as Map;
+      expect(pos['choisieSurCarte'], isTrue);
+      expect((e.$3 as Map).containsKey('gpsDisponible'), isFalse);
+    },
+  );
+
   testWidgets('Vocal : micro refusé, message', (tester) async {
     await naviguer(tester);
     medias.micro = false;
@@ -659,10 +737,14 @@ void main() {
       await toucher(tester, 'Confirmer le SOS');
       await attendre(tester);
       expect(find.byKey(const Key('sos-distress')), findsOneWidget);
+      // RG-SOS-23 : dernière position connue sans attendre le GPS, puis
+      // « Position du SOS ».
+      expect(find.textContaining('Dernière position connue'), findsOneWidget);
       expect(
-        find.textContaining('Position 47.38000, -2.95000'),
+        find.textContaining('Position du SOS envoyée : 47.38000, -2.95000'),
         findsOneWidget,
       );
+      expect(serveur.positionsSos.length, 1);
       expect(
         find.text(
           'SMS SOS prérempli ouvert dans l\'application SMS : appuyez sur « Envoyer ».',
@@ -685,6 +767,9 @@ void main() {
       // SOS depuis l'accueil, sans navigation : chef de bord inconnu.
       expect(texte, isNot(contains('Chef de bord')));
       expect(texte, contains('https://maps.google.com/?q=47.38000,-2.95000'));
+      // RG-SMS-09 : SOS hors navigation, lien de la dernière navigation du
+      // bateau dans le second SMS.
+      expect(texte, contains('Suivre la navigation : '));
       final alerte = serveur.alertesRecues.values.single as Map;
       expect(alerte['bateauId'], 'b1');
       expect(alerte['problemeRencontre'], 'Avarie moteur');
@@ -879,36 +964,31 @@ void main() {
       serveur.navigationEnCours = true;
       await connecter(tester);
       await toucher(tester, 'Reprendre la dernière navigation');
-      // D-184 : navigation inconnue du téléphone : l'application demande.
-      expect(
-        find.text(
-          'Une navigation est en cours sur Alizé. Envoyer les positions '
-          'automatiques depuis ce téléphone ?',
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('join-yes')));
+      // D-414 : navigation inconnue du téléphone : reprise sans question.
       await attendre(tester);
+      expect(find.byKey(const Key('join-question')), findsNothing);
       expect(find.byKey(const Key('voyage-name')), findsOneWidget);
       expect(find.text('Alizé — Houat'), findsOneWidget);
       expect(find.text('Position'), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsOneWidget);
       expect(serveur.elements.where((e) => e.$1 == 'rejoindre'), isEmpty);
+      // Positions automatiques d'office (RG-NAV-33).
+      expect(find.byKey(const Key('next-auto-position')), findsOneWidget);
     },
   );
 
   testWidgets(
-    'rejoindre depuis un autre téléphone du compte : ajouts sans positions automatiques ni fin (D-177, D-184, RG-NAV-39)',
+    'navigation déjà rejointe par ce téléphone : ajouts et positions automatiques, sans la fin (D-414, RG-NAV-39)',
     (tester) async {
       serveur.navigationEnCours = true;
       await connecter(tester);
+      await rejointeParCeTelephone(tester);
       await toucher(tester, 'Reprendre la dernière navigation');
-      await tester.tap(find.byKey(const Key('join-no')));
       await attendre(tester);
       expect(find.text('Alizé — Houat'), findsOneWidget);
       expect(find.byKey(const Key('joined-info')), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsNothing);
-      expect(find.byKey(const Key('next-auto-position')), findsNothing);
+      expect(find.byKey(const Key('next-auto-position')), findsOneWidget);
       final rejoindre = serveur.elements.firstWhere((e) => e.$1 == 'rejoindre');
       expect(rejoindre.$2, 'n1');
       expect((rejoindre.$3 as Map)['appareilId'], isNotEmpty);
@@ -935,12 +1015,12 @@ void main() {
   );
 
   testWidgets(
-    'iPhone : rejoindre une navigation d\'un autre téléphone du compte, sans SMS (D-177, D-184, RG-IOS-02)',
+    'iPhone : navigation d\'un autre téléphone déjà rejointe, sans SMS (D-414, RG-IOS-02)',
     (tester) async {
       serveur.navigationEnCours = true;
       await connecter(tester, plateforme: 'ios');
+      await rejointeParCeTelephone(tester);
       await toucher(tester, 'Reprendre la dernière navigation');
-      await tester.tap(find.byKey(const Key('join-no')));
       await attendre(tester);
       expect(find.byKey(const Key('joined-info')), findsOneWidget);
       expect(find.text('Terminer la navigation'), findsNothing);
@@ -1261,24 +1341,20 @@ void main() {
       sms.autorisee = true;
       serveur.smsParType = {'debut': true, 'positionsManuelles': true};
       await naviguer(tester);
-      // SMS de début parti tout seul, sans application SMS, puis le SMS
-      // météo dès la météo du départ lue sur le serveur (RG-SMS-10).
+      // SMS de début parti tout seul, sans application SMS ; plus de SMS
+      // météo (RG-SMS-10, D-411).
       expect(sms.preremplis, isEmpty);
-      expect(sms.envoyes.length, 2);
+      expect(sms.envoyes.length, 1);
       expect(sms.envoyes.first.$3, contains('début de navigation'));
-      expect(
-        sms.envoyes[1].$3,
-        allOf(
-          startsWith('NautiLink Alizé — météo au départ à '),
-          contains("vent d'ouest 12 nœuds, mer peu agitée (Météo-France)"),
-        ),
-      );
       await toucher(tester, 'Position');
       expect(
         find.text('SMS : envoyé automatiquement à 1 destinataire'),
         findsOneWidget,
       );
-      expect(sms.envoyes.length, 3);
+      expect(sms.envoyes.length, 2);
+      expect(sms.envoyes.any((e) => e.$3.contains('météo')), isFalse);
+      // RG-SMS-09 : lien vers la navigation dans le SMS de position.
+      expect(sms.envoyes[1].$3, contains('Suivre la navigation : '));
       expect(sms.preremplis, isEmpty);
     },
   );

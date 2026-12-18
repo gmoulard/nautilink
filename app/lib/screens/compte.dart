@@ -7,11 +7,14 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
-import '../reel/identites.dart';
+import '../reel/exports.dart'
+    show exporter, cheminExportDonnees, cheminExportTraces;
 import '../reel/sms_navigation.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'bateaux.dart';
+import 'corbeille.dart';
+import 'home.dart' show forumUrl;
 import 'compte_par_defaut.dart';
 import 'meteo.dart';
 import 'mon_compte.dart';
@@ -930,12 +933,80 @@ class SettingsScreen extends StatelessWidget {
             bloc([
               titre(l.menuAccount, 'settings-account'),
               RubriqueCompte(depot: reel),
+              // RG-DON-02 : « Mes données », proposées au partage du
+              // téléphone, comme sur l'Application web.
+              const SizedBox(height: 12),
+              titre(l.myDataTitle, 'settings-my-data'),
+              Builder(
+                builder: (ctx) => TextButton.icon(
+                  key: const Key('export-my-data'),
+                  icon: const Icon(Icons.download_outlined),
+                  label: Text(l.myDataExportJson),
+                  onPressed: () =>
+                      exporter(ctx, reel, cheminExportDonnees, 'json'),
+                ),
+              ),
+              Builder(
+                builder: (ctx) => TextButton.icon(
+                  key: const Key('export-my-tracks'),
+                  icon: const Icon(Icons.route_outlined),
+                  label: Text(l.myDataExportGpx),
+                  onPressed: () =>
+                      exporter(ctx, reel, cheminExportTraces, 'gpx'),
+                ),
+              ),
             ]),
           if (reel != null)
             bloc([
               titre(l.settingsBoats, 'settings-boats'),
               RubriqueBateaux(depot: reel),
             ]),
+          // Ordre du 2026-12-18 (D-416) : Mon compte, Bateaux, Corbeille,
+          // Forum, Notez NautiLink, puis le reste.
+          if (reel != null)
+            Card(
+              margin: const EdgeInsets.only(bottom: 16),
+              child: ListTile(
+                key: const Key('settings-trash'),
+                leading: const Icon(Icons.delete_outline),
+                title: Text(l.trashTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CorbeilleScreen(depot: reel),
+                  ),
+                ),
+              ),
+            ),
+          // RG-WEB-17, D-413 : « Forum » et « Notez NautiLink » ouvrent le
+          // forum de l'Application web dans le navigateur Internet.
+          Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              children: [
+                ListTile(
+                  key: const Key('settings-forum'),
+                  leading: const Icon(Icons.forum_outlined),
+                  title: Text(l.forumMenu),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse(forumUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ListTile(
+                  key: const Key('settings-rate'),
+                  leading: const Icon(Icons.star_outline),
+                  title: Text(l.rateMenu),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse('$forumUrl#note'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
+            ),
+          ),
           bloc(navigationSms),
           if (reel != null) ...[
             // RG-NAV-45, D-346 : site ouvert par « Météo ».
@@ -947,9 +1018,9 @@ class SettingsScreen extends StatelessWidget {
                 title: Text(l.weatherButton),
                 subtitle: Text(l.weatherSettingHint),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MeteoScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const MeteoScreen())),
               ),
             ),
             // RG-NAV-47, D-368 : unité de « Vitesse & cap ».
@@ -1316,8 +1387,6 @@ class AssistanceScreen extends StatelessWidget {
   }
 }
 
-const _identites = Identites();
-
 /// « Supprimer mon compte » (RG-CPT-14, D-195) : ce qui est supprimé,
 /// abonnement perdu, case à cocher, puis mot de passe ou, pour un compte sans
 /// mot de passe, nouvelle connexion par Google ou par Apple. Supprimé : retour
@@ -1341,7 +1410,7 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
     super.dispose();
   }
 
-  Future<void> _supprimer(DepotReel depot, {String? fournisseur}) async {
+  Future<void> _supprimer(DepotReel depot, {bool avecMdp = false}) async {
     final l = AppLocalizations.of(context);
     final messager = ScaffoldMessenger.of(context);
     final navigateur = Navigator.of(context);
@@ -1350,24 +1419,12 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
       _erreur = null;
     });
     try {
-      String? jeton;
-      if (fournisseur != null) {
-        jeton = fournisseur == 'google'
-            ? await _identites.jetonGoogle()
-            : await _identites.jetonApple();
-        if (jeton == null) return; // abandon
-      }
-      // RG-CPT-25 : un compte par défaut se supprime sans mot de passe.
-      final parDefaut = depot.profil?.parDefaut ?? false;
-      await depot.supprimerCompte(
-        motDePasse: fournisseur == null && !parDefaut ? _mdp.text : null,
-        fournisseur: fournisseur,
-        jetonIdentite: jeton,
-      );
+      // Mot de passe seulement pour un compte qui en a un ; Google, Apple
+      // et compte par défaut : simple confirmation (RG-CPT-14, D-412).
+      await depot.supprimerCompte(motDePasse: avecMdp ? _mdp.text : null);
       navigateur.popUntil((r) => r.isFirst);
       messager.showSnackBar(SnackBar(content: Text(l.deleteAccountDone)));
     } catch (e) {
-      signalerEchecFournisseur(depot, e);
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
       if (mounted) setState(() => _occupe = false);
@@ -1428,33 +1485,19 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
               key: const Key('delete-account-button'),
               style: style,
               onPressed: pret && _mdp.text.isNotEmpty
-                  ? () => _supprimer(depot)
+                  ? () => _supprimer(depot, avecMdp: true)
                   : null,
               child: Text(l.deleteAccount),
             ),
           ] else ...[
             Text(l.deleteAccountNoPassword),
             const SizedBox(height: 16),
-            if (_identites.google)
-              FilledButton(
-                key: const Key('delete-account-google'),
-                style: style,
-                onPressed: pret
-                    ? () => _supprimer(depot, fournisseur: 'google')
-                    : null,
-                child: Text(l.deleteAccountGoogle),
-              ),
-            if (_identites.apple) ...[
-              const SizedBox(height: 8),
-              FilledButton(
-                key: const Key('delete-account-apple'),
-                style: style,
-                onPressed: pret
-                    ? () => _supprimer(depot, fournisseur: 'apple')
-                    : null,
-                child: Text(l.deleteAccountApple),
-              ),
-            ],
+            FilledButton(
+              key: const Key('delete-account-button'),
+              style: style,
+              onPressed: pret ? () => _supprimer(depot) : null,
+              child: Text(l.deleteAccount),
+            ),
           ],
           if (_erreur != null) ...[
             const SizedBox(height: 12),

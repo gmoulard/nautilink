@@ -33,7 +33,8 @@
 <p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et, avec l'abonnement, par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>
 <ul class="personnes alertees">
 {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
-  <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}} {{if .Sos}}data-sos{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
+  <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}} {{if .Sos}}data-sos{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label>
+  {{if .AvecTelephone}}<input type="hidden" name="avecTelephone" value="{{.ID}}"><label class="case"><input type="checkbox" name="sms" value="{{.ID}}" {{if .Sms}}checked{{end}}><span>{{t "SMS"}}</span></label>{{end}}</li>
 {{end}}</ul>
 {{else}}<p class="erreur" id="sans-ami">{{t "Aucun ami dans votre liste : personne ne recevra votre alerte SOS. Ajoutez un ami ci-dessous."}}</p>{{end}}
 {{if .AmiAjoute}}<p class="message" role="status">{{t "Ami ajouté et coché : %s." .AmiAjoute}}</p>{{end}}
@@ -55,7 +56,7 @@
 <section class="carte" aria-labelledby="titre-position">
 <h2 id="titre-position">{{t "Position et SMS"}}</h2>
 <p class="aide">{{t "Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent toutes les 5 minutes tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte."}}</p>
-<p class="aide">{{t "NautiLink envoie par SMS le début et la fin de cette navigation à vos amis qui ont un numéro, selon vos réglages des SMS, si votre compte est validé et si vous avez l'abonnement."}}</p>
+<p class="aide">{{t "« SMS » cochée, l'ami reçoit les SMS de cette navigation selon vos réglages des SMS. Sur un téléphone, la page ouvre chaque SMS prérempli ; avec l'abonnement et un compte validé, NautiLink envoie ceux que vous n'avez pas ouverts, 10 minutes après, ou tout de suite depuis un ordinateur."}}</p>
 <p class="aide" data-etat-position aria-live="polite"></p>
 {{if $.Erreur}}<p class="erreur" id="refus-demarrage" role="alert">{{$.Erreur}}</p>{{end}}
 <div class="choix-position" id="choix-debut" {{if not .PositionChoisie}}hidden{{end}}>

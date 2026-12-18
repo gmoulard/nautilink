@@ -367,7 +367,9 @@ class SmsNavigation {
       if (type == 'note_vocale') l.smsVoiceLine(lienEvenement),
       // RG-JRN-11 : incident ou avarie, mis en évidence sur la page de la navigation.
       if (type == 'incident') l.smsIncidentLine(lienEvenement),
-      if (type == 'debut') l.smsFollowLine(base),
+      // RG-SMS-09 : lien vers la navigation dans chaque SMS.
+      if (const {'debut', 'position_manuelle', 'note', 'fin'}.contains(type))
+        l.smsFollowLine(type == 'debut' ? base : lienEvenement),
     ].join('\n');
   }
 
@@ -466,66 +468,6 @@ class SmsNavigation {
     }
   }
 
-  /// Texte du SMS météo du début (RG-SMS-10, D-198) : « NautiLink Alizé —
-  /// météo au départ à 14:32 (13:32 UTC) : vent du sud-ouest 12 nœuds, mer
-  /// peu agitée, pression 1015 hPa (Météo-France, modèle AROME). »,
-  /// heure du relevé (`releveeLe`) selon RG-PRM-07 ; une donnée absente est
-  /// omise ; `null` sans météo (« Météo indisponible », RG-NAV-38).
-  String? texteMeteo(
-    String bateauNom,
-    Map<String, Object?> m, {
-    Duration? decalage,
-  }) {
-    if (!avecMeteo(m)) return null;
-    final l = _l;
-    final langue = l.localeName.split(RegExp('[_-]')).first;
-    final releve = DateTime.tryParse('${m['releveeLe']}');
-    final vent = m['ventVitesseNoeuds'] as num?;
-    final direction = m['ventDirectionDegres'] as num?;
-    final mer = m['etatMer'] as String?;
-    final pression = m['pressionHpa'] as num?;
-    final modele = m['modele'] as String?;
-    final parties = [
-      if (vent != null)
-        direction == null
-            ? l.smsWeatherWindNoDirection(vent.round().toString())
-            : l.smsWeatherWind(
-                directionVent(direction.round(), langue: langue),
-                vent.round().toString(),
-              ),
-      if (mer != null && mer.isNotEmpty)
-        l.smsWeatherSea(etatMerTraduit(mer, langue)),
-      if (pression != null) l.smsWeatherPressure(pression.round().toString()),
-    ];
-    return l.smsWeatherStart(
-      bateauNom,
-      releve == null ? '—' : heureEnvoyee(l, releve, decalage: decalage),
-      parties.join(', '),
-      modele == null || modele.isEmpty
-          ? 'Météo-France'
-          : l.smsWeatherModel(modele),
-    );
-  }
-
-  /// SMS météo du début (RG-SMS-10) aux destinataires du SMS de début,
-  /// envoyé automatiquement avec la permission d'envoi de SMS (RG-SMS-03),
-  /// avec ses nouvelles tentatives (RG-SMS-07) ; sans la permission, rien,
-  /// comme les positions automatiques (D-91) ; sans météo, rien.
-  Future<IssueSms> meteoDebut(
-    String navigationId,
-    String bateauNom,
-    List<DestinataireSms> dests,
-    Map<String, Object?> meteo,
-  ) async {
-    if (!disponible || !canal.propose('meteo')) return IssueSms.aucun;
-    final t = texteMeteo(bateauNom, meteo);
-    if (t == null) return IssueSms.desactive;
-    if (dests.isEmpty) return IssueSms.sansDestinataire;
-    if (!await canal.autorise()) return IssueSms.sansPermission;
-    await envois.envoyer('meteo:$navigationId', dests, [t]);
-    return IssueSms.automatique;
-  }
-
   /// Invitation par SMS (RG-PAR-11) : envoyée automatiquement à l'invité et
   /// en copie au navigateur avec la permission d'envoi de SMS (D-158) ; sinon
   /// préremplie. Rend l'issue et le nombre de destinataires.
@@ -553,8 +495,30 @@ class SmsNavigation {
     }
   }
 
-  /// Second SMS SOS (RG-SOS-08) : autres informations de la fiche bateau.
-  String secondSos(BateauNl? b, String nom) {
+  /// Lien vers la navigation d'un SOS (RG-SMS-09) : celle en cours, sinon
+  /// la dernière navigation du bateau [bateauId] ; lien public quand le
+  /// téléphone le connaît, sinon la page avec connexion. Vide sans
+  /// navigation.
+  String? lienSos(
+    NavigationLocale? n,
+    String? bateauId,
+    List<ResumeNavigation> navigations,
+  ) {
+    if (n != null) return n.lienPublic ?? pageNavigation(n.id);
+    final derniere = [
+      for (final x in navigations)
+        if (x.bateauId == bateauId && !x.commeAmi) x,
+    ]..sort((a, b) => b.debut.compareTo(a.debut));
+    final d = derniere.firstOrNull;
+    return d == null ? null : pageNavigation(d.id);
+  }
+
+  /// Second SMS SOS (RG-SOS-08) : autres informations de la fiche bateau,
+  /// puis le lien vers la navigation (RG-SMS-09).
+  String secondSos(BateauNl? b, String nom, {String? lien}) =>
+      [_secondSos(b, nom), if (lien != null) _l.smsFollowLine(lien)].join('\n');
+
+  String _secondSos(BateauNl? b, String nom) {
     String v(String? s) => s == null || s.trim().isEmpty ? '—' : s.trim();
     String n(double? x, String u) => x == null
         ? '—'
@@ -626,5 +590,23 @@ class SmsNavigation {
       debugPrint('SMS SOS prérempli : $e');
       return (IssueSms.echec, 0);
     }
+  }
+
+  /// SMS « Position du SOS » (RG-SOS-23, D-411) : position du GPS reçue après
+  /// une alerte partie avec la dernière position connue ; avec la permission,
+  /// aux amis du SOS et au navigateur (copie, RG-SMS-08). Sans elle, rien ne
+  /// s'ouvre : le serveur l'envoie pour un abonné (RG-SMS-11).
+  Future<(IssueSms, int)> positionSos({
+    required String alerteId,
+    required NavigationLocale? navigation,
+    required String texte,
+  }) async {
+    if (!disponible) return (IssueSms.aucun, 0);
+    final d = amisSos(navigation);
+    if (d.isEmpty) return (IssueSms.sansDestinataire, 0);
+    if (!await canal.autorise()) return (IssueSms.aucun, 0);
+    final tous = [...d, ?_copie];
+    await envois.envoyer('sos-position:$alerteId', tous, [texte], sos: true);
+    return (IssueSms.automatique, tous.length);
   }
 }

@@ -1,0 +1,12 @@
+{{template "haut" .}}
+<section class="carte" aria-labelledby="titre-sms">
+<h2 id="titre-sms">{{t "Envoyer les SMS"}}</h2>
+{{if .D.Sos}}<p class="aide">{{t "Touchez chaque nom pour ouvrir le SMS SOS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie aussi le SMS SOS à tous vos amis."}}</p>
+{{else}}<p class="aide">{{t "Touchez chaque nom pour ouvrir le SMS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie le SMS 10 minutes après aux amis dont vous n'avez pas ouvert le SMS."}}</p>{{end}}
+<ul class="personnes sms-preremplis" data-navigation="{{.D.Navigation}}" data-type="{{.D.Type}}" data-evenement="{{.D.Evenement}}" data-adresse="{{$.Base}}/navigations/{{.D.Navigation}}/sms">
+{{range .D.Sms}}<li><a class="bouton secondaire" href="{{.Lien}}" data-telephone="{{.Telephone}}">{{.Nom}}{{if .Copie}} ({{t "copie"}}){{end}}</a> <span class="aide">{{tel .Telephone}}</span></li>
+{{end}}</ul>
+<p><a class="bouton" href="{{.D.Suite}}">{{t "Continuer"}}</a></p>
+</section>
+<script src="{{$.Base}}/static/sms.js"></script>
+{{template "bas" .}}

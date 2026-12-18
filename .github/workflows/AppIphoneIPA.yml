@@ -97,7 +97,7 @@ jobs:
           build=$(git rev-list --count HEAD)
           {
             echo "version=$version"; echo "build=$build"
-            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA --dart-define=NAUTILINK_EXECUTION=$GITHUB_RUN_ID"
             [ -n "$GOOGLE_SERVEUR" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_SERVEUR=$GOOGLE_SERVEUR"
             [ -n "$GOOGLE_IOS" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_IOS=$GOOGLE_IOS"
             echo "defines=$defines"

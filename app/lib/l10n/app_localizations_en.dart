@@ -518,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'You have not moved more than 20 metres in 2 hours.';
+      'You have not moved more than 10 metres in 2 hours.';
 
   @override
   String get endVoyage => 'End voyage';
@@ -1247,41 +1247,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  ) {
-    return 'NautiLink $boat — weather at departure at $time: $weather ($source).';
-  }
-
-  @override
-  String smsWeatherWind(String direction, String speed) {
-    return 'wind $direction $speed knots';
-  }
-
-  @override
-  String smsWeatherWindNoDirection(String speed) {
-    return 'wind $speed knots';
-  }
-
-  @override
-  String smsWeatherSea(String state) {
-    return 'sea $state';
-  }
-
-  @override
-  String smsWeatherPressure(String pressure) {
-    return 'pressure $pressure hPa';
-  }
-
-  @override
-  String smsWeatherModel(String model) {
-    return 'Météo-France, $model model';
-  }
-
-  @override
   String get smsKindStart => 'voyage start';
 
   @override
@@ -1689,19 +1654,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterFriend => 'My friends at sea';
 
   @override
-  String joinQuestion(String boat) {
-    return 'A voyage is in progress on $boat. Send automatic positions from this phone?';
-  }
-
-  @override
-  String get joinYes => 'Yes';
-
-  @override
-  String get joinNo => 'No, just join';
-
-  @override
   String get joinedInfo =>
-      'Joined voyage: you add positions, notes, photos, voice notes and SOS; automatic positions and the end stay on the phone that started it.';
+      'Joined voyage: you add positions, notes, photos, voice notes and SOS, and this phone also sends automatic positions; the end stays on the phone that started it.';
 
   @override
   String get recapBackHome => 'Back to home';
@@ -1749,13 +1703,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountNoPassword =>
-      'Your account has no password: confirm by signing in again.';
-
-  @override
-  String get deleteAccountGoogle => 'Confirm with Google';
-
-  @override
-  String get deleteAccountApple => 'Confirm with Apple';
+      'Account created with Google or Apple: deletion is confirmed without signing in again.';
 
   @override
   String get deleteAccountDone => 'Your account and all its data are deleted.';
@@ -2486,4 +2434,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkGapsLegend => 'Network often missing (users\' positions)';
+
+  @override
+  String sosPositionSms(String boat, String position, String time) {
+    return 'SOS $boat: GPS position $position at $time';
+  }
+
+  @override
+  String sosPositionSent(String position, String time) {
+    return 'SOS position sent: $position at $time.';
+  }
+
+  @override
+  String get positionCauseDenied =>
+      'Position not sent: location denied for NautiLink.';
+
+  @override
+  String get positionCauseOff =>
+      'Position not sent: the phone\'s location is turned off.';
+
+  @override
+  String get positionCauseTimeout =>
+      'Position not sent: timed out, the GPS did not respond.';
+
+  @override
+  String get positionMapTitle => 'Position on the map';
+
+  @override
+  String get positionMapHint => 'Tap the map to place the position.';
+
+  @override
+  String get positionChosenOnMap => 'chosen on the map';
+
+  @override
+  String get myDataTitle => 'My data';
+
+  @override
+  String get myDataExportJson => 'Export my data (JSON)';
+
+  @override
+  String get myDataExportGpx => 'Export my tracks (GPX)';
+
+  @override
+  String get trashTitle => 'Trash';
+
+  @override
+  String get trashHint =>
+      'A deleted trip stays here for 30 days, then it is permanently deleted. Your friends no longer have access to it while it is in the trash.';
+
+  @override
+  String get trashEmpty => 'The trash is empty.';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Permanent deletion on $date';
+  }
+
+  @override
+  String get trashRestored => 'Trip restored.';
+
+  @override
+  String get forumMenu => 'Forum';
+
+  @override
+  String get rateMenu => 'Rate NautiLink';
 }

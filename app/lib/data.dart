@@ -234,10 +234,10 @@ const securityMemoUrl = 'https://nautilink.org/memo.html';
 const securityMemoUrlEn = 'https://nautilink.org/en/memo.html';
 
 /// Site vitrine, cité en pied de page (TODO-3.13 ; lien « NautiLink » : D-149, D-178).
-const siteUrl = 'https://nautilink.org/index.html';
+const siteUrl = 'https://nautilink.org';
 
 /// Politique de confidentialité, section du site (D-195).
-const privacyUrl = '$siteUrl#confidentialite';
+const privacyUrl = '$siteUrl/index.html#confidentialite';
 
 class AppState extends ChangeNotifier {
   AppState() {
@@ -376,10 +376,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// RG-NAV-24 : aucune position à plus de 20 m de la dernière depuis 2 heures.
+  /// RG-NAV-24 : aucune position à plus de 10 m de la dernière depuis 2 heures.
   bool isStationary({
     Duration span = const Duration(hours: 2),
-    double meters = 20,
+    double meters = 10,
   }) {
     final v = current;
     if (v == null || v.track.isEmpty) return false;

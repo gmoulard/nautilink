@@ -3,3 +3,7 @@ _site/
 # Dossiers de travail des agents Claude Code (jamais dans le dépôt)
 .claude/worktrees/
 __pycache__/
+
+# Clés et secrets posés sur les machines (clé Apple .p8, TODO-6.84)
+server/secrets/
+*.p8

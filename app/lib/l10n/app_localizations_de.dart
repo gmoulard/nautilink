@@ -519,7 +519,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'Sie haben sich in 2 Stunden nicht mehr als 20 Meter bewegt.';
+      'Sie haben sich in 2 Stunden nicht mehr als 10 Meter bewegt.';
 
   @override
   String get endVoyage => 'Törn beenden';
@@ -1251,41 +1251,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  ) {
-    return 'NautiLink $boat — Wetter bei der Abfahrt um $time: $weather ($source).';
-  }
-
-  @override
-  String smsWeatherWind(String direction, String speed) {
-    return 'Wind $direction $speed Knoten';
-  }
-
-  @override
-  String smsWeatherWindNoDirection(String speed) {
-    return 'Wind $speed Knoten';
-  }
-
-  @override
-  String smsWeatherSea(String state) {
-    return 'See $state';
-  }
-
-  @override
-  String smsWeatherPressure(String pressure) {
-    return 'Luftdruck $pressure hPa';
-  }
-
-  @override
-  String smsWeatherModel(String model) {
-    return 'Météo-France, Modell $model';
-  }
-
-  @override
   String get smsKindStart => 'Beginn des Törns';
 
   @override
@@ -1695,19 +1660,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filterFriend => 'Meine Freunde auf See';
 
   @override
-  String joinQuestion(String boat) {
-    return 'Auf $boat läuft ein Törn. Automatische Positionen von diesem Telefon senden?';
-  }
-
-  @override
-  String get joinYes => 'Ja';
-
-  @override
-  String get joinNo => 'Nein, nur beitreten';
-
-  @override
   String get joinedInfo =>
-      'Törn beigetreten: Sie fügen Positionen, Notizen, Fotos, Sprachnotizen und SOS hinzu; automatische Positionen und das Ende bleiben auf dem Telefon, das ihn gestartet hat.';
+      'Törn beigetreten: Sie fügen Positionen, Notizen, Fotos, Sprachnotizen und SOS hinzu, und dieses Telefon sendet auch automatische Positionen; das Ende bleibt auf dem Telefon, das ihn gestartet hat.';
 
   @override
   String get recapBackHome => 'Zurück zur Startseite';
@@ -1755,13 +1709,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteAccountNoPassword =>
-      'Ihr Konto hat kein Passwort: Bestätigen Sie, indem Sie sich erneut anmelden.';
-
-  @override
-  String get deleteAccountGoogle => 'Mit Google bestätigen';
-
-  @override
-  String get deleteAccountApple => 'Mit Apple bestätigen';
+      'Mit Google oder Apple erstelltes Konto: Die Löschung wird ohne erneute Anmeldung bestätigt.';
 
   @override
   String get deleteAccountDone =>
@@ -2496,4 +2444,72 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get networkGapsLegend =>
       'Netz oft nicht vorhanden (Positionen der Nutzer)';
+
+  @override
+  String sosPositionSms(String boat, String position, String time) {
+    return 'SOS $boat: GPS-Position $position um $time';
+  }
+
+  @override
+  String sosPositionSent(String position, String time) {
+    return 'SOS-Position gesendet: $position um $time.';
+  }
+
+  @override
+  String get positionCauseDenied =>
+      'Position nicht gesendet: Standortzugriff für NautiLink verweigert.';
+
+  @override
+  String get positionCauseOff =>
+      'Position nicht gesendet: Standort des Telefons ausgeschaltet.';
+
+  @override
+  String get positionCauseTimeout =>
+      'Position nicht gesendet: Zeit überschritten, das GPS hat nicht geantwortet.';
+
+  @override
+  String get positionMapTitle => 'Position auf der Karte';
+
+  @override
+  String get positionMapHint =>
+      'Tippen Sie auf die Karte, um die Position zu setzen.';
+
+  @override
+  String get positionChosenOnMap => 'auf der Karte gewählt';
+
+  @override
+  String get myDataTitle => 'Meine Daten';
+
+  @override
+  String get myDataExportJson => 'Meine Daten exportieren (JSON)';
+
+  @override
+  String get myDataExportGpx => 'Meine Tracks exportieren (GPX)';
+
+  @override
+  String get trashTitle => 'Papierkorb';
+
+  @override
+  String get trashHint =>
+      'Ein gelöschter Törn bleibt 30 Tage hier und wird dann endgültig gelöscht. Ihre Freunde haben keinen Zugriff darauf, solange er im Papierkorb ist.';
+
+  @override
+  String get trashEmpty => 'Der Papierkorb ist leer.';
+
+  @override
+  String get trashRestore => 'Wiederherstellen';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Endgültige Löschung am $date';
+  }
+
+  @override
+  String get trashRestored => 'Törn wiederhergestellt.';
+
+  @override
+  String get forumMenu => 'Forum';
+
+  @override
+  String get rateMenu => 'NautiLink bewerten';
 }

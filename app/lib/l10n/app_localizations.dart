@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @stationaryText.
   ///
   /// In fr, this message translates to:
-  /// **'Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.'**
+  /// **'Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.'**
   String get stationaryText;
 
   /// No description provided for @endVoyage.
@@ -2203,47 +2203,6 @@ abstract class AppLocalizations {
   /// **'NautiLink {boat} — {kind} à {time}.'**
   String smsHeader(String boat, String kind, String time);
 
-  /// SMS météo du début (RG-SMS-10, D-198).
-  ///
-  /// In fr, this message translates to:
-  /// **'NautiLink {boat} — météo au départ à {time} : {weather} ({source}).'**
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  );
-
-  /// No description provided for @smsWeatherWind.
-  ///
-  /// In fr, this message translates to:
-  /// **'vent {direction} {speed} nœuds'**
-  String smsWeatherWind(String direction, String speed);
-
-  /// No description provided for @smsWeatherWindNoDirection.
-  ///
-  /// In fr, this message translates to:
-  /// **'vent {speed} nœuds'**
-  String smsWeatherWindNoDirection(String speed);
-
-  /// No description provided for @smsWeatherSea.
-  ///
-  /// In fr, this message translates to:
-  /// **'mer {state}'**
-  String smsWeatherSea(String state);
-
-  /// No description provided for @smsWeatherPressure.
-  ///
-  /// In fr, this message translates to:
-  /// **'pression {pressure} hPa'**
-  String smsWeatherPressure(String pressure);
-
-  /// No description provided for @smsWeatherModel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Météo-France, modèle {model}'**
-  String smsWeatherModel(String model);
-
   /// No description provided for @smsKindStart.
   ///
   /// In fr, this message translates to:
@@ -2925,28 +2884,10 @@ abstract class AppLocalizations {
   /// **'Mes amis en mer'**
   String get filterFriend;
 
-  /// No description provided for @joinQuestion.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une navigation est en cours sur {boat}. Envoyer les positions automatiques depuis ce téléphone ?'**
-  String joinQuestion(String boat);
-
-  /// No description provided for @joinYes.
-  ///
-  /// In fr, this message translates to:
-  /// **'Oui'**
-  String get joinYes;
-
-  /// No description provided for @joinNo.
-  ///
-  /// In fr, this message translates to:
-  /// **'Non, rejoindre seulement'**
-  String get joinNo;
-
   /// No description provided for @joinedInfo.
   ///
   /// In fr, this message translates to:
-  /// **'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS ; les positions automatiques et la fin restent sur le téléphone qui l\'a démarrée.'**
+  /// **'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS, et ce téléphone envoie aussi les positions automatiques ; la fin reste sur le téléphone qui l\'a démarrée.'**
   String get joinedInfo;
 
   /// No description provided for @recapBackHome.
@@ -3024,20 +2965,8 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountNoPassword.
   ///
   /// In fr, this message translates to:
-  /// **'Votre compte n\'a pas de mot de passe : confirmez en vous connectant de nouveau.'**
+  /// **'Compte créé avec Google ou Apple : la suppression se confirme sans nouvelle connexion.'**
   String get deleteAccountNoPassword;
-
-  /// No description provided for @deleteAccountGoogle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer avec Google'**
-  String get deleteAccountGoogle;
-
-  /// No description provided for @deleteAccountApple.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer avec Apple'**
-  String get deleteAccountApple;
 
   /// No description provided for @deleteAccountDone.
   ///
@@ -4310,6 +4239,120 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réseau souvent absent (positions des utilisateurs)'**
   String get networkGapsLegend;
+
+  /// No description provided for @sosPositionSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS {boat} : position GPS {position} à {time}'**
+  String sosPositionSms(String boat, String position, String time);
+
+  /// No description provided for @sosPositionSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position du SOS envoyée : {position} à {time}.'**
+  String sosPositionSent(String position, String time);
+
+  /// No description provided for @positionCauseDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : localisation refusée pour NautiLink.'**
+  String get positionCauseDenied;
+
+  /// No description provided for @positionCauseOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : localisation du téléphone coupée.'**
+  String get positionCauseOff;
+
+  /// No description provided for @positionCauseTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.'**
+  String get positionCauseTimeout;
+
+  /// No description provided for @positionMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position sur la carte'**
+  String get positionMapTitle;
+
+  /// No description provided for @positionMapHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte pour placer la position.'**
+  String get positionMapHint;
+
+  /// No description provided for @positionChosenOnMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'choisie sur la carte'**
+  String get positionChosenOnMap;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes données'**
+  String get myDataTitle;
+
+  /// No description provided for @myDataExportJson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes données (JSON)'**
+  String get myDataExportJson;
+
+  /// No description provided for @myDataExportGpx.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes traces (GPX)'**
+  String get myDataExportGpx;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corbeille'**
+  String get trashTitle;
+
+  /// No description provided for @trashHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une navigation supprimée reste ici 30 jours, puis elle est supprimée définitivement. Vos amis n\'y ont plus accès tant qu\'elle est dans la corbeille.'**
+  String get trashHint;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'La corbeille est vide.'**
+  String get trashEmpty;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get trashRestore;
+
+  /// No description provided for @trashDeletedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression définitive le {date}'**
+  String trashDeletedOn(String date);
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation restaurée.'**
+  String get trashRestored;
+
+  /// No description provided for @forumMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forum'**
+  String get forumMenu;
+
+  /// No description provided for @rateMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez NautiLink'**
+  String get rateMenu;
 }
 
 class _AppLocalizationsDelegate

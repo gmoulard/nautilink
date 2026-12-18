@@ -100,7 +100,7 @@ void main() {
     expect(v.end!.difference(v.start).inMinutes, closeTo(127, 2));
   });
 
-  test('immobilité : 2 heures dans un rayon de 20 m (RG-NAV-24)', () {
+  test('immobilité : 2 heures dans un rayon de 10 m (RG-NAV-24)', () {
     final s = AppState();
     s.startVoyage(boat: s.boats.first, frequency: 30);
     expect(s.isStationary(), isFalse);
@@ -199,7 +199,7 @@ void main() {
       await openHome(tester);
       await reveal(tester, find.text('Site de NautiLink'));
       expect(find.text('Site de NautiLink'), findsOneWidget);
-      expect(siteUrl, 'https://nautilink.org/index.html');
+      expect(siteUrl, 'https://nautilink.org');
     },
   );
 

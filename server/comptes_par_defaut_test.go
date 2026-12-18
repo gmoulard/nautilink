@@ -423,11 +423,16 @@ func TestPagesWebCompteParDefaut(t *testing.T) {
 	if c := web.cookies[nomCookie]; c == nil || c.MaxAge < 365*24*3600 {
 		t.Fatalf("cookie du compte par défaut : %+v", c)
 	}
-	// Bandeau et « Protéger mon compte » (RG-CPT-22).
+	// Bandeau dans « Paramètres » seulement et « Protéger mon compte »
+	// (RG-CPT-22, D-412) ; « Se connecter » à la place de « Se déconnecter ».
+	const bandeau = "Compte sans mot de passe : perdu si vous changez de téléphone."
+	if page := web.envoyer("GET", "/nautilink/parametres", nil).Body.String(); !strings.Contains(page, bandeau) ||
+		strings.Contains(page, "Se déconnecter") || !strings.Contains(page, `href="/nautilink/connexion"`) {
+		t.Fatal("« Paramètres » : bandeau absent ou « Se déconnecter » présent")
+	}
 	page := web.envoyer("GET", "/nautilink/compte", nil).Body.String()
-	if !strings.Contains(page, "Compte sans mot de passe : perdu si vous changez de téléphone.") || !strings.Contains(page, `id="proteger"`) ||
-		!strings.Contains(page, "anonyme_") {
-		t.Fatal("bandeau, identifiant ou « Protéger mon compte » absents")
+	if strings.Contains(page, bandeau) || !strings.Contains(page, `id="proteger"`) || !strings.Contains(page, "anonyme_") {
+		t.Fatal("« Mon compte » : bandeau présent, identifiant ou « Protéger mon compte » absents")
 	}
 	if rec := web.envoyer("POST", "/nautilink/compte/protection", map[string]string{"email": "web@exemple.org", "motdepasse": "motdepasse"}); rec.Code != 303 {
 		t.Fatalf("protection : %d", rec.Code)

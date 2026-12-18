@@ -40,6 +40,15 @@ DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
 
 /// Résultat de chaque circuit d'un envoi, affiché dans la fenêtre « OK »
 /// (RG-COM-03) : serveur, puis SMS (Android seulement, RG-IOS-02).
+/// Cause d'une position manquante, dite à l'écran (RG-AND-03, RG-IOS-11).
+String? texteCauseSansPosition(AppLocalizations l, CauseSansPosition? c) =>
+    switch (c) {
+      CauseSansPosition.refusee => l.positionCauseDenied,
+      CauseSansPosition.systemeCoupe => l.positionCauseOff,
+      CauseSansPosition.delai => l.positionCauseTimeout,
+      null => null,
+    };
+
 List<String> lignesResultat(
   AppLocalizations l,
   EtatEnvoi etat, {
@@ -429,6 +438,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
         ),
         destination: destination.text,
         parametres: _parametres(depot),
+        surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
       );
       if (!mounted) return;
@@ -447,20 +457,21 @@ class _StartReelScreenState extends State<StartReelScreen> {
               recu: etat.recu,
             )
           : null;
-      // SMS météo du début, aux mêmes destinataires, dès que la météo du
-      // départ est relevée (RG-SMS-10).
-      if (depot.canalSms.disponible) {
-        await depot.smsMeteo.attendre(
-          n,
-          depot.sms.destinataires(n, 'debut', depot.parametres),
-        );
-        unawaited(depot.smsMeteo.verifier());
-      }
+      // Plus de SMS météo : la météo du départ part par l'e-mail du
+      // serveur (RG-SMS-10, RG-NOT-07, D-411).
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => NavigationReelScreen(
-            resultat: (l.voyageStarted, lignesResultat(l, etat, sms: sms)),
+            resultat: (
+              l.voyageStarted,
+              [
+                ...lignesResultat(l, etat, sms: sms),
+                // Début sans position : la cause (RG-AND-03, RG-IOS-11).
+                if (n.journal.firstOrNull?.position == null)
+                  ?texteCauseSansPosition(l, depot.positions.causeSansPosition),
+              ],
+            ),
           ),
         ),
       );
@@ -826,7 +837,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   bool finEnCours = false;
 
   /// RG-NAV-24 : « Terminer la navigation » ou « Continuer » après 2 heures
-  /// sans éloignement de plus de 20 mètres.
+  /// sans éloignement de plus de 10 mètres.
   void _proposerFin(DepotReel depot) {
     if (propositionOuverte || envoi || !depot.conduite.propositionFin) return;
     propositionOuverte = true;
@@ -874,9 +885,16 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     setState(() => envoi = true);
     EtatEnvoi? etat;
     (IssueSms, int)? sms;
+    String? cause;
     try {
       etat = await f();
       final n = depot.conduite.enCours;
+      // Position manquante : la cause (RG-AND-03, RG-IOS-11).
+      if (etat != null && n != null && n.journal.isNotEmpty) {
+        if (n.journal.last.position == null) {
+          cause = texteCauseSansPosition(l, depot.positions.causeSansPosition);
+        }
+      }
       if (etat != null &&
           !etat.refuse &&
           n != null &&
@@ -903,11 +921,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       if (mounted) setState(() => envoi = false);
     }
     if (etat == null || !mounted) return;
-    await showSendResult(
-      context,
-      etat.refuse ? l.sendRefused : titre,
-      lignesResultat(l, etat, sms: sms),
-    );
+    await showSendResult(context, etat.refuse ? l.sendRefused : titre, [
+      ...lignesResultat(l, etat, sms: sms),
+      ?cause,
+    ]);
   }
 
   /// « Terminer la navigation » : confirmation, fin envoyée (ou gardée sans
@@ -1243,7 +1260,17 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     _envoyer(l.incidentSent, 'incident', () async {
       final s = await _saisieNote(depot.medias != null, incident: true);
       if (s == null) return null;
-      return _incident(depot, s);
+      final etat = await _incident(depot, s);
+      // GPS sans position : celle de l'incident se choisit sur la carte et
+      // part comme une position manuelle (RG-WEB-05, D-302, D-414).
+      if (etat != null &&
+          !etat.refuse &&
+          mounted &&
+          depot.positions.causeSansPosition != null) {
+        final choisie = await choisirPositionSurCarte(context);
+        if (choisie != null) await depot.conduite.positionChoisie(choisie);
+      }
+      return etat;
     });
   }
 
@@ -1346,7 +1373,9 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                   : () => _envoyer(
                       l.positionSent,
                       'position_manuelle',
-                      c.positionManuelle,
+                      () => c.positionManuelle(
+                        surCarte: () => choisirPositionSurCarte(context),
+                      ),
                     ),
             ),
           ),
@@ -1943,42 +1972,13 @@ class Chronos extends StatelessWidget {
 /// « Reprendre la dernière navigation » de la vraie application (RG-NAV-12).
 Future<void> openNavigationReel(BuildContext context) async {
   final depot = _depot(context);
-  final inconnue = depot.navigationInconnue;
-  var automatiques = true;
-  if (inconnue != null) {
-    // D-184 : navigation en cours sur un bateau du compte, inconnue du
-    // téléphone : il la reprend (RG-NAV-33) ou la rejoint (RG-NAV-39).
-    final l = AppLocalizations.of(context);
-    final connu = await depot.envoieLesPositionsAutomatiques();
-    if (!context.mounted) return;
-    final choix =
-        connu ??
-        await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            content: Text(
-              l.joinQuestion(inconnue.bateauNom ?? inconnue.nom),
-              key: const Key('join-question'),
-            ),
-            actions: [
-              TextButton(
-                key: const Key('join-no'),
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l.joinNo),
-              ),
-              FilledButton(
-                key: const Key('join-yes'),
-                style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l.joinYes),
-              ),
-            ],
-          ),
-        );
-    if (choix == null) return;
-    automatiques = choix;
-  }
-  await depot.reprendre(automatiques: automatiques);
+  // RG-NAV-33, D-414 : reprise sans question, positions automatiques
+  // d'office ; une navigation que ce téléphone avait rejointe le reste
+  // (RG-NAV-39 : la fin reste au téléphone qui l'a démarrée).
+  final rejointe =
+      depot.navigationInconnue != null &&
+      await depot.envoieLesPositionsAutomatiques() == false;
+  await depot.reprendre(rejointe: rejointe);
   if (!context.mounted) return;
   await Navigator.of(context)
       .push(MaterialPageRoute(builder: (_) => const NavigationReelScreen()));
@@ -2084,6 +2084,12 @@ class _SosReelScreenState extends State<SosReelScreen> {
   String? alerteId;
   AlerteEnvoyee? alerte;
 
+  /// « Position du SOS » envoyée après l'alerte (RG-SOS-23).
+  PositionGps? positionGps;
+
+  /// Cause de l'absence de « Position du SOS » (RG-AND-03, RG-IOS-11).
+  String? causeGps;
+
   @override
   void initState() {
     super.initState();
@@ -2149,8 +2155,16 @@ class _SosReelScreenState extends State<SosReelScreen> {
     final b =
         widget.bateau ??
         d.bateaux.where((x) => x.id == n?.bateauId).firstOrNull;
-    return d.sms.secondSos(b, b?.nom ?? n?.bateauNom ?? '');
+    return d.sms.secondSos(b, b?.nom ?? n?.bateauNom ?? '', lien: _lienSos(d));
   }
+
+  /// Lien vers la navigation du SOS (RG-SMS-09) ; hors navigation, la
+  /// dernière navigation du bateau.
+  String? _lienSos(DepotReel d) => d.sms.lienSos(
+    d.conduite.enCours,
+    widget.bateau?.id ?? d.conduite.enCours?.bateauId,
+    d.navigations,
+  );
 
   /// Après le résultat : écran « Que faire maintenant » à la place de
   /// celui-ci, avec le nom du bateau de l'alerte (RG-SOS-24, D-226).
@@ -2165,7 +2179,7 @@ class _SosReelScreenState extends State<SosReelScreen> {
   Future<void> _lancer() async {
     final d = _depot(context);
     final l = AppLocalizations.of(context);
-    // 1. Position (RG-SOS-09 à RG-SOS-11, RG-SOS-23).
+    // 1. Dernière position connue, sans attendre le GPS (RG-SOS-23).
     final pos = await d.conduite.positionSos();
     if (!mounted) return;
     final id = d.file.nouvelId();
@@ -2195,7 +2209,37 @@ class _SosReelScreenState extends State<SosReelScreen> {
     }
     final a = await envoi;
     if (mounted) setState(() => alerte = a);
+    // 4. « Position du SOS » dès que le GPS répond (RG-SOS-23, D-411).
+    final g = await d.conduite.positionGpsApresSos(id);
+    if (!mounted) return;
+    if (g == null) {
+      // Pas de position du GPS : la cause (RG-AND-03, RG-IOS-11).
+      setState(
+        () =>
+            causeGps = texteCauseSansPosition(l, d.positions.causeSansPosition),
+      );
+      return;
+    }
+    setState(() => positionGps = g);
+    final b =
+        widget.bateau ??
+        d.bateaux
+            .where((x) => x.id == d.conduite.enCours?.bateauId)
+            .firstOrNull;
+    final nom = b?.nom ?? d.conduite.enCours?.bateauNom ?? '';
+    await d.sms.positionSos(
+      alerteId: id,
+      navigation: d.conduite.enCours,
+      texte: [
+        '${l.sosPositionSms(nom, _coord(g), heureEnvoyee(l, g.heureAcquisition))}'
+            ' : ${lienCarte(g)}',
+        if (_lienSos(d) case final lien?) l.smsFollowLine(lien),
+      ].join('\n'),
+    );
   }
+
+  static String _coord(PositionGps p) =>
+      '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}';
 
   /// Ligne d'un SMS SOS envoyé automatiquement, avec son état (RG-SOS-12).
   Widget _ligneSms(AppLocalizations l, SmsSuivi s) {
@@ -2368,6 +2412,23 @@ class _SosReelScreenState extends State<SosReelScreen> {
                 a.etat.recu ? l.sosReelServerReceived : l.sosReelServerQueued,
                 null,
                 couleur: a.etat.recu ? null : NlColors.alert,
+              ),
+            if (positionGps case final g?)
+              Container(
+                key: const Key('sos-position-gps'),
+                child: ligne(
+                  Icons.my_location,
+                  l.sosPositionSent(
+                    _coord(g),
+                    heureEnvoyee(l, g.heureAcquisition),
+                  ),
+                  null,
+                ),
+              ),
+            if (causeGps case final c?)
+              Container(
+                key: const Key('sos-position-cause'),
+                child: ligne(Icons.location_disabled, c, null),
               ),
             const SizedBox(height: 12),
             FilledButton(
@@ -2554,6 +2615,7 @@ class EvenementTile extends StatelessWidget {
       if (e.dureeSecondes != null) fmtSeconds(e.dureeSecondes!),
       if (p != null && !auto)
         '${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
+            '${p.choisieSurCarte ? ' (${l.positionChosenOnMap})' : ''}'
       else if (p == null && positionnable)
         l.gpsUnavailable,
     ];
@@ -2648,6 +2710,123 @@ class ChampDestination extends StatelessWidget {
   }
 }
 
+/// Position choisie sur une carte quand le GPS n'en donne pas (RG-WEB-05,
+/// D-414) : « Position », début de la navigation, incident. Vide si la
+/// personne revient sans valider.
+Future<PositionGps?> choisirPositionSurCarte(BuildContext context) {
+  final d = _depot(context);
+  return Navigator.of(context).push<PositionGps>(
+    MaterialPageRoute(
+      builder: (_) => PositionCarteScreen(
+        initiale: d.positions.derniereConnue,
+        cause: texteCauseSansPosition(
+          AppLocalizations.of(context),
+          d.positions.causeSansPosition,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Carte de [choisirPositionSurCarte] : un toucher place le point,
+/// « Valider » le rend, marqué « choisie sur la carte ».
+class PositionCarteScreen extends StatefulWidget {
+  const PositionCarteScreen({super.key, this.initiale, this.cause});
+  final PositionGps? initiale;
+  final String? cause;
+
+  @override
+  State<PositionCarteScreen> createState() => _PositionCarteScreenState();
+}
+
+class _PositionCarteScreenState extends State<PositionCarteScreen> {
+  LatLng? point;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = point;
+    final i = widget.initiale;
+    final centre = i == null ? null : LatLng(i.latitude, i.longitude);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.positionMapTitle),
+        actions: [
+          TextButton(
+            key: const Key('position-map-validate'),
+            onPressed: p == null
+                ? null
+                : () => Navigator.of(context).pop(
+                    PositionGps(
+                      latitude: p.latitude,
+                      longitude: p.longitude,
+                      heureAcquisition: DateTime.now(),
+                      choisieSurCarte: true,
+                    ),
+                  ),
+            child: Text(l.validate),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              [?widget.cause, l.positionMapHint].join('\n'),
+              key: const Key('position-map-hint'),
+            ),
+          ),
+          Expanded(
+            child: FlutterMap(
+              key: const Key('position-map'),
+              options: MapOptions(
+                initialCenter: centre ?? const LatLng(47.0, -2.5),
+                initialZoom: centre == null ? 6 : 11,
+                backgroundColor: const Color(0xFFDCEFF8),
+                onTap: (_, q) => setState(() => point = q),
+              ),
+              children: [
+                if (SeaMap.tilesEnabled) ...[
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    tileProvider: fondsEnCache(),
+                    userAgentPackageName: 'fr.nautilink.nautilink',
+                  ),
+                  TileLayer(
+                    urlTemplate:
+                        'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+                    tileProvider: fondsEnCache(),
+                    userAgentPackageName: 'fr.nautilink.nautilink',
+                  ),
+                ],
+                if (p != null)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: p,
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.topCenter,
+                        child: const Icon(
+                          Icons.place,
+                          color: NlColors.alert,
+                          size: 40,
+                        ),
+                      ),
+                    ],
+                  ),
+                const MentionCarte(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Destination choisie sur une carte (RG-NAV-04, D-331) : un toucher place
 /// le point, le serveur en donne le nom (`GET /v1/lieu`) et « Valider » rend
 /// ce nom, jamais les coordonnées.
@@ -2732,13 +2911,13 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
                   TileLayer(
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                    tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                   TileLayer(
                     urlTemplate:
                         'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                    tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                 ],

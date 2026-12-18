@@ -131,6 +131,12 @@ class FauxServeurNautiLink {
 
   /// Navigation « Alizé — Houat » en cours sur le serveur.
   bool navigationEnCours = true;
+
+  /// « Position du SOS » reçues (`PUT /v1/alertes-sos/{id}/position`).
+  final positionsSos = <String, Map>{};
+
+  /// Téléphones qui ont rejoint la navigation n1 (RG-NAV-39).
+  List<String> telephonesRejointsN1 = [];
   bool quotaEpuise = false;
 
   /// Clôture automatique annoncée par `GET /v1/quota` (RG-ECO-05).
@@ -524,7 +530,8 @@ class FauxServeurNautiLink {
     if (r.method == 'GET' &&
         RegExp(
           r'^/v1/(bateaux/[^/]+/(log\.\w+|polaire\.pol)|'
-          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol))$',
+          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol)|'
+          r'compte/(export\.json|traces\.gpx))$',
         ).hasMatch(chemin)) {
       return http.Response.bytes(
         utf8.encode('fichier $chemin'),
@@ -537,6 +544,16 @@ class FauxServeurNautiLink {
     }
     if (chemin.startsWith('/v1/appareils/')) {
       return reponse(200, {...c as Map, 'id': chemin.split('/').last});
+    }
+    if (r.method == 'PUT' &&
+        chemin.startsWith('/v1/alertes-sos/') &&
+        chemin.endsWith('/position')) {
+      final id = chemin.split('/')[3];
+      if (!alertesRecues.containsKey(id)) {
+        return erreur(404, 'introuvable', 'Alerte inconnue.');
+      }
+      positionsSos.putIfAbsent(id, () => c as Map);
+      return reponse(204);
     }
     if (r.method == 'PUT' && chemin.startsWith('/v1/alertes-sos/')) {
       final id = chemin.split('/')[3];
@@ -612,6 +629,22 @@ class FauxServeurNautiLink {
         chemin.startsWith('/v1/navigations/n0/evenements/')) {
       journalN0.removeWhere((e) => e['id'] == chemin.split('/').last);
       return reponse(204);
+    }
+    // Corbeille (RG-NAV-20, RG-NAV-30).
+    if (r.method == 'GET' && chemin == '/v1/corbeille') {
+      return reponse(200, [
+        if (n0Supprimee)
+          {
+            ...n0,
+            'etat': 'corbeille',
+            'debut': '2026-11-20T09:00:00+01:00',
+            'supprimeeDefinitivementLe': '2026-12-20T09:00:00+01:00',
+          },
+      ]);
+    }
+    if (r.method == 'POST' && chemin == '/v1/navigations/n0/restauration') {
+      n0Supprimee = false;
+      return reponse(200, n0);
     }
     if (chemin == '/v1/navigations/n0') {
       switch (r.method) {
@@ -755,6 +788,7 @@ class FauxServeurNautiLink {
           'debut': '2026-11-25T09:00:00+01:00',
           'frequenceMinutes': 60,
           'personnesABord': 3,
+          'telephonesRejoints': telephonesRejointsN1,
         });
       }
     }
@@ -1007,12 +1041,9 @@ class FauxServeurNautiLink {
       case ('POST', '/v1/compte/suppression'):
         final m = c as Map;
         suppressions.add(m);
+        // D-412 : sans mot de passe, simple confirmation.
         final ok =
-            parDefaut ||
-            (avecMotDePasse
-                ? m['motDePasse'] == motDePasse
-                : m['fournisseur'] != null &&
-                      m['jetonIdentite'] == 'jeton-$motDePasse');
+            parDefaut || !avecMotDePasse || m['motDePasse'] == motDePasse;
         if (!ok) {
           return erreur(
             403,
@@ -1099,6 +1130,12 @@ class FauxGps implements SourcePosition {
 
   @override
   PositionGps? get derniereConnue => position;
+
+  /// Cause rendue quand [position] est vide.
+  CauseSansPosition cause = CauseSansPosition.refusee;
+
+  @override
+  CauseSansPosition? get causeSansPosition => position == null ? cause : null;
 
   @override
   Stream<PositionGps> suivre(Duration frequence) {

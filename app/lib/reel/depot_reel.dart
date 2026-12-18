@@ -21,7 +21,6 @@ import 'lecture_fichier.dart';
 import 'medias.dart';
 import 'notifications.dart';
 import 'sms.dart';
-import 'sms_meteo.dart';
 import 'sms_navigation.dart';
 import 'stockage_meteo.dart';
 import 'stockage_session.dart';
@@ -87,17 +86,6 @@ class DepotReel extends Depot {
       pageNavigation: pageNavigation,
       statutsSos: this.file.statutsSms,
     )..declarerSms = this.file.smsNavigation;
-    // SMS météo du début (RG-SMS-10) : météo du départ lue sur le serveur.
-    smsMeteo = SmsMeteoDebut(
-      base: base,
-      sms: sms,
-      lire: (id) => api.appelObjet('GET', '/v1/navigations/$id'),
-      demarrageEnFile: (id) async {
-        final e = await this.file.etat('demarrage:$id');
-        return !e.recu && !e.refuse;
-      },
-      pas: pasVerification == null ? null : const Duration(minutes: 2),
-    );
     // Navigation en cours retenue pour la notification après un redémarrage
     // (RG-NAV-12).
     conduite.surEnCours = (v) => unawaited(session.marquerNavigationEnCours(v));
@@ -223,7 +211,6 @@ class DepotReel extends Depot {
   late final SmsNavigation sms;
 
   /// SMS météo du début attendus (RG-SMS-10).
-  late final SmsMeteoDebut smsMeteo;
 
   /// Notifications push de l'ami (RG-IOS-06, RG-AND-08) ; vides sans
   /// configuration Firebase.
@@ -515,7 +502,6 @@ class DepotReel extends Depot {
       }
       await base.ecrireCopie('actualise', null, maintenant);
       _horsConnexion = false;
-      unawaited(smsMeteo.verifier());
     } on HorsConnexion {
       _horsConnexion = true;
     } on ErreurApi catch (e) {
@@ -772,9 +758,10 @@ class DepotReel extends Depot {
   /// sur le téléphone ; sinon celle que le serveur dit en cours, relue sur le
   /// serveur (personnes à bord) ou, hors connexion, d'après la
   /// dernière liste reçue (D-140). Vide s'il n'y en a pas.
-  /// [automatiques] faux : le téléphone la rejoint seulement, sans en
-  /// envoyer les positions automatiques ni la fin (RG-NAV-39, D-184).
-  Future<NavigationLocale?> reprendre({bool automatiques = true}) async {
+  /// [rejointe] vrai : le téléphone la rejoint (il l'avait déjà rejointe) ;
+  /// il en envoie aussi les positions automatiques, mais pas la fin
+  /// (RG-NAV-39, D-414).
+  Future<NavigationLocale?> reprendre({bool rejointe = false}) async {
     final locale = conduite.enCours;
     if (locale != null) return locale;
     final r = super.navigationEnCours;
@@ -786,7 +773,7 @@ class DepotReel extends Depot {
       debugPrint('Reprise : $e');
     }
     // Rejoindre, par la file d'attente : avant les événements de ce téléphone.
-    if (!automatiques) await file.rejoindre(r.id);
+    if (rejointe) await file.rejoindre(r.id);
     final dest = detail['destination'];
     final cases = lireCasesAmis(detail['casesAmis']);
     await conduite.adopter(
@@ -811,7 +798,7 @@ class DepotReel extends Depot {
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],
         personnesSms: cases?.sms,
         derniereAutomatique: conduite.maintenant,
-        rejointe: !automatiques,
+        rejointe: rejointe,
         frequenceSecondes: frequenceAdmise(
           (detail['frequenceSecondes'] as num?)?.toInt(),
         ),
@@ -972,10 +959,7 @@ class DepotReel extends Depot {
     if (media != null) {
       await file.fichier(evenementId, media.chemin, typeMedia);
     }
-    return file.etatApresPasse(
-      'evenement:$evenementId',
-      conduite.attenteEnvoi,
-    );
+    return file.etatApresPasse('evenement:$evenementId', conduite.attenteEnvoi);
   }
 
   /// Suppression d'une navigation terminée depuis l'écran « Modification »
@@ -1093,6 +1077,7 @@ class DepotReel extends Depot {
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
     String? chefDeBord,
+    Future<PositionGps?> Function()? surCarte,
   }) async {
     final appareil = await session.appareilId();
     final q = quota;
@@ -1122,6 +1107,7 @@ class DepotReel extends Depot {
       parametres: parametres,
       quota: quota,
       chefDeBord: chefDeBord,
+      surCarte: surCarte,
     );
     await session.retenirNombrePersonnes(personnesABord);
     unawaited(actualiser());
@@ -1159,7 +1145,10 @@ class DepotReel extends Depot {
 
   /// Trimestre des cartes, lu par `GET /v1/couverture` ; hors connexion, le
   /// dernier connu reste.
-  Future<void> lireTrimestreCouverture(double latitude, double longitude) async {
+  Future<void> lireTrimestreCouverture(
+    double latitude,
+    double longitude,
+  ) async {
     try {
       final r = await api.appelObjet(
         'GET',
@@ -1194,12 +1183,7 @@ class DepotReel extends Depot {
     );
     return [
       for (final o in (r['reseaux'] as List?) ?? const [])
-        if (o is Map)
-          (
-            '${o['nom']}',
-            '${o['internet']}',
-            '${o['appelsSms']}',
-          ),
+        if (o is Map) ('${o['nom']}', '${o['internet']}', '${o['appelsSms']}'),
     ];
   }
 
@@ -1710,7 +1694,9 @@ class DepotReel extends Depot {
   /// quand il est inconnu (RG-NAV-58, D-391).
   ReseauTelephone get reseauCouverture {
     final r = reseauTelephone;
-    return r == null || r == ReseauTelephone.inconnu ? ReseauTelephone.orange : r;
+    return r == null || r == ReseauTelephone.inconnu
+        ? ReseauTelephone.orange
+        : r;
   }
 
   ReseauTelephone? get reseauTelephone => session.reseauTelephone == null
@@ -1912,19 +1898,13 @@ class DepotReel extends Depot {
   /// n'est effacé. Supprimé : retour à l'écran de connexion et effacement
   /// des données du compte sur le téléphone, file d'attente et fichiers en
   /// attente compris.
-  Future<void> supprimerCompte({
-    String? motDePasse,
-    String? fournisseur,
-    String? jetonIdentite,
-  }) async {
+  Future<void> supprimerCompte({String? motDePasse}) async {
+    // Compte Google ou Apple : simple confirmation, sans nouvelle connexion
+    // au fournisseur (D-412).
     await api.appel(
       'POST',
       '/v1/compte/suppression',
-      json: {
-        'motDePasse': ?motDePasse,
-        'fournisseur': ?fournisseur,
-        'jetonIdentite': ?jetonIdentite,
-      },
+      json: {'motDePasse': ?motDePasse},
     );
     await conduite.oublierTerminee();
     for (final e in [
@@ -1940,21 +1920,26 @@ class DepotReel extends Depot {
     }
     await meteo.effacerTout();
     await base.effacerTout();
-    smsMeteo.fermer();
     await compte.charger();
     await _chargerCopies();
     await session.effacer();
-    await session.oublierCompte();
+    // RG-CPT-14, D-412 : retour à l'écran de connexion, aussi au lancement
+    // suivant, sans compte par défaut recréé ni repris d'office.
+    await session.oublierParDefaut();
+    await session.retenirCompte(compteSupprime);
     sessionExpiree = false;
-    if (await _reprendreParDefaut()) return; // D-289
     _etat = EtatSession.deconnecte;
     _notifier();
   }
 
+  /// Marque, à la place de l'adresse du dernier compte, d'un compte supprimé
+  /// sur ce téléphone : l'écran de connexion, et non le premier lancement
+  /// (RG-CPT-14, D-412).
+  static const compteSupprime = 'supprime:';
+
   @override
   void dispose() {
     _ferme = true;
-    smsMeteo.fermer();
     conduite.dispose();
     envoisSms.dispose();
     meteo.dispose();

@@ -24,7 +24,7 @@
       <a href="{{.Base}}/alertes-sos"{{if eq .Rubrique "alertes-sos"}} aria-current="page"{{end}}>{{t "Alertes SOS"}}</a>
       <a href="{{.Base}}/couverture"{{if eq .Rubrique "couverture"}} aria-current="page"{{end}}>{{t "Couverture réseau"}}</a>
       <a href="{{.Base}}/assistance"{{if eq .Rubrique "assistance"}} aria-current="page"{{end}}>{{t "Assistance"}}</a>
-      <form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>
+      {{if .ParDefaut}}<a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>{{t "Se connecter"}}</a>{{else}}<form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>{{end}}
     {{else}}
       <a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>{{t "Se connecter"}}</a>
       <a href="{{.Base}}/inscription"{{if eq .Rubrique "inscription"}} aria-current="page"{{end}}>{{t "Créer un compte"}}</a>
@@ -35,7 +35,7 @@
 <script src="{{.Base}}/static/menu.js"></script>
 </header>
 <main>
-{{if .ParDefaut}}<div class="message bandeau-par-defaut" role="note">{{t "Compte sans mot de passe : perdu si vous changez de téléphone."}} <a class="lien" href="{{.Base}}/compte#proteger">{{t "Protéger mon compte"}}</a></div>{{end}}
+{{if and .ParDefaut (eq .Titre "Paramètres")}}<div class="message bandeau-par-defaut" role="note">{{t "Compte sans mot de passe : perdu si vous changez de téléphone."}} <a class="lien" href="{{.Base}}/compte#proteger">{{t "Protéger mon compte"}}</a></div>{{end}}
 {{if .Message}}<div class="message" role="status">{{.Message}}</div>{{end}}
 {{if .Erreur}}<div class="erreur" role="alert">{{.Erreur}}</div>{{end}}
 {{end}}

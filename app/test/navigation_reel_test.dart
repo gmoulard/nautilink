@@ -43,16 +43,14 @@ void main() {
       if (op == 'evenement') c as Map,
   ];
 
-  Future<NavigationLocale> demarrer(
-    DepotReel d, {
-    String? destination,
-  }) async => d.demarrer(
-    bateau: (await d.bateauxDuTelephone()).first,
-    personnesABord: 3,
-    personnesAlertees: ['c1'],
-    destination: destination,
-    parametres: d.parametres,
-  );
+  Future<NavigationLocale> demarrer(DepotReel d, {String? destination}) async =>
+      d.demarrer(
+        bateau: (await d.bateauxDuTelephone()).first,
+        personnesABord: 3,
+        personnesAlertees: ['c1'],
+        destination: destination,
+        parametres: d.parametres,
+      );
 
   group('démarrage (TODO-5.2)', () {
     test('démarrage envoyé au serveur avec bateau, destination, fréquence, personnes et position (RG-NAV-08)', () async {
@@ -204,7 +202,7 @@ void main() {
   });
 
   group('positions automatiques (TODO-5.3)', () {
-    test('2 heures sans éloignement de plus de 20 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
+    test('2 heures sans éloignement de plus de 10 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
       final d = await connecte();
       await demarrer(d);
       final c = d.conduite;
@@ -221,14 +219,14 @@ void main() {
       await position(0.0001); // 11 m
       expect(c.propositionFin, isFalse); // 1 heure seulement
       await position(0.00005);
-      expect(c.propositionFin, isTrue); // 2 heures à moins de 20 m
+      expect(c.propositionFin, isTrue); // 2 heures à moins de 10 m
       await c.continuer();
       expect(c.propositionFin, isFalse);
       await position(0.00005);
       expect(c.propositionFin, isFalse);
       await position(0.00008);
       expect(c.propositionFin, isTrue); // 2 nouvelles heures (D-85)
-      // Un éloignement de plus de 20 m (environ 55 m) : pas de proposition.
+      // Un éloignement de plus de 10 m (environ 55 m) : pas de proposition.
       await c.continuer();
       await position(0.0001);
       await position(0.0006);
@@ -699,11 +697,13 @@ void main() {
   });
 
   group('alerte SOS (TODO-5.5)', () {
-    test('SOS pendant la navigation : rattaché à elle, position actuelle, personnes à bord, problème (RG-SOS-04, RG-SOS-09)', () async {
+    test('SOS pendant la navigation : rattaché à elle, dernière position connue sans attendre le GPS, personnes à bord, problème (RG-SOS-04, RG-SOS-23)', () async {
       final d = await connecte();
       final n = await demarrer(d);
+      final acquisitions = gps.acquisitions;
       final (p, nature) = await d.conduite.positionSos();
-      expect(nature, NaturePosition.actuelle);
+      expect(nature, NaturePosition.derniereConnue);
+      expect(gps.acquisitions, acquisitions); // pas d'attente du GPS
       final a = await d.conduite.envoyerSos(
         position: p,
         nature: nature,
@@ -713,11 +713,32 @@ void main() {
       final c = serveur.alertesRecues[a.id] as Map;
       expect(c['navigationId'], n.id);
       expect(c['bateauId'], 'b1');
-      expect(c['naturePosition'], 'actuelle');
+      expect(c['naturePosition'], 'derniere_connue');
       expect(c['personnesABord'], 3);
       expect(c['problemeRencontre'], 'Voie d\'eau');
       expect((c['position'] as Map)['latitude'], 47.38);
       expect(d.conduite.enCours!.journal.last.type, 'sos');
+    });
+
+    test('« Position du SOS » : première position du GPS, une seule fois, après l\'alerte, gardée hors connexion (RG-SOS-23, RG-COM-05)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      serveur.coupe = true;
+      final (p, nature) = await d.conduite.positionSos();
+      final a = await d.conduite.envoyerSos(position: p, nature: nature);
+      final g = await d.conduite.positionGpsApresSos(a.id);
+      expect(g?.latitude, 47.38);
+      expect(serveur.positionsSos, isEmpty);
+      serveur.coupe = false;
+      await d.file.envoyer();
+      expect(serveur.alertesRecues.containsKey(a.id), isTrue);
+      expect(serveur.positionsSos[a.id]?['latitude'], 47.38);
+      expect(await d.file.enAttente(), 0);
+      // GPS muet : rien n'est envoyé.
+      gps.position = null;
+      final b = await d.conduite.envoyerSos(position: p, nature: nature);
+      expect(await d.conduite.positionGpsApresSos(b.id), isNull);
+      expect(serveur.positionsSos.containsKey(b.id), isFalse);
     });
 
     test('GPS indisponible : dernière position connue (RG-SOS-10), sinon aucune (RG-SOS-11)', () async {

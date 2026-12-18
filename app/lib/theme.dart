@@ -991,6 +991,10 @@ const String buildVersion = String.fromEnvironment('NAUTILINK_VERSION');
 const String buildNumber = String.fromEnvironment('NAUTILINK_BUILD');
 const String buildCommit = String.fromEnvironment('NAUTILINK_COMMIT');
 
+/// Exécution du workflow qui a construit l'application (`NAUTILINK_EXECUTION`),
+/// lien du build du pied de page (RG-WEB-24) ; vide en construction locale.
+const String buildExecution = String.fromEnvironment('NAUTILINK_EXECUTION');
+
 /// Dépôt affiché dans le pied de page.
 const String repositoryUrl = 'https://github.com/gmoulard/NautiLink';
 

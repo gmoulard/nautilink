@@ -521,7 +521,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'No se ha desplazado más de 20 metros en 2 horas.';
+      'No se ha desplazado más de 10 metros en 2 horas.';
 
   @override
   String get endVoyage => 'Terminar la navegación';
@@ -1254,41 +1254,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  ) {
-    return 'NautiLink $boat — tiempo a la salida a las $time: $weather ($source).';
-  }
-
-  @override
-  String smsWeatherWind(String direction, String speed) {
-    return 'viento $direction $speed nudos';
-  }
-
-  @override
-  String smsWeatherWindNoDirection(String speed) {
-    return 'viento $speed nudos';
-  }
-
-  @override
-  String smsWeatherSea(String state) {
-    return 'mar $state';
-  }
-
-  @override
-  String smsWeatherPressure(String pressure) {
-    return 'presión $pressure hPa';
-  }
-
-  @override
-  String smsWeatherModel(String model) {
-    return 'Météo-France, modelo $model';
-  }
-
-  @override
   String get smsKindStart => 'inicio de la navegación';
 
   @override
@@ -1697,19 +1662,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterFriend => 'Mis amigos en el mar';
 
   @override
-  String joinQuestion(String boat) {
-    return 'Hay una navegación en curso en $boat. ¿Enviar las posiciones automáticas desde este teléfono?';
-  }
-
-  @override
-  String get joinYes => 'Sí';
-
-  @override
-  String get joinNo => 'No, solo unirme';
-
-  @override
   String get joinedInfo =>
-      'Navegación compartida: usted añade posiciones, notas, fotos, notas de voz y SOS; las posiciones automáticas y el fin quedan en el teléfono que la inició.';
+      'Navegación compartida: usted añade posiciones, notas, fotos, notas de voz y SOS, y este teléfono también envía las posiciones automáticas; el fin queda en el teléfono que la inició.';
 
   @override
   String get recapBackHome => 'Volver al inicio';
@@ -1757,13 +1711,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountNoPassword =>
-      'Su cuenta no tiene contraseña: confirme volviendo a iniciar sesión.';
-
-  @override
-  String get deleteAccountGoogle => 'Confirmar con Google';
-
-  @override
-  String get deleteAccountApple => 'Confirmar con Apple';
+      'Cuenta creada con Google o Apple: la eliminación se confirma sin volver a iniciar sesión.';
 
   @override
   String get deleteAccountDone =>
@@ -2499,4 +2447,71 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get networkGapsLegend =>
       'Red a menudo ausente (posiciones de los usuarios)';
+
+  @override
+  String sosPositionSms(String boat, String position, String time) {
+    return 'SOS $boat: posición GPS $position a las $time';
+  }
+
+  @override
+  String sosPositionSent(String position, String time) {
+    return 'Posición del SOS enviada: $position a las $time.';
+  }
+
+  @override
+  String get positionCauseDenied =>
+      'Posición no enviada: ubicación denegada para NautiLink.';
+
+  @override
+  String get positionCauseOff =>
+      'Posición no enviada: la ubicación del teléfono está desactivada.';
+
+  @override
+  String get positionCauseTimeout =>
+      'Posición no enviada: tiempo agotado, el GPS no respondió.';
+
+  @override
+  String get positionMapTitle => 'Posición en el mapa';
+
+  @override
+  String get positionMapHint => 'Toque el mapa para colocar la posición.';
+
+  @override
+  String get positionChosenOnMap => 'elegida en el mapa';
+
+  @override
+  String get myDataTitle => 'Mis datos';
+
+  @override
+  String get myDataExportJson => 'Exportar mis datos (JSON)';
+
+  @override
+  String get myDataExportGpx => 'Exportar mis trazas (GPX)';
+
+  @override
+  String get trashTitle => 'Papelera';
+
+  @override
+  String get trashHint =>
+      'Una navegación eliminada permanece aquí 30 días y luego se elimina definitivamente. Sus amigos no tienen acceso a ella mientras está en la papelera.';
+
+  @override
+  String get trashEmpty => 'La papelera está vacía.';
+
+  @override
+  String get trashRestore => 'Restaurar';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Eliminación definitiva el $date';
+  }
+
+  @override
+  String get trashRestored => 'Navegación restaurada.';
+
+  @override
+  String get forumMenu => 'Foro';
+
+  @override
+  String get rateMenu => 'Valore NautiLink';
 }
