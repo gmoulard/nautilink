@@ -94,6 +94,9 @@ func demarrageWeb(r *http.Request, nomNavigateur string, h time.Time) demarrageJ
 	d := demarrageJSON{web: true, BateauID: r.FormValue("bateauId"), Debut: evenementJSON{ID: nouvelUUID(), Type: "debut",
 		Origine: "web", HeureAcquisition: h, Position: positionWeb(r, h)}}
 	d.FrequenceMinutes = frequenceAutomatique
+	// Page ouverte sur un téléphone : elle ouvre les SMS préremplis et les
+	// déclare ; le serveur attend 10 minutes (RG-SMS-12, D-411).
+	d.DeclareSms = r.FormValue("declareSms") != ""
 	d.PersonnesABord, _ = strconv.Atoi(r.FormValue("personnesABord"))
 	if dest := strings.TrimSpace(r.FormValue("destination")); dest != "" {
 		d.Destination = &destinationJSON{Texte: dest}

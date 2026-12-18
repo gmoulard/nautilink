@@ -823,6 +823,16 @@ var migrations = []string{
 	// choix dans « Paramètres » (RG-PRM-12, D-409).
 	`UPDATE parametres SET frequence_secondes_defaut = NULL, version = version + 1, modifie_le = now()
 		WHERE frequence_secondes_defaut IS NOT NULL;`,
+	// 61 — SMS du serveur pour chaque type que l'iPhone envoie (RG-SMS-11,
+	// RG-SMS-12, D-411) : événement traité par la tâche des SMS (les
+	// anciens le sont d'office) ; déclaration du téléphone par événement.
+	`ALTER TABLE evenements ADD COLUMN sms_traite_le timestamptz;
+	UPDATE evenements SET sms_traite_le = now();
+	CREATE INDEX evenements_sms_a_traiter ON evenements (recu_le) WHERE sms_traite_le IS NULL
+		AND type IN ('position_manuelle', 'note', 'photo', 'note_vocale', 'incident');
+	ALTER TABLE sms_declares ADD COLUMN evenement_id text NOT NULL DEFAULT '';
+	ALTER TABLE sms_declares DROP CONSTRAINT sms_declares_pkey;
+	ALTER TABLE sms_declares ADD PRIMARY KEY (navigation_id, type, evenement_id, telephone);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

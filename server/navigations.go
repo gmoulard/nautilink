@@ -637,10 +637,12 @@ type demarrageJSON struct {
 	CasesAmis         *[]caseAmiJSON  `json:"casesAmis"`
 	ChefDeBord        *string         `json:"chefDeBord"`
 	Debut             evenementJSON   `json:"debut"`
-	// DeclareSms : le téléphone déclarera les SMS de début et de fin qu'il
-	// envoie (PUT /v1/navigations/{id}/sms) ; sans déclaration 10 minutes
-	// après, le serveur les envoie (RG-SMS-12, D-313). Faux pour une
-	// ancienne application : le serveur n'envoie rien pour elle.
+	// DeclareSms : le téléphone (ou la page de l'Application web ouverte
+	// sur un téléphone) déclarera les SMS ordinaires qu'il envoie (PUT
+	// /v1/navigations/{id}/sms) ; sans déclaration 10 minutes après, le
+	// serveur les envoie (RG-SMS-12, D-313, D-411). Faux pour une ancienne
+	// application : le serveur n'envoie rien pour elle ; faux pour une page
+	// qui n'ouvre pas de SMS : le serveur envoie sans attendre.
 	DeclareSms bool `json:"declareSms"`
 	web        bool // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
 }

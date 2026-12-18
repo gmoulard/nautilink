@@ -1923,8 +1923,8 @@ paths:
         schema: {type: string, format: uuid}
     put:
       tags: [Alertes SOS]
-      summary: 'SMS de début et de fin envoyés par le téléphone (déclaration), pour que le serveur ne les envoie pas une seconde fois.'
-      description: 'Android : SMS accepté par le réseau ; iPhone : « Envoyer » touché dans la fenêtre de message. Aussi élément `sms_navigation` de la file d''attente (`POST /v1/synchronisation`). Navigateur de la navigation seulement.'
+      summary: 'SMS ordinaires envoyés par le téléphone ou ouverts préremplis par la page (déclaration), pour que le serveur ne les envoie pas une seconde fois.'
+      description: 'Android : SMS accepté par le réseau ; iPhone : « Envoyer » touché dans la fenêtre de message ; Application web : SMS prérempli ouvert par la page. Pour un abonné, le serveur envoie chaque type, 10 minutes après sa réception, aux numéros non déclarés ; sans attendre pour une navigation de l''Application web démarrée sans `declareSms` (page qui n''ouvre pas de SMS) (D-411). Aussi élément `sms_navigation` de la file d''attente (`POST /v1/synchronisation`). Navigateur de la navigation seulement.'
       x-regles: [RG-SMS-11, RG-SMS-12]
       requestBody:
         required: true
@@ -1936,7 +1936,8 @@ paths:
                 type: object
                 required: [type, telephone, statut]
                 properties:
-                  type: {type: string, enum: [debut, fin]}
+                  type: {type: string, enum: [debut, fin, position_manuelle, note, photo, note_vocale, incident]}
+                  evenementId: {type: string, format: uuid, description: 'Événement du journal du SMS ; exigé pour position_manuelle, note, photo, note_vocale et incident, absent pour debut et fin.'}
                   telephone: {type: string, description: Numéro de l'ami, format international de préférence.}
                   statut: {type: string, enum: [en_attente, accepte_pour_envoi, livraison_confirmee, echec]}
       responses:
@@ -2724,7 +2725,7 @@ components:
       properties:
         bateauId: {type: string, format: uuid}
         appareilId: {type: string, format: uuid, description: 'Téléphone associé au bateau (RG-BAT-02) ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}
-        declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS de début et de fin (`PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie. Faux (ancienne application) : le serveur n''envoie ni le début ni la fin (RG-SMS-12, D-313).'}
+        declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS ordinaires (début, fin, position à la main, note, photo, note vocale, incident ; `PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie pour un abonné. Faux (ancienne application) : le serveur n''en envoie aucun (RG-SMS-12, D-313, D-411).'}
         destination:
           type: [object, 'null']
           properties:
