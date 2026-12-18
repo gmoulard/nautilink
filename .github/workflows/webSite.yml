@@ -96,6 +96,7 @@ jobs:
             VERSION=${{ steps.v.outputs.version }}
             BUILD=${{ steps.v.outputs.build }}
             COMMIT=${{ github.sha }}
+            EXECUTION=${{ github.run_id }}
           tags: |
             ghcr.io/gmoulard/nautilink-serveur:latest
             ghcr.io/gmoulard/nautilink-serveur:${{ steps.v.outputs.court }}
