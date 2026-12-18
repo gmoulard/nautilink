@@ -2533,4 +2533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String distanceNmOne(String distance) {
     return '$distance nautical mile';
   }
+
+  @override
+  String get mapRecenter => 'Recenter';
 }

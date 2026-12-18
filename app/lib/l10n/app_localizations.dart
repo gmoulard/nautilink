@@ -4425,6 +4425,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{distance} mille'**
   String distanceNmOne(String distance);
+
+  /// No description provided for @mapRecenter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recentrer'**
+  String get mapRecenter;
 }
 
 class _AppLocalizationsDelegate

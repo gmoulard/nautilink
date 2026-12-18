@@ -14,7 +14,7 @@ import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
 
 /// Carte plein écran du bouton « Carte » (RG-NAV-65, D-421) : point bleu de
 /// la position actuelle, trait rouge vers le cap (route lissée « Réactif »)
-/// qui sort de l'écran, carte qui suit la position, nord en haut, zoom par
+/// qui sort de l'écran, carte recentrée à la demande (« Recentrer », D-442), nord en haut, zoom par
 /// pincement, double toucher et boutons + et −, « Retour » en bas à droite.
 class CarteCapScreen extends StatefulWidget {
   const CarteCapScreen({super.key, required this.positions});
@@ -43,8 +43,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
         if (la != null && lo != null) _point = LatLng(la, lo);
         _cap = _filtre.valeurA(m.heure).routeDegres;
       });
-      final p = _point;
-      if (p != null && _prete) _carte.move(p, _carte.camera.zoom);
+      // D-442 : la carte ne se recentre plus d'elle-même (« Recentrer »).
     });
   }
 
@@ -52,6 +51,11 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
   void dispose() {
     unawaited(_abonnement?.cancel());
     super.dispose();
+  }
+
+  void _recentrer() {
+    final p = _point;
+    if (p != null && _prete) _carte.move(p, _carte.camera.zoom);
   }
 
   void _zoomer(double pas) {
@@ -136,6 +140,15 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     if (p != null) ...[
+                      // D-442 : recentrer à la demande sur la position.
+                      FloatingActionButton.small(
+                        key: const Key('carte-recentrer'),
+                        heroTag: 'carte-recentrer',
+                        tooltip: l.mapRecenter,
+                        onPressed: _recentrer,
+                        child: const Icon(Icons.my_location),
+                      ),
+                      const SizedBox(height: 8),
                       FloatingActionButton.small(
                         key: const Key('carte-plus'),
                         heroTag: 'carte-plus',

@@ -2546,4 +2546,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String distanceNmOne(String distance) {
     return '$distance miglio nautico';
   }
+
+  @override
+  String get mapRecenter => 'Ricentra';
 }

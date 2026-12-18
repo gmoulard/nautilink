@@ -13,6 +13,7 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	{"Recentrer", "Recentrar", "Ricentra", "Zentrieren"},
 	// Désabonnement (RG-NOT-12)
 	{"Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.",
 		"Se ha dado de baja: NautiLink ya no envía correos a esta dirección, salvo las alertas SOS, la confirmación de dirección y la contraseña olvidada.",
@@ -238,6 +239,7 @@ func init() {
 	anglais["Recevoir de nouveau les e-mails de NautiLink"] = "Receive NautiLink e-mails again"
 	anglais["Vous recevez de nouveau les e-mails de NautiLink."] = "You receive NautiLink e-mails again."
 	anglais["Se désabonner"] = "Unsubscribe"
+	anglais["Recentrer"] = "Recenter"
 	anglais["Lien de désabonnement invalide"] = "Invalid unsubscribe link"
 	for fr, en := range map[string]string{
 		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°"} {

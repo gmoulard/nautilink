@@ -633,3 +633,4 @@ form.drapeaux button.choisi { border-color: var(--action); }
    première ligne ne passe jamais à la ligne, navigation.js choisit sa forme. */
 .dernier-vent .vent-ligne, .dernier-vent .vent-source { display: block; }
 .dernier-vent .vent-ligne, .dernier-vent .vent-source { white-space: nowrap; overflow: hidden; }
+.carte-cap .boutons .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle; }

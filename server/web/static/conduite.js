@@ -850,7 +850,7 @@
   var ecranCarte = document.getElementById("carte-cap");
   if (ouvrirCarte && ecranCarte && navigator.geolocation) {
     (function () {
-      var T = 256, ZMIN = 3, ZMAX = 18, z = 13, pos = null, cap = null, prec = null, suivi = null;
+      var T = 256, ZMIN = 3, ZMAX = 18, z = 13, pos = null, centre = null, cap = null, prec = null, suivi = null;
       var fond = document.getElementById("carte-cap-fond");
       var trait = document.getElementById("carte-cap-trait");
       var ligne = trait.querySelector("line");
@@ -866,7 +866,10 @@
         point.hidden = !pos;
         fond.textContent = "";
         if (!pos) { trait.style.display = "none"; return; }
-        var c = px(pos[0], pos[1], z), ox = c[0] - w / 2, oy = c[1] - h / 2;
+        // D-442 : la carte reste sur son centre ; « Recentrer » la ramène sur la position.
+        if (!centre) { centre = pos.slice(); }
+        var c = px(centre[0], centre[1], z), ox = c[0] - w / 2, oy = c[1] - h / 2;
+        var q = px(pos[0], pos[1], z), qx = q[0] - ox, qy = q[1] - oy;
         var n = Math.pow(2, z);
         ["https://tile.openstreetmap.org/", "https://tiles.openseamap.org/seamark/"].forEach(function (base) {
           for (var x = Math.floor(ox / T); x * T < ox + w; x++) {
@@ -881,15 +884,15 @@
             }
           }
         });
-        point.style.left = (w / 2) + "px";
-        point.style.top = (h / 2) + "px";
+        point.style.left = qx + "px";
+        point.style.top = qy + "px";
         if (cap === null) { trait.style.display = "none"; return; }
         trait.style.display = "";
         var a = cap * Math.PI / 180, L = 2 * (w + h);
-        ligne.setAttribute("x1", w / 2);
-        ligne.setAttribute("y1", h / 2);
-        ligne.setAttribute("x2", w / 2 + Math.sin(a) * L);
-        ligne.setAttribute("y2", h / 2 - Math.cos(a) * L);
+        ligne.setAttribute("x1", qx);
+        ligne.setAttribute("y1", qy);
+        ligne.setAttribute("x2", qx + Math.sin(a) * L);
+        ligne.setAttribute("y2", qy - Math.cos(a) * L);
       }
       function zoomer(dz) { z = Math.max(ZMIN, Math.min(ZMAX, z + dz)); dessiner(); }
       function recevoir(p) {
@@ -919,7 +922,22 @@
         document.getElementById("carte-cap-retour").focus();
       });
       document.getElementById("carte-cap-retour").addEventListener("click", fermer);
+      document.getElementById("carte-cap-recentrer").addEventListener("click", function () { if (pos) { centre = pos.slice(); dessiner(); } });
       document.getElementById("carte-cap-plus").addEventListener("click", function () { zoomer(1); });
+      // Déplacement de la carte au doigt ou à la souris (D-442).
+      var glisse = null;
+      fond.parentNode.addEventListener("pointerdown", function (e) {
+        if (e.target.closest && e.target.closest("button")) { return; }
+        if (centre) { glisse = { x: e.clientX, y: e.clientY, c: px(centre[0], centre[1], z) }; }
+      });
+      window.addEventListener("pointerup", function () { glisse = null; });
+      window.addEventListener("pointermove", function (e) {
+        if (!glisse || ecranCarte.hidden) { return; }
+        var n = T * Math.pow(2, z), gx = glisse.c[0] - (e.clientX - glisse.x), gy = glisse.c[1] - (e.clientY - glisse.y);
+        var m = Math.PI - 2 * Math.PI * gy / n;
+        centre = [180 / Math.PI * Math.atan(0.5 * (Math.exp(m) - Math.exp(-m))), gx / n * 360 - 180];
+        dessiner();
+      });
       document.getElementById("carte-cap-moins").addEventListener("click", function () { zoomer(-1); });
       ecranCarte.addEventListener("keydown", function (e) { if (e.key === "Escape") { fermer(); } });
       var dernier = 0;

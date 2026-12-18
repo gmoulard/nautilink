@@ -56,6 +56,12 @@ void main() {
     expect(find.byKey(const Key('carte-cap')), findsOneWidget);
     expect(find.byKey(const Key('carte-point')), findsOneWidget);
     expect(find.byKey(const Key('carte-trait')), findsOneWidget);
+    // D-442 : « Recentrer » avec + et −, même largeur.
+    expect(
+      tester.getSize(find.byKey(const Key('carte-recentrer'))).width,
+      tester.getSize(find.byKey(const Key('carte-plus'))).width,
+    );
+    await tester.tap(find.byKey(const Key('carte-recentrer')));
     await tester.tap(find.byKey(const Key('carte-plus')));
     await tester.tap(find.byKey(const Key('carte-moins')));
     await tester.pump();

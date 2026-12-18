@@ -2545,4 +2545,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String distanceNmOne(String distance) {
     return '$distance Seemeile';
   }
+
+  @override
+  String get mapRecenter => 'Zentrieren';
 }

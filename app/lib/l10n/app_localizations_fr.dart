@@ -2545,4 +2545,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String distanceNmOne(String distance) {
     return '$distance mille';
   }
+
+  @override
+  String get mapRecenter => 'Recentrer';
 }
