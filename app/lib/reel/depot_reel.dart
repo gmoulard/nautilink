@@ -1912,19 +1912,13 @@ class DepotReel extends Depot {
   /// n'est effacé. Supprimé : retour à l'écran de connexion et effacement
   /// des données du compte sur le téléphone, file d'attente et fichiers en
   /// attente compris.
-  Future<void> supprimerCompte({
-    String? motDePasse,
-    String? fournisseur,
-    String? jetonIdentite,
-  }) async {
+  Future<void> supprimerCompte({String? motDePasse}) async {
+    // Compte Google ou Apple : simple confirmation, sans nouvelle connexion
+    // au fournisseur (D-412).
     await api.appel(
       'POST',
       '/v1/compte/suppression',
-      json: {
-        'motDePasse': ?motDePasse,
-        'fournisseur': ?fournisseur,
-        'jetonIdentite': ?jetonIdentite,
-      },
+      json: {'motDePasse': ?motDePasse},
     );
     await conduite.oublierTerminee();
     for (final e in [
@@ -1944,12 +1938,19 @@ class DepotReel extends Depot {
     await compte.charger();
     await _chargerCopies();
     await session.effacer();
-    await session.oublierCompte();
+    // RG-CPT-14, D-412 : retour à l'écran de connexion, aussi au lancement
+    // suivant, sans compte par défaut recréé ni repris d'office.
+    await session.oublierParDefaut();
+    await session.retenirCompte(compteSupprime);
     sessionExpiree = false;
-    if (await _reprendreParDefaut()) return; // D-289
     _etat = EtatSession.deconnecte;
     _notifier();
   }
+
+  /// Marque, à la place de l'adresse du dernier compte, d'un compte supprimé
+  /// sur ce téléphone : l'écran de connexion, et non le premier lancement
+  /// (RG-CPT-14, D-412).
+  static const compteSupprime = 'supprime:';
 
   @override
   void dispose() {

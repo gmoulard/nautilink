@@ -1041,12 +1041,9 @@ class FauxServeurNautiLink {
       case ('POST', '/v1/compte/suppression'):
         final m = c as Map;
         suppressions.add(m);
+        // D-412 : sans mot de passe, simple confirmation.
         final ok =
-            parDefaut ||
-            (avecMotDePasse
-                ? m['motDePasse'] == motDePasse
-                : m['fournisseur'] != null &&
-                      m['jetonIdentite'] == 'jeton-$motDePasse');
+            parDefaut || !avecMotDePasse || m['motDePasse'] == motDePasse;
         if (!ok) {
           return erreur(
             403,

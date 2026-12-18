@@ -3006,20 +3006,8 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountNoPassword.
   ///
   /// In fr, this message translates to:
-  /// **'Votre compte n\'a pas de mot de passe : confirmez en vous connectant de nouveau.'**
+  /// **'Compte créé avec Google ou Apple : la suppression se confirme sans nouvelle connexion.'**
   String get deleteAccountNoPassword;
-
-  /// No description provided for @deleteAccountGoogle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer avec Google'**
-  String get deleteAccountGoogle;
-
-  /// No description provided for @deleteAccountApple.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer avec Apple'**
-  String get deleteAccountApple;
 
   /// No description provided for @deleteAccountDone.
   ///

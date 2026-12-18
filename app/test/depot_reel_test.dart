@@ -273,7 +273,9 @@ void main() {
     expect(d.etatSession, EtatSession.deconnecte);
     expect(d.sessionExpiree, isFalse);
     expect(session.ouverte, isFalse);
-    expect(session.compteEmail, isNull);
+    // Écran de connexion, même au lancement suivant (D-412).
+    expect(session.compteEmail, 'supprime:');
+    expect(d.premierLancement, isFalse);
     expect(d.profil, isNull);
     expect(d.bateaux, isEmpty);
     expect(d.contacts, isEmpty);
@@ -283,20 +285,19 @@ void main() {
     expect(await base.lireCopie('navigations'), isNull);
   });
 
-  test('« Supprimer mon compte » sans mot de passe : jeton d\'une nouvelle connexion (RG-CPT-14)', () async {
+  test('« Supprimer mon compte » sans mot de passe : simple confirmation, sans nouvelle connexion (RG-CPT-14, D-412)', () async {
     serveur.avecMotDePasse = false;
     final d = serveur.depot(session, base);
     await d.ouvrir();
     await d.connexion('marin@example.org', 'secret123');
     expect(d.profil?.avecMotDePasse, isFalse);
-    await d.supprimerCompte(
-      fournisseur: 'google',
-      jetonIdentite: 'jeton-secret123',
-    );
-    expect(serveur.suppressions.last, {
-      'fournisseur': 'google',
-      'jetonIdentite': 'jeton-secret123',
-    });
+    await d.supprimerCompte();
+    expect(serveur.suppressions.last, isEmpty);
     expect(d.etatSession, EtatSession.deconnecte);
+    // Relancé : écran de connexion, aucun compte par défaut créé.
+    final d2 = serveur.depot(session, base);
+    await d2.ouvrir();
+    expect(d2.etatSession, EtatSession.deconnecte);
+    expect(d2.premierLancement, isFalse);
   });
 }

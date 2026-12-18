@@ -9,7 +9,6 @@ import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
 import '../reel/exports.dart'
     show exporter, cheminExportDonnees, cheminExportTraces;
-import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart';
@@ -1388,8 +1387,6 @@ class AssistanceScreen extends StatelessWidget {
   }
 }
 
-const _identites = Identites();
-
 /// « Supprimer mon compte » (RG-CPT-14, D-195) : ce qui est supprimé,
 /// abonnement perdu, case à cocher, puis mot de passe ou, pour un compte sans
 /// mot de passe, nouvelle connexion par Google ou par Apple. Supprimé : retour
@@ -1413,7 +1410,7 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
     super.dispose();
   }
 
-  Future<void> _supprimer(DepotReel depot, {String? fournisseur}) async {
+  Future<void> _supprimer(DepotReel depot, {bool avecMdp = false}) async {
     final l = AppLocalizations.of(context);
     final messager = ScaffoldMessenger.of(context);
     final navigateur = Navigator.of(context);
@@ -1422,24 +1419,12 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
       _erreur = null;
     });
     try {
-      String? jeton;
-      if (fournisseur != null) {
-        jeton = fournisseur == 'google'
-            ? await _identites.jetonGoogle()
-            : await _identites.jetonApple();
-        if (jeton == null) return; // abandon
-      }
-      // RG-CPT-25 : un compte par défaut se supprime sans mot de passe.
-      final parDefaut = depot.profil?.parDefaut ?? false;
-      await depot.supprimerCompte(
-        motDePasse: fournisseur == null && !parDefaut ? _mdp.text : null,
-        fournisseur: fournisseur,
-        jetonIdentite: jeton,
-      );
+      // Mot de passe seulement pour un compte qui en a un ; Google, Apple
+      // et compte par défaut : simple confirmation (RG-CPT-14, D-412).
+      await depot.supprimerCompte(motDePasse: avecMdp ? _mdp.text : null);
       navigateur.popUntil((r) => r.isFirst);
       messager.showSnackBar(SnackBar(content: Text(l.deleteAccountDone)));
     } catch (e) {
-      signalerEchecFournisseur(depot, e);
       if (mounted) setState(() => _erreur = messageErreur(l, e));
     } finally {
       if (mounted) setState(() => _occupe = false);
@@ -1500,33 +1485,19 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
               key: const Key('delete-account-button'),
               style: style,
               onPressed: pret && _mdp.text.isNotEmpty
-                  ? () => _supprimer(depot)
+                  ? () => _supprimer(depot, avecMdp: true)
                   : null,
               child: Text(l.deleteAccount),
             ),
           ] else ...[
             Text(l.deleteAccountNoPassword),
             const SizedBox(height: 16),
-            if (_identites.google)
-              FilledButton(
-                key: const Key('delete-account-google'),
-                style: style,
-                onPressed: pret
-                    ? () => _supprimer(depot, fournisseur: 'google')
-                    : null,
-                child: Text(l.deleteAccountGoogle),
-              ),
-            if (_identites.apple) ...[
-              const SizedBox(height: 8),
-              FilledButton(
-                key: const Key('delete-account-apple'),
-                style: style,
-                onPressed: pret
-                    ? () => _supprimer(depot, fournisseur: 'apple')
-                    : null,
-                child: Text(l.deleteAccountApple),
-              ),
-            ],
+            FilledButton(
+              key: const Key('delete-account-button'),
+              style: style,
+              onPressed: pret ? () => _supprimer(depot) : null,
+              child: Text(l.deleteAccount),
+            ),
           ],
           if (_erreur != null) ...[
             const SizedBox(height: 12),

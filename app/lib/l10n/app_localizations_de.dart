@@ -1744,13 +1744,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteAccountNoPassword =>
-      'Ihr Konto hat kein Passwort: Bestätigen Sie, indem Sie sich erneut anmelden.';
-
-  @override
-  String get deleteAccountGoogle => 'Mit Google bestätigen';
-
-  @override
-  String get deleteAccountApple => 'Mit Apple bestätigen';
+      'Mit Google oder Apple erstelltes Konto: Die Löschung wird ohne erneute Anmeldung bestätigt.';
 
   @override
   String get deleteAccountDone =>
