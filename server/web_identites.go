@@ -295,8 +295,9 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			suite(att) // premier compte : avertissement à accepter
 			return
 		}
+		suiteConnexion := adresseRetour
 		if err == nil {
-			err = a.ouvrirSessionWeb(r.Context(), w, id)
+			suiteConnexion, err = a.ouvrirSessionWeb(r.Context(), w, r, id, adresseRetour)
 		}
 		if err != nil {
 			m, err2 := messageErreur(err)
@@ -307,7 +308,7 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			suite(connexionEnAttente{retour: adresseRetour, erreur: m})
 			return
 		}
-		http.Redirect(w, r, adresseRetour, http.StatusSeeOther)
+		http.Redirect(w, r, suiteConnexion, http.StatusSeeOther)
 	}
 	mux.HandleFunc("GET "+c+"/connexion/{fournisseur}/retour", retour)
 	mux.HandleFunc("POST "+c+"/connexion/{fournisseur}/retour", retour)
@@ -351,8 +352,9 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			return errIntrouvable()
 		}
 		id, err := a.connexionExterne(r.Context(), r, f.nom, att.jeton, r.FormValue("avertissement"), att.nom)
+		suiteConnexion := att.retour
 		if err == nil {
-			err = a.ouvrirSessionWeb(r.Context(), w, id)
+			suiteConnexion, err = a.ouvrirSessionWeb(r.Context(), w, r, id, att.retour)
 		}
 		if err != nil {
 			if d.Erreur, err = messageErreur(err); err != nil {
@@ -365,7 +367,7 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 			return nil
 		}
 		a.attentesOIDC.retirer(cle)
-		http.Redirect(w, r, att.retour, http.StatusSeeOther)
+		http.Redirect(w, r, suiteConnexion, http.StatusSeeOther)
 		return nil
 	}))
 }
@@ -398,13 +400,16 @@ func (a *app) verifierNonce(ctx context.Context, fournisseur, jeton, nonce strin
 
 // ouvrirSessionWeb : session de l'Application web, « Rester connecté »
 // comme la case cochée par défaut de la page de connexion (D-160).
-func (a *app) ouvrirSessionWeb(ctx context.Context, w http.ResponseWriter, id string) error {
+// Rend la page qui suit : [retour], ou le choix pour le compte par défaut
+// mis de côté (RG-CPT-23, D-412).
+func (a *app) ouvrirSessionWeb(ctx context.Context, w http.ResponseWriter, r *http.Request, id, retour string) (string, error) {
 	jeton, _, err := a.ouvrirSession(ctx, id, "web", true)
 	if err != nil {
-		return err
+		return "", err
 	}
+	suite := a.apresConnexion(ctx, w, r, id, retour)
 	a.poserCookie(w, jeton, true)
-	return nil
+	return suite, nil
 }
 
 // adresseRetourAndroid : adresse intent:// qui rend à l'application Android

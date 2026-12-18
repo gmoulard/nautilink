@@ -187,6 +187,13 @@ var textesAutres = []traduction{
 	{"Envoyer les SMS", "Enviar los SMS", "Invia gli SMS", "SMS senden"},
 	{"copie", "copia", "copia", "Kopie"},
 	{"SMS", "SMS", "SMS", "SMS"},
+	// Compte par défaut de l'Application web (TODO-6.82)
+	{"Avertissement", "Advertencia", "Avvertenza", "Warnhinweis"},
+	{"Compte sans mot de passe de cet appareil", "Cuenta sin contraseña de este dispositivo", "Account senza password di questo dispositivo", "Konto ohne Passwort dieses Geräts"},
+	{"Ce navigateur Internet porte un compte sans mot de passe qui a des amis ou des navigations.", "Este navegador tiene una cuenta sin contraseña con amigos o navegaciones.", "Questo browser ha un account senza password con amici o navigazioni.", "Dieser Browser enthält ein Konto ohne Passwort mit Freunden oder Törns."},
+	{"Fusionner", "Fusionar", "Unisci", "Zusammenführen"},
+	{"Garder sur cet appareil", "Conservar en este dispositivo", "Conserva su questo dispositivo", "Auf diesem Gerät behalten"},
+	{"Il est repris quand vous quittez ce compte.", "Se recupera cuando sale de esta cuenta.", "Viene ripreso quando esci da questo account.", "Es wird wieder geöffnet, wenn Sie dieses Konto verlassen."},
 	// Notifications du navigateur Internet (TODO-6.81)
 	{"Notifications de ce navigateur Internet : mêmes types, même page fermée. Sur iPhone, ajoutez d'abord l'Application web à l'écran d'accueil (iOS 16.4 ou plus récent).", "Notificaciones de este navegador: mismos tipos, incluso con la página cerrada. En iPhone, añada primero la aplicación web a la pantalla de inicio (iOS 16.4 o posterior).", "Notifiche di questo browser: stessi tipi, anche a pagina chiusa. Su iPhone, aggiungi prima l'applicazione web alla schermata Home (iOS 16.4 o successivo).", "Benachrichtigungen dieses Browsers: gleiche Arten, auch bei geschlossener Seite. Auf dem iPhone fügen Sie die Web-App zuerst zum Home-Bildschirm hinzu (iOS 16.4 oder neuer)."},
 	{"Notifications activées sur ce navigateur Internet.", "Notificaciones activadas en este navegador.", "Notifiche attivate su questo browser.", "Benachrichtigungen in diesem Browser aktiviert."},
