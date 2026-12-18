@@ -17,8 +17,12 @@ import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
 /// qui sort de l'écran, carte recentrée à la demande (« Recentrer », D-442), nord en haut, zoom par
 /// pincement, double toucher et boutons + et −, « Retour » en bas à droite.
 class CarteCapScreen extends StatefulWidget {
-  const CarteCapScreen({super.key, required this.positions});
+  const CarteCapScreen({super.key, required this.positions, this.journal});
   final SourcePosition positions;
+
+  /// Mesures du GPS de la navigation en cours : trajet déjà fait, tracé
+  /// sur la carte (RG-NAV-68) ; vide sans navigation.
+  final List<MesureVitesse> Function()? journal;
 
   @override
   State<CarteCapScreen> createState() => _CarteCapScreenState();
@@ -52,6 +56,15 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
     unawaited(_abonnement?.cancel());
     super.dispose();
   }
+
+  /// Trajet de la navigation : positions du journal du GPS, puis la
+  /// position du moment (RG-NAV-68).
+  List<LatLng> _trajet() => [
+    for (final m in widget.journal?.call() ?? const <MesureVitesse>[])
+      if (m.latitude != null && m.longitude != null)
+        LatLng(m.latitude!, m.longitude!),
+    ?_point,
+  ];
 
   void _recentrer() {
     final p = _point;
@@ -109,6 +122,16 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                 ],
+                if (_trajet() case final t when t.length > 1)
+                  PolylineLayer(
+                    polylines: [
+                      Polyline(
+                        points: t,
+                        strokeWidth: 3.5,
+                        color: NlColors.ink,
+                      ),
+                    ],
+                  ),
                 _TraitCap(point: p, cap: _cap),
                 MarkerLayer(
                   markers: [

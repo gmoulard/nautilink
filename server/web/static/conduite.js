@@ -880,6 +880,7 @@
       var fond = document.getElementById("carte-cap-fond");
       var trait = document.getElementById("carte-cap-trait");
       var ligne = trait.querySelector("line");
+      var trajet = document.getElementById("carte-cap-trajet").querySelector("polyline");
       var point = document.getElementById("carte-cap-point");
       var attente = document.getElementById("carte-cap-attente");
       function px(la, lo, zz) {
@@ -912,6 +913,13 @@
         });
         point.style.left = qx + "px";
         point.style.top = qy + "px";
+        // Trajet déjà fait pendant la navigation (RG-NAV-68).
+        var pts = (journal ? journal.mesures(idNav) : []).map(function (x) {
+          var r = px(x[1], x[2], z);
+          return (r[0] - ox).toFixed(1) + "," + (r[1] - oy).toFixed(1);
+        });
+        pts.push(qx.toFixed(1) + "," + qy.toFixed(1));
+        trajet.setAttribute("points", pts.length > 1 ? pts.join(" ") : "");
         if (cap === null) { trait.style.display = "none"; return; }
         trait.style.display = "";
         var a = cap * Math.PI / 180, L = 2 * (w + h);

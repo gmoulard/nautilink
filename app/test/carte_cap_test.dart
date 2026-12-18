@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_map/flutter_map.dart' show PolylineLayer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
@@ -72,5 +73,41 @@ void main() {
     await tester.tap(find.byKey(const Key('carte-retour')));
     await tester.pumpAndSettle();
     expect(find.text('ouvrir'), findsOneWidget);
+  });
+
+  testWidgets('RG-NAV-68 : trajet de la navigation tracé', (tester) async {
+    final gps = FauxGps();
+    final t0 = DateTime.now().subtract(const Duration(minutes: 5));
+    final journal = [
+      for (var i = 0; i < 3; i++)
+        MesureVitesse(
+          heure: t0.add(Duration(seconds: i)),
+          metresParSeconde: 3,
+          degres: 90,
+          latitude: 47.38,
+          longitude: -2.96 + i * 0.001,
+        ),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CarteCapScreen(positions: gps, journal: () => journal),
+      ),
+    );
+    expect(find.byType(PolylineLayer), findsNothing);
+    gps.vitesses.add(
+      MesureVitesse(
+        heure: DateTime.now(),
+        metresParSeconde: 3,
+        degres: 90,
+        latitude: 47.38,
+        longitude: -2.95,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final couche = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+    expect(couche.polylines.single.points, hasLength(4));
   });
 }

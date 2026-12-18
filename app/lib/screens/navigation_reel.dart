@@ -1366,7 +1366,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               bleu: true,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => CarteCapScreen(positions: depot.positions),
+                  builder: (_) => CarteCapScreen(
+                    positions: depot.positions,
+                    journal: () => depot.journalGps.pour(c.enCours?.id),
+                  ),
                 ),
               ),
             ),

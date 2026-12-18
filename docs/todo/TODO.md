@@ -1086,6 +1086,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Reste : constater sur un vrai téléphone et dans un navigateur.
 - [~] **TODO-6.101**: Historiques de « Vitesse & cap » et de « Polaire en direct » faits avec toutes les positions GPS de la navigation, remis à zéro seulement entre deux navigations, application mobile et Application web (demande de l'utilisateur du 2026-12-18, [D-443](../07-decisions.md#d-443), [RG-NAV-67](../02-regles-metier.md#rg-nav-67)). Fait (2026-12-18) : `journal_gps.dart`, `vitesse_cap.dart`, `polaire_directe.dart`, `journal-gps.js`, `conduite.js`, `polaire-direct.js` ; `flutter test` (`journal_gps_test.dart`) et essais Go passés.
   - Reste : constater sur un vrai téléphone (écran quitté, application redémarrée) et dans un navigateur.
+- [~] **TODO-6.102**: Trajet déjà fait pendant la navigation tracé sur la carte « Carte », application mobile et Application web (demande de l'utilisateur du 2026-12-18, [D-444](../07-decisions.md#d-444), [RG-NAV-68](../02-regles-metier.md#rg-nav-68)). Fait (2026-12-18) : `carte_cap.dart`, `navigation.html`, `conduite.js` ; `flutter test` (`carte_cap_test.dart`) et essais Go passés.
+  - Reste : constater sur un vrai téléphone et dans un navigateur.
 ## 7. Étape 4 — Administration
 
 - [~] **TODO-7.1**: Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09). Dépend de : TODO-4.1, TODO-1.15.

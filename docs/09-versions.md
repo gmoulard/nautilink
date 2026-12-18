@@ -323,6 +323,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | 2026-12-18 | 0.0.1 | 0.1.0 (proposition) | 0.6.45 | 0.0.1 | Application mobile : rubrique « SMS envoyés par NautiLink » sur l'écran de détail d'une navigation, comme sur le Web ([RG-SMS-14](02-regles-metier.md#rg-sms-14)) |
 | 2026-12-18 | 0.0.1 | 0.1.0 (proposition) | 0.6.46 | 0.0.1 | Application mobile (LOT-63) : position d'un SOS sans GPS choisie sur la carte et envoyée marquée « choisie sur la carte » (TODO-5.100, [RG-WEB-05](02-regles-metier.md#rg-web-05)) ; demande le serveur 0.2.154 |
 | 2026-12-18 | 0.2.170 | 0.1.0 (proposition) | 0.6.57 | 0.0.1 | Historiques de « Vitesse & cap » et de « Polaire en direct » sur toute la navigation ([D-443](07-decisions.md#d-443)) |
+| 2026-12-18 | 0.2.171 | 0.1.0 (proposition) | 0.6.58 | 0.0.1 | Trajet de la navigation tracé sur la carte « Carte » ([D-444](07-decisions.md#d-444)) |
 
 Quand l'application appellera le serveur, la colonne « Compatibilité » donnera la version minimale du serveur exigée par chaque version de l'application, et inversement la plus ancienne application que le serveur accepte encore.
 
