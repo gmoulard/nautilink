@@ -77,6 +77,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('« Paramètres » : Mon compte, Bateaux, Corbeille, Forum, '
+      'Notez NautiLink, dans cet ordre (RG-WEB-17, D-413, D-416)', (
+    tester,
+  ) async {
+    await ouvrir(tester, const Locale('fr', 'FR'));
+    await parametres(tester);
+    await voir(tester, 'settings-rate');
+    await tester.pumpAndSettle();
+    expect(find.text('Forum'), findsOneWidget);
+    expect(find.text('Notez NautiLink'), findsOneWidget);
+    double y(String k) => tester.getTopLeft(find.byKey(Key(k))).dy;
+    expect(y('settings-forum') < y('settings-rate'), isTrue);
+    await voir(tester, 'settings-trash');
+    await tester.pumpAndSettle();
+    expect(y('settings-trash') < y('settings-forum'), isTrue);
+  });
+
   testWidgets('« Corbeille » de « Paramètres » : navigation supprimée, '
       '« Restaurer » (RG-NAV-20, RG-NAV-30)', (tester) async {
     final (serveur, _) = await ouvrir(tester, const Locale('fr', 'FR'));

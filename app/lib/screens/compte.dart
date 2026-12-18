@@ -15,6 +15,7 @@ import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'bateaux.dart';
 import 'corbeille.dart';
+import 'home.dart' show forumUrl;
 import 'compte_par_defaut.dart';
 import 'meteo.dart';
 import 'mon_compte.dart';
@@ -961,7 +962,7 @@ class SettingsScreen extends StatelessWidget {
               titre(l.settingsBoats, 'settings-boats'),
               RubriqueBateaux(depot: reel),
             ]),
-          // Ordre du 2026-12-18 (Q-121) : Mon compte, Bateaux, Corbeille,
+          // Ordre du 2026-12-18 (D-416) : Mon compte, Bateaux, Corbeille,
           // Forum, Notez NautiLink, puis le reste.
           if (reel != null)
             Card(
@@ -978,6 +979,35 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
+          // RG-WEB-17, D-413 : « Forum » et « Notez NautiLink » ouvrent le
+          // forum de l'Application web dans le navigateur Internet.
+          Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              children: [
+                ListTile(
+                  key: const Key('settings-forum'),
+                  leading: const Icon(Icons.forum_outlined),
+                  title: Text(l.forumMenu),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse(forumUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                ListTile(
+                  key: const Key('settings-rate'),
+                  leading: const Icon(Icons.star_outline),
+                  title: Text(l.rateMenu),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse('$forumUrl#note'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
+            ),
+          ),
           bloc(navigationSms),
           if (reel != null) ...[
             // RG-NAV-45, D-346 : site ouvert par « Météo ».

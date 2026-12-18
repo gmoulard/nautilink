@@ -734,5 +734,7 @@
   "trashEmpty": "Der Papierkorb ist leer.",
   "trashRestore": "Wiederherstellen",
   "trashDeletedOn": "Endgültige Löschung am {date}",
-  "trashRestored": "Törn wiederhergestellt."
+  "trashRestored": "Törn wiederhergestellt.",
+  "forumMenu": "Forum",
+  "rateMenu": "NautiLink bewerten"
 }

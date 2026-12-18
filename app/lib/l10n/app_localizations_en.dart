@@ -2536,4 +2536,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trashRestored => 'Trip restored.';
+
+  @override
+  String get forumMenu => 'Forum';
+
+  @override
+  String get rateMenu => 'Rate NautiLink';
 }

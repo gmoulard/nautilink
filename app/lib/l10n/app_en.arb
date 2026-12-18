@@ -734,5 +734,7 @@
   "trashEmpty": "The trash is empty.",
   "trashRestore": "Restore",
   "trashDeletedOn": "Permanent deletion on {date}",
-  "trashRestored": "Trip restored."
+  "trashRestored": "Trip restored.",
+  "forumMenu": "Forum",
+  "rateMenu": "Rate NautiLink"
 }

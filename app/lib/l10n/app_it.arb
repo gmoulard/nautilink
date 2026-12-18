@@ -734,5 +734,7 @@
   "trashEmpty": "Il cestino è vuoto.",
   "trashRestore": "Ripristina",
   "trashDeletedOn": "Eliminazione definitiva il {date}",
-  "trashRestored": "Navigazione ripristinata."
+  "trashRestored": "Navigazione ripristinata.",
+  "forumMenu": "Forum",
+  "rateMenu": "Valuti NautiLink"
 }

@@ -4394,6 +4394,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Navigation restaurée.'**
   String get trashRestored;
+
+  /// No description provided for @forumMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forum'**
+  String get forumMenu;
+
+  /// No description provided for @rateMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez NautiLink'**
+  String get rateMenu;
 }
 
 class _AppLocalizationsDelegate

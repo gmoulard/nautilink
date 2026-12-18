@@ -2547,4 +2547,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trashRestored => 'Törn wiederhergestellt.';
+
+  @override
+  String get forumMenu => 'Forum';
+
+  @override
+  String get rateMenu => 'NautiLink bewerten';
 }

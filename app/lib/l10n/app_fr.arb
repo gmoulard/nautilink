@@ -845,5 +845,7 @@
   "trashRestore": "Restaurer",
   "trashDeletedOn": "Suppression définitive le {date}",
   "trashRestored": "Navigation restaurée.",
-  "@trashDeletedOn": {"placeholders": {"date": {"type": "String"}}}
+  "@trashDeletedOn": {"placeholders": {"date": {"type": "String"}}},
+  "forumMenu": "Forum",
+  "rateMenu": "Notez NautiLink"
 }

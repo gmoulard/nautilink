@@ -734,5 +734,7 @@
   "trashEmpty": "La papelera está vacía.",
   "trashRestore": "Restaurar",
   "trashDeletedOn": "Eliminación definitiva el {date}",
-  "trashRestored": "Navegación restaurada."
+  "trashRestored": "Navegación restaurada.",
+  "forumMenu": "Foro",
+  "rateMenu": "Valore NautiLink"
 }
