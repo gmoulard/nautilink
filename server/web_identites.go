@@ -320,14 +320,20 @@ func (a *app) routesWebIdentites(mux *http.ServeMux, c string) {
 	// adresse intent:// que son activité SignInWithAppleCallback reçoit.
 	// Le serveur ne garde rien : l'application envoie ensuite le jeton
 	// d'identité à POST /v1/sessions, qui le vérifie.
-	mux.HandleFunc("POST "+c+"/connexion/apple/android", func(w http.ResponseWriter, r *http.Request) {
-		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
-		if err := r.ParseForm(); err != nil {
-			http.Error(w, "requête refusée", http.StatusBadRequest)
-			return
+	retourAndroid := func(paquet string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+			if err := r.ParseForm(); err != nil {
+				http.Error(w, "requête refusée", http.StatusBadRequest)
+				return
+			}
+			http.Redirect(w, r, adresseRetourAndroid(r.PostForm, paquet), http.StatusTemporaryRedirect)
 		}
-		http.Redirect(w, r, adresseRetourAndroid(r.PostForm, a.cfg.GooglePlayPaquet), http.StatusTemporaryRedirect)
-	})
+	}
+	mux.HandleFunc("POST "+c+"/connexion/apple/android", retourAndroid(a.cfg.GooglePlayPaquet))
+	// Même retour pour l'application Android de Roadlink (D-423), qui partage
+	// le Services ID : adresse à part, déclarée sur le Services ID.
+	mux.HandleFunc("POST "+c+"/connexion/apple/android/roadlink", retourAndroid(paquetRoadlink))
 
 	// Suite : avertissement à accepter pour un premier compte, ou erreur.
 	mux.HandleFunc("GET "+c+"/connexion/{fournisseur}/suite", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
@@ -411,6 +417,9 @@ func (a *app) ouvrirSessionWeb(ctx context.Context, w http.ResponseWriter, r *ht
 	a.poserCookie(w, jeton, true)
 	return suite, nil
 }
+
+// paquetRoadlink : nom du paquet de l'application Android de Roadlink (D-423).
+const paquetRoadlink = "org.moulard.roadlink"
 
 // adresseRetourAndroid : adresse intent:// qui rend à l'application Android
 // le formulaire envoyé par Apple (D-263) ; format attendu par le paquet
