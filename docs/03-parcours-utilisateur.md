@@ -40,7 +40,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Envoyer une position** : « Position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
-**Vitesse et route** : « Vitesse & cap » → vitesse sur son graphe et route en degrés au centre d'une boussole, en direct → toucher l'une ou l'autre pour la voir en pleine page, toucher de nouveau pour revenir → bouton du mode nuit si besoin (RG-NAV-46) → « Retour aux messages » (RG-NAV-44) ; de même, chiffres seuls, sur la page d'une navigation en cours de l'Application web ([D-334](07-decisions.md#d-334)).
+**Vitesse et route** : « Vitesse & cap » → vitesse sur son graphe et route en degrés au centre d'une boussole, en direct → toucher l'une ou l'autre pour la voir en pleine page, toucher de nouveau pour revenir → bouton du mode nuit si besoin (RG-NAV-46) → « Retour » (RG-NAV-44) ; de même, chiffres seuls, sur la page d'une navigation en cours de l'Application web ([D-334](07-decisions.md#d-334)).
 
 **Note écrite** : « Note » → saisie → validation → journal, serveur, SMS si prévu.
 
