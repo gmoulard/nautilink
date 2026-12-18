@@ -66,6 +66,13 @@ type app struct {
 }
 
 func nouvelleApp(cfg config, b *base) *app {
+	if cfg.CleSecrets != "" { // D-437
+		c, err := nouveauChiffreur(cfg.CleSecrets)
+		if err != nil {
+			log.Fatal(err)
+		}
+		coffreSecrets = c
+	}
 	a := &app{
 		cfg: cfg, b: b,
 		// Protection contre les essais répétés : 5 mots de passe faux par

@@ -26,6 +26,9 @@ func (a *app) chargerCodeMeteo(ctx context.Context) error {
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return err
 	}
+	if v, err = dechiffrer(v); err != nil { // D-437
+		return err
+	}
 	a.meteo.poserReglage(v)
 	return nil
 }
@@ -191,7 +194,7 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		}
 		if _, err := a.b.pool.Exec(r.Context(), `INSERT INTO reglages (cle, valeur, modifie_par) VALUES ($1, $2, $3)
 			ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur, modifie_le = now(), modifie_par = excluded.modifie_par`,
-			cleMeteoFrance, code, s.email); err != nil {
+			cleMeteoFrance, chiffrer(code), s.email); err != nil { // D-437
 			return err
 		}
 		a.meteo.poserReglage(code)

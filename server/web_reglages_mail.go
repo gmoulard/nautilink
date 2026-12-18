@@ -31,6 +31,9 @@ func (a *app) reglageSMTPEcran(ctx context.Context) (r reglageSMTP, le time.Time
 	if err != nil {
 		return r, le, par, false, err
 	}
+	if v, err = dechiffrer(v); err != nil { // D-437
+		return r, le, par, false, err
+	}
 	if err := json.Unmarshal([]byte(v), &r); err != nil {
 		return r, le, par, false, err
 	}
@@ -152,7 +155,7 @@ func (a *app) routesReglagesMail(mux *http.ServeMux, ca string,
 		v, _ := json.Marshal(n)
 		if _, err := a.b.pool.Exec(r.Context(), `INSERT INTO reglages (cle, valeur, modifie_par) VALUES ($1, $2, $3)
 			ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur, modifie_le = now(), modifie_par = excluded.modifie_par`,
-			cleSMTP, string(v), s.email); err != nil {
+			cleSMTP, chiffrer(string(v)), s.email); err != nil { // D-437
 			return err
 		}
 		if err := tracer(r, s, "modification", "reglages", cleSMTP, map[string]string{"hote": n.Hote, "port": n.Port, "expediteur": n.Expediteur}); err != nil {

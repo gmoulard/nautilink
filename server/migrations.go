@@ -874,6 +874,14 @@ var migrations = []string{
 	// 68 — RG-NAV-45, D-435 : site ajouté par un navigateur, à relire par un
 	// administrateur avant d'entrer dans la liste ; les sites déjà là restent.
 	`ALTER TABLE sites_meteo ADD COLUMN a_relire boolean NOT NULL DEFAULT false;`,
+	// 69 — D-437 : jetons des invitations et du lien public cherchés par leur
+	// empreinte SHA-256, la colonne du jeton pouvant être chiffrée.
+	`ALTER TABLE invitations ADD COLUMN jeton_empreinte bytea;
+	UPDATE invitations SET jeton_empreinte = sha256(convert_to(jeton, 'UTF8'));
+	CREATE UNIQUE INDEX invitations_jeton_empreinte ON invitations (jeton_empreinte);
+	ALTER TABLE navigations ADD COLUMN jeton_public_empreinte bytea;
+	UPDATE navigations SET jeton_public_empreinte = sha256(convert_to(jeton_public, 'UTF8')) WHERE jeton_public IS NOT NULL;
+	CREATE UNIQUE INDEX navigations_jeton_public_empreinte ON navigations (jeton_public_empreinte);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

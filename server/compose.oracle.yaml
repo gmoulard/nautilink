@@ -72,6 +72,7 @@ services:
       NAUTILINK_GOOGLE_PLAY_COMPTE: "${NAUTILINK_GOOGLE_PLAY_COMPTE:-}"
       NAUTILINK_MISE_A_JOUR: "http://mise-a-jour:8080/v1/update"
       NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:?NAUTILINK_MISE_A_JOUR_JETON manque}"
+      NAUTILINK_CLE_SECRETS: "${NAUTILINK_CLE_SECRETS:-}" # D-437 : clé des secrets gardés en base (32 octets en base64)
     labels:
       com.centurylinklabs.watchtower.enable: "true"
       com.centurylinklabs.watchtower.scope: "nautilink"

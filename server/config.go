@@ -63,6 +63,9 @@ type config struct {
 	// NAUTILINK_MISE_A_JOUR_JETON, son jeton.
 	MiseAJour      string
 	MiseAJourJeton string
+	// CleSecrets : NAUTILINK_CLE_SECRETS, clé AES-256 en base64 des secrets
+	// gardés en base (D-437) ; vide : en clair.
+	CleSecrets string
 
 	// Achats intégrés (RG-ECO-11, TODO-5.8, TODO-10.6) ; vides : achat refusé
 	// avec le code achat_non_configure.
@@ -130,6 +133,7 @@ func configDepuisEnv() config {
 		Couverture:      strings.TrimSpace(os.Getenv("NAUTILINK_COUVERTURE")),
 		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),
 		MiseAJourJeton:  os.Getenv("NAUTILINK_MISE_A_JOUR_JETON"),
+		CleSecrets:      os.Getenv("NAUTILINK_CLE_SECRETS"),
 
 		Produit:            env("NAUTILINK_PRODUIT", "nautilink_abonnement_10_ans"),
 		GooglePlayCompte:   os.Getenv("NAUTILINK_GOOGLE_PLAY_COMPTE"),

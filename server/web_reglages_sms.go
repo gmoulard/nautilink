@@ -49,6 +49,9 @@ func (a *app) reglageOctopushEcran(ctx context.Context) (o reglageOctopush, le t
 	if err != nil {
 		return o, le, par, false, err
 	}
+	if v, err = dechiffrer(v); err != nil { // D-437
+		return o, le, par, false, err
+	}
 	if err := json.Unmarshal([]byte(v), &o); err != nil {
 		return o, le, par, false, err
 	}
@@ -176,7 +179,7 @@ func (a *app) routesReglagesSms(mux *http.ServeMux, ca string,
 		v, _ := json.Marshal(n)
 		if _, err := a.b.pool.Exec(r.Context(), `INSERT INTO reglages (cle, valeur, modifie_par) VALUES ($1, $2, $3)
 			ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur, modifie_le = now(), modifie_par = excluded.modifie_par`,
-			cleOctopush, string(v), s.email); err != nil {
+			cleOctopush, chiffrer(string(v)), s.email); err != nil { // D-437
 			return err
 		}
 		if err := tracer(r, s, "modification", "reglages", cleOctopush, map[string]any{"login": n.Login, "expediteur": n.Expediteur, "simulation": n.Simulation}); err != nil {

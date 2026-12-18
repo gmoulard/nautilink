@@ -424,6 +424,9 @@ func (a *app) lireInvitation(r *http.Request, l pgx.Row) (invitationJSON, error)
 	var i invitationJSON
 	var jeton string
 	err := l.Scan(&i.ID, &i.ContactID, &i.Canal, &i.Email, &i.Telephone, &i.Perimetre, &i.NavigationID, &jeton, &i.Etat, &i.CreeeLe, &i.ExpireLe, &i.NonEnvoyee)
+	if err == nil {
+		jeton, err = dechiffrer(jeton) // D-437
+	}
 	i.Lien = a.lienInvitation(r, jeton)
 	return i, err
 }
@@ -482,8 +485,8 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		telephone = k.Telephone
 	}
 	i, err := a.lireInvitation(r, tx.QueryRow(ctx, `INSERT INTO invitations (navigateur_id, contact_id, canal, email, telephone,
-		perimetre, navigation_id, jeton) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING `+colonnesInvitation,
-		navigateur, k.ID, canal, email, telephone, *k.Perimetre, texteOuNul(k.NavigationID), jeton))
+		perimetre, navigation_id, jeton, jeton_empreinte) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+colonnesInvitation,
+		navigateur, k.ID, canal, email, telephone, *k.Perimetre, texteOuNul(k.NavigationID), chiffrer(jeton), empreinte(jeton)))
 	if err != nil {
 		return i, nil, err
 	}
@@ -806,7 +809,7 @@ func (a *app) annulerInvitation(ctx context.Context, navigateur, id string) erro
 // (RG-PAR-05).
 func (a *app) invitationParJeton(ctx context.Context, jeton string) (id, navigateur, nomNavigateur, etat string, acceptePar *string, err error) {
 	err = a.b.pool.QueryRow(ctx, `SELECT i.id, i.navigateur_id, u.nom, `+etatInvitationI+`, i.acceptee_par FROM invitations i
-		JOIN utilisateurs u ON u.id = i.navigateur_id WHERE i.jeton = $1 AND i.etat <> 'annulee'`, jeton).Scan(
+		JOIN utilisateurs u ON u.id = i.navigateur_id WHERE i.jeton_empreinte = $1 AND i.etat <> 'annulee'`, empreinte(jeton)).Scan(
 		&id, &navigateur, &nomNavigateur, &etat, &acceptePar)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = &erreurAPI{http.StatusNotFound, "introuvable", "Cette invitation n'existe pas ou a été annulée.", 0}
@@ -821,7 +824,7 @@ func (a *app) invitationParJeton(ctx context.Context, jeton string) (id, navigat
 // l'invitation), pour préremplir « Créer un compte » (RG-PAR-13, D-207).
 func (a *app) inviteDeLInvitation(ctx context.Context, jeton string) (nom, telephone, email string, err error) {
 	err = a.b.pool.QueryRow(ctx, `SELECT coalesce(c.nom, ''), coalesce(c.telephone, i.telephone, ''), coalesce(c.email, i.email, '')
-		FROM invitations i LEFT JOIN contacts c ON c.id = i.contact_id WHERE i.jeton = $1`, jeton).Scan(&nom, &telephone, &email)
+		FROM invitations i LEFT JOIN contacts c ON c.id = i.contact_id WHERE i.jeton_empreinte = $1`, empreinte(jeton)).Scan(&nom, &telephone, &email)
 	return
 }
 
@@ -844,7 +847,7 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 	var id, navigateur, perimetre, etat string
 	var contact, navigation, acceptePar *string
 	err = tx.QueryRow(ctx, `SELECT id, navigateur_id, contact_id, perimetre, navigation_id, `+etatInvitationI+`, acceptee_par
-		FROM invitations i WHERE jeton = $1 AND etat <> 'annulee' FOR UPDATE`, jeton).Scan(
+		FROM invitations i WHERE jeton_empreinte = $1 AND etat <> 'annulee' FOR UPDATE`, empreinte(jeton)).Scan(
 		&id, &navigateur, &contact, &perimetre, &navigation, &etat, &acceptePar)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return accesJSON{}, &erreurAPI{http.StatusNotFound, "introuvable", "Cette invitation n'existe pas ou a été annulée.", 0}
@@ -1006,7 +1009,13 @@ func (a *app) accepterInvitationsDeLAdresse(ctx context.Context, utilisateur str
 		lignes, err = a.b.pool.Query(ctx, `SELECT jeton FROM invitations WHERE canal = 'email' AND lower(email) = lower($1)
 			AND etat = 'envoyee' AND expire_le > now() AND navigateur_id <> $2 ORDER BY creee_le`, email, utilisateur)
 		if err == nil {
-			jetons, err = pgx.CollectRows(lignes, pgx.RowTo[string])
+			jetons, err = pgx.CollectRows(lignes, func(l pgx.CollectableRow) (string, error) {
+				var j string
+				if err := l.Scan(&j); err != nil {
+					return j, err
+				}
+				return dechiffrer(j) // D-437
+			})
 		}
 	}
 	if err != nil {

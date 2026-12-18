@@ -37,6 +37,9 @@ func (b *base) migrerEnBoucle(ctx context.Context) {
 	for {
 		essai, annuler := context.WithTimeout(ctx, time.Minute)
 		err := migrer(essai, b.pool)
+		if err == nil {
+			err = chiffrerExistants(essai, b.pool) // D-437
+		}
 		annuler()
 		if err == nil {
 			b.pret.Store(true)

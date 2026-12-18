@@ -238,6 +238,9 @@ func lireNav(l pgx.Row) (navLigne, error) {
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
 		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis, &n.jetonPublic,
 		&n.frequenceSecondes)
+	if err == nil {
+		n.jetonPublic, err = dechiffrerNul(n.jetonPublic) // D-437
+	}
 	return n, err
 }
 
@@ -796,15 +799,17 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
 	}
+	jetonPublic := nouveauJeton()
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
-		jeton_public, frequence_secondes, application)
+		jeton_public, frequence_secondes, application, jeton_public_empreinte)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
 		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0),
-		(SELECT application FROM bateaux WHERE id = $3))`, // celle du bateau (API commune, A1)
+		(SELECT application FROM bateaux WHERE id = $3),
+		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $19::bytea END)`, // application : celle du bateau (API commune, A1)
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
-		nouveauJeton(), d.FrequenceSecondes) // RG-PAR-15 : selon le réglage du compte
+		chiffrer(jetonPublic), d.FrequenceSecondes, empreinte(jetonPublic)) // RG-PAR-15 : selon le réglage du compte ; D-437
 	if estDoublon(err) {
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
