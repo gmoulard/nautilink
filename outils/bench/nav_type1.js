@@ -6,14 +6,18 @@
 // VUS et ITERATIONS : nombre de navigateurs en parallèle et de parcours (1 et 1 par défaut).
 // Par vagues : VAGUES=12 PAR_VAGUE=10 INTERVALLE=10 lance 10 navigateurs toutes
 // les 10 s, 12 fois (120 parcours). PHOTOS=0 : parcours sans photo.
+// CIBLES : plusieurs adresses séparées par des virgules (une par tunnel SSH),
+// réparties entre les navigateurs (parcours n vers la n % nombre-ième).
+// DISPERSER=1 : chaque navigateur navigue à un endroit et dans une direction
+// qui lui sont propres, sur les côtes de France (sinon tous au large de Toulon).
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { check, fail } from 'k6';
 import { Trend } from 'k6/metrics';
 import crypto from 'k6/crypto';
 
-const CIBLE = __ENV.CIBLE || 'https://app.nautilink.org/nautilink/api';
-const API = `${CIBLE}/v1`;
+const CIBLES = (__ENV.CIBLES || __ENV.CIBLE || 'https://app.nautilink.org/nautilink/api').split(',').map((c) => c.trim());
+let API = `${CIBLES[0]}/v1`;
 const AVEC_PHOTOS = __ENV.PHOTOS !== '0';
 const PHOTOS = AVEC_PHOTOS ? [open('photo1.jpg', 'b'), open('photo2.jpg', 'b'), open('photo3.jpg', 'b')] : [];
 
@@ -98,7 +102,35 @@ function heure(minutesAvant) {
   return new Date(Date.now() - minutesAvant * 60000).toISOString();
 }
 
+// Zones de mer (latitude, longitude du coin sud-ouest, étendue en degrés).
+const ZONES = [
+  [42.60, 3.20, 0.60, 1.20], // golfe du Lion
+  [42.70, 5.00, 0.35, 2.00], // Provence, côte d'Azur
+  [41.40, 8.20, 1.30, 0.30], // ouest de la Corse
+  [45.50, -1.90, 1.50, 0.50], // golfe de Gascogne
+  [46.60, -3.00, 0.80, 0.70], // Bretagne sud
+  [48.90, -4.40, 0.30, 1.20], // Manche ouest
+  [49.40, -1.00, 0.30, 1.50], // baie de Seine
+];
+
+// Nombre pseudo-aléatoire de 0 à 1, fixe pour un parcours et un rang.
+function hasard(n, rang) {
+  const x = Math.sin((n + 1) * 12.9898 + rang * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+// Point de départ et pas de chaque position (cap propre au navigateur).
+function trajet(n) {
+  if (!__ENV.DISPERSER) {
+    return { lat: 43.08, lon: 5.93, dlat: -0.004, dlon: 0.006 };
+  }
+  const z = ZONES[n % ZONES.length];
+  const cap = hasard(n, 3) * 2 * Math.PI;
+  return { lat: z[0] + hasard(n, 1) * z[2], lon: z[1] + hasard(n, 2) * z[3], dlat: 0.007 * Math.cos(cap), dlon: 0.009 * Math.sin(cap) };
+}
+
 export default function () {
+  API = `${CIBLES[numeroParcours() % CIBLES.length]}/v1`;
   // 1. Compte par défaut (premier lancement de l'application, RG-CPT-18).
   const version = appel('avertissement', 'GET', `${API}/avertissement`, null, {}, [200]).json('version');
   const session = appel('creation_compte', 'POST', `${API}/comptes/par-defaut`,
@@ -116,9 +148,11 @@ export default function () {
   const bateauId = liste[0].id;
   appel('association', 'PUT', `${API}/bateaux/${bateauId}/telephone`, JSON.stringify({ appareilId }), p, [200]);
 
-  // 3. Navigation de 30 minutes au large de Toulon.
+  // 3. Navigation de 30 minutes (au large de Toulon, ou propre au navigateur
+  // avec DISPERSER=1).
   const navId = uuid();
-  const pos = (i) => ({ latitude: 43.08 - i * 0.004, longitude: 5.93 + i * 0.006, precisionMetres: 8, heureAcquisition: heure(30 - i * 5) });
+  const t = trajet(numeroParcours());
+  const pos = (i) => ({ latitude: t.lat + i * t.dlat, longitude: t.lon + i * t.dlon, precisionMetres: 8, heureAcquisition: heure(30 - i * 5) });
   appel('demarrage', 'PUT', `${API}/navigations/${navId}`, JSON.stringify({
     bateauId, appareilId, personnesABord: 2,
     debut: { id: uuid(), type: 'debut', heureAcquisition: heure(30), numeroOrdre: 1, position: pos(0), gpsDisponible: true, origine: 'android' },

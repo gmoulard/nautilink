@@ -50,6 +50,13 @@ docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=http://host.docker.internal:
 docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=http://host.docker.internal:18080/nautilink/api -e XFF=1 -e XFF_RESEAU=102 -e VAGUES=12 -e PAR_VAGUE=100 -e INTERVALLE=10 -e PHOTOS=0 grafana/k6 run nav_type1.js &
 ```
 
+Plusieurs tunnels : `CIBLES`, adresses séparées par des virgules (une par tunnel, ports différents sur le poste), réparties entre les navigateurs (parcours n vers la n % nombre-ième). `DISPERSER=1` : chaque navigateur navigue à un endroit et dans une direction qui lui sont propres, dans sept zones de mer des côtes de France (golfe du Lion, Provence, ouest de la Corse, golfe de Gascogne, Bretagne sud, Manche ouest, baie de Seine) ; sinon, tous au large de Toulon.
+
+```bash
+for p in 18081 18082 18083 18084 18085; do ssh -f -N -L 127.0.0.1:$p:<adresse du conteneur>:8080 ubuntu@<machine>; done
+docker run --rm -v "$PWD:/bench" -w /bench -e CIBLES=http://host.docker.internal:18081/nautilink/api,…,http://host.docker.internal:18085/nautilink/api -e XFF=1 -e XFF_RESEAU=103 -e DISPERSER=1 -e VAGUES=12 -e PAR_VAGUE=10 -e INTERVALLE=10 grafana/k6 run nav_type1.js
+```
+
 !!! warning "Limite du tunnel SSH"
     Le tunnel ne porte qu'environ 1 000 connexions ouvertes (une par navigateur simulé, gardée ouverte par k6 jusqu'à la fin de l'essai) : au-delà, les nouvelles connexions sont refusées (`EOF` dans k6, HTTP 0), sans que le serveur les voie.
 
@@ -165,6 +172,41 @@ Constats :
 - **Erreur de fond relevée** : une tâche de fond a voulu écrire un événement pour une navigation déjà supprimée avec son compte (`evenements_navigation_id_fkey`, 16:45:08) ; sans effet pour l'utilisateur, mais la tâche devrait ignorer une navigation disparue.
 - Pour dépasser 1 000 navigateurs, il faut lancer k6 depuis une autre machine dans le même réseau, ou plusieurs tunnels, et non un seul tunnel SSH.
 
+### 2026-12-18 — NAV_TYPE1 par vagues, 120 navigateurs avec photos et 1 200 sans photo, 5 tunnels, positions dispersées, serveur 0.2.158
+
+Même essai que le précédent (A : 10 navigateurs avec photos toutes les 10 s ; B : 100 sans photo toutes les 10 s ; 12 vagues, lancés en même temps), avec trois différences : 5 tunnels SSH (`CIBLES`, environ 264 navigateurs chacun), une position et une direction propres à chaque navigateur (`DISPERSER=1`), et le serveur 0.2.158, qui plafonne les téléchargements de dalles ([D-424](../07-decisions.md#d-424)). Durée : 2 min 52 s.
+
+Bilan : 1 255 parcours complets sur 1 320 (A : 110 sur 120 ; B : 1 145 sur 1 200), 19 550 requêtes (environ 115 par seconde), aucune erreur du serveur ; tous les comptes créés ont été supprimés. Les 65 parcours manqués ont attendu 60 s leur première requête (`avertissement`, délai de k6 dépassé, HTTP 0) pendant les dernières vagues, répartis sur les 5 tunnels ; le serveur était alors au repos (0 % du processeur à partir de 17:29:22 UTC) : ces requêtes ne lui sont jamais parvenues (tunnels ou Docker Desktop du poste), elles ne mesurent pas le serveur.
+
+| Étape | A (avec photos) : médiane | A : p95 | B (sans photo) : médiane | B : p95 |
+|-------|------|-----|------|-----|
+| Version de l'avertissement | 95 ms | 60 s (délai dépassé) | 75 ms | 309 ms |
+| Création du compte par défaut | 763 ms | 1,78 s | 829 ms | 1,85 s |
+| Nom du compte | 944 ms | 2,31 s | 943 ms | 2,14 s |
+| Enregistrement du téléphone | 865 ms | 3,11 s | 1,05 s | 3,13 s |
+| Liste des bateaux | 314 ms | 964 ms | 319 ms | 1,22 s |
+| Association du téléphone au bateau | 710 ms | 4,40 s | 696 ms | 4,22 s |
+| Démarrage de la navigation | 3,78 s | 8,65 s | 3,78 s | 8,66 s |
+| Position automatique | 1,17 s | 3,02 s | 1,17 s | 2,98 s |
+| Événement de photo | 1,63 s | 3,86 s | — | — |
+| Fichier de photo de 1 Mo | 1,55 s | 3,07 s | — | — |
+| Fin de la navigation | 3,44 s | 8,16 s | 3,78 s | 10,67 s |
+| **PDF de la navigation** | **5,20 s** | **9,97 s** | **5,57 s** | **9,65 s** |
+| Suppression du compte | 595 ms | 2,24 s | 929 ms | 2,66 s |
+| **Parcours complet** | **40,2 s** | 60 s | **28,3 s** | 46,1 s |
+
+Machine pendant l'essai (relevés toutes les 6 s environ) : charge moyenne montée de 0,2 à 4,9 ; serveur entre 15 et 54 % du cœur, 213 Mo de mémoire au plus sur 256 ; PostgreSQL entre 25 et 68 %, 319 Mo.
+
+Dalles du fond de carte (D-424) : 360 dalles gardées en base à la fin de l'essai (180 d'OpenStreetMap, 180 d'OpenSeaMap, 637 Ko), soit le plafond de 60 téléchargements par minute et par serveur de dalles pendant 3 minutes. Les autres dalles demandées par les 1 255 PDF, à des endroits tous différents, n'ont pas été téléchargées : ces PDF ont eu un fond incomplet ou uni.
+
+Constats :
+
+- **Le processeur reste le premier point de saturation**, comme à l'essai précédent : mêmes durées des requêtes ordinaires (environ 1 s en médiane, 3 s au p95), démarrage et fin de navigation toujours les plus lents (3,8 s en médiane, 8 à 11 s au p95).
+- **5 tunnels** : plus de refus en masse (303 parcours refusés avec un seul tunnel, 65 délais dépassés ici), mais le poste d'essai reste une limite ; au-delà, lancer k6 depuis une machine du même réseau.
+- **PDF avec des positions dispersées** : médiane de 5,2 à 5,6 s (4,4 s quand toutes les navigations étaient au même endroit), p95 sous 10 s ; le plafond de D-424 borne les téléchargements de dalles, donc la durée du PDF ne grandit pas avec le nombre d'endroits différents, mais les PDF n'ont plus tous leur fond de carte quand ils sont aussi nombreux.
+- **Mémoire du serveur** : 213 Mo sur 256 au plus fort (169 Mo à l'essai précédent) : marge réduite, à surveiller.
+- **Erreur de fond toujours présente** : écriture d'un événement pour une navigation déjà supprimée avec son compte (`evenements_navigation_id_fkey`, 17:29:02 UTC).
+
 ## Estimation de la capacité
 
 Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs), à confirmer par des essais à plus de navigateurs.
@@ -172,7 +214,7 @@ Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs)
 - **Positions** : une toutes les 5 minutes par navigation ([D-409](../07-decisions.md#d-409)), soit environ 7 requêtes par seconde pour 2 000 navigateurs en navigation : supporté (une position coûte environ 25 ms).
 - **Météo-France** : 60 appels par minute au plus (`server/meteo.go`). Pour 2 000 navigations, le relevé toutes les 5 minutes en demanderait environ 400 : chaque navigation aurait un relevé environ toutes les 30 minutes, et le vent des positions (`server/vent_positions.go`, 200 positions par passage) prendrait un retard croissant.
 - **Noms des lieux** : Nominatim, 1 requête par seconde au plus (règle d'usage d'OpenStreetMap) ; au-delà d'environ 60 nouvelles positions par minute, les noms arrivent en retard.
-- **PDF** : limité par le téléchargement des dalles du fond de carte (4 à la fois, règles d'usage d'OpenStreetMap) plus que par le processeur ; 10 PDF simultanés rendus en moins de 5 s. Les autres pages lourdes (cartes, polaires) restent à mesurer, par exemple une régate suivie en direct.
+- **PDF** : limité par le téléchargement des dalles du fond de carte plus que par le processeur ; 10 PDF simultanés rendus en moins de 5 s. Depuis [D-424](../07-decisions.md#d-424), au plus 60 dalles par minute et 2 000 par jour par serveur de dalles : quand les PDF demandent plus de 60 dalles nouvelles par minute, les suivants n'ont qu'un fond incomplet ou uni. Les autres pages lourdes (cartes, polaires) restent à mesurer, par exemple une régate suivie en direct.
 - **Base** : 4 connexions ; au-delà, les requêtes attendent leur tour. Réglable par `pool_max_conns` dans `NAUTILINK_BASE`.
 
 Pistes, non décidées : passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, demander un quota plus élevé à Météo-France.
