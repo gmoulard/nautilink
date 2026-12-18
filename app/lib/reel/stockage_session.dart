@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,7 +13,7 @@ import 'package:uuid/uuid.dart';
 /// la désinstallation : réinstaller l'application retrouve le compte par
 /// défaut (RG-CPT-19).
 class StockageSession {
-  StockageSession(this._p, {this.trousseau});
+  StockageSession(this._p, {this.trousseau, this.coffre});
 
   static Future<StockageSession> ouvrir() async {
     final s = StockageSession(
@@ -18,6 +21,7 @@ class StockageSession {
       trousseau: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
           ? TrousseauIphone()
           : null,
+      coffre: kIsWeb ? null : CoffreTelephone(),
     );
     await s.retrouverDuTrousseau();
     return s;
@@ -27,6 +31,10 @@ class StockageSession {
 
   /// Trousseau de l'iPhone ; vide ailleurs.
   final Trousseau? trousseau;
+
+  /// Keystore d'Android ou trousseau de l'iPhone, pour le secret du
+  /// téléphone ; vide sur le Web.
+  final Trousseau? coffre;
 
   /// Jetons du trousseau remis dans les préférences, après une réinstallation.
   Future<void> retrouverDuTrousseau() async {
@@ -272,6 +280,28 @@ class StockageSession {
     await _p.setString(_appareil, nouveau);
     return nouveau;
   }
+
+  /// Secret du téléphone (note de sécurité du 2026-12-18, TODO-5.119) : tiré
+  /// au premier lancement, gardé dans le coffre, envoyé seulement à
+  /// l'enregistrement du téléphone ; jamais affiché ni journalisé. `null`
+  /// sans coffre ou si le coffre ne répond pas.
+  static const _secret = 'nautilink.secretAppareil';
+  Future<String?> secretAppareil() async {
+    final c = coffre;
+    if (c == null) return null;
+    try {
+      final s = await c.lire(_secret);
+      if (s != null && s.isNotEmpty) return s;
+      final r = Random.secure();
+      final nouveau = base64Url
+          .encode(List<int>.generate(32, (_) => r.nextInt(256)))
+          .replaceAll('=', '');
+      await c.ecrire(_secret, nouveau);
+      return nouveau;
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// Coffre de l'appareil pour les jetons (trousseau de l'iPhone).
@@ -283,6 +313,20 @@ abstract class Trousseau {
 }
 
 class TrousseauIphone implements Trousseau {
+  static const _s = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
+
+  @override
+  Future<String?> lire(String cle) => _s.read(key: cle);
+
+  @override
+  Future<void> ecrire(String cle, String? valeur) =>
+      valeur == null ? _s.delete(key: cle) : _s.write(key: cle, value: valeur);
+}
+
+/// Coffre du téléphone : Keystore d'Android, trousseau de l'iPhone.
+class CoffreTelephone implements Trousseau {
   static const _s = FlutterSecureStorage(
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );

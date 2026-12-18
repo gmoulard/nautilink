@@ -47,6 +47,7 @@ void main() {
       'plateforme': 'android',
       'nom': 'Essai',
       'versionApplication': '1.0.0',
+      'secretAppareil': await session.secretAppareil(),
     });
     expect(serveur.corps['PUT /v1/bateaux/b1/telephone'], {'appareilId': id});
 

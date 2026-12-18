@@ -216,6 +216,22 @@ void main() {
     expect(apres.compteEmail, 'par-defaut:anonyme_042917');
   });
 
+  test('secret du téléphone tiré une fois, gardé dans le coffre '
+      '(TODO-5.119)', () async {
+    final c = FauxTrousseau();
+    final s = StockageSession(await SharedPreferences.getInstance(), coffre: c);
+    final secret = await s.secretAppareil();
+    expect(secret, isNotNull);
+    expect(secret!.length, greaterThanOrEqualTo(43));
+    expect(await s.secretAppareil(), secret);
+    expect(c.valeurs.values, contains(secret));
+    expect(
+      await StockageSession(await SharedPreferences.getInstance())
+          .secretAppareil(),
+      isNull,
+    );
+  });
+
   testWidgets('premier lancement : avertissement, compte créé d\'office, '
       'bandeau « Protéger mon compte » (RG-CPT-18, RG-CPT-22)', (tester) async {
     setPhone(tester);

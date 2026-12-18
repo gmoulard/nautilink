@@ -1716,6 +1716,7 @@ class DepotReel extends Depot {
           'versionApplication': versionApplication,
           'jetonPush': ?await notifications?.jeton(),
           'operateur': ?reseau,
+          'secretAppareil': ?await session.secretAppareil(),
         },
       );
       if (reseau != null && !session.reseauEnvoye) {

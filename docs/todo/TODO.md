@@ -785,8 +785,9 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **TODO-5.118**: Petite carte d'une navigation sans boutons ni légende, plein écran au toucher avec boutons, légende et « Retour » (demande du 2026-12-18, [D-422](../07-decisions.md#d-422), [RG-NAV-66](../02-regles-metier.md#rg-nav-66)) ;
   - Critères d'acceptation : dans « Log de nav », la carte n'est plus recouverte ; en plein écran, « Couverture » et « Ma position » marchent ; `flutter analyze` et `flutter test` sans erreur ;
   - Fait (2026-12-18, application 0.6.49) : `CarteSuivi(reduite: true)` (`lib/screens/suivi_reel.dart`), aux trois petites cartes ; essai dans `test/couverture_carte_test.dart`. Reste à constater sur un téléphone.
-- [ ] **TODO-5.119**: Secret du téléphone (note de sécurité du 2026-12-18, privée, constat NL-04) : tiré au premier lancement, gardé dans le Keystore ou le trousseau, envoyé à l'enregistrement du téléphone (`PUT /v1/appareils/{id}`). Dépend de : aucune.
+- [~] **TODO-5.119**: Secret du téléphone (note de sécurité du 2026-12-18, privée, constat NL-04) : tiré au premier lancement, gardé dans le Keystore ou le trousseau, envoyé à l'enregistrement du téléphone (`PUT /v1/appareils/{id}`). Dépend de : aucune.
   - Critères d'acceptation : secret envoyé par l'iPhone et Android ; jamais affiché ni journalisé ; `flutter analyze` et `flutter test` sans erreur.
+  - Fait le 2026-12-18 : `secretAppareil` (32 octets aléatoires, `CoffreTelephone` de `app/lib/reel/stockage_session.dart`) envoyé dans `PUT /v1/appareils/{id}` ; `flutter analyze` et `flutter test` sans erreur. Reste : constat sur un vrai téléphone Android et un iPhone ; le serveur l'ignore jusqu'à TODO-4.74.
 - [ ] **TODO-5.120**: Jetons de session sur Android ([RG-CPT-12](../02-regles-metier.md#rg-cpt-12), `app/lib/reel/stockage_session.dart`, note de sécurité du 2026-12-18, privée, constat NL-13). Dépend de : TODO-1.42.
   - Critères d'acceptation : stockage conforme à la décision ; préférences exclues de la sauvegarde Google (`dataExtractionRules`) ; session reprise après mise à jour de l'application ; `flutter analyze` et `flutter test` sans erreur.
 
