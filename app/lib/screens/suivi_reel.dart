@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show StreamSubscription, unawaited;
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -6,10 +6,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' show Distance, LatLng, LengthUnit;
+import 'package:latlong2/latlong.dart' show Distance, LatLng;
 import 'package:path_provider/path_provider.dart';
 
-import '../data.dart';
+import '../data.dart' hide Position;
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/couverture_tuiles.dart';

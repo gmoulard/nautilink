@@ -1134,7 +1134,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('mode-nuit')));
     await attendre(tester);
-    await toucher(tester, 'Retour aux messages');
+    await toucher(tester, 'Retour');
     expect(fondBouton(), Colors.white);
     expect(theme('Note').scaffoldBackgroundColor, isNot(Colors.black));
   });
