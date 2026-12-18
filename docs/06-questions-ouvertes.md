@@ -8,6 +8,12 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
+### <a id="q-121"></a>Q-121 — Place de « Corbeille », « Forum » et « Notez NautiLink » dans « Paramètres »
+
+- Priorité : avant TODO-6.86.
+- [D-413](07-decisions.md#d-413) range ces entrées dans « Paramètres » sur les trois supports, sans dire à quelle place parmi les rubriques de [RG-CPT-15](02-regles-metier.md#rg-cpt-15).
+- Proposition (non validée) : après « Bateaux », dans l'ordre « Corbeille », « Forum », « Notez NautiLink ».
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
