@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.161 | 0.2.51 | 0.6.50 | 0.0.45 | Un ami ne voit plus la liste « Amis » d'une navigation ([D-431](07-decisions.md#d-431)) |
 | 2026-12-18 | 0.2.160 | 0.2.50 | 0.6.50 | 0.0.45 | Reprise d'un téléphone par un autre compte seulement avec son secret ([D-429](07-decisions.md#d-429)) : une application qui n'envoie pas de secret ne peut plus reprendre un téléphone d'un autre compte |
 | 2026-12-18 | 0.2.159 | 0.2.49 | 0.6.50 | 0.0.45 | Import des fichiers météo GRIB2 supprimé ([D-428](07-decisions.md#d-428)) : routes `/v1/bateaux/{id}/fichiers-meteo` retirées (une application d'avant ne peut plus importer), fichiers effacés (migration 65) |
 | 2026-12-18 | 0.2.158 | 0.2.48 | 0.6.49 | 0.0.45 | Dalles d'OpenStreetMap et d'OpenSeaMap du PDF gardées en base, téléchargements plafonnés, pause après un refus ([D-424](07-decisions.md#d-424)) ; API inchangée |

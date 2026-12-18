@@ -135,10 +135,8 @@ func TestNavigationComplete(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("lecture par l'ami : %d", code)
 	}
-	// Une seule liste « amis » (RG-PAR-08, D-186) : l'ami qui suit, avec
-	// l'identifiant de son compte.
-	if amis, _ := page["amis"].([]any); len(amis) != 1 || amis[0].(map[string]any)["suit"] != true ||
-		amis[0].(map[string]any)["id"] != e.id(lea) {
+	// RG-PAR-08, D-431 : la liste « amis » n'est pas rendue à un ami.
+	if page["amis"] != nil {
 		t.Fatalf("amis de la navigation : %v", page)
 	}
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), lea, position(uuid(t), t0, 9, 1, 1)); code != 403 {
@@ -280,6 +278,13 @@ func TestNavigationPerimetreEtFichiers(t *testing.T) {
 	_, l := e.liste("GET", "/navigations/"+id+"/amis", nav, nil)
 	if len(l) != 1 || l[0]["nom"] != "Tom" {
 		t.Fatalf("amis : %v", l)
+	}
+	// RG-PAR-08, D-431 : un ami ne voit pas les autres amis.
+	if _, l := e.liste("GET", "/navigations/"+id+"/amis", tom, nil); len(l) != 0 {
+		t.Fatalf("amis vus par un ami : %v", l)
+	}
+	if _, n := e.appel("GET", "/navigations/"+id, tom, nil); n["amis"] != nil {
+		t.Fatalf("liste « Amis » rendue à un ami : %v", n["amis"])
 	}
 
 	// Photo : événement, puis fichier ; lu par l'ami.

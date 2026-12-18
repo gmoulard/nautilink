@@ -259,6 +259,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), reti
   - Critères d'acceptation : un seul import à la fois ; quota par bateau et purge comme décidé ; trois envois simultanés de 80 Mo tenus dans les 256 Mo du conteneur ; essais Go.
 - [x] **TODO-4.77**: Protection de la connexion (2026-12-18, `server/securite.go`, `server/motdepasse_courants.go`, RG-CPT-16, RG-CPT-17 ; valeurs validées : D-438).
 - [x] **TODO-4.82**: Lien public d'une navigation par défaut (2026-12-18) : coché par défaut et durée inchangés (D-430), rien à changer au code ni aux navigations existantes.
+- [x] **TODO-4.80**: Liste des amis d'une navigation vue par un ami (2026-12-18, D-431) : `amis` non rendu à un ami, `GET /navigations/{id}/amis` vide pour lui ; Web et applications n'affichent rien sans liste ; API 0.2.51, serveur 0.2.161 ; essais Go.
 
 ## 5. Étape 2 — Android
 

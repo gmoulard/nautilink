@@ -548,6 +548,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 			}
 		}
 	}
+	if role != "navigateur" {
+		return r, nil // RG-PAR-08, D-431 : la liste « Amis » au navigateur seul
+	}
 	amis, err := a.amisQuiSuivent(ctx, n)
 	if err != nil {
 		return r, err
@@ -1577,13 +1580,15 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 	}))
 
 	mux.HandleFunc("GET "+v+"/navigations/{navigationId}/amis", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		n, _, err := a.navigationVue(r.Context(), s.utilisateur, r.PathValue("navigationId"))
+		n, role, err := a.navigationVue(r.Context(), s.utilisateur, r.PathValue("navigationId"))
 		if err != nil {
 			return err
 		}
-		l, err := a.amisQuiSuivent(r.Context(), n)
-		if err != nil {
-			return err
+		l := []personneJSON{} // RG-PAR-08, D-431 : rien pour un ami
+		if role == "navigateur" {
+			if l, err = a.amisQuiSuivent(r.Context(), n); err != nil {
+				return err
+			}
 		}
 		ecrireJSON(w, http.StatusOK, l)
 		return nil

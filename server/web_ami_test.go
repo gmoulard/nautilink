@@ -29,12 +29,12 @@ func TestVueAmiWeb(t *testing.T) {
 
 	page := webLea.envoyer("GET", "/nautilink/navigations/"+id1, nil).Body.String()
 	for _, attendu := range []string{"Navigation de Navigateur : vous la suivez en lecture seule.", `id="titre-bateau"`, "Alizé",
-		"Paul", "Léa", "Capitainerie", "Exporter en PDF"} {
+		"Exporter en PDF"} {
 		if !strings.Contains(page, attendu) {
 			t.Fatalf("vue de l'ami sans %q : %s", attendu, page)
 		}
 	}
-	for _, interdit := range []string{"Modifier la navigation", "Ajouter au journal", "/retrait", "/suppression", "Modifier ou supprimer"} {
+	for _, interdit := range []string{"Modifier la navigation", "Ajouter au journal", "/retrait", "/suppression", "Modifier ou supprimer", "Paul", "Capitainerie"} { // RG-PAR-08, D-431
 		if strings.Contains(page, interdit) {
 			t.Fatalf("vue de l'ami avec %q", interdit)
 		}

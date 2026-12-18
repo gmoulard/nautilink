@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.50
+  version: 0.2.51
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1066,7 +1066,7 @@ paths:
       - {$ref: '#/components/parameters/NavigationId'}
     get:
       tags: [Contacts et partage]
-      summary: 'Amis qui suivent la navigation (visibles du navigateur et de ses amis).'
+      summary: 'Amis qui suivent la navigation : pour le navigateur seul ; liste vide pour un ami (RG-PAR-08, D-431, API 0.2.51).'
       x-regles: [RG-PAR-08]
       responses:
         '200':
@@ -1347,7 +1347,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Page d''une navigation (navigateur ou ami ayant accès).'
-      description: 'Comprend la fiche du bateau et les amis du navigateur (RG-PAR-08, D-176). Introuvable pour un ami quand elle est dans la corbeille ou quand son accès est retiré.'
+      description: 'Comprend la fiche du bateau, et les amis pour le navigateur seul : `amis` absent pour un ami (RG-PAR-08, D-431, API 0.2.51). Introuvable pour un ami quand elle est dans la corbeille ou quand son accès est retiré.'
       x-regles: [RG-NAV-16, RG-NAV-27, RG-NAV-28, RG-PAR-01, RG-PAR-07, RG-PAR-08, RG-NAV-20, RG-PAR-06,
         RG-ECO-08, RG-IOS-05, RG-NAV-56]
       responses:
