@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/data.dart' show fmtTime;
-import 'package:nautilink/depot/depot.dart' show heureRfc3339;
+import 'package:nautilink/depot/depot.dart'
+    show CauseSansPosition, heureRfc3339;
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
@@ -639,6 +640,33 @@ void main() {
       expect(evts[1]['fichier'], isNull);
       expect((evts[2]['fichier'] as Map)['typeMedia'], 'image/jpeg');
       expect(serveur.fichiers.length, 1);
+    },
+  );
+
+  testWidgets(
+    'Position sans GPS : envoi sans position, cause dite (RG-AND-03, RG-IOS-11)',
+    (tester) async {
+      await naviguer(tester);
+      gps.position = null;
+      await toucher(tester, 'Position');
+      await attendre(tester);
+      expect(
+        find.text(
+          'Position non envoyée : localisation refusée pour NautiLink.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await attendre(tester);
+      gps.cause = CauseSansPosition.delai;
+      await toucher(tester, 'Position');
+      await attendre(tester);
+      expect(
+        find.text(
+          'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.',
+        ),
+        findsOneWidget,
+      );
     },
   );
 

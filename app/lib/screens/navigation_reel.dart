@@ -40,6 +40,15 @@ DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
 
 /// Résultat de chaque circuit d'un envoi, affiché dans la fenêtre « OK »
 /// (RG-COM-03) : serveur, puis SMS (Android seulement, RG-IOS-02).
+/// Cause d'une position manquante, dite à l'écran (RG-AND-03, RG-IOS-11).
+String? texteCauseSansPosition(AppLocalizations l, CauseSansPosition? c) =>
+    switch (c) {
+      CauseSansPosition.refusee => l.positionCauseDenied,
+      CauseSansPosition.systemeCoupe => l.positionCauseOff,
+      CauseSansPosition.delai => l.positionCauseTimeout,
+      null => null,
+    };
+
 List<String> lignesResultat(
   AppLocalizations l,
   EtatEnvoi etat, {
@@ -460,7 +469,15 @@ class _StartReelScreenState extends State<StartReelScreen> {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => NavigationReelScreen(
-            resultat: (l.voyageStarted, lignesResultat(l, etat, sms: sms)),
+            resultat: (
+              l.voyageStarted,
+              [
+                ...lignesResultat(l, etat, sms: sms),
+                // Début sans position : la cause (RG-AND-03, RG-IOS-11).
+                if (n.journal.firstOrNull?.position == null)
+                  ?texteCauseSansPosition(l, depot.positions.causeSansPosition),
+              ],
+            ),
           ),
         ),
       );
@@ -874,9 +891,16 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     setState(() => envoi = true);
     EtatEnvoi? etat;
     (IssueSms, int)? sms;
+    String? cause;
     try {
       etat = await f();
       final n = depot.conduite.enCours;
+      // Position manquante : la cause (RG-AND-03, RG-IOS-11).
+      if (etat != null && n != null && n.journal.isNotEmpty) {
+        if (n.journal.last.position == null) {
+          cause = texteCauseSansPosition(l, depot.positions.causeSansPosition);
+        }
+      }
       if (etat != null &&
           !etat.refuse &&
           n != null &&
@@ -903,11 +927,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       if (mounted) setState(() => envoi = false);
     }
     if (etat == null || !mounted) return;
-    await showSendResult(
-      context,
-      etat.refuse ? l.sendRefused : titre,
-      lignesResultat(l, etat, sms: sms),
-    );
+    await showSendResult(context, etat.refuse ? l.sendRefused : titre, [
+      ...lignesResultat(l, etat, sms: sms),
+      ?cause,
+    ]);
   }
 
   /// « Terminer la navigation » : confirmation, fin envoyée (ou gardée sans
@@ -2058,6 +2081,9 @@ class _SosReelScreenState extends State<SosReelScreen> {
   /// « Position du SOS » envoyée après l'alerte (RG-SOS-23).
   PositionGps? positionGps;
 
+  /// Cause de l'absence de « Position du SOS » (RG-AND-03, RG-IOS-11).
+  String? causeGps;
+
   @override
   void initState() {
     super.initState();
@@ -2171,7 +2197,15 @@ class _SosReelScreenState extends State<SosReelScreen> {
     if (mounted) setState(() => alerte = a);
     // 4. « Position du SOS » dès que le GPS répond (RG-SOS-23, D-411).
     final g = await d.conduite.positionGpsApresSos(id);
-    if (g == null || !mounted) return;
+    if (!mounted) return;
+    if (g == null) {
+      // Pas de position du GPS : la cause (RG-AND-03, RG-IOS-11).
+      setState(
+        () =>
+            causeGps = texteCauseSansPosition(l, d.positions.causeSansPosition),
+      );
+      return;
+    }
     setState(() => positionGps = g);
     final b =
         widget.bateau ??
@@ -2374,6 +2408,11 @@ class _SosReelScreenState extends State<SosReelScreen> {
                   ),
                   null,
                 ),
+              ),
+            if (causeGps case final c?)
+              Container(
+                key: const Key('sos-position-cause'),
+                child: ligne(Icons.location_disabled, c, null),
               ),
             const SizedBox(height: 12),
             FilledButton(

@@ -829,5 +829,8 @@
   "sosPositionSms": "SOS {boat} : position GPS {position} à {time}",
   "sosPositionSent": "Position du SOS envoyée : {position} à {time}.",
   "@sosPositionSms": {"placeholders": {"boat": {"type": "String"}, "position": {"type": "String"}, "time": {"type": "String"}}},
-  "@sosPositionSent": {"placeholders": {"position": {"type": "String"}, "time": {"type": "String"}}}
+  "@sosPositionSent": {"placeholders": {"position": {"type": "String"}, "time": {"type": "String"}}},
+  "positionCauseDenied": "Position non envoyée : localisation refusée pour NautiLink.",
+  "positionCauseOff": "Position non envoyée : localisation du téléphone coupée.",
+  "positionCauseTimeout": "Position non envoyée : délai dépassé, le GPS n'a pas répondu."
 }

@@ -4304,6 +4304,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Position du SOS envoyée : {position} à {time}.'**
   String sosPositionSent(String position, String time);
+
+  /// No description provided for @positionCauseDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : localisation refusée pour NautiLink.'**
+  String get positionCauseDenied;
+
+  /// No description provided for @positionCauseOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : localisation du téléphone coupée.'**
+  String get positionCauseOff;
+
+  /// No description provided for @positionCauseTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.'**
+  String get positionCauseTimeout;
 }
 
 class _AppLocalizationsDelegate

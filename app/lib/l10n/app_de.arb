@@ -719,5 +719,8 @@
   "contributeGapsHelp": "Wenn aktiviert, fließen die verspätet eingetroffenen Positionen Ihrer Navigationen (kein Netz) ohne Ihren Namen in die Karte der Funklöcher ein: Der Server speichert nur Zählwerte pro 100-m-Feld. Ist die Option deaktiviert, zählen sie nicht mehr.",
   "networkGapsLegend": "Netz oft nicht vorhanden (Positionen der Nutzer)",
   "sosPositionSms": "SOS {boat}: GPS-Position {position} um {time}",
-  "sosPositionSent": "SOS-Position gesendet: {position} um {time}."
+  "sosPositionSent": "SOS-Position gesendet: {position} um {time}.",
+  "positionCauseDenied": "Position nicht gesendet: Standortzugriff für NautiLink verweigert.",
+  "positionCauseOff": "Position nicht gesendet: Standort des Telefons ausgeschaltet.",
+  "positionCauseTimeout": "Position nicht gesendet: Zeit überschritten, das GPS hat nicht geantwortet."
 }

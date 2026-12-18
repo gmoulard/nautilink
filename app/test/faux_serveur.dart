@@ -1117,6 +1117,12 @@ class FauxGps implements SourcePosition {
   @override
   PositionGps? get derniereConnue => position;
 
+  /// Cause rendue quand [position] est vide.
+  CauseSansPosition cause = CauseSansPosition.refusee;
+
+  @override
+  CauseSansPosition? get causeSansPosition => position == null ? cause : null;
+
   @override
   Stream<PositionGps> suivre(Duration frequence) {
     frequenceSuivie = frequence;

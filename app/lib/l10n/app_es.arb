@@ -719,5 +719,8 @@
   "contributeGapsHelp": "Si está marcado, las posiciones de sus navegaciones llegadas con retraso (sin red) alimentan el mapa de zonas sin red, sin su nombre: el servidor solo guarda recuentos por cuadrícula de 100 m. Si se desmarca, dejan de contar.",
   "networkGapsLegend": "Red a menudo ausente (posiciones de los usuarios)",
   "sosPositionSms": "SOS {boat}: posición GPS {position} a las {time}",
-  "sosPositionSent": "Posición del SOS enviada: {position} a las {time}."
+  "sosPositionSent": "Posición del SOS enviada: {position} a las {time}.",
+  "positionCauseDenied": "Posición no enviada: ubicación denegada para NautiLink.",
+  "positionCauseOff": "Posición no enviada: la ubicación del teléfono está desactivada.",
+  "positionCauseTimeout": "Posición no enviada: tiempo agotado, el GPS no respondió."
 }

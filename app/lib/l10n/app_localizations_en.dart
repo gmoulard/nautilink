@@ -2485,4 +2485,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String sosPositionSent(String position, String time) {
     return 'SOS position sent: $position at $time.';
   }
+
+  @override
+  String get positionCauseDenied =>
+      'Position not sent: location denied for NautiLink.';
+
+  @override
+  String get positionCauseOff =>
+      'Position not sent: the phone\'s location is turned off.';
+
+  @override
+  String get positionCauseTimeout =>
+      'Position not sent: timed out, the GPS did not respond.';
 }

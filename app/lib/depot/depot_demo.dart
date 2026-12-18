@@ -270,6 +270,9 @@ class PositionsDemo implements SourcePosition {
   @override
   PositionGps? get derniereConnue => _derniere;
 
+  @override
+  CauseSansPosition? get causeSansPosition => null;
+
   /// La démonstration simule ses positions sans suivi.
   @override
   Stream<PositionGps> suivre(Duration frequence) => const Stream.empty();
