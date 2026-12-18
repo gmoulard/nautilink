@@ -56,9 +56,10 @@ services:
       NAUTILINK_OCTOPUSH_SIMULATION: "${NAUTILINK_OCTOPUSH_SIMULATION:-}"
       NAUTILINK_OCTOPUSH_JETON: "${NAUTILINK_OCTOPUSH_JETON:-}"
       NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
-      # Notifications push des applications mobiles (RG-IOS-06, RG-AND-08) et
-      # achat App Store (RG-IOS-07) : fichiers dans secrets/ (voir plus bas),
-      # chemins /run/secrets/… dans .env ; vides : fonction désactivée.
+      # Notifications push des applications mobiles (RG-IOS-06, RG-AND-08),
+      # achats App Store et Google Play (RG-IOS-07, RG-ECO-06) : fichiers dans
+      # secrets/ (voir plus bas), chemins /run/secrets/… dans .env ; vides :
+      # fonction désactivée.
       NAUTILINK_FCM_COMPTE: "${NAUTILINK_FCM_COMPTE:-}"
       NAUTILINK_APNS_CLE: "${NAUTILINK_APNS_CLE:-}"
       NAUTILINK_APNS_CLE_ID: "${NAUTILINK_APNS_CLE_ID:-}"
@@ -68,6 +69,7 @@ services:
       NAUTILINK_APP_STORE_CLE_ID: "${NAUTILINK_APP_STORE_CLE_ID:-}"
       NAUTILINK_APP_STORE_EMETTEUR: "${NAUTILINK_APP_STORE_EMETTEUR:-}"
       NAUTILINK_APP_STORE_SANDBOX: "${NAUTILINK_APP_STORE_SANDBOX:-}"
+      NAUTILINK_GOOGLE_PLAY_COMPTE: "${NAUTILINK_GOOGLE_PLAY_COMPTE:-}"
       NAUTILINK_MISE_A_JOUR: "http://mise-a-jour:8080/v1/update"
       NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
     labels:
@@ -87,7 +89,9 @@ services:
     #   fcm.json      NAUTILINK_FCM_COMPTE=/run/secrets/fcm.json (push
     #                 Android, compte de service Firebase) ;
     #   app-store.p8  NAUTILINK_APP_STORE_CLE=/run/secrets/app-store.p8
-    #                 (App Store Server API, achats).
+    #                 (App Store Server API, achats) ;
+    #   google-play.json  NAUTILINK_GOOGLE_PLAY_COMPTE=/run/secrets/google-play.json
+    #                 (compte de service de la Google Play Developer API, achats).
     # Une même clé Apple peut servir à « Sign in with Apple » et à APNs : les
     # deux variables désignent alors le même fichier. Fichier absent : la
     # variable reste vide, la fonction est désactivée.

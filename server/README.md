@@ -94,7 +94,7 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_APNS_CLE`, `NAUTILINK_APNS_CLE_ID`, `NAUTILINK_APNS_EQUIPE` | Clé `.p8` d'APNs, identifiant de la clé, « Team ID » (notifications push iPhone, RG-IOS-06) ; vides : pas de push iPhone | vides |
 | `NAUTILINK_APNS_SANDBOX` | `1` : applications d'essai (APNs « sandbox ») | vide |
 
-Sur la machine Oracle, les fichiers des clés (`.p8` d'Apple, compte de service Firebase) vont dans `secrets/` à côté de `compose.oracle.yaml`, monté en lecture seule sur `/run/secrets` ; noms et variables : commentaire du service `nautilink` de [`compose.oracle.yaml`](compose.oracle.yaml).
+Sur la machine Oracle, les fichiers des clés (`.p8` d'Apple, comptes de service Firebase et Google Play) vont dans `secrets/` à côté de `compose.oracle.yaml`, monté en lecture seule sur `/run/secrets` ; noms et variables : commentaire du service `nautilink` de [`compose.oracle.yaml`](compose.oracle.yaml).
 
 ## Base de données
 
