@@ -1,12 +1,12 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show StreamSubscription, unawaited;
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:geolocator/geolocator.dart' as geo;
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' show Distance, LatLng, LengthUnit;
+import 'package:latlong2/latlong.dart' show Distance, LatLng;
 import 'package:path_provider/path_provider.dart';
 
 import '../data.dart';
@@ -937,7 +937,7 @@ class MaPositionScreen extends StatefulWidget {
 
 class _MaPositionScreenState extends State<MaPositionScreen> {
   final _carte = MapController();
-  StreamSubscription<Position>? _flux;
+  StreamSubscription<geo.Position>? _flux;
   LatLng? _moi;
   double? _cap;
   bool _centree = false;
@@ -951,16 +951,16 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
 
   Future<void> _demarrer() async {
     try {
-      var a = await Geolocator.checkPermission();
-      if (a == LocationPermission.denied) {
-        a = await Geolocator.requestPermission();
+      var a = await geo.Geolocator.checkPermission();
+      if (a == geo.LocationPermission.denied) {
+        a = await geo.Geolocator.requestPermission();
       }
-      if (a == LocationPermission.denied ||
-          a == LocationPermission.deniedForever) {
+      if (a == geo.LocationPermission.denied ||
+          a == geo.LocationPermission.deniedForever) {
         if (mounted) setState(() => _refus = true);
         return;
       }
-      _flux = Geolocator.getPositionStream().listen((p) {
+      _flux = geo.Geolocator.getPositionStream().listen((p) {
         if (!mounted) return;
         final q = LatLng(p.latitude, p.longitude);
         setState(() {

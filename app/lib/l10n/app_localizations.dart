@@ -734,7 +734,6 @@ abstract class AppLocalizations {
   /// **'Invitation par SMS impossible hors connexion : le lien vient du serveur.'**
   String get smsInviteOffline;
 
-
   /// No description provided for @settingsSynced.
   ///
   /// In fr, this message translates to:
@@ -2367,8 +2366,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'SMS : prérempli dans l\'application SMS, appuyez sur « Envoyer »'**
   String get smsResultPrefilled;
-
-
 
   /// No description provided for @smsResultOff.
   ///
@@ -4098,25 +4095,25 @@ abstract class AppLocalizations {
   /// **'{wind} ({cardinal})\n{source} {time}'**
   String latestWind(String wind, String cardinal, String time, String source);
 
-  /// Intitulé de l'angle du vent réel sur « Vitesse & cap » (RG-NAV-44).
+  /// No description provided for @windAngleLabel.
   ///
   /// In fr, this message translates to:
   /// **'Vent réel'**
   String get windAngleLabel;
 
-  /// Angle du vent réel, venant de tribord.
+  /// No description provided for @windAngleStarboard.
   ///
   /// In fr, this message translates to:
   /// **'{degres}° tribord'**
   String windAngleStarboard(String degres);
 
-  /// Angle du vent réel, venant de bâbord.
+  /// No description provided for @windAnglePort.
   ///
   /// In fr, this message translates to:
   /// **'{degres}° bâbord'**
   String windAnglePort(String degres);
 
-  /// Vent, source et heure sous l'angle du vent réel.
+  /// No description provided for @windAngleSource.
   ///
   /// In fr, this message translates to:
   /// **'{wind} — {source}, {time}'**
@@ -4239,7 +4236,7 @@ abstract class AppLocalizations {
   /// No description provided for @coverageNone.
   ///
   /// In fr, this message translates to:
-  /// **'transparent : pas de couverture'**
+  /// **'transparent : zone inconnue de l\'Arcep'**
   String get coverageNone;
 
   /// No description provided for @coverageSource.
@@ -4263,7 +4260,7 @@ abstract class AppLocalizations {
   /// No description provided for @coverageNoOperator.
   ///
   /// In fr, this message translates to:
-  /// **'Réseau de votre téléphone inconnu : choisissez-le dans « Paramètres » pour voir sa couverture.'**
+  /// **'Réseau de votre téléphone inconnu : couverture d\'Orange affichée. Choisissez le vôtre dans « Paramètres ».'**
   String get coverageNoOperator;
 
   /// No description provided for @lateSegments.
