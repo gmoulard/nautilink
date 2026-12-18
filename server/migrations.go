@@ -833,6 +833,16 @@ var migrations = []string{
 	ALTER TABLE sms_declares ADD COLUMN evenement_id text NOT NULL DEFAULT '';
 	ALTER TABLE sms_declares DROP CONSTRAINT sms_declares_pkey;
 	ALTER TABLE sms_declares ADD PRIMARY KEY (navigation_id, type, evenement_id, telephone);`,
+	// 62 — abonnements Web Push des navigateurs Internet (RG-IOS-06,
+	// D-414, TODO-6.81).
+	`CREATE TABLE abonnements_web_push (
+		endpoint text PRIMARY KEY,
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		p256dh text NOT NULL,
+		auth text NOT NULL,
+		cree_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE INDEX abonnements_web_push_utilisateur ON abonnements_web_push (utilisateur_id);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

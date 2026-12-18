@@ -36,6 +36,11 @@ type envoiPush struct {
 	jetonAPNs string
 	jetonLe   time.Time
 
+	// vapid : clé des notifications Web Push (webpush.go) ; adresse :
+	// adresse publique de l'Application web, pour le lien de la notification.
+	vapid   *cleVapid
+	adresse string
+
 	// synchrone : essais, envoi avant la réponse.
 	synchrone bool
 }
@@ -59,11 +64,15 @@ func nouvelEnvoiPush(cfg config) *envoiPush {
 	if p.cle, err = lireCleP8(cfg.APNsCle); err != nil {
 		log.Printf("notifications push iPhone désactivées : %v", err)
 	}
+	if p.vapid, err = lireCleVapid(cfg.VapidPrivee, cfg.VapidSujet); err != nil {
+		log.Printf("notifications Web Push désactivées : %v", err)
+	}
+	p.adresse = cfg.AdressePublique
 	return p
 }
 
 func (p *envoiPush) actif() bool {
-	return p != nil && (p.fcm != nil || (p.cle != nil && p.cleID != "" && p.equipe != ""))
+	return p != nil && (p.fcm != nil || (p.cle != nil && p.cleID != "" && p.equipe != "") || p.vapid != nil)
 }
 
 // messagePush : contenu d'une notification ; type et navigation servent à
@@ -82,6 +91,8 @@ func (p *envoiPush) envoyer(ctx context.Context, plateforme, jeton string, m mes
 		return p.envoyerFCM(ctx, jeton, m)
 	case "ios":
 		return p.envoyerAPNs(ctx, jeton, m)
+	case "web":
+		return p.envoyerWebPush(ctx, jeton, m)
 	}
 	return nil
 }
@@ -247,7 +258,7 @@ func (a *app) telephonesANotifier(ctx context.Context, navigateur string, naviga
 		return nil, fmt.Errorf("type inconnu %q", typ)
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT DISTINCT ap.id, ap.plateforme, ap.jeton_push, u.langue
-		FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id JOIN appareils ap ON ap.utilisateur_id = u.id
+		FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id JOIN (`+appareilsPush+`) ap ON ap.utilisateur_id = u.id
 		WHERE ac.navigateur_id = $1 AND u.id <> $1 AND coalesce(ap.jeton_push, '') <> '' AND `+col+`
 		AND (ac.perimetre = 'navigateur' OR ($2::uuid IS NOT NULL AND ac.navigation_id = $2::uuid))
 		AND NOT EXISTS (SELECT 1 FROM retraits_navigation r WHERE r.navigation_id = $2::uuid AND r.ami_id = u.id)
@@ -271,7 +282,7 @@ func (a *app) notifierTelephones(ctx context.Context, dests []telephonePush, nav
 		titre, corps := texte(d.langue)
 		err := a.push.envoyer(ctx, d.plateforme, d.jeton, messagePush{titre, corps, typ, nav})
 		if err == errJetonPerime {
-			_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", d.id, d.jeton)
+			a.oublierJetonPush(ctx, d.plateforme, d.id, d.jeton)
 		} else if err != nil {
 			log.Printf("notification push %s vers %s : %v", typ, d.id, err)
 		}
@@ -378,7 +389,7 @@ func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m mes
 	if !a.push.actif() {
 		return nil
 	}
-	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, jeton_push FROM appareils
+	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, jeton_push FROM (`+appareilsPush+`) ap
 		WHERE utilisateur_id = $1 AND coalesce(jeton_push, '') <> ''`, utilisateur)
 	if err != nil {
 		return err
@@ -394,10 +405,25 @@ func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m mes
 	}
 	for _, d := range dests {
 		if err := a.push.envoyer(ctx, d.plateforme, d.jeton, m); err == errJetonPerime {
-			_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", d.id, d.jeton)
+			a.oublierJetonPush(ctx, d.plateforme, d.id, d.jeton)
 		} else if err != nil {
 			log.Printf("notification push %s vers %s : %v", m.Type, d.id, err)
 		}
 	}
 	return nil
+}
+
+// appareilsPush : téléphones et navigateurs Internet abonnés aux
+// notifications Web Push (plateforme « web », jeton : abonnement, webpush.go).
+const appareilsPush = `SELECT id::text AS id, plateforme, jeton_push, utilisateur_id FROM appareils
+	UNION ALL SELECT endpoint, 'web', endpoint || chr(10) || p256dh || chr(10) || auth, utilisateur_id FROM abonnements_web_push`
+
+// oublierJetonPush : jeton refusé (application désinstallée, abonnement
+// du navigateur Internet retiré).
+func (a *app) oublierJetonPush(ctx context.Context, plateforme, id, jeton string) {
+	if plateforme == "web" {
+		_, _ = a.b.pool.Exec(ctx, "DELETE FROM abonnements_web_push WHERE endpoint = $1", id)
+		return
+	}
+	_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", id, jeton)
 }

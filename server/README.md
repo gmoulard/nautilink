@@ -90,6 +90,7 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_OCTOPUSH_JETON` | Secret de l'adresse des accusés de réception (`<chemin>/api/v1/octopush/livraison/<jeton>`, à régler dans « Callbacks » d'Octopush) ; vide : accusés refusés | vide |
 | `NAUTILINK_OCTOPUSH_ADRESSE` | Adresse de l'API d'Octopush (essais) | `https://api.octopush.com/v1/public` |
 | `NAUTILINK_FCM_COMPTE` | Fichier JSON du compte de service Firebase (notifications push Android, RG-AND-08) ; vide : pas de push Android | vide |
+| `NAUTILINK_VAPID_PRIVEE`, `NAUTILINK_VAPID_SUJET` | Clé privée VAPID (P-256, 32 octets en base64url, par exemple la clé privée de `npx web-push generate-vapid-keys`) et contact `mailto:` des notifications Web Push de l'Application web (TODO-6.81, RG-IOS-06) ; clé vide : pas de notification du navigateur Internet, bouton non proposé ; changer la clé oblige chaque navigateur à se réabonner | vides ; sujet : `mailto:contact@nautilink.org` |
 | `NAUTILINK_APNS_CLE`, `NAUTILINK_APNS_CLE_ID`, `NAUTILINK_APNS_EQUIPE` | Clé `.p8` d'APNs, identifiant de la clé, « Team ID » (notifications push iPhone, RG-IOS-06) ; vides : pas de push iPhone | vides |
 | `NAUTILINK_APNS_SANDBOX` | `1` : applications d'essai (APNs « sandbox ») | vide |
 
