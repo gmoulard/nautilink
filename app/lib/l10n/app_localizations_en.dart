@@ -1612,6 +1612,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherSiteMissing => 'Enter a name and an address.';
 
   @override
+  String get weatherSiteToReview =>
+      'Site checked: it will join the list once accepted by an administrator.';
+
+  @override
   String get weatherCheckAndAdd => 'Check and add';
 
   @override

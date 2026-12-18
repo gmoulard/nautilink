@@ -121,7 +121,7 @@ var messages = map[string]string{
 	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
 	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",
 	"bateau_supprime": "Bateau supprimé.",
-	"site_meteo":      "Site vérifié et ajouté à la liste.",
+	"site_meteo":      "Site vérifié : il entrera dans la liste une fois accepté par un administrateur.",
 	"renvoyee":        "Nouvelle invitation envoyée, valable un mois.",
 }
 

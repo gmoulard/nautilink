@@ -537,6 +537,7 @@
   "weatherSiteName": "Nom du site",
   "weatherSiteUrl": "Adresse (URL)",
   "weatherSiteMissing": "Donnez un nom et une adresse.",
+  "weatherSiteToReview": "Site vérifié : il entrera dans la liste une fois accepté par un administrateur.",
   "weatherCheckAndAdd": "Vérifier et ajouter",
   "weatherChecking": "Vérification du site…",
   "weatherSiteUrlHelp": "L'adresse est vérifiée avant l'enregistrement : le site doit répondre. Pour l'ouvrir à l'endroit du bateau, mettez {latitude}, {longitude} ou {town} dans l'adresse.",

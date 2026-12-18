@@ -871,6 +871,9 @@ var migrations = []string{
 	// 67 — RG-PAR-16, D-434 : invitations par e-mail comptées par jour pour
 	// tout compte (la table compte aussi les e-mails des autres comptes).
 	`ALTER TABLE envois_par_defaut ADD COLUMN invitations integer NOT NULL DEFAULT 0;`,
+	// 68 — RG-NAV-45, D-435 : site ajouté par un navigateur, à relire par un
+	// administrateur avant d'entrer dans la liste ; les sites déjà là restent.
+	`ALTER TABLE sites_meteo ADD COLUMN a_relire boolean NOT NULL DEFAULT false;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

@@ -466,6 +466,7 @@
   "weatherSiteName": "Nombre del sitio",
   "weatherSiteUrl": "Dirección (URL)",
   "weatherSiteMissing": "Indique un nombre y una dirección.",
+  "weatherSiteToReview": "Sitio verificado: entrará en la lista cuando lo acepte un administrador.",
   "weatherCheckAndAdd": "Comprobar y añadir",
   "weatherChecking": "Comprobando el sitio…",
   "weatherSiteUrlHelp": "La dirección se comprueba antes de guardarla: el sitio debe responder. Para abrirlo en el lugar del barco, ponga {latitude}, {longitude} o {town} (municipio) en la dirección.",

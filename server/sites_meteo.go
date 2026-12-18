@@ -33,10 +33,12 @@ const (
 type siteMeteo struct {
 	ID      string `json:"id"`
 	Nom     string `json:"nom"`
-	Adresse string `json:"adresse"` // telle qu'enregistrée, variables comprises
-	Lien    string `json:"lien"`    // à ouvrir, variables remplacées
-	Choix   int    `json:"choix"`   // navigateurs qui l'ont choisi
-	Choisi  bool   `json:"choisi"`  // ouvert par « Météo » pour ce compte (D-346)
+	Adresse string `json:"adresse"`           // telle qu'enregistrée, variables comprises
+	Lien    string `json:"lien"`              // à ouvrir, variables remplacées
+	Choix   int    `json:"choix"`             // navigateurs qui l'ont choisi
+	Choisi  bool   `json:"choisi"`            // ouvert par « Météo » pour ce compte (D-346)
+	ARelire bool   `json:"aRelire,omitempty"` // ajouté par un navigateur, pas encore accepté (D-435)
+	Auteur  string `json:"-"`                 // nom de son auteur, pour l'administrateur
 	secours string
 }
 
@@ -199,18 +201,21 @@ func (a *app) verifierSiteMeteo(ctx context.Context, adresse string) error {
 }
 
 // sitesMeteo : la liste commune, les plus choisis d'abord, liens au lieu l ;
-// utilisateur vide : sans site choisi (espace administrateur).
+// utilisateur vide : sans site choisi, sites à relire compris, en tête
+// (espace administrateur, D-435).
 func (a *app) sitesMeteo(ctx context.Context, utilisateur string, l *lieuJSON) ([]siteMeteo, error) {
-	lignes, err := a.b.pool.Query(ctx, `SELECT id, nom, adresse, coalesce(adresse_secours, ''), choix,
-		$1 <> '' AND id IS NOT DISTINCT FROM coalesce(
+	lignes, err := a.b.pool.Query(ctx, `SELECT s.id, s.nom, s.adresse, coalesce(s.adresse_secours, ''), s.choix,
+		$1 <> '' AND s.id IS NOT DISTINCT FROM coalesce(
 			(SELECT site_meteo_id FROM parametres WHERE utilisateur_id = nullif($1, '')::uuid),
-			(SELECT id FROM sites_meteo WHERE par_defaut LIMIT 1))
-		FROM sites_meteo ORDER BY choix DESC, lower(nom), id`, utilisateur)
+			(SELECT id FROM sites_meteo WHERE par_defaut LIMIT 1)),
+		s.a_relire, coalesce(u.nom, '')
+		FROM sites_meteo s LEFT JOIN utilisateurs u ON u.id = s.createur_id
+		WHERE $1 = '' OR NOT s.a_relire ORDER BY s.a_relire DESC, s.choix DESC, lower(s.nom), s.id`, utilisateur)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.AppendRows([]siteMeteo{}, lignes, func(r pgx.CollectableRow) (s siteMeteo, err error) {
-		err = r.Scan(&s.ID, &s.Nom, &s.Adresse, &s.secours, &s.Choix, &s.Choisi)
+		err = r.Scan(&s.ID, &s.Nom, &s.Adresse, &s.secours, &s.Choix, &s.Choisi, &s.ARelire, &s.Auteur)
 		s.Lien = lienSiteMeteo(s.Adresse, s.secours, l)
 		return s, err
 	})
@@ -230,7 +235,8 @@ func (a *app) siteMeteoDejaLa(ctx context.Context, adresse, sauf string) error {
 	return errInvalide("Ce site est déjà dans la liste : « " + nom + " ».")
 }
 
-// ajouterSiteMeteo : nouveau site, vérifié, ajouté à la liste commune.
+// ajouterSiteMeteo : nouveau site, vérifié, gardé à relire par un
+// administrateur avant d'entrer dans la liste commune (D-435).
 func (a *app) ajouterSiteMeteo(ctx context.Context, utilisateur, nom, adresse string) (siteMeteo, error) {
 	nom, adresse, err := normaliserSiteMeteo(nom, adresse)
 	if err != nil {
@@ -246,8 +252,8 @@ func (a *app) ajouterSiteMeteo(ctx context.Context, utilisateur, nom, adresse st
 	if err := a.verifierSiteMeteo(ctx, adresse); err != nil {
 		return siteMeteo{}, err
 	}
-	s := siteMeteo{Nom: nom, Adresse: adresse, Lien: lienSiteMeteo(adresse, "", nil)}
-	err = a.b.pool.QueryRow(ctx, `INSERT INTO sites_meteo (nom, adresse, createur_id) VALUES ($1, $2, $3)
+	s := siteMeteo{Nom: nom, Adresse: adresse, Lien: lienSiteMeteo(adresse, "", nil), ARelire: true}
+	err = a.b.pool.QueryRow(ctx, `INSERT INTO sites_meteo (nom, adresse, createur_id, a_relire) VALUES ($1, $2, $3, true)
 		ON CONFLICT (adresse) DO NOTHING RETURNING id`, nom, adresse, utilisateur).Scan(&s.ID)
 	if errors.Is(err, pgx.ErrNoRows) { // ajouté par un autre pendant la vérification
 		return s, a.siteMeteoDejaLa(ctx, adresse, "")
@@ -336,7 +342,7 @@ func (a *app) choisirSiteMeteo(ctx context.Context, utilisateur, id string, regl
 		return err
 	}
 	defer tx.Rollback(ctx)
-	if err := tx.QueryRow(ctx, "SELECT id FROM sites_meteo WHERE id = $1 FOR UPDATE", id).Scan(&id); err != nil {
+	if err := tx.QueryRow(ctx, "SELECT id FROM sites_meteo WHERE id = $1 AND NOT a_relire FOR UPDATE", id).Scan(&id); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(ctx, `WITH nouveau AS (INSERT INTO sites_meteo_choix (site_id, utilisateur_id) VALUES ($1, $2)
@@ -513,6 +519,19 @@ func (a *app) routesSitesMeteoAdmin(mux *http.ServeMux, ca string,
 			return page(w, r, d, http.StatusUnprocessableEntity)
 		}
 		if err := tracer(r, s, "modification", "sites-meteo", id, map[string]string{"nom": nom, "adresse": adresse}); err != nil {
+			return err
+		}
+		return vers(w, r, "/sites-meteo", "enregistre")
+	}))
+	mux.HandleFunc("POST "+ca+"/sites-meteo/{id}/acceptation", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		id := r.PathValue("id")
+		if !estUUID(id) {
+			return errIntrouvable()
+		}
+		if _, err := a.b.pool.Exec(r.Context(), "UPDATE sites_meteo SET a_relire = false WHERE id = $1", id); err != nil {
+			return err
+		}
+		if err := tracer(r, s, "modification", "sites-meteo", id, map[string]string{"acceptation": "oui"}); err != nil {
 			return err
 		}
 		return vers(w, r, "/sites-meteo", "enregistre")

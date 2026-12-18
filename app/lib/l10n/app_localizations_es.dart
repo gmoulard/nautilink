@@ -1620,6 +1620,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get weatherSiteMissing => 'Indique un nombre y una dirección.';
 
   @override
+  String get weatherSiteToReview =>
+      'Sitio verificado: entrará en la lista cuando lo acepte un administrador.';
+
+  @override
   String get weatherCheckAndAdd => 'Comprobar y añadir';
 
   @override

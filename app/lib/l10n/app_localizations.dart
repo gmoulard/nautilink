@@ -2812,6 +2812,12 @@ abstract class AppLocalizations {
   /// **'Donnez un nom et une adresse.'**
   String get weatherSiteMissing;
 
+  /// No description provided for @weatherSiteToReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site vérifié : il entrera dans la liste une fois accepté par un administrateur.'**
+  String get weatherSiteToReview;
+
   /// No description provided for @weatherCheckAndAdd.
   ///
   /// In fr, this message translates to:

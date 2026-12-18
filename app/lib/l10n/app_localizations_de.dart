@@ -1618,6 +1618,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geben Sie einen Namen und eine Adresse ein.';
 
   @override
+  String get weatherSiteToReview =>
+      'Website geprüft: Sie kommt in die Liste, sobald ein Administrator sie annimmt.';
+
+  @override
   String get weatherCheckAndAdd => 'Prüfen und hinzufügen';
 
   @override

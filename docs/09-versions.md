@@ -52,6 +52,8 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-18 | 0.2.163 | 0.2.53 | 0.6.51 | 0.0.45 | Site météo ajouté : message d'attente de l'acceptation par un administrateur ([D-435](07-decisions.md#d-435)) |
+| 2026-12-18 | 0.2.163 | 0.2.53 | 0.6.50 | 0.0.45 | Sites météo ajoutés par un navigateur relus par un administrateur avant d'entrer dans la liste ([D-435](07-decisions.md#d-435)) |
 | 2026-12-18 | 0.2.162 | 0.2.52 | 0.6.50 | 0.0.45 | Limites d'envoi pour tout compte : 50 e-mails et 10 invitations par jour, SOS non limités ([D-434](07-decisions.md#d-434)) |
 | 2026-12-18 | 0.2.161 | 0.2.51 | 0.6.50 | 0.0.45 | Un ami ne voit plus la liste « Amis » d'une navigation ([D-431](07-decisions.md#d-431)) |
 | 2026-12-18 | 0.2.160 | 0.2.50 | 0.6.50 | 0.0.45 | Reprise d'un téléphone par un autre compte seulement avec son secret ([D-429](07-decisions.md#d-429)) : une application qui n'envoie pas de secret ne peut plus reprendre un téléphone d'un autre compte |
