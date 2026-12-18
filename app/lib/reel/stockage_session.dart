@@ -309,6 +309,12 @@ class StockageSession {
   Future<void> choisirUniteVitesse(String code) =>
       _p.setString(_uniteVitesse, code);
 
+  /// Taille maximale du cache des fonds de carte, en Mo (RG-PRM-13), gardée
+  /// sur le téléphone seulement ; vide : 500 Mo.
+  static const _cacheCarte = 'nautilink.cacheCarteMo';
+  int? get cacheCarteMo => _p.getInt(_cacheCarte);
+  Future<void> choisirCacheCarteMo(int mo) => _p.setInt(_cacheCarte, mo);
+
   /// « Réseau de mon téléphone » (RG-PRM-10, D-379) : `orange`, `sfr`,
   /// `bouygues`, `free` ou vide (« Je ne sais pas ») ; absent tant que rien
   /// n'est réglé ni détecté. Gardé aussi sur le serveur, pour ce téléphone ;

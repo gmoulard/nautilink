@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import '../data.dart' show frequenceAdmise;
 import '../config.dart';
@@ -26,6 +27,7 @@ import 'stockage_session.dart';
 import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
 import 'telephone.dart';
+import 'tuiles_prechargement.dart';
 import 'couverture_tuiles.dart';
 import 'reseau_telephone.dart';
 
@@ -124,6 +126,8 @@ class DepotReel extends Depot {
   /// où sqflite n'existe pas) et serveur de [kApiUrl].
   static Future<DepotReel> creer() async {
     final session = await StockageSession.ouvrir();
+    // RG-PRM-13 : taille du cache des fonds de carte, avant toute carte.
+    tailleCacheCarteMo = session.cacheCarteMo ?? tailleCacheCarteParDefautMo;
     BaseLocale base;
     try {
       base = kIsWeb ? BaseMemoire() : await BaseSqlite.ouvrir();
@@ -133,12 +137,16 @@ class DepotReel extends Depot {
     final api = ClientApi(base: kApiUrl, session: session);
     final p = plateformeDuTelephone();
     final push = p == null ? null : await PushFirebase.creer(ios: p == 'ios');
+    final positions = kIsWeb ? null : GpsTelephone();
+    // RG-PRM-13, D-445 : fonds de carte préchargés autour de la position
+    // actuelle, en arrière-plan.
+    if (positions != null) unawaited(_prechargerCarte(positions));
     return DepotReel(
       api: api,
       session: session,
       base: base,
       plateforme: plateformeDuTelephone(),
-      positions: kIsWeb ? null : GpsTelephone(),
+      positions: positions,
       medias: kIsWeb ? null : MediasTelephone(),
       canalSms: switch (p) {
         'android' => SmsAndroid(),
@@ -165,6 +173,27 @@ class DepotReel extends Depot {
               (r) => r.any((x) => x != ConnectivityResult.none),
             ),
     );
+  }
+
+  /// Préchargement des fonds de carte au démarrage (RG-PRM-13, D-445) :
+  /// quelques secondes après l'ouverture, autour de la position actuelle
+  /// (sinon la dernière connue), sans demander l'autorisation.
+  static Future<void> _prechargerCarte(SourcePosition positions) async {
+    await Future<void>.delayed(const Duration(seconds: 10));
+    final p = await positions.positionActuelle() ?? positions.derniereConnue;
+    final cache = cacheCarte();
+    if (p == null || cache == null) return;
+    final client = http.Client();
+    try {
+      await prechargerTuiles(
+        latitude: p.latitude,
+        longitude: p.longitude,
+        cache: cache,
+        client: client,
+      );
+    } finally {
+      client.close();
+    }
   }
 
   /// Page d'une navigation sur l'Application web, domaine des liens des SMS
@@ -860,6 +889,15 @@ class DepotReel extends Depot {
 
   Future<void> choisirUniteVitesse(UniteVitesse unite) async {
     await session.choisirUniteVitesse(unite.code);
+    _notifier();
+  }
+
+  /// Taille maximale du cache des fonds de carte, en Mo (RG-PRM-13) ;
+  /// appliquée au prochain démarrage de l'application.
+  int get cacheCarteMo => session.cacheCarteMo ?? tailleCacheCarteParDefautMo;
+
+  Future<void> choisirCacheCarteMo(int mo) async {
+    await session.choisirCacheCarteMo(mo);
     _notifier();
   }
 

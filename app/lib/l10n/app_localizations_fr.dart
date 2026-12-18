@@ -575,6 +575,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.';
 
   @override
+  String get mapCacheSetting => 'Cache des cartes';
+
+  @override
+  String get mapCacheHint =>
+      'Fonds de carte gardés sur ce téléphone, même sans réseau ; au démarrage, ceux à 15 milles autour de vous sont téléchargés ou mis à jour. Taille maximale appliquée au prochain démarrage.';
+
+  @override
+  String mapCacheSize(int n) {
+    return '$n Mo';
+  }
+
+  @override
   String get courseLastMinutes => 'Cap des 10 dernières minutes';
 
   @override

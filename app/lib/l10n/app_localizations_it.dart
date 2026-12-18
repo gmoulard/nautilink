@@ -574,6 +574,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per la schermata di velocità e rotta; conservata su questo telefono.';
 
   @override
+  String get mapCacheSetting => 'Cache delle mappe';
+
+  @override
+  String get mapCacheHint =>
+      'Gli sfondi delle mappe restano su questo telefono, anche senza rete; all\'avvio vengono scaricati o aggiornati quelli entro 15 miglia intorno a te. La dimensione massima si applica al prossimo avvio.';
+
+  @override
+  String mapCacheSize(int n) {
+    return '$n MB';
+  }
+
+  @override
   String get courseLastMinutes => 'Rotta degli ultimi 10 minuti';
 
   @override

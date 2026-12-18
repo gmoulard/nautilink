@@ -573,6 +573,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'For the “Speed & course” screen; kept on this phone.';
 
   @override
+  String get mapCacheSetting => 'Map cache';
+
+  @override
+  String get mapCacheHint =>
+      'Map backgrounds kept on this phone, even without network; at startup, those within 15 nautical miles of you are downloaded or updated. Maximum size applied at the next start.';
+
+  @override
+  String mapCacheSize(int n) {
+    return '$n MB';
+  }
+
+  @override
   String get courseLastMinutes => 'Course over the last 10 minutes';
 
   @override

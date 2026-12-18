@@ -576,6 +576,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para la pantalla de velocidad y rumbo; se guarda en este teléfono.';
 
   @override
+  String get mapCacheSetting => 'Caché de mapas';
+
+  @override
+  String get mapCacheHint =>
+      'Los fondos de mapa se guardan en este teléfono, incluso sin red; al iniciar, se descargan o actualizan los situados a 15 millas a su alrededor. El tamaño máximo se aplica en el próximo inicio.';
+
+  @override
+  String mapCacheSize(int n) {
+    return '$n MB';
+  }
+
+  @override
   String get courseLastMinutes => 'Rumbo de los últimos 10 minutos';
 
   @override

@@ -1118,6 +1118,24 @@ abstract class AppLocalizations {
   /// **'Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.'**
   String get speedUnitHint;
 
+  /// No description provided for @mapCacheSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cache des cartes'**
+  String get mapCacheSetting;
+
+  /// No description provided for @mapCacheHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonds de carte gardés sur ce téléphone, même sans réseau ; au démarrage, ceux à 15 milles autour de vous sont téléchargés ou mis à jour. Taille maximale appliquée au prochain démarrage.'**
+  String get mapCacheHint;
+
+  /// No description provided for @mapCacheSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} Mo'**
+  String mapCacheSize(int n);
+
   /// No description provided for @courseLastMinutes.
   ///
   /// In fr, this message translates to:

@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import '../reel/tuiles_prechargement.dart' show taillesCacheCarteMo;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1041,6 +1045,31 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
             ]),
+            // RG-PRM-13, D-445 : taille du cache des fonds de carte.
+            if (!kIsWeb)
+              bloc([
+                titre(l.mapCacheSetting, 'settings-map-cache'),
+                Text(l.mapCacheHint, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  key: const Key('map-cache'),
+                  isExpanded: true,
+                  initialValue: reel.cacheCarteMo,
+                  items: [
+                    for (final mo in {
+                      ...taillesCacheCarteMo,
+                      reel.cacheCarteMo,
+                    }.toList()..sort())
+                      DropdownMenuItem(
+                        value: mo,
+                        child: Text(l.mapCacheSize(mo)),
+                      ),
+                  ],
+                  onChanged: (mo) {
+                    if (mo != null) reel.choisirCacheCarteMo(mo);
+                  },
+                ),
+              ]),
             // RG-PRM-10, D-379 : opérateur du téléphone, pour la couverture
             // du réseau mobile.
             if (reel.plateforme != null)

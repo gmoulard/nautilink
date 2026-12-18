@@ -574,6 +574,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für die Anzeige von Fahrt und Kurs; auf diesem Telefon gespeichert.';
 
   @override
+  String get mapCacheSetting => 'Kartenspeicher';
+
+  @override
+  String get mapCacheHint =>
+      'Kartenhintergründe bleiben auf diesem Telefon, auch ohne Netz; beim Start werden die im Umkreis von 15 Seemeilen heruntergeladen oder aktualisiert. Die Höchstgröße gilt ab dem nächsten Start.';
+
+  @override
+  String mapCacheSize(int n) {
+    return '$n MB';
+  }
+
+  @override
   String get courseLastMinutes => 'Kurs der letzten 10 Minuten';
 
   @override

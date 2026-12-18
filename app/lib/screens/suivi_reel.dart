@@ -1,8 +1,9 @@
+import '../reel/tuiles_prechargement.dart';
+
 import 'dart:async' show StreamSubscription, unawaited;
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart' as geo;
 import 'package:flutter_map/flutter_map.dart';
@@ -443,17 +444,10 @@ List<TraitTrace> traitsDuTrace(List<LatLng> pts, Set<int> retards) {
 
 TileProvider? _fonds;
 
-/// Fournisseur de dalles des fonds de carte, avec cache disque gardé 30 jours
-/// (jusqu'à 500 Mo) : les dalles déjà vues ne sont pas retéléchargées. Sur le
-/// Web, c'est le cache du navigateur.
-TileProvider fondsEnCache() => _fonds ??= NetworkTileProvider(
-  cachingProvider: kIsWeb
-      ? null
-      : BuiltInMapCachingProvider.getOrCreateInstance(
-          overrideFreshAge: const Duration(days: 30),
-          maxCacheSize: 500 * 1024 * 1024,
-        ),
-);
+/// Fournisseur de dalles des fonds de carte, avec le cache de [cacheCarte] :
+/// les dalles déjà vues ne sont pas retéléchargées.
+TileProvider fondsEnCache() =>
+    _fonds ??= NetworkTileProvider(cachingProvider: cacheCarte());
 
 /// Teintes des niveaux de la couche « Couverture » (légende de la carte du
 /// Web : `style.css`, `.pastille.tres-bonne`, `.bonne`, `.limitee`).
