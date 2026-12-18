@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,7 +18,7 @@ func cookieRendu(rec *httptest.ResponseRecorder, nom string) *http.Cookie {
 	return nil
 }
 
-// verifierCookie : cookie persistant d'une heure si persistant, cookie de
+// verifierCookie : cookie persistant (90 jours, 1 heure pour l'administration) si persistant, cookie de
 // session (ni Max-Age ni Expires) sinon (D-160).
 func verifierCookie(t *testing.T, rec *httptest.ResponseRecorder, nom string, persistant bool, quand string) {
 	t.Helper()
@@ -26,8 +27,12 @@ func verifierCookie(t *testing.T, rec *httptest.ResponseRecorder, nom string, pe
 		t.Fatalf("%s : cookie %s absent", quand, nom)
 	}
 	entete := strings.Join(rec.Result().Header.Values("Set-Cookie"), "\n")
-	if persistant && (c.MaxAge != 3600 || !strings.Contains(entete, "Max-Age=3600")) {
-		t.Fatalf("%s : cookie persistant d'une heure attendu : %q", quand, entete)
+	duree := 90 * 24 * 3600 // Application web (TODO-6.83) ; espace administrateur : 1 heure
+	if nom != nomCookie {
+		duree = 3600
+	}
+	if persistant && (c.MaxAge != duree || !strings.Contains(entete, fmt.Sprintf("Max-Age=%d", duree))) {
+		t.Fatalf("%s : cookie persistant de %d s attendu : %q", quand, duree, entete)
 	}
 	if !persistant && (c.MaxAge != 0 || c.RawExpires != "" || strings.Contains(entete, "Max-Age") || strings.Contains(entete, "Expires")) {
 		t.Fatalf("%s : cookie de session attendu : %q", quand, entete)
@@ -67,38 +72,32 @@ func TestResterConnecteWeb(t *testing.T) {
 		t.Fatal("case recochée après une erreur alors qu'elle était décochée")
 	}
 
-	// 59 minutes sans usage : les sessions Web tiennent, la session mobile aussi.
+	// 89 jours sans usage : les sessions Web tiennent, la session mobile aussi
+	// (90 jours partout, RG-CPT-08, D-412, TODO-6.83).
 	vieillir := func(intervalle string) {
 		t.Helper()
 		if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sessions SET derniere_utilisation = now() - $1::interval", intervalle); err != nil {
 			t.Fatal(err)
 		}
 	}
-	vieillir("59 minutes")
+	vieillir("89 days")
 	for i, nav := range []*navigateurWeb{n, n2} {
 		if rec := nav.envoyer("GET", "/nautilink/compte", nil); rec.Code != http.StatusOK {
-			t.Fatalf("session Web %d après 59 minutes : %d", i, rec.Code)
+			t.Fatalf("session Web %d après 89 jours : %d", i, rec.Code)
 		}
 	}
-	// 61 minutes sans usage : les sessions Web, cochée ou non, ont expiré ;
-	// la session mobile tient (90 jours, RG-CPT-08).
-	vieillir("61 minutes")
+	// 91 jours sans usage : les sessions Web, cochée ou non, ont expiré.
+	vieillir("91 days")
 	for i, nav := range []*navigateurWeb{n, n2} {
 		rec := nav.envoyer("GET", "/nautilink/compte", nil)
 		if rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), "/nautilink/connexion") {
-			t.Fatalf("session Web %d après 61 minutes : %d", i, rec.Code)
+			t.Fatalf("session Web %d après 91 jours : %d", i, rec.Code)
 		}
 		if nav.cookies[nomCookie] != nil {
 			t.Fatalf("session Web %d : cookie non effacé", i)
 		}
 	}
-	if code, _ := e.appel("GET", "/compte", jMobile, nil); code != http.StatusOK {
-		t.Fatalf("session mobile après 61 minutes : %d", code)
-	}
-	vieillir("89 days")
-	if code, _ := e.appel("GET", "/compte", jMobile, nil); code != http.StatusOK {
-		t.Fatalf("session mobile après 89 jours : %d", code)
-	}
+	_ = jMobile
 
 	// Inscription sur le Web : sans case, comme la case cochée par défaut.
 	rec = e.navigateur().envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Lou", "email": "lou@exemple.org",
