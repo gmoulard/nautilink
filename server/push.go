@@ -340,6 +340,37 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 	})
 }
 
+// notifierPositionSos : seconde alerte « Position du SOS » (RG-SOS-23,
+// D-411) : position du GPS, ou choisie sur la carte de l'Application web,
+// aux mêmes amis que la notification SOS.
+func (a *app) notifierPositionSos(ctx context.Context, alerte string) {
+	if !a.push.actif() {
+		return
+	}
+	var navigateur, bateau, qui string
+	var navigation *string
+	var heure time.Time
+	var decalage *int
+	var choisie bool
+	if err := a.b.pool.QueryRow(ctx, `SELECT al.navigateur_id, al.navigation_id::text, b.nom, u.nom, coalesce(al.heure_position, al.heure_declenchement),
+		al.decalage_minutes, al.position_choisie
+		FROM alertes_sos al JOIN bateaux b ON b.id = al.bateau_id JOIN utilisateurs u ON u.id = al.navigateur_id
+		WHERE al.id = $1`, alerte).Scan(&navigateur, &navigation, &bateau, &qui, &heure, &decalage, &choisie); err != nil {
+		log.Printf("notification push « Position du SOS » : %v", err)
+		return
+	}
+	a.notifier(navigateur, navigation, "sos", func(l string) (string, string) {
+		h := heureEnvoyee(heure, decalage, false)
+		if choisie {
+			return "SOS — " + bateau, enLangue(l, "Position de l'alerte SOS de "+qui+" à "+h, "Position of "+qui+"'s SOS alert at "+h,
+				"Posición de la alerta SOS de "+qui+" a las "+h, "Posizione dell'allarme SOS di "+qui+" alle "+h, "Position des SOS-Alarms von "+qui+" um "+h) +
+				suffixeChoisie(l, true) + "."
+		}
+		return "SOS — " + bateau, enLangue(l, "Position GPS de l'alerte SOS de "+qui+" à "+h+".", "GPS position of "+qui+"'s SOS alert at "+h+".",
+			"Posición GPS de la alerta SOS de "+qui+" a las "+h+".", "Posizione GPS dell'allarme SOS di "+qui+" alle "+h+".", "GPS-Position des SOS-Alarms von "+qui+" um "+h+".")
+	})
+}
+
 // notifierUtilisateur : notification sur chacun des téléphones d'un
 // utilisateur (avis de purge d'un compte par défaut, RG-CPT-25 ; avis de
 // clôture automatique au navigateur, RG-ECO-05), non désactivable.

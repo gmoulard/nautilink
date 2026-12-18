@@ -192,15 +192,40 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 	if err != nil {
 		return err
 	}
-	// Tous les amis qui ont un numéro, même ceux que le téléphone a déclarés
-	// (D-411), puis la copie au navigateur (RG-SMS-08).
-	dests, err := a.amisAvecTelephone(ctx, navigateur, false, nil)
+	reste, err := a.destinatairesSmsSos(ctx, navigateur)
 	if err != nil {
 		return err
 	}
+	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d), reste)
+}
+
+// smsPositionSos : SMS « Position du SOS » du serveur (D-411), mêmes
+// destinataires que le SMS SOS, mis en file pour la minute suivante.
+func (a *app) smsPositionSos(ctx context.Context, id, navigateur string) error {
+	if !a.sosEmailPermis(ctx, navigateur, id) {
+		return nil
+	}
+	d, _, err := a.donneesEtDestinatairesSos(ctx, id)
+	if err != nil || d.al.Position == nil {
+		return err
+	}
+	dests, err := a.destinatairesSmsSos(ctx, navigateur)
+	if err != nil {
+		return err
+	}
+	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos-position:"+id, texteSmsPositionSos(d), dests)
+}
+
+// destinatairesSmsSos : tous les amis qui ont un numéro, même ceux que le
+// téléphone a déclarés (D-411), puis la copie au navigateur (RG-SMS-08).
+func (a *app) destinatairesSmsSos(ctx context.Context, navigateur string) ([]destinataireSms, error) {
+	dests, err := a.amisAvecTelephone(ctx, navigateur, false, nil)
+	if err != nil {
+		return nil, err
+	}
 	var nom, tel string
 	if err := a.b.pool.QueryRow(ctx, "SELECT nom, coalesce(telephone, '') FROM utilisateurs WHERE id = $1", navigateur).Scan(&nom, &tel); err != nil {
-		return err
+		return nil, err
 	}
 	if tel != "" {
 		tel = telephoneComparable(tel)
@@ -208,8 +233,19 @@ func (a *app) smsSos(ctx context.Context, id, navigateur string) error {
 			dests = append(dests, destinataireSms{nom: nom, telephone: tel})
 		}
 	}
-	reste := dests
-	return a.mettreSmsEnFile(ctx, navigateur, d.al.NavigationID, &id, "sos", "sos:"+id, texteSmsSos(d), reste)
+	return dests, nil
+}
+
+// texteSmsPositionSos : « SOS <bateau> : position GPS à <heure> : <lien> »,
+// ou « position … (position choisie sur la carte) » sur l'Application web.
+func texteSmsPositionSos(d donneesSos) string {
+	l, p := d.lng, d.al.Position
+	quoi := enLangue(l, " : position GPS ", ": GPS position ", ": posición GPS ", ": posizione GPS ", ": GPS-Position ")
+	if p.ChoisieSurCarte {
+		quoi = enLangue(l, " : position ", ": position ", ": posición ", ": posizione ", ": Position ")
+	}
+	return "SOS " + d.bateau.Nom + quoi + coordonneesDans(l, *p) + enLangue(l, " à ", " at ", " a las ", " alle ", " um ") +
+		heureEnvoyee(p.HeureAcquisition, d.decalage, true) + suffixeChoisie(l, p.ChoisieSurCarte) + " : " + lienCarteSms(p.Latitude, p.Longitude)
 }
 
 // smsNavNonEnvoyes : début ou fin des navigations dont le délai est passé.

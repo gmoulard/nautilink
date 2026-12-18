@@ -1888,6 +1888,32 @@ paths:
       responses:
         '204': {description: Statuts enregistrés.}
 
+  /v1/alertes-sos/{alerteId}/position:
+    parameters:
+      - name: alerteId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      tags: [Alertes SOS]
+      summary: '« Position du SOS » : position du GPS reçue après une alerte partie avec la dernière position connue (application mobile).'
+      description: |
+        L'alerte prend cette position comme position actuelle (`naturePosition` actuelle, pas
+        « choisie sur la carte ») ; les amis alertés reçoivent le second e-mail « Position du SOS »
+        (copie au navigateur), la notification push et, pour un navigateur abonné, le SMS du serveur
+        (D-411). Une alerte qui a déjà sa position actuelle ne change plus : un envoi répété ne refait
+        rien (204).
+      x-regles: [RG-SOS-10, RG-GPS-07, RG-SMS-11]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Position'}
+      responses:
+        '204': {description: Position enregistrée, ou alerte qui avait déjà sa position actuelle.}
+        '404': {description: Alerte inconnue ou d'un autre navigateur.}
+        '422': {description: Position invalide.}
+
   # --------------------------------------------------- SMS envoyés par le serveur (D-313)
   /v1/navigations/{navigationId}/sms:
     parameters:
@@ -2854,7 +2880,7 @@ components:
         bateauId: {type: string, format: uuid}
         navigationId: {type: [string, 'null'], format: uuid, description: Absent pour un SOS depuis l'accueil (RG-SOS-15).}
         appareilId: {type: string, format: uuid}
-        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) . Pour un navigateur abonné, le serveur envoie le SOS sans attendre à tous les amis qui ont un numéro, déclarés compris, et en copie au navigateur (RG-SMS-11, RG-SMS-12, D-411).'}
+        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché). Pour un navigateur abonné, le serveur envoie le SOS sans attendre à tous les amis qui ont un numéro, déclarés compris, et en copie au navigateur (RG-SMS-11, RG-SMS-12, D-411).'}
         heureDeclenchement:
           type: string
           format: date-time
