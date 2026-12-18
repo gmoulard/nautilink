@@ -57,9 +57,26 @@ String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
 }
 
 /// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373, D-401), sur
-/// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (OSO) » puis
-/// « Météo-France Arome 17 déc 10:25 » ; null sans vent.
-String? texteDernierVent(AppLocalizations l, Object? v) {
+/// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (ouest-sud-ouest) »
+/// puis « Météo-France Arome 17 déc 10:25 ». La première ligne a des formes
+/// plus courtes, pour une largeur moindre (D-420) : direction abrégée
+/// (« OSO »), puis nœuds abrégés (« nd »).
+class TexteDernierVent {
+  const TexteDernierVent(this.formes, this.source);
+
+  /// Première ligne, de la plus longue à la plus courte.
+  final List<String> formes;
+
+  /// Seconde ligne : source, modèle et date de la prévision.
+  final String source;
+
+  /// Forme la plus longue, sur deux lignes.
+  @override
+  String toString() => '${formes.first}\n$source';
+}
+
+/// Dernier vent reçu mis en texte (RG-NAV-56) ; null sans vent.
+TexteDernierVent? texteDernierVent(AppLocalizations l, Object? v) {
   if (v is! Map) return null;
   final m = Map<String, Object?>.from(v);
   final d = m['directionDegres'] as num?;
@@ -67,20 +84,84 @@ String? texteDernierVent(AppLocalizations l, Object? v) {
   final f = m['vitesseNoeuds'] as num?;
   if (f == null || d == null || h == null) return null;
   final r = m['rafalesNoeuds'] as num?;
+  final (force, deg) = ('${f.round()}', '${d.round()}');
   final vent = r == null
-      ? l.weatherLogWindNoGusts('${f.round()}', '${d.round()}')
-      : l.weatherLogWind('${f.round()}', '${r.round()}', '${d.round()}');
-  final points = l.compassPoints.split(',');
-  final cardinal = points[((d % 360) / 22.5).round() % points.length];
+      ? l.weatherLogWindNoGusts(force, deg)
+      : l.weatherLogWind(force, '${r.round()}', deg);
+  final ventCourt = r == null
+      ? l.latestWindShortNoGusts(force, deg)
+      : l.latestWindShort(force, '${r.round()}', deg);
+  final i = ((d % 360) / 22.5).round() % 16;
+  final abrege = l.compassPoints.split(',')[i];
+  final enClair = l.compassPointsFull.split(',')[i];
   final local = h.toLocal();
   final mois = l.monthsShort.split(',')[local.month - 1];
   final source = (m['source'] as String?) ?? 'Météo-France';
   final modele = nomModele((m['modele'] as String?) ?? '');
-  return l.latestWind(
-    vent,
-    cardinal,
-    '${local.day} $mois ${fmtTime(local)}',
-    modele.isEmpty ? source : '$source $modele',
+  // « {vent} ({direction}) », puis la source à la ligne.
+  List<String> lignes(String vent, String cardinal) => l
+      .latestWind(
+        vent,
+        cardinal,
+        '${local.day} $mois ${fmtTime(local)}',
+        modele.isEmpty ? source : '$source $modele',
+      )
+      .split('\n');
+  final complet = lignes(vent, enClair);
+  return TexteDernierVent([
+    complet.first,
+    lignes(vent, abrege).first,
+    lignes(ventCourt, abrege).first,
+  ], complet.last);
+}
+
+/// Dernier vent reçu sur deux lignes, sans retour à la ligne de plus
+/// (D-420) : la première ligne prend la plus longue de ses formes qui tient
+/// dans la largeur, sans réduire la police ; si même la plus courte ne tient
+/// pas (très grande police du téléphone), elle est réduite, comme la
+/// seconde ligne.
+class LignesDernierVent extends StatelessWidget {
+  const LignesDernierVent(
+    this.texte, {
+    super.key,
+    this.alignement = CrossAxisAlignment.center,
+  });
+
+  final TexteDernierVent texte;
+  final CrossAxisAlignment alignement;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final style = DefaultTextStyle.of(context).style;
+      final echelle = MediaQuery.textScalerOf(context);
+      final sens = Directionality.of(context);
+      bool tient(String t) {
+        final p = TextPainter(
+          text: TextSpan(text: t, style: style),
+          textDirection: sens,
+          textScaler: echelle,
+          maxLines: 1,
+        )..layout();
+        final largeur = p.width;
+        p.dispose();
+        return largeur <= c.maxWidth;
+      }
+
+      final premiere = texte.formes.firstWhere(
+        tient,
+        orElse: () => texte.formes.last,
+      );
+      Widget ligne(String t) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(t, maxLines: 1, softWrap: false),
+      );
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: alignement,
+        children: [ligne(premiere), ligne(texte.source)],
+      );
+    },
   );
 }
 
@@ -205,7 +286,11 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                 // RG-NAV-56 : dernier vent reçu, pour les amis aussi.
                 if (r.enCours)
                   if (texteDernierVent(l, d.brut['dernierVent']) case final t?)
-                    Text(t, key: const Key('follow-latest-wind')),
+                    LignesDernierVent(
+                      t,
+                      key: const Key('follow-latest-wind'),
+                      alignement: CrossAxisAlignment.start,
+                    ),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 260,

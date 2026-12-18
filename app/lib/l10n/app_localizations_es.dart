@@ -2336,26 +2336,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get windAngleLabel => 'Viento real';
-
-  @override
-  String windAngleStarboard(String degres) {
-    return '$degres° estribor';
-  }
-
-  @override
-  String windAnglePort(String degres) {
-    return '$degres° babor';
-  }
-
-  @override
-  String windAngleSource(String wind, String source, String time) {
-    return '$wind — $source, $time';
-  }
+  String get forecastWindLegend => 'Viento previsto';
 
   @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
+
+  @override
+  String get compassPointsFull =>
+      'norte,nornordeste,nordeste,estenordeste,este,estesudeste,sudeste,sudsudeste,sur,sudsudoeste,sudoeste,oestesudoeste,oeste,oestenoroeste,noroeste,nornoroeste';
+
+  @override
+  String latestWindShort(String force, String gusts, String direction) {
+    return 'Viento $force nd, rachas $gusts nd, $direction°';
+  }
+
+  @override
+  String latestWindShortNoGusts(String force, String direction) {
+    return 'Viento $force nd, $direction°';
+  }
 
   @override
   String get monthsShort => 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic';

@@ -653,32 +653,17 @@
         if (noeuds >= SEUIL_AFFICHAGE) { f.route = true; } else if (noeuds < SEUIL_MASQUAGE) { f.route = false; }
       }
 
-      // Angle du vent réel par rapport à la route (RG-NAV-44, D-394) : vent
-      // reçu du serveur (relu avec la page), route filtrée ; positif :
-      // tribord. Sans vent, zone cachée ; sans route, « — ».
-      var zoneVent = document.getElementById("vitesse-vent");
-      function afficherVent(route) {
+      // Flèche du vent prévu sur la boussole (RG-NAV-44, D-420) : du centre
+      // vers le degré d'où vient le dernier vent reçu (relu avec la page),
+      // « Vent prévu » dans la légende ; sans vent, ni l'une ni l'autre.
+      function afficherVent() {
         var v = document.querySelector("#vent-donnees [data-direction]");
-        if (!zoneVent) { return; }
-        if (!v) { zoneVent.hidden = true; return; }
-        zoneVent.hidden = false;
-        var angle = null;
-        if (route !== null) {
-          angle = (Number(v.getAttribute("data-direction")) - route) % 360;
-          if (angle < 0) { angle += 360; }
-          if (angle > 180) { angle -= 360; }
-          angle = Math.round(angle);
-        }
-        var texte = "—";
-        if (angle !== null) {
-          texte = Math.abs(angle) + "°" + (angle === 0 || Math.abs(angle) === 180 ? ""
-            : " " + zoneVent.getAttribute(angle > 0 ? "data-tribord" : "data-babord"));
-        }
-        document.getElementById("vent-angle").textContent = texte;
-        document.getElementById("vent-detail").textContent = v.getAttribute("data-detail");
         var fleche = document.getElementById("vent-fleche");
-        fleche.setAttribute("transform", "rotate(" + (angle === null ? 0 : angle) + ")");
-        fleche.style.visibility = angle === null ? "hidden" : "visible";
+        var legende = document.getElementById("legende-vent");
+        if (!fleche) { return; }
+        fleche.style.visibility = v ? "visible" : "hidden";
+        if (legende) { legende.hidden = !v; }
+        if (v) { fleche.setAttribute("transform", "rotate(" + Number(v.getAttribute("data-direction")) + ")"); }
       }
 
       // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
@@ -749,7 +734,7 @@
           ecrire(valeurRoute, ["—"]);
           pointer("#pointe-reactif", null);
           pointer("#pointe-stable", null);
-          afficherVent(null);
+          afficherVent();
           histoire.push({ t: Date.now(), v: null });
           dessinerGraphe();
           return;
@@ -758,8 +743,7 @@
         ecrire(valeurRoute, vus.map(texteRoute));
         pointer("#pointe-reactif", lissage === "stable" ? null : routeDe(filtres[0]));
         pointer("#pointe-stable", lissage === "reactif" ? null : routeDe(filtres[1]));
-        var principal = vus[0];
-        afficherVent(routeDe(principal));
+        afficherVent();
         histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
         dessinerGraphe();
       }

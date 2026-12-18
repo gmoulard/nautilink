@@ -2332,26 +2332,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get windAngleLabel => 'Vent réel';
-
-  @override
-  String windAngleStarboard(String degres) {
-    return '$degres° tribord';
-  }
-
-  @override
-  String windAnglePort(String degres) {
-    return '$degres° bâbord';
-  }
-
-  @override
-  String windAngleSource(String wind, String source, String time) {
-    return '$wind — $source, $time';
-  }
+  String get forecastWindLegend => 'Vent prévu';
 
   @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
+
+  @override
+  String get compassPointsFull =>
+      'nord,nord-nord-est,nord-est,est-nord-est,est,est-sud-est,sud-est,sud-sud-est,sud,sud-sud-ouest,sud-ouest,ouest-sud-ouest,ouest,ouest-nord-ouest,nord-ouest,nord-nord-ouest';
+
+  @override
+  String latestWindShort(String force, String gusts, String direction) {
+    return 'Vent $force nd, rafales $gusts nd, $direction°';
+  }
+
+  @override
+  String latestWindShortNoGusts(String force, String direction) {
+    return 'Vent $force nd, $direction°';
+  }
 
   @override
   String get monthsShort =>

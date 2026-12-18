@@ -201,6 +201,90 @@ void main() {
     });
   });
 
+  group('vent de Météo-France (RG-NAV-55, D-420)', () {
+    // Relectures rapides pour l'essai (30 s dans l'application).
+    const pas = Duration(milliseconds: 40);
+    Future<void> attendre([int pasAttendus = 1]) =>
+        Future<void>.delayed(pas * pasAttendus + pas ~/ 2);
+    Map<String, Object?> vent(int direction, String heure) => {
+      'vitesseNoeuds': 11,
+      'rafalesNoeuds': 21,
+      'directionDegres': direction,
+      'heurePrevision': heure,
+      'source': 'Météo-France',
+      'modele': 'AROME',
+      'releveLe': heure,
+    };
+
+    test('relu sans attendre après le début, puis après une position automatique, jusqu\'à son arrivée', () async {
+      final d = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+        pasRelectureVent: pas,
+      );
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      final n = await demarrer(d);
+      int lectures() => serveur.appels
+          .where((a) => a == 'GET /v1/navigations/${n.id}')
+          .length;
+      // Le serveur n'a pas encore relevé le vent du début : relu au pas
+      // suivant, toujours rien.
+      await attendre();
+      final avant = lectures();
+      expect(avant, greaterThanOrEqualTo(1));
+      expect(d.conduite.enCours!.dernierVent, isNull);
+      // Vent relevé par la tâche de fond : il arrive à la relecture
+      // suivante, sans retour au premier plan ni autre action.
+      serveur.demarrees[n.id]!['dernierVent'] = vent(
+        206,
+        '2026-11-25T09:00:00Z',
+      );
+      await attendre();
+      expect(d.conduite.enCours!.dernierVent?['directionDegres'], 206);
+      // Vent arrivé : plus de relecture.
+      final apres = lectures();
+      await attendre(3);
+      expect(lectures(), apres);
+
+      // Position automatique reçue par le serveur : relue jusqu'à son vent.
+      heure = heure.add(const Duration(minutes: 5));
+      gps.position = positionEssai(heure);
+      await d.conduite.verifierPositionAutomatique();
+      await d.file.attendrePasse();
+      serveur.demarrees[n.id]!['dernierVent'] = vent(
+        220,
+        '2026-11-25T09:05:00Z',
+      );
+      await attendre();
+      expect(d.conduite.enCours!.dernierVent?['directionDegres'], 220);
+      d.dispose();
+    });
+
+    test('vent qui n\'arrive pas : 5 relectures au plus', () async {
+      final d = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+        pasRelectureVent: pas,
+      );
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      final n = await demarrer(d);
+      // Relecture de l'actualisation qui suit le démarrage, puis 5 au plus.
+      await attendre(DepotReel.relecturesVent + 3);
+      final lectures = serveur.appels
+          .where((a) => a == 'GET /v1/navigations/${n.id}')
+          .length;
+      expect(lectures, lessThanOrEqualTo(DepotReel.relecturesVent + 1));
+      expect(lectures, greaterThanOrEqualTo(DepotReel.relecturesVent));
+      d.dispose();
+    });
+  });
+
   group('positions automatiques (TODO-5.3)', () {
     test('2 heures sans éloignement de plus de 10 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
       final d = await connecte();

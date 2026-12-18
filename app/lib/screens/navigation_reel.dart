@@ -1915,7 +1915,7 @@ class Chronos extends StatelessWidget {
   final String? distance;
 
   /// Dernier vent reçu, déjà mis en texte ; `null` sans vent.
-  final String? vent;
+  final TexteDernierVent? vent;
 
   @override
   Widget build(BuildContext context) {
@@ -1954,12 +1954,9 @@ class Chronos extends StatelessWidget {
                   ),
               ],
             ),
+            // Toujours deux lignes, abrégées si elles ne tiennent pas (D-420).
             if (vent case final v?)
-              Text(
-                v,
-                key: const Key('latest-wind'),
-                textAlign: TextAlign.center,
-              ),
+              LignesDernierVent(v, key: const Key('latest-wind')),
           ],
         ),
       ),

@@ -2334,26 +2334,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get windAngleLabel => 'Wahrer Wind';
-
-  @override
-  String windAngleStarboard(String degres) {
-    return '$degres° Steuerbord';
-  }
-
-  @override
-  String windAnglePort(String degres) {
-    return '$degres° Backbord';
-  }
-
-  @override
-  String windAngleSource(String wind, String source, String time) {
-    return '$wind — $source, $time';
-  }
+  String get forecastWindLegend => 'Vorhergesagter Wind';
 
   @override
   String get compassPoints =>
       'N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW';
+
+  @override
+  String get compassPointsFull =>
+      'Nord,Nordnordost,Nordost,Ostnordost,Ost,Ostsüdost,Südost,Südsüdost,Süd,Südsüdwest,Südwest,Westsüdwest,West,Westnordwest,Nordwest,Nordnordwest';
+
+  @override
+  String latestWindShort(String force, String gusts, String direction) {
+    return 'Wind $force kn, Böen $gusts kn, $direction°';
+  }
+
+  @override
+  String latestWindShortNoGusts(String force, String direction) {
+    return 'Wind $force kn, $direction°';
+  }
 
   @override
   String get monthsShort => 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez';

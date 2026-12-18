@@ -1093,6 +1093,7 @@ class FauxServeurNautiLink {
     Future<(Uint8List, String)?> Function()? choisirImage,
     Future<(String, Uint8List)?> Function()? choisirFichierMeteo,
     TelephoneAndroid? telephone,
+    Duration? pasRelectureVent,
   }) {
     final api = ClientApi(
       base: 'https://essai.example/nautilink/api',
@@ -1109,6 +1110,7 @@ class FauxServeurNautiLink {
       positions: positions,
       horloge: horloge,
       pasVerification: null,
+      pasRelectureVent: pasRelectureVent,
       medias: medias,
       canalSms: sms,
       reseau: reseau,

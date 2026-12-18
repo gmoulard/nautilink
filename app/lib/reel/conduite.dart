@@ -413,6 +413,11 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Appelée à chaque changement de la navigation en cours (notification
   /// après un redémarrage, RG-NAV-12).
   void Function(bool enCours)? surEnCours;
+
+  /// Appelée quand le serveur a reçu le début ou une position automatique
+  /// de la navigation en cours : il en relève le vent de Météo-France dans
+  /// la minute (RG-NAV-55, D-403), à relire (D-420).
+  void Function()? surVentAttendu;
   final Future<String> Function() appareilId;
 
   /// `android` ou `ios` (schéma `Evenement`).
@@ -619,9 +624,6 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
   }
 
-  /// Paramètres relus du serveur, changés sur l'Application web ou un autre
-  /// téléphone (RG-NAV-42, RG-NAV-39) ; ignorés tant que des changements de
-  /// ce téléphone attendent.
   /// Dernier vent de la navigation relu du serveur (RG-NAV-56) ; absent de
   /// la réponse : le dernier vent reçu reste affiché.
   Future<void> dernierVentRecu(Map<String, Object?> d) async {
@@ -638,6 +640,9 @@ class ConduiteNavigation extends ChangeNotifier {
     _notifier();
   }
 
+  /// Paramètres relus du serveur, changés sur l'Application web ou un autre
+  /// téléphone (RG-NAV-42, RG-NAV-39) ; ignorés tant que des changements de
+  /// ce téléphone attendent.
   Future<void> reprendreParametres(Map<String, Object?> d) async {
     final n = _nav;
     if (n == null || d['id'] != n.id) return;
@@ -919,9 +924,10 @@ class ConduiteNavigation extends ChangeNotifier {
   /// notes vocales et SMS ne comptent pas.
   void _envoiReussi(EnvoiReussi e) {
     final n = _nav;
-    if (n == null || e.navigationId != n.id || e.operation != 'evenement') {
-      return;
-    }
+    if (n == null || e.navigationId != n.id) return;
+    // Début parti après le lancement (sans réseau au départ).
+    if (e.operation == 'demarrage') surVentAttendu?.call();
+    if (e.operation != 'evenement') return;
     EvenementLocal? local;
     for (final j in n.journal) {
       if (j.id == e.id) local = j;
@@ -937,8 +943,10 @@ class ConduiteNavigation extends ChangeNotifier {
   }
 
   /// Retient l'heure de [e] si c'est une position plus récente que la
-  /// dernière reçue ; rend vrai si elle change.
+  /// dernière reçue ; rend vrai si elle change. Une position automatique
+  /// reçoit son vent sur le serveur (RG-NAV-55) : [surVentAttendu].
   bool _positionRecue(NavigationLocale n, EvenementLocal e) {
+    if (e.type == 'position_automatique') surVentAttendu?.call();
     if (e.type != 'position_automatique' && e.type != 'position_manuelle') {
       return false;
     }
@@ -1056,6 +1064,8 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
     _notifier();
     _lancerAutomatiques(); // RG-NAV-08 : activation des positions automatiques
+    // Vent du début relevé par le serveur dans la minute (D-403).
+    surVentAttendu?.call();
     return n;
   }
 

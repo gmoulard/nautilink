@@ -80,7 +80,7 @@ type donneesNavigation struct {
 	LienPublicFin      string              // fin de validité du lien public d'une navigation terminée
 	SmsServeur         []ligneSmsServeur   // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
 	DernierVent        string              // dernier vent reçu, navigation en cours (RG-NAV-56) ; vide sans vent
-	VentReel           *ventReelAffiche    // vent pour l'angle du vent réel de « Vitesse & cap » (RG-NAV-44, D-394)
+	VentReel           *ventReelAffiche    // vent de la flèche « Vent prévu » de « Vitesse & cap » (RG-NAV-44, D-420)
 	DistanceChrono     string              // « 12,3 milles » dans le chronomètre (RG-NAV-10, TODO-6.71)
 }
 
@@ -249,7 +249,7 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	}
 	if d.EnCours {
 		d.DernierVent = dernierVentDans(l, d.N.DernierVent, n.decalage)
-		d.VentReel = ventReelDans(l, d.N.DernierVent, h, n.decalage)
+		d.VentReel = ventReelDans(d.N.DernierVent)
 		d.DistanceChrono = millesChronoDans(l, d.N.DistanceMetres)
 	}
 	if d.L, err = a.ligneDeAvec(ctx, d.N, h, l); err != nil {
@@ -490,29 +490,21 @@ func dernierVentDans(l string, brut json.RawMessage, decalage *int) string {
 	return s + " (" + c + ")\n" + source + " " + jourMoisHeure(l, v.HeurePrevision, decalage)
 }
 
-// ventReelAffiche : dernier vent donné à « Vitesse & cap » du Web, qui en tire
-// l'angle du vent réel avec la route du navigateur Internet (RG-NAV-44,
-// D-394) : direction d'où vient le vent, et « Vent 12 nœuds, rafales 18
-// nœuds, 250° — Météo-France, 10:25 ».
+// ventReelAffiche : vent de « Vitesse & cap » (RG-NAV-44, D-420) :
+// direction d'où vient le dernier vent reçu, pour la flèche « Vent prévu »
+// de la boussole.
 type ventReelAffiche struct {
 	Direction int
-	Detail    string
 }
 
-// ventReelDans : vent de [brut] pour l'angle du vent réel ; nil sans vent.
-func ventReelDans(l string, brut json.RawMessage, h formatHeure, decalage *int) *ventReelAffiche {
+// ventReelDans : vent de [brut] pour la flèche « Vent prévu » ; nil sans
+// vent.
+func ventReelDans(brut json.RawMessage) *ventReelAffiche {
 	var v ventJSON
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
 		return nil
 	}
-	f := int(math.Round(v.VitesseNoeuds))
-	var s string
-	if v.RafalesNoeuds != nil {
-		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, int(math.Round(*v.RafalesNoeuds)), v.DirectionDegres)
-	} else {
-		s = traduire(l, "Vent %d nœuds, %d°", f, v.DirectionDegres)
-	}
-	return &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360, Detail: s + " — " + v.Source + ", " + h(v.HeurePrevision, decalage)}
+	return &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360}
 }
 
 // meteoDans : vent d'un élément « Météo » du journal (RG-NAV-57) dans la

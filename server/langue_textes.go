@@ -541,6 +541,7 @@ var anglais = map[string]string{
 	"Unité de vitesse":                 "Speed unit",
 	"Mode nuit":                        "Night mode",
 	"Vent réel":                        "True wind",
+	"Vent prévu":                       "Forecast wind",
 	"tribord":                          "starboard",
 	"bâbord":                           "port",
 	"Retour aux messages":              "Back to messages",

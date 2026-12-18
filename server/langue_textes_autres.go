@@ -46,6 +46,7 @@ var textesAutres = []traduction{
 	{"Capacité en carburant", "Capacidad de combustible", "Capacità carburante", "Tankinhalt"},
 	{"Vitesse", "Velocidad", "Velocità", "Geschwindigkeit"},
 	{"Vent réel", "Viento real", "Vento reale", "Wahrer Wind"},
+	{"Vent prévu", "Viento previsto", "Vento previsto", "Vorhergesagter Wind"},
 	{"tribord", "estribor", "dritta", "Steuerbord"},
 	{"bâbord", "babor", "sinistra", "Backbord"},
 	{"Tirant d'eau", "Calado", "Pescaggio", "Tiefgang"},

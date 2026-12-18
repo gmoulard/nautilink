@@ -45,6 +45,7 @@ class DepotReel extends Depot {
     SourcePosition? positions,
     DateTime Function()? horloge,
     Duration? pasVerification = const Duration(minutes: 1),
+    this.pasRelectureVent = const Duration(seconds: 30),
     this.medias,
     CanalSms? canalSms,
     this.telephone,
@@ -89,6 +90,9 @@ class DepotReel extends Depot {
     // Navigation en cours retenue pour la notification après un redémarrage
     // (RG-NAV-12).
     conduite.surEnCours = (v) => unawaited(session.marquerNavigationEnCours(v));
+    // Vent relevé par le serveur après le début et chaque position
+    // automatique : navigation relue sans attendre (RG-NAV-55, D-420).
+    conduite.surVentAttendu = _attendreVent;
     achats?.surOuvert = () => unawaited(actualiser());
     // Jeton push renouvelé : remis au serveur.
     _jetons = notifications?.jetonsRenouveles.listen((_) {
@@ -514,6 +518,80 @@ class DepotReel extends Depot {
     _notifier();
   }
 
+  /// Navigation en cours relue du serveur : dernier vent de Météo-France
+  /// (RG-NAV-56), paramètres changés ailleurs (RG-NAV-42), événements du
+  /// journal écrits par le serveur, « Paramètres » (D-221) et « Météo »
+  /// (RG-NAV-57).
+  Future<void> _relireNavigationEnCours(NavigationLocale n) async {
+    try {
+      final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
+      await conduite.dernierVentRecu(d);
+      if (n.parametresEnAttente == null) {
+        await conduite.reprendreParametres(d);
+      }
+    } catch (e) {
+      debugPrint('Paramètres de la navigation : $e');
+    }
+    try {
+      final c = conduite.enCours?.curseurJournal;
+      await conduite.journalServeur(
+        n.id,
+        await api.appelObjet(
+          'GET',
+          '/v1/navigations/${n.id}/evenements',
+          parametres: {'depuis': ?c},
+        ),
+      );
+    } catch (e) {
+      debugPrint('Journal de la navigation : $e');
+    }
+  }
+
+  // ------------------------------------------------ vent de Météo-France
+
+  /// Pas des relectures de la navigation en cours qui attendent le vent
+  /// relevé par le serveur (D-420) ; vide : pas de relecture (essais).
+  final Duration? pasRelectureVent;
+
+  /// Relectures au plus après le début ou une position automatique reçus
+  /// par le serveur : sa tâche de fond passe chaque minute (D-403), puis
+  /// interroge Météo-France.
+  static const relecturesVent = 5;
+
+  Timer? _minuterieVent;
+  var _relecturesVentRestantes = 0;
+
+  /// Le serveur a reçu le début ou une position automatique : la navigation
+  /// est relue tous les [pasRelectureVent] jusqu'à l'arrivée de son vent,
+  /// [relecturesVent] fois au plus, au lieu d'attendre la relecture
+  /// suivante (retour au premier plan, D-135) (RG-NAV-55, D-420).
+  void _attendreVent() {
+    if (pasRelectureVent == null || _ferme) return;
+    _relecturesVentRestantes = relecturesVent;
+    _planifierRelectureVent();
+  }
+
+  void _planifierRelectureVent() {
+    _minuterieVent?.cancel();
+    _minuterieVent = Timer(pasRelectureVent!, () => unawaited(_relireVent()));
+  }
+
+  Future<void> _relireVent() async {
+    final n = conduite.enCours;
+    if (_ferme || n == null || _etat != EtatSession.connecte) return;
+    if (_relecturesVentRestantes <= 0) return;
+    _relecturesVentRestantes--;
+    final avant = n.dernierVent;
+    await _relireNavigationEnCours(n);
+    if (_ferme) return;
+    if (identical(conduite.enCours?.dernierVent, avant) &&
+        _relecturesVentRestantes > 0) {
+      _planifierRelectureVent();
+    } else {
+      _relecturesVentRestantes = 0;
+    }
+  }
+
   /// « Paramètres navigation » (RG-NAV-42) : changements appliqués sur le
   /// téléphone, puis envoyés au serveur ; hors connexion, gardés et envoyés
   /// à la relecture suivante (RG-COM-05). Sur Android, SMS de début, avec la
@@ -610,30 +688,7 @@ class DepotReel extends Depot {
       if (r.id != n.id) continue;
       if (r.enCours) {
         await conduite.nommer(r.nom);
-        try {
-          final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
-          // Dernier vent de Météo-France (RG-NAV-56).
-          await conduite.dernierVentRecu(d);
-          if (n.parametresEnAttente == null) {
-            await conduite.reprendreParametres(d);
-          }
-        } catch (e) {
-          debugPrint('Paramètres de la navigation : $e');
-        }
-        // Événements « paramètres » du journal, écrits par le serveur (D-221).
-        try {
-          final c = conduite.enCours?.curseurJournal;
-          await conduite.journalServeur(
-            n.id,
-            await api.appelObjet(
-              'GET',
-              '/v1/navigations/${n.id}/evenements',
-              parametres: {'depuis': ?c},
-            ),
-          );
-        } catch (e) {
-          debugPrint('Journal de la navigation : $e');
-        }
+        await _relireNavigationEnCours(n);
       } else {
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
         if (await _retenirCloture(n)) await conduite.oublierTerminee();
@@ -1940,6 +1995,7 @@ class DepotReel extends Depot {
   @override
   void dispose() {
     _ferme = true;
+    _minuterieVent?.cancel();
     conduite.dispose();
     envoisSms.dispose();
     meteo.dispose();

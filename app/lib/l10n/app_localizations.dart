@@ -4048,35 +4048,35 @@ abstract class AppLocalizations {
   /// **'{wind} ({cardinal})\n{source} {time}'**
   String latestWind(String wind, String cardinal, String time, String source);
 
-  /// No description provided for @windAngleLabel.
+  /// No description provided for @forecastWindLegend.
   ///
   /// In fr, this message translates to:
-  /// **'Vent réel'**
-  String get windAngleLabel;
-
-  /// No description provided for @windAngleStarboard.
-  ///
-  /// In fr, this message translates to:
-  /// **'{degres}° tribord'**
-  String windAngleStarboard(String degres);
-
-  /// No description provided for @windAnglePort.
-  ///
-  /// In fr, this message translates to:
-  /// **'{degres}° bâbord'**
-  String windAnglePort(String degres);
-
-  /// No description provided for @windAngleSource.
-  ///
-  /// In fr, this message translates to:
-  /// **'{wind} — {source}, {time}'**
-  String windAngleSource(String wind, String source, String time);
+  /// **'Vent prévu'**
+  String get forecastWindLegend;
 
   /// Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56).
   ///
   /// In fr, this message translates to:
   /// **'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO'**
   String get compassPoints;
+
+  /// No description provided for @compassPointsFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'nord,nord-nord-est,nord-est,est-nord-est,est,est-sud-est,sud-est,sud-sud-est,sud,sud-sud-ouest,sud-ouest,ouest-sud-ouest,ouest,ouest-nord-ouest,nord-ouest,nord-nord-ouest'**
+  String get compassPointsFull;
+
+  /// No description provided for @latestWindShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nd, rafales {gusts} nd, {direction}°'**
+  String latestWindShort(String force, String gusts, String direction);
+
+  /// No description provided for @latestWindShortNoGusts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nd, {direction}°'**
+  String latestWindShortNoGusts(String force, String direction);
 
   /// Mois abrégés, de janvier à décembre, séparés par des virgules, pour « 17 déc 21:40 » (D-401).
   ///

@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
-import 'package:nautilink/reel/angle_vent.dart';
 import 'package:nautilink/reel/filtre_vitesse.dart';
 import 'package:nautilink/reel/unite_vitesse.dart';
 import 'package:nautilink/screens/vitesse_cap.dart';
@@ -270,10 +269,7 @@ void main() {
     expect(find.byType(GrapheVitesse), findsNothing);
     expect(find.byType(GrapheRoute), findsOneWidget);
     expect(find.text('Cap des 10 dernières minutes'), findsOneWidget);
-    expect(
-      tester.widget<Boussole>(find.byType(Boussole)).transparente,
-      isTrue,
-    );
+    expect(tester.widget<Boussole>(find.byType(Boussole)).transparente, isTrue);
     await tester.tap(find.byKey(const Key('moitie-route')));
     await tester.pump();
     expect(find.byType(GrapheVitesse), findsOneWidget);
@@ -338,10 +334,7 @@ void main() {
       hasLength(2),
     );
     expect(
-      tester
-          .widget<Boussole>(find.byType(Boussole))
-          .routes
-          .map((r) => r.$2),
+      tester.widget<Boussole>(find.byType(Boussole)).routes.map((r) => r.$2),
       [false, true],
     );
     await tester.tap(find.byKey(const Key('lissage')));
@@ -387,55 +380,95 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('angle du vent réel : signé, tribord positif (RG-NAV-44, D-394)', () {
-    expect(angleVentReel(250, 200), 50);
-    expect(angleVentReel(150, 200), -50);
-    expect(angleVentReel(10, 350), 20);
-    expect(angleVentReel(350, 10), -20);
-    expect(angleVentReel(20, 200), 180);
-    expect(angleVentReel(200, 200), 0);
-  });
-
-  testWidgets('angle du vent réel : rose, tribord, vent reçu (D-394)', (
-    tester,
-  ) async {
-    final gps = FauxGps();
-    Map<String, Object?>? vent = {
-      'vitesseNoeuds': 12,
-      'rafalesNoeuds': 18,
-      'directionDegres': 250,
-      'heurePrevision': '2026-12-17T10:25:00',
-      'source': 'Météo-France',
-    };
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('fr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: VitesseCapScreen(
-          positions: gps,
-          ecranAllume: (_) async {},
-          ventRecu: () => vent,
+  testWidgets(
+    'vent prévu : flèche sur la boussole, « Vent prévu » dans la légende, plus de bande du vent réel (D-420)',
+    (tester) async {
+      final gps = FauxGps();
+      Map<String, Object?>? vent = {
+        'vitesseNoeuds': 12,
+        'rafalesNoeuds': 18,
+        'directionDegres': 206,
+        'heurePrevision': '2026-12-17T10:25:00',
+        'source': 'Météo-France',
+      };
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: VitesseCapScreen(
+            positions: gps,
+            ecranAllume: (_) async {},
+            ventRecu: () => vent,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    // Sans route : pas d'angle.
-    expect(find.text('Vent réel —'), findsOneWidget);
-    expect(find.byKey(const Key('rose-vent')), findsNothing);
-    gps.vitesses.add(
-      MesureVitesse(heure: DateTime.now(), metresParSeconde: 3.21, degres: 200),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byKey(const Key('rose-vent')), findsOneWidget);
-    expect(find.textContaining('tribord'), findsOneWidget);
-    expect(find.textContaining('Météo-France'), findsOneWidget);
-    vent = null;
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Vent réel —'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<Boussole>(find.byType(Boussole)).ventDegres, 206);
+      expect(find.byKey(const Key('legende-route-vent')), findsOneWidget);
+      expect(find.text('Vent prévu'), findsOneWidget);
+      expect(find.byType(FlecheVentLegende), findsOneWidget);
+      // Plus d'angle du vent réel ni de vent détaillé sous les deux moitiés.
+      expect(find.textContaining('Vent réel'), findsNothing);
+      expect(find.textContaining('Météo-France'), findsNothing);
+      gps.vitesses.add(
+        MesureVitesse(
+          heure: DateTime.now(),
+          metresParSeconde: 3.21,
+          degres: 200,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('bâbord'), findsNothing);
+      expect(find.textContaining('tribord'), findsNothing);
+      // Sans vent reçu : ni flèche, ni légende.
+      vent = null;
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.widget<Boussole>(find.byType(Boussole)).ventDegres, isNull);
+      expect(find.text('Vent prévu'), findsNothing);
+      expect(find.byType(FlecheVentLegende), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    '« Réactif » et « Retour » : même largeur, texte sur une ligne, même en grands caractères (D-420)',
+    (tester) async {
+      // Téléphone de 411 points de large, caractères agrandis par le
+      // système : « Retour » s'écrivait une lettre par ligne.
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.625;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: VitesseCapScreen(
+            positions: FauxGps(),
+            ecranAllume: (_) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final lissage = tester.getSize(find.byKey(const Key('lissage')));
+      final retour = tester.getSize(find.byKey(const Key('retour-messages')));
+      expect(lissage.width, retour.width);
+      // Une seule ligne : chaque mot plus large que haut.
+      for (final t in ['Réactif', 'Retour']) {
+        final texte = tester.widget<Text>(find.text(t));
+        expect(texte.maxLines, 1);
+        expect(texte.softWrap, isFalse);
+        final taille = tester.getSize(find.text(t));
+        expect(taille.width, greaterThan(taille.height * 2), reason: t);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   test('unités de vitesse : conversions et valeur gardée (RG-NAV-47)', () {
     expect(UniteVitesse.kmh.depuisNoeuds(10), closeTo(18.52, 0.001));
