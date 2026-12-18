@@ -826,7 +826,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   bool finEnCours = false;
 
   /// RG-NAV-24 : « Terminer la navigation » ou « Continuer » après 2 heures
-  /// sans éloignement de plus de 20 mètres.
+  /// sans éloignement de plus de 10 mètres.
   void _proposerFin(DepotReel depot) {
     if (propositionOuverte || envoi || !depot.conduite.propositionFin) return;
     propositionOuverte = true;

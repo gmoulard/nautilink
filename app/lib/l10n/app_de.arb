@@ -162,7 +162,7 @@
   "serverSent": "Server: gesendet",
   "nothingReallySent": "(Demo: Es wird nichts wirklich gesendet)",
   "voyageEnded": "Törn beendet?",
-  "stationaryText": "Sie haben sich in 2 Stunden nicht mehr als 20 Meter bewegt.",
+  "stationaryText": "Sie haben sich in 2 Stunden nicht mehr als 10 Meter bewegt.",
   "endVoyage": "Törn beenden",
   "endVoyageQuestion": "Den Törn beenden?",
   "end": "Beenden",

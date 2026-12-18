@@ -172,7 +172,7 @@
   "serverSent": "Serveur : envoyé",
   "nothingReallySent": "(démonstration : rien n'est réellement envoyé)",
   "voyageEnded": "Navigation terminée ?",
-  "stationaryText": "Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.",
+  "stationaryText": "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.",
   "endVoyage": "Terminer la navigation",
   "endVoyageQuestion": "Terminer la navigation ?",
   "end": "Terminer",

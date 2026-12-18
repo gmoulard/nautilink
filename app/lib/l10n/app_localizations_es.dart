@@ -521,7 +521,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'No se ha desplazado más de 20 metros en 2 horas.';
+      'No se ha desplazado más de 10 metros en 2 horas.';
 
   @override
   String get endVoyage => 'Terminar la navegación';

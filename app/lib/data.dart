@@ -376,10 +376,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// RG-NAV-24 : aucune position à plus de 20 m de la dernière depuis 2 heures.
+  /// RG-NAV-24 : aucune position à plus de 10 m de la dernière depuis 2 heures.
   bool isStationary({
     Duration span = const Duration(hours: 2),
-    double meters = 20,
+    double meters = 10,
   }) {
     final v = current;
     if (v == null || v.track.isEmpty) return false;

@@ -519,7 +519,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'Sie haben sich in 2 Stunden nicht mehr als 20 Meter bewegt.';
+      'Sie haben sich in 2 Stunden nicht mehr als 10 Meter bewegt.';
 
   @override
   String get endVoyage => 'Törn beenden';

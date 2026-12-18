@@ -519,7 +519,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get voyageEnded => 'Navigazione finita?';
 
   @override
-  String get stationaryText => 'Non si è spostato di più di 20 metri in 2 ore.';
+  String get stationaryText => 'Non si è spostato di più di 10 metri in 2 ore.';
 
   @override
   String get endVoyage => 'Termina la navigazione';

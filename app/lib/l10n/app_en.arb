@@ -162,7 +162,7 @@
   "serverSent": "Server: sent",
   "nothingReallySent": "(demo: nothing is actually sent)",
   "voyageEnded": "Voyage over?",
-  "stationaryText": "You have not moved more than 20 metres in 2 hours.",
+  "stationaryText": "You have not moved more than 10 metres in 2 hours.",
   "endVoyage": "End voyage",
   "endVoyageQuestion": "End the voyage?",
   "end": "End",

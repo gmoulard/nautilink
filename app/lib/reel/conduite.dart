@@ -802,10 +802,10 @@ class ConduiteNavigation extends ChangeNotifier {
 
   /// Durée et distance de RG-NAV-24.
   static const dureeImmobile = Duration(hours: 2);
-  static const rayonImmobile = 20.0;
+  static const rayonImmobile = 10.0;
 
   /// RG-NAV-24 : vrai quand les positions des 2 dernières heures (depuis le
-  /// début, ou depuis « Continuer ») restent toutes à 20 mètres au plus de
+  /// début, ou depuis « Continuer ») restent toutes à 10 mètres au plus de
   /// la dernière ; l'application propose alors de terminer, sans jamais
   /// terminer d'elle-même.
   bool get propositionFin {

@@ -204,7 +204,7 @@ void main() {
   });
 
   group('positions automatiques (TODO-5.3)', () {
-    test('2 heures sans éloignement de plus de 20 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
+    test('2 heures sans éloignement de plus de 10 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
       final d = await connecte();
       await demarrer(d);
       final c = d.conduite;
@@ -221,14 +221,14 @@ void main() {
       await position(0.0001); // 11 m
       expect(c.propositionFin, isFalse); // 1 heure seulement
       await position(0.00005);
-      expect(c.propositionFin, isTrue); // 2 heures à moins de 20 m
+      expect(c.propositionFin, isTrue); // 2 heures à moins de 10 m
       await c.continuer();
       expect(c.propositionFin, isFalse);
       await position(0.00005);
       expect(c.propositionFin, isFalse);
       await position(0.00008);
       expect(c.propositionFin, isTrue); // 2 nouvelles heures (D-85)
-      // Un éloignement de plus de 20 m (environ 55 m) : pas de proposition.
+      // Un éloignement de plus de 10 m (environ 55 m) : pas de proposition.
       await c.continuer();
       await position(0.0001);
       await position(0.0006);

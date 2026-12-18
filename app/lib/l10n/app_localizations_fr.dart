@@ -520,7 +520,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.';
+      'Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.';
 
   @override
   String get endVoyage => 'Terminer la navigation';

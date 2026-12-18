@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @stationaryText.
   ///
   /// In fr, this message translates to:
-  /// **'Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.'**
+  /// **'Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.'**
   String get stationaryText;
 
   /// No description provided for @endVoyage.
