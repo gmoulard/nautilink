@@ -2451,6 +2451,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String sosPositionChosenSms(String boat, String position, String time) {
+    return 'SOS $boat: Position $position um $time (auf der Karte gewählt)';
+  }
+
+  @override
+  String get sosPositionChooseOnMap => 'SOS-Position auf der Karte wählen';
+
+  @override
   String sosPositionSent(String position, String time) {
     return 'SOS-Position gesendet: $position um $time.';
   }

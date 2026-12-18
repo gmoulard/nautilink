@@ -711,6 +711,8 @@
   "contributeGapsHelp": "When ticked, the positions of your navigations that arrived late (no network) feed the network gaps map, without your name: the server only keeps counts per 100 m square. Unticked, they no longer count.",
   "networkGapsLegend": "Network often missing (users' positions)",
   "sosPositionSms": "SOS {boat}: GPS position {position} at {time}",
+  "sosPositionChosenSms": "SOS {boat}: position {position} at {time} (chosen on the map)",
+  "sosPositionChooseOnMap": "Choose the SOS position on the map",
   "sosPositionSent": "SOS position sent: {position} at {time}.",
   "positionCauseDenied": "Position not sent: location denied for NautiLink.",
   "positionCauseOff": "Position not sent: the phone's location is turned off.",

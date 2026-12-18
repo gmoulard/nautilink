@@ -1903,7 +1903,13 @@ paths:
         (copie au navigateur), la notification push et, pour un navigateur abonné, le SMS du serveur
         (D-411). Une alerte qui a déjà sa position actuelle ne change plus : un envoi répété ne refait
         rien (204).
-      x-regles: [RG-SOS-10, RG-GPS-07, RG-SMS-11]
+
+        Avec `choisieSurCarte` vrai (TODO-5.100, RG-WEB-05, D-212) : position choisie sur la carte
+        faute de position du GPS ; l'alerte la garde comme dernière position connue marquée « choisie
+        sur la carte » (sans précision), entrée au journal de la navigation en cours comme position
+        manuelle, et les amis reçoivent le même second e-mail, la notification push et le SMS. Refusée
+        (409 `position_actuelle`) si l'alerte a déjà sa position actuelle.
+      x-regles: [RG-SOS-10, RG-GPS-07, RG-SMS-11, RG-WEB-05]
       requestBody:
         required: true
         content:
@@ -1912,6 +1918,7 @@ paths:
       responses:
         '204': {description: Position enregistrée, ou alerte qui avait déjà sa position actuelle.}
         '404': {description: Alerte inconnue ou d'un autre navigateur.}
+        '409': {description: 'Position choisie sur la carte pour une alerte qui a déjà sa position actuelle.'}
         '422': {description: Position invalide.}
 
   # --------------------------------------------------- SMS envoyés par le serveur (D-313)
@@ -2670,7 +2677,7 @@ components:
         heureAcquisition: {type: string, format: date-time}
         vitesseNoeuds: {type: number, minimum: 0, maximum: 100, description: 'Vitesse sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
         routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
-        choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
+        choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte (Application web, iPhone et Android), faute de position du navigateur Internet ou du GPS (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
         vitesseMetresSeconde: {type: number, minimum: 0, deprecated: true, writeOnly: true, description: 'Vitesse en m/s envoyée par les applications 0.6.26 et 0.6.27 ; changée en nœuds dans `vitesseNoeuds` à la réception, jamais renvoyée. Préférer `vitesseNoeuds`.'}
         altitudeMetres: {type: number, minimum: -500, maximum: 9000, description: 'Fil de Route (ajout A9) : altitude donnée par le GPS, en mètres ; absente si le GPS ne la donne pas ; une valeur impossible est ignorée, la position gardée. Le dénivelé n''est pas calculé par le serveur (source à choisir, question 07 de Fil de Route de Fil de Route).'}
 

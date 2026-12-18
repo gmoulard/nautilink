@@ -302,6 +302,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | 2026-12-18 | 0.0.1 | 0.1.0 (proposition) | 0.6.43 | 0.0.1 | Application mobile (LOT-65) : « Mes données », « Corbeille », « Forum » et « Notez NautiLink » dans « Paramètres », pied de page du Web avec liens, suppression d'un compte Google ou Apple sans nouvelle connexion, écran de connexion après la suppression ([D-412](07-decisions.md#d-412), [D-413](07-decisions.md#d-413), [D-416](07-decisions.md#d-416)) |
 | 2026-12-18 | 0.0.1 | 0.1.0 (proposition) | 0.6.44 | 0.0.1 | Application mobile (LOT-66) : plus de SMS météo, lien vers la navigation dans les SMS, SOS de l'iPhone sans Internet et copie au navigateur toujours ([D-411](07-decisions.md#d-411)) |
 | 2026-12-18 | 0.0.1 | 0.1.0 (proposition) | 0.6.45 | 0.0.1 | Application mobile : rubrique « SMS envoyés par NautiLink » sur l'écran de détail d'une navigation, comme sur le Web ([RG-SMS-14](02-regles-metier.md#rg-sms-14)) |
+| 2026-12-18 | 0.0.1 | 0.1.0 (proposition) | 0.6.46 | 0.0.1 | Application mobile (LOT-63) : position d'un SOS sans GPS choisie sur la carte et envoyée marquée « choisie sur la carte » (TODO-5.100, [RG-WEB-05](02-regles-metier.md#rg-web-05)) ; demande le serveur 0.2.154 |
 
 Quand l'application appellera le serveur, la colonne « Compatibilité » donnera la version minimale du serveur exigée par chaque version de l'application, et inversement la plus ancienne application que le serveur accepte encore.
 

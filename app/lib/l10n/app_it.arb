@@ -711,6 +711,8 @@
   "contributeGapsHelp": "Se selezionato, le posizioni delle sue navigazioni arrivate in ritardo (nessuna rete) alimentano la mappa dei buchi di rete, senza il suo nome: il server conserva solo conteggi per cella di 100 m. Se deselezionato, non contano più.",
   "networkGapsLegend": "Rete spesso assente (posizioni degli utenti)",
   "sosPositionSms": "SOS {boat}: posizione GPS {position} alle {time}",
+  "sosPositionChosenSms": "SOS {boat}: posizione {position} alle {time} (scelta sulla mappa)",
+  "sosPositionChooseOnMap": "Scegliere la posizione del SOS sulla mappa",
   "sosPositionSent": "Posizione del SOS inviata: {position} alle {time}.",
   "positionCauseDenied": "Posizione non inviata: localizzazione negata per NautiLink.",
   "positionCauseOff": "Posizione non inviata: localizzazione del telefono disattivata.",

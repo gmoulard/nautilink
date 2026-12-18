@@ -741,6 +741,24 @@ void main() {
       expect(serveur.positionsSos.containsKey(b.id), isFalse);
     });
 
+    test('Position du SOS choisie sur la carte faute de GPS : envoyée marquée « choisie sur la carte » (TODO-5.100, RG-WEB-05)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      gps.position = null;
+      final (p, nature) = await d.conduite.positionSos();
+      final a = await d.conduite.envoyerSos(position: p, nature: nature);
+      final c = PositionGps(
+        latitude: 47.6,
+        longitude: -3.2,
+        heureAcquisition: DateTime.now(),
+        choisieSurCarte: true,
+      );
+      await d.file.positionSos(a.id, c.versJson());
+      await d.file.envoyer();
+      expect(serveur.positionsSos[a.id]?['latitude'], 47.6);
+      expect(serveur.positionsSos[a.id]?['choisieSurCarte'], isTrue);
+    });
+
     test('GPS indisponible : dernière position connue (RG-SOS-10), sinon aucune (RG-SOS-11)', () async {
       final d = await connecte();
       await demarrer(d); // début avec une position

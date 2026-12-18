@@ -4246,6 +4246,18 @@ abstract class AppLocalizations {
   /// **'SOS {boat} : position GPS {position} à {time}'**
   String sosPositionSms(String boat, String position, String time);
 
+  /// No description provided for @sosPositionChosenSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS {boat} : position {position} à {time} (choisie sur la carte)'**
+  String sosPositionChosenSms(String boat, String position, String time);
+
+  /// No description provided for @sosPositionChooseOnMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la position du SOS sur la carte'**
+  String get sosPositionChooseOnMap;
+
   /// No description provided for @sosPositionSent.
   ///
   /// In fr, this message translates to:

@@ -2213,13 +2213,34 @@ class _SosReelScreenState extends State<SosReelScreen> {
     final g = await d.conduite.positionGpsApresSos(id);
     if (!mounted) return;
     if (g == null) {
-      // Pas de position du GPS : la cause (RG-AND-03, RG-IOS-11).
+      // Pas de position du GPS : la cause (RG-AND-03, RG-IOS-11), puis la
+      // carte pour choisir la position du SOS (TODO-5.100, RG-WEB-05).
       setState(
         () =>
             causeGps = texteCauseSansPosition(l, d.positions.causeSansPosition),
       );
+      await _surCarte();
       return;
     }
+    await _positionTrouvee(g);
+  }
+
+  /// Position du SOS choisie sur la carte faute de GPS (TODO-5.100,
+  /// RG-WEB-05, D-212) : envoyée au serveur marquée « choisie sur la
+  /// carte » (second e-mail « Position du SOS »), puis par SMS (Android).
+  Future<void> _surCarte() async {
+    final id = alerteId;
+    if (id == null || positionGps != null) return;
+    final c = await choisirPositionSurCarte(context);
+    if (c == null || !mounted) return;
+    await _depot(context).file.positionSos(id, c.versJson());
+    if (mounted) await _positionTrouvee(c);
+  }
+
+  Future<void> _positionTrouvee(PositionGps g) async {
+    final d = _depot(context);
+    final l = AppLocalizations.of(context);
+    final id = alerteId!;
     setState(() => positionGps = g);
     final b =
         widget.bateau ??
@@ -2231,7 +2252,7 @@ class _SosReelScreenState extends State<SosReelScreen> {
       alerteId: id,
       navigation: d.conduite.enCours,
       texte: [
-        '${l.sosPositionSms(nom, _coord(g), heureEnvoyee(l, g.heureAcquisition))}'
+        '${(g.choisieSurCarte ? l.sosPositionChosenSms : l.sosPositionSms)(nom, _coord(g), heureEnvoyee(l, g.heureAcquisition))}'
             ' : ${lienCarte(g)}',
         if (_lienSos(d) case final lien?) l.smsFollowLine(lien),
       ].join('\n'),
@@ -2419,7 +2440,9 @@ class _SosReelScreenState extends State<SosReelScreen> {
                 child: ligne(
                   Icons.my_location,
                   l.sosPositionSent(
-                    _coord(g),
+                    g.choisieSurCarte
+                        ? '${_coord(g)} (${l.positionChosenOnMap})'
+                        : _coord(g),
                     heureEnvoyee(l, g.heureAcquisition),
                   ),
                   null,
@@ -2429,6 +2452,13 @@ class _SosReelScreenState extends State<SosReelScreen> {
               Container(
                 key: const Key('sos-position-cause'),
                 child: ligne(Icons.location_disabled, c, null),
+              ),
+            if (causeGps != null && positionGps == null)
+              OutlinedButton.icon(
+                key: const Key('sos-position-map'),
+                onPressed: _surCarte,
+                icon: const Icon(Icons.map_outlined),
+                label: Text(l.sosPositionChooseOnMap),
               ),
             const SizedBox(height: 12),
             FilledButton(

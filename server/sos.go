@@ -1035,7 +1035,15 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 		if err := lireJSON(r, &p); err != nil {
 			return err
 		}
-		if err := a.positionGpsSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("alerteId"), p); err != nil {
+		if p.ChoisieSurCarte {
+			// Position choisie sur la carte faute de GPS (TODO-5.100, RG-WEB-05, D-212).
+			origine := ""
+			_ = a.b.pool.QueryRow(r.Context(), `SELECT ap.plateforme FROM sessions se JOIN appareils ap ON ap.id = se.appareil_id
+				WHERE se.id = $1::uuid`, s.id).Scan(&origine)
+			if err := a.positionChoisieSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("alerteId"), origine, p); err != nil {
+				return err
+			}
+		} else if err := a.positionGpsSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("alerteId"), p); err != nil {
 			return err
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -1080,15 +1088,16 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 
 // ------------------------------------------------------------------ position choisie sur la carte (RG-WEB-05)
 
-// positionChoisieSos : position choisie sur la carte après un SOS de
-// l'Application web parti sans position du navigateur Internet (RG-WEB-05,
+// positionChoisieSos : position choisie sur la carte après un SOS parti
+// sans position du navigateur Internet ou du GPS du téléphone (RG-WEB-05,
 // D-212, D-217, D-218) : l'alerte la reprend comme dernière position
 // connue, marquée « choisie sur la carte » ; pendant une navigation en
 // cours, elle entre aussi au journal comme position manuelle ; les amis
 // alertés reçoivent un second e-mail « Position du SOS », avec copie au
 // navigateur, la notification push et, pour un abonné, le SMS du serveur
-// (RG-SOS-23).
-func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id string, p positionJSON) error {
+// (RG-SOS-23). [origine] : « web », « android » ou « ios » pour l'entrée
+// du journal (vide : téléphone inconnu, pas d'entrée au journal).
+func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id, origine string, p positionJSON) error {
 	var auteur, nature string
 	var navigation *string
 	err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id::text, nature_position, navigation_id::text FROM alertes_sos WHERE id = $1", id).
@@ -1110,9 +1119,9 @@ func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id s
 		nature_position = 'derniere_connue', position_choisie = true WHERE id = $1`, id, p.Latitude, p.Longitude, p.HeureAcquisition); err != nil {
 		return err
 	}
-	if navigation != nil {
+	if navigation != nil && origine != "" {
 		if n, err := a.navigationConduite(ctx, utilisateur, *navigation); err == nil {
-			e := evenementJSON{ID: nouvelUUID(), Type: "position_manuelle", Origine: "web", HeureAcquisition: p.HeureAcquisition.In(zoneDe(n.decalage)), Position: &p}
+			e := evenementJSON{ID: nouvelUUID(), Type: "position_manuelle", Origine: origine, HeureAcquisition: p.HeureAcquisition.In(zoneDe(n.decalage)), Position: &p}
 			if _, _, err := a.envoyerEvenement(ctx, utilisateur, n.id, e); err != nil {
 				return err
 			}

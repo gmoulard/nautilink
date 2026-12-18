@@ -394,7 +394,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			w.WriteHeader(http.StatusUnprocessableEntity)
 			return pagePositionSos(w, r, s, d)
 		}
-		if err := a.positionChoisieSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("id"), *p); err != nil {
+		if err := a.positionChoisieSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("id"), "web", *p); err != nil {
 			if enErreurAPI(err).statut == http.StatusNotFound {
 				return err
 			}
