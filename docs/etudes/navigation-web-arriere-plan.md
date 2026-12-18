@@ -1,6 +1,6 @@
 # Étude : navigation de l'Application web au second plan
 
-TODO-6.90, [D-414](../07-decisions.md#d-414), [RG-WEB-05](../02-regles-metier.md#rg-web-05), question ouverte [Q-122](../06-questions-ouvertes.md#q-122). Rédigée le 2026-12-18 d'après la documentation publique des navigateurs Internet ; aucun essai sur appareil encore fait.
+TODO-6.90, [D-414](../07-decisions.md#d-414), [RG-WEB-05](../02-regles-metier.md#rg-web-05), décision [D-417](../07-decisions.md#d-417). Rédigée le 2026-12-18 d'après la documentation publique des navigateurs Internet ; aucun essai sur appareil encore fait.
 
 ## 1. Ce que fait la page
 
@@ -29,10 +29,10 @@ Aucun navigateur ne donne à une page Web la géolocalisation en arrière-plan d
 - L'envoi ne dépend plus d'une minuterie à intervalle fixe : l'échéance est vérifiée toutes les 15 secondes et la position part dès qu'elle est passée ; une minuterie retardée par le navigateur n'ajoute donc pas un intervalle entier de retard.
 - Au retour de la page au premier plan (`visibilitychange`), la position part tout de suite si l'échéance est passée.
 
-## 5. Reste à décider ([Q-122](../06-questions-ouvertes.md#q-122))
+## 5. Décision ([D-417](../07-decisions.md#d-417))
 
-- Garder l'écran allumé (verrou d'écran) pendant toute la navigation sur un téléphone, au prix de la batterie, ou seulement sur demande.
-- Ce que la page dit au démarrage et pendant la navigation sur ces limites (aujourd'hui : l'avertissement de « Démarrer navigation », [D-163](../07-decisions.md#d-163)).
+- Pas de verrou d'écran : la page de navigation ne garde pas l'écran allumé.
+- Un bandeau d'avertissement sur la page de navigation dit seulement qu'en arrière-plan ou écran éteint, les positions automatiques peuvent s'arrêter (surtout sur iPhone) ; l'avertissement de « Démarrer navigation » ([D-163](../07-decisions.md#d-163)) reste.
 
 ## 6. Reste à constater
 

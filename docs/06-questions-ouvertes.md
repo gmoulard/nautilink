@@ -8,18 +8,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-### <a id="q-121"></a>Q-121 — Place de « Corbeille », « Forum » et « Notez NautiLink » dans « Paramètres »
-
-- Priorité : avant TODO-6.86.
-- [D-413](07-decisions.md#d-413) range ces entrées dans « Paramètres » sur les trois supports, sans dire à quelle place parmi les rubriques de [RG-CPT-15](02-regles-metier.md#rg-cpt-15).
-- Proposition (non validée) : après « Bateaux », dans l'ordre « Corbeille », « Forum », « Notez NautiLink ».
-
-### <a id="q-122"></a>Q-122 — Navigation de l'Application web au second plan : limites des navigateurs Internet
-
-- Priorité : étude de TODO-6.90 faite ([navigation-web-arriere-plan.md](etudes/navigation-web-arriere-plan.md)) ; à trancher.
-- [D-414](07-decisions.md#d-414) veut que la navigation de l'Application web continue tant que la page est ouverte, même au second plan ([RG-WEB-05](02-regles-metier.md#rg-web-05)) ; les navigateurs Internet ralentissent ou suspendent une page en arrière-plan, surtout sur téléphone.
-- Proposition (non validée) : décider, d'après l'étude, ce que la page promet quand le navigateur Internet la suspend (message, fréquence réduite).
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
