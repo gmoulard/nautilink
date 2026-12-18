@@ -1571,6 +1571,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Navigations dans la corbeille, avec leur date de suppression définitive.'
+      description: 'Lue par « Corbeille » de l''Application web et des applications mobiles (RG-NAV-20, D-413).'
       x-regles: [RG-NAV-20, RG-NAV-30]
       responses:
         '200':
@@ -2064,7 +2065,7 @@ paths:
         `compte` (Profil), `parametres`, `bateaux`, `amis` (Contact), `accesDonnes`, `accesRecus`,
         `navigations` (navigations dont le compte est le navigateur, hors corbeille, chacune avec ses
         `evenements`), `alertesSos` (AlerteSos : alertes déclenchées par le navigateur, en navigation ou
-        depuis l'accueil, avec leurs `sms`, D-360). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`).
+        depuis l'accueil, avec leurs `sms`, D-360). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`) et depuis « Mes données » de « Paramètres » des applications mobiles, qui proposent le fichier au partage du téléphone (D-413).
       x-regles: [RG-DON-02]
       responses:
         '200':
@@ -2078,7 +2079,7 @@ paths:
       description: |
         GPX 1.1, une trace (`trk`) par navigation dont le compte est le navigateur, hors corbeille, un
         point par événement du journal qui porte une position, événements masqués exclus. Aussi depuis
-        « Mon compte » de l'Application web (`<chemin>/compte/traces.gpx`).
+        « Mon compte » de l'Application web (`<chemin>/compte/traces.gpx`) et « Mes données » de « Paramètres » des applications mobiles (D-413).
       x-regles: [RG-DON-02]
       responses:
         '200':

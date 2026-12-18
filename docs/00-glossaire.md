@@ -52,7 +52,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Circuit SMS** | Envoi de SMS par la carte SIM (aucun MMS, D-388) du téléphone ; sur iPhone, les SMS sont seulement préremplis. S'y ajoutent les SMS envoyés par le serveur, par un prestataire, quand le téléphone ne l'a pas fait ([RG-COM-01](02-regles-metier.md#rg-com-01), [RG-SMS-11](02-regles-metier.md#rg-sms-11)). |
 | **Offre gratuite** | Navigation sans limite de temps ; photos et notes vocales effaçables après 7 jours, pas de SMS du serveur (RG-ECO-13 à RG-ECO-15). Remplace le *quota gratuit* (D-367). |
 | **Abonnement** | Offre payante, par compte, qui garde les photos et les notes vocales et ouvre les SMS du serveur : 15 € payés une fois, pour 10 ans (RG-ECO-06). |
-| **Corbeille** | État d'une navigation supprimée, restaurable pendant 30 jours. |
+| **Corbeille** | État d'une navigation supprimée, restaurable pendant 30 jours ; « Corbeille », entrée du menu de l'Application web et du menu ⋮ de l'application mobile, liste ces navigations ([D-413](07-decisions.md#d-413)). |
 | **Administrateur** | Personne de l'équipe NautiLink qui utilise l'espace administrateur, distinct de l'espace utilisateur. |
 | **Site météo** | Site Internet de météo de la liste commune à tous les navigateurs ; celui que le navigateur choisit dans « Paramètres » est ouvert par « Météo » sur l'écran de navigation ([RG-NAV-45](02-regles-metier.md#rg-nav-45)). |
 | **Hit** | Toute requête d'un compte au serveur, appel d'API ou page de l'Application web, comptée par jour pour l'espace administrateur ([RG-ADM-12](02-regles-metier.md#rg-adm-12)). |
