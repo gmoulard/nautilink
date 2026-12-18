@@ -159,14 +159,24 @@ func (f *fournisseurDalles) suspendre(hote string, d time.Duration, now time.Tim
 }
 
 type appelDalle struct {
-	fini chan struct{}
-	img  image.Image
-	err  error
+	fini    chan struct{}
+	contenu []byte
+	err     error
 }
 
 // dalle : image d'une dalle, nil si le serveur n'en a pas (404) ; erreur si
 // elle n'a pu être obtenue (ni copie gardée, ni téléchargement).
 func (f *fournisseurDalles) dalle(ctx context.Context, adresse string) (image.Image, error) {
+	b, err := f.octets(ctx, adresse)
+	if err != nil {
+		return nil, err
+	}
+	return decoderDalle(b)
+}
+
+// octets : contenu de la dalle tel que reçu (PNG), nil si le serveur n'en a
+// pas (404) ; sert au relais des dalles (dalles_relais.go, D-446).
+func (f *fournisseurDalles) octets(ctx context.Context, adresse string) ([]byte, error) {
 	now := time.Now()
 	c := f.leCache()
 	g, garde, err := c.lire(ctx, adresse)
@@ -174,14 +184,14 @@ func (f *fournisseurDalles) dalle(ctx context.Context, adresse string) (image.Im
 		log.Printf("dalles : cache : %v", err)
 	}
 	if garde && now.Before(g.expire) {
-		return decoderDalle(g.contenu)
+		return g.contenu, nil
 	}
 	f.mu.Lock()
 	if a, ok := f.enCours[adresse]; ok {
 		f.mu.Unlock()
 		select {
 		case <-a.fini:
-			return a.img, a.err
+			return a.contenu, a.err
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		}
@@ -189,21 +199,21 @@ func (f *fournisseurDalles) dalle(ctx context.Context, adresse string) (image.Im
 	a := &appelDalle{fini: make(chan struct{})}
 	f.enCours[adresse] = a
 	f.mu.Unlock()
-	a.img, a.err = f.telecharger(ctx, adresse, g, garde, now)
+	a.contenu, a.err = f.telecharger(ctx, adresse, g, garde, now)
 	f.mu.Lock()
 	delete(f.enCours, adresse)
 	f.mu.Unlock()
 	close(a.fini)
-	return a.img, a.err
+	return a.contenu, a.err
 }
 
 // telecharger : demande la dalle (sous condition si une copie est gardée),
 // dans les limites du plafond ; la copie gardée sert si la demande n'est pas
 // permise ou échoue.
-func (f *fournisseurDalles) telecharger(ctx context.Context, adresse string, g dalleGardee, garde bool, now time.Time) (image.Image, error) {
-	copie := func(err error) (image.Image, error) {
+func (f *fournisseurDalles) telecharger(ctx context.Context, adresse string, g dalleGardee, garde bool, now time.Time) ([]byte, error) {
+	copie := func(err error) ([]byte, error) {
 		if garde {
-			return decoderDalle(g.contenu)
+			return g.contenu, nil
 		}
 		return nil, err
 	}
@@ -275,7 +285,7 @@ func (f *fournisseurDalles) telecharger(ctx context.Context, adresse string, g d
 	if err := f.leCache().ecrire(ctx, adresse, nouvelle); err != nil {
 		log.Printf("dalles : cache : %v", err)
 	}
-	return decoderDalle(nouvelle.contenu)
+	return nouvelle.contenu, nil
 }
 
 // fraicheurDalle : fin de validité d'une dalle reçue : au moins 7 jours,
@@ -480,3 +490,5 @@ func jpegSurBlanc(pngOctets []byte) ([]byte, error) {
 	}
 	return b.Bytes(), nil
 }
+
+func logDalle(err error) { log.Printf("relais des dalles : %v", err) }

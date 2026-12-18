@@ -48,6 +48,7 @@ func (a *app) routeur() http.Handler {
 	a.routesWebIdentites(mux, c)
 	a.routesBateaux(mux, c+"/api/v1")
 	a.routesCouverture(mux, c+"/api/v1", c)
+	a.routesDalles(mux, c)
 	a.routesTrousReseau(mux, c)
 	a.routesWebBateaux(mux, c)
 	a.routesContacts(mux, c+"/api/v1")
@@ -138,7 +139,7 @@ func entetes(h http.Handler) http.Handler {
 		// serveurs de dalles d'OpenStreetMap exigent un Referer (D-424).
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("X-Frame-Options", "DENY")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: "+sourcesCarte+"; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		h.ServeHTTP(w, r)
 	})
 }

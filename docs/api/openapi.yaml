@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.55
+  version: 0.2.56
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -102,6 +102,30 @@ x-regles-sans-serveur: [RG-CPT-03, RG-NAV-65, RG-NAV-12, RG-NAV-23, RG-NAV-24, R
   RG-SOS-24, RG-PRM-09, RG-IOS-10, RG-AND-09]
 
 paths:
+  /dalles/{couche}/{z}/{x}/{y}.png:
+    get:
+      tags: [Technique]
+      summary: 'Dalle de carte relayée par le serveur (RG-NAV-69, D-446).'
+      description: |
+        Hors de `/api/v1` : à la racine du serveur (`<chemin>/dalles/...`).
+        `couche` : `osm` (fond OpenStreetMap, zoom 0 à 19) ou `seamark`
+        (balisage OpenSeaMap, zoom 0 à 18). Dalle gardée par le serveur
+        (D-424) ; `Cache-Control: public, max-age=604800`.
+      security: []
+      parameters:
+        - {name: couche, in: path, required: true, schema: {type: string, enum: [osm, seamark]}}
+        - {name: z, in: path, required: true, schema: {type: integer, minimum: 0, maximum: 19}}
+        - {name: x, in: path, required: true, schema: {type: integer, minimum: 0}}
+        - {name: y, in: path, required: true, schema: {type: integer, minimum: 0}}
+      responses:
+        '200':
+          description: Dalle PNG.
+          content:
+            image/png: {}
+        '404':
+          description: Dalle hors limites ou absente (pas de balisage).
+        '503':
+          description: Dalle indisponible (plafond, pause du serveur de dalles), `Retry-After`.
   /sante:
     get:
       tags: [Technique]

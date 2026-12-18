@@ -23,12 +23,19 @@ class FauxCache implements MapCachingProvider {
 }
 
 void main() {
-  test('RG-PRM-13 : dalles à 15 milles, zooms 8 à 14', () {
+  test('RG-PRM-13 : dalles à 5 milles, zoom 14 seulement', () {
     final d = dallesAutour(47.38, -2.95);
-    expect(d.map((t) => t.$1).toSet(), {8, 9, 10, 11, 12, 13, 14});
-    // Au zoom 14, environ 56 km de côté : quelques centaines de dalles.
-    final z14 = d.where((t) => t.$1 == 14).length;
-    expect(z14, inInclusiveRange(400, 1500));
+    expect(d.map((t) => t.$1).toSet(), {14});
+    // Environ 19 km de côté : une centaine de dalles.
+    expect(d.length, inInclusiveRange(80, 250));
+  });
+
+  test('D-446 : dalles demandées au serveur NautiLink seulement', () {
+    for (final m in modelesFondsCarte) {
+      expect(m, startsWith('$racineCarte/dalles/'));
+      expect(m, isNot(contains('openstreetmap.org')));
+      expect(m, isNot(contains('openseamap.org')));
+    }
   });
 
   test('RG-PRM-13 : dalles manquantes ou périmées seulement', () async {

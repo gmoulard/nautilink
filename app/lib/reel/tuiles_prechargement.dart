@@ -5,10 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 
+import '../config.dart';
+
 /// Préchargement des fonds de carte au démarrage de l'application mobile
-/// (RG-PRM-13, D-445) : dalles OpenStreetMap et OpenSeaMap à
-/// [rayonPrechargementMilles] autour de la position actuelle, zooms
-/// [zoomMinPrechargement] à [zoomMaxPrechargement], téléchargées en
+/// (RG-PRM-13, D-445, D-446) : dalles OpenStreetMap et OpenSeaMap, prises
+/// au serveur NautiLink seulement, à [rayonPrechargementMilles] autour de
+/// la position actuelle, au zoom le plus précis ([zoomMaxPrechargement]),
+/// téléchargées en
 /// arrière-plan quand elles manquent au cache ou n'y sont plus fraîches
 /// (demande conditionnelle : le serveur ne renvoie que ce qui a changé).
 
@@ -33,15 +36,20 @@ MapCachingProvider? cacheCarte() => kIsWeb
         maxCacheSize: tailleCacheCarteMo * 1024 * 1024,
       );
 
-const rayonPrechargementMilles = 15.0;
-const zoomMinPrechargement = 8;
+const rayonPrechargementMilles = 5.0;
+const zoomMinPrechargement = 14;
 const zoomMaxPrechargement = 14;
 
+/// Racine du serveur NautiLink, qui relaie les dalles de carte (D-446,
+/// RG-NAV-69) : jamais de demande directe à OpenStreetMap ni à OpenSeaMap.
+final racineCarte = kApiUrl.replaceFirst(RegExp(r'/api$'), '');
+
+/// Fond OpenStreetMap et balisage OpenSeaMap, relayés par le serveur.
+final modeleFondCarte = '$racineCarte/dalles/osm/{z}/{x}/{y}.png';
+final modeleBaliseCarte = '$racineCarte/dalles/seamark/{z}/{x}/{y}.png';
+
 /// Fonds de carte de l'application (mêmes adresses que les cartes).
-const modelesFondsCarte = [
-  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
-];
+final modelesFondsCarte = [modeleFondCarte, modeleBaliseCarte];
 
 /// En-tête des demandes, le même que les cartes (`userAgentPackageName`).
 const agentCarte = 'flutter_map (fr.nautilink.nautilink)';

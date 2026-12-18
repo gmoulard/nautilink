@@ -28,7 +28,7 @@ func init() {
 // formStripe : la page envoie le formulaire de paiement, renvoyé vers la
 // page de paiement de Stripe (politique de sécurité du contenu).
 func formStripe(w http.ResponseWriter) {
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: "+sourcesCarte+
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:"+
 		"; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com; base-uri 'none'")
 }
 

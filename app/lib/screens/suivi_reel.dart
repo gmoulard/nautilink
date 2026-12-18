@@ -1,5 +1,3 @@
-import '../reel/tuiles_prechargement.dart';
-
 import 'dart:async' show StreamSubscription, unawaited;
 import 'dart:io';
 
@@ -10,6 +8,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show Distance, LatLng;
 import 'package:path_provider/path_provider.dart';
 
+import '../reel/tuiles_prechargement.dart';
 import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
@@ -647,13 +646,12 @@ class _CarteSuiviState extends State<CarteSuivi> {
         children: [
           if (SeaMap.tilesEnabled) ...[
             TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              urlTemplate: modeleFondCarte,
               tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             TileLayer(
-              urlTemplate:
-                  'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+              urlTemplate: modeleBaliseCarte,
               tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
@@ -1184,13 +1182,12 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
             children: [
               if (SeaMap.tilesEnabled) ...[
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: modeleFondCarte,
                   tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
                 TileLayer(
-                  urlTemplate:
-                      'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+                  urlTemplate: modeleBaliseCarte,
                   tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),

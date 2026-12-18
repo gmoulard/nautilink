@@ -112,8 +112,8 @@ func donneesNavEssai(navigateur, enCours bool) *donneesPage {
 func TestRenduNavigation(t *testing.T) {
 	page := rendu(t, "navigation.html", donneesNavEssai(true, false))
 	for _, attendu := range []string{"<h1>Alizé — Glénan</h1>", "Navigation terminée", "Personnes à bord</dt><dd>3",
-		"Fréquence des positions</dt><dd>1 heure", "Destination</dt><dd>Glénan", "https://tile.openstreetmap.org/",
-		"https://tiles.openseamap.org/seamark/", "les contributeurs d'OpenStreetMap", "OpenSeaMap", "<polyline",
+		"Fréquence des positions</dt><dd>1 heure", "Destination</dt><dd>Glénan", "/dalles/osm/",
+		"/dalles/seamark/", "les contributeurs d'OpenStreetMap", "OpenSeaMap", "<polyline",
 		`class="point sos"`, "Alerte SOS", "Voie d&#39;eau", "en dehors des heures de la navigation",
 		"Dauphins par le travers", `<a href="/nautilink/api/v1/fichiers/e4"><img class="photo" src="/nautilink/api/v1/fichiers/e4"`,
 		"Note vocale en cours d'envoi", "en dehors des heures affichées", `id="evenement-e3"`,
@@ -187,7 +187,7 @@ func TestRenduNavigation(t *testing.T) {
 func TestSecuriteCarte(t *testing.T) {
 	h := nouveauRouteur(config{Chemin: "/nautilink"}, &base{})
 	csp := requete(t, h, "/nautilink/").Header().Get("Content-Security-Policy")
-	if !strings.Contains(csp, "img-src 'self' data: https://tile.openstreetmap.org https://tiles.openseamap.org;") || !strings.Contains(csp, "default-src 'self'") {
+	if !strings.Contains(csp, "img-src 'self' data:;") || !strings.Contains(csp, "default-src 'self'") {
 		t.Fatalf("CSP : %q", csp)
 	}
 	if rec := requete(t, h, "/nautilink/static/navigation.js"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "X-Curseur") {

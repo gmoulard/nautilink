@@ -49,7 +49,7 @@ func TestCadrer(t *testing.T) {
 		t.Fatalf("dalles : %d et %d", len(c.Dalles), len(plus.Dalles))
 	}
 	for _, d := range c.Dalles {
-		if !strings.HasPrefix(d.Fond, "https://tile.openstreetmap.org/") || !strings.HasPrefix(d.Balise, "https://tiles.openseamap.org/seamark/") {
+		if !strings.Contains(d.Fond, "/dalles/osm/") || !strings.Contains(d.Balise, "/dalles/seamark/") {
 			t.Fatalf("dalle : %+v", d)
 		}
 		if d.X > 800 || d.X+256 < 0 || d.Y > 500 || d.Y+256 < 0 {
@@ -184,7 +184,7 @@ func TestRenduTableau(t *testing.T) {
 		"20-nov-26 09:00-11:05 UTC 5 milles", "20-nov-26 09:00-en cours UTC", "En cours",
 		"2 h 05", "9,3 km (5,0 milles)", "2026-11-20 09:00 UTC", `class="bulle"`, "<polyline",
 		`href="/nautilink/navigations/11111111-0000-4000-8000-000000000001"`, "?curseur=50\"",
-		"https://tile.openstreetmap.org/", "https://tiles.openseamap.org/seamark/", "Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap"} {
+		"/dalles/osm/", "/dalles/seamark/", "Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent du log de nav", attendu)
 		}

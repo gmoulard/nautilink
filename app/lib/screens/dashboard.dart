@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 
+import '../reel/tuiles_prechargement.dart';
 import '../data.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
@@ -374,13 +375,12 @@ class SeaMap extends StatelessWidget {
         children: [
           if (tilesEnabled) ...[
             TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              urlTemplate: modeleFondCarte,
               tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             TileLayer(
-              urlTemplate:
-                  'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+              urlTemplate: modeleBaliseCarte,
               tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),

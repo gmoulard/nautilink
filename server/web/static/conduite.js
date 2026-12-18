@@ -11,6 +11,8 @@
 (function () {
   "use strict";
   var geo = navigator.geolocation;
+  // D-446 : dalles de carte demandées au serveur NautiLink seulement.
+  var dalles = (document.currentScript ? document.currentScript.src : "").replace(/\/static\/conduite\.js.*$/, "") + "/dalles";
 
   function champ(form, nom) {
     return form.querySelector('input[name="' + nom + '"]');
@@ -108,7 +110,7 @@
         if (ty < 0 || ty >= n) { continue; }
         for (var tx = Math.floor(x0 / T); tx * T < x0 + l; tx++) {
           var chemin = "/" + z + "/" + (((tx % n) + n) % n) + "/" + ty + ".png";
-          ["https://tile.openstreetmap.org", "https://tiles.openseamap.org/seamark"].forEach(function (base) {
+          [dalles + "/osm", dalles + "/seamark"].forEach(function (base) {
             var img = document.createElement("img");
             img.src = base + chemin;
             img.alt = "";
@@ -898,7 +900,7 @@
         var c = px(centre[0], centre[1], z), ox = c[0] - w / 2, oy = c[1] - h / 2;
         var q = px(pos[0], pos[1], z), qx = q[0] - ox, qy = q[1] - oy;
         var n = Math.pow(2, z);
-        ["https://tile.openstreetmap.org/", "https://tiles.openseamap.org/seamark/"].forEach(function (base) {
+        [dalles + "/osm/", dalles + "/seamark/"].forEach(function (base) {
           for (var x = Math.floor(ox / T); x * T < ox + w; x++) {
             for (var y = Math.max(0, Math.floor(oy / T)); y * T < oy + h && y < n; y++) {
               var img = document.createElement("img");

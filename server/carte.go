@@ -127,7 +127,7 @@ func cadrer(trace, marques []pointCarte, largeur, hauteur float64, avecDalles bo
 			for tx := int(math.Floor(x0 / tailleDalle)); float64(tx*tailleDalle) < x0+largeur; tx++ {
 				chemin := "/" + strconv.Itoa(zoom) + "/" + strconv.Itoa(((tx%n)+n)%n) + "/" + strconv.Itoa(ty) + ".png"
 				c.Dalles = append(c.Dalles, dalleCarte{X: arrondi(float64(tx*tailleDalle) - x0), Y: arrondi(float64(ty*tailleDalle) - y0),
-					Fond: adresseOSM + chemin, Balise: adresseOSea + chemin, Chemin: chemin})
+					Fond: racineDalles + "/osm" + chemin, Balise: racineDalles + "/seamark" + chemin, Chemin: chemin})
 			}
 		}
 	}
@@ -135,7 +135,3 @@ func cadrer(trace, marques []pointCarte, largeur, hauteur float64, avecDalles bo
 }
 
 func arrondi(v float64) float64 { return math.Round(v*10) / 10 }
-
-// sourcesCarte : serveurs des dalles, permis par la politique de sécurité du
-// contenu (routes.go).
-const sourcesCarte = "https://tile.openstreetmap.org https://tiles.openseamap.org"
