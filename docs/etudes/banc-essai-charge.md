@@ -31,7 +31,17 @@ docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=https://<serveur>/nautilink/
 ```
 
 !!! warning "Limite de création des comptes"
-    Le serveur accepte au plus 5 comptes par défaut par adresse IP et par jour (429 `trop_de_comptes`). En production, un poste ne peut donc pas lancer plus de 5 parcours par jour. Une montée en charge demande soit une copie isolée du serveur sur la même machine, soit des comptes créés à l'avance (choix à faire avant la campagne).
+    Le serveur accepte au plus 5 comptes par défaut par adresse IP et par jour (429 `trop_de_comptes`). Par Internet, un poste ne peut donc pas lancer plus de 5 parcours par jour.
+
+Plusieurs navigateurs : tunnel SSH vers le conteneur du serveur (sans Caddy), et `XFF=1`, qui donne à chaque navigateur simulé sa propre adresse d'origine (`X-Forwarded-For`, lue par `adresseClient` de `server/securite.go`). k6 reste sur le poste ; la machine ne fait que servir. Relevé de la machine pendant l'essai : `docker stats` par SSH.
+
+```bash
+docker inspect -f "{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}" nautilink-nautilink-1   # sur la machine
+ssh -f -N -L 127.0.0.1:18080:<adresse du conteneur>:8080 ubuntu@<machine>                        # sur le poste
+docker run --rm -v "$PWD:/bench" -w /bench -e CIBLE=http://host.docker.internal:18080/nautilink/api -e XFF=1 -e VUS=10 -e ITERATIONS=10 grafana/k6 run nav_type1.js
+```
+
+Sans Caddy, les durées ne comptent ni le HTTPS ni le proxy ; le tunnel passe par la liaison montante du poste, qui borne l'envoi des photos.
 
 ## Scénarios
 
@@ -73,16 +83,48 @@ Production, poste en France, 1 parcours : 21 requêtes, 22 vérifications réuss
 Constats :
 
 - Les requêtes ordinaires (compte, positions, événements, fin) répondent en 20 à 100 ms, réseau compris : marge très large.
-- Le PDF est la seule étape lourde : environ 3,5 s de calcul sur l'unique cœur, qui est alors presque entièrement occupé. La machine produit au plus un PDF toutes les 3 à 4 secondes ; 10 demandes simultanées feraient attendre la dernière environ 35 s et ralentiraient les autres requêtes pendant ce temps.
+- Le PDF est l'étape la plus longue (3,5 s). L'essai à 10 navigateurs ci-dessous montre que ce n'est pas du calcul : le serveur attend surtout les dalles d'OpenStreetMap et d'OpenSeaMap du fond de carte (`server/dalles.go`, 4 téléchargements à la fois, dalles gardées 7 jours en mémoire).
+
+### 2026-12-18 — NAV_TYPE1, 10 navigateurs en parallèle, serveur 0.2.157
+
+Production, par tunnel SSH avec `XFF=1` (voir « Méthode »), 10 parcours lancés en même temps : 210 requêtes, 220 vérifications réussies, aucune erreur ; 10 comptes créés puis supprimés.
+
+| Étape | Moyenne | Médiane | p95 | Max |
+|-------|---------|---------|-----|-----|
+| Version de l'avertissement | 99 ms | 89 ms | 129 ms | 153 ms |
+| Création du compte par défaut | 91 ms | 92 ms | 114 ms | 115 ms |
+| Nom du compte | 40 ms | 37 ms | 57 ms | 58 ms |
+| Enregistrement du téléphone | 66 ms | 62 ms | 84 ms | 84 ms |
+| Liste des bateaux | 28 ms | 25 ms | 47 ms | 62 ms |
+| Association du téléphone au bateau | 53 ms | 51 ms | 59 ms | 59 ms |
+| Démarrage de la navigation | 204 ms | 198 ms | 233 ms | 239 ms |
+| Position automatique (50 envois) | 189 ms | 67 ms | 632 ms | 1,19 s |
+| Événement de photo (30 envois) | 145 ms | 88 ms | 378 ms | 716 ms |
+| Fichier de photo de 1 Mo (30 envois) | 2,52 s | 2,90 s | 3,30 s | 3,32 s |
+| Fin de la navigation | 243 ms | 251 ms | 485 ms | 645 ms |
+| **PDF de la navigation (3 photos)** | **4,55 s** | **4,80 s** | **4,90 s** | **4,95 s** |
+| Suppression du compte | 172 ms | 70 ms | 397 ms | 409 ms |
+| **Parcours complet** | **14,5 s** | 14,8 s | 14,8 s | 14,8 s |
+
+Débit : 14 requêtes par seconde, 2,1 Mo/s reçus et autant envoyés (30 Mo de photos en 15 s).
+
+Machine pendant l'essai (relevés toutes les 3 s) : serveur à 25 % d'un cœur au plus, 73 Mo de mémoire sur 256 ; PostgreSQL à 40 % au plus, 158 Mo ; charge moyenne de 0,2. La machine n'a pas été saturée.
+
+Constats :
+
+- **10 PDF demandés presque en même temps** sont tous rendus en moins de 5 s, sans que le processeur dépasse 25 % : la production du PDF attend les dalles du fond de carte, pas le calcul. Les 10 navigations étant au même endroit, les dalles déjà téléchargées servent aux suivantes ; des navigations dispersées demanderaient plus de dalles.
+- **Photos** : 2,5 s en moyenne pour 1 Mo, bornées par la liaison montante du poste d'essai (2,1 Mo/s pour 10 envois simultanés), pas par le serveur.
+- **Positions, événements, fin** : la médiane reste sous 100 ms ; les pointes (jusqu'à 1,2 s) tombent pendant l'envoi simultané des photos, qui occupe la liaison.
+- À 10 navigateurs simultanés, aucune étape n'approche d'une limite de la machine : il faut monter bien plus haut (50, 100, puis davantage) pour trouver le premier point de saturation.
 
 ## Estimation de la capacité
 
-Estimation tirée de la machine, du code et de NAV_TYPE1, à confirmer par des scénarios à plusieurs navigateurs.
+Estimation tirée de la machine, du code et de NAV_TYPE1 (1 puis 10 navigateurs), à confirmer par des essais à plus de navigateurs.
 
 - **Positions** : une toutes les 5 minutes par navigation ([D-409](../07-decisions.md#d-409)), soit environ 7 requêtes par seconde pour 2 000 navigateurs en navigation : supporté (une position coûte environ 25 ms).
 - **Météo-France** : 60 appels par minute au plus (`server/meteo.go`). Pour 2 000 navigations, le relevé toutes les 5 minutes en demanderait environ 400 : chaque navigation aurait un relevé environ toutes les 30 minutes, et le vent des positions (`server/vent_positions.go`, 200 positions par passage) prendrait un retard croissant.
 - **Noms des lieux** : Nominatim, 1 requête par seconde au plus (règle d'usage d'OpenStreetMap) ; au-delà d'environ 60 nouvelles positions par minute, les noms arrivent en retard.
-- **PDF et pages lourdes** (cartes, polaires) : premier point de saturation en cas d'usage simultané, par exemple une régate suivie en direct.
+- **PDF** : limité par le téléchargement des dalles du fond de carte (4 à la fois, règles d'usage d'OpenStreetMap) plus que par le processeur ; 10 PDF simultanés rendus en moins de 5 s. Les autres pages lourdes (cartes, polaires) restent à mesurer, par exemple une régate suivie en direct.
 - **Base** : 4 connexions ; au-delà, les requêtes attendent leur tour. Réglable par `pool_max_conns` dans `NAUTILINK_BASE`.
 
-Pistes, non décidées : passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, limiter le nombre de PDF produits en même temps, demander un quota plus élevé à Météo-France.
+Pistes, non décidées : passer la machine à 4 cœurs et 24 Go (toujours dans l'offre gratuite d'Oracle), augmenter `pool_max_conns`, demander un quota plus élevé à Météo-France.

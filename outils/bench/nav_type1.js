@@ -40,8 +40,16 @@ function uuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
+// XFF=1 : adresse d'origine propre à chaque navigateur (X-Forwarded-For),
+// seulement en appelant le conteneur du serveur directement, sans Caddy
+// (tunnel SSH) : la limite de 5 comptes par défaut par adresse IP et par jour
+// vaut alors par navigateur simulé.
 function appel(etape, methode, url, corps, params, attendus) {
-  const r = http.request(methode, url, corps, Object.assign({ tags: { etape } }, params));
+  const p = Object.assign({ tags: { etape } }, params);
+  if (__ENV.XFF) {
+    p.headers = Object.assign({}, p.headers, { 'X-Forwarded-For': `10.99.${__VU % 250}.${(__ITER % 250) + 1}` });
+  }
+  const r = http.request(methode, url, corps, p);
   etapes[etape].add(r.timings.duration);
   const ok = check(r, { [`${etape} ${attendus.join('/')}`]: (x) => attendus.includes(x.status) });
   if (!ok) {
