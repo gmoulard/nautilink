@@ -122,7 +122,7 @@ func (a *app) routeur() http.Handler {
 		mux.HandleFunc("GET /{$}", rediriger(c+"/"))
 		mux.HandleFunc("GET "+c, rediriger(c+"/"))
 	}
-	return entetes(mux)
+	return nouvelleAdmission(reglageParDefaut(), a.classeRequete).intergiciel(entetes(mux))
 }
 
 func rediriger(vers string) http.HandlerFunc {
