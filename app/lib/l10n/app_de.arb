@@ -318,6 +318,7 @@
   "providerUnavailable": "Anmeldung mit Google oder Apple: noch nicht verfügbar.",
   "loginProviderFailed": "Die Anmeldung mit {fournisseur} ist fehlgeschlagen ({raison}).",
   "loginOffline": "Anmeldung ohne Internet nicht möglich.",
+  "serverBusy": "Server stark ausgelastet, neuer Versuch in {duree}.",
   "sessionExpired": "Ihre Sitzung ist abgelaufen: Bitte melden Sie sich erneut an.",
   "errorGeneric": "Der Server konnte die Anfrage nicht bearbeiten.",
   "fieldRequired": "Pflichtfeld",

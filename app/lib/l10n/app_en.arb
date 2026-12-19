@@ -318,6 +318,7 @@
   "providerUnavailable": "Google or Apple sign-in: not available yet.",
   "loginProviderFailed": "Signing in with {fournisseur} failed ({raison}).",
   "loginOffline": "Cannot sign in without Internet.",
+  "serverBusy": "Server very busy, trying again in {duree}.",
   "sessionExpired": "Your session has expired: please sign in again.",
   "errorGeneric": "The server could not process the request.",
   "fieldRequired": "Required field",

@@ -67,7 +67,7 @@ func servir(cfg config) error {
 	go a.tachesDeFond(ctx)
 	srv := &http.Server{
 		Addr:              cfg.Adresse,
-		Handler:           a.routeur(),
+		Handler:           nouveauPortillon(cfg.Chemin).limite(a.routeur()),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {

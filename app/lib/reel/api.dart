@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -24,15 +25,38 @@ class ReponseApi {
   final Map<String, String> entetes;
 
   bool get reussie => statut >= 200 && statut < 300;
+
+  /// Serveur chargé : `503` ou `429` (étude du banc d'essai de charge, § 2).
+  bool get serveurCharge => statut == 503 || statut == 429;
+
+  /// Délai demandé par `Retry-After` (secondes), s'il y en a un.
+  Duration? get retryApres {
+    final v = int.tryParse((entetes['retry-after'] ?? '').trim());
+    return v == null || v < 0 ? null : Duration(seconds: v);
+  }
 }
 
 /// Erreur rendue par le serveur : objet `Erreur` de `docs/api/openapi.yaml`
 /// (`code` stable, `message` dans la langue de l'utilisateur).
 class ErreurApi implements Exception {
-  const ErreurApi(this.statut, this.code, this.message, {this.disponibleLe});
+  const ErreurApi(
+    this.statut,
+    this.code,
+    this.message, {
+    this.disponibleLe,
+    this.reessaiDans,
+  });
 
   factory ErreurApi.depuis(ReponseApi r) {
     final c = r.corps;
+    if (r.serveurCharge) {
+      return ErreurApi(
+        r.statut,
+        'serveur_charge',
+        '',
+        reessaiDans: r.retryApres ?? ClientApi.delaiCharge(1),
+      );
+    }
     if (c is Map) {
       return ErreurApi(
         r.statut,
@@ -56,6 +80,11 @@ class ErreurApi implements Exception {
 
   /// Pour `quota_epuise` : heure à laquelle des minutes redeviennent disponibles (RG-ECO-04).
   final DateTime? disponibleLe;
+
+  /// Pour `serveur_charge` (503, 429) : délai avant le nouvel essai.
+  final Duration? reessaiDans;
+
+  bool get serveurCharge => code == 'serveur_charge';
 
   @override
   String toString() => 'ErreurApi($statut, $code, $message)';
@@ -91,6 +120,36 @@ class ClientApi {
   final StockageSession session;
   final http.Client _client;
   final Duration delai;
+
+  /// Attentes successives après un `503` ou un `429` (valeurs proposées de
+  /// l'étude du banc d'essai, Q-137, non décidées) : 5 s, 15 s, 45 s, puis
+  /// 2 min 15 s et 5 min au plus, avec une part de hasard.
+  static const delaisCharge = [
+    Duration(seconds: 5),
+    Duration(seconds: 15),
+    Duration(seconds: 45),
+    Duration(seconds: 135),
+    Duration(minutes: 5),
+  ];
+
+  /// Délai avant le [essai]-ième nouvel essai (à partir de 1), avec +0 à 25 %
+  /// de hasard, sans dépasser 5 minutes.
+  static Duration delaiCharge(int essai, [Random? hasard]) {
+    final base = delaisCharge[min(max(essai, 1), delaisCharge.length) - 1];
+    final ms = base.inMilliseconds;
+    final plus = ((hasard ?? Random()).nextDouble() * 0.25 * ms).round();
+    return Duration(milliseconds: min(ms + plus, 300000));
+  }
+
+  /// Nombre de nouveaux essais d'une action faite à la main.
+  static const essaisCharge = 3;
+
+  /// Appelé avant d'attendre le nouvel essai d'une action faite à la main
+  /// (« Serveur très chargé, nouvel essai dans … »).
+  void Function(Duration delai)? surServeurCharge;
+
+  /// Remplace l'attente (essais).
+  Future<void> Function(Duration)? attendre;
 
   /// Appelé quand la session est perdue (renouvellement refusé : session
   /// expirée, mot de passe changé, RG-CPT-08, RG-CPT-10).
@@ -150,13 +209,26 @@ class ClientApi {
     Map<String, String>? parametres,
     bool authentifie = true,
   }) async {
-    final r = await requete(
+    var r = await requete(
       methode,
       chemin,
       json: json,
       parametres: parametres,
       authentifie: authentifie,
     );
+    // Action faite à la main : attente puis nouvel essai si le serveur est chargé.
+    for (var i = 1; r.serveurCharge && i <= essaisCharge; i++) {
+      final d = r.retryApres ?? delaiCharge(i);
+      surServeurCharge?.call(d);
+      await (attendre ?? (x) => Future<void>.delayed(x))(d);
+      r = await requete(
+        methode,
+        chemin,
+        json: json,
+        parametres: parametres,
+        authentifie: authentifie,
+      );
+    }
     if (!r.reussie) throw ErreurApi.depuis(r);
     return r.corps;
   }
