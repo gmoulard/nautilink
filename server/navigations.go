@@ -116,6 +116,10 @@ type evenementJSON struct {
 	// Vent : vent de Météo-France relevé par le serveur pour une position
 	// automatique (RG-NAV-55) ; jamais lu dans un envoi du téléphone.
 	Vent *ventJSON `json:"vent,omitempty"`
+	// AuteurID, Auteur : participant qui a écrit la ligne dans une aventure à
+	// plusieurs (RG-GRP-02) ; absents pour le navigateur ; écrits par le serveur.
+	AuteurID *string `json:"auteurId,omitempty"`
+	Auteur   *string `json:"auteur,omitempty"`
 }
 
 // empreinte : contenu envoyé par le téléphone, pour reconnaître un renvoi
@@ -314,6 +318,11 @@ func (a *app) navigationVue(ctx context.Context, utilisateur, id string) (navLig
 	if err := a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations n WHERE n.id = $2 AND "+conditionAmi+")",
 		utilisateur, id).Scan(&ok); err != nil {
 		return n, "", err
+	}
+	if !ok && n.supprimee == nil { // participant d'une aventure à plusieurs : lit comme un ami (RG-GRP-01)
+		if ok, err = a.estParticipant(ctx, utilisateur, id); err != nil {
+			return n, "", err
+		}
 	}
 	if !ok {
 		return n, "", errIntrouvable()
@@ -889,10 +898,10 @@ func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evene
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO evenements (id, navigation_id, type, heure_acquisition, numero_ordre, latitude, longitude,
 		precision_metres, heure_position, gps_disponible, texte, fichier_type, fichier_taille, fichier_duree, origine, alerte_sos_id, empreinte, position_choisie,
-		vitesse_noeuds, route_degres, etat, altitude_metres)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18, $19, $20, $21, $22)`,
+		vitesse_noeuds, route_degres, etat, altitude_metres, auteur_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, nullif($15, ''), $16, $17, $18, $19, $20, $21, $22, $23)`,
 		e.ID, navigation, e.Type, e.HeureAcquisition, e.NumeroOrdre, lat, lon, prec, hp, e.GpsDisponible, e.Texte,
-		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie, vitesse, route, e.Etat, altitude)
+		ft, taille, duree, e.Origine, e.AlerteSosID, e.empreinte(navigation), choisie, vitesse, route, e.Etat, altitude, e.AuteurID)
 	if estDoublon(err) {
 		return errEvenementDifferent()
 	}
@@ -969,7 +978,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
 	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie,
-	vitesse_noeuds, route_degres, etat, vent, altitude_metres`
+	vitesse_noeuds, route_degres, etat, vent, altitude_metres, auteur_id::text, (SELECT u.nom FROM utilisateurs u WHERE u.id = e.auteur_id)`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
@@ -980,7 +989,7 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var recu, efface, choisie bool
 	var vent []byte
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent, &altitude)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent, &altitude, &e.AuteurID, &e.Auteur)
 	if vent != nil {
 		var v ventJSON
 		if json.Unmarshal(vent, &v) == nil {
@@ -1041,9 +1050,16 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	if err := validerEvenement(&e, "position_automatique", "position_manuelle", "note", "photo", "note_vocale", "ajout", "incident", "tout_va_bien", "ne_repond_pas"); err != nil {
 		return 0, e, err
 	}
-	n, err := a.navigationDuNavigateur(ctx, utilisateur, navID)
+	e.AuteurID, e.Auteur = nil, nil // écrits par le serveur
+	n, participant, err := a.navigationEcriture(ctx, utilisateur, navID)
 	if err != nil {
 		return 0, e, err
+	}
+	if participant { // aventure à plusieurs (RG-GRP-02) : ses notes, photos et positions, avec son nom
+		if !slices.Contains([]string{"position_automatique", "position_manuelle", "note", "photo", "note_vocale"}, e.Type) || !n.enCours() {
+			return 0, e, errInterdit("interdit", "Un participant écrit des notes, des photos et ses positions pendant l'aventure.")
+		}
+		e.AuteurID = &utilisateur
 	}
 	if e.Type == "tout_va_bien" || e.Type == "ne_repond_pas" { // sorties de Fil de Route seules (API commune, A3, A11)
 		var application string
@@ -1129,12 +1145,18 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 // et ajouts, quelle que soit leur origine (RG-JRN-06, RG-JRN-11) ; jamais
 // début, fin, positions ni SOS (RG-JRN-07). Rend aussi le type.
 func (a *app) evenementModifiable(ctx context.Context, utilisateur, navID, id string) (navLigne, string, error) {
-	n, err := a.navigationModifiable(ctx, utilisateur, navID)
+	n, participant, err := a.navigationEcriture(ctx, utilisateur, navID)
+	if err == nil && !participant {
+		n, err = a.navigationModifiable(ctx, utilisateur, navID)
+	}
 	if err != nil {
 		return n, "", err
 	}
 	if !estUUID(id) {
 		return n, "", errIntrouvable()
+	}
+	if err := a.ligneModifiable(ctx, utilisateur, navID, id); err != nil { // RG-GRP-02
+		return n, "", err
 	}
 	var typ string
 	if err := a.b.pool.QueryRow(ctx, "SELECT type FROM evenements WHERE id = $1 AND navigation_id = $2 AND supprime_le IS NULL",
@@ -1314,7 +1336,10 @@ func (a *app) deposerFichier(ctx context.Context, utilisateur, id, typeMedia str
 		id).Scan(&navID, &attendu); err != nil {
 		return err
 	}
-	if _, err := a.navigationDuNavigateur(ctx, utilisateur, navID); err != nil {
+	if _, _, err := a.navigationEcriture(ctx, utilisateur, navID); err != nil {
+		return err
+	}
+	if err := a.ligneModifiable(ctx, utilisateur, navID, id); err != nil { // RG-GRP-02
 		return err
 	}
 	if attendu == nil || !strings.HasPrefix(typeMedia, *attendu) {
@@ -1469,6 +1494,7 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 	}
 	mux.HandleFunc("PUT "+v+"/navigations/{navigationId}", a.api(true, unitaire("demarrage", false)))
 	mux.HandleFunc("PUT "+v+"/navigations/{navigationId}/fin", a.api(true, unitaire("fin", true)))
+	a.routesParticipants(mux, v)
 	mux.HandleFunc("PUT "+v+"/navigations/{navigationId}/rejoindre", a.api(true, unitaire("rejoindre", false)))
 	mux.HandleFunc("PUT "+v+"/navigations/{navigationId}/evenements/{evenementId}", a.api(true, unitaire("evenement", true)))
 

@@ -897,6 +897,17 @@ var migrations = []string{
 	// celle du téléphone qui ne reçoit pas de réponse à « Tout va bien ? »
 	// (et non un retard de positions).
 	`ALTER TABLE navigations ADD COLUMN retard_sans_reponse boolean NOT NULL DEFAULT false;`,
+	// 73 — Roadlink, RG-GRP-01 à RG-GRP-03 : participants de comptes différents
+	// et auteur de chaque ligne (null : le navigateur). Les lignes d'un compte
+	// supprimé sont retirées avec lui.
+	`CREATE TABLE navigation_participants (
+		navigation_id uuid NOT NULL REFERENCES navigations ON DELETE CASCADE,
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		ajoute_le timestamptz NOT NULL DEFAULT now(),
+		PRIMARY KEY (navigation_id, utilisateur_id)
+	);
+	CREATE INDEX navigation_participants_utilisateur ON navigation_participants (utilisateur_id);
+	ALTER TABLE evenements ADD COLUMN auteur_id uuid REFERENCES utilisateurs ON DELETE CASCADE;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
