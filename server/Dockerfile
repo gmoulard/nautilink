@@ -1,6 +1,6 @@
 # Serveur NautiLink : image arm64 (Raspberry Pi) et amd64, construite par
 # .github/workflows/webSite.yml et publiée sur ghcr.io/gmoulard/nautilink-serveur.
-FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS construction
+FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS construction
 # VERSION (server/VERSION), BUILD (numéro d'exécution du workflow) et COMMIT
 # (SHA complet) : affichés dans les pieds de page et la supervision (D-128).
 ARG TARGETOS TARGETARCH VERSION=dev BUILD=local COMMIT= EXECUTION=
