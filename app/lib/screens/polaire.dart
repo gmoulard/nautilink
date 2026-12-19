@@ -60,14 +60,17 @@ class CourbePolaire {
   });
   final double force;
 
-  /// 18 cases de 10°, de 0 à 180° ; nulle : pas assez de points.
+  /// Cases de 5° (36, D-462), de 0 à 180° ; le serveur d'avant en donnait 18
+  /// de 10° : la largeur d'une case est 180 / nombre de cases ; nulle : pas
+  /// assez de points.
   final List<double?> tribord;
   final List<double?> babord;
 
   static List<double?> _cases(Object? l) {
-    final r = List<double?>.filled(18, null);
+    final n = l is List ? max(18, l.length) : 18;
+    final r = List<double?>.filled(n, null);
     if (l is List) {
-      for (var i = 0; i < l.length && i < 18; i++) {
+      for (var i = 0; i < l.length; i++) {
         final v = l[i];
         if (v is num) r[i] = v.toDouble();
       }
@@ -312,6 +315,8 @@ class _PolaireVitessesState extends State<PolaireVitesses> {
             const SizedBox(height: 6),
             Text(l.polarNote(p.points), style: petit),
           ],
+          if (p != null && !erreur && p.maximum > 0)
+            TableauOptimal(polaire: p),
           ?widget.suite,
         ],
       ),
@@ -584,7 +589,7 @@ class PeintrePolaire extends CustomPainter {
       for (final tri in [true, false]) {
         final vals = tri ? c.tribord : c.babord;
         for (final m in morceaux(vals)) {
-          final pts = [for (final k in m) xy(k * 10.0 + 5, vals[k]!, tri)];
+          final pts = [for (final k in m) xy((k + 0.5) * 180 / vals.length, vals[k]!, tri)];
           canvas.drawPath(cheminLisse(pts), ligne);
           for (final q in pts) {
             canvas.drawCircle(q, 3, point);
@@ -676,4 +681,176 @@ Path cheminLisse(List<Offset> pts) {
     p.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
   }
   return p;
+}
+
+
+/// Valeurs optimales d'une courbe de force, d'un côté (RG-NAV-74, D-462) :
+/// meilleur angle de remontée (VMG = V × cos a) et de descente
+/// (V × cos (180° − a)), avec leur vitesse en nœuds.
+typedef Optimum = ({double angle, double vitesse});
+
+({Optimum? remontee, Optimum? descente}) optimaux(
+  CourbePolaire c,
+  bool tribord,
+  bool pourcentage,
+) {
+  final v = tribord ? c.tribord : c.babord;
+  final n = v.length;
+  Optimum? haut, bas;
+  var mh = 0.0, mb = 0.0;
+  for (var i = 0; i < n; i++) {
+    final x = v[i];
+    if (x == null) continue;
+    // Une valeur n'est donnée que si une case voisine a des points.
+    final voisine =
+        (i > 0 && v[i - 1] != null) || (i + 1 < n && v[i + 1] != null);
+    if (!voisine) continue;
+    final angle = (i + 0.5) * 180 / n;
+    final nds = pourcentage ? x * c.force / 100 : x;
+    final r = angle * pi / 180;
+    final vmg = nds * cos(r);
+    if (vmg > mh) {
+      mh = vmg;
+      haut = (angle: angle, vitesse: nds);
+    }
+    if (-vmg > mb) {
+      mb = -vmg;
+      bas = (angle: angle, vitesse: nds);
+    }
+  }
+  return (remontee: haut, descente: bas);
+}
+
+String _un(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
+
+String _angleTxt(double a) =>
+    a == a.roundToDouble() ? '${a.toInt()}°' : '${_un(a)}°';
+
+/// Tableau des valeurs optimales sous le dessin de la polaire : par force
+/// et par côté, meilleur angle de remontée et de descente, puis la vitesse
+/// optimale de chaque case de 5° (RG-NAV-74).
+class TableauOptimal extends StatelessWidget {
+  const TableauOptimal({super.key, required this.polaire});
+  final DonneesPolaire polaire;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final petit = Theme.of(context).textTheme.bodySmall;
+    String cellule(Optimum? o) =>
+        o == null ? '–' : '${_angleTxt(o.angle)} · ${_un(o.vitesse)} ${l.polarKnotsShort}';
+    final lignes = <TableRow>[
+      TableRow(
+        children: [
+          for (final t in ['', '', l.polarUpwind, l.polarDownwind])
+            Padding(
+              padding: const EdgeInsets.all(2),
+              child: Text(t, style: petit?.copyWith(fontWeight: FontWeight.bold)),
+            ),
+        ],
+      ),
+      for (final c in polaire.courbes)
+        for (final tri in [true, false])
+          () {
+            final o = optimaux(c, tri, polaire.pourcentage);
+            return TableRow(
+              children: [
+                for (final t in [
+                  tri ? '${_nombre(c.force)} ${l.polarKnotsShort}' : '',
+                  tri ? l.polarStarboard : l.polarPort,
+                  cellule(o.remontee),
+                  cellule(o.descente),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Text(t, style: petit),
+                  ),
+              ],
+            );
+          }(),
+    ];
+    final n = polaire.courbes.fold<int>(
+      0,
+      (m, c) => max(m, max(c.tribord.length, c.babord.length)),
+    );
+    final cases = [
+      for (var i = 0; i < n; i++)
+        if (polaire.courbes.any(
+          (c) =>
+              (i < c.tribord.length && c.tribord[i] != null) ||
+              (i < c.babord.length && c.babord[i] != null),
+        ))
+          i,
+    ];
+    String val(List<double?> v, int i) =>
+        i < v.length && v[i] != null ? _un(v[i]!) : '–';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.polarOptimalTitle,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          Table(
+            key: const Key('polaire-optimaux'),
+            defaultColumnWidth: const IntrinsicColumnWidth(),
+            children: lignes,
+          ),
+          ExpansionTile(
+            key: const Key('polaire-vitesses-angle'),
+            tilePadding: EdgeInsets.zero,
+            title: Text(l.polarSpeedByAngle, style: petit),
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  children: [
+                    TableRow(
+                      children: [
+                        const SizedBox.shrink(),
+                        for (final c in polaire.courbes)
+                          Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Text(
+                              '${_nombre(c.force)} ${l.polarKnotsShort}',
+                              style: petit?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    for (final i in cases)
+                      TableRow(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Text(
+                              _angleTxt((i + 0.5) * 180 / n),
+                              style: petit,
+                            ),
+                          ),
+                          for (final c in polaire.courbes)
+                            Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: Text(
+                                '${val(c.tribord, i)} / ${val(c.babord, i)}',
+                                style: petit,
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

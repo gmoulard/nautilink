@@ -3892,6 +3892,36 @@ abstract class AppLocalizations {
   /// **'Polaire en direct'**
   String get livePolar;
 
+  /// No description provided for @polarOptimalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeurs optimales'**
+  String get polarOptimalTitle;
+
+  /// No description provided for @polarUpwind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remontée'**
+  String get polarUpwind;
+
+  /// No description provided for @polarDownwind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Descente'**
+  String get polarDownwind;
+
+  /// No description provided for @polarSpeedByAngle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vitesse par angle (cases de 5°)'**
+  String get polarSpeedByAngle;
+
+  /// No description provided for @polarBoatPercent.
+  ///
+  /// In fr, this message translates to:
+  /// **'{pct} % de la polaire du bateau'**
+  String polarBoatPercent(String pct);
+
   /// No description provided for @polarInfo.
   ///
   /// In fr, this message translates to:

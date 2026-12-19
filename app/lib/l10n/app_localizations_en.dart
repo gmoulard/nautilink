@@ -2236,6 +2236,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get livePolar => 'Live polar';
 
   @override
+  String get polarOptimalTitle => 'Optimal values';
+
+  @override
+  String get polarUpwind => 'Upwind';
+
+  @override
+  String get polarDownwind => 'Downwind';
+
+  @override
+  String get polarSpeedByAngle => 'Speed by angle (5° bins)';
+
+  @override
+  String polarBoatPercent(String pct) {
+    return '$pct% of the boat\'s polar';
+  }
+
+  @override
   String get polarInfo => 'Info';
 
   @override

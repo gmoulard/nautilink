@@ -126,6 +126,19 @@ void main() {
     });
   });
 
+  test('valeurs optimales : VMG au près et au portant (D-462)', () {
+    final v = List<double?>.filled(36, null);
+    v[8] = 5.0; // 40-45°
+    v[9] = 5.5; // 45-50°
+    v[30] = 6.0; // 150-155°
+    v[31] = 6.2; // 155-160°
+    final c = CourbePolaire(force: 12, tribord: v, babord: List.filled(36, null));
+    final o = optimaux(c, true, false);
+    expect(o.remontee!.angle, 42.5);
+    expect(o.descente!.angle, 157.5);
+    expect(optimaux(c, false, false).remontee, isNull);
+  });
+
   group('écran', () {
     late FauxServeurNautiLink serveur;
     late DepotReel depot;

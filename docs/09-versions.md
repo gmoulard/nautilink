@@ -53,6 +53,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
 | 2026-12-19 | 0.2.184 | 0.2.61 | 0.6.68 | 0.0.45 | L'Application web attend et réessaie quand le serveur est chargé ([D-461](07-decisions.md#d-461)) ; application mobile 0.6.68 : attend et réessaie quand le serveur est chargé ([D-460](07-decisions.md#d-460)) |
+| 2026-12-19 | 0.2.184 | 0.2.61 | 0.6.69 | 0.0.45 | Application mobile 0.6.69 : Tableau des valeurs optimales sous les polaires et % de la polaire du bateau dans « Polaire en direct », cases de 5° ([D-462](07-decisions.md#d-462)) |
 | 2026-12-19 | 0.2.183 | 0.2.61 | 0.6.67 | 0.0.45 | Mémoire et connexions du serveur HTTP bornées : `GOMEMLIMIT`, délais, 1 000 connexions au plus ([D-458](07-decisions.md#d-458)) |
 | 2026-12-19 | 0.2.182 | 0.2.61 | 0.6.67 | 0.0.45 | PDF des navigations bornés : 2 à la fois, au-delà `503` avec `Retry-After`, PDF d'une navigation terminée gardé ([D-457](07-decisions.md#d-457)) |
 | 2026-12-19 | 0.2.181 | 0.2.61 | 0.6.67 | 0.0.45 | Base à 10 connexions, 503 avec Retry-After après 5 s d'attente d'une connexion, tâches de fond différables sautées quand la file est chargée ([D-456](07-decisions.md#d-456)) |
