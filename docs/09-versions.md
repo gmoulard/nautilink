@@ -58,6 +58,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | 2026-12-19 | 0.2.177 | 0.2.59 | 0.6.66 | 0.0.45 | Sorties de Roadlink : délai sans position choisi au départ et veille coupée (`delaiSansPointMinutes`, `veille` au démarrage) ; alerte sans position et SOS d'une sortie avec des mots de la terre, sans météo ; navigations NautiLink inchangées |
 | 2026-12-19 | 0.2.176 | 0.2.58 | 0.6.66 | 0.0.45 | Navigation terminée sans section polaire quand il n'y a pas assez de points ([D-452](07-decisions.md#d-452)) |
 | 2026-12-19 | 0.2.175 | 0.2.58 | 0.6.65 | 0.0.45 | « Polaire en direct » : allures du bateau même sans point, meilleurs angles de remontée et de descente, bouton « Info » ([D-451](07-decisions.md#d-451)) ; champ `allures` de GET …/polaire/points |
+| 2026-12-19 | 0.2.180 | 0.2.60 | 0.6.68 | 0.0.45 | File d'attente à l'entrée du serveur : 32 requêtes en même temps, 500 en attente 20 s au plus, puis `503` avec `Retry-After` ([D-455](07-decisions.md#d-455)) |
 | 2026-12-18 | 0.2.174 | 0.2.57 | 0.6.64 | 0.0.45 | Champs `hauteurVaguesMetres` et `etatMer` du vent décrits dans l'API (TODO-6.107, [D-449](07-decisions.md#d-449)) |
 | 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.64 | 0.0.45 | Secours direct de l'application mobile quand le relais de dalles refuse ([D-450](07-decisions.md#d-450)) |
 | 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.63 | 0.0.45 | État de la mer et son modèle sous le dernier vent reçu ([D-449](07-decisions.md#d-449)) |
