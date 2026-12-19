@@ -118,5 +118,8 @@ func (a *app) ecrireMeteo(ctx context.Context, navID string, v ventJSON, now tim
 	nb, _ := json.Marshal(v)
 	_, err = a.b.pool.Exec(ctx, `INSERT INTO evenements (id, navigation_id, type, heure_acquisition, origine, empreinte, vent, vent_cherche_le)
 		VALUES (gen_random_uuid(), $1, 'meteo', $2, 'serveur', '\x'::bytea, $3, $2)`, navID, now, nb)
+	if navigationSupprimee(err) {
+		return nil
+	}
 	return err
 }

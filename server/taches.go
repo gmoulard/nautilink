@@ -45,7 +45,12 @@ func (a *app) tachesDeFond(ctx context.Context) {
 		if !a.b.prete() {
 			continue
 		}
-		for _, t := range a.tachesMinute() {
+		taches := a.tachesMinute()
+		if a.fileChargee() {
+			log.Printf("tâches de fond : file d'entrée chargée, tâches différables sautées (D-456)")
+			taches = a.tachesUrgentes()
+		}
+		for _, t := range taches {
 			if err := t(ctx); err != nil {
 				log.Printf("tâche de fond : %v", err)
 			}
@@ -56,6 +61,14 @@ func (a *app) tachesDeFond(ctx context.Context) {
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
 	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.meteoDuJournal, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto, a.recompterTrous, a.purgerDalles}
+}
+
+// tachesUrgentes : ce qui reste joué quand la file d'entrée est chargée
+// (D-456) : e-mails et SMS de sécurité, alertes de retard, hits, place
+// disque. Les autres (météo, purges, comptages) reprennent à la minute
+// suivante où la file n'est plus chargée.
+func (a *app) tachesUrgentes() []func(context.Context) error {
+	return []func(context.Context) error{a.relancerEmailsSos, a.alertesDeRetard, a.smsDuServeur, a.effacerMedias, a.enregistrerHits}
 }
 
 // purgerDalles : dalles du fond de carte inutilisées depuis 30 jours

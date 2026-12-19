@@ -80,7 +80,7 @@ func nouvelEssai(t *testing.T) *essai {
 	if err := migrer(t.Context(), pool); err != nil {
 		t.Fatal(err)
 	}
-	b := &base{pool: pool}
+	b := &base{pool: nouveauBassin(pool)}
 	b.pret.Store(true)
 	a := nouvelleApp(config{Chemin: "/nautilink", AdressePublique: "https://exemple.org/nautilink"}, b)
 	c := &courrierEssai{}

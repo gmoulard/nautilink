@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.60
+  version: 0.2.61
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2263,6 +2263,15 @@ components:
       schema: {type: string}
 
   responses:
+    ServeurCharge:
+      description: 'Serveur très chargé (D-454) : la requête a attendu dans la file d''entrée sans être traitée, ou la file est pleine. À rejouer après le délai de `Retry-After` (secondes), puis avec une attente croissante ; sur toute route, sans effet sur les données.'
+      headers:
+        Retry-After:
+          description: 'Secondes à attendre avant de rejouer.'
+          schema: {type: integer}
+      content:
+        text/plain:
+          schema: {type: string}
     NonAuthentifie:
       description: 'Session absente ou expirée.'
       content:
