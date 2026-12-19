@@ -158,7 +158,7 @@ func TestAlluresPolaireDirecte(t *testing.T) {
 	if al == nil || al.Force != 12 {
 		t.Fatalf("allures : %+v", al)
 	}
-	if al.Remontee != 45 || al.Descente != 135 {
+	if al.Remontee != 47.5 || al.Descente != 137.5 {
 		t.Fatalf("remontée %v, descente %v", al.Remontee, al.Descente)
 	}
 	svg := svgPolaireDirecte(nil, t0, optionsPolaire{}, textesPolaireDe("fr"), time.UTC, al)
@@ -170,12 +170,12 @@ func TestAlluresPolaireDirecte(t *testing.T) {
 	}
 	// Destination (D-453) : vent du nord, destination au sud : vent arrière.
 	al.versDestination(0, 180)
-	if al.DescenteTribord != 135 || al.DescenteBabord != 135 {
+	if al.DescenteTribord != 137.5 || al.DescenteBabord != 137.5 {
 		t.Fatalf("destination au sud : %+v", al)
 	}
 	// Destination à l'est : bâbord amures seulement, au travers.
 	al.versDestination(0, 90)
-	if al.DescenteTribord != 0 || al.DescenteBabord != 85 || al.descente(true) != 0 || al.json().DescenteBabordDegres != 85 {
+	if al.DescenteTribord != 0 || al.DescenteBabord != 87.5 || al.descente(true) != 0 || al.json().DescenteBabordDegres != 87.5 {
 		t.Fatalf("destination à l'est : %+v", al)
 	}
 	if calculerAllures(nil, 10) != nil {

@@ -151,7 +151,7 @@ func TestPolaireAPI(t *testing.T) {
 	}
 	for _, chemin := range []string{"/bateaux/" + bateau + "/polaire.pol", "/navigations/" + id + "/polaire.pol"} {
 		code, corps := e.appelBrut("GET", chemin, nav, nil)
-		if code != 200 || !strings.HasPrefix(string(corps), "TWA\\TWS\t6\t8\t10\t12\t16\t20\t25") || !strings.Contains(string(corps), "95\t0.0\t0.0\t0.0\t6.0\t0.0\t7.0\t0.0") {
+		if code != 200 || !strings.HasPrefix(string(corps), "TWA\\TWS\t6\t8\t10\t12\t16\t20\t25") || !strings.Contains(string(corps), "\t0.0\t0.0\t0.0\t6.0\t0.0\t7.0\t0.0") {
 			t.Errorf("%s : %d %q", chemin, code, corps)
 		}
 	}

@@ -44,23 +44,23 @@ func TestForcePolaire(t *testing.T) {
 
 func TestCalculerPolaireCentileEtMinimum(t *testing.T) {
 	var pts []pointPolaire
-	// Case 40-50°, tribord, 12 nœuds : dix points de 1 à 10 nœuds.
+	// Case 45-50°, tribord, 12 nœuds : dix points de 1 à 10 nœuds.
 	for v := 1.0; v <= 10; v++ {
 		pts = append(pts, pointPolaire{Angle: 45, Tribord: true, Vent: 12, Vitesse: v})
 	}
-	// Case 90-100°, bâbord : deux points, la case est dessinée dès 1 point (D-393).
+	// Case 95-100°, bâbord : deux points, la case est dessinée dès 1 point (D-393).
 	pts = append(pts, pointPolaire{Angle: 95, Vent: 12, Vitesse: 6}, pointPolaire{Angle: 95, Vent: 12, Vitesse: 6})
 	p := calculerPolaire(pts, optionsPolaire{})
 	if len(p.Courbes) != 1 || p.Courbes[0].Force != 12 || p.Points != 12 {
 		t.Fatalf("polaire = %+v", p)
 	}
-	if v := p.Courbes[0].Tribord[4]; math.Abs(v-9.1) > 1e-9 {
+	if v := p.Courbes[0].Tribord[9]; math.Abs(v-9.1) > 1e-9 {
 		t.Errorf("90e centile = %g, attendu 9,1", v)
 	}
-	if v := p.Courbes[0].Babord[9]; v != 6 {
+	if v := p.Courbes[0].Babord[19]; v != 6 {
 		t.Errorf("case de 2 points = %g, attendu 6", v)
 	}
-	if v := p.Courbes[0].Tribord[9]; !math.IsNaN(v) {
+	if v := p.Courbes[0].Tribord[19]; !math.IsNaN(v) {
 		t.Errorf("tribord 90° = %g, attendu vide (côtés séparés)", v)
 	}
 }
@@ -101,8 +101,8 @@ func TestTextePolaireRoutage(t *testing.T) {
 	if lignes[0] != "TWA\\TWS\t6\t8\t10\t12\t16\t20\t25" || len(lignes) != 2+nombreCases {
 		t.Fatalf("en-tête ou lignes : %q", txt)
 	}
-	if lignes[11] != "95\t0.0\t0.0\t0.0\t6.2\t0.0\t0.0\t0.0" {
-		t.Errorf("ligne 95° = %q (deux côtés réunis attendus)", lignes[11])
+	if lignes[20] != "92.5\t0.0\t0.0\t0.0\t6.2\t0.0\t0.0\t0.0" {
+		t.Errorf("ligne 95° = %q (deux côtés réunis attendus)", lignes[20])
 	}
 }
 
@@ -182,5 +182,40 @@ func TestPolairePDF(t *testing.T) {
 	}
 	if l := lisser([][2]float64{{0, 0}, {10, 0}, {20, 10}}); len(l) != 17 || l[16] != [2]float64{20, 10} {
 		t.Errorf("lisser : %d %v", len(l), l[len(l)-1])
+	}
+}
+
+func TestOptimalesPolaire(t *testing.T) {
+	var pts []pointPolaire
+	// Tribord, 12 nœuds : cases de 5° autour de 45° (près) et 140° (portant),
+	// plus une case isolée à 60° sans voisine (aucune valeur, D-462).
+	for _, a := range []float64{42, 47, 52} {
+		pts = append(pts, pointPolaire{Angle: a, Tribord: true, Vent: 12, Vitesse: 5})
+	}
+	pts = append(pts, pointPolaire{Angle: 47, Tribord: true, Vent: 12, Vitesse: 6})
+	for _, a := range []float64{137, 142} {
+		pts = append(pts, pointPolaire{Angle: a, Tribord: true, Vent: 12, Vitesse: 7})
+	}
+	pts = append(pts, pointPolaire{Angle: 62, Tribord: true, Vent: 12, Vitesse: 9})
+	pts = append(pts, pointPolaire{Angle: 100, Vent: 12, Vitesse: 4}) // bâbord, case seule
+	p := calculerPolaire(pts, optionsPolaire{})
+	o := p.Courbes[0].optimales()
+	if o.Tribord.Remontee == nil || o.Tribord.Remontee.AngleDegres != 47.5 {
+		t.Fatalf("remontée tribord : %+v", o.Tribord.Remontee)
+	}
+	if v := o.Tribord.Remontee; math.Abs(v.VMG-5.9*math.Cos(47.5*math.Pi/180)) > 0.01 || v.Vitesse != 5.9 {
+		t.Errorf("valeurs de la remontée : %+v", v)
+	}
+	if o.Tribord.Descente == nil || o.Tribord.Descente.AngleDegres != 142.5 {
+		t.Errorf("descente tribord : %+v", o.Tribord.Descente)
+	}
+	if o.Babord.Remontee != nil || o.Babord.Descente != nil {
+		t.Errorf("case isolée : pas de valeur attendue, %+v", o.Babord)
+	}
+	if r := reponsePolaire(pts, optionsPolaire{}); r.LargeurCaseDegres != 5 || len(r.Courbes[0].Tribord) != 36 || r.Courbes[0].Optimales.Tribord.Remontee == nil {
+		t.Errorf("réponse API : %+v", r)
+	}
+	if txt := textePolaireRoutage(pts); !strings.Contains(txt, "# 12 nds remontee 47.5 deg") {
+		t.Errorf("export sans valeurs optimales : %q", txt)
 	}
 }

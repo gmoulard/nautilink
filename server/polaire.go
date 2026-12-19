@@ -47,13 +47,13 @@ func angleVentReel(directionVent, route float64) (angle float64, tribord bool) {
 var forcesClassiques = []float64{6, 8, 10, 12, 16, 20, 25}
 
 const (
-	largeurCase      = 10 // degrés
-	nombreCases      = 18 // de 0 à 180°
+	largeurCase      = 5  // degrés (D-462, qui remplace les cases de 10°)
+	nombreCases      = 36 // de 0 à 180°
 	pointsMinParCase = 1
 	centilePolaire   = 0.9
 )
 
-// courbePolaire : valeur de chaque case de 10° pour une force de vent ;
+// courbePolaire : valeur de chaque case de 5° pour une force de vent ;
 // NaN quand la case a aucun point (D-393).
 type courbePolaire struct {
 	Force   float64
@@ -223,7 +223,7 @@ func textePolaireRoutage(points []pointPolaire) string {
 	}
 	b.WriteString("\r\n")
 	for c := 0; c < nombreCases; c++ {
-		b.WriteString(strconv.Itoa(c*largeurCase + largeurCase/2))
+		b.WriteString(strconv.FormatFloat(float64(c*largeurCase)+largeurCase/2.0, 'f', -1, 64))
 		for _, f := range forcesClassiques {
 			v := 0.0
 			if cb, ok := parForce[f]; ok && !math.IsNaN(cb.Tribord[c]) {
@@ -233,6 +233,7 @@ func textePolaireRoutage(points []pointPolaire) string {
 		}
 		b.WriteString("\r\n")
 	}
+	b.WriteString(texteOptimales(p))
 	return b.String()
 }
 

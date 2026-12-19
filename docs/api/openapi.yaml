@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.61
+  version: 0.2.62
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2588,10 +2588,10 @@ components:
         enCours: {type: boolean}
         allures:
           type: [object, 'null']
-          description: 'Allures du bateau d''après sa polaire (RG-NAV-71, D-451), pour la force la plus proche du vent du dernier point ; nulle sans polaire du bateau. Ajouté par l''API 0.2.58.'
+          description: 'Allures du bateau d''après sa polaire (RG-NAV-71, D-451), pour la force la plus proche du vent du dernier point ; nulle sans polaire du bateau. Ajouté par l''API 0.2.58 ; 36 cases de 5° depuis l''API 0.2.62.'
           properties:
             forceNoeuds: {type: number, description: 'Force de la courbe retenue.'}
-            vitessesNoeuds: {type: array, items: {type: [number, 'null']}, description: 'Vitesse optimale par case de 10° (0 à 180°), le côté le plus rapide ; nulle sans valeur.'}
+            vitessesNoeuds: {type: array, items: {type: [number, 'null']}, description: 'Vitesse optimale par case de 5° (36 cases, 0 à 180°, D-462), le côté le plus rapide ; nulle sans valeur.'}
             remonteeDegres: {type: number, description: 'Angle du meilleur VMG au près ; 0 inconnu.'}
             descenteDegres: {type: number, description: 'Angle du meilleur VMG au portant (vers le vent arrière) ; 0 inconnu.'}
             descenteTribordDegres: {type: number, description: 'Destination connue (D-453) : angle du vent réel du meilleur VMG vers la destination, tribord amures ; absent ou 0 inconnu.'}
@@ -2611,12 +2611,13 @@ components:
               voilure: {type: string, description: 'Voiles envoyées, séparées par « , » ; vide si inconnues.'}
     Polaire:
       type: object
-      description: 'Polaire des vitesses (RG-NAV-52, D-372) : par force de vent, la vitesse du bateau (90e centile, 3 points au moins) par tranche de 10° d''angle du vent réel, de 0 à 180°, de chaque côté.'
+      description: 'Polaire des vitesses (RG-NAV-52, D-372) : par force de vent, la vitesse du bateau (90e centile, dès 1 point) par case de 5° d''angle du vent réel, de 0 à 180°, de chaque côté (D-462) ; valeurs optimales par force et par côté (RG-NAV-74). Cases de 5° et `optimales` ajoutés par l''API 0.2.62.'
       properties:
         unite: {type: string, enum: [noeuds, pourcentage], description: '`pourcentage` : vitesse du bateau en % de la vitesse du vent réel.'}
         forces: {type: string, enum: [classiques, navigation], description: '`classiques` : 6, 8, 10, 12, 16, 20, 25 nœuds ; `navigation` : forces rencontrées, arrondies au nœud pair, 8 au plus.'}
         voilure: {type: string, description: 'Voilure choisie, vide pour toutes.'}
         voilures: {type: array, items: {type: string}, description: 'Voilures rencontrées, pour le choix.'}
+        largeurCaseDegres: {type: integer, description: 'Largeur d''une case : 5 (10 avant l''API 0.2.62).'}
         points: {type: integer, description: 'Points retenus.'}
         courbes:
           type: array
@@ -2625,8 +2626,27 @@ components:
             properties:
               forceNoeuds: {type: number}
               points: {type: integer}
-              tribord: {type: array, minItems: 18, maxItems: 18, items: {type: [number, 'null']}, description: 'Tranches 0-10°, 10-20° ... 170-180° ; nulle sans assez de points.'}
-              babord: {type: array, minItems: 18, maxItems: 18, items: {type: [number, 'null']}}
+              tribord: {type: array, minItems: 36, maxItems: 36, items: {type: [number, 'null']}, description: 'Cases 0-5°, 5-10° ... 175-180° ; nulle sans point.'}
+              babord: {type: array, minItems: 36, maxItems: 36, items: {type: [number, 'null']}}
+              optimales:
+                type: object
+                description: 'RG-NAV-74, D-462 : par côté, meilleur angle de remontée (max de V × cos de l''angle, angle < 90°) et de descente (max de −V × cos, angle > 90°), au milieu de la case. Valeurs dans l''unité de la polaire (nœuds ou %). `null` sans valeur : une case sans case voisine qui a des points n''est jamais retenue. La vitesse optimale de chaque case est la valeur de `tribord` / `babord`.'
+                properties:
+                  tribord: {$ref: '#/components/schemas/OptimalesCote'}
+                  babord: {$ref: '#/components/schemas/OptimalesCote'}
+
+    OptimalesCote:
+      type: object
+      properties:
+        remontee: {$ref: '#/components/schemas/Optimum'}
+        descente: {$ref: '#/components/schemas/Optimum'}
+
+    Optimum:
+      type: [object, 'null']
+      properties:
+        angleDegres: {type: number, description: 'Milieu de la case, par exemple 47,5.'}
+        vitesse: {type: number, description: 'Valeur de la case à cet angle.'}
+        vmg: {type: number, description: 'Vitesse de progression vers le vent (remontée) ou vers le vent arrière (descente), toujours positive.'}
 
     Parametres:
       type: object

@@ -20,19 +20,23 @@ func optionsDe(r *http.Request) optionsPolaire {
 
 // polaireJSON : réponse de GET …/polaire ; null : case vide.
 type polaireJSON struct {
-	Unite    string             `json:"unite"`  // « noeuds » ou « pourcentage »
-	Forces   string             `json:"forces"` // « classiques » ou « navigation »
-	Voilure  string             `json:"voilure"`
-	Voilures []string           `json:"voilures"` // voilures utilisées, pour le choix
-	Points   int                `json:"points"`
-	Courbes  []courbePolaireAPI `json:"courbes"`
+	Unite             string             `json:"unite"`  // « noeuds » ou « pourcentage »
+	Forces            string             `json:"forces"` // « classiques » ou « navigation »
+	Voilure           string             `json:"voilure"`
+	Voilures          []string           `json:"voilures"`          // voilures utilisées, pour le choix
+	LargeurCaseDegres int                `json:"largeurCaseDegres"` // 5
+	Points            int                `json:"points"`
+	Courbes           []courbePolaireAPI `json:"courbes"`
 }
 
 type courbePolaireAPI struct {
 	ForceNoeuds float64    `json:"forceNoeuds"`
 	Points      int        `json:"points"`
-	Tribord     []*float64 `json:"tribord"` // 18 cases de 10°, de 0 à 180°
+	Tribord     []*float64 `json:"tribord"` // 36 cases de 5°, de 0 à 180°
 	Babord      []*float64 `json:"babord"`
+	// Valeurs optimales de la case la plus rapide à la remontée et à la
+	// descente, par côté (RG-NAV-74, D-462).
+	Optimales optimalesAPI `json:"optimales"`
 }
 
 func casesAPI(v [nombreCases]float64) []*float64 {
@@ -48,7 +52,7 @@ func casesAPI(v [nombreCases]float64) []*float64 {
 
 func reponsePolaire(pts []pointPolaire, o optionsPolaire) polaireJSON {
 	p := calculerPolaire(pts, o)
-	r := polaireJSON{Unite: "noeuds", Forces: "classiques", Voilure: o.Voilure, Voilures: voiluresUtilisees(pts), Points: p.Points, Courbes: []courbePolaireAPI{}}
+	r := polaireJSON{Unite: "noeuds", Forces: "classiques", Voilure: o.Voilure, Voilures: voiluresUtilisees(pts), LargeurCaseDegres: largeurCase, Points: p.Points, Courbes: []courbePolaireAPI{}}
 	if o.Pourcentage {
 		r.Unite = "pourcentage"
 	}
@@ -59,7 +63,7 @@ func reponsePolaire(pts []pointPolaire, o optionsPolaire) polaireJSON {
 		r.Voilures = []string{}
 	}
 	for _, c := range p.Courbes {
-		r.Courbes = append(r.Courbes, courbePolaireAPI{ForceNoeuds: c.Force, Points: c.Points, Tribord: casesAPI(c.Tribord), Babord: casesAPI(c.Babord)})
+		r.Courbes = append(r.Courbes, courbePolaireAPI{ForceNoeuds: c.Force, Points: c.Points, Tribord: casesAPI(c.Tribord), Babord: casesAPI(c.Babord), Optimales: c.optimales()})
 	}
 	return r
 }
