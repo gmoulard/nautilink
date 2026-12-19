@@ -24,8 +24,20 @@ import (
 // avant d'ouvrir l'abonnement ; un paiement non confirmé n'ouvre rien.
 // Sans identifiants, l'achat est refusé avec le code achat_non_configure.
 
+// reglagesAchat : produit payant, paquet Android et identifiant iPhone d'une
+// application (A8 de l'API commune, RG-ECO-02 de Roadlink). Le même compte
+// reçoit l'abonnement, quelle que soit l'application qui l'a vendu.
+type reglagesAchat struct {
+	produit string
+	paquet  string
+	bundle  string
+}
+
 type achatsIntegres struct {
 	produit string
+	// applications : réglages de chaque application autre que NautiLink,
+	// choisis par le champ facultatif `application` de la demande.
+	applications map[string]reglagesAchat
 
 	play     *compteService
 	paquet   string
@@ -49,6 +61,9 @@ func nouveauxAchats(cfg config) *achatsIntegres {
 		bundle:   cfg.AppleBundle,
 		urlStore: "https://api.storekit.itunes.apple.com",
 		client:   &http.Client{Timeout: 20 * time.Second},
+		applications: map[string]reglagesAchat{
+			appFilDeRoute: {produit: cfg.RoadlinkProduit, paquet: cfg.RoadlinkPaquet, bundle: cfg.RoadlinkBundle},
+		},
 	}
 	if cfg.AppStoreSandbox {
 		a.urlStore = "https://api.storekit-sandbox.itunes.apple.com"
@@ -61,6 +76,19 @@ func nouveauxAchats(cfg config) *achatsIntegres {
 		log.Printf("achats App Store désactivés : %v", err)
 	}
 	return a
+}
+
+// reglages : réglages de l'application demandée ; NautiLink si vide. Une
+// application inconnue est refusée.
+func (a *achatsIntegres) reglages(application string) (reglagesAchat, error) {
+	if application == "" || application == "nautilink" {
+		return reglagesAchat{produit: a.produit, paquet: a.paquet, bundle: a.bundle}, nil
+	}
+	r, ok := a.applications[application]
+	if !ok || r.produit == "" || r.paquet == "" || r.bundle == "" {
+		return reglagesAchat{}, errInvalide("Application inconnue.")
+	}
+	return r, nil
 }
 
 func errAchatNonConfigure() error {
@@ -96,7 +124,11 @@ func (a *achatsIntegres) appel(ctx context.Context, methode, adresse, jeton stri
 // verifierGooglePlay : achat du produit confirmé par Google, puis acquitté
 // (sans acquittement, Google rembourse l'achat après 3 jours). Rend la
 // référence de la commande.
-func (a *achatsIntegres) verifierGooglePlay(ctx context.Context, jetonAchat string) (string, error) {
+func (a *achatsIntegres) verifierGooglePlay(ctx context.Context, jetonAchat, application string) (string, error) {
+	r, err := a.reglages(application)
+	if err != nil {
+		return "", err
+	}
 	if a.play == nil {
 		return "", errAchatNonConfigure()
 	}
@@ -108,7 +140,7 @@ func (a *achatsIntegres) verifierGooglePlay(ctx context.Context, jetonAchat stri
 		return "", err
 	}
 	base := fmt.Sprintf("%s/androidpublisher/v3/applications/%s/purchases/products/%s/tokens/%s",
-		a.urlPlay, url.PathEscape(a.paquet), url.PathEscape(a.produit), url.PathEscape(jetonAchat))
+		a.urlPlay, url.PathEscape(r.paquet), url.PathEscape(r.produit), url.PathEscape(jetonAchat))
 	var achat struct {
 		EtatAchat     int    `json:"purchaseState"`
 		Commande      string `json:"orderId"`
@@ -161,7 +193,11 @@ type transactionApple struct {
 // verifierAppStore : transaction signée remise par StoreKit 2 sur l'iPhone,
 // relue auprès de l'App Store Server API ; produit et application vérifiés,
 // achat remboursé refusé. Rend la référence de la transaction d'origine.
-func (a *achatsIntegres) verifierAppStore(ctx context.Context, transactionSignee string) (string, error) {
+func (a *achatsIntegres) verifierAppStore(ctx context.Context, transactionSignee, application string) (string, error) {
+	reg, err := a.reglages(application)
+	if err != nil {
+		return "", err
+	}
 	if a.cleStore == nil || a.cleID == "" || a.emetteur == "" {
 		return "", errAchatNonConfigure()
 	}
@@ -175,7 +211,7 @@ func (a *achatsIntegres) verifierAppStore(ctx context.Context, transactionSignee
 		"iat": maintenant.Unix(),
 		"exp": maintenant.Add(20 * time.Minute).Unix(),
 		"aud": "appstoreconnect-v1",
-		"bid": a.bundle,
+		"bid": reg.bundle,
 	}, a.cleStore)
 	if err != nil {
 		return "", err
@@ -194,7 +230,7 @@ func (a *achatsIntegres) verifierAppStore(ctx context.Context, transactionSignee
 	if err := chargeJWS(r.Signee, &v); err != nil {
 		return "", errPaiementNonConfirme()
 	}
-	if v.Produit != a.produit || v.Bundle != a.bundle || v.Revocation != 0 {
+	if v.Produit != reg.produit || v.Bundle != reg.bundle || v.Revocation != 0 {
 		return "", errPaiementNonConfirme()
 	}
 	ref := v.Originale
@@ -267,9 +303,9 @@ func (a *app) routesAchats(mux *http.ServeMux, v string) {
 		})
 	}
 	mux.HandleFunc("POST "+v+"/abonnement/google-play", achat("google_play", func(ctx context.Context, c map[string]string) (string, error) {
-		return a.achats.verifierGooglePlay(ctx, c["jetonAchat"])
+		return a.achats.verifierGooglePlay(ctx, c["jetonAchat"], c["application"])
 	}))
 	mux.HandleFunc("POST "+v+"/abonnement/app-store", achat("app_store", func(ctx context.Context, c map[string]string) (string, error) {
-		return a.achats.verifierAppStore(ctx, c["transactionSignee"])
+		return a.achats.verifierAppStore(ctx, c["transactionSignee"], c["application"])
 	}))
 }

@@ -72,6 +72,9 @@ func (d donneesSos) champs(l string, personnes *int, pos *positionMail, nomPosit
 // titreRetard : fin du titre de l'alerte sans position : « PAN PAN PAN »
 // en mer ; pour une sortie, pas de mot de la mer ni « SOS » (RG-VEI-05).
 func (d donneesSos) titreRetard(l string) string {
+	if d.sortie() && d.sansReponse {
+		return enLangue(l, "NE RÉPOND PAS", "NOT ANSWERING", "NO RESPONDE", "NON RISPONDE", "ANTWORTET NICHT")
+	}
 	if d.sortie() {
 		return enLangue(l, "AUCUNE POSITION", "NO POSITION", "SIN POSICIÓN", "NESSUNA POSIZIONE", "KEINE POSITION")
 	}
@@ -105,6 +108,11 @@ func texteSmsSosSortie(d donneesSos, adresse string) string {
 	return strings.Join(t, "\n")
 }
 
+// texteNeRepondPas : première phrase de l'alerte « ne répond pas » (RG-VEI-05 de Roadlink).
+func texteNeRepondPas(l, qui, heure string) string {
+	return qui + enLangue(l, " ne répond pas depuis ", " is not answering since ", " no responde desde las ", " non risponde dalle ", " antwortet nicht seit ") + heure + "."
+}
+
 // texteFin : texte de la fin d'alerte ; pour une sortie, sans « retard » ni
 // « navigation » (RG-VEI-06 de Roadlink).
 func (d donneesSos) texteFin(l string, cause causeFinRetard, pos *derniereConnue, decalage *int, date bool) string {
@@ -113,6 +121,8 @@ func (d donneesSos) texteFin(l string, cause causeFinRetard, pos *derniereConnue
 	}
 	t := titreFinRetard(l) + enLangue(l, " : ", ": ")
 	switch cause {
+	case reponseRecue:
+		return t + enLangue(l, "l'alerte est levée, "+d.navigateur+" a répondu.", "the alert is lifted, "+d.navigateur+" has answered.", "la alerta se ha levantado, "+d.navigateur+" ha respondido.", "l'allerta è revocata, "+d.navigateur+" ha risposto.", "der Alarm ist aufgehoben, "+d.navigateur+" hat geantwortet.")
 	case navigationCloturee:
 		return t + enLangue(l, "l'alerte est levée, la sortie est terminée.", "the alert is lifted, the outing has ended.", "la alerta se ha levantado, la salida ha terminado.", "l'allerta è revocata, l'uscita è terminata.", "der Alarm ist aufgehoben, der Ausflug ist beendet.")
 	case navigationFinie:

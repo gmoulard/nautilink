@@ -76,7 +76,11 @@ type config struct {
 	AppStoreCleID    string // NAUTILINK_APP_STORE_CLE_ID
 	AppStoreEmetteur string // NAUTILINK_APP_STORE_EMETTEUR, « Issuer ID »
 	AppleBundle      string // NAUTILINK_APPLE_BUNDLE, identifiant de l'application iPhone
-	AppStoreSandbox  bool   // NAUTILINK_APP_STORE_SANDBOX=1 : achats d'essai
+	// Roadlink (A8) : produit payant, paquet Android et identifiant iPhone.
+	RoadlinkProduit string // NAUTILINK_ROADLINK_PRODUIT
+	RoadlinkPaquet  string // NAUTILINK_ROADLINK_GOOGLE_PLAY_PAQUET
+	RoadlinkBundle  string // NAUTILINK_ROADLINK_APPLE_BUNDLE
+	AppStoreSandbox bool   // NAUTILINK_APP_STORE_SANDBOX=1 : achats d'essai
 
 	// Paiement Web par Stripe (RG-ECO-11, TODO-6.7) ; vides : achat refusé
 	// (achat_non_configure), avis de Stripe refusés.
@@ -142,6 +146,9 @@ func configDepuisEnv() config {
 		AppStoreCleID:      os.Getenv("NAUTILINK_APP_STORE_CLE_ID"),
 		AppStoreEmetteur:   os.Getenv("NAUTILINK_APP_STORE_EMETTEUR"),
 		AppleBundle:        env("NAUTILINK_APPLE_BUNDLE", "org.moulard.nautilink"),
+		RoadlinkProduit:    env("NAUTILINK_ROADLINK_PRODUIT", "roadlink_abonnement_10_ans"),
+		RoadlinkPaquet:     env("NAUTILINK_ROADLINK_GOOGLE_PLAY_PAQUET", "org.moulard.roadlink"),
+		RoadlinkBundle:     env("NAUTILINK_ROADLINK_APPLE_BUNDLE", "org.moulard.roadlink"),
 		AppStoreSandbox:    os.Getenv("NAUTILINK_APP_STORE_SANDBOX") == "1",
 		StripeCle:          os.Getenv("NAUTILINK_STRIPE_CLE"),
 		StripeSecretRappel: os.Getenv("NAUTILINK_STRIPE_SECRET_RAPPEL"),

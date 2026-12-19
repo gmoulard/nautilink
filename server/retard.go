@@ -67,7 +67,7 @@ func (a *app) alertesDeRetard(ctx context.Context) error {
 	for _, r := range retards {
 		// Marquée d'abord : une seule alerte, même si un envoi échoue (les
 		// e-mails sont relancés par leur file, RG-NOT-08).
-		if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_push_le = $2, retard_destinataires = '{}' WHERE id = $1", r.id, t); err != nil {
+		if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_push_le = $2, retard_destinataires = '{}', retard_sans_reponse = false WHERE id = $1", r.id, t); err != nil {
 			return err
 		}
 		if err := a.alerteDeRetard(ctx, r.id, r.derniere); err != nil {
@@ -75,6 +75,26 @@ func (a *app) alertesDeRetard(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// alerteSansReponse : « ne répond pas » (RG-VEI-03, RG-VEI-05 de Roadlink) :
+// le téléphone d'une sortie n'a pas eu de réponse à « Tout va bien ? » ;
+// mêmes destinataires et mêmes moyens que l'alerte de retard, texte propre.
+// La fin vient de leverLesRetards (« Tout va bien », fin de la sortie,
+// position reçue). Une seule alerte à la fois : sans effet si une est en cours.
+func (a *app) alerteSansReponse(ctx context.Context, id string, depuis time.Time) {
+	t := a.maintenant()
+	r, err := a.b.pool.Exec(ctx, `UPDATE navigations SET retard_push_le = $2, retard_destinataires = '{}', retard_sans_reponse = true
+		WHERE id = $1 AND (retard_push_le IS NULL OR retard_leve_le >= retard_push_le)`, id, t)
+	if err != nil || r.RowsAffected() == 0 {
+		if err != nil {
+			log.Printf("navigation %s : alerte « ne répond pas » : %v", id, err)
+		}
+		return
+	}
+	if err := a.alerteDeRetard(ctx, id, depuis); err != nil {
+		log.Printf("navigation %s : alerte « ne répond pas » : %v", id, err)
+	}
 }
 
 // leverLesRetards : alertes envoyées puis suivies d'une position reçue ou de
@@ -85,7 +105,9 @@ func (a *app) leverLesRetards(ctx context.Context) error {
 		WHERE n.retard_push_le IS NOT NULL AND (n.retard_leve_le IS NULL OR n.retard_leve_le < n.retard_push_le)
 		AND n.supprimee_le IS NULL
 		AND (n.fin_enregistree IS NOT NULL OR EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id
-			AND e.latitude IS NOT NULL AND e.supprime_le IS NULL AND e.recu_le > n.retard_push_le))`)
+			AND e.latitude IS NOT NULL AND e.supprime_le IS NULL AND e.recu_le > n.retard_push_le)
+			OR (n.retard_sans_reponse AND EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id
+				AND e.type = 'tout_va_bien' AND e.supprime_le IS NULL AND e.recu_le > n.retard_push_le)))`)
 	if err != nil {
 		return err
 	}
@@ -147,6 +169,9 @@ func (a *app) donneesRetard(ctx context.Context, id string) (n navLigne, d donne
 		return
 	}
 	d.debut = &n.debut
+	if err = a.b.pool.QueryRow(ctx, "SELECT retard_sans_reponse FROM navigations WHERE id = $1", id).Scan(&d.sansReponse); err != nil {
+		return
+	}
 	pos, err = a.derniereDe(ctx, id)
 	return
 }
@@ -170,7 +195,9 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	if err != nil {
 		return err
 	}
-	d.reseau = a.reseauDeRetard(ctx, n, pos, derniere)
+	if !d.sansReponse {
+		d.reseau = a.reseauDeRetard(ctx, n, pos, derniere)
+	}
 	// Comme le SOS : à tous les amis, cochés « E-mail » ou non (D-301).
 	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, nil)
 	if err != nil {
@@ -199,18 +226,21 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	if d.emailNav != "" {
 		_, m := mailRetard(d, n, derniere, pos, d.lng, a.cfg.AdressePublique)
 		m = avecListe(m, enLangue(d.lng, "Copie de l'alerte de retard, envoyée par e-mail à : ", "Copy of the overdue alert, sent by e-mail to: "), dests)
-		a.envoyerMessage(d.emailNav, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, d.titreRetard(d.lng)), m)
+		a.envoyerSortie(d.sortie(), d.emailNav, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, d.titreRetard(d.lng)), m)
 	}
 	// Par SMS aussi, le téléphone ne l'envoyant jamais (RG-SMS-11, D-313).
 	if err := a.smsRetard(ctx, n, derniere, texteSmsRetard(d, n, derniere, pos, a.cfg.AdressePublique)); err != nil {
 		log.Printf("navigation %s : SMS de retard : %v", n.id, err)
 	}
 	h := heureEnvoyee(derniere, n.decalage, false)
-	bateau, qui, reseau, sortie := d.bateau.Nom, d.navigateur, d.reseau, d.sortie()
+	bateau, qui, reseau, sortie, sansReponse := d.bateau.Nom, d.navigateur, d.reseau, d.sortie(), d.sansReponse
 	a.notifierRetard(tels, n.id, func(l string) (string, string) {
 		titre := enLangue(l, "Retard — ", "Overdue — ")
 		if sortie { // RG-VEI-05 de Roadlink
 			titre = enLangue(l, "Aucune position — ", "No position — ", "Sin posición — ", "Nessuna posizione — ", "Keine Position — ")
+		}
+		if sansReponse {
+			return enLangue(l, "Ne répond pas — ", "Not answering — ", "No responde — ", "Non risponde — ", "Antwortet nicht — ") + bateau, texteNeRepondPas(l, qui, h)
 		}
 		return titre + bateau,
 			strings.TrimSpace(enLangue(l, "Aucune position de "+qui+" depuis "+h+".", "No position from "+qui+" since "+h+".", "Ninguna posición de "+qui+" desde las "+h+".", "Nessuna posizione di "+qui+" dalle "+h+".", "Keine Position von "+qui+" seit "+h+".") + " " + reseau.phrasePush(l))
@@ -288,6 +318,12 @@ func (a *app) finAlerteDeRetard(ctx context.Context, r retard) error {
 		cause = navigationCloturee
 	} else if !n.enCours() {
 		cause = navigationFinie
+	} else if d.sansReponse {
+		var repondu bool
+		if err := a.b.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM evenements WHERE navigation_id = $1 AND type = 'tout_va_bien'
+			AND supprime_le IS NULL AND recu_le > $2)`, n.id, r.derniere).Scan(&repondu); err == nil && repondu {
+			cause = reponseRecue
+		}
 	}
 	a.noterActionServeur(ctx, n.navigateur, "Fin d'alerte de retard envoyée") // RG-ADM-12, D-222
 	for _, x := range dests {
@@ -297,7 +333,7 @@ func (a *app) finAlerteDeRetard(ctx context.Context, r retard) error {
 	if prevenus.Copie != "" {
 		_, m := mailFinRetard(d, n, cause, pos, d.lng, a.cfg.AdressePublique)
 		m = avecListe(m, enLangue(d.lng, "Copie de la fin d'alerte, envoyée par e-mail à : ", "Copy of the end of alert, sent by e-mail to: "), dests)
-		a.envoyerMessage(prevenus.Copie, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, titreFinRetard(d.lng)), m)
+		a.envoyerSortie(d.sortie(), prevenus.Copie, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, titreFinRetard(d.lng)), m)
 	}
 	texte := d.marque() + " " + d.bateau.Nom + enLangue(d.lng, " : ", ": ") + d.texteFin(d.lng, cause, pos, n.decalage, false)
 	if pos != nil {
@@ -325,6 +361,7 @@ const (
 	signalRevenu       causeFinRetard = iota // position de nouveau reçue
 	navigationFinie                          // par le navigateur
 	navigationCloturee                       // automatiquement, quota épuisé (D-348)
+	reponseRecue                             // « Tout va bien » reçu après « ne répond pas » (RG-VEI-06 de Roadlink)
 )
 
 func titreFinRetard(l string) string { return enLangue(l, "FIN D'ALERTE", "END OF ALERT") }
@@ -362,7 +399,7 @@ func mailFinRetard(d donneesSos, n navLigne, cause causeFinRetard, pos *derniere
 		m.lien = d.lienDe(adresse, n.id)
 	}
 	debut := n.debut
-	return titreNavigation(l, false, d.bateau.Nom, &debut, d.decalage, titreFinRetard(l)), m
+	return marqueSortie(d.sortie(), titreNavigation(l, false, d.bateau.Nom, &debut, d.decalage, titreFinRetard(l)), m)
 }
 
 // texteRetard : sujet et texte brut de l'alerte de retard dans la langue
@@ -386,6 +423,9 @@ func mailRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnu
 	var p *positionMail
 	if d.sortie() { // RG-VEI-05 de Roadlink
 		gras = []string{enLangue(l, "Aucune position de ", "No position from ", "Ninguna posición de ", "Nessuna posizione di ", "Keine Position von ") + d.navigateur + enLangue(l, " depuis ", " since ") + h + ".", sansReseau(l)}
+		if d.sansReponse { // RG-VEI-05, RG-VEI-03
+			gras = []string{texteNeRepondPas(l, d.navigateur, h)}
+		}
 	}
 	if pos == nil {
 		gras = append(gras, enLangue(l, "Aucune position connue.", "No known position."))
@@ -402,7 +442,7 @@ func mailRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnu
 		m.lien = d.lienDe(adresse, n.id)
 	}
 	debut := n.debut
-	return titreNavigation(l, false, b.Nom, &debut, d.decalage, d.titreRetard(l)), m
+	return marqueSortie(d.sortie(), titreNavigation(l, false, b.Nom, &debut, d.decalage, d.titreRetard(l)), m)
 }
 
 // libelleFrequenceLangue : fréquence en clair, en français (RG-NAV-05) ou

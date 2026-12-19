@@ -59,6 +59,41 @@ type messageNL struct {
 	desabonnement string      // lien « Se désabonner » (RG-NOT-12)
 	essentiel     bool        // SOS, confirmation d'adresse, mot de passe oublié : ni lien ni blocage (RG-NOT-12)
 	copie         []string    // adresses en copie (Cc), qui reçoivent aussi les réponses
+	marque        string      // application : « Roadlink » pour une sortie, sinon NautiLink (RG-APP-04 de Roadlink)
+}
+
+// nomMarque : nom de l'application de l'e-mail.
+func (m messageNL) nomMarque() string {
+	if m.marque != "" {
+		return m.marque
+	}
+	return "NautiLink"
+}
+
+// marqueSortie : e-mail d'une sortie de Roadlink : titre, logo, pied et
+// bouton aux couleurs et au nom de Roadlink (TODO-4.5 de Roadlink) ; sans
+// effet pour une navigation.
+func marqueSortie(sortie bool, sujet string, m messageNL) (string, messageNL) {
+	if !sortie {
+		return sujet, m
+	}
+	m.marque = "Roadlink"
+	return strings.Replace(sujet, "Nautilink", "Roadlink", 1), m
+}
+
+// lienTexte et lienBouton : lien vers la page de la navigation ou de la sortie.
+func (m messageNL) lienTexte(l string) string {
+	if m.marque == "Roadlink" {
+		return enLangue(l, "Sortie dans Roadlink : ", "Outing in Roadlink: ", "Salida en Roadlink: ", "Uscita in Roadlink: ", "Ausflug in Roadlink: ")
+	}
+	return enLangue(l, "Navigation dans NautiLink : ", "Trip in NautiLink: ")
+}
+
+func (m messageNL) lienBouton(l string) string {
+	if m.marque == "Roadlink" {
+		return enLangue(l, "Voir la sortie dans Roadlink", "See the outing in Roadlink", "Ver la salida en Roadlink", "Vedi l'uscita in Roadlink", "Ausflug in Roadlink ansehen")
+	}
+	return enLangue(l, "Voir la navigation dans NautiLink", "See the trip in NautiLink")
 }
 
 // texte : version en texte brut, toujours jointe.
@@ -79,12 +114,12 @@ func (m messageNL) texte() string {
 		s.WriteString("\n" + strings.Join(m.suite, "\n") + "\n")
 	}
 	if m.lien != "" {
-		s.WriteString("\n" + enLangue(l, "Navigation dans NautiLink : ", "Trip in NautiLink: ") + m.lien + "\n")
+		s.WriteString("\n" + m.lienTexte(l) + m.lien + "\n")
 	}
 	if m.desabonnement != "" {
 		s.WriteString("\n" + enLangue(l, "Se désabonner : ", "Unsubscribe: ", "Darse de baja: ", "Annulla l'iscrizione: ", "Abmelden: ") + m.desabonnement + "\n")
 	}
-	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
+	s.WriteString("\n" + m.nomMarque() + " — " + enLangue(l, "Version bêta", "Beta version") + "\n")
 	return s.String()
 }
 
@@ -118,7 +153,7 @@ func (m messageNL) html() string {
 	if m.lien != "" {
 		c.WriteString(`<p style="margin:18px 0 14px 0"><a href="` + html.EscapeString(m.lien) + `" style="display:inline-block;background:` + fond +
 			`;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:6px">` +
-			enLangue(l, "Voir la navigation dans NautiLink", "See the trip in NautiLink") + "</a></p>\n")
+			m.lienBouton(l) + "</a></p>\n")
 	}
 	if m.desabonnement != "" {
 		c.WriteString(`<p style="margin:14px 0 0 0;font-size:13px"><a href="` + html.EscapeString(m.desabonnement) + `" style="color:#556677">` +
@@ -130,10 +165,10 @@ func (m messageNL) html() string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="` + fond + `" style="background:` + fond + `">
 <tr><td align="center" style="padding:20px 10px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;color:` + encreMail + `">
-<tr><td style="padding:16px 20px 8px 20px"><img src="cid:` + cidLogo + `" alt="NautiLink" width="48" height="48" style="vertical-align:middle;border:0"> <strong style="font-size:20px;vertical-align:middle">NautiLink</strong></td></tr>
+<tr><td style="padding:16px 20px 8px 20px"><img src="cid:` + cidLogo + `" alt="` + m.nomMarque() + `" width="48" height="48" style="vertical-align:middle;border:0"> <strong style="font-size:20px;vertical-align:middle">` + m.nomMarque() + `</strong></td></tr>
 <tr><td style="padding:8px 20px 16px 20px">
 ` + c.String() + `</td></tr>
-<tr><td style="padding:12px 20px;border-top:1px solid #dde3e8;font-size:13px;color:#556677"><a href="https://nautilink.org" style="color:#556677">NautiLink</a> · <a href="` + adresseAvertissement + `" style="color:#556677">` +
+<tr><td style="padding:12px 20px;border-top:1px solid #dde3e8;font-size:13px;color:#556677"><a href="https://nautilink.org" style="color:#556677">` + m.nomMarque() + `</a> · <a href="` + adresseAvertissement + `" style="color:#556677">` +
 		enLangue(l, "Version bêta", "Beta version") + `</a> · <a href="` + adresseMemo + `" style="color:#556677">` +
 		enLangue(l, "Mémo sécurité en mer", "Safety at sea memo") + `</a></td></tr>
 </table>
@@ -291,6 +326,11 @@ func (a *app) langueCompte(ctx context.Context, email, defaut string) string {
 
 // envoyerMessage : met l'e-mail dans la file (RG-NOT-08), avec le lien
 // signé « Se désabonner » sauf pour un e-mail essentiel (RG-NOT-12).
+func (a *app) envoyerSortie(sortie bool, dest, sujet string, m messageNL) {
+	sujet, m = marqueSortie(sortie, sujet, m)
+	a.envoyerMessage(dest, sujet, m)
+}
+
 func (a *app) envoyerMessage(dest, sujet string, m messageNL) {
 	if m.essentiel {
 		m.desabonnement = ""

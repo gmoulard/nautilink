@@ -893,6 +893,10 @@ var migrations = []string{
 	// coupée : pas d'alerte de retard.
 	`ALTER TABLE navigations ADD COLUMN delai_sans_point_minutes integer;
 	ALTER TABLE navigations ADD COLUMN veille boolean NOT NULL DEFAULT true;`,
+	// 72 — veille de Roadlink (RG-VEI-02, RG-VEI-03) : l'alerte en cours est
+	// celle du téléphone qui ne reçoit pas de réponse à « Tout va bien ? »
+	// (et non un retard de positions).
+	`ALTER TABLE navigations ADD COLUMN retard_sans_reponse boolean NOT NULL DEFAULT false;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

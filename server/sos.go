@@ -403,6 +403,9 @@ type donneesSos struct {
 	// navigation, la dernière du bateau (RG-SMS-09, D-411) ; vide sans
 	// navigation.
 	navLien string
+	// sansReponse : l'alerte en cours est « ne répond pas », envoyée par le
+	// téléphone de la sortie (RG-VEI-03, RG-VEI-05 de Roadlink).
+	sansReponse bool
 }
 
 // lien : lien vers la navigation des liens (lienDe), vide sans navigation
@@ -707,7 +710,7 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	m := messageNL{langue: l, rouge: true, gras: gras, champs: d.champs(l, al.PersonnesABord, pos, nomPos),
 		suite: nilSiVide(d.reseau.ligneSos(l)), essentiel: true} // RG-NOT-12
 	m.lien = d.lien(adresse)
-	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
+	return marqueSortie(d.sortie(), titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m)
 }
 
 // procedureSos : procédure à suivre en tête de l'e-mail SOS et de l'alerte
@@ -729,7 +732,7 @@ func copieSos(d donneesSos, dests []string, adresse string) (string, messageNL) 
 	l := d.lng
 	_, m := mailSos(d, l, adresse)
 	m = avecListe(m, enLangue(l, "Copie de votre alerte SOS, envoyée par e-mail à : ", "Copy of your SOS alert, sent by e-mail to: "), dests)
-	return titreNavigation(l, true, d.bateau.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
+	return marqueSortie(d.sortie(), titreNavigation(l, true, d.bateau.Nom, d.debut, d.decalage, "SOS SOS SOS"), m)
 }
 
 // avecListe : copie au navigateur : en tête, la liste des adresses
@@ -1207,7 +1210,7 @@ func (a *app) emailPositionSos(ctx context.Context, adresse, id string) error {
 		l := d.lng
 		_, m := mailPositionSos(d, l, adresse)
 		m = avecListe(m, enLangue(l, "Copie de la position de votre alerte SOS, envoyée par e-mail à : ", "Copy of the position of your SOS alert, sent by e-mail to: "), dests)
-		a.envoyerMessage(d.emailNav, titreNavigation(l, true, d.bateau.Nom, d.debut, d.decalage, "SOS SOS SOS"), m)
+		a.envoyerSortie(d.sortie(), d.emailNav, titreNavigation(l, true, d.bateau.Nom, d.debut, d.decalage, "SOS SOS SOS"), m)
 	}
 	return nil
 }
@@ -1244,7 +1247,7 @@ func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 		champs:    d.champs(l, al.PersonnesABord, pos, libelle),
 		essentiel: true} // RG-NOT-12
 	m.lien = d.lien(adresse)
-	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
+	return marqueSortie(d.sortie(), titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m)
 }
 
 // marqueChoisie : marque d'une position choisie sur la carte (RG-WEB-05).

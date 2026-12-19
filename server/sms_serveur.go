@@ -678,7 +678,9 @@ func texteSmsRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereC
 	}
 	t := []string{tete + d.bateau.Nom + enLangue(l, " : aucune position de ", ": no position from ") + d.navigateur +
 		enLangue(l, " depuis ", " since ") + heureEnvoyee(derniere, n.decalage, false) + "."}
-	if d.sortie() {
+	if d.sortie() && d.sansReponse { // RG-VEI-05 de Roadlink
+		t = []string{tete + d.bateau.Nom + enLangue(l, " : ", ": ") + texteNeRepondPas(l, d.navigateur, heureEnvoyee(derniere, n.decalage, false))}
+	} else if d.sortie() {
 		t = append(t, sansReseau(l))
 	}
 	if pos != nil {
