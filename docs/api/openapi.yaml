@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.58
+  version: 0.2.59
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2710,6 +2710,8 @@ components:
       properties:
         bateauId: {type: string, format: uuid}
         appareilId: {type: string, format: uuid, description: 'Téléphone associé au bateau (RG-BAT-02) ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}
+        delaiSansPointMinutes: {type: integer, minimum: 15, maximum: 720, multipleOf: 15, description: 'Sortie de Roadlink seulement (bateau `application` = fil_de_route) : délai sans position reçue avant l''alerte aux amis, choisi au départ ; absent : 1 heure (RG-NOT-09). Ignoré pour une navigation NautiLink. Hors de 15 à 720 minutes par quart d''heure : 422.'}
+        veille: {type: boolean, default: true, description: 'Sortie de Roadlink seulement : faux quand le voyageur a coupé la veille, aucune alerte sans position n''est alors envoyée. Ignoré pour une navigation NautiLink.'}
         declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS ordinaires (début, fin, position à la main, note, photo, note vocale, incident ; `PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie pour un abonné. Faux (ancienne application) : le serveur n''en envoie aucun (RG-SMS-12, D-313, D-411).'}
         destination:
           type: [object, 'null']

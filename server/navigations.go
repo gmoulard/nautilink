@@ -653,7 +653,11 @@ type demarrageJSON struct {
 	// application : le serveur n'envoie rien pour elle ; faux pour une page
 	// qui n'ouvre pas de SMS : le serveur envoie sans attendre.
 	DeclareSms bool `json:"declareSms"`
-	web        bool // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
+	// DelaiSansPointMinutes et Veille : sorties de Roadlink seulement (API
+	// commune, A4) ; ignorés pour une navigation NautiLink.
+	DelaiSansPointMinutes *int  `json:"delaiSansPointMinutes,omitempty"`
+	Veille                *bool `json:"veille,omitempty"`
+	web                   bool  // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
 }
 
 func (d *demarrageJSON) empreinte() []byte {
@@ -671,6 +675,9 @@ func (d *demarrageJSON) empreinte() []byte {
 	}
 	if d.FrequenceSecondes != 0 { // absente : même empreinte qu'avant D-372
 		l = append(l, "s", d.FrequenceSecondes)
+	}
+	if d.DelaiSansPointMinutes != nil || d.Veille != nil { // absents : même empreinte qu'avant A4
+		l = append(l, "v", d.DelaiSansPointMinutes, d.Veille)
 	}
 	b, _ := json.Marshal(l)
 	h := sha256.Sum256(b)
@@ -702,6 +709,9 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		d.FrequenceMinutes = minutesDe(d.FrequenceSecondes)
 	} else {
 		d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
+	}
+	if m := d.DelaiSansPointMinutes; m != nil && (*m < 15 || *m > 720 || *m%15 != 0) { // RG-SOR-02 de Roadlink
+		return 0, navigationJSON{}, errInvalide("Délai sans position invalide : de 15 à 720 minutes, de quart d'heure en quart d'heure.")
 	}
 	if d.PersonnesABord < 1 || d.PersonnesABord > personnesABordMax { // RG-NAV-27
 		return 0, navigationJSON{}, errPersonnesABord()
@@ -822,6 +832,12 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	}
 	if err := a.insererParametresInitiaux(ctx, tx, id, utilisateur, nomBateau, d); err != nil { // RG-NAV-42
 		return 0, navigationJSON{}, err
+	}
+	if (d.DelaiSansPointMinutes != nil || d.Veille != nil) && esFilDeRoute(ctx, tx, d.BateauID) { // A4
+		if _, err := tx.Exec(ctx, "UPDATE navigations SET delai_sans_point_minutes = $2, veille = coalesce($3, true) WHERE id = $1",
+			id, d.DelaiSansPointMinutes, d.Veille); err != nil {
+			return 0, navigationJSON{}, err
+		}
 	}
 	if d.DeclareSms { // RG-SMS-12, D-313 : le téléphone déclare ses SMS de début et de fin
 		if _, err := tx.Exec(ctx, "UPDATE navigations SET declare_sms = true WHERE id = $1", id); err != nil {
@@ -1720,4 +1736,13 @@ func (a *app) apresDemarrage(ctx context.Context, n navLigne) {
 		log.Printf("navigation %s : e-mails de début : %v", n.id, err)
 	}
 	a.notifierNavigation(ctx, n.id, "debut", n.debutEnr)
+}
+
+// esFilDeRoute : le bateau est un type de sortie de Roadlink (A1, A2).
+func esFilDeRoute(ctx context.Context, q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, bateau string) bool {
+	var app string
+	_ = q.QueryRow(ctx, "SELECT application FROM bateaux WHERE id = $1", bateau).Scan(&app)
+	return app == appFilDeRoute
 }

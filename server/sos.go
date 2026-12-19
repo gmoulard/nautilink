@@ -678,8 +678,12 @@ func texteSos(d donneesSos, adresse string) (string, string) {
 // la page de la navigation.
 func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	al, b := d.al, d.bateau
+	depuis := enLangue(l, " depuis le bateau ", " from the boat ")
+	if d.sortie() { // RG-SOS-03 de Roadlink : type de sortie, pas de bateau
+		depuis = enLangue(l, " pendant une sortie : ", " during an outing: ", " durante una salida: ", " durante un'uscita: ", " während eines Ausflugs: ")
+	}
 	gras := []string{enLangue(l, "ALERTE SOS envoyée par ", "SOS ALERT sent by ") + d.navigateur +
-		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + "."}
+		depuis + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + "."}
 	if al.ProblemeRencontre != nil && strings.TrimSpace(*al.ProblemeRencontre) != "" {
 		gras = append(gras, enLangue(l, "Problème rencontré : ", "Problem: ")+*al.ProblemeRencontre)
 	}
@@ -699,8 +703,8 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 				"GPS unavailable. Last known position, not necessarily the current position."))
 		}
 	}
-	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
-	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
+	gras = append(gras, d.procedure(l))
+	m := messageNL{langue: l, rouge: true, gras: gras, champs: d.champs(l, al.PersonnesABord, pos, nomPos),
 		suite: nilSiVide(d.reseau.ligneSos(l)), essentiel: true} // RG-NOT-12
 	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
@@ -1220,10 +1224,14 @@ func textePositionSos(d donneesSos, adresse string) (string, string) {
 // avec la position choisie sur la carte.
 func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 	al, b, p := d.al, d.bateau, d.al.Position
+	depuis := enLangue(l, " depuis le bateau ", " from the boat ")
+	if d.sortie() {
+		depuis = enLangue(l, " pendant une sortie : ", " during an outing: ", " durante una salida: ", " durante un'uscita: ", " während eines Ausflugs: ")
+	}
 	gras := []string{enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
-		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".",
+		depuis + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".",
 		enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS.", "Position picked on the map by "+d.navigateur+", not a GPS position.", "Posición elegida en el mapa por "+d.navigateur+", no es una posición GPS.", "Posizione scelta sulla mappa da "+d.navigateur+", non è una posizione GPS.", "Position von "+d.navigateur+" auf der Karte gewählt, keine GPS-Position."),
-		procedureSos(l, d.navigateur, d.telNav)}
+		d.procedure(l)}
 	libelle := enLangue(l, "Position choisie", "Picked position")
 	if !p.ChoisieSurCarte {
 		// Position du GPS reçue après une alerte partie avec la dernière
@@ -1233,7 +1241,7 @@ func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 	}
 	pos := &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: p.ChoisieSurCarte}
 	m := messageNL{langue: l, rouge: true, gras: gras,
-		champs:    champsBateau(l, b, al.PersonnesABord, d.chef, pos, libelle, d.decalage),
+		champs:    d.champs(l, al.PersonnesABord, pos, libelle),
 		essentiel: true} // RG-NOT-12
 	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
