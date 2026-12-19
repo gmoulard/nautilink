@@ -296,7 +296,7 @@ func (a *app) routesWebPDF(mux *http.ServeMux, c string) {
 }
 
 // pdfDe : PDF de la navigation [n], données de la page [nav]. Au plus
-// pdfSimultanes PDF composés en même temps (D-454), au-delà 503 avec
+// pdfSimultanes PDF composés en même temps (D-457), au-delà 503 avec
 // Retry-After ; le PDF d'une navigation terminée est gardé et resservi.
 func (a *app) pdfDe(ctx context.Context, n navLigne, nav donneesNavigation) ([]byte, error) {
 	evts, _, _, err := a.journalDeBord(ctx, n, 0)

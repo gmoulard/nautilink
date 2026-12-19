@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// TestLimitePDF : D-454 : au-delà des PDF simultanés, 503 avec Retry-After.
+// TestLimitePDF : D-457 : au-delà des PDF simultanés, 503 avec Retry-After.
 func TestLimitePDF(t *testing.T) {
 	l := &limitePDF{places: make(chan struct{}, 2), attente: 20 * time.Millisecond}
 	ctx := context.Background()

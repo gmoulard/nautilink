@@ -18,7 +18,7 @@ func TestRouteLourde(t *testing.T) {
 	}
 }
 
-// TestConnexionLenteCoupee : D-455 : une requête qui n'arrive pas dans le
+// TestConnexionLenteCoupee : D-458 : une requête qui n'arrive pas dans le
 // délai de lecture est coupée.
 func TestConnexionLenteCoupee(t *testing.T) {
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = io.Copy(io.Discard, r.Body) }))

@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// PDF bornés (TODO-4.86, D-454) : au plus pdfSimultanes PDF composés en
+// PDF bornés (TODO-4.86, D-457) : au plus pdfSimultanes PDF composés en
 // même temps (la carte est une image RGBA et les photos de 1 Mo sont
 // chargées en mémoire), un PDF de plus attend pdfAttenteMax puis reçoit
 // 503 avec Retry-After ; le PDF d'une navigation terminée est gardé en

@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Délais et connexions du serveur HTTP (TODO-4.87, D-455) : une connexion
+// Délais et connexions du serveur HTTP (TODO-4.87, D-458) : une connexion
 // lente ou abandonnée ne garde ni mémoire ni place indéfiniment.
 const (
 	delaiEnTetes        = 10 * time.Second

@@ -29,7 +29,7 @@ services:
       NAUTILINK_CHEMIN: "/nautilink"
       # Limite de mémoire connue du Go : 80 % de mem_limit (256m), le
       # ramasse-miettes travaille plus avant que le noyau n'arrête le
-      # conteneur (D-455).
+      # conteneur (D-458).
       GOMEMLIMIT: "200MiB"
       NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
       NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable"
