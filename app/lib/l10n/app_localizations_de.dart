@@ -2244,7 +2244,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get polarAllures =>
-      'Kurse des Bootes nach seiner Polare: Die gepunktete Kurve zeigt die optimale Geschwindigkeit je Kurs bei der aktuellen Windstärke; die grünen Linien den besten Am-Wind-Winkel, an Backbord und Steuerbord; die orangen Linien den besten Vorwind-Winkel. Diese Winkel ergeben die beste VMG (Velocity Made Good), also die tatsächliche Geschwindigkeit in Richtung Wind oder Ziel. Die erwartete Leistung hängt von der Windstärke ab: Jede Kurve der Polare entspricht einer Windstärke. Meiden Sie die Winkel, bei denen die Kurve nahe am Mittelpunkt liegt, vor allem gegen den Wind: Dort kommt das Boot kaum voran.';
+      'Kurse des Bootes nach seiner Polare: Die gepunktete Kurve zeigt die optimale Geschwindigkeit je Kurs bei der aktuellen Windstärke; die grünen Linien den besten Am-Wind-Winkel, an Backbord und Steuerbord; die orangen Linien den besten Raumwind-Winkel: zum Ziel, wenn es bekannt ist (beste VMG zum Ziel, an Backbord und Steuerbord), sonst vor dem Wind. Diese Winkel ergeben die beste VMG (Velocity Made Good), also die tatsächliche Geschwindigkeit in Richtung Wind oder Ziel. Die erwartete Leistung hängt von der Windstärke ab: Jede Kurve der Polare entspricht einer Windstärke. Meiden Sie die Winkel, bei denen die Kurve nahe am Mittelpunkt liegt, vor allem gegen den Wind: Dort kommt das Boot kaum voran.';
 
   @override
   String get replay => 'Abspielen';
@@ -2572,4 +2572,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapRecenter => 'Zentrieren';
+
+  @override
+  String get allureHeadToWind => 'Im Wind';
+
+  @override
+  String get allureCloseHauled => 'Am Wind';
+
+  @override
+  String get allureCloseReach => 'Halber Am-Wind';
+
+  @override
+  String get allureBeamReach => 'Halber Wind';
+
+  @override
+  String get allureBroadReach => 'Raumschots';
+
+  @override
+  String get allureDeepReach => 'Raumer Wind';
+
+  @override
+  String get allureRunning => 'Vor dem Wind';
+
+  @override
+  String get allureHeadToWindHelp =>
+      'Das Segelboot kann nicht gegen den Wind fahren';
+
+  @override
+  String get allureCloseHauledHelp => 'Wind von vorn, Segel dicht geholt';
+
+  @override
+  String get allureCloseReachHelp => 'Wind etwas raumer als am Wind';
+
+  @override
+  String get allureBeamReachHelp => 'Wind quer zum Boot';
+
+  @override
+  String get allureBroadReachHelp => 'Wind schräg von achtern';
+
+  @override
+  String get allureDeepReachHelp => 'Wind weit von achtern';
+
+  @override
+  String get allureRunningHelp => 'Wind genau von achtern';
+
+  @override
+  String get allureColumn => 'Kurs';
+
+  @override
+  String get allureAngleColumn => 'Windwinkel';
+
+  @override
+  String get allureDescriptionColumn => 'Beschreibung';
 }

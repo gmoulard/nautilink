@@ -2245,7 +2245,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get polarAllures =>
-      'Rumbos del barco, según su polar: la curva de puntos da la velocidad óptima según el rumbo, para la fuerza del viento del momento; las rectas verdes, el mejor ángulo de ceñida, a babor y a estribor; las rectas naranjas, el mejor ángulo de empopada. Estos ángulos dan el mejor VMG (Velocity Made Good), es decir, la velocidad real de avance hacia el viento o hacia el destino. El rendimiento esperado depende de la fuerza del viento: cada curva de la polar corresponde a una fuerza. Evite los ángulos donde la curva está cerca del centro, sobre todo proa al viento: el barco avanza poco.';
+      'Rumbos del barco, según su polar: la curva de puntos da la velocidad óptima según el rumbo, para la fuerza del viento del momento; las rectas verdes, el mejor ángulo de ceñida, a babor y a estribor; las rectas naranjas, el mejor ángulo de descenso: hacia el destino cuando se conoce (mejor VMG hacia él, a babor y a estribor), si no, en empopada. Estos ángulos dan el mejor VMG (Velocity Made Good), es decir, la velocidad real de avance hacia el viento o hacia el destino. El rendimiento esperado depende de la fuerza del viento: cada curva de la polar corresponde a una fuerza. Evite los ángulos donde la curva está cerca del centro, sobre todo proa al viento: el barco avanza poco.';
 
   @override
   String get replay => 'Reproducir';
@@ -2574,4 +2574,56 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapRecenter => 'Recentrar';
+
+  @override
+  String get allureHeadToWind => 'Proa al viento';
+
+  @override
+  String get allureCloseHauled => 'Ceñida';
+
+  @override
+  String get allureCloseReach => 'Descuartelar';
+
+  @override
+  String get allureBeamReach => 'Través';
+
+  @override
+  String get allureBroadReach => 'Largo';
+
+  @override
+  String get allureDeepReach => 'Aleta';
+
+  @override
+  String get allureRunning => 'Empopada';
+
+  @override
+  String get allureHeadToWindHelp =>
+      'El velero no puede avanzar proa al viento';
+
+  @override
+  String get allureCloseHauledHelp => 'Viento de proa, velas cazadas';
+
+  @override
+  String get allureCloseReachHelp => 'Viento algo más abierto que en ceñida';
+
+  @override
+  String get allureBeamReachHelp => 'Viento perpendicular al barco';
+
+  @override
+  String get allureBroadReachHelp => 'Viento de popa, por el costado';
+
+  @override
+  String get allureDeepReachHelp => 'Viento muy de popa';
+
+  @override
+  String get allureRunningHelp => 'Viento directamente de popa';
+
+  @override
+  String get allureColumn => 'Rumbo';
+
+  @override
+  String get allureAngleColumn => 'Ángulo del viento';
+
+  @override
+  String get allureDescriptionColumn => 'Descripción';
 }

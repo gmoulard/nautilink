@@ -3895,7 +3895,7 @@ abstract class AppLocalizations {
   /// No description provided for @polarAllures.
   ///
   /// In fr, this message translates to:
-  /// **'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente, au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.'**
+  /// **'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.'**
   String get polarAllures;
 
   /// No description provided for @replay.
@@ -4467,6 +4467,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Recentrer'**
   String get mapRecenter;
+
+  /// No description provided for @allureHeadToWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bout au vent'**
+  String get allureHeadToWind;
+
+  /// No description provided for @allureCloseHauled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Près'**
+  String get allureCloseHauled;
+
+  /// No description provided for @allureCloseReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon plein'**
+  String get allureCloseReach;
+
+  /// No description provided for @allureBeamReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travers'**
+  String get allureBeamReach;
+
+  /// No description provided for @allureBroadReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largue'**
+  String get allureBroadReach;
+
+  /// No description provided for @allureDeepReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand largue'**
+  String get allureDeepReach;
+
+  /// No description provided for @allureRunning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent arrière'**
+  String get allureRunning;
+
+  /// No description provided for @allureHeadToWindHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voilier ne peut pas avancer face au vent'**
+  String get allureHeadToWindHelp;
+
+  /// No description provided for @allureCloseHauledHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant de l\'avant, voiles bordées'**
+  String get allureCloseHauledHelp;
+
+  /// No description provided for @allureCloseReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent légèrement plus ouvert que le près'**
+  String get allureCloseReachHelp;
+
+  /// No description provided for @allureBeamReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant perpendiculairement au bateau'**
+  String get allureBeamReachHelp;
+
+  /// No description provided for @allureBroadReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant de l\'arrière sur le côté'**
+  String get allureBroadReachHelp;
+
+  /// No description provided for @allureDeepReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant largement de l\'arrière'**
+  String get allureDeepReachHelp;
+
+  /// No description provided for @allureRunningHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant directement de l\'arrière'**
+  String get allureRunningHelp;
+
+  /// No description provided for @allureColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allure'**
+  String get allureColumn;
+
+  /// No description provided for @allureAngleColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Angle du vent'**
+  String get allureAngleColumn;
+
+  /// No description provided for @allureDescriptionColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get allureDescriptionColumn;
 }
 
 class _AppLocalizationsDelegate

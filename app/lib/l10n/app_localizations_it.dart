@@ -2243,7 +2243,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get polarAllures =>
-      'Andature della barca, secondo la sua polare: la curva tratteggiata dà la velocità ottimale per ogni andatura, per la forza del vento del momento; le rette verdi, il miglior angolo di bolina, a sinistra e a dritta; le rette arancioni, il miglior angolo di poppa. Questi angoli danno il miglior VMG (Velocity Made Good), cioè la velocità reale di avanzamento verso il vento o verso la destinazione. Le prestazioni attese dipendono dalla forza del vento: ogni curva della polare corrisponde a una forza. Evitate gli angoli in cui la curva è vicina al centro, soprattutto controvento: la barca avanza poco.';
+      'Andature della barca, secondo la sua polare: la curva tratteggiata dà la velocità ottimale per ogni andatura, per la forza del vento del momento; le rette verdi, il miglior angolo di bolina, a sinistra e a dritta; le rette arancioni, il miglior angolo di discesa: verso la destinazione quando è nota (miglior VMG verso di essa, a sinistra e a dritta), altrimenti in poppa. Questi angoli danno il miglior VMG (Velocity Made Good), cioè la velocità reale di avanzamento verso il vento o verso la destinazione. Le prestazioni attese dipendono dalla forza del vento: ogni curva della polare corrisponde a una forza. Evitate gli angoli in cui la curva è vicina al centro, soprattutto controvento: la barca avanza poco.';
 
   @override
   String get replay => 'Riproduci';
@@ -2573,4 +2573,56 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mapRecenter => 'Ricentra';
+
+  @override
+  String get allureHeadToWind => 'Prua al vento';
+
+  @override
+  String get allureCloseHauled => 'Bolina';
+
+  @override
+  String get allureCloseReach => 'Bolina larga';
+
+  @override
+  String get allureBeamReach => 'Traverso';
+
+  @override
+  String get allureBroadReach => 'Lasco';
+
+  @override
+  String get allureDeepReach => 'Gran lasco';
+
+  @override
+  String get allureRunning => 'Poppa';
+
+  @override
+  String get allureHeadToWindHelp =>
+      'La barca a vela non può avanzare controvento';
+
+  @override
+  String get allureCloseHauledHelp => 'Vento da prua, vele cazzate';
+
+  @override
+  String get allureCloseReachHelp => 'Vento un po\' più aperto che di bolina';
+
+  @override
+  String get allureBeamReachHelp => 'Vento perpendicolare alla barca';
+
+  @override
+  String get allureBroadReachHelp => 'Vento da poppa, sul fianco';
+
+  @override
+  String get allureDeepReachHelp => 'Vento molto da poppa';
+
+  @override
+  String get allureRunningHelp => 'Vento direttamente da poppa';
+
+  @override
+  String get allureColumn => 'Andatura';
+
+  @override
+  String get allureAngleColumn => 'Angolo del vento';
+
+  @override
+  String get allureDescriptionColumn => 'Descrizione';
 }

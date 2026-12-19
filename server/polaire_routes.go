@@ -82,6 +82,15 @@ func textesPolaireDe(l string) textesPolaire {
 			enLangue(l, "Grand largue", "Broad reach", "Largo", "Gran lasco", "Raumer Wind"),
 			enLangue(l, "Vent arrière", "Running", "Empopada", "Poppa", "Vor dem Wind"),
 		},
+		AlluresDirectes: [7]string{
+			enLangue(l, "Bout au vent", "Head to wind", "Proa al viento", "Prua al vento", "Im Wind"),
+			enLangue(l, "Près", "Close-hauled", "Ceñida", "Bolina", "Am Wind"),
+			enLangue(l, "Bon plein", "Close reach", "Descuartelar", "Bolina larga", "Halber Am-Wind"),
+			enLangue(l, "Travers", "Beam reach", "Través", "Traverso", "Halber Wind"),
+			enLangue(l, "Largue", "Broad reach", "Largo", "Lasco", "Raumschots"),
+			enLangue(l, "Grand largue", "Deep broad reach", "Aleta", "Gran lasco", "Raumer Wind"),
+			enLangue(l, "Vent arrière", "Running", "Empopada", "Poppa", "Vor dem Wind"),
+		},
 	}
 }
 
@@ -147,4 +156,28 @@ func (a *app) routesPolaire(mux *http.ServeMux, v, c string) {
 		envoyerFichierCompte(w, fichierPolaire(n.nom), typePolaire, []byte(textePolaireRoutage(pts)))
 		return nil
 	}))
+}
+
+// ligneAllure : une ligne du tableau des allures du texte « Info »
+// (RG-NAV-71, D-453).
+type ligneAllure struct{ Nom, Angle, Description string }
+
+// tableauAllures : allures du tableau de l'utilisateur, dans sa langue.
+func tableauAllures(l string) []ligneAllure {
+	t := textesPolaireDe(l)
+	angles := [7]string{"0°", "30° – 45°", "45° – 60°", "90°", "110° – 140°", "140° – 160°", "180°"}
+	descriptions := [7]string{
+		enLangue(l, "Le voilier ne peut pas avancer face au vent", "The sailing boat cannot move forward head to wind", "El velero no puede avanzar proa al viento", "La barca a vela non può avanzare controvento", "Das Segelboot kann nicht gegen den Wind fahren"),
+		enLangue(l, "Vent venant de l'avant, voiles bordées", "Wind from ahead, sails sheeted in", "Viento de proa, velas cazadas", "Vento da prua, vele cazzate", "Wind von vorn, Segel dicht geholt"),
+		enLangue(l, "Vent légèrement plus ouvert que le près", "Wind slightly freer than close-hauled", "Viento algo más abierto que en ceñida", "Vento un po' più aperto che di bolina", "Wind etwas raumer als am Wind"),
+		enLangue(l, "Vent venant perpendiculairement au bateau", "Wind at right angles to the boat", "Viento perpendicular al barco", "Vento perpendicolare alla barca", "Wind quer zum Boot"),
+		enLangue(l, "Vent venant de l'arrière sur le côté", "Wind from aft, on the side", "Viento de popa, por el costado", "Vento da poppa, sul fianco", "Wind schräg von achtern"),
+		enLangue(l, "Vent venant largement de l'arrière", "Wind well aft", "Viento muy de popa", "Vento molto da poppa", "Wind weit von achtern"),
+		enLangue(l, "Vent venant directement de l'arrière", "Wind directly from astern", "Viento directamente de popa", "Vento direttamente da poppa", "Wind genau von achtern"),
+	}
+	lignes := make([]ligneAllure, 7)
+	for i := range lignes {
+		lignes[i] = ligneAllure{t.AlluresDirectes[i], angles[i], descriptions[i]}
+	}
+	return lignes
 }

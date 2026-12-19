@@ -252,7 +252,7 @@ func pointsDeNavigation(evts []evenementJSON) []pointPolaire {
 		}
 		angle, tribord := angleVentReel(vent.direction, route)
 		pts = append(pts, pointPolaire{Angle: angle, Tribord: tribord, Vent: vent.vitesse, Vitesse: vitesse, Voilure: strings.Join(e.voilure, ", "),
-			Heure: p.HeureAcquisition, Direction: vent.direction})
+			Heure: p.HeureAcquisition, Direction: vent.direction, Latitude: p.Latitude, Longitude: p.Longitude})
 	}
 	return pts
 }

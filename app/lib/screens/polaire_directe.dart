@@ -380,6 +380,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                   trainee: trainee,
                   moment: moment == null ? null : trace(moment),
                   horloge: fmtTime(t),
+                  direct: true,
                 ),
                 if (allures != null)
                   Positioned.fill(
@@ -455,6 +456,45 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                 key: const Key('polaire-explication'),
                 style: petit,
               ),
+              const SizedBox(height: 8),
+              // Tableau des allures (RG-NAV-71, D-453).
+              Table(
+                key: const Key('polaire-tableau-allures'),
+                columnWidths: const {
+                  0: IntrinsicColumnWidth(),
+                  1: IntrinsicColumnWidth(),
+                },
+                children: [
+                  for (final (nom, angle, description) in [
+                    (
+                      l.allureColumn,
+                      l.allureAngleColumn,
+                      l.allureDescriptionColumn,
+                    ),
+                    (l.allureHeadToWind, '0°', l.allureHeadToWindHelp),
+                    (l.allureCloseHauled, '30° – 45°', l.allureCloseHauledHelp),
+                    (l.allureCloseReach, '45° – 60°', l.allureCloseReachHelp),
+                    (l.allureBeamReach, '90°', l.allureBeamReachHelp),
+                    (l.allureBroadReach, '110° – 140°', l.allureBroadReachHelp),
+                    (l.allureDeepReach, '140° – 160°', l.allureDeepReachHelp),
+                    (l.allureRunning, '180°', l.allureRunningHelp),
+                  ])
+                    TableRow(
+                      children: [
+                        for (final c in [nom, angle, description])
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 2, 8, 2),
+                            child: Text(
+                              c,
+                              style: nom == l.allureColumn
+                                  ? petit?.copyWith(fontWeight: FontWeight.w600)
+                                  : petit,
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
             ],
           ],
         ),
@@ -471,8 +511,18 @@ class Allures {
     required this.vitesses,
     required this.remontee,
     required this.descente,
+    this.descenteTribord = 0,
+    this.descenteBabord = 0,
   });
   final double force, remontee, descente;
+
+  /// Destination connue (D-453) : meilleur VMG vers elle, tribord et bâbord
+  /// amures ; 0 des deux côtés : descente vers le vent arrière.
+  final double descenteTribord, descenteBabord;
+
+  double descenteDe(bool tribord) => descenteTribord > 0 || descenteBabord > 0
+      ? (tribord ? descenteTribord : descenteBabord)
+      : descente;
   final List<double?> vitesses;
 
   static Allures? depuisJson(Object? j) {
@@ -485,6 +535,8 @@ class Allures {
       ],
       remontee: (j['remonteeDegres'] as num?)?.toDouble() ?? 0,
       descente: (j['descenteDegres'] as num?)?.toDouble() ?? 0,
+      descenteTribord: (j['descenteTribordDegres'] as num?)?.toDouble() ?? 0,
+      descenteBabord: (j['descenteBabordDegres'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -545,7 +597,7 @@ class PeintreAllures extends CustomPainter {
       }
       for (final (angle, couleur) in [
         (allures.remontee, const Color(0xFF1E9E5A)),
-        (allures.descente, const Color(0xFFE08A00)),
+        (allures.descenteDe(tribord), const Color(0xFFE08A00)),
       ]) {
         if (angle <= 0) continue;
         canvas.drawLine(

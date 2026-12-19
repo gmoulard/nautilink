@@ -60,6 +60,7 @@ func echellePolaireDirecte(pts []pointPolaire, o optionsPolaire) float64 {
 // al : allures du bateau (RG-NAV-71), dessinées même sans point.
 func svgPolaireDirecte(pts []pointPolaire, a time.Time, o optionsPolaire, t textesPolaire, zone *time.Location, al *allures) string {
 	o.Voilure = ""
+	o.AlluresDirectes = true
 	o.Echelle = echellePolaireDirecte(pts, o)
 	if al != nil {
 		o.Echelle = math.Max(o.Echelle, al.maximum(o.Pourcentage))
@@ -181,7 +182,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		o := optionsDe(r)
 		fin := a.momentPolaire(r, n)
 		dp := &donneesPolaireDirecte{ID: n.id, Nom: n.nom, EnCours: n.enCours(), Pourcentage: o.Pourcentage, Points: len(pts), Images: imagesRejeu,
-			Debut: n.debut.UTC().Format(time.RFC3339), Fin: fin.UTC().Format(time.RFC3339),
+			Debut: n.debut.UTC().Format(time.RFC3339), Fin: fin.UTC().Format(time.RFC3339), Allures: tableauAllures(d.langue()),
 			SVG: template.HTML(svgPolaireDirecte(pts, fin, o, textesPolaireDe(d.langue()), zoneDe(n.decalage), a.alluresNavigation(r.Context(), n, pts)))}
 		if len(pts) > 0 {
 			dp.Debut = pts[0].Heure.UTC().Format(time.RFC3339)
@@ -231,7 +232,8 @@ type donneesPolaireDirecte struct {
 	Images      int    // images de « Rejouer »
 	Debut, Fin  string // RFC 3339 : premier point et moment montré
 	SVG         template.HTML
-	Bord        *bordWeb // « Moteur », « Voilure », « Vent » (RG-NAV-53)
+	Allures     []ligneAllure // tableau du texte « Info » (RG-NAV-71, D-453)
+	Bord        *bordWeb      // « Moteur », « Voilure », « Vent » (RG-NAV-53)
 	// Points de la géolocalisation gardés par le navigateur Internet, jamais
 	// envoyés (RG-NAV-63, TODO-6.94) : navigateur, navigation en cours.
 	Locaux                   bool

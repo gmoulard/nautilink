@@ -18,6 +18,9 @@ type allures struct {
 	Force              float64
 	Vitesses           [nombreCases]float64
 	Remontee, Descente float64 // angles du meilleur VMG ; 0 : inconnu
+	// Destination connue (D-453) : meilleur VMG vers elle, tribord et
+	// bâbord amures ; 0 : inconnu (descente vers le vent arrière).
+	DescenteTribord, DescenteBabord float64
 }
 
 // alluresJSON : champ « allures » de GET …/polaire/points.
@@ -26,13 +29,18 @@ type alluresJSON struct {
 	Vitesses       []*float64 `json:"vitessesNoeuds"`
 	RemonteeDegres float64    `json:"remonteeDegres"`
 	DescenteDegres float64    `json:"descenteDegres"`
+	// Destination connue (D-453) : angles du meilleur VMG vers elle ;
+	// absents sans destination ou sans vent.
+	DescenteTribordDegres float64 `json:"descenteTribordDegres,omitempty"`
+	DescenteBabordDegres  float64 `json:"descenteBabordDegres,omitempty"`
 }
 
 func (al *allures) json() *alluresJSON {
 	if al == nil {
 		return nil
 	}
-	return &alluresJSON{ForceNoeuds: al.Force, Vitesses: casesAPI(al.Vitesses), RemonteeDegres: al.Remontee, DescenteDegres: al.Descente}
+	return &alluresJSON{ForceNoeuds: al.Force, Vitesses: casesAPI(al.Vitesses), RemonteeDegres: al.Remontee, DescenteDegres: al.Descente,
+		DescenteTribordDegres: al.DescenteTribord, DescenteBabordDegres: al.DescenteBabord}
 }
 
 // calculerAllures : courbe de la force la plus proche du vent (vent ≤ 0 :
@@ -71,6 +79,44 @@ func calculerAllures(pts []pointPolaire, vent float64) *allures {
 		}
 	}
 	return al
+}
+
+// versDestination : meilleurs angles du vent réel pour progresser vers la
+// destination (meilleur VMG vers elle), tribord et bâbord amures, le vent
+// venant de direction et la destination au relèvement releve (D-453).
+func (al *allures) versDestination(direction, releve float64) {
+	for _, tri := range []bool{true, false} {
+		meilleur, angle := 0.0, 0.0
+		for i, v := range al.Vitesses {
+			if math.IsNaN(v) {
+				continue
+			}
+			a := float64(i*largeurCase) + largeurCase/2.0
+			route := direction + a // bâbord amures : vent à gauche
+			if tri {
+				route = direction - a
+			}
+			if vmg := v * math.Cos((route-releve)*math.Pi/180); vmg > meilleur {
+				meilleur, angle = vmg, a
+			}
+		}
+		if tri {
+			al.DescenteTribord = angle
+		} else {
+			al.DescenteBabord = angle
+		}
+	}
+}
+
+// descente : angle de la droite orange d'un côté (D-453).
+func (al *allures) descente(tribord bool) float64 {
+	if al.DescenteTribord > 0 || al.DescenteBabord > 0 {
+		if tribord {
+			return al.DescenteTribord
+		}
+		return al.DescenteBabord
+	}
+	return al.Descente
 }
 
 // maximum : plus grande vitesse, en nœuds ou en % de la force.
@@ -114,7 +160,7 @@ func svgAllures(al *allures, echelle float64, pourcentage bool) string {
 		for _, d := range []struct {
 			angle   float64
 			couleur string
-		}{{al.Remontee, "#1e9e5a"}, {al.Descente, "#e08a00"}} {
+		}{{al.Remontee, "#1e9e5a"}, {al.descente(tri), "#e08a00"}} {
 			if d.angle > 0 {
 				x, y := xyPolaire(d.angle, echelle, echelle, tri)
 				fmt.Fprintf(&b, `<line x1="%g" y1="%g" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.5"/>`, cxPolaire, cyPolaire, x, y, d.couleur)
@@ -126,18 +172,27 @@ func svgAllures(al *allures, echelle float64, pourcentage bool) string {
 }
 
 // alluresNavigation : allures du bateau de la navigation, pour le vent du
-// dernier point ; nil sans polaire du bateau.
+// dernier point, et la destination si elle est connue (D-453) ; nil sans
+// polaire du bateau.
 func (a *app) alluresNavigation(ctx context.Context, n navLigne, pts []pointPolaire) *allures {
 	bateau, err := a.pointsPolaireBateau(ctx, n.navigateur, n.bateau)
 	if err != nil {
 		return nil
 	}
-	vent := 0.0
+	vent := -1
 	for i := len(pts) - 1; i >= 0; i-- {
 		if pts[i].Vent > 0 {
-			vent = pts[i].Vent
+			vent = i
 			break
 		}
 	}
-	return calculerAllures(bateau, vent)
+	if vent < 0 {
+		return calculerAllures(bateau, 0)
+	}
+	al := calculerAllures(bateau, pts[vent].Vent)
+	if d := n.destination; al != nil && d != nil && d.Position != nil {
+		p := pts[vent]
+		al.versDestination(p.Direction, cap(positionJSON{Latitude: p.Latitude, Longitude: p.Longitude}, *d.Position))
+	}
+	return al
 }

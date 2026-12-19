@@ -165,6 +165,12 @@ void main() {
       await tester.tap(find.byKey(const Key('polaire-info')));
       await tester.pump();
       expect(find.textContaining('Velocity Made Good'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('polaire-tableau-allures')),
+        300,
+      );
+      expect(find.text('Grand largue'), findsOneWidget);
+      expect(find.text('140° – 160°'), findsOneWidget);
       serveur.alluresPolaire = null;
       await tester.pumpWidget(const SizedBox());
     });
@@ -339,5 +345,25 @@ void main() {
         await tester.runAsync(() => depot.conduite.terminer());
       },
     );
+  });
+
+  test('descente vers la destination, sinon au vent arrière (D-453)', () {
+    final sans = Allures.depuisJson({
+      'forceNoeuds': 12,
+      'vitessesNoeuds': [],
+      'remonteeDegres': 45,
+      'descenteDegres': 135,
+    })!;
+    expect(sans.descenteDe(true), 135);
+    expect(sans.descenteDe(false), 135);
+    final avec = Allures.depuisJson({
+      'forceNoeuds': 12,
+      'vitessesNoeuds': [],
+      'remonteeDegres': 45,
+      'descenteDegres': 135,
+      'descenteBabordDegres': 85,
+    })!;
+    expect(avec.descenteDe(true), 0);
+    expect(avec.descenteDe(false), 85);
   });
 }

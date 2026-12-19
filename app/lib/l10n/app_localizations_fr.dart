@@ -2242,7 +2242,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get polarAllures =>
-      'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente, au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.';
+      'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.';
 
   @override
   String get replay => 'Rejouer';
@@ -2572,4 +2572,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapRecenter => 'Recentrer';
+
+  @override
+  String get allureHeadToWind => 'Bout au vent';
+
+  @override
+  String get allureCloseHauled => 'Près';
+
+  @override
+  String get allureCloseReach => 'Bon plein';
+
+  @override
+  String get allureBeamReach => 'Travers';
+
+  @override
+  String get allureBroadReach => 'Largue';
+
+  @override
+  String get allureDeepReach => 'Grand largue';
+
+  @override
+  String get allureRunning => 'Vent arrière';
+
+  @override
+  String get allureHeadToWindHelp =>
+      'Le voilier ne peut pas avancer face au vent';
+
+  @override
+  String get allureCloseHauledHelp => 'Vent venant de l\'avant, voiles bordées';
+
+  @override
+  String get allureCloseReachHelp => 'Vent légèrement plus ouvert que le près';
+
+  @override
+  String get allureBeamReachHelp => 'Vent venant perpendiculairement au bateau';
+
+  @override
+  String get allureBroadReachHelp => 'Vent venant de l\'arrière sur le côté';
+
+  @override
+  String get allureDeepReachHelp => 'Vent venant largement de l\'arrière';
+
+  @override
+  String get allureRunningHelp => 'Vent venant directement de l\'arrière';
+
+  @override
+  String get allureColumn => 'Allure';
+
+  @override
+  String get allureAngleColumn => 'Angle du vent';
+
+  @override
+  String get allureDescriptionColumn => 'Description';
 }

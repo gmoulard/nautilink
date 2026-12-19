@@ -165,6 +165,19 @@ func TestAlluresPolaireDirecte(t *testing.T) {
 	if !strings.Contains(svg, `class="allures"`) || strings.Count(svg, "<line x1=") != 4 {
 		t.Fatalf("allures non dessinées : %s", svg)
 	}
+	if !strings.Contains(svg, "Près 30–45°") || !strings.Contains(svg, "Bout au vent 0°") || !strings.Contains(svg, "Grand largue 140–160°") {
+		t.Fatalf("noms des allures (D-453) absents : %s", svg)
+	}
+	// Destination (D-453) : vent du nord, destination au sud : vent arrière.
+	al.versDestination(0, 180)
+	if al.DescenteTribord != 135 || al.DescenteBabord != 135 {
+		t.Fatalf("destination au sud : %+v", al)
+	}
+	// Destination à l'est : bâbord amures seulement, au travers.
+	al.versDestination(0, 90)
+	if al.DescenteTribord != 0 || al.DescenteBabord != 85 || al.descente(true) != 0 || al.json().DescenteBabordDegres != 85 {
+		t.Fatalf("destination à l'est : %+v", al)
+	}
 	if calculerAllures(nil, 10) != nil {
 		t.Fatal("sans polaire du bateau : pas d'allures")
 	}

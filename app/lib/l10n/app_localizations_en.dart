@@ -2235,7 +2235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get polarAllures =>
-      'Boat\'s points of sail, from its polar: the dotted curve gives the optimal speed for each point of sail, for the current wind strength; the green lines, the best upwind angle, to port and starboard; the orange lines, the best downwind angle. These angles give the best VMG (Velocity Made Good), that is the real speed of progress towards the wind or towards the destination. Expected performance depends on the wind strength: each curve of the polar is one wind strength. Avoid the angles where the curve is close to the centre, especially head to wind: the boat makes little headway there.';
+      'Boat\'s points of sail, from its polar: the dotted curve gives the optimal speed for each point of sail, for the current wind strength; the green lines, the best upwind angle, to port and starboard; the orange lines, the best downwind angle: towards the destination when it is known (best VMG towards it, to port and starboard), otherwise dead downwind. These angles give the best VMG (Velocity Made Good), that is the real speed of progress towards the wind or towards the destination. Expected performance depends on the wind strength: each curve of the polar is one wind strength. Avoid the angles where the curve is close to the centre, especially head to wind: the boat makes little headway there.';
 
   @override
   String get replay => 'Replay';
@@ -2560,4 +2560,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapRecenter => 'Recenter';
+
+  @override
+  String get allureHeadToWind => 'Head to wind';
+
+  @override
+  String get allureCloseHauled => 'Close-hauled';
+
+  @override
+  String get allureCloseReach => 'Close reach';
+
+  @override
+  String get allureBeamReach => 'Beam reach';
+
+  @override
+  String get allureBroadReach => 'Broad reach';
+
+  @override
+  String get allureDeepReach => 'Deep broad reach';
+
+  @override
+  String get allureRunning => 'Running';
+
+  @override
+  String get allureHeadToWindHelp =>
+      'The sailing boat cannot move forward head to wind';
+
+  @override
+  String get allureCloseHauledHelp => 'Wind from ahead, sails sheeted in';
+
+  @override
+  String get allureCloseReachHelp => 'Wind slightly freer than close-hauled';
+
+  @override
+  String get allureBeamReachHelp => 'Wind at right angles to the boat';
+
+  @override
+  String get allureBroadReachHelp => 'Wind from aft, on the side';
+
+  @override
+  String get allureDeepReachHelp => 'Wind well aft';
+
+  @override
+  String get allureRunningHelp => 'Wind directly from astern';
+
+  @override
+  String get allureColumn => 'Point of sail';
+
+  @override
+  String get allureAngleColumn => 'Wind angle';
+
+  @override
+  String get allureDescriptionColumn => 'Description';
 }
