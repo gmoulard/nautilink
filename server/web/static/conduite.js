@@ -1069,7 +1069,7 @@
           if (infos) { infos.setAttribute("data-dernier", String(Math.floor(Date.now() / 1000))); majInfos(); }
           annoncer(tr("Dernière position automatique envoyée à ", "Last automatic position sent at ") + heure() + ".");
         } else if (r.status === 503 || r.status === 429) {
-          // D-454 : serveur chargé, la position est renvoyée après le délai demandé.
+          // D-456 : serveur chargé, la position est renvoyée après le délai demandé.
           var ra = parseInt(r.headers.get("Retry-After"), 10);
           var ms = Math.min(ra > 0 ? ra * 1000 : 10000, 300000) * (1 + Math.random() * 0.25);
           annoncer(tr("Serveur très chargé, nouvel essai dans ", "Server very busy, new try in ") + Math.round(ms / 1000) + " s.");

@@ -13,7 +13,7 @@ import (
 )
 
 // connexionsBase : connexions à PostgreSQL ouvertes au plus, sauf
-// `pool_max_conns` dans NAUTILINK_BASE (TODO-4.88, D-459) ; 4 par défaut de
+// `pool_max_conns` dans NAUTILINK_BASE (TODO-4.88, D-461) ; 4 par défaut de
 // pgxpool sur un cœur. Une requête attend sa connexion [delaiRequete] au
 // plus, puis 503 avec Retry-After (enErreurAPI) au lieu d'attendre 60 s.
 const connexionsBase = 10

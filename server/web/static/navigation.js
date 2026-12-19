@@ -34,7 +34,7 @@
     return;
   }
   var delai = 30000;
-  var attente = 0; // D-454 : délai imposé par un serveur chargé (503, 429)
+  var attente = 0; // D-456 : délai imposé par un serveur chargé (503, 429)
 
   function plusTard() {
     if (zone.getAttribute("data-etat") === "en_cours") {

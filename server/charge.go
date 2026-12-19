@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Charge du serveur (TODO-4.84, D-454) : au plus [chargeSimultanees]
+// Charge du serveur (TODO-4.84, D-456) : au plus [chargeSimultanees]
 // requêtes traitées en même temps ; les suivantes attendent dans une file
 // bornée ([chargeFile] places, [chargeAttente] au plus) ; file pleine ou
 // attente trop longue : 503 avec Retry-After. La mémoire reste bornée et le
@@ -27,7 +27,7 @@ var (
 	delaiRequeteLourde = 60 * time.Second
 )
 
-// Priorités (TODO-4.85, D-456) : quatre classes, servies dans cet ordre,
+// Priorités (TODO-4.85, D-458) : quatre classes, servies dans cet ordre,
 // chacune avec sa part des places et sa file ; les dernières sont refusées
 // les premières, la première garde une réserve.
 const (

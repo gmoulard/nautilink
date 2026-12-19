@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// PDF bornés (TODO-4.86, D-457) : au plus [pdfSimultanes] PDF produits en
+// PDF bornés (TODO-4.86, D-459) : au plus [pdfSimultanes] PDF produits en
 // même temps (comme les jetons de dalles.go), au-delà 503 avec Retry-After ;
 // le PDF d'une navigation terminée est gardé une fois produit et resservi
 // sans recomposer la carte ni relire les photos.
