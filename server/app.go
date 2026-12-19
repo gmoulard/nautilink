@@ -46,6 +46,10 @@ type app struct {
 	// écrites chaque minute (activite.go, RG-ADM-12).
 	hits *compteurHits
 
+	// pdfJetons : PDF produits en même temps ; cachePDF : PDF gardés (TODO-4.86).
+	pdfJetons chan struct{}
+	cachePDF  cachePDF
+
 	// Achats intégrés et notifications push (achats.go, push.go) : services
 	// externes, adresses remplacées dans les essais.
 	achats *achatsIntegres
@@ -91,6 +95,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		maintenant:        time.Now,
 		systeme:           nouveauMesureur(),
 		hits:              &compteurHits{},
+		pdfJetons:         make(chan struct{}, pdfSimultanes),
 	}
 	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
 	a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
