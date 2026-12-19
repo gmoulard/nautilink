@@ -33,7 +33,7 @@ echo "e-mail d'essai reçu par Mailpit"
 
 # Création d'un compte par l'API : migrations faites, e-mail de vérification envoyé.
 code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
-  -d '{"email":"marin@example.org","motDePasse":"motdepasse","nom":"Marin","avertissementVersion":"2026-11-24"}' \
+  -d '{"email":"marin@example.org","motDePasse":"Voilier-Essai-2026-xq","nom":"Marin","avertissementVersion":"2026-11-24"}' \
   http://127.0.0.1:8080/nautilink/api/v1/comptes)
 [ "$code" = 201 ] || { echo "échec : création de compte : $code"; $dc logs nautilink; exit 1; }
 i=0
