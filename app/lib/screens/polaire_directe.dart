@@ -406,6 +406,19 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                   ),
               ],
             ),
+            // Performance réelle (RG-NAV-74) : vitesse du moment en % de la
+            // polaire du bateau, à l'angle et à la force du moment.
+            if (_pourcentageBateau(allures, direct ?? recents.lastOrNull)
+                case final pc?)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l.polarBoatPercent(pc.round().toString()),
+                  key: const Key('polaire-pourcentage-bateau'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
             // D-387 : « Moteur », « Voilure », « Vent » (RG-NAV-53), sous la
             // polaire, pour le navigateur de la navigation en cours.
             if (e.enCours)
@@ -588,7 +601,7 @@ class PeintreAllures extends CustomPainter {
           avant = null;
           continue;
         }
-        final p = xy(i * 10.0 + 5, allures.valeur(v, pourcentage), tribord);
+        final p = xy((i + 0.5) * 180 / allures.vitesses.length, allures.valeur(v, pourcentage), tribord);
         // Pointillé : une moitié de segment sur deux.
         if (avant != null) {
           canvas.drawLine(avant, Offset.lerp(avant, p, .5)!, courbe);
@@ -617,4 +630,17 @@ class PeintreAllures extends CustomPainter {
       old.pourcentage != pourcentage ||
       old.plusGrand != plusGrand ||
       old.nuit != nuit;
+}
+
+
+/// Vitesse du point en % de la valeur de la polaire du bateau à son angle
+/// (case de [allures], pour la force la plus proche) ; nulle sans polaire
+/// ou sans valeur à cet angle (RG-NAV-74).
+double? _pourcentageBateau(Allures? allures, PointPolaire? p) {
+  if (allures == null || p == null || allures.vitesses.isEmpty) return null;
+  final n = allures.vitesses.length;
+  final i = min((p.angle * n / 180).floor(), n - 1);
+  final ref = allures.vitesses[i];
+  if (ref == null || ref <= 0) return null;
+  return 100 * p.vitesse / ref;
 }

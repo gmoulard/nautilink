@@ -62,8 +62,8 @@ class PointPolaire {
   return d <= 180 ? (d, true) : (360 - d, false);
 }
 
-const _largeurCase = 10;
-const _nombreCases = 18;
+const _largeurCase = 5; // D-462, RG-NAV-52
+const _nombreCases = 36;
 const _pointsMinParCase = 1;
 const _centilePolaire = 0.9;
 

@@ -2245,6 +2245,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get livePolar => 'Live-Polare';
 
   @override
+  String get polarOptimalTitle => 'Optimalwerte';
+
+  @override
+  String get polarUpwind => 'Am Wind';
+
+  @override
+  String get polarDownwind => 'Vor dem Wind';
+
+  @override
+  String get polarSpeedByAngle => 'Geschwindigkeit je Winkel (5°-Felder)';
+
+  @override
+  String polarBoatPercent(String pct) {
+    return '$pct % der Polare des Boots';
+  }
+
+  @override
   String get polarInfo => 'Info';
 
   @override
