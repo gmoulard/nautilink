@@ -180,8 +180,14 @@ func (a *app) entreeAvecFile(h http.Handler) http.Handler {
 				return
 			}
 			w.Header().Set("Retry-After", fileRetryApres)
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.Header().Set("Cache-Control", "no-store")
+			if r.Method == http.MethodGet && strings.Contains(r.Header.Get("Accept"), "text/html") {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = w.Write([]byte(pageAttente(r.Header.Get("Accept-Language"))))
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.WriteHeader(http.StatusServiceUnavailable)
 			_, _ = w.Write([]byte(`{"code":"serveur_charge","message":"Serveur très chargé : réessayez dans 30 secondes."}` + "\n"))
 			return
@@ -214,4 +220,34 @@ func (a *app) siCalme(t func(context.Context) error) func(context.Context) error
 		}
 		return t(ctx)
 	}
+}
+
+// messagesAttente : « Serveur très chargé, nouvel essai dans <durée> » dans les
+// cinq langues (TODO-6.98, D-454) ; les boutons de la page sont ceux de
+// l'application mobile : « Réessayer maintenant ».
+var messagesAttente = map[string][3]string{
+	"fr": {"Serveur très chargé, nouvel essai dans", "30 secondes", "Réessayer maintenant"},
+	"en": {"Server very busy, trying again in", "30 seconds", "Try again now"},
+	"de": {"Server stark ausgelastet, neuer Versuch in", "30 Sekunden", "Jetzt erneut versuchen"},
+	"es": {"Servidor muy cargado, nuevo intento en", "30 segundos", "Reintentar ahora"},
+	"it": {"Server molto carico, nuovo tentativo tra", "30 secondi", "Riprova ora"},
+}
+
+// pageAttente : page servie avec le 503 à un navigateur ; elle se recharge
+// seule au bout de fileRetryApres secondes.
+func pageAttente(acceptLangue string) string {
+	l := "fr"
+	for _, c := range []string{"fr", "en", "de", "es", "it"} {
+		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(acceptLangue)), c) {
+			l = c
+			break
+		}
+	}
+	m := messagesAttente[l]
+	return `<!doctype html><html lang="` + l + `"><head><meta charset="utf-8">` +
+		`<meta name="viewport" content="width=device-width,initial-scale=1">` +
+		`<meta http-equiv="refresh" content="` + fileRetryApres + `"><title>NautiLink</title></head>` +
+		`<body style="font-family:sans-serif;text-align:center;margin:3em 1em"><h1>NautiLink</h1>` +
+		`<p>` + m[0] + ` ` + m[1] + `.</p>` +
+		`<p><a href="" onclick="location.reload();return false" style="padding:.6em 1.2em;border:1px solid #0a4a7a;border-radius:.4em">` + m[2] + `</a></p></body></html>` + "\n"
 }

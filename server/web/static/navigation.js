@@ -34,10 +34,19 @@
     return;
   }
   var delai = 30000;
+  var echecs = 0;
+  var attenteServeur = 0;
 
   function plusTard() {
     if (zone.getAttribute("data-etat") === "en_cours") {
-      window.setTimeout(relire, delai);
+      // Serveur chargé (503, 429) : Retry-After respecté, puis 5/15/45 s
+      // croissants avec une part de hasard, 5 min au plus (D-454).
+      var attente = delai;
+      if (echecs > 0) {
+        var palier = Math.min(5000 * Math.pow(3, echecs - 1), 300000);
+        attente = Math.max(attenteServeur, palier) * (1 + Math.random() * 0.2);
+      }
+      window.setTimeout(relire, attente);
     }
   }
 
@@ -70,6 +79,13 @@
         noter(reponse);
         return null;
       }
+      if (reponse.status === 503 || reponse.status === 429) {
+        echecs += 1;
+        attenteServeur = (parseInt(reponse.headers.get("Retry-After"), 10) || 0) * 1000;
+        return null;
+      }
+      echecs = 0;
+      attenteServeur = 0;
       if (reponse.status !== 200) {
         return null;
       }
