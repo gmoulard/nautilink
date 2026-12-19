@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-19 | 0.2.186 | 0.2.62 | 0.6.70 | 0.0.45 | Libellés de la polaire de l'application alignés sur ceux de l'Application web (« Valeurs optimales », « Meilleur angle de remontée (VMG) », « Performance : N % de la polaire du bateau »), 5 langues ([D-462](07-decisions.md#d-462), TODO-5.122). |
 | 2026-12-19 | 0.2.186 | 0.2.62 | 0.6.69 | 0.0.45 | L'Application web montre le tableau des valeurs optimales sous les polaires et le pourcentage de la polaire du bateau dans « Polaire en direct » ([D-462](07-decisions.md#d-462), [RG-NAV-74](02-regles-metier.md#rg-nav-74), TODO-6.99) ; Application mobile 0.6.69 : Tableau des valeurs optimales sous les polaires et % de la polaire du bateau dans « Polaire en direct », cases de 5° ([D-462](07-decisions.md#d-462)) |
 | 2026-12-19 | 0.2.185 | 0.2.62 | 0.6.68 | 0.0.45 | Polaire des vitesses : cases de 5° et valeurs optimales dans l'API et l'export « Polaire » ([D-462](07-decisions.md#d-462), RG-NAV-74, TODO-4.90) |
 | 2026-12-19 | 0.2.184 | 0.2.61 | 0.6.68 | 0.0.45 | L'Application web attend et réessaie quand le serveur est chargé ([D-461](07-decisions.md#d-461)) ; application mobile 0.6.68 : attend et réessaie quand le serveur est chargé ([D-460](07-decisions.md#d-460)) |

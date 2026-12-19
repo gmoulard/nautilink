@@ -2246,17 +2246,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get polarOptimalTitle => 'Valeurs optimales';
 
   @override
-  String get polarUpwind => 'Remontée';
+  String get polarUpwind => 'Meilleur angle de remontée (VMG)';
 
   @override
-  String get polarDownwind => 'Descente';
+  String get polarDownwind => 'Meilleur angle de descente (VMG)';
 
   @override
   String get polarSpeedByAngle => 'Vitesse par angle (cases de 5°)';
 
   @override
   String polarBoatPercent(String pct) {
-    return '$pct % de la polaire du bateau';
+    return 'Performance : $pct % de la polaire du bateau';
   }
 
   @override
