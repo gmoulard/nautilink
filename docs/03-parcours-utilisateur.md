@@ -71,13 +71,15 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 5. Message d'envoi, puis récapitulatif de la navigation dans l'application (fiche, durée, distance, carte, journal de bord), sans ouvrir l'Application web ; sans Internet, avec les données du téléphone (RG-NAV-13).
 6. « Retour à l'accueil » ramène à l'accueil. La navigation terminée reste consultable sur le Web.
 
+Variante : après 2 heures sans éloignement de plus de 10 mètres, l'application, mobile ou Application web, propose « Terminer la navigation » ou « Continuer » ; si « Terminer la navigation », elle demande d'abord « À quelle heure la navigation s'est-elle réellement terminée ? » (RG-NAV-24, [D-454](07-decisions.md#d-454)).
+
 ### 3.5 Quota épuisé pendant la navigation
 
 Sans objet : la navigation est sans limite de temps (RG-ECO-13, [D-367](07-decisions.md#d-367)).
 
 ### 3.6 Reprendre une navigation
 
-Accueil → « Reprendre la dernière navigation » → écran de la navigation en cours (RG-NAV-12). Après fermeture forcée ou redémarrage du téléphone : [D-51](07-decisions.md#d-51).
+Accueil → « Reprendre la dernière navigation » → écran de la navigation en cours (RG-NAV-12). Après fermeture forcée ou redémarrage du téléphone : [D-51](07-decisions.md#d-51) ; sur iPhone, la même reprise est visée ([D-455](07-decisions.md#d-455), [Q-124](06-questions-ouvertes.md#q-124)).
 
 ### 3.7 Consulter ses navigations
 
