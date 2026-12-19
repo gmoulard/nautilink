@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-19 | 0.2.180 | 0.2.60 | 0.6.67 | 0.0.45 | Mémoire et connexions du serveur HTTP bornées : `GOMEMLIMIT`, délais, 1 000 connexions au plus ([D-455](07-decisions.md#d-455)) |
 | 2026-12-19 | 0.2.179 | 0.2.60 | 0.6.67 | 0.0.45 | PDF des navigations bornés : 2 à la fois, au-delà `503` avec `Retry-After`, PDF d'une navigation terminée gardé ([D-454](07-decisions.md#d-454)) |
 | 2026-12-19 | 0.2.178 | 0.2.60 | 0.6.67 | 0.0.45 | Polaire en direct : allures nommées (bout au vent à vent arrière) et leur tableau dans « Info », descente vers la destination quand elle est connue ([D-453](07-decisions.md#d-453)) |
 | 2026-12-19 | 0.2.177 | 0.2.59 | 0.6.66 | 0.0.45 | Sorties de Roadlink : délai sans position choisi au départ et veille coupée (`delaiSansPointMinutes`, `veille` au démarrage) ; alerte sans position et SOS d'une sortie avec des mots de la terre, sans météo ; navigations NautiLink inchangées |

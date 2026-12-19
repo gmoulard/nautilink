@@ -66,10 +66,10 @@ func servir(cfg config) error {
 	a := nouvelleApp(cfg, base)
 	go a.tachesDeFond(ctx)
 	srv := &http.Server{
-		Addr:              cfg.Adresse,
-		Handler:           a.routeur(),
-		ReadHeaderTimeout: 10 * time.Second,
+		Addr:    cfg.Adresse,
+		Handler: delaisParRoute(a.routeur()),
 	}
+	reglerServeurHTTP(srv)
 	go func() {
 		<-ctx.Done()
 		arret, annuler := context.WithTimeout(context.Background(), 10*time.Second)
@@ -77,7 +77,7 @@ func servir(cfg config) error {
 		_ = srv.Shutdown(arret)
 	}()
 	log.Printf("NautiLink %s à l'écoute sur %s, chemin %q", constructionServeur(), cfg.Adresse, cfg.Chemin+"/")
-	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if err := servirBorne(srv); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil
