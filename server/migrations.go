@@ -888,6 +888,11 @@ var migrations = []string{
 	`CREATE TABLE emails_desabonnes (email text PRIMARY KEY, desabonne_le timestamptz NOT NULL DEFAULT now());
 	CREATE TABLE cle_desabonnement (id integer PRIMARY KEY CHECK (id = 1), cle bytea NOT NULL);
 	ALTER TABLE emails_a_envoyer ADD COLUMN desabonnement text;`,
+	// 71 — sorties de Roadlink (API commune, A4) : délai sans position
+	// choisi au départ, en minutes (nul : une heure, RG-NOT-09) ; veille
+	// coupée : pas d'alerte de retard.
+	`ALTER TABLE navigations ADD COLUMN delai_sans_point_minutes integer;
+	ALTER TABLE navigations ADD COLUMN veille boolean NOT NULL DEFAULT true;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

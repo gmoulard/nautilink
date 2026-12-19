@@ -491,6 +491,9 @@ func lienCarteSms(lat, lon float64) string {
 // texteSmsSos : les deux SMS SOS (RG-SOS-07, RG-SOS-08) en un seul
 // message, comme l'iPhone (RG-IOS-02), dans la langue du navigateur.
 func texteSmsSos(d donneesSos, adresse string) string {
+	if d.sortie() {
+		return texteSmsSosSortie(d, adresse)
+	}
 	l, b, al := d.lng, d.bateau, d.al
 	longueur, largeur := nombreTexte(b.LongueurPieds, enLangue(l, "pieds", "ft")), nombreTexte(b.LargeurMetres, "m")
 	premier := []string{"SOS " + b.Nom + ", " + valeurOuTiret(b.Type) + ", " + enLangue(l, "longueur ", "length ") + valeurOuTiret(longueur) +
@@ -514,7 +517,7 @@ func texteSmsSos(d donneesSos, adresse string) string {
 	} else {
 		premier = append(premier, enLangue(l, "GPS NON DISPONIBLE", "GPS UNAVAILABLE"))
 	}
-	premier = append(premier, procedureSos(l, d.navigateur, d.telNav))
+	premier = append(premier, d.procedure(l))
 	second := "SOS " + b.Nom + enLangue(l, " (suite). Port d'attache : ", " (continued). Home port: ") + valeurOuTiret(b.PortAttache) +
 		enLangue(l, ". Moteur : ", ". Engine: ") + valeurOuTiret(b.Moteur) +
 		enLangue(l, ". Autonomie : ", ". Range: ") + valeurOuTiret(b.Autonomie) +
@@ -669,14 +672,21 @@ func (a *app) positionDuType(ctx context.Context, navigation, typ string) (*dern
 // <heure>, dernière position connue, procédure, lien de la navigation.
 func texteSmsRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnue, adresse string) string {
 	l := d.lng
-	t := []string{"PAN PAN PAN NautiLink " + d.bateau.Nom + enLangue(l, " : aucune position de ", ": no position from ") + d.navigateur +
+	tete := "PAN PAN PAN NautiLink "
+	if d.sortie() { // RG-VEI-05 de Roadlink
+		tete = "Roadlink "
+	}
+	t := []string{tete + d.bateau.Nom + enLangue(l, " : aucune position de ", ": no position from ") + d.navigateur +
 		enLangue(l, " depuis ", " since ") + heureEnvoyee(derniere, n.decalage, false) + "."}
+	if d.sortie() {
+		t = append(t, sansReseau(l))
+	}
 	if pos != nil {
 		p := positionJSON{Latitude: pos.lat, Longitude: pos.lon}
 		t = append(t, enLangue(l, "Dernière position ", "Last position ")+coordonneesDans(l, p)+enLangue(l, " à ", " at ")+
 			heureEnvoyee(pos.heure, n.decalage, false)+" : "+lienCarteSms(pos.lat, pos.lon))
 	}
-	t = append(t, procedureSos(l, d.navigateur, d.telNav))
+	t = append(t, d.procedure(l))
 	if adresse != "" {
 		t = append(t, d.lienDe(adresse, n.id))
 	}
