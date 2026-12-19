@@ -85,6 +85,18 @@ class FileAttente implements Envois {
     Duration(minutes: 15),
   ];
 
+  /// Délais après un refus `503` ou `429` (serveur chargé) : 5, 15 puis 45
+  /// secondes, ×3 ensuite, 5 minutes au plus (D-454, RG-DON-05).
+  static Duration delaiCharge(int echecs, double hasard, [Duration? retry]) {
+    var s = 5;
+    for (var i = 1; i < max(echecs, 1); i++) {
+      s = min(s * 3, 300);
+    }
+    var d = Duration(milliseconds: (s * 1000 * (1 + 0.2 * hasard)).round());
+    if (retry != null && retry > d) d = retry;
+    return d > const Duration(minutes: 5) ? const Duration(minutes: 5) : d;
+  }
+
   /// Délai avant le prochain essai après [echecs] passes manquées de suite.
   static Duration delaiApres(int echecs) =>
       delais[min(max(echecs, 1), delais.length) - 1];
@@ -348,7 +360,13 @@ class FileAttente implements Envois {
 
   void _programmer() {
     if (_minuterie != null || prochainEssai != null) return;
-    final d = delaiApres(_echecs);
+    final charge = api.serveurCharge;
+    final retry = api.retryApres;
+    api.serveurCharge = false;
+    api.retryApres = null;
+    final d = charge
+        ? delaiCharge(_echecs, Random().nextDouble(), retry)
+        : delaiApres(_echecs);
     prochainEssai = d;
     void action() {
       _minuterie = null;

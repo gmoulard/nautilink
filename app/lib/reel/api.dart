@@ -98,6 +98,11 @@ class ClientApi {
 
   Future<bool>? _renouvellementEnCours;
 
+  /// Dernier `Retry-After` reçu avec un `503` ou un `429`, lu puis effacé par
+  /// la file d'envoi ; [serveurCharge] : un tel refus a eu lieu depuis.
+  Duration? retryApres;
+  bool serveurCharge = false;
+
   Uri adresse(String chemin, [Map<String, String>? parametres]) {
     final u = Uri.parse('$base$chemin');
     return parametres == null || parametres.isEmpty
@@ -211,6 +216,13 @@ class ClientApi {
         } on FormatException {
           corps = null; // page d'erreur d'un relais, pas du serveur NautiLink
         }
+      }
+      if (rep.statusCode == 503 || rep.statusCode == 429) {
+        // Serveur chargé : `Retry-After` respecté par les nouveaux essais
+        // (D-454, RG-DON-05, TODO-5.121).
+        final s = int.tryParse(rep.headers['retry-after'] ?? '');
+        if (s != null && s > 0) retryApres = Duration(seconds: s);
+        serveurCharge = true;
       }
       return ReponseApi(rep.statusCode, corps, rep.bodyBytes, rep.headers);
     } on http.ClientException catch (e) {

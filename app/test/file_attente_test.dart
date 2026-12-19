@@ -362,6 +362,17 @@ void main() {
     expect(FileAttente.delaiApres(99), const Duration(minutes: 15));
   });
 
+  test('délais après un refus 503 ou 429 : 5, 15, 45 s, Retry-After, 5 min au plus', () {
+    expect(FileAttente.delaiCharge(1, 0), const Duration(seconds: 5));
+    expect(FileAttente.delaiCharge(2, 0), const Duration(seconds: 15));
+    expect(FileAttente.delaiCharge(3, 0), const Duration(seconds: 45));
+    expect(
+      FileAttente.delaiCharge(1, 0, const Duration(seconds: 30)),
+      const Duration(seconds: 30),
+    );
+    expect(FileAttente.delaiCharge(99, 1), const Duration(minutes: 5));
+  });
+
   test('la base SQLite garde la file et les copies après fermeture (base de fichier)', () async {
     final chemin =
         '${await databaseFactoryFfi.getDatabasesPath()}/essai-file-${DateTime.now().microsecondsSinceEpoch}.db';
