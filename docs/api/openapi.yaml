@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.46
+  version: 0.2.60
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -93,7 +93,7 @@ x-traitements:
     x-regles: [RG-ECO-06]
 
 # Règles sans échange propre avec le serveur (appliquées par l'application ou l'écran seuls).
-x-regles-sans-serveur: [RG-CPT-03, RG-NAV-09, RG-NAV-12, RG-NAV-23, RG-NAV-24, RG-NAV-29, RG-GPS-01,
+x-regles-sans-serveur: [RG-CPT-03, RG-NAV-65, RG-NAV-12, RG-NAV-23, RG-NAV-24, RG-NAV-29, RG-GPS-01,
   RG-GPS-03, RG-GPS-05, RG-GPS-06, RG-COM-02, RG-COM-03, RG-SMS-03, RG-SMS-04,
   RG-SOS-01, RG-SOS-07, RG-SOS-08, RG-SOS-16, RG-ECO-10, RG-PRM-05, RG-ADM-04, RG-ADM-05,
   RG-IOS-02, RG-IOS-04, RG-IOS-08, RG-IOS-09, RG-AND-01, RG-AND-02, RG-AND-03, RG-AND-04,
@@ -102,6 +102,30 @@ x-regles-sans-serveur: [RG-CPT-03, RG-NAV-09, RG-NAV-12, RG-NAV-23, RG-NAV-24, R
   RG-SOS-24, RG-PRM-09, RG-IOS-10, RG-AND-09]
 
 paths:
+  /dalles/{couche}/{z}/{x}/{y}.png:
+    get:
+      tags: [Technique]
+      summary: 'Dalle de carte relayée par le serveur (RG-NAV-69, D-446).'
+      description: |
+        Hors de `/api/v1` : à la racine du serveur (`<chemin>/dalles/...`).
+        `couche` : `osm` (fond OpenStreetMap, zoom 0 à 19) ou `seamark`
+        (balisage OpenSeaMap, zoom 0 à 18). Dalle gardée par le serveur
+        (D-424) ; `Cache-Control: public, max-age=604800`.
+      security: []
+      parameters:
+        - {name: couche, in: path, required: true, schema: {type: string, enum: [osm, seamark]}}
+        - {name: z, in: path, required: true, schema: {type: integer, minimum: 0, maximum: 19}}
+        - {name: x, in: path, required: true, schema: {type: integer, minimum: 0}}
+        - {name: y, in: path, required: true, schema: {type: integer, minimum: 0}}
+      responses:
+        '200':
+          description: Dalle PNG.
+          content:
+            image/png: {}
+        '404':
+          description: Dalle hors limites ou absente (pas de balisage).
+        '503':
+          description: Dalle indisponible (plafond, pause du serveur de dalles), `Retry-After`.
   /sante:
     get:
       tags: [Technique]
@@ -119,7 +143,6 @@ paths:
                   version: {type: string, description: 'Version du serveur (server/VERSION, D-128), par exemple 0.0.1.'}
                   build: {type: string, description: 'Nombre de commits de main au commit construit (D-223) ; « local » hors image.'}
                   commit: {type: string, description: 'SHA complet du commit construit ; vide hors image.'}
-                  base: {type: string, enum: [ok, absente, erreur]}
 
   # ---------------------------------------------------------------- Comptes
   /v1/avertissement:
@@ -401,6 +424,19 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Profil'}
         '422': {$ref: '#/components/responses/Invalide'}
+  /v1/compte/desabonnement:
+    delete:
+      tags: [Comptes]
+      summary: 'Recevoir de nouveau les e-mails de NautiLink (réabonnement).'
+      description: 'Retire l''adresse du compte de la liste des adresses désabonnées par le lien « Se désabonner » des e-mails ; rend le profil (`desabonne` faux). Ajouté par l''API 0.2.55. Le lien signé lui-même est une page de l''Application web (`GET` et `POST /desabonnement/{jeton}`, `POST` aussi par la messagerie, `List-Unsubscribe-Post`).'
+      x-regles: [RG-NOT-12]
+      responses:
+        '200':
+          description: Profil à jour.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Profil'}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
   /v1/compte/avertissement:
     post:
       tags: [Comptes]
@@ -494,9 +530,9 @@ paths:
       tags: [Comptes]
       summary: '« Supprimer mon compte » : suppression immédiate et définitive du compte et de toutes ses données.'
       description: |
-        Confirmée par le mot de passe du compte ; pour un compte sans mot de passe (`avecMotDePasse`
-        faux, créé par Google ou par Apple), par le jeton d'identité d'une nouvelle connexion avec une
-        identité rattachée au compte. Supprime le compte, ses bateaux, navigations, journaux, fichiers
+        Confirmée par le mot de passe du compte ; un compte sans mot de passe (`avecMotDePasse`
+        faux, créé par Google ou par Apple) ou un compte par défaut est supprimé par simple
+        confirmation, corps vide, sans nouvelle connexion au fournisseur (D-412). Supprime le compte, ses bateaux, navigations, journaux, fichiers
         (photos, notes vocales), alertes SOS, amis, invitations, accès donnés et reçus, appareils et
         jetons push, sessions, paramètres et abonnement (perdu, sans remboursement), puis envoie un
         e-mail court à l'adresse du compte. 3 confirmations fausses bloquent 1 minute, comme la
@@ -509,9 +545,9 @@ paths:
             schema:
               type: object
               properties:
-                motDePasse: {type: string}
-                fournisseur: {type: string, enum: [google, apple]}
-                jetonIdentite: {type: string}
+                motDePasse: {type: string, description: 'Exigé seulement pour un compte qui a un mot de passe.'}
+                fournisseur: {type: string, enum: [google, apple], deprecated: true, description: 'Ignoré (D-412).'}
+                jetonIdentite: {type: string, deprecated: true, description: 'Ignoré (D-412).'}
       responses:
         '204': {description: 'Compte supprimé ; la session n''existe plus.'}
         '401': {$ref: '#/components/responses/NonAuthentifie'}
@@ -525,7 +561,7 @@ paths:
     put:
       tags: [Appareils et bateaux]
       summary: 'Enregistrer ou mettre à jour le téléphone de l''utilisateur (plateforme, jeton push).'
-      description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : il est retiré des bateaux de l''ancien compte, dont le propriétaire est prévenu par e-mail (RG-BAT-04).'
+      description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : il est retiré des bateaux de l''ancien compte, dont le propriétaire est prévenu par e-mail (RG-BAT-04), seulement avec le `secretAppareil` gardé à l''enregistrement de ce téléphone ; sans lui, ou avec un autre : 403 `telephone_autre_compte` (D-429, API 0.2.50).'
       x-regles: [RG-BAT-02, RG-BAT-04, RG-BAT-05, RG-IOS-01, RG-IOS-06, RG-AND-08]
       requestBody:
         required: true
@@ -798,61 +834,6 @@ paths:
           description: 'Photo.'
           content:
             image/jpeg: {schema: {type: string, contentMediaType: image/jpeg}}
-  /v1/bateaux/{bateauId}/fichiers-meteo:
-    parameters:
-      - {$ref: '#/components/parameters/BateauId'}
-    get:
-      tags: [Appareils et bateaux]
-      summary: 'Fichiers météo GRIB2 du bateau, la prévision la plus récente d''abord (propriétaire seulement).'
-      x-regles: [RG-NAV-61]
-      responses:
-        '200':
-          description: 'Fichiers.'
-          content:
-            application/json:
-              schema: {type: array, items: {$ref: '#/components/schemas/FichierMeteo'}}
-        '404': {$ref: '#/components/responses/Introuvable'}
-  /v1/bateaux/{bateauId}/fichiers-meteo/{fichierId}:
-    parameters:
-      - {$ref: '#/components/parameters/BateauId'}
-      - {name: fichierId, in: path, required: true, description: 'UUID choisi par l''application : un envoi repris rend le fichier déjà reçu, sans doublon.', schema: {type: string, format: uuid}}
-    put:
-      tags: [Appareils et bateaux]
-      summary: 'Importer un fichier météo GRIB2 (vent à 10 m, 80 Mo au plus ; propriétaire seulement).'
-      description: 'Corps : le fichier tel quel. Seul le vent à 10 m est lu (composantes U et V, ou force et direction) ; un fichier sans ce vent, ou dans une forme que le serveur ne lit pas, est refusé (422) avec un message qui dit pourquoi. Son vent sert à la polaire, après le vent saisi et avant Météo-France (RG-NAV-51). Ajouté par l''API 0.2.43.'
-      x-regles: [RG-NAV-61, RG-NAV-51]
-      parameters:
-        - {name: nom, in: query, required: false, description: 'Nom du fichier affiché dans « Fichiers météo » (120 caractères au plus, sans chemin).', schema: {type: string}}
-      requestBody:
-        required: true
-        content:
-          application/octet-stream: {schema: {type: string, contentMediaType: application/octet-stream}}
-      responses:
-        '200':
-          description: 'Fichier rangé (ou déjà reçu).'
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/FichierMeteo'}
-        '404': {$ref: '#/components/responses/Introuvable'}
-        '413': {description: Fichier trop gros.}
-        '422': {$ref: '#/components/responses/Invalide'}
-    get:
-      tags: [Appareils et bateaux]
-      summary: 'Contenu du fichier météo, pour que l''application le lise sans réseau (RG-NAV-62).'
-      x-regles: [RG-NAV-61, RG-NAV-62]
-      responses:
-        '200':
-          description: 'Fichier GRIB2 tel qu''importé.'
-          content:
-            application/octet-stream: {schema: {type: string, contentMediaType: application/octet-stream}}
-        '404': {$ref: '#/components/responses/Introuvable'}
-    delete:
-      tags: [Appareils et bateaux]
-      summary: 'Supprimer un fichier météo du bateau.'
-      x-regles: [RG-NAV-61]
-      responses:
-        '204': {description: Fichier supprimé.}
-        '404': {$ref: '#/components/responses/Introuvable'}
   /v1/bateaux/{bateauId}/telephone:
     parameters:
       - {$ref: '#/components/parameters/BateauId'}
@@ -1122,7 +1103,7 @@ paths:
       - {$ref: '#/components/parameters/NavigationId'}
     get:
       tags: [Contacts et partage]
-      summary: 'Amis qui suivent la navigation (visibles du navigateur et de ses amis).'
+      summary: 'Amis qui suivent la navigation : pour le navigateur seul ; liste vide pour un ami (RG-PAR-08, D-431, API 0.2.51).'
       x-regles: [RG-PAR-08]
       responses:
         '200':
@@ -1403,7 +1384,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Page d''une navigation (navigateur ou ami ayant accès).'
-      description: 'Comprend la fiche du bateau et les amis du navigateur (RG-PAR-08, D-176). Introuvable pour un ami quand elle est dans la corbeille ou quand son accès est retiré.'
+      description: 'Comprend la fiche du bateau, et les amis pour le navigateur seul : `amis` absent pour un ami (RG-PAR-08, D-431, API 0.2.51). Introuvable pour un ami quand elle est dans la corbeille ou quand son accès est retiré.'
       x-regles: [RG-NAV-16, RG-NAV-27, RG-NAV-28, RG-PAR-01, RG-PAR-07, RG-PAR-08, RG-NAV-20, RG-PAR-06,
         RG-ECO-08, RG-IOS-05, RG-NAV-56]
       responses:
@@ -1571,7 +1552,6 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Navigations dans la corbeille, avec leur date de suppression définitive.'
-      description: 'Lue par « Corbeille » de l''Application web et des applications mobiles (RG-NAV-20, D-413).'
       x-regles: [RG-NAV-20, RG-NAV-30]
       responses:
         '200':
@@ -1889,6 +1869,39 @@ paths:
       responses:
         '204': {description: Statuts enregistrés.}
 
+  /v1/alertes-sos/{alerteId}/position:
+    parameters:
+      - name: alerteId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    put:
+      tags: [Alertes SOS]
+      summary: '« Position du SOS » : position du GPS reçue après une alerte partie avec la dernière position connue (application mobile).'
+      description: |
+        L'alerte prend cette position comme position actuelle (`naturePosition` actuelle, pas
+        « choisie sur la carte ») ; les amis alertés reçoivent le second e-mail « Position du SOS »
+        (copie au navigateur), la notification push et, pour un navigateur abonné, le SMS du serveur
+        (D-411). Une alerte qui a déjà sa position actuelle ne change plus : un envoi répété ne refait
+        rien (204).
+
+        Avec `choisieSurCarte` vrai (TODO-5.100, RG-WEB-05, D-212) : position choisie sur la carte
+        faute de position du GPS ; l'alerte la garde comme dernière position connue marquée « choisie
+        sur la carte » (sans précision), entrée au journal de la navigation en cours comme position
+        manuelle, et les amis reçoivent le même second e-mail, la notification push et le SMS. Refusée
+        (409 `position_actuelle`) si l'alerte a déjà sa position actuelle.
+      x-regles: [RG-SOS-10, RG-GPS-07, RG-SMS-11, RG-WEB-05]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Position'}
+      responses:
+        '204': {description: Position enregistrée, ou alerte qui avait déjà sa position actuelle.}
+        '404': {description: Alerte inconnue ou d'un autre navigateur.}
+        '409': {description: 'Position choisie sur la carte pour une alerte qui a déjà sa position actuelle.'}
+        '422': {description: Position invalide.}
+
   # --------------------------------------------------- SMS envoyés par le serveur (D-313)
   /v1/navigations/{navigationId}/sms:
     parameters:
@@ -1898,8 +1911,8 @@ paths:
         schema: {type: string, format: uuid}
     put:
       tags: [Alertes SOS]
-      summary: 'SMS de début et de fin envoyés par le téléphone (déclaration), pour que le serveur ne les envoie pas une seconde fois.'
-      description: 'Android : SMS accepté par le réseau ; iPhone : « Envoyer » touché dans la fenêtre de message. Aussi élément `sms_navigation` de la file d''attente (`POST /v1/synchronisation`). Navigateur de la navigation seulement.'
+      summary: 'SMS ordinaires envoyés par le téléphone ou ouverts préremplis par la page (déclaration), pour que le serveur ne les envoie pas une seconde fois.'
+      description: 'Android : SMS accepté par le réseau ; iPhone : « Envoyer » touché dans la fenêtre de message ; Application web : SMS prérempli ouvert par la page. Pour un abonné, le serveur envoie chaque type, 10 minutes après sa réception, aux numéros non déclarés ; sans attendre pour une navigation de l''Application web démarrée sans `declareSms` (page qui n''ouvre pas de SMS) (D-411). Aussi élément `sms_navigation` de la file d''attente (`POST /v1/synchronisation`). Navigateur de la navigation seulement.'
       x-regles: [RG-SMS-11, RG-SMS-12]
       requestBody:
         required: true
@@ -1911,7 +1924,8 @@ paths:
                 type: object
                 required: [type, telephone, statut]
                 properties:
-                  type: {type: string, enum: [debut, fin]}
+                  type: {type: string, enum: [debut, fin, position_manuelle, note, photo, note_vocale, incident]}
+                  evenementId: {type: string, format: uuid, description: 'Événement du journal du SMS ; exigé pour position_manuelle, note, photo, note_vocale et incident, absent pour debut et fin.'}
                   telephone: {type: string, description: Numéro de l'ami, format international de préférence.}
                   statut: {type: string, enum: [en_attente, accepte_pour_envoi, livraison_confirmee, echec]}
       responses:
@@ -2065,7 +2079,7 @@ paths:
         `compte` (Profil), `parametres`, `bateaux`, `amis` (Contact), `accesDonnes`, `accesRecus`,
         `navigations` (navigations dont le compte est le navigateur, hors corbeille, chacune avec ses
         `evenements`), `alertesSos` (AlerteSos : alertes déclenchées par le navigateur, en navigation ou
-        depuis l'accueil, avec leurs `sms`, D-360). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`) et depuis « Mes données » de « Paramètres » des applications mobiles, qui proposent le fichier au partage du téléphone (D-413).
+        depuis l'accueil, avec leurs `sms`, D-360). Aussi depuis « Mon compte » de l'Application web (`<chemin>/compte/export.json`).
       x-regles: [RG-DON-02]
       responses:
         '200':
@@ -2079,7 +2093,7 @@ paths:
       description: |
         GPX 1.1, une trace (`trk`) par navigation dont le compte est le navigateur, hors corbeille, un
         point par événement du journal qui porte une position, événements masqués exclus. Aussi depuis
-        « Mon compte » de l'Application web (`<chemin>/compte/traces.gpx`) et « Mes données » de « Paramètres » des applications mobiles (D-413).
+        « Mon compte » de l'Application web (`<chemin>/compte/traces.gpx`).
       x-regles: [RG-DON-02]
       responses:
         '200':
@@ -2291,6 +2305,7 @@ components:
         lien: {type: string, format: uri, description: 'À ouvrir, variables remplacées.'}
         choix: {type: integer, description: 'Nombre de navigateurs qui l''ont choisi.'}
         choisi: {type: boolean, description: 'Site ouvert par « Météo » pour ce compte : choisi dans « Paramètres », sinon le site par défaut (D-346). Ajouté par l''API 0.2.31.'}
+        aRelire: {type: boolean, description: 'Site vérifié qui attend l''acceptation d''un administrateur : listé et choisissable par son auteur seul, invisible aux autres avant (RG-NAV-45, D-435, D-439). Ajouté par l''API 0.2.53, aussi dans la liste depuis 0.2.54.'}
     Erreur:
       type: object
       required: [code, message]
@@ -2305,7 +2320,7 @@ components:
             trop_d_essais, fournisseur_indisponible, service_indisponible, erreur_interne,
             achat_deja_utilise, achat_non_configure, ami_avec_compte, choix_requis, compte_a_proteger,
             confirmation_requise, email_deja_utilise_lien_envoye, invitation_expiree,
-            lien_public_invalide, limite_compte_par_defaut, limite_forum, navigation_corbeille,
+            lien_public_invalide, limite_compte_par_defaut, limite_envoi, limite_forum, navigation_corbeille,
             navigation_terminee, nom_requis, non_disponible, paiement_indisponible,
             paiement_non_confirme, position_actuelle, sans_invitation, telephone_inconnu,
             trop_de_comptes]
@@ -2379,6 +2394,7 @@ components:
             parDefaut: {type: boolean, description: 'Compte par défaut, sans mot de passe, pas encore protégé (RG-CPT-18, RG-CPT-22). Ajouté par l''API 0.2.19.'}
             libelle: {type: string, description: 'anonyme_<6 chiffres>, montré seulement dans « Paramètres » (RG-CPT-19).'}
             emailsRestants: {type: integer, minimum: 0, description: 'Compte par défaut seulement : e-mails que le serveur peut encore envoyer aujourd''hui pour lui (20 par jour, heure de Paris) ; 0 : limite atteinte, signalée par l''application (RG-CPT-21).'}
+            desabonne: {type: boolean, description: 'Adresse désabonnée par le lien « Se désabonner » des e-mails : « Mon compte » montre « Recevoir de nouveau les e-mails de NautiLink » (RG-NOT-12, D-440). Ajouté par l''API 0.2.55.'}
             avertissementVersionAcceptee: {type: string}
             avertissementAccepteLe: {type: string, format: date-time}
 
@@ -2412,6 +2428,7 @@ components:
         jetonPush: {type: [string, 'null'], description: Jeton APNs ou FCM.}
         versionApplication: {type: string}
         application: {$ref: '#/components/schemas/Application'}
+        secretAppareil: {type: string, writeOnly: true, description: 'Secret tiré par l''application au premier lancement, gardé dans le coffre du téléphone (200 caractères au plus) ; le serveur en garde l''empreinte au premier enregistrement et l''exige pour qu''un autre compte reprenne le téléphone (RG-BAT-04, D-429). Ajouté par l''API 0.2.50.'}
         operateur: {type: string, description: 'Réseau du téléphone, pour la couverture des alertes (RG-PRM-10, D-379) : `orange`, `sfr`, `bouygues`, `free` ou un MCC+MNC connu (`20801`…) ; vide : « Je ne sais pas ». Absent d''un `PUT`, le réglage est gardé. Ajouté par l''API 0.2.45.'}
 
     Application:
@@ -2443,22 +2460,6 @@ components:
         application: {$ref: '#/components/schemas/Application'}
         masque: {type: boolean, description: 'Fil de Route seulement : type de sortie retiré (plus proposé, ses sorties gardées). Un bateau `fil_de_route` est un type de sortie : sans fiche, `type` vaut `sortie`, nom de 20 caractères au plus ; créer un type de même nom (sans majuscules, accents ni espaces en trop) renvoie l''existant, remis en service ; un type qui a des sorties ne se supprime pas (409 `type_utilise`) ; la liste `?application=fil_de_route` vient du dernier créé ou utilisé au plus ancien.'}
 
-    FichierMeteo:
-      type: object
-      description: 'Fichier météo GRIB2 du bateau (RG-NAV-61) : zone et heures couvertes.'
-      required: [id, nom, taille, debut, fin, latMin, latMax, lonMin, lonMax, importeLe]
-      properties:
-        id: {type: string, format: uuid}
-        nom: {type: string}
-        taille: {type: integer, description: 'Octets.'}
-        reference: {type: string, format: date-time, description: 'Heure du calcul de la prévision.'}
-        debut: {type: string, format: date-time}
-        fin: {type: string, format: date-time}
-        latMin: {type: number}
-        latMax: {type: number}
-        lonMin: {type: number}
-        lonMax: {type: number}
-        importeLe: {type: string, format: date-time}
     Bateau:
       allOf:
         - {$ref: '#/components/schemas/BateauModifiable'}
@@ -2466,7 +2467,7 @@ components:
           properties:
             id: {type: string, format: uuid}
             proprietaireId: {type: string, format: uuid}
-            appareilAssocieId: {type: [string, 'null'], format: uuid, description: RG-BAT-02.}
+            appareilAssocieId: {type: [string, 'null'], format: uuid, description: "RG-BAT-02. Toujours null dans la fiche d'une navigation lue par un ami (TODO-4.74)."}
             aUnePhoto: {type: boolean}
 
     Perimetre:
@@ -2575,6 +2576,16 @@ components:
         debut: {type: string, format: date-time}
         fin: {type: [string, 'null'], format: date-time, description: 'Nulle pendant la navigation.'}
         enCours: {type: boolean}
+        allures:
+          type: [object, 'null']
+          description: 'Allures du bateau d''après sa polaire (RG-NAV-71, D-451), pour la force la plus proche du vent du dernier point ; nulle sans polaire du bateau. Ajouté par l''API 0.2.58.'
+          properties:
+            forceNoeuds: {type: number, description: 'Force de la courbe retenue.'}
+            vitessesNoeuds: {type: array, items: {type: [number, 'null']}, description: 'Vitesse optimale par case de 10° (0 à 180°), le côté le plus rapide ; nulle sans valeur.'}
+            remonteeDegres: {type: number, description: 'Angle du meilleur VMG au près ; 0 inconnu.'}
+            descenteDegres: {type: number, description: 'Angle du meilleur VMG au portant (vers le vent arrière) ; 0 inconnu.'}
+            descenteTribordDegres: {type: number, description: 'Destination connue (D-453) : angle du vent réel du meilleur VMG vers la destination, tribord amures ; absent ou 0 inconnu.'}
+            descenteBabordDegres: {type: number, description: 'Destination connue (D-453) : angle du vent réel du meilleur VMG vers la destination, bâbord amures ; absent ou 0 inconnu.'}
         points:
           type: array
           items:
@@ -2584,7 +2595,7 @@ components:
               heure: {type: string, format: date-time, description: 'Heure de la position.'}
               angleDegres: {type: number, minimum: 0, maximum: 180, description: 'Angle du vent réel.'}
               tribord: {type: boolean, description: 'Vent reçu à tribord (tribord amures).'}
-              ventNoeuds: {type: number, description: 'Force du vent réel retenu (saisi, fichier météo ou Météo-France).'}
+              ventNoeuds: {type: number, description: 'Force du vent réel retenu (saisi ou Météo-France).'}
               directionVentDegres: {type: number, description: 'Direction d''où vient ce vent.'}
               vitesseNoeuds: {type: number}
               voilure: {type: string, description: 'Voiles envoyées, séparées par « , » ; vide si inconnues.'}
@@ -2644,7 +2655,7 @@ components:
         heureAcquisition: {type: string, format: date-time}
         vitesseNoeuds: {type: number, minimum: 0, maximum: 100, description: 'Vitesse sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
         routeDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'Route sur le fond donnée par le GPS (RG-NAV-51), absente sinon. Ajouté par l''API 0.2.43.'}
-        choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte de l''Application web, faute de position du navigateur Internet (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
+        choisieSurCarte: {type: boolean, description: 'RG-WEB-05, D-212 : vrai pour une position choisie sur la carte (Application web, iPhone et Android), faute de position du navigateur Internet ou du GPS (sans précision) ; absent sinon. À afficher avec la marque « position choisie sur la carte ».'}
         vitesseMetresSeconde: {type: number, minimum: 0, deprecated: true, writeOnly: true, description: 'Vitesse en m/s envoyée par les applications 0.6.26 et 0.6.27 ; changée en nœuds dans `vitesseNoeuds` à la réception, jamais renvoyée. Préférer `vitesseNoeuds`.'}
         altitudeMetres: {type: number, minimum: -500, maximum: 9000, description: 'Fil de Route (ajout A9) : altitude donnée par le GPS, en mètres ; absente si le GPS ne la donne pas ; une valeur impossible est ignorée, la position gardée. Le dénivelé n''est pas calculé par le serveur (source à choisir, question 07 de Fil de Route de Fil de Route).'}
 
@@ -2681,6 +2692,8 @@ components:
         heurePrevision: {type: string, format: date-time, description: 'Heure pour laquelle le vent est calculé : celle de la position, à la minute.'}
         source: {type: string, description: '« Météo-France ».'}
         modele: {type: string, description: 'AROME, ARPEGE Europe ou ARPEGE Globe.'}
+        hauteurVaguesMetres: {type: number, description: 'Hauteur significative des vagues, modèle MFWAM ; absente si inconnue (RG-NAV-56, D-449). Ajouté par l''API 0.2.57.'}
+        etatMer: {type: string, description: 'Terme de l''échelle de Douglas pour cette hauteur (« peu agitée »…) ; absent sans hauteur (RG-NAV-56, D-449). Ajouté par l''API 0.2.57.'}
         releveLe: {type: string, format: date-time, description: 'Heure du relevé par le serveur.'}
 
     CaseAmi:
@@ -2699,7 +2712,9 @@ components:
       properties:
         bateauId: {type: string, format: uuid}
         appareilId: {type: string, format: uuid, description: 'Téléphone associé au bateau (RG-BAT-02) ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}
-        declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS de début et de fin (`PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie. Faux (ancienne application) : le serveur n''envoie ni le début ni la fin (RG-SMS-12, D-313).'}
+        delaiSansPointMinutes: {type: integer, minimum: 15, maximum: 720, multipleOf: 15, description: 'Sortie de Roadlink seulement (bateau `application` = fil_de_route) : délai sans position reçue avant l''alerte aux amis, choisi au départ ; absent : 1 heure (RG-NOT-09). Ignoré pour une navigation NautiLink. Hors de 15 à 720 minutes par quart d''heure : 422.'}
+        veille: {type: boolean, default: true, description: 'Sortie de Roadlink seulement : faux quand le voyageur a coupé la veille, aucune alerte sans position n''est alors envoyée. Ignoré pour une navigation NautiLink.'}
+        declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS ordinaires (début, fin, position à la main, note, photo, note vocale, incident ; `PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie pour un abonné. Faux (ancienne application) : le serveur n''en envoie aucun (RG-SMS-12, D-313, D-411).'}
         destination:
           type: [object, 'null']
           properties:
@@ -2855,7 +2870,7 @@ components:
         bateauId: {type: string, format: uuid}
         navigationId: {type: [string, 'null'], format: uuid, description: Absent pour un SOS depuis l'accueil (RG-SOS-15).}
         appareilId: {type: string, format: uuid}
-        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché) ; sans déclaration 2 minutes après, le serveur envoie le SOS aux numéros non déclarés. Sans appareilId (Application web), le serveur envoie sans attendre (RG-SMS-12, D-313).'}
+        declareSms: {type: boolean, default: false, writeOnly: true, description: 'Vrai : le téléphone déclarera chaque SMS SOS envoyé (`PUT /v1/alertes-sos/{alerteId}/sms`, statut accepte_pour_envoi ou livraison_confirmee ; sur iPhone, « Envoyer » touché). Pour un navigateur abonné, le serveur envoie le SOS sans attendre à tous les amis qui ont un numéro, déclarés compris, et en copie au navigateur (RG-SMS-11, RG-SMS-12, D-411).'}
         heureDeclenchement:
           type: string
           format: date-time

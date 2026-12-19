@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -19,6 +20,7 @@ void main() {
   setUp(() async {
     heure = DateTime(2026, 11, 25, 10);
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     session = await StockageSession.ouvrir();
     base = BaseMemoire();
     serveur = FauxServeurNautiLink()..navigationEnCours = false;
@@ -43,16 +45,14 @@ void main() {
       if (op == 'evenement') c as Map,
   ];
 
-  Future<NavigationLocale> demarrer(
-    DepotReel d, {
-    String? destination,
-  }) async => d.demarrer(
-    bateau: (await d.bateauxDuTelephone()).first,
-    personnesABord: 3,
-    personnesAlertees: ['c1'],
-    destination: destination,
-    parametres: d.parametres,
-  );
+  Future<NavigationLocale> demarrer(DepotReel d, {String? destination}) async =>
+      d.demarrer(
+        bateau: (await d.bateauxDuTelephone()).first,
+        personnesABord: 3,
+        personnesAlertees: ['c1'],
+        destination: destination,
+        parametres: d.parametres,
+      );
 
   group('démarrage (TODO-5.2)', () {
     test('démarrage envoyé au serveur avec bateau, destination, fréquence, personnes et position (RG-NAV-08)', () async {
@@ -203,8 +203,92 @@ void main() {
     });
   });
 
+  group('vent de Météo-France (RG-NAV-55, D-420)', () {
+    // Relectures rapides pour l'essai (30 s dans l'application).
+    const pas = Duration(milliseconds: 40);
+    Future<void> attendre([int pasAttendus = 1]) =>
+        Future<void>.delayed(pas * pasAttendus + pas ~/ 2);
+    Map<String, Object?> vent(int direction, String heure) => {
+      'vitesseNoeuds': 11,
+      'rafalesNoeuds': 21,
+      'directionDegres': direction,
+      'heurePrevision': heure,
+      'source': 'Météo-France',
+      'modele': 'AROME',
+      'releveLe': heure,
+    };
+
+    test('relu sans attendre après le début, puis après une position automatique, jusqu\'à son arrivée', () async {
+      final d = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+        pasRelectureVent: pas,
+      );
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      final n = await demarrer(d);
+      int lectures() => serveur.appels
+          .where((a) => a == 'GET /v1/navigations/${n.id}')
+          .length;
+      // Le serveur n'a pas encore relevé le vent du début : relu au pas
+      // suivant, toujours rien.
+      await attendre();
+      final avant = lectures();
+      expect(avant, greaterThanOrEqualTo(1));
+      expect(d.conduite.enCours!.dernierVent, isNull);
+      // Vent relevé par la tâche de fond : il arrive à la relecture
+      // suivante, sans retour au premier plan ni autre action.
+      serveur.demarrees[n.id]!['dernierVent'] = vent(
+        206,
+        '2026-11-25T09:00:00Z',
+      );
+      await attendre();
+      expect(d.conduite.enCours!.dernierVent?['directionDegres'], 206);
+      // Vent arrivé : plus de relecture.
+      final apres = lectures();
+      await attendre(3);
+      expect(lectures(), apres);
+
+      // Position automatique reçue par le serveur : relue jusqu'à son vent.
+      heure = heure.add(const Duration(minutes: 5));
+      gps.position = positionEssai(heure);
+      await d.conduite.verifierPositionAutomatique();
+      await d.file.attendrePasse();
+      serveur.demarrees[n.id]!['dernierVent'] = vent(
+        220,
+        '2026-11-25T09:05:00Z',
+      );
+      await attendre();
+      expect(d.conduite.enCours!.dernierVent?['directionDegres'], 220);
+      d.dispose();
+    });
+
+    test('vent qui n\'arrive pas : 5 relectures au plus', () async {
+      final d = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+        pasRelectureVent: pas,
+      );
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      final n = await demarrer(d);
+      // Relecture de l'actualisation qui suit le démarrage, puis 5 au plus.
+      await attendre(DepotReel.relecturesVent + 3);
+      final lectures = serveur.appels
+          .where((a) => a == 'GET /v1/navigations/${n.id}')
+          .length;
+      expect(lectures, lessThanOrEqualTo(DepotReel.relecturesVent + 1));
+      expect(lectures, greaterThanOrEqualTo(DepotReel.relecturesVent));
+      d.dispose();
+    });
+  });
+
   group('positions automatiques (TODO-5.3)', () {
-    test('2 heures sans éloignement de plus de 20 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
+    test('2 heures sans éloignement de plus de 10 m : proposition de fin, puis 2 nouvelles heures après « Continuer » (RG-NAV-24)', () async {
       final d = await connecte();
       await demarrer(d);
       final c = d.conduite;
@@ -221,14 +305,14 @@ void main() {
       await position(0.0001); // 11 m
       expect(c.propositionFin, isFalse); // 1 heure seulement
       await position(0.00005);
-      expect(c.propositionFin, isTrue); // 2 heures à moins de 20 m
+      expect(c.propositionFin, isTrue); // 2 heures à moins de 10 m
       await c.continuer();
       expect(c.propositionFin, isFalse);
       await position(0.00005);
       expect(c.propositionFin, isFalse);
       await position(0.00008);
       expect(c.propositionFin, isTrue); // 2 nouvelles heures (D-85)
-      // Un éloignement de plus de 20 m (environ 55 m) : pas de proposition.
+      // Un éloignement de plus de 10 m (environ 55 m) : pas de proposition.
       await c.continuer();
       await position(0.0001);
       await position(0.0006);
@@ -699,11 +783,13 @@ void main() {
   });
 
   group('alerte SOS (TODO-5.5)', () {
-    test('SOS pendant la navigation : rattaché à elle, position actuelle, personnes à bord, problème (RG-SOS-04, RG-SOS-09)', () async {
+    test('SOS pendant la navigation : rattaché à elle, dernière position connue sans attendre le GPS, personnes à bord, problème (RG-SOS-04, RG-SOS-23)', () async {
       final d = await connecte();
       final n = await demarrer(d);
+      final acquisitions = gps.acquisitions;
       final (p, nature) = await d.conduite.positionSos();
-      expect(nature, NaturePosition.actuelle);
+      expect(nature, NaturePosition.derniereConnue);
+      expect(gps.acquisitions, acquisitions); // pas d'attente du GPS
       final a = await d.conduite.envoyerSos(
         position: p,
         nature: nature,
@@ -713,11 +799,50 @@ void main() {
       final c = serveur.alertesRecues[a.id] as Map;
       expect(c['navigationId'], n.id);
       expect(c['bateauId'], 'b1');
-      expect(c['naturePosition'], 'actuelle');
+      expect(c['naturePosition'], 'derniere_connue');
       expect(c['personnesABord'], 3);
       expect(c['problemeRencontre'], 'Voie d\'eau');
       expect((c['position'] as Map)['latitude'], 47.38);
       expect(d.conduite.enCours!.journal.last.type, 'sos');
+    });
+
+    test('« Position du SOS » : première position du GPS, une seule fois, après l\'alerte, gardée hors connexion (RG-SOS-23, RG-COM-05)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      serveur.coupe = true;
+      final (p, nature) = await d.conduite.positionSos();
+      final a = await d.conduite.envoyerSos(position: p, nature: nature);
+      final g = await d.conduite.positionGpsApresSos(a.id);
+      expect(g?.latitude, 47.38);
+      expect(serveur.positionsSos, isEmpty);
+      serveur.coupe = false;
+      await d.file.envoyer();
+      expect(serveur.alertesRecues.containsKey(a.id), isTrue);
+      expect(serveur.positionsSos[a.id]?['latitude'], 47.38);
+      expect(await d.file.enAttente(), 0);
+      // GPS muet : rien n'est envoyé.
+      gps.position = null;
+      final b = await d.conduite.envoyerSos(position: p, nature: nature);
+      expect(await d.conduite.positionGpsApresSos(b.id), isNull);
+      expect(serveur.positionsSos.containsKey(b.id), isFalse);
+    });
+
+    test('Position du SOS choisie sur la carte faute de GPS : envoyée marquée « choisie sur la carte » (TODO-5.100, RG-WEB-05)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      gps.position = null;
+      final (p, nature) = await d.conduite.positionSos();
+      final a = await d.conduite.envoyerSos(position: p, nature: nature);
+      final c = PositionGps(
+        latitude: 47.6,
+        longitude: -3.2,
+        heureAcquisition: DateTime.now(),
+        choisieSurCarte: true,
+      );
+      await d.file.positionSos(a.id, c.versJson());
+      await d.file.envoyer();
+      expect(serveur.positionsSos[a.id]?['latitude'], 47.6);
+      expect(serveur.positionsSos[a.id]?['choisieSurCarte'], isTrue);
     });
 
     test('GPS indisponible : dernière position connue (RG-SOS-10), sinon aucune (RG-SOS-11)', () async {

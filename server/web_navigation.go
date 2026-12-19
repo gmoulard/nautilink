@@ -78,8 +78,8 @@ type donneesNavigation struct {
 	LienPublic         string            // lien public complet, pour son navigateur ; vide sans lien
 	LienPublicFin      string            // fin de validité du lien public d'une navigation terminée
 	SmsServeur         []ligneSmsServeur // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
-	DernierVent        string            // dernier vent reçu, navigation en cours (RG-NAV-56) ; vide sans vent
-	VentReel           *ventReelAffiche  // vent pour l'angle du vent réel de « Vitesse & cap » (RG-NAV-44, D-394)
+	DernierVent        *ventRecuAffiche  // dernier vent reçu, navigation en cours (RG-NAV-56) ; nil sans vent
+	VentReel           *ventReelAffiche  // vent de la flèche « Vent prévu » de « Vitesse & cap » (RG-NAV-44, D-420)
 	DistanceChrono     string            // « 12,3 milles » dans le chronomètre (RG-NAV-10, TODO-6.71)
 }
 
@@ -118,7 +118,13 @@ func journalPresente(evts []evenementJSON, decalage *int, modifiable bool) []lig
 // le traduit).
 func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure, lng string) []ligneJournal {
 	l := []ligneJournal{}
-	for _, e := range evts {
+	var precedente *evenementJSON
+	for i := range evts {
+		e := evts[i]
+		if positionRepetee(precedente, e) { // RG-JRN-13, D-448
+			continue
+		}
+		precedente = &evts[i]
 		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
 			j.Lieu = lieuDans(lng, &lieuJSON{Nom: e.Lieu, Position: e.Position})
@@ -147,6 +153,23 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 		l = append(l, j)
 	}
 	return l
+}
+
+// positionRepetee : position automatique cachée du journal affiché quand
+// l'entrée affichée juste avant est aussi une position automatique avec le
+// même nom de lieu le plus proche : seuls l'heure et la position changent
+// (D-448). Les exports gardent toutes les positions.
+func positionRepetee(precedente *evenementJSON, e evenementJSON) bool {
+	if precedente == nil || e.Type != "position_automatique" || precedente.Type != "position_automatique" {
+		return false
+	}
+	nom := func(l *string) string {
+		if l == nil {
+			return ""
+		}
+		return *l
+	}
+	return nom(precedente.Lieu) == nom(e.Lieu)
 }
 
 // carteDe : tracé des positions non masquées (RG-NAV-22) ; départ, arrivée
@@ -248,7 +271,7 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	}
 	if d.EnCours {
 		d.DernierVent = dernierVentDans(l, d.N.DernierVent, n.decalage)
-		d.VentReel = ventReelDans(l, d.N.DernierVent, h, n.decalage)
+		d.VentReel = ventReelDans(d.N.DernierVent)
 		d.DistanceChrono = millesChronoDans(l, d.N.DistanceMetres)
 	}
 	if d.L, err = a.ligneDeAvec(ctx, d.N, h, l); err != nil {
@@ -340,7 +363,10 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 				return err
 			}
 			base := d.Base + "/navigations/" + n.N.ID
-			n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
+			// Pas assez de points (aucune case) : pas de section (RG-NAV-72).
+			if calculerPolaire(pts, optionsPolaire{}).maximum() > 0 {
+				n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
+			}
 		}
 		n.Couverture = r.URL.Query().Get("couverture") == "1"
 		if n.Couverture { // RG-NAV-58 : désactivée par défaut
@@ -457,56 +483,137 @@ func nomModele(m string) string {
 	return strings.NewReplacer("AROME", "Arome", "ARPEGE", "Arpège").Replace(m)
 }
 
-// dernierVentDans : dernier vent reçu, sur deux lignes : « Vent 12 nœuds,
-// rafales 18 nœuds, 250° (OSO) » puis « Météo-France Arome 17 déc 10:25 »
-// (RG-NAV-56, D-373, D-401) ; vide sans vent.
-func dernierVentDans(l string, brut json.RawMessage, decalage *int) string {
-	var v ventJSON
-	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
+// ventRecuAffiche : dernier vent reçu, toujours sur deux lignes (RG-NAV-56,
+// D-420) : première ligne en trois formes, de la plus longue à la plus
+// courte (direction en clair, direction abrégée, puis nœuds abrégés),
+// choisie par static/navigation.js d'après la place ; puis la source.
+type ventRecuAffiche struct {
+	Complet, Abrege, Court string
+	Source                 string
+}
+
+// String : forme complète, sans JavaScript.
+func (v *ventRecuAffiche) String() string {
+	if v == nil {
 		return ""
 	}
-	f := int(math.Round(v.VitesseNoeuds))
-	var s string
-	if v.RafalesNoeuds != nil {
-		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, int(math.Round(*v.RafalesNoeuds)), v.DirectionDegres)
-	} else {
-		s = traduire(l, "Vent %d nœuds, %d°", f, v.DirectionDegres)
-	}
-	p := pointsCardinaux(l)
-	c := p[int(math.Round(float64(((v.DirectionDegres%360)+360)%360)/22.5))%16]
-	source := v.Source
-	if source == "" {
-		source = "Météo-France"
-	}
-	if m := nomModele(v.Modele); m != "" {
-		source += " " + m
-	}
-	return s + " (" + c + ")\n" + source + " " + jourMoisHeure(l, v.HeurePrevision, decalage)
+	return v.Complet + "\n" + v.Source
 }
 
-// ventReelAffiche : dernier vent donné à « Vitesse & cap » du Web, qui en tire
-// l'angle du vent réel avec la route du navigateur Internet (RG-NAV-44,
-// D-394) : direction d'où vient le vent, et « Vent 12 nœuds, rafales 18
-// nœuds, 250° — Météo-France, 10:25 ».
-type ventReelAffiche struct {
-	Direction int
-	Detail    string
-}
-
-// ventReelDans : vent de [brut] pour l'angle du vent réel ; nil sans vent.
-func ventReelDans(l string, brut json.RawMessage, h formatHeure, decalage *int) *ventReelAffiche {
+// dernierVentDans : dernier vent reçu, sur deux lignes : « Vent 12 nœuds,
+// rafales 18 nœuds, 250° (ouest-sud-ouest) » puis « Arome 17 déc 10:25 »
+// ou « Mer peu agitée 0,6 m MFWAM 17 déc 10:25 » (RG-NAV-56, D-373, D-401, D-420) ; nil sans vent.
+func dernierVentDans(l string, brut json.RawMessage, decalage *int) *ventRecuAffiche {
 	var v ventJSON
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
 		return nil
 	}
 	f := int(math.Round(v.VitesseNoeuds))
-	var s string
+	var s, court string
 	if v.RafalesNoeuds != nil {
-		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, int(math.Round(*v.RafalesNoeuds)), v.DirectionDegres)
+		r := int(math.Round(*v.RafalesNoeuds))
+		s = traduire(l, "Vent %d nœuds, rafales %d nœuds, %d°", f, r, v.DirectionDegres)
+		court = fmt.Sprintf(ventCourt(l, true), f, r, v.DirectionDegres)
 	} else {
 		s = traduire(l, "Vent %d nœuds, %d°", f, v.DirectionDegres)
+		court = fmt.Sprintf(ventCourt(l, false), f, v.DirectionDegres)
 	}
-	return &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360, Detail: s + " — " + v.Source + ", " + h(v.HeurePrevision, decalage)}
+	i := int(math.Round(float64(((v.DirectionDegres%360)+360)%360)/22.5)) % 16
+	c := pointsCardinaux(l)[i]
+	// Seconde ligne : état de la mer et son modèle, sinon le modèle du
+	// vent, puis l'heure (D-449).
+	source := nomModele(v.Modele)
+	if v.HauteurVaguesMetres != nil && v.EtatMer != "" {
+		source = ligneMer(l, v.EtatMer, *v.HauteurVaguesMetres) + " MFWAM"
+	} else if source == "" {
+		source = v.Source
+	}
+	return &ventRecuAffiche{
+		Complet: s + " (" + pointsCardinauxComplets(l)[i] + ")",
+		Abrege:  s + " (" + c + ")",
+		Court:   court + " (" + c + ")",
+		Source:  source + " " + jourMoisHeure(l, v.HeurePrevision, decalage),
+	}
+}
+
+// ligneMer : « Mer peu agitée 0,6 m », mêmes textes que seaStateLine de
+// l'application mobile (D-449).
+func ligneMer(l, etat string, h float64) string {
+	hauteur := strconv.FormatFloat(h, 'f', 1, 64)
+	if l != "en" {
+		hauteur = strings.Replace(hauteur, ".", ",", 1)
+	}
+	autres := map[string][3]string{
+		"calme": {"calma", "calmo", "spiegelglatte See"}, "calme, ridée": {"rizada", "quasi calmo", "ruhige See"},
+		"belle": {"marejadilla", "poco mosso", "schwach bewegte See"}, "peu agitée": {"marejada", "mosso", "leicht bewegte See"},
+		"agitée": {"fuerte marejada", "molto mosso", "mäßig bewegte See"}, "forte": {"gruesa", "agitato", "grobe See"},
+		"très forte": {"muy gruesa", "molto agitato", "sehr grobe See"}, "grosse": {"arbolada", "grosso", "hohe See"},
+		"très grosse": {"montañosa", "molto grosso", "sehr hohe See"}, "énorme": {"enorme", "tempestoso", "außergewöhnlich schwere See"},
+	}[etat]
+	switch l {
+	case "en":
+		return "Sea " + etatMerAnglais(etat) + " " + hauteur + " m"
+	case "es":
+		return "Mar " + autres[0] + " " + hauteur + " m"
+	case "it":
+		return "Mare " + autres[1] + " " + hauteur + " m"
+	case "de":
+		return autres[2] + " " + hauteur + " m"
+	}
+	return "Mer " + etat + " " + hauteur + " m"
+}
+
+// ventCourt : vent avec les nœuds abrégés, mêmes textes que
+// latestWindShort de l'application mobile (D-420).
+func ventCourt(l string, rafales bool) string {
+	t := map[string][2]string{
+		"fr": {"Vent %d nd, rafales %d nd, %d°", "Vent %d nd, %d°"},
+		"en": {"Wind %d kn, gusts %d kn, %d°", "Wind %d kn, %d°"},
+		"es": {"Viento %d nd, rachas %d nd, %d°", "Viento %d nd, %d°"},
+		"it": {"Vento %d nd, raffiche %d nd, %d°", "Vento %d nd, %d°"},
+		"de": {"Wind %d kn, Böen %d kn, %d°", "Wind %d kn, %d°"},
+	}
+	f, ok := t[l]
+	if !ok {
+		f = t["fr"]
+	}
+	if rafales {
+		return f[0]
+	}
+	return f[1]
+}
+
+// pointsCardinauxComplets : directions en clair, mêmes textes que
+// compassPointsFull de l'application mobile (D-420).
+func pointsCardinauxComplets(l string) []string {
+	switch l {
+	case "en":
+		return strings.Split("north,north-northeast,northeast,east-northeast,east,east-southeast,southeast,south-southeast,south,south-southwest,southwest,west-southwest,west,west-northwest,northwest,north-northwest", ",")
+	case "de":
+		return strings.Split("Nord,Nordnordost,Nordost,Ostnordost,Ost,Ostsüdost,Südost,Südsüdost,Süd,Südsüdwest,Südwest,Westsüdwest,West,Westnordwest,Nordwest,Nordnordwest", ",")
+	case "es":
+		return strings.Split("norte,nornordeste,nordeste,estenordeste,este,estesudeste,sudeste,sudsudeste,sur,sudsudoeste,sudoeste,oestesudoeste,oeste,oestenoroeste,noroeste,nornoroeste", ",")
+	case "it":
+		return strings.Split("nord,nord-nord-est,nord-est,est-nord-est,est,est-sud-est,sud-est,sud-sud-est,sud,sud-sud-ovest,sud-ovest,ovest-sud-ovest,ovest,ovest-nord-ovest,nord-ovest,nord-nord-ovest", ",")
+	}
+	return strings.Split("nord,nord-nord-est,nord-est,est-nord-est,est,est-sud-est,sud-est,sud-sud-est,sud,sud-sud-ouest,sud-ouest,ouest-sud-ouest,ouest,ouest-nord-ouest,nord-ouest,nord-nord-ouest", ",")
+}
+
+// ventReelAffiche : vent de « Vitesse & cap » (RG-NAV-44, D-420) :
+// direction d'où vient le dernier vent reçu, pour la flèche « Vent prévu »
+// de la boussole.
+type ventReelAffiche struct {
+	Direction int
+}
+
+// ventReelDans : vent de [brut] pour la flèche « Vent prévu » ; nil sans
+// vent.
+func ventReelDans(brut json.RawMessage) *ventReelAffiche {
+	var v ventJSON
+	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
+		return nil
+	}
+	return &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360}
 }
 
 // meteoDans : vent d'un élément « Météo » du journal (RG-NAV-57) dans la

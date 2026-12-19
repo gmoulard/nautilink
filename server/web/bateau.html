@@ -32,13 +32,29 @@
 <p>{{t "Aucun téléphone : connectez-vous à l'application NautiLink sur votre téléphone pour l'associer."}}</p>
 {{end}}
 </div>
-<div class="carte">
+<div class="carte" id="suppression">
 <h2>{{t "Supprimer le bateau"}}</h2>
+{{/* Deux confirmations, comme l'iPhone (RG-BAT-07, D-413) : boîtes de bateau.js, pages de confirmation sans JavaScript. */}}
+{{if eq .Confirmer "bateau"}}
 <form method="post" action="{{$.Base}}/bateaux/{{.Fiche.ID}}/suppression">
+  <p><strong>{{t "Supprimer ce bateau ?"}}</strong></p>
+  <input type="hidden" name="confirme" value="1">
+  <div class="boutons"><a class="bouton secondaire" href="{{$.Base}}/bateaux/{{.Fiche.ID}}">{{t "Annuler"}}</a> <button type="submit" class="danger">{{t "Supprimer"}}</button></div>
+</form>
+{{else if eq .Confirmer "navigations"}}
+<form method="post" action="{{$.Base}}/bateaux/{{.Fiche.ID}}/suppression">
+  <p><strong>{{t "Supprimer aussi ses navigations ?"}}</strong></p>
+  <p class="aide">{{t "Ce bateau a %d navigation(s) : elles seront supprimées avec lui, avec leur journal, leurs positions et leurs fichiers. Cette suppression est définitive." .NbNav}}</p>
+  <input type="hidden" name="confirme" value="1"><input type="hidden" name="navigations" value="1">
+  <div class="boutons"><a class="bouton secondaire" href="{{$.Base}}/bateaux/{{.Fiche.ID}}">{{t "Annuler"}}</a> <button type="submit" class="danger">{{t "Supprimer"}}</button></div>
+</form>
+{{else}}
+<form method="post" action="{{$.Base}}/bateaux/{{.Fiche.ID}}/suppression" class="suppression-bateau" data-question="{{t "Supprimer ce bateau ?"}}"{{if .NbNav}} data-navigations="{{t "Supprimer aussi ses navigations ?"}} {{t "Ce bateau a %d navigation(s) : elles seront supprimées avec lui, avec leur journal, leurs positions et leurs fichiers. Cette suppression est définitive." .NbNav}}"{{end}}>
   <p class="aide">{{if .NbNav}}{{t "Ce bateau a %d navigation(s) : elles seront supprimées avec lui, avec leur journal, leurs positions et leurs fichiers. Cette suppression est définitive." .NbNav}}{{else}}{{t "Cette suppression est définitive."}}{{end}}</p>
-  <label><input type="checkbox" name="confirmation" value="1" required> {{if .NbNav}}{{t "Je confirme la suppression du bateau et de ses navigations"}}{{else}}{{t "Je confirme la suppression du bateau"}}{{end}}</label>
   <button type="submit" class="danger">{{t "Supprimer le bateau"}}</button>
 </form>
+<script src="{{$.Base}}/static/bateau.js"></script>
+{{end}}
 </div>
 <p><a class="lien" href="{{$.Base}}/bateaux">{{t "Retour aux bateaux"}}</a></p>
 {{end}}

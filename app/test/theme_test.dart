@@ -120,9 +120,8 @@ void main() {
       ),
     );
     for (final libelle in ['SOS - Mayday', 'PAN - Incident']) {
-      final style = DefaultTextStyle.of(
-        tester.element(find.text(libelle)),
-      ).style;
+      final style = DefaultTextStyle.of(tester.element(find.text(libelle)))
+          .style;
       expect(style.fontSize, kTaillePoliceBouton);
     }
   });

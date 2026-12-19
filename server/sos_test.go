@@ -100,7 +100,7 @@ func TestAlerteSos(t *testing.T) {
 	// décocher » est retirée, D-227) ; « Décoché » ne reçoit rien.
 	memes(t, "e-mails de début", e.courrier.recusPar(n0, "a démarré la navigation"), "lea@exemple.org", "nav@exemple.org", "secours@exemple.org")
 	if txt := e.courrier.texte(n0, "secours@exemple.org", "démarré"); strings.Contains(txt, "demandez à") ||
-		!strings.Contains(txt, "Comment se désabonner : https://exemple.org/nautilink/desabonnement") || strings.Contains(txt, "dans votre compte NautiLink") {
+		!strings.Contains(txt, "Se désabonner : https://exemple.org/nautilink/desabonnement/") || strings.Contains(txt, "dans votre compte NautiLink") {
 		t.Fatalf("e-mail de début à un ami sans compte : %q", txt)
 	}
 	if txt := e.courrier.texte(n0, "lea@exemple.org", "démarré"); !strings.Contains(txt, "dans votre compte NautiLink") {
@@ -324,11 +324,11 @@ func TestAlerteSosRelanceEtLot(t *testing.T) {
 	// Relais en panne pour Léa : l'adresse n'est pas comptée envoyée, puis
 	// la relance de la minute suivante la rattrape (RG-SOS-18).
 	envoyer := e.a.envoyer
-	e.a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
+	e.a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
 		if dest == "lea@exemple.org" {
 			return errors.New("relais indisponible")
 		}
-		return envoyer(dest, copie, sujet, texte, html)
+		return envoyer(dest, copie, sujet, texte, html, desab)
 	}
 	sos := uuid(t)
 	_, res := e.appel("POST", "/synchronisation", nav, map[string]any{"elements": []map[string]any{

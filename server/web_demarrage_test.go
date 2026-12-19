@@ -52,12 +52,12 @@ func TestDemarrageWebFormulaire(t *testing.T) {
 func TestRenduDemarrage(t *testing.T) {
 	dd := donneesDemarrage{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}, {ID: "b2", Nom: "Mistral"}}, BateauID: "b2",
 		PersonnesABord: 2, ChefDeBord: "Paul", Nombres: []int{1, 2, 3},
-		Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Sos: true, Cochee: true, SansEmail: true}}}
+		Personnes: []personneAlertee{{ID: "c1", Nom: "Léa", Cochee: true}, {ID: "c2", Nom: "Marc", Sos: true, Cochee: true, SansEmail: true, AvecTelephone: true, Sms: true}}}
 	page := rendu(t, "demarrer.html", &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: dd})
 	for _, attendu := range []string{"<h1>Démarrer navigation</h1>", `class="avec-position"`, `name="latitude"`, `name="decalage"`,
 		`<option value="b2" selected>Mistral`, `value="Paul"`, `<select id="personnesABord" name="personnesABord" required>`, `<option value="2" selected>2</option>`,
 		`value="c2" checked data-sos`, "aucune adresse connue", "<summary>Ajouter un ami</summary>", "Amis alertés</h2>",
-		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "NautiLink envoie par SMS le début et la fin", "Le SOS et l'alerte de retard partent toujours à tous les amis",
+		`name="nouvelAmiEmail"`, `formaction="/nautilink/demarrer/ami" formnovalidate>Ajouter l'ami</button>`, "la page ouvre chaque SMS prérempli", `name="sms"`, "Le SOS et l'alerte de retard partent toujours à tous les amis",
 		"tant que la page de la navigation reste ouverte", ">Début de navigation</button>", "/nautilink/static/conduite.js"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("démarrage : %q absent", attendu)
@@ -103,7 +103,8 @@ func TestRenduDemarrage(t *testing.T) {
 	enCours := donneesNavEssai(true, true)
 	page = rendu(t, "navigation.html", enCours)
 	for _, attendu := range []string{">Position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident"><svg`, `</svg>PAN - Incident</a>`,
-		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position"} {
+		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position", `id="vitesse-lissage"`, `id="vitesse-graphe"`, `id="route-boussole"`, `id="pointe-stable"`,
+		"En arrière-plan ou écran éteint, les positions automatiques peuvent s"} { // D-417
 		if !strings.Contains(page, attendu) {
 			t.Errorf("conduite : %q absent", attendu)
 		}
@@ -111,8 +112,9 @@ func TestRenduDemarrage(t *testing.T) {
 	nav := enCours.D.(donneesNavigation)
 	nav.AvecTelephone = true
 	enCours.D = nav
-	if page := rendu(t, "navigation.html", enCours); strings.Contains(page, `id="positions-auto"`) || !strings.Contains(page, "Le téléphone associé au bateau envoie") {
-		t.Error("navigation rattachée au téléphone : positions automatiques du Web")
+	// RG-NAV-39, D-414 : la page envoie aussi ses positions automatiques.
+	if page := rendu(t, "navigation.html", enCours); !strings.Contains(page, `id="positions-auto"`) || !strings.Contains(page, "Le téléphone associé au bateau envoie") {
+		t.Error("navigation rattachée au téléphone : positions automatiques du Web absentes")
 	}
 	if page := rendu(t, "navigation.html", donneesNavEssai(false, true)); strings.Contains(page, "conduite.js") {
 		t.Error("ami : script de conduite chargé")
@@ -236,8 +238,12 @@ func TestDemarrageWeb(t *testing.T) {
 	if e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND appareil_id = $2", id, tel) != 1 {
 		t.Fatal("navigation non rattachée au téléphone associé")
 	}
-	if page := web.envoyer("GET", base, nil).Body.String(); strings.Contains(page, `id="positions-auto"`) {
-		t.Fatal("téléphone rattaché : positions automatiques du Web encore envoyées")
+	// RG-NAV-39, D-414 : la page continue d'envoyer ses positions automatiques.
+	if page := web.envoyer("GET", base, nil).Body.String(); !strings.Contains(page, `id="positions-auto"`) {
+		t.Fatal("téléphone rattaché : positions automatiques du Web arrêtées")
+	}
+	if rec := web.envoyer("POST", base+"/position", map[string]string{"type": "position_automatique", "latitude": "47.76", "longitude": "-3.40"}); rec.Code != 204 {
+		t.Fatalf("position automatique du Web, téléphone rattaché : %d", rec.Code)
 	}
 
 	// Fin depuis le Web, avec position.

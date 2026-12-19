@@ -26,6 +26,8 @@ type pointPolaire struct {
 	// besoin.
 	Heure     time.Time
 	Direction float64
+	// Position du point, pour viser la destination (RG-NAV-71, D-453).
+	Latitude, Longitude float64
 }
 
 // angleVentReel : angle entre la direction d'où vient le vent et la route du
@@ -75,6 +77,9 @@ type optionsPolaire struct {
 	// Echelle : valeur du cercle extérieur, fixée pour que l'échelle ne
 	// change pas pendant l'animation de la polaire ; 0 : selon les valeurs.
 	Echelle float64
+	// AlluresDirectes : allures de « Polaire en direct » (RG-NAV-71,
+	// D-453) au lieu des rayons de RG-NAV-52.
+	AlluresDirectes bool
 }
 
 // forcePolaire : force à laquelle va un point.
@@ -235,6 +240,9 @@ func textePolaireRoutage(points []pointPolaire) string {
 type textesPolaire struct {
 	VentReel, VentArriere, Tribord, Babord, Unite, Vide string
 	Allures                                             [7]string // près serré, près, bon plein, petit largue, vent de travers, grand largue, vent arrière
+	// AlluresDirectes : bout au vent, près, bon plein, travers, largue,
+	// grand largue, vent arrière (RG-NAV-71, D-453).
+	AlluresDirectes [7]string
 }
 
 // Couleurs des forces de vent : palette catégorielle validée (dataviz,
@@ -256,6 +264,17 @@ func couleurForce(f float64, rang int, forcesNavigation bool) string {
 
 // Rayons des allures nommés (RG-NAV-52), angles de l'exemple.
 var anglesAllures = [7]float64{40, 45, 55, 80, 90, 130, 180}
+
+// Allures de « Polaire en direct » (RG-NAV-71, D-453) : limites des
+// secteurs, puis noms (sauf bout au vent et vent arrière, sur l'axe) au
+// milieu de leur secteur.
+var (
+	limitesAlluresDirectes = []float64{30, 45, 60, 90, 110, 140, 160}
+	alluresDirectes        = []struct {
+		angle float64
+		texte string
+	}{{37.5, "30–45°"}, {52.5, "45–60°"}, {90, "90°"}, {125, "110–140°"}, {150, "140–160°"}}
+)
 
 // pasGraduation : pas « rond » des cercles de vitesse.
 func pasGraduation(max float64, pourcentage bool) float64 {
@@ -325,23 +344,38 @@ func svgPolaire(p polaire, o optionsPolaire, t textesPolaire) string {
 		fmt.Fprintf(&b, `<circle fill="none" stroke="#d6e6f2" cx="%g" cy="%g" r="%.1f"/>`, cx, cy, r(v))
 		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" fill="#5b6b7a" text-anchor="middle">%s</text>`, cx, cy-r(v)-3, graduationPolaire(v, p.Pourcentage, t.Unite))
 	}
-	// Rayons des allures, des deux côtés ; noms du côté tribord.
-	for i, a := range anglesAllures {
-		for _, tri := range []bool{true, false} {
-			x, y := xy(a, echelle, tri)
-			fmt.Fprintf(&b, `<line stroke="#b8cadb" x1="%g" y1="%g" x2="%.1f" y2="%.1f"/>`, cx, cy, x, y)
+	haut := t.VentReel
+	if o.AlluresDirectes {
+		haut += " · " + t.AlluresDirectes[0] + " 0°"
+		for _, a := range limitesAlluresDirectes {
+			for _, tri := range []bool{true, false} {
+				x, y := xy(a, echelle, tri)
+				fmt.Fprintf(&b, `<line stroke="#b8cadb" stroke-dasharray="3 3" x1="%g" y1="%g" x2="%.1f" y2="%.1f"/>`, cx, cy, x, y)
+			}
 		}
-		if a == 45 || a == 180 { // trop proches de leurs voisins, ou en bas
-			continue
+		for i, al := range alluresDirectes {
+			x, y := xy(al.angle, echelle*1.04, true)
+			fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="start" font-size="11" fill="#5b6b7a">%s %s</text>`, x, y+4, echapperXML(t.AlluresDirectes[i+1]), al.texte)
 		}
-		x, y := xy(a, echelle*1.04, true)
-		ancre := "start"
-		if a > 175 {
-			ancre = "middle"
+	} else {
+		// Rayons des allures, des deux côtés ; noms du côté tribord.
+		for i, a := range anglesAllures {
+			for _, tri := range []bool{true, false} {
+				x, y := xy(a, echelle, tri)
+				fmt.Fprintf(&b, `<line stroke="#b8cadb" x1="%g" y1="%g" x2="%.1f" y2="%.1f"/>`, cx, cy, x, y)
+			}
+			if a == 45 || a == 180 { // trop proches de leurs voisins, ou en bas
+				continue
+			}
+			x, y := xy(a, echelle*1.04, true)
+			ancre := "start"
+			if a > 175 {
+				ancre = "middle"
+			}
+			fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" fill="#5b6b7a">%s %g°</text>`, x, y+4, ancre, echapperXML(t.Allures[i]), a)
 		}
-		fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" text-anchor="%s" fill="#5b6b7a">%s %g°</text>`, x, y+4, ancre, echapperXML(t.Allures[i]), a)
 	}
-	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" font-weight="600">▼ %s</text>`, cx, cy-rayon-28, echapperXML(t.VentReel))
+	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" font-weight="600">▼ %s</text>`, cx, cy-rayon-28, echapperXML(haut))
 	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="middle" fill="#5b6b7a">%s</text>`, cx, cy+rayon+24, echapperXML(t.VentArriere))
 	fmt.Fprintf(&b, `<text x="%g" y="%g" text-anchor="end" fill="#5b6b7a">%s</text>`, largeur-12, 20.0, echapperXML(t.Tribord)+" →")
 	fmt.Fprintf(&b, `<text x="12" y="20" fill="#5b6b7a">← %s</text>`, echapperXML(t.Babord))

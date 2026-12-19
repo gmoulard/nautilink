@@ -48,7 +48,7 @@ func (a *app) navigationPublique(ctx context.Context, jeton string) (navLigne, e
 	if len(jeton) < 32 || len(jeton) > 128 {
 		return navLigne{}, errLienPublic()
 	}
-	n, err := lireNav(a.b.pool.QueryRow(ctx, "SELECT "+colonnesNav+" FROM navigations WHERE jeton_public = $1", jeton))
+	n, err := lireNav(a.b.pool.QueryRow(ctx, "SELECT "+colonnesNav+" FROM navigations WHERE jeton_public_empreinte = $1", empreinte(jeton)))
 	if err != nil || !lienPublicValide(n, a.maintenant()) {
 		return n, errLienPublic()
 	}
@@ -75,11 +75,14 @@ func (a *app) changerLienPublic(ctx context.Context, utilisateur, id string, act
 		return errInterdit("corbeille", "Cette navigation est dans la corbeille.")
 	}
 	var jeton *string
+	var emp []byte
 	if actif {
 		j := nouveauJeton()
+		emp = empreinte(j)
+		j = chiffrer(j) // D-437
 		jeton = &j
 	}
-	_, err = a.b.pool.Exec(ctx, "UPDATE navigations SET jeton_public = $2 WHERE id = $1", n.id, jeton)
+	_, err = a.b.pool.Exec(ctx, "UPDATE navigations SET jeton_public = $2, jeton_public_empreinte = $3 WHERE id = $1", n.id, jeton, emp)
 	return err
 }
 

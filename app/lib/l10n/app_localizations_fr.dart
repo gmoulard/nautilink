@@ -520,7 +520,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stationaryText =>
-      'Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.';
+      'Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.';
 
   @override
   String get endVoyage => 'Terminer la navigation';
@@ -550,6 +550,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get positionButton => 'Position';
 
   @override
+  String get mapButton => 'Carte';
+
+  @override
+  String get mapWaitingPosition => 'En attente de la position…';
+
+  @override
   String get speedCourseButton => 'Vitesse & cap';
 
   @override
@@ -567,6 +573,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get speedUnitHint =>
       'Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.';
+
+  @override
+  String get mapCacheSetting => 'Cache des cartes';
+
+  @override
+  String get mapCacheHint =>
+      'Fonds de carte gardés sur ce téléphone, même sans réseau ; au démarrage, ceux à 15 milles autour de vous sont téléchargés ou mis à jour. Taille maximale appliquée au prochain démarrage.';
+
+  @override
+  String mapCacheSize(int n) {
+    return '$n Mo';
+  }
 
   @override
   String get courseLastMinutes => 'Cap des 10 dernières minutes';
@@ -1251,41 +1269,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  ) {
-    return 'NautiLink $boat — météo au départ à $time : $weather ($source).';
-  }
-
-  @override
-  String smsWeatherWind(String direction, String speed) {
-    return 'vent $direction $speed nœuds';
-  }
-
-  @override
-  String smsWeatherWindNoDirection(String speed) {
-    return 'vent $speed nœuds';
-  }
-
-  @override
-  String smsWeatherSea(String state) {
-    return 'mer $state';
-  }
-
-  @override
-  String smsWeatherPressure(String pressure) {
-    return 'pression $pressure hPa';
-  }
-
-  @override
-  String smsWeatherModel(String model) {
-    return 'Météo-France, modèle $model';
-  }
-
-  @override
   String get smsKindStart => 'début de navigation';
 
   @override
@@ -1646,6 +1629,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weatherSiteMissing => 'Donnez un nom et une adresse.';
 
   @override
+  String get weatherSiteToReview =>
+      'Site vérifié et ajouté : vous pouvez le choisir ; il sera proposé aux autres une fois accepté par un administrateur.';
+
+  @override
   String get weatherCheckAndAdd => 'Vérifier et ajouter';
 
   @override
@@ -1694,19 +1681,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filterFriend => 'Mes amis en mer';
 
   @override
-  String joinQuestion(String boat) {
-    return 'Une navigation est en cours sur $boat. Envoyer les positions automatiques depuis ce téléphone ?';
-  }
-
-  @override
-  String get joinYes => 'Oui';
-
-  @override
-  String get joinNo => 'Non, rejoindre seulement';
-
-  @override
   String get joinedInfo =>
-      'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS ; les positions automatiques et la fin restent sur le téléphone qui l\'a démarrée.';
+      'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS, et ce téléphone envoie aussi les positions automatiques ; la fin reste sur le téléphone qui l\'a démarrée.';
 
   @override
   String get recapBackHome => 'Retour à l\'accueil';
@@ -1754,13 +1730,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountNoPassword =>
-      'Votre compte n\'a pas de mot de passe : confirmez en vous connectant de nouveau.';
-
-  @override
-  String get deleteAccountGoogle => 'Confirmer avec Google';
-
-  @override
-  String get deleteAccountApple => 'Confirmer avec Apple';
+      'Compte créé avec Google ou Apple : la suppression se confirme sans nouvelle connexion.';
 
   @override
   String get deleteAccountDone =>
@@ -1812,6 +1782,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get detailNumber => 'Numéro';
+
+  @override
+  String get detailInfoTitle => 'Informations';
+
+  @override
+  String get detailMapTitle => 'Carte';
 
   @override
   String get backgroundTitle => 'Fond d\'écran';
@@ -1886,6 +1862,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailAddPhoto => 'Ajouter une photo';
 
   @override
+  String get detailAddVoice => 'Ajouter une note vocale';
+
+  @override
   String get detailAddHint =>
       'L\'ajout prend l\'heure à laquelle vous le faites et se place à la fin du journal.';
 
@@ -1894,6 +1873,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get detailAdded => 'Ajout enregistré dans le journal.';
+
+  @override
+  String get detailAddPending =>
+      'Ajout gardé sur le téléphone, envoyé au retour de la connexion.';
 
   @override
   String get detailDelete => 'Supprimer la navigation';
@@ -2255,6 +2238,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get livePolar => 'Polaire en direct';
 
   @override
+  String get polarInfo => 'Info';
+
+  @override
+  String get polarAllures =>
+      'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.';
+
+  @override
   String get replay => 'Rejouer';
 
   @override
@@ -2314,55 +2304,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportPolar => 'Polaire';
 
   @override
-  String get weatherFiles => 'Fichiers météo';
-
-  @override
-  String get importWeatherFile => 'Importer un fichier météo';
-
-  @override
-  String get weatherFilesHelp =>
-      'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (80 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.';
-
-  @override
-  String get weatherFileImported => 'Fichier météo importé.';
-
-  @override
-  String get weatherFileWaiting => 'En attente d\'envoi';
-
-  @override
-  String get weatherFileNotGrib =>
-      'Le fichier n\'est pas un GRIB2 que NautiLink sait lire (grille régulière en latitude et longitude, compression simple ou CCSDS, comme les fichiers de Météo-France).';
-
-  @override
-  String get weatherFileNoWind =>
-      'Le fichier ne contient pas de vent à 10 m (composantes U et V, ou force et direction) avec son heure.';
-
-  @override
-  String get weatherFileTooBig => 'Fichier météo trop gros (80 Mo au plus).';
-
-  @override
-  String get noWeatherFile => 'Aucun fichier météo.';
-
-  @override
-  String weatherFileDetails(String zone, String heures, String date) {
-    return '$zone\n$heures\nimporté le $date';
-  }
-
-  @override
-  String get weatherFileDeleteOffline =>
-      'Suppression impossible sans réseau : réessayez avec le réseau.';
-
-  @override
-  String get weatherFileDelete => 'Supprimer';
-
-  @override
-  String forecastWindGrib(String vitesse, String direction, String heure) {
-    return 'Vent prévu (GRIB) : $vitesse nœuds du $direction° à $heure';
-  }
-
-  @override
-  String forecastWavesGrib(String m) {
-    return 'Vagues prévues (GRIB) : $m m';
+  String seaStateLine(String state, String height) {
+    return 'Mer $state $height m';
   }
 
   @override
@@ -2371,37 +2314,35 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get windAngleLabel => 'Vent réel';
-
-  @override
-  String windAngleStarboard(String degres) {
-    return '$degres° tribord';
-  }
-
-  @override
-  String windAnglePort(String degres) {
-    return '$degres° bâbord';
-  }
-
-  @override
-  String windAngleSource(String wind, String source, String time) {
-    return '$wind — $source, $time';
-  }
+  String get forecastWindLegend => 'Vent prévu';
 
   @override
   String get compassPoints =>
       'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO';
 
   @override
-  String get monthsShort => 'janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc';
+  String get compassPointsFull =>
+      'nord,nord-nord-est,nord-est,est-nord-est,est,est-sud-est,sud-est,sud-sud-est,sud,sud-sud-ouest,sud-ouest,ouest-sud-ouest,ouest,ouest-nord-ouest,nord-ouest,nord-nord-ouest';
 
   @override
-  String get phoneNetwork =>
-      'Réseau de mon téléphone';
+  String latestWindShort(String force, String gusts, String direction) {
+    return 'Vent $force nd, rafales $gusts nd, $direction°';
+  }
 
   @override
-  String get phoneNetworkChoose =>
-      'Choisir mon opérateur';
+  String latestWindShortNoGusts(String force, String direction) {
+    return 'Vent $force nd, $direction°';
+  }
+
+  @override
+  String get monthsShort =>
+      'janv,févr,mars,avr,mai,juin,juil,août,sept,oct,nov,déc';
+
+  @override
+  String get phoneNetwork => 'Réseau de mon téléphone';
+
+  @override
+  String get phoneNetworkChoose => 'Choisir mon opérateur';
 
   @override
   String get phoneNetworkHelpAndroid =>
@@ -2412,32 +2353,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'iPhone ne donne pas l\'opérateur aux applications : choisissez-le. Gardé pour ce téléphone seulement : il sert à la couverture du réseau mobile dans les alertes et sur les cartes.';
 
   @override
-  String get networkUnknown =>
-      'Je ne sais pas';
+  String get networkUnknown => 'Je ne sais pas';
 
   @override
-  String get coverageButton =>
-      'Couverture';
+  String get coverageButton => 'Couverture';
 
   @override
-  String get coveragePointNone =>
-      'Aucune carte de couverture pour ce point.';
+  String get coveragePointNone => 'Aucune carte de couverture pour ce point.';
 
   @override
-  String get coverageLevelNone =>
-      'aucune';
+  String get coverageLevelNone => 'aucune';
 
   @override
-  String get coverageUseInternet =>
-      'Internet';
+  String get coverageUseInternet => 'Internet';
 
   @override
-  String get coverageUseSms =>
-      'Appels et SMS';
+  String get coverageUseSms => 'Appels et SMS';
 
   @override
-  String get mapMyPosition =>
-      'Ma position';
+  String get mapMyPosition => 'Ma position';
 
   @override
   String get mapPositionDenied =>
@@ -2448,24 +2382,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cap inconnu : il apparaît quand le bateau avance.';
 
   @override
-  String get coverageHide =>
-      'Masquer la couverture';
+  String get coverageHide => 'Masquer la couverture';
 
   @override
-  String get coverageVeryGood =>
-      'très bonne couverture';
+  String get coverageVeryGood => 'très bonne couverture';
 
   @override
-  String get coverageGood =>
-      'bonne couverture';
+  String get coverageGood => 'bonne couverture';
 
   @override
-  String get coverageLimited =>
-      'couverture limitée';
+  String get coverageLimited => 'couverture limitée';
 
   @override
-  String get coverageNone =>
-      "transparent : zone inconnue de l'Arcep";
+  String get coverageNone => 'transparent : zone inconnue de l\'Arcep';
 
   @override
   String coverageSource(String quarter) {
@@ -2473,8 +2402,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get coverageSourceNoQuarter =>
-      'Source : Arcep, Mon réseau mobile';
+  String get coverageSourceNoQuarter => 'Source : Arcep, Mon réseau mobile';
 
   @override
   String get coverageDisclaimer =>
@@ -2485,12 +2413,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Réseau de votre téléphone inconnu : couverture d\'Orange affichée. Choisissez le vôtre dans « Paramètres ».';
 
   @override
-  String get lateSegments =>
-      'Positions arrivées en retard (pas de réseau ?)';
+  String get lateSegments => 'Positions arrivées en retard (pas de réseau ?)';
 
   @override
-  String get contributeGaps =>
-      'Contribuer à la carte des trous de réseau';
+  String get contributeGaps => 'Contribuer à la carte des trous de réseau';
 
   @override
   String get contributeGapsHelp =>
@@ -2499,4 +2425,203 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get networkGapsLegend =>
       'Réseau souvent absent (positions des utilisateurs)';
+
+  @override
+  String sosPositionSms(String boat, String position, String time) {
+    return 'SOS $boat : position GPS $position à $time';
+  }
+
+  @override
+  String sosPositionChosenSms(String boat, String position, String time) {
+    return 'SOS $boat : position $position à $time (choisie sur la carte)';
+  }
+
+  @override
+  String get sosPositionChooseOnMap =>
+      'Choisir la position du SOS sur la carte';
+
+  @override
+  String sosPositionSent(String position, String time) {
+    return 'Position du SOS envoyée : $position à $time.';
+  }
+
+  @override
+  String get positionCauseDenied =>
+      'Position non envoyée : localisation refusée pour NautiLink.';
+
+  @override
+  String get positionCauseOff =>
+      'Position non envoyée : localisation du téléphone coupée.';
+
+  @override
+  String get positionCauseTimeout =>
+      'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.';
+
+  @override
+  String get positionMapTitle => 'Position sur la carte';
+
+  @override
+  String get positionMapHint => 'Touchez la carte pour placer la position.';
+
+  @override
+  String get positionChosenOnMap => 'choisie sur la carte';
+
+  @override
+  String get myDataTitle => 'Mes données';
+
+  @override
+  String get myDataExportJson => 'Exporter mes données (JSON)';
+
+  @override
+  String get myDataExportGpx => 'Exporter mes traces (GPX)';
+
+  @override
+  String get trashTitle => 'Corbeille';
+
+  @override
+  String get trashHint =>
+      'Une navigation supprimée reste ici 30 jours, puis elle est supprimée définitivement. Vos amis n\'y ont plus accès tant qu\'elle est dans la corbeille.';
+
+  @override
+  String get trashEmpty => 'La corbeille est vide.';
+
+  @override
+  String get trashRestore => 'Restaurer';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Suppression définitive le $date';
+  }
+
+  @override
+  String get trashRestored => 'Navigation restaurée.';
+
+  @override
+  String get forumMenu => 'Forum';
+
+  @override
+  String get rateMenu => 'Notez NautiLink';
+
+  @override
+  String get smsServerTitle => 'SMS envoyés par NautiLink';
+
+  @override
+  String get smsServerHint =>
+      'SMS que votre téléphone n\'a pas envoyés : NautiLink les envoie à sa place, avec l\'abonnement.';
+
+  @override
+  String get smsServerTypeOverdue => 'Alerte de retard';
+
+  @override
+  String get smsServerTypeStart => 'Début';
+
+  @override
+  String get smsServerTypeEnd => 'Fin';
+
+  @override
+  String get smsServerTypePosition => 'Position';
+
+  @override
+  String get smsServerTypeNote => 'Note';
+
+  @override
+  String get smsServerTypePhoto => 'Photo';
+
+  @override
+  String get smsServerTypeVoice => 'Note vocale';
+
+  @override
+  String get smsServerTypeIncident => 'Incident - avarie';
+
+  @override
+  String get smsServerDelivered => 'Reçu';
+
+  @override
+  String get smsServerNotDelivered => 'Non reçu';
+
+  @override
+  String get smsServerPending => 'À envoyer';
+
+  @override
+  String get smsServerSent => 'Envoyé';
+
+  @override
+  String get smsServerFailed => 'Échec';
+
+  @override
+  String get smsServerLimit => 'Non envoyé : plafond atteint';
+
+  @override
+  String get smsServerNoSubscription => 'Non envoyé : réservé à l\'abonnement';
+
+  @override
+  String get smsServerNotSetUp => 'Non envoyé : SMS du serveur non réglés';
+
+  @override
+  String get accountUnsubscribed =>
+      'Vous vous êtes désabonné : NautiLink n\'envoie plus d\'e-mails à cette adresse, sauf les alertes SOS, la confirmation d\'adresse et le mot de passe oublié.';
+
+  @override
+  String get accountResubscribe =>
+      'Recevoir de nouveau les e-mails de NautiLink';
+
+  @override
+  String distanceNmOne(String distance) {
+    return '$distance mille';
+  }
+
+  @override
+  String get mapRecenter => 'Recentrer';
+
+  @override
+  String get allureHeadToWind => 'Bout au vent';
+
+  @override
+  String get allureCloseHauled => 'Près';
+
+  @override
+  String get allureCloseReach => 'Bon plein';
+
+  @override
+  String get allureBeamReach => 'Travers';
+
+  @override
+  String get allureBroadReach => 'Largue';
+
+  @override
+  String get allureDeepReach => 'Grand largue';
+
+  @override
+  String get allureRunning => 'Vent arrière';
+
+  @override
+  String get allureHeadToWindHelp =>
+      'Le voilier ne peut pas avancer face au vent';
+
+  @override
+  String get allureCloseHauledHelp => 'Vent venant de l\'avant, voiles bordées';
+
+  @override
+  String get allureCloseReachHelp => 'Vent légèrement plus ouvert que le près';
+
+  @override
+  String get allureBeamReachHelp => 'Vent venant perpendiculairement au bateau';
+
+  @override
+  String get allureBroadReachHelp => 'Vent venant de l\'arrière sur le côté';
+
+  @override
+  String get allureDeepReachHelp => 'Vent venant largement de l\'arrière';
+
+  @override
+  String get allureRunningHelp => 'Vent venant directement de l\'arrière';
+
+  @override
+  String get allureColumn => 'Allure';
+
+  @override
+  String get allureAngleColumn => 'Angle du vent';
+
+  @override
+  String get allureDescriptionColumn => 'Description';
 }

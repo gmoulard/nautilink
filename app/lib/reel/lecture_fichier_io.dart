@@ -18,3 +18,10 @@ Future<void> effacerFichier(String chemin) async {
   final f = File(chemin);
   if (await f.exists()) await f.delete();
 }
+
+Future<void> effacerFichiersMeteo() async {
+  final d = Directory(
+    '${(await getApplicationDocumentsDirectory()).path}/fichiers_meteo',
+  );
+  if (await d.exists()) await d.delete(recursive: true);
+}

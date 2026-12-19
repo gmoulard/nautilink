@@ -47,7 +47,7 @@ func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, em
 		return err
 	}
 	lien := a.adressePublique(r) + "/mot-de-passe?jeton=" + jeton
-	a.courriel(email, l, titreMail(l, false, enLangue(l, "Choisir un nouveau mot de passe", "Choose a new password")),
+	a.courrielEssentiel(email, l, titreMail(l, false, enLangue(l, "Choisir un nouveau mot de passe", "Choose a new password")),
 		enLangue(l, "Bonjour "+nom+",\n\nPour choisir un nouveau mot de passe pour votre compte NautiLink, ouvrez ce lien :\n\n"+lien+"\n\n"+
 			"Ce lien est valable 1 heure et ne sert qu'une fois. Après le changement, reconnectez-vous "+
 			"sur chacun de vos appareils.\n\n"+

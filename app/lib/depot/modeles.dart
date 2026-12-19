@@ -26,6 +26,7 @@ class PositionGps {
     this.precisionMetres,
     this.vitesseNoeuds,
     this.routeDegres,
+    this.choisieSurCarte = false,
   });
   final double latitude;
   final double longitude;
@@ -37,6 +38,10 @@ class PositionGps {
   final double? vitesseNoeuds;
   final double? routeDegres;
 
+  /// Position choisie sur la carte, faute de position du GPS (RG-WEB-05,
+  /// D-212, D-414) : marquée « choisie sur la carte ».
+  final bool choisieSurCarte;
+
   Map<String, Object?> versJson() => {
     'latitude': latitude,
     'longitude': longitude,
@@ -44,6 +49,7 @@ class PositionGps {
     if (vitesseNoeuds != null) 'vitesseNoeuds': vitesseNoeuds,
     if (routeDegres != null) 'routeDegres': routeDegres,
     'heureAcquisition': heureRfc3339(heureAcquisition),
+    if (choisieSurCarte) 'choisieSurCarte': true,
   };
 
   static PositionGps? depuisJson(Object? j) {
@@ -58,6 +64,7 @@ class PositionGps {
       precisionMetres: (j['precisionMetres'] as num?)?.toDouble(),
       vitesseNoeuds: (j['vitesseNoeuds'] as num?)?.toDouble(),
       routeDegres: (j['routeDegres'] as num?)?.toDouble(),
+      choisieSurCarte: j['choisieSurCarte'] == true,
     );
   }
 }
@@ -626,7 +633,11 @@ class ProfilNl {
     this.parDefaut = false,
     this.libelle,
     this.emailsRestants,
+    this.desabonne = false,
   });
+
+  /// Adresse désabonnée par le lien des e-mails (RG-NOT-12, D-440).
+  final bool desabonne;
 
   /// Compte par défaut : e-mails que le serveur peut encore envoyer
   /// aujourd'hui pour lui (RG-CPT-21) ; 0 : limite atteinte.
@@ -691,6 +702,7 @@ class ProfilNl {
       parDefaut: j['parDefaut'] == true,
       libelle: j['libelle'] as String?,
       emailsRestants: (j['emailsRestants'] as num?)?.toInt(),
+      desabonne: j['desabonne'] == true,
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)

@@ -9,6 +9,8 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/frequence_gps.dart';
+import '../reel/journal_gps.dart';
 import '../reel/polaire_calcul.dart';
 import '../theme.dart' show estNuit, rougeNuit;
 import 'bord.dart';
@@ -72,6 +74,8 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
   DepotReel get depot => e.depot;
 
   List<PointPolaire> _serveur = const [];
+  Allures? _allures; // RG-NAV-71, du serveur, gardées sans réseau
+  bool _info = false;
   DateTime? _debut, _fin;
   bool _charge = false;
   bool pourcentage = false;
@@ -95,6 +99,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
   @override
   void initState() {
     super.initState();
+    ecransGpsRapides.value++; // RG-NAV-70, D-447
     unawaited(e.ecranAllume(true));
     unawaited(_charger());
     _relire = Timer.periodic(_relecture, (_) => unawaited(_charger()));
@@ -109,6 +114,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
 
   @override
   void dispose() {
+    ecransGpsRapides.value--;
     unawaited(e.ecranAllume(false));
     unawaited(_abonnement?.cancel());
     _tic?.cancel();
@@ -130,18 +136,20 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
       ];
       setState(() {
         _serveur = pts;
+        _allures = Allures.depuisJson(r['allures']) ?? _allures;
         _debut = DateTime.tryParse('${r['debut']}')?.toLocal();
         _fin = DateTime.tryParse('${r['fin']}')?.toLocal();
         _charge = true;
+        _rejouerJournal();
       });
     } on HorsConnexion {
-      if (mounted) setState(() => _charge = true);
+      if (mounted) setState(() => _charge = _rejouerJournalPuisVrai());
     } on ErreurApi {
-      if (mounted) setState(() => _charge = true);
+      if (mounted) setState(() => _charge = _rejouerJournalPuisVrai());
     }
   }
 
-  /// Vent du moment (RG-NAV-63) : vent saisi, sinon fichier météo, sinon le
+  /// Vent du moment (RG-NAV-63) : vent saisi, sinon le
   /// dernier vent de Météo-France reçu du serveur.
   (double, double)? _vent(DateTime t, double? lat, double? lon) {
     final n = depot.conduite.enCours;
@@ -149,24 +157,24 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     if (n.ventSaisi case final v? when v.valableA(t)) {
       return (v.vitesseNoeuds, v.directionDegres);
     }
-    if (lat != null && lon != null) {
-      if (depot.meteo.ventPrevu(n.bateauId, lat, lon, t) case final g?) {
-        return (g.vitesseNoeuds, g.directionDegres);
-      }
-    }
     if (_serveur.lastOrNull case final p?) return (p.vent, p.direction);
     return null;
   }
 
   /// Point du moment d'après le GPS du téléphone ; vide au moteur, sans
   /// vitesse ou sans vent.
-  PointPolaire? _pointGps(DateTime t) {
+  PointPolaire? _pointGps(
+    DateTime t, [
+    FiltreVitesseRoute? filtre,
+    MesureVitesse? mesure,
+  ]) {
     final n = depot.conduite.enCours;
     if (n == null || n.id != e.navigationId || n.moteur) return null;
-    final v = _filtre.valeurA(t);
+    final v = (filtre ?? _filtre).valeurA(t);
     final vitesse = v.vitesseNoeuds, route = v.routeDegres;
     if (vitesse == null || route == null) return null;
-    final vent = _vent(t, _mesure?.latitude, _mesure?.longitude);
+    final m = mesure ?? _mesure;
+    final vent = _vent(t, m?.latitude, m?.longitude);
     if (vent == null || vent.$1 <= 0) return null;
     final (angle, tribord) = angleVentReel(vent.$2, route);
     return PointPolaire(
@@ -178,6 +186,41 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
       vitesse: vitesse,
       voilure: n.voilure.join(', '),
     );
+  }
+
+  bool _journalRejoue = false;
+
+  bool _rejouerJournalPuisVrai() {
+    _rejouerJournal();
+    return true;
+  }
+
+  /// Points du téléphone refaits avec toutes les mesures du GPS de la
+  /// navigation, écran ouvert ou non (RG-NAV-67), une fois le vent du
+  /// serveur lu ; le vent du moment sert à tous les points.
+  void _rejouerJournal() {
+    if (_journalRejoue || !e.enCours) return;
+    _journalRejoue = true;
+    final mesures = depot.journalGps.pour(e.navigationId);
+    if (mesures.isEmpty) return;
+    final filtre = FiltreVitesseRoute(tau: _tau(_lissage));
+    MesureVitesse? derniere;
+    final points = <PointPolaire>[];
+    rejouerMesures(
+      mesures,
+      e.maintenant(),
+      pas: pasPointTelephone,
+      ajouter: (m) {
+        filtre.ajouter(m);
+        _filtre.ajouter(m);
+        derniere = m;
+      },
+      chaqueSeconde: (t) {
+        if (_pointGps(t, filtre, derniere) case final p?) points.add(p);
+      },
+    );
+    _mesure ??= derniere;
+    depot.pointsPolaireTelephone[e.navigationId] = points;
   }
 
   void _ajouterPoint() {
@@ -253,6 +296,8 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     for (final p in [...recents, ?moment]) {
       echelle = max(echelle, p.valeur(pourcentage));
     }
+    final allures = _allures;
+    if (allures != null) echelle = max(echelle, allures.maximum(pourcentage));
     if (echelle > 0) echelle = echelleDessin(echelle, pourcentage);
 
     final texte = nuit ? rougeNuit : Theme.of(context).colorScheme.onSurface;
@@ -335,8 +380,22 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                   trainee: trainee,
                   moment: moment == null ? null : trace(moment),
                   horloge: fmtTime(t),
+                  direct: true,
                 ),
+                if (allures != null)
+                  Positioned.fill(
+                    child: CustomPaint(
+                      key: const Key('polaire-allures'),
+                      painter: PeintreAllures(
+                        allures: allures,
+                        pourcentage: pourcentage,
+                        plusGrand: max(polaire.maximum, echelle),
+                        nuit: nuit,
+                      ),
+                    ),
+                  ),
                 if (polaire.courbes.isEmpty &&
+                    allures == null &&
                     trainee.isEmpty &&
                     moment == null)
                   Text(
@@ -362,11 +421,27 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                 },
               ),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              key: const Key('polaire-rejouer'),
-              icon: const Icon(Icons.replay),
-              label: Text(l.replay),
-              onPressed: points.isEmpty || enRejeu ? null : _rejouer,
+            // « Rejouer » et « Info » (RG-NAV-71), même largeur.
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const Key('polaire-rejouer'),
+                    icon: const Icon(Icons.replay),
+                    label: Text(l.replay),
+                    onPressed: points.isEmpty || enRejeu ? null : _rejouer,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const Key('polaire-info'),
+                    icon: const Icon(Icons.info_outline),
+                    label: Text(l.polarInfo),
+                    onPressed: () => setState(() => _info = !_info),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Text(
@@ -374,9 +449,172 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
               key: const Key('polaire-direct-aide'),
               style: petit,
             ),
+            if (_info) ...[
+              const SizedBox(height: 8),
+              Text(
+                l.polarAllures,
+                key: const Key('polaire-explication'),
+                style: petit,
+              ),
+              const SizedBox(height: 8),
+              // Tableau des allures (RG-NAV-71, D-453).
+              Table(
+                key: const Key('polaire-tableau-allures'),
+                columnWidths: const {
+                  0: IntrinsicColumnWidth(),
+                  1: IntrinsicColumnWidth(),
+                },
+                children: [
+                  for (final (nom, angle, description) in [
+                    (
+                      l.allureColumn,
+                      l.allureAngleColumn,
+                      l.allureDescriptionColumn,
+                    ),
+                    (l.allureHeadToWind, '0°', l.allureHeadToWindHelp),
+                    (l.allureCloseHauled, '30° – 45°', l.allureCloseHauledHelp),
+                    (l.allureCloseReach, '45° – 60°', l.allureCloseReachHelp),
+                    (l.allureBeamReach, '90°', l.allureBeamReachHelp),
+                    (l.allureBroadReach, '110° – 140°', l.allureBroadReachHelp),
+                    (l.allureDeepReach, '140° – 160°', l.allureDeepReachHelp),
+                    (l.allureRunning, '180°', l.allureRunningHelp),
+                  ])
+                    TableRow(
+                      children: [
+                        for (final c in [nom, angle, description])
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 2, 8, 2),
+                            child: Text(
+                              c,
+                              style: nom == l.allureColumn
+                                  ? petit?.copyWith(fontWeight: FontWeight.w600)
+                                  : petit,
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+/// Allures du bateau (RG-NAV-71, D-451) : calculées par le serveur d'après
+/// la polaire du bateau, pour le vent du moment.
+class Allures {
+  const Allures({
+    required this.force,
+    required this.vitesses,
+    required this.remontee,
+    required this.descente,
+    this.descenteTribord = 0,
+    this.descenteBabord = 0,
+  });
+  final double force, remontee, descente;
+
+  /// Destination connue (D-453) : meilleur VMG vers elle, tribord et bâbord
+  /// amures ; 0 des deux côtés : descente vers le vent arrière.
+  final double descenteTribord, descenteBabord;
+
+  double descenteDe(bool tribord) => descenteTribord > 0 || descenteBabord > 0
+      ? (tribord ? descenteTribord : descenteBabord)
+      : descente;
+  final List<double?> vitesses;
+
+  static Allures? depuisJson(Object? j) {
+    if (j is! Map || j['forceNoeuds'] is! num) return null;
+    return Allures(
+      force: (j['forceNoeuds'] as num).toDouble(),
+      vitesses: [
+        for (final v in (j['vitessesNoeuds'] as List?) ?? const [])
+          (v as num?)?.toDouble(),
+      ],
+      remontee: (j['remonteeDegres'] as num?)?.toDouble() ?? 0,
+      descente: (j['descenteDegres'] as num?)?.toDouble() ?? 0,
+      descenteTribord: (j['descenteTribordDegres'] as num?)?.toDouble() ?? 0,
+      descenteBabord: (j['descenteBabordDegres'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
+  double valeur(double v, bool pourcentage) =>
+      pourcentage ? (force > 0 ? 100 * v / force : 0) : v;
+
+  double maximum(bool pourcentage) => vitesses.fold(
+    0.0,
+    (m, v) => v == null ? m : max(m, valeur(v, pourcentage)),
+  );
+}
+
+/// Dessin des allures par-dessus la polaire, même géométrie que
+/// PeintrePolaire : vitesses optimales en pointillé, remontée en vert,
+/// descente en orange, des deux côtés.
+class PeintreAllures extends CustomPainter {
+  PeintreAllures({
+    required this.allures,
+    required this.pourcentage,
+    required this.plusGrand,
+    required this.nuit,
+  });
+  final Allures allures;
+  final bool pourcentage, nuit;
+  final double plusGrand;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (plusGrand <= 0) return;
+    final cote = size.shortestSide;
+    final centre = size.center(Offset.zero) + Offset(0, cote * 0.02);
+    final rayon = cote * 0.32;
+    final pas = pasGraduation(plusGrand, pourcentage);
+    final echelle = pas * (plusGrand / pas).ceil();
+    Offset xy(double angle, double v, bool tribord) {
+      final a = angle * pi / 180, r = v / echelle * rayon;
+      return centre + Offset((tribord ? 1 : -1) * r * sin(a), -r * cos(a));
+    }
+
+    final courbe = Paint()
+      ..color = nuit ? rougeNuit : const Color(0xFF5B6B7A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final tribord in [true, false]) {
+      Offset? avant;
+      for (var i = 0; i < allures.vitesses.length; i++) {
+        final v = allures.vitesses[i];
+        if (v == null) {
+          avant = null;
+          continue;
+        }
+        final p = xy(i * 10.0 + 5, allures.valeur(v, pourcentage), tribord);
+        // Pointillé : une moitié de segment sur deux.
+        if (avant != null) {
+          canvas.drawLine(avant, Offset.lerp(avant, p, .5)!, courbe);
+        }
+        avant = p;
+      }
+      for (final (angle, couleur) in [
+        (allures.remontee, const Color(0xFF1E9E5A)),
+        (allures.descenteDe(tribord), const Color(0xFFE08A00)),
+      ]) {
+        if (angle <= 0) continue;
+        canvas.drawLine(
+          centre,
+          xy(angle, echelle, tribord),
+          Paint()
+            ..color = nuit ? rougeNuit : couleur
+            ..strokeWidth = 2.5,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(PeintreAllures old) =>
+      old.allures != allures ||
+      old.pourcentage != pourcentage ||
+      old.plusGrand != plusGrand ||
+      old.nuit != nuit;
 }

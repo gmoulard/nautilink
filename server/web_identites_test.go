@@ -181,6 +181,15 @@ func TestRetourAppleAndroid(t *testing.T) {
 	if rec.Code == http.StatusTemporaryRedirect {
 		t.Error("GET accepté")
 	}
+	// Roadlink (D-423) : même formulaire, rendu à son paquet.
+	req = httptest.NewRequest(http.MethodPost, "/nautilink/connexion/apple/android/roadlink", strings.NewReader(corps.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rec = httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	attendu = "intent://callback?code=c1&id_token=a.b.c&state=e%261#Intent;package=org.moulard.roadlink;scheme=signinwithapple;end"
+	if rec.Code != http.StatusTemporaryRedirect || rec.Header().Get("Location") != attendu {
+		t.Fatalf("retour Roadlink : %d %q", rec.Code, rec.Header().Get("Location"))
+	}
 }
 
 // TestDepartFournisseurAdressePublique : parti d'une autre adresse du serveur,

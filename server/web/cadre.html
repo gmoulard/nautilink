@@ -18,17 +18,13 @@
     <nav id="menu" aria-label="{{t "Menu principal"}}">
     {{if .Connecte}}
       <a href="{{.Base}}/"{{if eq .Rubrique "log"}} aria-current="page"{{end}}>{{t "Log de nav"}}</a>
-      <a href="{{.Base}}/bateaux"{{if eq .Rubrique "bateaux"}} aria-current="page"{{end}}>{{t "Bateaux"}}</a>
       <a href="{{.Base}}/contacts"{{if eq .Rubrique "contacts"}} aria-current="page"{{end}}>{{t "Mes amis"}}</a>
       <a href="{{.Base}}/parametres"{{if eq .Rubrique "parametres"}} aria-current="page"{{end}}>{{t "Paramètres"}}</a>
       <a href="{{.Base}}/quota"{{if eq .Rubrique "quota"}} aria-current="page"{{end}}>{{t "Offre et abonnement"}}</a>
       <a href="{{.Base}}/alertes-sos"{{if eq .Rubrique "alertes-sos"}} aria-current="page"{{end}}>{{t "Alertes SOS"}}</a>
-      <a href="{{.Base}}/corbeille"{{if eq .Rubrique "corbeille"}} aria-current="page"{{end}}>{{t "Corbeille"}}</a>
-      <a href="{{.Base}}/compte"{{if eq .Rubrique "compte"}} aria-current="page"{{end}}>{{t "Mon compte"}}</a>
-      <a href="{{.Base}}/forum"{{if eq .Rubrique "forum"}} aria-current="page"{{end}}>{{t "Forum"}}</a>
       <a href="{{.Base}}/couverture"{{if eq .Rubrique "couverture"}} aria-current="page"{{end}}>{{t "Couverture réseau"}}</a>
       <a href="{{.Base}}/assistance"{{if eq .Rubrique "assistance"}} aria-current="page"{{end}}>{{t "Assistance"}}</a>
-      <form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>
+      {{if .ParDefaut}}<a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>{{t "Se connecter"}}</a>{{else}}<form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>{{end}}
     {{else}}
       <a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>{{t "Se connecter"}}</a>
       <a href="{{.Base}}/inscription"{{if eq .Rubrique "inscription"}} aria-current="page"{{end}}>{{t "Créer un compte"}}</a>
@@ -39,7 +35,7 @@
 <script src="{{.Base}}/static/menu.js"></script>
 </header>
 <main>
-{{if .ParDefaut}}<div class="message bandeau-par-defaut" role="note">{{t "Compte sans mot de passe : perdu si vous changez de téléphone."}} <a class="lien" href="{{.Base}}/compte#proteger">{{t "Protéger mon compte"}}</a></div>{{end}}
+{{if and .ParDefaut (eq .Titre "Paramètres")}}<div class="message bandeau-par-defaut" role="note">{{t "Compte sans mot de passe : perdu si vous changez de téléphone."}} <a class="lien" href="{{.Base}}/compte#proteger">{{t "Protéger mon compte"}}</a></div>{{end}}
 {{if .Message}}<div class="message" role="status">{{.Message}}</div>{{end}}
 {{if .Erreur}}<div class="erreur" role="alert">{{.Erreur}}</div>{{end}}
 {{end}}
@@ -47,9 +43,8 @@
 {{define "bas"}}
 </main>
 <footer>
-{{if .Connecte}}<p class="utilisateur">user : {{.Nom}} &lt;{{.Email}}&gt;</p>{{end}}
-<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{.Version.Memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a> · <a href="{{.Version.AppStore}}">{{t "Application iPhone"}}</a></p>
-<p class="construction">{{t "Tous droits réservés"}} · V{{.Version.Numero}} · build {{.Version.Build}} · commit {{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</p>
+{{/* Pied de page commun aux trois supports (RG-WEB-24, D-413), nom du navigateur dessous (RG-CPT-26). */}}<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{.Version.Memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a> · {{t "Tous droits réservés"}} · <span class="construction">V<a href="{{.Version.Releases}}">{{.Version.Numero}}</a>-<a href="{{.Version.Workflow}}">{{.Version.Build}}</a>-{{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</span></p>
+{{if and .Connecte .Nom}}<p class="utilisateur">{{t "Navigateur"}} : {{.Nom}}</p>{{end}}
 </footer>
 </body>
 </html>

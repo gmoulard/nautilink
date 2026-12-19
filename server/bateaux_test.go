@@ -99,7 +99,7 @@ func TestBateaux(t *testing.T) {
 	if code, ap := e.appel("PUT", "/appareils/"+appareil1, j, map[string]any{"plateforme": "android", "nom": "Pixel 8", "jetonPush": "fcm-1"}); code != 200 || ap["nom"] != "Pixel 8" {
 		t.Fatalf("appareil : %d %v", code, ap)
 	}
-	e.appel("PUT", "/appareils/"+appareil2, j, map[string]any{"plateforme": "ios"})
+	e.appel("PUT", "/appareils/"+appareil2, j, map[string]any{"plateforme": "ios", "secretAppareil": "secret-du-telephone-2"})
 	var appareilSession *string
 	_ = e.a.b.pool.QueryRow(t.Context(), "SELECT appareil_id::text FROM sessions WHERE jeton_acces = $1", empreinte(j)).Scan(&appareilSession)
 	if appareilSession == nil || *appareilSession != appareil2 {
@@ -129,8 +129,22 @@ func TestBateaux(t *testing.T) {
 
 	// RG-BAT-04 : le téléphone du bateau 1 se connecte à un autre compte ; il
 	// passe à ce compte, quitte le bateau du premier, qui est prévenu par e-mail.
+	// D-429 : sans le secret du téléphone, ou avec un autre, la reprise est
+	// refusée avec un message clair, sans rien changer.
 	avant := len(e.courrier.recus)
-	if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios", "nom": "iPhone de Paul"}); code != 200 || ap["id"] != appareil2 {
+	for _, secret := range []any{nil, "un-autre-secret"} {
+		corps := map[string]any{"plateforme": "ios"}
+		if secret != nil {
+			corps["secretAppareil"] = secret
+		}
+		if code, r := e.appel("PUT", "/appareils/"+appareil2, autre, corps); code != 403 || r["code"] != "telephone_autre_compte" {
+			t.Fatalf("reprise avec le secret %v : %d %v", secret, code, r)
+		}
+	}
+	if _, b := e.appel("GET", "/bateaux/"+id1, j, nil); b["appareilAssocieId"] != appareil2 || len(e.courrier.recus) != avant {
+		t.Fatalf("reprise refusée mais téléphone retiré : %v", b)
+	}
+	if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios", "nom": "iPhone de Paul", "secretAppareil": "secret-du-telephone-2"}); code != 200 || ap["id"] != appareil2 {
 		t.Fatalf("téléphone repris par un autre compte : %d %v", code, ap)
 	}
 	if _, b := e.appel("GET", "/bateaux/"+id1, j, nil); b["appareilAssocieId"] != nil {
@@ -157,7 +171,7 @@ func TestPagesWebBateaux(t *testing.T) {
 	e := nouvelEssai(t)
 	n := e.navigateur()
 	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	if rec := n.envoyer("GET", "/nautilink/bateaux", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "pas encore de bateau") {
 		t.Fatalf("liste vide : %d", rec.Code)
 	}
@@ -201,7 +215,7 @@ func TestPagesWebBateaux(t *testing.T) {
 	// Fiche d'un autre compte : introuvable.
 	n2 := e.navigateur()
 	n2.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Eve", "email": "eve@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	if rec := n2.envoyer("GET", fiche, nil); rec.Code != 404 {
 		t.Fatalf("fiche d'un autre compte : %d", rec.Code)
 	}
@@ -256,16 +270,17 @@ func TestPageWebSupprimerBateau(t *testing.T) {
 	e := nouvelEssai(t)
 	n := e.navigateur()
 	n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	rec := n.envoyer("POST", "/nautilink/bateaux", map[string]string{"nom": "Alizé", "type": "voilier"})
 	fiche := strings.Split(rec.Header().Get("Location"), "?")[0]
-	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), "Je confirme la suppression du bateau") {
+	// RG-BAT-07 : boîtes de bateau.js, pages de confirmation sans JavaScript.
+	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), `data-question="Supprimer ce bateau ?"`) || strings.Contains(rec.Body.String(), "Je confirme") {
 		t.Fatalf("fiche sans suppression : %s", rec.Body.String())
 	}
-	if rec := n.envoyer("POST", fiche+"/suppression", nil); rec.Code != 422 {
-		t.Fatalf("sans case cochée : %d", rec.Code)
+	if rec := n.envoyer("POST", fiche+"/suppression", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "<strong>Supprimer ce bateau ?</strong>") {
+		t.Fatalf("première confirmation : %d", rec.Code)
 	}
-	rec = n.envoyer("POST", fiche+"/suppression", map[string]string{"confirmation": "1"})
+	rec = n.envoyer("POST", fiche+"/suppression", map[string]string{"confirme": "1"})
 	if rec.Code != 303 || !strings.Contains(rec.Header().Get("Location"), "ok=bateau_supprime") {
 		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
 	}

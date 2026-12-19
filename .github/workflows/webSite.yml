@@ -4,7 +4,7 @@ name: webSite
 # ancien workflow « Serveur », serveur.yml, renommé par D-214) et publie son image arm64 + amd64 sur
 # ghcr.io/gmoulard/nautilink-serveur (D-62, TODO-3.7) à chaque push sur main
 # qui touche server/, avec la version de server/VERSION (D-128) :
-#   :<version>-<build>   immuable, celle à poser dans compose.yaml
+#   :<version>-<build>   immuable, celle à poser dans compose.oracle.yaml
 #   :<version>           dernière construction de cette version
 #   :<sha court>, :latest
 # Build = nombre de commits de main (git rev-list --count HEAD, D-223), comme
@@ -46,14 +46,15 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
       - run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go vet ./...
       - run: go test ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
   essai:
     # Déploiement de test reproductible (TODO-3.4) : image construite, base
@@ -61,7 +62,7 @@ jobs:
     needs: tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: ./server/essai-test.sh
 
   image:
@@ -69,12 +70,12 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0   # build = nombre de commits (D-223)
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -87,7 +88,7 @@ jobs:
           build=$(git rev-list --count HEAD)
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "Serveur V$version, build $build, commit ${GITHUB_SHA::7}"
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: server
           platforms: linux/arm64,linux/amd64
@@ -96,6 +97,7 @@ jobs:
             VERSION=${{ steps.v.outputs.version }}
             BUILD=${{ steps.v.outputs.build }}
             COMMIT=${{ github.sha }}
+            EXECUTION=${{ github.run_id }}
           tags: |
             ghcr.io/gmoulard/nautilink-serveur:latest
             ghcr.io/gmoulard/nautilink-serveur:${{ steps.v.outputs.court }}

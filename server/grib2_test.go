@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"runtime"
 	"testing"
 )
 
@@ -157,4 +158,44 @@ func TestGRIB2Simple(t *testing.T) {
 	if _, err := lireGRIB2(b[:len(b)-10]); err == nil {
 		t.Error("message tronqué accepté")
 	}
+}
+
+// TestGRIB2MalForme : fichiers mal formés refusés avant toute
+// allocation importante.
+func TestGRIB2MalForme(t *testing.T) {
+	base := grib2Simple(0, 2, 2, 3, 3, 47.56, -3.56, 0.01, []float64{1, 2, 3, 4, 5.5, 6, 7, 8, 9}, 1)
+	cas := map[string]func(b []byte){
+		"grille géante": func(b []byte) { binary.BigEndian.PutUint32(b[67:], 1<<30); binary.BigEndian.PutUint32(b[71:], 1<<30) },
+		"produit qui déborde": func(b []byte) {
+			binary.BigEndian.PutUint32(b[67:], 1<<31-1)
+			binary.BigEndian.PutUint32(b[71:], 1<<31-1)
+		},
+		"valeurs en trop":    func(b []byte) { binary.BigEndian.PutUint32(b[148:], 1<<31-1) },
+		"valeurs en moins":   func(b []byte) { binary.BigEndian.PutUint32(b[148:], 4) },
+		"64 bits par valeur": func(b []byte) { b[162] = 64 },
+		"section 7 courte":   func(b []byte) { b[162] = 32 },
+	}
+	for nom, abimer := range cas {
+		b := append([]byte(nil), base...)
+		abimer(b)
+		var avant, apres runtime.MemStats
+		runtime.ReadMemStats(&avant)
+		if _, err := lireGRIB2(b); err == nil {
+			t.Errorf("%s : accepté", nom)
+		}
+		runtime.ReadMemStats(&apres)
+		if d := apres.TotalAlloc - avant.TotalAlloc; d > 1<<20 {
+			t.Errorf("%s : %d octets alloués", nom, d)
+		}
+	}
+}
+
+func FuzzLireGRIB2Filtre(f *testing.F) {
+	f.Add(grib2Simple(0, 2, 2, 3, 3, 47.56, -3.56, 0.01, []float64{1, 2, 3, 4, 5.5, 6, 7, 8, 9}, 1))
+	if b, err := os.ReadFile("testdata/mfwam-essai-ccsds.grib2"); err == nil {
+		f.Add(b)
+	}
+	f.Fuzz(func(t *testing.T, b []byte) {
+		lireGRIB2Filtre(b, nil)
+	})
 }

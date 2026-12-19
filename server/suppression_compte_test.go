@@ -116,7 +116,7 @@ func TestSupprimerMonCompte(t *testing.T) {
 	if code, _ := e.appel("GET", "/compte", nav, nil); code != 200 {
 		t.Fatal("compte supprimé malgré un mauvais mot de passe")
 	}
-	if code, _ := e.appel("POST", "/compte/suppression", "", map[string]any{"motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/compte/suppression", "", map[string]any{"motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("sans session : %d", code)
 	}
 
@@ -125,7 +125,7 @@ func TestSupprimerMonCompte(t *testing.T) {
 		t.Fatalf("tables qui citent le compte avant la suppression : %v", l)
 	}
 	n0 := e.courrier.nombre()
-	if code, r := e.appel("POST", "/compte/suppression", nav, map[string]any{"motDePasse": "motdepasse"}); code != 204 {
+	if code, r := e.appel("POST", "/compte/suppression", nav, map[string]any{"motDePasse": "essai-nautilink"}); code != 204 {
 		t.Fatalf("suppression : %d %v", code, r)
 	}
 	if e.courrier.nombre() != n0+1 || !strings.Contains(e.courrier.dernier(t, "nav@exemple.org"), "supprimés") {
@@ -153,25 +153,23 @@ func TestSupprimerMonCompte(t *testing.T) {
 		t.Fatal("le compte de Tom doit rester")
 	}
 	// Plus de connexion possible avec l'adresse ; elle peut créer un nouveau compte.
-	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "nav@exemple.org", "motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "nav@exemple.org", "motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("connexion après suppression : %d", code)
 	}
 	e.compte("nav@exemple.org", "Navigateur")
 }
 
-// TestSupprimerMonCompteGoogle : compte sans mot de passe : nouvelle
-// connexion par Google (jeton d'identité de ce compte) exigée.
+// TestSupprimerMonCompteGoogle : compte sans mot de passe, créé par Google :
+// supprimé par simple confirmation, sans jeton du fournisseur (D-412).
 func TestSupprimerMonCompteGoogle(t *testing.T) {
 	e := nouvelEssai(t)
 	f := nouveauFournisseurEssai(t)
 	e.a.verificateurs["google"] = &verificateurIdentite{nom: "google", emetteurs: []string{"https://accounts.google.com"},
 		adresseCles: f.srv.URL, clients: []string{"client-nautilink"}}
-	jeton := func(sujet, email string) string {
-		return f.jeton(map[string]any{"iss": "https://accounts.google.com", "aud": "client-nautilink", "sub": sujet,
-			"email": email, "email_verified": true, "name": "Voile", "exp": time.Now().Add(time.Hour).Unix()})
-	}
+	jeton := f.jeton(map[string]any{"iss": "https://accounts.google.com", "aud": "client-nautilink", "sub": "g-1",
+		"email": "voile@exemple.org", "email_verified": true, "name": "Voile", "exp": time.Now().Add(time.Hour).Unix()})
 	code, s := e.appel("POST", "/sessions", "", map[string]string{"fournisseur": "google",
-		"jetonIdentite": jeton("g-1", "voile@exemple.org"), "avertissementVersion": versionAvertissement})
+		"jetonIdentite": jeton, "avertissementVersion": versionAvertissement})
 	if code != 200 {
 		t.Fatalf("connexion Google : %d %v", code, s)
 	}
@@ -180,27 +178,7 @@ func TestSupprimerMonCompteGoogle(t *testing.T) {
 	if _, p := e.appel("GET", "/compte", j, nil); p["avecMotDePasse"] != false {
 		t.Fatalf("avecMotDePasse : %v", p)
 	}
-	autre := e.compte("autre@exemple.org", "Autre")
-	_ = autre
-	// Trois confirmations fausses, puis le compte est bloqué 1 minute (RG-CPT-17).
-	for _, c := range []struct {
-		nom   string
-		corps map[string]any
-		code  int
-	}{
-		{"sans confirmation", map[string]any{}, 403},
-		{"mot de passe", map[string]any{"motDePasse": ""}, 403},
-		{"autre identité", map[string]any{"fournisseur": "google", "jetonIdentite": jeton("g-2", "autre@exemple.org")}, 403},
-		{"jeton faux après 3 essais", map[string]any{"fournisseur": "google", "jetonIdentite": "faux"}, 429},
-	} {
-		if code, r := e.appel("POST", "/compte/suppression", j, c.corps); code != c.code {
-			t.Fatalf("%s : %d %v", c.nom, code, r)
-		}
-	}
-	// Une minute plus tard, le blocage est levé.
-	e.a.limConnexionEmail.maint = func() time.Time { return time.Now().Add(2 * time.Minute) }
-	if code, r := e.appel("POST", "/compte/suppression", j, map[string]any{"fournisseur": "google",
-		"jetonIdentite": jeton("g-1", "voile@exemple.org")}); code != 204 {
+	if code, r := e.appel("POST", "/compte/suppression", j, map[string]any{}); code != 204 {
 		t.Fatalf("suppression : %d %v", code, r)
 	}
 	if l := e.lignesQuiCitent(nil, id, "g-1", "voile@exemple.org"); len(l) > 0 {
@@ -217,15 +195,15 @@ func TestSupprimerMonCompteWeb(t *testing.T) {
 	if rec := web.envoyer("GET", "/nautilink/compte", nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "Supprimer mon compte") {
 		t.Fatalf("page Mon compte : %d", rec.Code)
 	}
-	if rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "motdepasse"}); rec.Code != 422 {
+	if rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "essai-nautilink"}); rec.Code != 422 {
 		t.Fatalf("sans la case : %d", rec.Code)
 	}
 	if rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "faux", "confirmation": "oui"}); rec.Code != 422 ||
 		!strings.Contains(rec.Body.String(), "Mot de passe incorrect") {
 		t.Fatalf("mauvais mot de passe : %d", rec.Code)
 	}
-	rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "motdepasse", "confirmation": "oui"})
-	if rec.Code != 303 || !strings.Contains(rec.Header().Get("Location"), "ok=compte_supprime") {
+	rec := web.envoyer("POST", "/nautilink/compte/suppression", map[string]string{"motdepasse": "essai-nautilink", "confirmation": "oui"})
+	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/connexion?ok=compte_supprime" {
 		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 	if e.compter("SELECT count(*) FROM utilisateurs WHERE email = 'web@exemple.org'") != 0 {
@@ -239,8 +217,7 @@ func TestSupprimerMonCompteWeb(t *testing.T) {
 // TestRenduSuppressionCompteParDefaut : « Mon compte » de l'Application web
 // propose « Supprimer mon compte » à un compte par défaut, sans mot de passe
 // (RG-CPT-14, RG-CPT-25, TS-CPT-26) ; avec un mot de passe, il est demandé ;
-// un autre compte sans mot de passe (Google, Apple) est renvoyé à
-// l'application mobile.
+// un compte Google ou Apple, sans mot de passe, par simple confirmation.
 func TestRenduSuppressionCompteParDefaut(t *testing.T) {
 	// Seule la carte « Supprimer mon compte » compte : celle de « Protéger
 	// mon compte » a ses propres champs de mot de passe.
@@ -263,8 +240,9 @@ func TestRenduSuppressionCompteParDefaut(t *testing.T) {
 	if !strings.Contains(mdp, formulaire) || !strings.Contains(mdp, `name="confirmation"`) || !strings.Contains(mdp, `name="motdepasse"`) || strings.Contains(mdp, renvoi) {
 		t.Errorf("compte avec mot de passe : confirmation et mot de passe attendus :\n%s", mdp)
 	}
+	// Compte Google ou Apple : simple confirmation (D-412, TODO-6.85).
 	autre := carte(profilJSON{})
-	if strings.Contains(autre, formulaire) || !strings.Contains(autre, renvoi) {
-		t.Errorf("compte sans mot de passe (Google, Apple) : renvoi à l'application mobile attendu :\n%s", autre)
+	if !strings.Contains(autre, formulaire) || !strings.Contains(autre, `name="confirmation"`) || strings.Contains(autre, `name="motdepasse"`) || strings.Contains(autre, renvoi) {
+		t.Errorf("compte sans mot de passe (Google, Apple) : simple confirmation attendue :\n%s", autre)
 	}
 }

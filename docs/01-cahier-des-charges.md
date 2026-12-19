@@ -32,7 +32,6 @@ Elle comprend :
 
 **Exclus au lancement** :
 
-- carte affichée sur l'écran de navigation de l'application mobile (RG-NAV-09) ;
 - envoi automatique de SMS depuis un iPhone (RG-IOS-02) ;
 - accès anonyme aux navigations, hors du lien public d'une navigation (RG-PAR-01, RG-PAR-15) ;
 - gestion de plusieurs versions de l'application Web (RG-ADM-05) ;
@@ -102,26 +101,26 @@ Le démarrage est toujours gratuit (RG-ECO-13).
 - un chronomètre « Depuis le début », puis « Envois position hh:mm ok, prochain hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - boutons « Météo », site météo choisi dans « Paramètres » (RG-NAV-45), et « Windy » (RG-NAV-37) ;
 - **Position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
-- **Vitesse & cap**, en bleu, à côté de « Polaire en direct » (RG-NAV-63, D-387) : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges), « Retour aux messages » (RG-NAV-44) ;
+- **Carte**, en bleu, à droite de « Polaire en direct » : carte plein écran, point bleu de la position actuelle, trait rouge du cap, zoom, « Retour » en bas à droite (RG-NAV-65, D-421) ;
+- **Vitesse & cap**, en bleu, à côté de « Polaire en direct » (RG-NAV-63, D-387) : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges), « Retour » (RG-NAV-44) ;
 - **Note**, sur la ligne de « Position », « Photo » et « Vocal » (D-387) : note écrite (RG-JRN-02) ;
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;
 - **SOS - Mayday** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14), puis l'écran « Que faire maintenant » (RG-SOS-24) ;
 - **PAN - Incident** : bouton rouge à côté de « SOS - Mayday », saisie de l'incident ou de l'avarie (RG-JRN-11) ;
-- **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ; après 2 heures sans éloignement de plus de 20 mètres, proposition « Terminer la navigation » ou « Continuer », puis heure réelle de fin (RG-NAV-24, [D-411](07-decisions.md#d-411)) ;
+- **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
 - **Mode nuit**, bouton rond avec la lune ou le soleil : fond noir, textes rouges (RG-NAV-46).
 - **Moteur**, **Voilure** et **Vent**, dans l'écran « Polaire en direct » : moteur en marche ou à l'arrêt, voiles envoyées, vent réel saisi, pour la polaire (RG-NAV-53, D-387) ;
 - **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, personnes alertées, fréquence des positions automatiques, changés en cours de navigation (RG-NAV-42).
 
-Chaque note, photo et note vocale est enregistrée dans le journal et transmise selon les paramètres de la navigation. Aucune carte n'est affichée (RG-NAV-09).
+Chaque note, photo et note vocale est enregistrée dans le journal et transmise selon les paramètres de la navigation. Le bouton « Carte » ouvre une carte plein écran avec la position et le cap (RG-NAV-65, D-421).
 
 ### 5.5 Autres écrans
 
-- **Paramètres** (menu ⋮) : page à rubriques « Mon compte », « Bateaux », « Navigation et SMS », « Météo », « Quand je suis une navigation », « Fond d'écran », « Mes données » (export du compte, [D-413](07-decisions.md#d-413)), « Supprimer mon compte », puis « Langue » (deux drapeaux, [D-255](07-decisions.md#d-255)) ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-252](07-decisions.md#d-252)) ; paramètres généraux (RG-PRM-01, RG-SMS-02) ; bateaux : création et modification des fiches, photo, « Associer ce téléphone » ([RG-BAT-06](02-regles-metier.md#rg-bat-06)) ;
+- **Paramètres** (menu ⋮) : page à rubriques « Mon compte », « Bateaux », « Navigation et SMS », « Météo », « Quand je suis une navigation », « Fond d'écran », « Supprimer mon compte », puis « Langue » (deux drapeaux, [D-255](07-decisions.md#d-255)) ([RG-CPT-15](02-regles-metier.md#rg-cpt-15), [D-252](07-decisions.md#d-252)) ; paramètres généraux (RG-PRM-01, RG-SMS-02) ; bateaux : création et modification des fiches, photo, « Associer ce téléphone » ([RG-BAT-06](02-regles-metier.md#rg-bat-06)) ;
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Offre et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
-- **Corbeille** (menu ⋮, après « Alertes SOS ») : navigations supprimées depuis moins de 30 jours, « Restaurer » (RG-NAV-20, [D-413](07-decisions.md#d-413)) ;
 - **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).
 
 ### 5.6 Particularités de l'iPhone
@@ -170,7 +169,7 @@ Pendant une navigation en cours, la page se met à jour à mesure que les positi
 
 ### 6.4 Côté ami
 
-L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les consulte en lecture seule ; il voit aussi la fiche du bateau, la liste « Amis » de la navigation, et peut exporter en PDF (RG-PAR-07, RG-PAR-08). Le suivi est gratuit (RG-ECO-08).
+L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les consulte en lecture seule ; il voit aussi la fiche du bateau (pas la liste « Amis », D-431), et peut exporter en PDF (RG-PAR-07, RG-PAR-08). Le suivi est gratuit (RG-ECO-08).
 
 ### 6.5 Fonctions de l'application mobile
 

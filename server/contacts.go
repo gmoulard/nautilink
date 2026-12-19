@@ -424,6 +424,9 @@ func (a *app) lireInvitation(r *http.Request, l pgx.Row) (invitationJSON, error)
 	var i invitationJSON
 	var jeton string
 	err := l.Scan(&i.ID, &i.ContactID, &i.Canal, &i.Email, &i.Telephone, &i.Perimetre, &i.NavigationID, &jeton, &i.Etat, &i.CreeeLe, &i.ExpireLe, &i.NonEnvoyee)
+	if err == nil {
+		jeton, err = dechiffrer(jeton) // D-437
+	}
 	i.Lien = a.lienInvitation(r, jeton)
 	return i, err
 }
@@ -454,8 +457,16 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 	if err := a.peutEnvoyerAuxAmis(ctx, tx, navigateur, false, errInvitationEmail); err != nil { // RG-CPT-09, RG-CPT-20
 		return invitationJSON{}, nil, err
 	}
-	if canal == "email" && a.reserverEmails(ctx, navigateur, 1) == 0 { // RG-CPT-21
-		return invitationJSON{}, nil, errLimiteParDefaut(fmt.Sprintf("Un compte sans mot de passe fait envoyer au plus %d e-mails par jour.", maxEmailsParDefautParJour))
+	if canal == "email" {
+		if a.reserverEmails(ctx, navigateur, 1) == 0 { // RG-CPT-21, RG-PAR-16
+			if a.estParDefaut(ctx, navigateur) {
+				return invitationJSON{}, nil, errLimiteParDefaut(fmt.Sprintf("Un compte sans mot de passe fait envoyer au plus %d e-mails par jour.", maxEmailsParDefautParJour))
+			}
+			return invitationJSON{}, nil, errLimiteEnvoi
+		}
+		if !a.reserverInvitation(ctx, navigateur) { // RG-PAR-16, D-434
+			return invitationJSON{}, nil, errLimiteEnvoi
+		}
 	}
 	if err := a.perimetreValide(ctx, navigateur, k.Perimetre, k.NavigationID); err != nil {
 		return invitationJSON{}, nil, err
@@ -474,8 +485,8 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		telephone = k.Telephone
 	}
 	i, err := a.lireInvitation(r, tx.QueryRow(ctx, `INSERT INTO invitations (navigateur_id, contact_id, canal, email, telephone,
-		perimetre, navigation_id, jeton) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING `+colonnesInvitation,
-		navigateur, k.ID, canal, email, telephone, *k.Perimetre, texteOuNul(k.NavigationID), jeton))
+		perimetre, navigation_id, jeton, jeton_empreinte) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+colonnesInvitation,
+		navigateur, k.ID, canal, email, telephone, *k.Perimetre, texteOuNul(k.NavigationID), chiffrer(jeton), empreinte(jeton)))
 	if err != nil {
 		return i, nil, err
 	}
@@ -495,7 +506,7 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		return i, a.annoncerLesAcces(nouveaux), err
 	}
 	if canal != "email" {
-		return i, nil, nil
+		return i, a.smsInvitationWeb(ctx, navigateur, i), nil
 	}
 	p, err := a.profil(ctx, navigateur)
 	if err != nil {
@@ -516,8 +527,8 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 				"To accept, open this link, then sign in or create your NautiLink account:\n") + i.Lien,
 			enLangue(l, "Ce lien est valable un mois.", "This link is valid for one month."),
 			enLangue(l, "Si vous ne connaissez pas cette personne, ignorez cet e-mail.", "If you do not know this person, ignore this e-mail.")},
-			desabonnement: lienDesabonnement(a.cfg.AdressePublique, l)}
-		a.mettreEnFile(*k.Email, nil, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom, "Invitación de "+p.Nom, "Invito da "+p.Nom, "Einladung von "+p.Nom)), m.texte(), m.html(), &i.ID)
+			desabonnement: a.lienDesabonnementSigne(ctx, *k.Email, l)}
+		a.mettreEnFile(*k.Email, nil, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom, "Invitación de "+p.Nom, "Invito da "+p.Nom, "Einladung von "+p.Nom)), m.texte(), m.html(), &i.ID, m.desabonnement)
 		ln := p.Langue
 		porteeNav := enLangue(ln, "toutes vos navigations, présentes et futures", "all your trips, present and future")
 		if *k.Perimetre == "navigation" {
@@ -798,7 +809,7 @@ func (a *app) annulerInvitation(ctx context.Context, navigateur, id string) erro
 // (RG-PAR-05).
 func (a *app) invitationParJeton(ctx context.Context, jeton string) (id, navigateur, nomNavigateur, etat string, acceptePar *string, err error) {
 	err = a.b.pool.QueryRow(ctx, `SELECT i.id, i.navigateur_id, u.nom, `+etatInvitationI+`, i.acceptee_par FROM invitations i
-		JOIN utilisateurs u ON u.id = i.navigateur_id WHERE i.jeton = $1 AND i.etat <> 'annulee'`, jeton).Scan(
+		JOIN utilisateurs u ON u.id = i.navigateur_id WHERE i.jeton_empreinte = $1 AND i.etat <> 'annulee'`, empreinte(jeton)).Scan(
 		&id, &navigateur, &nomNavigateur, &etat, &acceptePar)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = &erreurAPI{http.StatusNotFound, "introuvable", "Cette invitation n'existe pas ou a été annulée.", 0}
@@ -813,7 +824,7 @@ func (a *app) invitationParJeton(ctx context.Context, jeton string) (id, navigat
 // l'invitation), pour préremplir « Créer un compte » (RG-PAR-13, D-207).
 func (a *app) inviteDeLInvitation(ctx context.Context, jeton string) (nom, telephone, email string, err error) {
 	err = a.b.pool.QueryRow(ctx, `SELECT coalesce(c.nom, ''), coalesce(c.telephone, i.telephone, ''), coalesce(c.email, i.email, '')
-		FROM invitations i LEFT JOIN contacts c ON c.id = i.contact_id WHERE i.jeton = $1`, jeton).Scan(&nom, &telephone, &email)
+		FROM invitations i LEFT JOIN contacts c ON c.id = i.contact_id WHERE i.jeton_empreinte = $1`, empreinte(jeton)).Scan(&nom, &telephone, &email)
 	return
 }
 
@@ -836,7 +847,7 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 	var id, navigateur, perimetre, etat string
 	var contact, navigation, acceptePar *string
 	err = tx.QueryRow(ctx, `SELECT id, navigateur_id, contact_id, perimetre, navigation_id, `+etatInvitationI+`, acceptee_par
-		FROM invitations i WHERE jeton = $1 AND etat <> 'annulee' FOR UPDATE`, jeton).Scan(
+		FROM invitations i WHERE jeton_empreinte = $1 AND etat <> 'annulee' FOR UPDATE`, empreinte(jeton)).Scan(
 		&id, &navigateur, &contact, &perimetre, &navigation, &etat, &acceptePar)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return accesJSON{}, &erreurAPI{http.StatusNotFound, "introuvable", "Cette invitation n'existe pas ou a été annulée.", 0}
@@ -998,7 +1009,13 @@ func (a *app) accepterInvitationsDeLAdresse(ctx context.Context, utilisateur str
 		lignes, err = a.b.pool.Query(ctx, `SELECT jeton FROM invitations WHERE canal = 'email' AND lower(email) = lower($1)
 			AND etat = 'envoyee' AND expire_le > now() AND navigateur_id <> $2 ORDER BY creee_le`, email, utilisateur)
 		if err == nil {
-			jetons, err = pgx.CollectRows(lignes, pgx.RowTo[string])
+			jetons, err = pgx.CollectRows(lignes, func(l pgx.CollectableRow) (string, error) {
+				var j string
+				if err := l.Scan(&j); err != nil {
+					return j, err
+				}
+				return dechiffrer(j) // D-437
+			})
 		}
 	}
 	if err != nil {
@@ -1262,4 +1279,46 @@ func (a *app) routesContacts(mux *http.ServeMux, v string) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+}
+
+// smsInvitationWeb : invitation par téléphone faite sur l'Application web
+// (TODO-4.64, RG-PAR-04, D-411) : pour un navigateur abonné, le serveur
+// envoie le SMS d'invitation par Octopush, sans attendre (la page n'ouvre
+// pas de SMS prérempli), selon l'interrupteur SMS de « Paramètres » ; sans
+// abonnement, la ligne gardée dit qu'il n'est pas parti (RG-ECO-15). Rien
+// pour les applications mobiles, qui l'envoient elles-mêmes. Rendue à part,
+// pour partir après la validation de la transaction.
+func (a *app) smsInvitationWeb(ctx context.Context, navigateur string, i invitationJSON) func() {
+	if s := sessionDuContexte(ctx); s == nil || s.support != "web" || i.Telephone == nil {
+		return nil
+	}
+	return func() {
+		c := context.Background()
+		if p, err := a.parametres(c, navigateur); err != nil || p.SmsActifs != nil && !*p.SmsActifs {
+			return
+		}
+		p, err := a.profil(c, navigateur)
+		if err != nil {
+			log.Printf("invitation %s : SMS du serveur : %v", i.ID, err)
+			return
+		}
+		nom, contact := "", ""
+		if i.ContactID != nil {
+			contact = *i.ContactID
+			if k, err := a.contact(c, a.b.pool, navigateur, contact); err == nil {
+				nom = k.Nom
+			}
+		}
+		if err := a.mettreSmsEnFile(c, navigateur, nil, nil, "invitation", "invitation:"+i.ID, texteSmsInvitation(p.Langue, p.Nom, i.Lien),
+			[]destinataireSms{{contact: contact, nom: nom, telephone: *i.Telephone}}); err != nil {
+			log.Printf("invitation %s : SMS du serveur : %v", i.ID, err)
+		}
+	}
+}
+
+// texteSmsInvitation : texte du SMS d'invitation, comme celui du téléphone.
+func texteSmsInvitation(l, nom, lien string) string {
+	return enLangue(l, nom+" vous invite à suivre ses navigations sur NautiLink : ", nom+" invites you to follow their trips on NautiLink: ",
+		nom+" le invita a seguir sus navegaciones en NautiLink: ", nom+" la invita a seguire le sue navigazioni su NautiLink: ",
+		nom+" lädt Sie ein, Törns auf NautiLink zu folgen: ") + lien
 }

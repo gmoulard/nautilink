@@ -13,6 +13,9 @@ var (
 	version = "dev"
 	build   = "local"
 	commit  = ""
+	// execution : identifiant de l'exécution du workflow « webSite » qui a
+	// construit l'image (lien du build du pied de page, RG-WEB-24).
+	execution = ""
 )
 
 // depot : adresse du dépôt affichée dans les pieds de page.
@@ -22,10 +25,11 @@ const depot = "https://github.com/gmoulard/NautiLink"
 // et la supervision.
 type construction struct {
 	Numero, Build, Commit string
+	Execution             string
 }
 
 func constructionServeur() construction {
-	return construction{Numero: version, Build: build, Commit: commit}
+	return construction{Numero: version, Build: build, Commit: commit, Execution: execution}
 }
 
 // CommitCourt : les 7 premiers caractères du commit, « local » sans commit.
@@ -41,6 +45,20 @@ func (c construction) CommitCourt() string {
 
 // Depot : adresse du dépôt, pour les gabarits.
 func (construction) Depot() string { return depot }
+
+// Releases : page des Releases GitHub, lien de la version du pied de page
+// (RG-WEB-24).
+func (construction) Releases() string { return depot + "/releases" }
+
+// Workflow : exécution du workflow qui a construit le serveur, lien du build
+// du pied de page (RG-WEB-24) ; sans identifiant d'exécution, la liste des
+// exécutions du workflow « webSite ».
+func (c construction) Workflow() string {
+	if c.Execution != "" {
+		return depot + "/actions/runs/" + c.Execution
+	}
+	return depot + "/actions/workflows/webSite.yml"
+}
 
 // Site : site de présentation, lien du seul « NautiLink » du pied de page de
 // l'Application web et du PDF, le premier : le site vitrine (D-149, D-178,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../reel/journal_affiche.dart';
 import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
@@ -11,9 +12,16 @@ import '../reel/medias.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
 import 'connexion.dart' show messageErreur;
+import 'navigation_reel.dart' show EnregistrementVocal;
 import 'pied.dart';
 import 'recapitulatif_reel.dart' show texteMeteo;
-import 'suivi_reel.dart' show CarteSuivi, EvenementSuiviTile;
+import 'suivi_reel.dart'
+    show
+        AlertesSosSuivi,
+        AmisSuivi,
+        CarteSuivi,
+        EvenementSuiviTile,
+        FicheBateauSuivi;
 import 'polaire.dart';
 import 'polaire_directe.dart';
 
@@ -174,6 +182,24 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                // RG-NAV-50 : exports une fois la navigation terminée (D-260).
+                if (!r.enCours) ...[
+                  const SizedBox(height: 8),
+                  BarreExports(
+                    key: const Key('detail-exports'),
+                    prefixe: 'export-detail',
+                    exporterAu: (ctx, f) => exporter(
+                      ctx,
+                      DepotScope.of(context) as DepotReel,
+                      cheminExportNavigation(r.id, f),
+                      f,
+                    ),
+                  ),
+                ],
+                // Rubriques dans l'ordre de la page du Web (RG-WEB-12, D-414) :
+                // informations, carte, alertes SOS, polaire, bateau, lien
+                // public, amis, journal de bord, puis « Modification ».
+                _Rubrique(l.detailInfoTitle),
                 if (r.numero != null) InfoGras(l.detailNumber, '${r.numero}'),
                 InfoGras(l.boat, r.bateauNom),
                 if (d.personnesABord != null)
@@ -201,38 +227,71 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     l.infoDistance,
                     l.distanceNm(fmtMilles(l, r.distanceMetres!)),
                   ),
-                // RG-NAV-50 : exports une fois la navigation terminée (D-260).
-                if (!r.enCours) ...[
-                  const SizedBox(height: 8),
-                  BarreExports(
-                    key: const Key('detail-exports'),
-                    prefixe: 'export-detail',
-                    exporterAu: (ctx, f) => exporter(
-                      ctx,
-                      DepotScope.of(context) as DepotReel,
-                      cheminExportNavigation(r.id, f),
-                      f,
-                    ),
-                  ),
-                ],
                 if (s.trace.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  _Rubrique(l.detailMapTitle),
                   SizedBox(
                     height: 260,
                     child: CarteSuivi(
                       trace: s.trace,
                       enCours: r.enCours,
                       retards: s.indicesEnRetard,
+                      reduite: true,
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in s.journal.reversed)
-                  EvenementSuiviTile(evenement: e, suivi: s),
+                if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
+                // « SMS envoyés par NautiLink », après les alertes SOS, comme
+                // sur le Web (RG-SMS-14).
+                SmsServeurDetail(
+                  depot: DepotScope.of(context) as DepotReel,
+                  navigationId: r.id,
+                ),
+                // « Polaire de la navigation », une fois terminée (RG-NAV-52) ;
+                // après les alertes SOS, comme sur le Web.
+                if (!r.enCours) ...[
+                  const SizedBox(height: 16),
+                  PolaireVitesses(
+                    key: const Key('detail-polaire'),
+                    depot: DepotScope.of(context) as DepotReel,
+                    chemin: '/v1/navigations/${r.id}/polaire',
+                    titre: l.voyagePolar,
+                    // Pas assez de points : pas de section (RG-NAV-72).
+                    masquerSiVide: true,
+                    suite: Builder(
+                      builder: (context) =>
+                          // « Rejouer la polaire » (RG-NAV-63).
+                          OutlinedButton.icon(
+                            key: const Key('detail-rejouer-polaire'),
+                            icon: const Icon(Icons.replay),
+                            label: Text(l.replayPolar),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => PolaireDirecteScreen(
+                                  depot: DepotScope.of(context) as DepotReel,
+                                  navigationId: r.id,
+                                  enCours: false,
+                                  rejouer: true,
+                                ),
+                              ),
+                            ),
+                          ),
+                    ),
+                  ),
+                ],
+                if (d.fiche != null)
+                  FicheBateauSuivi(fiche: d.fiche!, titre: l.boat),
                 if (d.brut['role'] == 'navigateur' &&
                     d.brut['lienPublic'] is String)
                   _LienPublic(lien: d.brut['lienPublic'] as String),
+                if (d.amis.isNotEmpty) AmisSuivi(amis: d.amis),
+                const SizedBox(height: 16),
+                Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
+                for (final e in journalAffiche(
+                  s.journal,
+                  (e) => e.type,
+                  (e) => e.lieu,
+                ).reversed)
+                  EvenementSuiviTile(evenement: e, suivi: s),
                 if (modifiable) ...[
                   const SizedBox(height: 16),
                   Align(
@@ -242,33 +301,6 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                       icon: const Icon(Icons.edit),
                       label: Text(l.detailEdit),
                       onPressed: () => _modifier(s),
-                    ),
-                  ),
-                ],
-                // « Polaire de la navigation », une fois terminée (RG-NAV-52) ;
-                // en bas, après le journal de bord.
-                if (!r.enCours) ...[
-                  const SizedBox(height: 16),
-                  PolaireVitesses(
-                    key: const Key('detail-polaire'),
-                    depot: DepotScope.of(context) as DepotReel,
-                    chemin: '/v1/navigations/${r.id}/polaire',
-                    titre: l.voyagePolar,
-                  ),
-                  // « Rejouer la polaire » (RG-NAV-63).
-                  OutlinedButton.icon(
-                    key: const Key('detail-rejouer-polaire'),
-                    icon: const Icon(Icons.replay),
-                    label: Text(l.replayPolar),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PolaireDirecteScreen(
-                          depot: DepotScope.of(context) as DepotReel,
-                          navigationId: r.id,
-                          enCours: false,
-                          rejouer: true,
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -289,6 +321,19 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
       },
     );
   }
+}
+
+/// Titre d'une rubrique de l'écran de détail, comme les sections de la
+/// page du Web (RG-WEB-12).
+class _Rubrique extends StatelessWidget {
+  const _Rubrique(this.titre);
+  final String titre;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 4),
+    child: Text(titre, style: Theme.of(context).textTheme.titleMedium),
+  );
 }
 
 /// Section « Lien public » du navigateur (RG-PAR-15, D-233) : le lien de la
@@ -383,6 +428,8 @@ class _ModificationNavigationScreenState
   late DateTime debut;
   DateTime? fin;
   FichierMedia? photo;
+  FichierMedia? vocal;
+  int? dureeVocal;
   String? photoId;
   bool occupe = false;
 
@@ -583,6 +630,8 @@ class _ModificationNavigationScreenState
     return ok == true;
   }
 
+  /// Photo ou note vocale : un seul fichier par ajout, comme sur la page
+  /// « Modification » du Web (RG-JRN-05, D-414).
   Future<void> _prendrePhoto() async {
     final medias = depot.medias;
     if (medias == null) return;
@@ -591,30 +640,89 @@ class _ModificationNavigationScreenState
     if (f == null || !mounted) return;
     setState(() {
       photo = f;
+      vocal = null;
+      dureeVocal = null;
       photoId = id;
     });
   }
 
+  /// Note vocale d'une minute au plus (RG-JRN-04), enregistrée comme
+  /// pendant la navigation.
+  Future<void> _enregistrerVocal() async {
+    final l = AppLocalizations.of(context);
+    final medias = depot.medias;
+    if (medias == null) return;
+    final id = depot.file.nouvelId();
+    if (!await medias.commencerVocal(id)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.micRefused)));
+      }
+      return;
+    }
+    if (!mounted) return;
+    final r = await showDialog<(FichierMedia, int)>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => EnregistrementVocal(medias: medias),
+    );
+    if (r == null || !mounted) return;
+    setState(() {
+      vocal = r.$1;
+      dureeVocal = r.$2;
+      photo = null;
+      photoId = id;
+    });
+  }
+
+  /// « Ajouter » : envoyé tout de suite, ou gardé sur le téléphone et envoyé
+  /// au retour de la connexion (RG-COM-05).
   Future<void> _ajouter() async {
     final l = AppLocalizations.of(context);
     final texte = ajout.text.trim();
-    if (texte.isEmpty && photo == null) return;
+    if (texte.isEmpty && photo == null && vocal == null) return;
     final id = photoId ?? depot.file.nouvelId();
-    final ok = await _faire(
-      () => depot.ajouterAuJournal(
+    setState(() => occupe = true);
+    try {
+      final etat = await depot.ajouterAuJournal(
         d.resume.id,
         evenementId: id,
         texte: texte,
         photo: photo,
-      ),
-      ok: l.detailAdded,
-    );
-    if (ok && mounted) {
-      setState(() {
-        ajout.clear();
-        photo = null;
-        photoId = null;
-      });
+        vocal: vocal,
+        dureeSecondes: dureeVocal,
+      );
+      if (etat.recu) await widget.suivi.recharger();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              etat.refuse
+                  ? messageErreur(l, etat.refus!)
+                  : etat.recu
+                  ? l.detailAdded
+                  : l.detailAddPending,
+            ),
+          ),
+        );
+      if (!etat.refuse) {
+        setState(() {
+          ajout.clear();
+          photo = null;
+          vocal = null;
+          dureeVocal = null;
+          photoId = null;
+        });
+      }
+    } catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(messageErreur(l, err))));
+      }
+    } finally {
+      if (mounted) setState(() => occupe = false);
     }
   }
 
@@ -732,7 +840,11 @@ class _ModificationNavigationScreenState
               ),
               const SizedBox(height: 24),
               Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-              for (final e in s.journal.reversed)
+              for (final e in journalAffiche(
+                s.journal,
+                (e) => e.type,
+                (e) => e.lieu,
+              ).reversed)
                 if (const {
                   'note',
                   'photo',
@@ -768,6 +880,15 @@ class _ModificationNavigationScreenState
                     label: Text(photo == null ? l.detailAddPhoto : l.photo),
                     onPressed: _prendrePhoto,
                   ),
+                if (depot.medias != null)
+                  OutlinedButton.icon(
+                    key: const Key('detail-add-voice'),
+                    icon: const Icon(Icons.mic_none),
+                    label: Text(
+                      vocal == null ? l.detailAddVoice : l.voiceButton,
+                    ),
+                    onPressed: _enregistrerVocal,
+                  ),
                 Text(
                   l.detailAddHint,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -798,6 +919,114 @@ class _ModificationNavigationScreenState
           ),
         ),
       ),
+    );
+  }
+}
+
+/// « SMS envoyés par NautiLink » (RG-SMS-14, D-313) : SMS envoyés par le
+/// serveur pour cette navigation (`GET /v1/navigations/{id}/sms-serveur`),
+/// avec type, heure, ami et statut, comme la page du Web ; rien s'il n'y en
+/// a pas ou si la liste ne peut pas être lue.
+class SmsServeurDetail extends StatefulWidget {
+  const SmsServeurDetail({
+    super.key,
+    required this.depot,
+    required this.navigationId,
+  });
+  final DepotReel depot;
+  final String navigationId;
+
+  @override
+  State<SmsServeurDetail> createState() => _SmsServeurDetailState();
+}
+
+class _SmsServeurDetailState extends State<SmsServeurDetail> {
+  List<Map>? sms;
+
+  @override
+  void initState() {
+    super.initState();
+    _lire();
+  }
+
+  Future<void> _lire() async {
+    try {
+      final r = await widget.depot.api.appel(
+        'GET',
+        '/v1/navigations/${widget.navigationId}/sms-serveur',
+      );
+      if (mounted && r is List) {
+        setState(() => sms = r.whereType<Map>().toList());
+      }
+    } catch (e) {
+      debugPrint('SMS du serveur : $e');
+    }
+  }
+
+  static String type(AppLocalizations l, String? t) => switch (t) {
+    'sos' => 'SOS',
+    'retard' => l.smsServerTypeOverdue,
+    'debut' => l.smsServerTypeStart,
+    'fin' => l.smsServerTypeEnd,
+    'position_manuelle' => l.smsServerTypePosition,
+    'note' => l.smsServerTypeNote,
+    'photo' => l.smsServerTypePhoto,
+    'note_vocale' => l.smsServerTypeVoice,
+    'incident' => l.smsServerTypeIncident,
+    _ => t ?? '',
+  };
+
+  static String statut(AppLocalizations l, String? s, String? livraison) =>
+      switch (livraison) {
+        'DELIVERED' => l.smsServerDelivered,
+        'NOT_DELIVERED' ||
+        'BAD_DESTINATION' ||
+        'BLACKLISTED_NUMBER' ||
+        'NOT_ALLOWED' => l.smsServerNotDelivered,
+        _ => switch (s) {
+          'a_envoyer' => l.smsServerPending,
+          'envoye' => l.smsServerSent,
+          'echec' => l.smsServerFailed,
+          'plafond' => l.smsServerLimit,
+          'sans_abonnement' => l.smsServerNoSubscription,
+          'non_configure' => l.smsServerNotSetUp,
+          _ => s ?? '',
+        },
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final liste = sms;
+    if (liste == null || liste.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Column(
+      key: const Key('detail-sms-serveur'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Rubrique(l.smsServerTitle),
+        Text(l.smsServerHint, style: Theme.of(context).textTheme.bodySmall),
+        for (final x in liste)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              type(l, x['type'] as String?),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Text(
+              [
+                if (DateTime.tryParse('${x['creeLe']}') case final h?)
+                  fmtDate(l, h.toLocal()),
+                [
+                  if ('${x['nom'] ?? ''}'.isNotEmpty) x['nom'],
+                  if ('${x['telephone'] ?? ''}'.isNotEmpty)
+                    '(${x['telephone']})',
+                ].join(' '),
+                statut(l, x['statut'] as String?, x['livraison'] as String?),
+              ].where((e) => e.isNotEmpty).join(' · '),
+            ),
+          ),
+      ],
     );
   }
 }

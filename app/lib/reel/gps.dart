@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../depot/depot.dart';
+import 'frequence_gps.dart';
 
 /// Position non disponible (Web, essais) : aucune position, aucun suivi.
 class PositionsIndisponibles implements SourcePosition {
@@ -14,6 +15,9 @@ class PositionsIndisponibles implements SourcePosition {
 
   @override
   PositionGps? get derniereConnue => null;
+
+  @override
+  CauseSansPosition? get causeSansPosition => CauseSansPosition.refusee;
 
   @override
   Stream<PositionGps> suivre(Duration frequence) => const Stream.empty();
@@ -55,6 +59,11 @@ class GpsTelephone implements SourcePosition {
   @override
   PositionGps? get derniereConnue => _derniere;
 
+  CauseSansPosition? _cause;
+
+  @override
+  CauseSansPosition? get causeSansPosition => _cause;
+
   static PositionGps _depuis(Position p) {
     final v = vitesseEtRoute(p.speed, p.heading);
     return PositionGps(
@@ -68,35 +77,40 @@ class GpsTelephone implements SourcePosition {
   }
 
   /// Vrai si la localisation précise est déjà accordée (sans demande).
-  Future<bool> autorisee() => _autorisee(false);
+  Future<bool> autorisee() async => await _autorisee(false) == null;
 
-  /// Vrai si la localisation précise est accordée ; avec [demander], la
-  /// demande est faite (boîte du système).
-  Future<bool> _autorisee(bool demander) async {
+  /// Vide si la localisation précise est accordée, sinon la cause ; avec
+  /// [demander], la demande est faite (boîte du système).
+  Future<CauseSansPosition?> _autorisee(bool demander) async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) return false;
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        return CauseSansPosition.systemeCoupe;
+      }
       var a = await Geolocator.checkPermission();
       if (demander && a == LocationPermission.denied) {
         a = await Geolocator.requestPermission();
       }
       if (a != LocationPermission.always &&
           a != LocationPermission.whileInUse) {
-        return false;
+        return CauseSansPosition.refusee;
       }
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         final precision = await Geolocator.getLocationAccuracy();
-        if (precision == LocationAccuracyStatus.reduced) return false;
+        if (precision == LocationAccuracyStatus.reduced) {
+          return CauseSansPosition.refusee;
+        }
       }
-      return true;
+      return null;
     } catch (e) {
       debugPrint('Autorisation de localisation : $e');
-      return false;
+      return CauseSansPosition.refusee;
     }
   }
 
   @override
   Future<PositionGps?> positionActuelle({bool demander = false}) async {
-    if (!await _autorisee(demander)) return null;
+    _cause = await _autorisee(demander);
+    if (_cause != null) return null;
     try {
       final p = await Geolocator.getCurrentPosition(
         locationSettings: LocationSettings(
@@ -107,6 +121,7 @@ class GpsTelephone implements SourcePosition {
       return _derniere = _depuis(p);
     } catch (e) {
       debugPrint('Position actuelle : $e');
+      _cause = CauseSansPosition.delai;
       return null;
     }
   }
@@ -117,7 +132,7 @@ class GpsTelephone implements SourcePosition {
     StreamSubscription<Position>? abonnement;
     c = StreamController<PositionGps>(
       onListen: () async {
-        if (!await _autorisee(false)) return;
+        if (await _autorisee(false) != null) return;
         final LocationSettings reglages;
         if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
           reglages = AndroidSettings(
@@ -162,13 +177,15 @@ class GpsTelephone implements SourcePosition {
     return c.stream;
   }
 
-  /// Position demandée chaque seconde, à l'écran (RG-NAV-44) : le flux de
+  /// Position demandée toutes les 5 secondes sur « Vitesse & cap »,
+  /// « Polaire en direct » et « Carte », toutes les 5 minutes sinon
+  /// (RG-NAV-70, D-447 ; frequence_gps.dart) : le flux de
   /// [suivre] peut être partagé par `geolocator` à la fréquence de la
   /// navigation, trop lente pour un affichage en direct. Une position rendue
   /// deux fois garde son heure d'acquisition : le filtre l'ignore.
   @override
   Stream<MesureVitesse> mesuresVitesse() async* {
-    if (!await _autorisee(true)) return;
+    if (await _autorisee(true) != null) return;
     while (true) {
       try {
         final p = await Geolocator.getCurrentPosition(
@@ -191,7 +208,7 @@ class GpsTelephone implements SourcePosition {
       } catch (e) {
         debugPrint('Vitesse et route : $e');
       }
-      await Future<void>.delayed(const Duration(seconds: 1));
+      await attendreMesureGps(DateTime.now());
     }
   }
 }
@@ -205,8 +222,5 @@ class GpsTelephone implements SourcePosition {
   }
   final noeuds = vitesseMs * 3600 / 1852;
   if (noeuds > 100) return null;
-  return (
-    (noeuds * 100).roundToDouble() / 100,
-    (cap.roundToDouble()) % 360,
-  );
+  return ((noeuds * 100).roundToDouble() / 100, (cap.roundToDouble()) % 360);
 }

@@ -2,14 +2,16 @@ import 'dart:async' show StreamSubscription, unawaited;
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:geolocator/geolocator.dart' as geo;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show Distance, LatLng;
 import 'package:path_provider/path_provider.dart';
 
-import '../data.dart' hide Position;
+import '../reel/journal_affiche.dart';
+import '../reel/sms_navigation.dart' show etatMerTraduit;
+import '../reel/tuiles_prechargement.dart';
+import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/couverture_tuiles.dart';
@@ -57,9 +59,27 @@ String? texteMeteoJournal(AppLocalizations l, Map<String, Object?>? v) {
 }
 
 /// Dernier vent reçu pendant la navigation (RG-NAV-56, D-373, D-401), sur
-/// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (OSO) » puis
-/// « Météo-France Arome 17 déc 10:25 » ; null sans vent.
-String? texteDernierVent(AppLocalizations l, Object? v) {
+/// deux lignes : « Vent 12 nœuds, rafales 18 nœuds, 250° (ouest-sud-ouest) »
+/// puis « Arome 17 déc 10:25 » ou « Mer peu agitée 0,6 m MFWAM 17 déc
+/// 10:25 » (D-449). La première ligne a des formes
+/// plus courtes, pour une largeur moindre (D-420) : direction abrégée
+/// (« OSO »), puis nœuds abrégés (« nd »).
+class TexteDernierVent {
+  const TexteDernierVent(this.formes, this.source);
+
+  /// Première ligne, de la plus longue à la plus courte.
+  final List<String> formes;
+
+  /// Seconde ligne : source, modèle et date de la prévision.
+  final String source;
+
+  /// Forme la plus longue, sur deux lignes.
+  @override
+  String toString() => '${formes.first}\n$source';
+}
+
+/// Dernier vent reçu mis en texte (RG-NAV-56) ; null sans vent.
+TexteDernierVent? texteDernierVent(AppLocalizations l, Object? v) {
   if (v is! Map) return null;
   final m = Map<String, Object?>.from(v);
   final d = m['directionDegres'] as num?;
@@ -67,20 +87,95 @@ String? texteDernierVent(AppLocalizations l, Object? v) {
   final f = m['vitesseNoeuds'] as num?;
   if (f == null || d == null || h == null) return null;
   final r = m['rafalesNoeuds'] as num?;
+  final (force, deg) = ('${f.round()}', '${d.round()}');
   final vent = r == null
-      ? l.weatherLogWindNoGusts('${f.round()}', '${d.round()}')
-      : l.weatherLogWind('${f.round()}', '${r.round()}', '${d.round()}');
-  final points = l.compassPoints.split(',');
-  final cardinal = points[((d % 360) / 22.5).round() % points.length];
+      ? l.weatherLogWindNoGusts(force, deg)
+      : l.weatherLogWind(force, '${r.round()}', deg);
+  final ventCourt = r == null
+      ? l.latestWindShortNoGusts(force, deg)
+      : l.latestWindShort(force, '${r.round()}', deg);
+  final i = ((d % 360) / 22.5).round() % 16;
+  final abrege = l.compassPoints.split(',')[i];
+  final enClair = l.compassPointsFull.split(',')[i];
   final local = h.toLocal();
   final mois = l.monthsShort.split(',')[local.month - 1];
-  final source = (m['source'] as String?) ?? 'Météo-France';
+  // Seconde ligne : état de la mer et son modèle, sinon le modèle du vent,
+  // puis l'heure (D-449).
   final modele = nomModele((m['modele'] as String?) ?? '');
-  return l.latestWind(
-    vent,
-    cardinal,
-    '${local.day} $mois ${fmtTime(local)}',
-    modele.isEmpty ? source : '$source $modele',
+  final hv = m['hauteurVaguesMetres'] as num?;
+  final etat = m['etatMer'] as String?;
+  final langue = l.localeName;
+  var hauteur = hv?.toStringAsFixed(1) ?? '';
+  if (langue != 'en') hauteur = hauteur.replaceFirst('.', ',');
+  final source = hv != null && etat != null && etat.isNotEmpty
+      ? '${l.seaStateLine(etatMerTraduit(etat, langue), hauteur)} MFWAM'
+      : modele.isEmpty
+      ? ((m['source'] as String?) ?? 'Météo-France')
+      : modele;
+  // « {vent} ({direction}) », puis la source à la ligne.
+  List<String> lignes(String vent, String cardinal) => l
+      .latestWind(
+        vent,
+        cardinal,
+        '${local.day} $mois ${fmtTime(local)}',
+        source,
+      )
+      .split('\n');
+  final complet = lignes(vent, enClair);
+  return TexteDernierVent([
+    complet.first,
+    lignes(vent, abrege).first,
+    lignes(ventCourt, abrege).first,
+  ], complet.last);
+}
+
+/// Dernier vent reçu sur deux lignes, sans retour à la ligne de plus
+/// (D-420) : la première ligne prend la plus longue de ses formes qui tient
+/// dans la largeur, sans réduire la police ; si même la plus courte ne tient
+/// pas (très grande police du téléphone), elle est réduite, comme la
+/// seconde ligne.
+class LignesDernierVent extends StatelessWidget {
+  const LignesDernierVent(
+    this.texte, {
+    super.key,
+    this.alignement = CrossAxisAlignment.center,
+  });
+
+  final TexteDernierVent texte;
+  final CrossAxisAlignment alignement;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final style = DefaultTextStyle.of(context).style;
+      final echelle = MediaQuery.textScalerOf(context);
+      final sens = Directionality.of(context);
+      bool tient(String t) {
+        final p = TextPainter(
+          text: TextSpan(text: t, style: style),
+          textDirection: sens,
+          textScaler: echelle,
+          maxLines: 1,
+        )..layout();
+        final largeur = p.width;
+        p.dispose();
+        return largeur <= c.maxWidth;
+      }
+
+      final premiere = texte.formes.firstWhere(
+        tient,
+        orElse: () => texte.formes.last,
+      );
+      Widget ligne(String t) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(t, maxLines: 1, softWrap: false),
+      );
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: alignement,
+        children: [ligne(premiere), ligne(texte.source)],
+      );
+    },
   );
 }
 
@@ -204,9 +299,12 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                   Text(info(l.personsOnBoard, '${d.personnesABord}')),
                 // RG-NAV-56 : dernier vent reçu, pour les amis aussi.
                 if (r.enCours)
-                  if (texteDernierVent(l, d.brut['dernierVent'])
-                      case final t?)
-                    Text(t, key: const Key('follow-latest-wind')),
+                  if (texteDernierVent(l, d.brut['dernierVent']) case final t?)
+                    LignesDernierVent(
+                      t,
+                      key: const Key('follow-latest-wind'),
+                      alignement: CrossAxisAlignment.start,
+                    ),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 260,
@@ -214,75 +312,22 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                     trace: s.trace,
                     enCours: r.enCours,
                     retards: s.indicesEnRetard,
+                    reduite: true,
                   ),
                 ),
                 const SizedBox(height: 16),
                 // RG-PAR-08 : fiche du bateau et amis.
-                if (fiche != null)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l.followBoatSheet),
-                    children: [
-                      for (final (t, k, u) in [
-                        (l.boatLength, 'longueurPieds', ' ${l.unitFeet}'),
-                        (l.boatWidth, 'largeurMetres', ' m'),
-                        (l.boatRegistration, 'immatriculation', ''),
-                        (l.boatHomePort, 'portAttache', ''),
-                        (l.boatEngine, 'moteur', ''),
-                        (l.boatDraft, 'tirantEauMetres', ' m'),
-                      ])
-                        if (fiche[k] != null)
-                          ListTile(
-                            dense: true,
-                            title: Text(t),
-                            trailing: Text('${fiche[k]}$u'),
-                          ),
-                    ],
-                  ),
+                if (fiche != null) FicheBateauSuivi(fiche: fiche),
                 // D-176, D-186 : une seule liste « Amis ».
-                if (d.amis.isNotEmpty)
-                  ExpansionTile(
-                    key: const Key('follow-friends'),
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(
-                      '${l.followFollowers} '
-                      '(${d.amis.length})',
-                    ),
-                    children: [
-                      for (final p in d.amis)
-                        ListTile(
-                          dense: true,
-                          title: Text(p.nom),
-                          subtitle: p.telephone == null
-                              ? null
-                              : Text(p.telephone!),
-                        ),
-                    ],
-                  ),
-                if (s.alertes.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    l.followSosAlerts,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: NlColors.alert),
-                  ),
-                  for (final a in s.alertes)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.sos, color: NlColors.alert),
-                      title: Text(fmtDate(l, a.heure)),
-                      subtitle: Text(
-                        [
-                          if (a.probleme != null) a.probleme!,
-                          if (a.position != null)
-                            '${a.position!.latitude.toStringAsFixed(5)}, ${a.position!.longitude.toStringAsFixed(5)}',
-                        ].join('\n'),
-                      ),
-                    ),
-                ],
+                if (d.amis.isNotEmpty) AmisSuivi(amis: d.amis),
+                if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
                 const SizedBox(height: 16),
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in s.journal.reversed)
+                for (final e in journalAffiche(
+                  s.journal,
+                  (e) => e.type,
+                  (e) => e.lieu,
+                ).reversed)
                   EvenementSuiviTile(evenement: e, suivi: s),
                 const PiedDePage(),
               ],
@@ -290,6 +335,101 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Fiche du bateau d'une navigation (RG-PAR-08), repliée.
+class FicheBateauSuivi extends StatelessWidget {
+  const FicheBateauSuivi({super.key, required this.fiche, this.titre});
+  final Map<String, Object?> fiche;
+
+  /// Titre de la rubrique, « Fiche du bateau » par défaut.
+  final String? titre;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ExpansionTile(
+      key: const Key('follow-boat'),
+      tilePadding: EdgeInsets.zero,
+      title: Text(titre ?? l.followBoatSheet),
+      children: [
+        for (final (t, k, u) in [
+          (l.boatLength, 'longueurPieds', ' ${l.unitFeet}'),
+          (l.boatWidth, 'largeurMetres', ' m'),
+          (l.boatRegistration, 'immatriculation', ''),
+          (l.boatHomePort, 'portAttache', ''),
+          (l.boatEngine, 'moteur', ''),
+          (l.boatDraft, 'tirantEauMetres', ' m'),
+        ])
+          if (fiche[k] != null)
+            ListTile(
+              dense: true,
+              title: Text(t),
+              trailing: Text('${fiche[k]}$u'),
+            ),
+      ],
+    );
+  }
+}
+
+/// Amis d'une navigation, une seule liste (D-176, D-186).
+class AmisSuivi extends StatelessWidget {
+  const AmisSuivi({super.key, required this.amis});
+  final List<PersonneSuivi> amis;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ExpansionTile(
+      key: const Key('follow-friends'),
+      tilePadding: EdgeInsets.zero,
+      title: Text('${l.followFollowers} (${amis.length})'),
+      children: [
+        for (final p in amis)
+          ListTile(
+            dense: true,
+            title: Text(p.nom),
+            subtitle: p.telephone == null ? null : Text(p.telephone!),
+          ),
+      ],
+    );
+  }
+}
+
+/// Alertes SOS d'une navigation : heure, problème et position.
+class AlertesSosSuivi extends StatelessWidget {
+  const AlertesSosSuivi({super.key, required this.alertes});
+  final List<AlerteSuivie> alertes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      key: const Key('follow-sos'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Text(
+          l.followSosAlerts,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: NlColors.alert),
+        ),
+        for (final a in alertes)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.sos, color: NlColors.alert),
+            title: Text(fmtDate(l, a.heure)),
+            subtitle: Text(
+              [
+                if (a.probleme != null) a.probleme!,
+                if (a.position != null)
+                  '${a.position!.latitude.toStringAsFixed(5)}, ${a.position!.longitude.toStringAsFixed(5)}',
+              ].join('\n'),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -321,16 +461,11 @@ List<TraitTrace> traitsDuTrace(List<LatLng> pts, Set<int> retards) {
 
 TileProvider? _fonds;
 
-/// Fournisseur de dalles des fonds de carte, avec cache disque gardé 30 jours
-/// (jusqu'à 500 Mo) : les dalles déjà vues ne sont pas retéléchargées. Sur le
-/// Web, c'est le cache du navigateur.
+/// Fournisseur de dalles des fonds de carte, avec le cache de [cacheCarte] :
+/// les dalles déjà vues ne sont pas retéléchargées.
 TileProvider fondsEnCache() => _fonds ??= NetworkTileProvider(
-  cachingProvider: kIsWeb
-      ? null
-      : BuiltInMapCachingProvider.getOrCreateInstance(
-          overrideFreshAge: const Duration(days: 30),
-          maxCacheSize: 500 * 1024 * 1024,
-        ),
+  cachingProvider: cacheCarte(),
+  httpClient: ClientDallesSecours(),
 );
 
 /// Teintes des niveaux de la couche « Couverture » (légende de la carte du
@@ -354,9 +489,15 @@ class CarteSuivi extends StatefulWidget {
     required this.trace,
     required this.enCours,
     this.retards = const {},
+    this.reduite = false,
   });
   final List<PositionGps> trace;
   final bool enCours;
+
+  /// Petite carte d'une page (D-422, RG-NAV-66) : ni boutons ni légende,
+  /// seulement la mention des fonds ; un toucher l'ouvre en plein écran,
+  /// où boutons et légende restent.
+  final bool reduite;
 
   /// Rangs, dans [trace], des positions arrivées en retard.
   final Set<int> retards;
@@ -414,9 +555,8 @@ class _CarteSuiviState extends State<CarteSuivi> {
   };
 
   /// Ouvre la carte pleine page avec la position et le cap du bateau.
-  void _maPosition() => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const MaPositionScreen()));
+  void _maPosition() => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const MaPositionScreen()));
 
   void _basculer() {
     setState(() => couche = !couche);
@@ -437,6 +577,53 @@ class _CarteSuiviState extends State<CarteSuivi> {
       _operateurDuFournisseur = operateur;
     }
     return _fournisseur!;
+  }
+
+  /// Plein écran de la petite carte (D-422) : même carte, boutons et
+  /// légende compris, « Retour » en bas à droite.
+  void _pleinEcran() {
+    final l = AppLocalizations.of(context);
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (c) => _avecDepot(
+            Scaffold(
+              body: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CarteSuivi(
+                      key: const Key('follow-map-full'),
+                      trace: widget.trace,
+                      enCours: widget.enCours,
+                      retards: widget.retards,
+                    ),
+                  ),
+                  SafeArea(
+                    child: Align(
+                      alignment: Alignment.bottomRight,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 28),
+                        child: FilledButton(
+                          key: const Key('follow-map-back'),
+                          onPressed: () => Navigator.of(c).pop(),
+                          child: Text(l.back),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Le plein écran garde le dépôt de la page (couverture, opérateur).
+  Widget _avecDepot(Widget w) {
+    final d = context.getInheritedWidgetOfExactType<DepotScope>()?.notifier;
+    return d == null ? w : DepotScope(depot: d, child: w);
   }
 
   @override
@@ -474,19 +661,18 @@ class _CarteSuiviState extends State<CarteSuivi> {
             maxZoom: 14,
           ),
           backgroundColor: const Color(0xFFDCEFF8),
-          onTap: (_, q) => _poser(q),
+          onTap: (_, q) => widget.reduite ? _pleinEcran() : _poser(q),
         ),
         children: [
           if (SeaMap.tilesEnabled) ...[
             TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+              urlTemplate: modeleFondCarte,
+              tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             TileLayer(
-              urlTemplate:
-                  'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+              urlTemplate: modeleBaliseCarte,
+              tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             if (couche && depot != null)
@@ -561,7 +747,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
                 ),
             ],
           ),
-          if (couche || retards.isNotEmpty)
+          if (!widget.reduite && (couche || retards.isNotEmpty))
             Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
@@ -576,7 +762,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
               ),
             ),
           const MentionCarte(),
-          if (_choisi != null)
+          if (_choisi != null && !widget.reduite)
             Align(
               alignment: Alignment.topLeft,
               child: Padding(
@@ -620,35 +806,36 @@ class _CarteSuiviState extends State<CarteSuivi> {
                 ),
               ),
             ),
-          Align(
-            alignment: Alignment.topRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (depot != null)
-                    FilledButton.tonalIcon(
-                      key: const Key('coverage-toggle'),
-                      onPressed: _basculer,
-                      icon: const Icon(Icons.signal_cellular_alt, size: 18),
-                      label: Text(couche ? l.coverageHide : l.coverageButton),
+          if (!widget.reduite)
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (depot != null)
+                      FilledButton.tonalIcon(
+                        key: const Key('coverage-toggle'),
+                        onPressed: _basculer,
+                        icon: const Icon(Icons.signal_cellular_alt, size: 18),
+                        label: Text(couche ? l.coverageHide : l.coverageButton),
+                      ),
+                    FilledButton.icon(
+                      key: const Key('my-position'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1A73E8),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _maPosition,
+                      icon: const Icon(Icons.my_location, size: 18),
+                      label: Text(l.mapMyPosition),
                     ),
-                  FilledButton.icon(
-                    key: const Key('my-position'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A73E8),
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: _maPosition,
-                    icon: const Icon(Icons.my_location, size: 18),
-                    label: Text(l.mapMyPosition),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -937,7 +1124,7 @@ class MaPositionScreen extends StatefulWidget {
 
 class _MaPositionScreenState extends State<MaPositionScreen> {
   final _carte = MapController();
-  StreamSubscription<Position>? _flux;
+  StreamSubscription<geo.Position>? _flux;
   LatLng? _moi;
   double? _cap;
   bool _centree = false;
@@ -951,16 +1138,16 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
 
   Future<void> _demarrer() async {
     try {
-      var a = await Geolocator.checkPermission();
-      if (a == LocationPermission.denied) {
-        a = await Geolocator.requestPermission();
+      var a = await geo.Geolocator.checkPermission();
+      if (a == geo.LocationPermission.denied) {
+        a = await geo.Geolocator.requestPermission();
       }
-      if (a == LocationPermission.denied ||
-          a == LocationPermission.deniedForever) {
+      if (a == geo.LocationPermission.denied ||
+          a == geo.LocationPermission.deniedForever) {
         if (mounted) setState(() => _refus = true);
         return;
       }
-      _flux = Geolocator.getPositionStream().listen((p) {
+      _flux = geo.Geolocator.getPositionStream().listen((p) {
         if (!mounted) return;
         final q = LatLng(p.latitude, p.longitude);
         setState(() {
@@ -1015,14 +1202,13 @@ class _MaPositionScreenState extends State<MaPositionScreen> {
             children: [
               if (SeaMap.tilesEnabled) ...[
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                  urlTemplate: modeleFondCarte,
+                  tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
                 TileLayer(
-                  urlTemplate:
-                      'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
- tileProvider: fondsEnCache(),
+                  urlTemplate: modeleBaliseCarte,
+                  tileProvider: fondsEnCache(),
                   userAgentPackageName: 'fr.nautilink.nautilink',
                 ),
               ],

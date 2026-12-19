@@ -13,7 +13,9 @@
 {{end}}
 {{range .D.Sites}}
 <div class="carte">
-<h2>{{.Nom}}</h2>
+<h2>{{.Nom}}{{if .ARelire}} — à relire{{end}}</h2>
+{{if .ARelire}}<p>Ajouté par {{if .Auteur}}{{.Auteur}}{{else}}un navigateur{{end}}, pas encore dans la liste des navigateurs.</p>
+<form method="post" action="{{$.BaseAdmin}}/sites-meteo/{{.ID}}/acceptation"><button type="submit">Accepter</button></form>{{end}}
 <p>Choisi par {{.Choix}} navigateur(s) · <a class="lien" href="{{.Lien}}" rel="noopener noreferrer" target="_blank">Ouvrir (à Lorient)</a></p>
 <form method="post" action="{{$.BaseAdmin}}/sites-meteo/{{.ID}}">
   <label for="nom-{{.ID}}">Nom</label>

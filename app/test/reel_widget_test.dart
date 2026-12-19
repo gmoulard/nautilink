@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -20,6 +21,30 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Comme [reveal], dans l'écran de détail d'une navigation : la liste est
+/// déplacée sans glisser, la carte, au milieu, gardant les gestes pour elle.
+Future<void> revealDetail(WidgetTester tester, Finder finder) async {
+  final position = tester
+      .state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byKey(const Key('detail')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position;
+  position.jumpTo(0);
+  await tester.pump();
+  while (finder.evaluate().isEmpty &&
+      position.pixels < position.maxScrollExtent) {
+    position.jumpTo(position.pixels + 200);
+    await tester.pump();
+  }
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapText(WidgetTester tester, String text) async {
   final f = find.text(text).hitTestable();
   if (f.evaluate().isEmpty) await reveal(tester, find.text(text));
@@ -35,6 +60,7 @@ void main() {
       // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
       'nautilink.compteEmail': 'ancien@exemple.fr',
     });
+    FlutterSecureStorage.setMockInitialValues({});
     serveur = FauxServeurNautiLink();
   });
 

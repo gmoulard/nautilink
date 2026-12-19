@@ -86,9 +86,8 @@ class TaillePoliceBoutons extends InheritedWidget {
   /// Taille finale en pixels logiques, réglage du téléphone compris.
   final double taille;
 
-  static double? de(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<TaillePoliceBoutons>()
-      ?.taille;
+  static double? de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TaillePoliceBoutons>()?.taille;
 
   /// [libelles] : libellé de chaque bouton et largeur dont il dispose.
   static double calculer(
@@ -487,19 +486,18 @@ ThemeData _themeNuit() {
   final t = nlTheme(Brightness.dark, reel: true);
   const noir = Colors.black;
   const bord = BorderSide(color: _traitNuit);
-  ButtonStyle bouton(ButtonStyle? s) =>
-      (s ?? const ButtonStyle()).copyWith(
-        backgroundColor: const WidgetStatePropertyAll(noir),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (e) => e.contains(WidgetState.disabled) ? _traitNuit : rougeNuit,
-        ),
-        side: WidgetStateProperty.resolveWith(
-          (e) => BorderSide(
-            color: e.contains(WidgetState.disabled) ? _traitNuit : rougeNuit,
-          ),
-        ),
-        elevation: const WidgetStatePropertyAll(0),
-      );
+  ButtonStyle bouton(ButtonStyle? s) => (s ?? const ButtonStyle()).copyWith(
+    backgroundColor: const WidgetStatePropertyAll(noir),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (e) => e.contains(WidgetState.disabled) ? _traitNuit : rougeNuit,
+    ),
+    side: WidgetStateProperty.resolveWith(
+      (e) => BorderSide(
+        color: e.contains(WidgetState.disabled) ? _traitNuit : rougeNuit,
+      ),
+    ),
+    elevation: const WidgetStatePropertyAll(0),
+  );
   OutlineInputBorder cadre(Color c) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(22),
     borderSide: BorderSide(color: c),
@@ -541,10 +539,7 @@ ThemeData _themeNuit() {
       onInverseSurface: rougeNuit,
       inversePrimary: rougeNuit,
     ),
-    textTheme: t.textTheme.apply(
-      bodyColor: rougeNuit,
-      displayColor: rougeNuit,
-    ),
+    textTheme: t.textTheme.apply(bodyColor: rougeNuit, displayColor: rougeNuit),
     appBarTheme: t.appBarTheme.copyWith(
       backgroundColor: noir,
       foregroundColor: rougeNuit,
@@ -990,6 +985,10 @@ class CarteErreur extends StatelessWidget {
 const String buildVersion = String.fromEnvironment('NAUTILINK_VERSION');
 const String buildNumber = String.fromEnvironment('NAUTILINK_BUILD');
 const String buildCommit = String.fromEnvironment('NAUTILINK_COMMIT');
+
+/// Exécution du workflow qui a construit l'application (`NAUTILINK_EXECUTION`),
+/// lien du build du pied de page (RG-WEB-24) ; vide en construction locale.
+const String buildExecution = String.fromEnvironment('NAUTILINK_EXECUTION');
 
 /// Dépôt affiché dans le pied de page.
 const String repositoryUrl = 'https://github.com/gmoulard/NautiLink';

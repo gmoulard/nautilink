@@ -30,6 +30,7 @@ type courrierEssai struct {
 type courrierRecu struct {
 	A, Sujet, Texte, HTML string
 	Copie                 []string
+	Desab                 string // lien « Se désabonner » (List-Unsubscribe)
 }
 
 func (c *courrierEssai) dernier(t *testing.T, a string) string {
@@ -84,10 +85,10 @@ func nouvelEssai(t *testing.T) *essai {
 	a := nouvelleApp(config{Chemin: "/nautilink", AdressePublique: "https://exemple.org/nautilink"}, b)
 	c := &courrierEssai{}
 	a.mailSynchrone = true
-	a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
+	a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
 		c.mu.Lock()
 		defer c.mu.Unlock()
-		c.recus = append(c.recus, courrierRecu{dest, sujet, texte, html, copie})
+		c.recus = append(c.recus, courrierRecu{dest, sujet, texte, html, copie, desab})
 		return nil
 	}
 	return &essai{t: t, a: a, h: a.routeur(), courrier: c}
@@ -133,7 +134,7 @@ func (e *essai) liste(methode, chemin, jeton string, corps any) (int, []map[stri
 // compte : crée un compte et rend son jeton d'accès.
 func (e *essai) compte(email, nom string) string {
 	e.t.Helper()
-	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": email, "motDePasse": "motdepasse",
+	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": email, "motDePasse": "essai-nautilink",
 		"nom": nom, "avertissementVersion": versionAvertissement})
 	if code != http.StatusCreated {
 		e.t.Fatalf("création du compte %s : %d %v", email, code, s)

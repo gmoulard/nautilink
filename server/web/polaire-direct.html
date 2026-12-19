@@ -6,14 +6,17 @@
 {{with .D}}
 <h1>{{t "Polaire en direct"}} · {{.Nom}}</h1>
 <p><a class="lien" href="{{$.Base}}/navigations/{{.ID}}">{{t "Retour à la navigation"}}</a></p>
-<section class="carte polaire-direct" id="polaire-direct" data-adresse="{{$.Base}}/navigations/{{.ID}}/polaire-direct.svg" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="{{.EnCours}}" data-images="{{.Images}}">
+<section class="carte polaire-direct" id="polaire-direct" data-adresse="{{$.Base}}/navigations/{{.ID}}/polaire-direct.svg" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="{{.EnCours}}" data-images="{{.Images}}" data-locaux="{{.Locaux}}" data-id="{{.ID}}" data-vent="{{.VentForce}}" data-direction="{{.VentDirection}}" data-moteur="{{with .Bord}}{{.Moteur}}{{end}}">
   <div class="rangee">
     <a class="bouton compact{{if not .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct"{{if not .Pourcentage}} aria-current="true"{{end}}>{{t "Nœuds"}}</a>
     <a class="bouton compact{{if .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct?unite=pourcentage"{{if .Pourcentage}} aria-current="true"{{end}}>{{t "% du vent"}}</a>
     <button class="compact" type="button" id="rejouer-polaire"{{if not .Points}} disabled{{end}}>{{t "Rejouer"}}</button>
+    <button class="compact" type="button" id="info-polaire" aria-expanded="false" aria-controls="explication-polaire">{{t "Info"}}</button>
   </div>
   <div class="polaire" id="image-polaire">{{.SVG}}</div>
   <p class="aide" id="etat-polaire" aria-live="polite">{{if .EnCours}}{{t "La polaire se met à jour à chaque position. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent."}}{{else}}{{t "Polaire à la fin de la navigation. « Rejouer » montre comment elle s'est construite."}}{{end}} {{t "%d points." .Points}}</p>
+  <div class="aide" id="explication-polaire" hidden><p>{{t "Allures du bateau, d'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu."}}</p>
+    <table class="allures"><thead><tr><th>{{t "Allure"}}</th><th>{{t "Angle du vent"}}</th><th>{{t "Description"}}</th></tr></thead><tbody>{{range .Allures}}<tr><td>{{.Nom}}</td><td>{{.Angle}}</td><td>{{.Description}}</td></tr>{{end}}</tbody></table></div>
 </section>
 {{with .Bord}}{{/* « Moteur », « Voilure », « Vent » sous la polaire, pour le navigateur (RG-NAV-53, D-387, TODO-6.68) */}}
 <div class="conduite"><div class="rangee trois bord">
@@ -35,6 +38,7 @@
     </form></details>
 </div></div>
 {{end}}
+<script src="{{$.Base}}/static/journal-gps.js"></script>
 <script src="{{$.Base}}/static/polaire-direct.js"></script>
 {{end}}
 {{template "bas" .}}

@@ -1,0 +1,15 @@
+{{template "haut" .}}
+{{/* Connexion à un autre compte depuis un navigateur Internet qui porte un
+   compte par défaut avec des données (RG-CPT-23, D-412). */}}
+<section class="carte">
+<h2>{{t "Compte sans mot de passe de cet appareil"}}</h2>
+<p class="aide">{{t "Ce navigateur Internet porte un compte sans mot de passe qui a des amis ou des navigations."}}</p>
+<form method="post" action="{{.Base}}/compte-par-defaut">
+  <input type="hidden" name="retour" value="{{.Retour}}">
+  <button type="submit" name="choix" value="fusionner">{{t "Fusionner"}}</button>
+  <p class="aide">{{t "Ses bateaux, navigations, journaux, alertes SOS et amis passent dans votre compte."}}</p>
+  <button class="secondaire" type="submit" name="choix" value="garder">{{t "Garder sur cet appareil"}}</button>
+  <p class="aide">{{t "Il est repris quand vous quittez ce compte."}}</p>
+</form>
+</section>
+{{template "bas" .}}

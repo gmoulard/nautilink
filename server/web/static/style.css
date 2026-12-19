@@ -233,21 +233,43 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .vitesse-cap .titre, .vitesse-cap .unite { font-size: 1.4rem; font-weight: 700; }
 .vitesse-cap .valeur { font-size: min(36vw, 26vh); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .vitesse-cap select.unite { width: auto; min-height: 44px; margin: 0; text-align: center; }
+.vitesse-cap .moitie { position: relative; cursor: pointer; }
+.vitesse-cap .moitie > :not(svg) { position: relative; }
+.vitesse-cap.une-seule .moitie:not(.seule) { display: none; }
+.vitesse-cap .graphe { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
+.vitesse-cap .graphe path { fill: none; stroke: var(--action); stroke-width: 3; vector-effect: non-scaling-stroke; opacity: .5; }
+.vitesse-cap .graphe path.stable { stroke-dasharray: 6 4; }
+.vitesse-cap .boussole { position: absolute; inset: 0; margin: auto; height: 90%; max-width: 90%; opacity: .45; }
+.vitesse-cap .boussole .cadran { fill: #F5FAFB; stroke: var(--action); stroke-width: 1.5; }
+.vitesse-cap .boussole .graduations line { stroke: currentColor; stroke-width: 1; }
+.vitesse-cap .boussole text { font-size: 12px; font-weight: 700; fill: currentColor; dominant-baseline: middle; }
+.vitesse-cap .boussole text.degre { font-size: 8px; font-weight: 400; }
+.vitesse-cap .boussole .pointe { fill: #CC0033; }
+.vitesse-cap .boussole .pointe.bordee { fill: none; stroke: #CC0033; stroke-width: 1.5; }
+.vitesse-cap .valeur .double { display: inline-flex; flex-direction: column; align-items: center; margin: 0 .2em; font-size: .55em; }
+.vitesse-cap .valeur .double small { font-size: 1.2rem; }
+.nuit .vitesse-cap .boussole .cadran { fill: #000; stroke: #E00000; }
+.nuit .vitesse-cap .boussole .pointe { fill: #E00000; }
+.nuit .vitesse-cap .boussole .pointe.bordee { fill: none; stroke: #E00000; }
+.nuit .vitesse-cap .graphe path { stroke: #E00000; }
 .vitesse-cap .etat { margin: 0 16px; text-align: center; font-size: .95rem; }
 .vitesse-cap .etat:empty { display: none; }
-.vitesse-cap .vent-reel { display: flex; align-items: center; gap: 12px; margin: 4px 16px 0; }
-.vitesse-cap .vent-reel[hidden] { display: none; }
-.vitesse-cap .vent-reel div { display: flex; flex-direction: column; }
-.vitesse-cap .vent-reel strong { font-size: 1.4rem; }
-.vitesse-cap .vent-reel span#vent-detail { font-size: .85rem; }
-.vitesse-cap .vent-reel .bateau { fill: currentColor; opacity: .6; }
-.vitesse-cap .vent-reel #vent-fleche line { stroke: #CC0033; }
-.vitesse-cap .vent-reel #vent-fleche path { fill: #CC0033; }
-.nuit .vitesse-cap .vent-reel #vent-fleche line { stroke: #E00000; }
-.nuit .vitesse-cap .vent-reel #vent-fleche path { fill: #E00000; }
+/* Flèche du vent prévu sur la boussole et dans la légende (D-420). */
+.vitesse-cap .boussole .vent-fleche line { stroke: #1A73E8; stroke-width: 7; stroke-linecap: round; }
+.vitesse-cap .boussole .vent-fleche path { fill: #1A73E8; }
+.nuit .vitesse-cap .boussole .vent-fleche line { stroke: #E00000; }
+.nuit .vitesse-cap .boussole .vent-fleche path { fill: #E00000; }
+.vitesse-cap .legende-vent { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; font-weight: 600; }
+.vitesse-cap .legende-vent[hidden] { display: none; }
+.vitesse-cap .legende-vent line { stroke: #1A73E8; stroke-width: 6; stroke-linecap: round; }
+.vitesse-cap .legende-vent path { fill: #1A73E8; }
+.nuit .vitesse-cap .legende-vent line { stroke: #E00000; }
+.nuit .vitesse-cap .legende-vent path { fill: #E00000; }
 .vitesse-cap .boutons { display: flex; gap: 16px; padding: 8px 16px 16px; }
 .vitesse-cap button { margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.vitesse-cap button.retour { flex: none; margin-left: auto; padding: 8px 20px; border-radius: 999px; }
+/* « Réactif » et « Retour » de même largeur, texte sur une ligne (D-420). */
+.vitesse-cap .boutons button:not(.mode-nuit) { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+.vitesse-cap button.retour { padding: 8px 20px; border-radius: 999px; }
 .nuit .vitesse-cap button.retour { background: transparent; color: #E00000; border: 1px solid #E00000; }
 .vitesse-cap .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: landscape) {
@@ -547,11 +569,6 @@ iframe.cadre-polaire { display: block; width: 100%; height: 820px; border: 1px s
 body.cadre-polaire { margin: 0; padding: 12px; background: var(--surface); }
 iframe.cadre-meteo { display: block; width: 100%; height: 620px; border: 1px solid var(--filet); border-radius: 16px; background: var(--surface); }
 form.import-meteo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
-table.fichiers-meteo { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-table.fichiers-meteo th, table.fichiers-meteo td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--filet); vertical-align: middle; }
-table.fichiers-meteo th, table.fichiers-meteo td:nth-child(4), table.fichiers-meteo button { white-space: nowrap; }
-table.fichiers-meteo td:first-child { word-break: break-word; }
-p.vent-grib { margin: 4px 0; }
 .conduite .chrono .chrono-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 12px; }
 .conduite .chrono .chrono-distance { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.75rem; font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--texte); }
@@ -594,3 +611,30 @@ button.bleu { background: #1A73E8; color: #fff; box-shadow: 0 4px 12px rgba(26,1
 .carte-couverture .cap { position: absolute; height: 4px; margin-top: -2px; background: #D62828; transform-origin: 0 50%; }
 body.carte-pleine { overflow: hidden; }
 .carte-couverture .retour { width: auto; min-width: 0; padding: 8px 14px; white-space: nowrap; }
+
+/* Drapeaux des langues (RG-PRM-03, D-413) : 44 px à toucher (RG-PRM-05), celui de la langue affichée entouré. */
+form.drapeaux { display: flex; gap: 4px; justify-content: flex-end; margin: .4rem 0; }
+form.drapeaux button { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; background: transparent; border: 2px solid transparent; border-radius: 999px; box-shadow: none; }
+form.drapeaux button.choisi { border-color: var(--action); }
+
+/* « Carte » plein écran avec le cap (RG-NAV-65, D-421). */
+.carte-cap { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #DCEFF8; touch-action: none; }
+.carte-cap[hidden] { display: none; }
+.carte-cap .fond { position: absolute; inset: 0; }
+.carte-cap .fond img { position: absolute; width: 256px; height: 256px; user-select: none; pointer-events: none; }
+.carte-cap .trait { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.carte-cap .point { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #1E6FE0; border: 3px solid #fff; box-sizing: border-box; pointer-events: none; }
+.carte-cap .attente { position: absolute; top: 45%; width: 100%; text-align: center; color: #222; font-size: 1.2em; }
+.carte-cap .mention { position: absolute; left: 6px; bottom: 4px; margin: 0; font-size: 11px; background: rgba(255,255,255,.8); padding: 1px 4px; color: #222; }
+.carte-cap .boutons { position: absolute; right: 12px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.carte-cap .boutons button { width: auto; min-width: 48px; margin: 0; }
+.carte-cap button.retour { padding: 8px 20px; border-radius: 999px; }
+/* Dernier vent reçu sur deux lignes au plus (RG-NAV-56, D-420) : la
+   première ligne ne passe jamais à la ligne, navigation.js choisit sa forme. */
+.dernier-vent .vent-ligne, .dernier-vent .vent-source { display: block; }
+.dernier-vent .vent-ligne, .dernier-vent .vent-source { white-space: nowrap; overflow: hidden; }
+.carte-cap .boutons .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle; }
+
+/* Tableau des allures du texte « Info » (RG-NAV-71, D-453) */
+.aide table.allures { border-collapse: collapse; margin-top: .5rem; }
+.aide table.allures th, .aide table.allures td { text-align: left; padding: .15rem .5rem; border-bottom: 1px solid #d6e6f2; }

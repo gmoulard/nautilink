@@ -22,9 +22,20 @@
   <label class="case"><input type="checkbox" name="pushDebut" {{if .Push.Debut}}checked{{end}}><span>{{t "Début de navigation"}}</span></label>
   <label class="case"><input type="checkbox" name="pushFin" {{if .Push.Fin}}checked{{end}}><span>{{t "Fin de navigation"}}</span></label>
   <label class="case"><input type="checkbox" name="pushPhoto" {{if .Push.Photo}}checked{{end}}><span>{{t "Nouvelle photo"}}</span></label>
+  {{if $.CleWebPush}}<div id="notifications-navigateur" data-base="{{$.Base}}" data-cle="{{$.CleWebPush}}">
+  <p class="aide">{{t "Notifications de ce navigateur Internet : mêmes types, même page fermée. Sur iPhone, ajoutez d'abord l'Application web à l'écran d'accueil (iOS 16.4 ou plus récent)."}}</p>
+  <p class="aide" data-etat aria-live="polite"><span data-texte="actives" hidden>{{t "Notifications activées sur ce navigateur Internet."}}</span><span data-texte="inactives" hidden>{{t "Notifications non activées sur ce navigateur Internet."}}</span><span data-texte="refusees" hidden>{{t "Notifications refusées : autorisez-les dans les réglages du site de votre navigateur Internet."}}</span><span data-texte="impossible" hidden>{{t "Ce navigateur Internet ne reçoit pas de notifications."}}</span><span data-texte="erreur" hidden>{{t "Abonnement impossible pour le moment."}}</span></p>
+  <button class="secondaire" type="button" data-activer hidden>{{t "Activer les notifications"}}</button> <button class="secondaire" type="button" data-desactiver hidden>{{t "Désactiver les notifications"}}</button>
+  </div>{{end}}
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
+{{if .Desabonne}}
+<div class="carte" id="desabonnement">
+<p>{{t "Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié."}}</p>
+<form method="post" action="{{$.Base}}/compte/reabonnement"><button type="submit">{{t "Recevoir de nouveau les e-mails de NautiLink"}}</button></form>
+</div>
+{{end}}
 {{if .ParDefaut}}
 <div class="carte" id="proteger">
 <h2>{{t "Protéger mon compte"}}</h2>
@@ -47,17 +58,14 @@
 <h2>{{t "Supprimer mon compte"}}</h2>
 <p>{{t "Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré."}}</p>
 <p>{{t "Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s'en vident sous 30 jours."}}</p>
-{{if or .AvecMotDePasse .ParDefaut}}
 <form method="post" action="{{$.Base}}/compte/suppression">
-  {{/* Compte par défaut : confirmé sans mot de passe (RG-CPT-14, RG-CPT-25). */}}
-  {{if .AvecMotDePasse}}<label for="motdepasse-suppression">{{t "Mot de passe"}}</label>
+  {{/* Compte par défaut, Google ou Apple : simple confirmation, sans nouvelle connexion (RG-CPT-14, RG-CPT-25, D-412). */}}
+  {{if and .AvecMotDePasse (not .ParDefaut)}}<label for="motdepasse-suppression">{{t "Mot de passe"}}</label>
   <input id="motdepasse-suppression" name="motdepasse" type="password" autocomplete="current-password" required>{{end}}
   <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>{{t "Je veux supprimer mon compte et toutes ses données"}}</span></label>
   <button class="danger" type="submit">{{t "Supprimer mon compte"}}</button>
 </form>
-{{else}}
-<p class="aide">{{t "Votre compte n'a pas de mot de passe : supprimez-le depuis l'application mobile, en confirmant avec Google ou Apple."}}</p>
-{{end}}
 </div>
 {{end}}
+{{if $.CleWebPush}}<script src="{{$.Base}}/static/push.js"></script>{{end}}
 {{template "bas" .}}

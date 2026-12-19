@@ -176,7 +176,6 @@ type groupeBateau struct {
 	Nom        string
 	Navigateur string // vide : titre « Log de nav de <bateau> »
 	Ouvert     bool   // seul le log du premier bateau du navigateur est ouvert (D-250)
-	Mien       bool   // bateau du navigateur : « Fichiers météo » (RG-NAV-61)
 	Lignes     []ligneNav
 }
 
@@ -205,7 +204,7 @@ func grouperParBateau(listes ...[]ligneNav) []groupeBateau {
 			if !ok {
 				i = len(g)
 				index[cle] = i
-				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom, Navigateur: x.N.NomNavigateur, Mien: x.N.Role != "ami"})
+				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom, Navigateur: x.N.NomNavigateur})
 			}
 			g[i].Lignes = append(g[i].Lignes, x)
 		}
@@ -218,6 +217,10 @@ type donneesTableau struct {
 	Bateaux             []groupeBateau
 	Suivant             int        // décalage de la page suivante de l'historique, 0 sans suite
 	Quota               *quotaJSON // résumé du quota (RG-ECO-09)
+	// Reprendre : navigation en cours du compte rouverte par « Reprendre la
+	// dernière navigation » (RG-NAV-12, D-414) ; vide sans navigation en
+	// cours : la plus récemment démarrée.
+	Reprendre string
 }
 
 // traceDe : positions non masquées d'une navigation, dans l'ordre
@@ -306,6 +309,12 @@ func (a *app) tableauDeBord(ctx context.Context, utilisateur string, decalage in
 		}
 		if d.EnCours, err = a.lignesDe(ctx, enCours, l); err != nil {
 			return d, err
+		}
+		var debut time.Time
+		for _, n := range enCours {
+			if n.Role == "navigateur" && (d.Reprendre == "" || n.Debut.After(debut)) {
+				d.Reprendre, debut = n.ID, n.Debut
+			}
 		}
 	}
 	hist, suivant, err := a.navigations(ctx, utilisateur, "", "terminee", "", decalage)

@@ -107,6 +107,18 @@ Color couleurForce(double force, int rang, bool forcesNavigation) {
 /// Rayons des allures nommés (RG-NAV-52).
 const anglesAllures = [40.0, 45.0, 55.0, 80.0, 90.0, 130.0, 180.0];
 
+/// Allures de « Polaire en direct » (RG-NAV-71, D-453) : limites des
+/// secteurs, puis noms au milieu de leur secteur (bout au vent et vent
+/// arrière, sur l'axe, sont écrits en haut et en bas).
+const limitesAlluresDirectes = [30.0, 45.0, 60.0, 90.0, 110.0, 140.0, 160.0];
+const alluresDirectes = [
+  (37.5, '30–45°'),
+  (52.5, '45–60°'),
+  (90.0, '90°'),
+  (125.0, '110–140°'),
+  (150.0, '140–160°'),
+];
+
 /// Pas des cercles gradués : 1, 2 ou 5 nœuds ; 10, 20, 25 ou 50 %.
 double pasGraduation(double max, bool pourcentage) {
   final pas = pourcentage ? [10.0, 20.0, 25.0, 50.0] : [1.0, 2.0, 5.0, 10.0];
@@ -124,8 +136,17 @@ class PolaireVitesses extends StatefulWidget {
     required this.depot,
     required this.chemin,
     this.titre,
+    this.masquerSiVide = false,
+    this.suite,
   });
   final DepotReel depot;
+
+  /// Navigation terminée (RG-NAV-72, D-452) : rien, pas même le titre ni
+  /// [suite], tant que la polaire n'a aucune case (pas assez de points).
+  final bool masquerSiVide;
+
+  /// Sous la polaire, montré avec elle (« Rejouer la polaire »).
+  final Widget? suite;
 
   /// `/v1/bateaux/{id}/polaire` ou `/v1/navigations/{id}/polaire`.
   final String chemin;
@@ -191,6 +212,11 @@ class _PolaireVitessesState extends State<PolaireVitesses> {
     final l = AppLocalizations.of(context);
     final p = polaire;
     final petit = Theme.of(context).textTheme.bodySmall;
+    if (widget.masquerSiVide &&
+        voilure.isEmpty &&
+        (erreur || p == null || p.maximum <= 0)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -286,6 +312,7 @@ class _PolaireVitessesState extends State<PolaireVitesses> {
             const SizedBox(height: 6),
             Text(l.polarNote(p.points), style: petit),
           ],
+          ?widget.suite,
         ],
       ),
     );
@@ -305,9 +332,13 @@ class DessinPolaire extends StatelessWidget {
     this.trainee = const [],
     this.moment,
     this.horloge,
+    this.direct = false,
   });
   final DonneesPolaire polaire;
   final bool forcesNavigation;
+
+  /// Polaire en direct : allures de D-453 au lieu de celles de RG-NAV-52.
+  final bool direct;
   final double? echelleFixe;
   final List<PointTrace> trainee;
   final PointTrace? moment;
@@ -330,16 +361,27 @@ class DessinPolaire extends StatelessWidget {
             tribord: l.polarStarboard,
             babord: l.polarPort,
             unite: polaire.pourcentage ? '%' : l.polarKnotsShort,
-            allures: [
-              l.pointCloseHauledTight,
-              l.pointCloseHauled,
-              l.pointCloseReach,
-              l.pointBeamReachOpen,
-              l.pointBeam,
-              l.pointBroadReach,
-              l.pointRunning,
-            ],
+            allures: direct
+                ? [
+                    l.allureHeadToWind,
+                    l.allureCloseHauled,
+                    l.allureCloseReach,
+                    l.allureBeamReach,
+                    l.allureBroadReach,
+                    l.allureDeepReach,
+                    l.allureRunning,
+                  ]
+                : [
+                    l.pointCloseHauledTight,
+                    l.pointCloseHauled,
+                    l.pointCloseReach,
+                    l.pointBeamReachOpen,
+                    l.pointBeam,
+                    l.pointBroadReach,
+                    l.pointRunning,
+                  ],
           ),
+          direct: direct,
           texte: nuit ? rougeNuit : texte,
           police: Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
           trait: nuit
@@ -381,8 +423,12 @@ class PeintrePolaire extends CustomPainter {
     this.trainee = const [],
     this.moment,
     this.horloge,
+    this.direct = false,
   });
   final DonneesPolaire polaire;
+
+  /// Allures de « Polaire en direct » (D-453).
+  final bool direct;
 
   /// Polaire en direct (RG-NAV-63) : échelle gardée pendant l'animation,
   /// points des 10 dernières minutes, point du moment en rouge, heure.
@@ -471,21 +517,45 @@ class PeintrePolaire extends CustomPainter {
         centre - Offset(0, r(v) + taille * 0.7),
       );
     }
-    for (final (i, a) in anglesAllures.indexed) {
-      for (final tri in [true, false]) {
-        canvas.drawLine(centre, xy(a, echelle, tri), grille);
+    if (direct) {
+      final pointille = Paint()
+        ..color = trait
+        ..strokeWidth = 1;
+      for (final a in limitesAlluresDirectes) {
+        for (final tri in [true, false]) {
+          // Pointillé : 12 tirets le long du rayon.
+          final bout = xy(a, echelle, tri);
+          for (var k = 0; k < 12; k++) {
+            canvas.drawLine(
+              Offset.lerp(centre, bout, k / 12)!,
+              Offset.lerp(centre, bout, (k + .5) / 12)!,
+              pointille,
+            );
+          }
+        }
       }
-      if (a == 45 || a == 180) continue;
-      // Nom sur deux lignes, centré au bout du rayon : tient sur un
-      // téléphone étroit.
-      ecrire(
-        '${textes.allures[i]}\n${a.toInt()}°',
-        xy(a, echelle * 1.16, true) +
-            Offset(0, a == 80 ? -taille * 0.7 : (a == 90 ? taille * 0.7 : 0)),
-      );
+      for (final (i, (a, angle)) in alluresDirectes.indexed) {
+        ecrire('${textes.allures[i + 1]}\n$angle', xy(a, echelle * 1.16, true));
+      }
+    } else {
+      for (final (i, a) in anglesAllures.indexed) {
+        for (final tri in [true, false]) {
+          canvas.drawLine(centre, xy(a, echelle, tri), grille);
+        }
+        if (a == 45 || a == 180) continue;
+        // Nom sur deux lignes, centré au bout du rayon : tient sur un
+        // téléphone étroit.
+        ecrire(
+          '${textes.allures[i]}\n${a.toInt()}°',
+          xy(a, echelle * 1.16, true) +
+              Offset(0, a == 80 ? -taille * 0.7 : (a == 90 ? taille * 0.7 : 0)),
+        );
+      }
     }
     ecrire(
-      '▼ ${textes.ventReel}',
+      direct
+          ? '▼ ${textes.ventReel} · ${textes.allures[0]} 0°'
+          : '▼ ${textes.ventReel}',
       centre - Offset(0, rayon + taille * 2.4),
       gras: true,
     );

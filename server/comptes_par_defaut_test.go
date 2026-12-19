@@ -105,10 +105,21 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 	if _, p := e.appel("GET", "/compte", j, nil); p["emailsRestants"] != float64(0) {
 		t.Fatalf("e-mails restants : %v", p["emailsRestants"])
 	}
-	// Un autre compte n'est pas limité.
+	// Un autre compte : 50 e-mails et 10 invitations par jour (RG-PAR-16, D-434).
 	autre := e.compte("marin@exemple.org", "Marin")
-	if n := e.a.reserverEmails(t.Context(), e.id(autre), 50); n != 50 {
-		t.Fatalf("compte ordinaire limité : %d", n)
+	if n := e.a.reserverEmails(t.Context(), e.id(autre), 60); n != maxEmailsParJour {
+		t.Fatalf("compte ordinaire : %d", n)
+	}
+	if n := e.a.reserverEmails(t.Context(), e.id(autre), 1); n != 0 {
+		t.Fatalf("au-delà de 50 : %d", n)
+	}
+	for i := range maxInvitationsParJour {
+		if !e.a.reserverInvitation(t.Context(), e.id(autre)) {
+			t.Fatalf("invitation %d refusée", i+1)
+		}
+	}
+	if e.a.reserverInvitation(t.Context(), e.id(autre)) {
+		t.Fatal("onzième invitation permise")
 	}
 	if _, p := e.appel("GET", "/compte", autre, nil); p["emailsRestants"] != nil {
 		t.Fatalf("e-mails restants d'un compte ordinaire : %v", p["emailsRestants"])
@@ -185,7 +196,7 @@ func TestCompteParDefautProtection(t *testing.T) {
 	e := nouvelEssai(t)
 	j, _, _ := e.compteParDefaut()
 	id := e.id(j)
-	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "motdepasse"}); code != 200 {
+	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "essai-nautilink"}); code != 200 {
 		t.Fatalf("protection : %d %v", code, r)
 	}
 	// Même compte ; limites levées à la confirmation de l'adresse (RG-CPT-22).
@@ -200,7 +211,7 @@ func TestCompteParDefautProtection(t *testing.T) {
 		t.Fatal("compte non protégé après confirmation")
 	}
 	// Connexion par mot de passe.
-	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "pierre@exemple.org", "motDePasse": "motdepasse"}); code != 200 {
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "pierre@exemple.org", "motDePasse": "essai-nautilink"}); code != 200 {
 		t.Fatalf("connexion : %d", code)
 	}
 }
@@ -212,6 +223,11 @@ func TestCompteParDefautFusion(t *testing.T) {
 	j, _, _ := e.compteParDefaut()
 	e.appel("PATCH", "/compte", j, map[string]any{"nom": "Pierre"})
 	e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
+	// Accès donné et téléphone du compte par défaut : ne passent pas (D-426).
+	tiers := e.compte("tiers@exemple.org", "Tiers")
+	e.sql("INSERT INTO acces (navigateur_id, ami_id, perimetre) VALUES ($1, $2, 'navigateur')", e.id(j), e.id(tiers))
+	appareil := uuid(t)
+	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
 	// Adresse déjà prise : lien envoyé à cette adresse, puis fusion.
 	if code, r := e.appel("POST", "/compte/protection", j, map[string]string{"email": "pierre@exemple.org", "motDePasse": "autremotdepasse"}); code != 409 || r["code"] != "email_deja_utilise_lien_envoye" {
 		t.Fatalf("adresse prise : %d %v", code, r)
@@ -227,6 +243,12 @@ func TestCompteParDefautFusion(t *testing.T) {
 	amis := l["contacts"].([]any)
 	if len(amis) != 1 || amis[0].(map[string]any)["nom"] != "Léa" {
 		t.Fatalf("amis après fusion : %v", amis)
+	}
+	if n := e.compter("SELECT count(*) FROM acces WHERE navigateur_id = $1", e.id(ancien)); n != 0 {
+		t.Fatalf("accès du compte par défaut passés : %d", n)
+	}
+	if n := e.compter("SELECT count(*) FROM appareils WHERE id = $1", appareil); n != 0 {
+		t.Fatalf("téléphone du compte par défaut passé : %d", n)
 	}
 	// « Mon bateau » vide ne passe pas.
 	_, bateaux := e.liste("GET", "/bateaux", ancien, nil)
@@ -423,23 +445,28 @@ func TestPagesWebCompteParDefaut(t *testing.T) {
 	if c := web.cookies[nomCookie]; c == nil || c.MaxAge < 365*24*3600 {
 		t.Fatalf("cookie du compte par défaut : %+v", c)
 	}
-	// Bandeau et « Protéger mon compte » (RG-CPT-22).
-	page := web.envoyer("GET", "/nautilink/compte", nil).Body.String()
-	if !strings.Contains(page, "Compte sans mot de passe : perdu si vous changez de téléphone.") || !strings.Contains(page, `id="proteger"`) ||
-		!strings.Contains(page, "anonyme_") {
-		t.Fatal("bandeau, identifiant ou « Protéger mon compte » absents")
+	// Bandeau dans « Paramètres » seulement et « Protéger mon compte »
+	// (RG-CPT-22, D-412) ; « Se connecter » à la place de « Se déconnecter ».
+	const bandeau = "Compte sans mot de passe : perdu si vous changez de téléphone."
+	if page := web.envoyer("GET", "/nautilink/parametres", nil).Body.String(); !strings.Contains(page, bandeau) ||
+		strings.Contains(page, "Se déconnecter") || !strings.Contains(page, `href="/nautilink/connexion"`) {
+		t.Fatal("« Paramètres » : bandeau absent ou « Se déconnecter » présent")
 	}
-	if rec := web.envoyer("POST", "/nautilink/compte/protection", map[string]string{"email": "web@exemple.org", "motdepasse": "motdepasse"}); rec.Code != 303 {
+	page := web.envoyer("GET", "/nautilink/compte", nil).Body.String()
+	if strings.Contains(page, bandeau) || !strings.Contains(page, `id="proteger"`) || !strings.Contains(page, "anonyme_") {
+		t.Fatal("« Mon compte » : bandeau présent, identifiant ou « Protéger mon compte » absents")
+	}
+	if rec := web.envoyer("POST", "/nautilink/compte/protection", map[string]string{"email": "web@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != 303 {
 		t.Fatalf("protection : %d", rec.Code)
 	}
 	// Lien de fusion : page de choix.
 	ancien := e.compte("ancien@exemple.org", "Ancien")
 	_ = ancien
 	j, _, _ := e.compteParDefaut()
-	e.appel("POST", "/compte/protection", j, map[string]string{"email": "ancien@exemple.org", "motDePasse": "motdepasse"})
+	e.appel("POST", "/compte/protection", j, map[string]string{"email": "ancien@exemple.org", "motDePasse": "essai-nautilink"})
 	jeton := jetonDuTexte(t, e.courrier.dernier(t, "ancien@exemple.org"))
-	if page := web.envoyer("GET", "/nautilink/fusion?jeton="+jeton, nil).Body.String(); !strings.Contains(page, "Fusionner dans mon compte") {
-		t.Fatal("page de fusion")
+	if page := web.envoyer("GET", "/nautilink/fusion?jeton="+jeton, nil).Body.String(); !strings.Contains(page, "Fusionner dans mon compte") || !strings.Contains(page, "Amis : 0") {
+		t.Fatal("page de fusion : ce qui sera repris")
 	}
 	if rec := web.envoyer("POST", "/nautilink/fusion", map[string]string{"jeton": jeton, "choix": "ancien"}); rec.Code != 303 {
 		t.Fatalf("choix : %d", rec.Code)

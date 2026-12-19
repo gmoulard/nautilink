@@ -36,6 +36,11 @@ type envoiPush struct {
 	jetonAPNs string
 	jetonLe   time.Time
 
+	// vapid : clé des notifications Web Push (webpush.go) ; adresse :
+	// adresse publique de l'Application web, pour le lien de la notification.
+	vapid   *cleVapid
+	adresse string
+
 	// synchrone : essais, envoi avant la réponse.
 	synchrone bool
 }
@@ -59,11 +64,15 @@ func nouvelEnvoiPush(cfg config) *envoiPush {
 	if p.cle, err = lireCleP8(cfg.APNsCle); err != nil {
 		log.Printf("notifications push iPhone désactivées : %v", err)
 	}
+	if p.vapid, err = lireCleVapid(cfg.VapidPrivee, cfg.VapidSujet); err != nil {
+		log.Printf("notifications Web Push désactivées : %v", err)
+	}
+	p.adresse = cfg.AdressePublique
 	return p
 }
 
 func (p *envoiPush) actif() bool {
-	return p != nil && (p.fcm != nil || (p.cle != nil && p.cleID != "" && p.equipe != ""))
+	return p != nil && (p.fcm != nil || (p.cle != nil && p.cleID != "" && p.equipe != "") || p.vapid != nil)
 }
 
 // messagePush : contenu d'une notification ; type et navigation servent à
@@ -82,6 +91,8 @@ func (p *envoiPush) envoyer(ctx context.Context, plateforme, jeton string, m mes
 		return p.envoyerFCM(ctx, jeton, m)
 	case "ios":
 		return p.envoyerAPNs(ctx, jeton, m)
+	case "web":
+		return p.envoyerWebPush(ctx, jeton, m)
 	}
 	return nil
 }
@@ -203,13 +214,23 @@ var colonnePush = map[string]string{
 // (RG-NAV-25), sauf pour le SOS et l'alerte de retard, qui partent à tous
 // les amis (D-298, D-301). Lancé sans faire attendre l'appelant.
 func (a *app) notifier(navigateur string, navigation *string, typ string, texte func(langue string) (string, string)) {
+	a.notifierVers(navigateur, navigation, navigation, typ, texte)
+}
+
+// notifierVers : comme notifier, la notification ouvrant la navigation
+// [ouvre] (SOS hors navigation : dernière navigation du bateau, RG-SMS-09,
+// D-419) ; [navigation] choisit les destinataires.
+func (a *app) notifierVers(navigateur string, navigation, ouvre *string, typ string, texte func(langue string) (string, string)) {
 	if !a.push.actif() {
 		return
 	}
 	envoi := func() {
 		ctx, fin := context.WithTimeout(context.Background(), time.Minute)
 		defer fin()
-		if err := a.notifierMaintenant(ctx, navigateur, navigation, typ, texte); err != nil {
+		dests, err := a.telephonesANotifier(ctx, navigateur, navigation, typ)
+		if err == nil {
+			a.notifierTelephones(ctx, dests, ouvre, typ, texte)
+		} else {
 			log.Printf("notifications push %s : %v", typ, err)
 		}
 	}
@@ -247,7 +268,7 @@ func (a *app) telephonesANotifier(ctx context.Context, navigateur string, naviga
 		return nil, fmt.Errorf("type inconnu %q", typ)
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT DISTINCT ap.id, ap.plateforme, ap.jeton_push, u.langue
-		FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id JOIN appareils ap ON ap.utilisateur_id = u.id
+		FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id JOIN (`+appareilsPush+`) ap ON ap.utilisateur_id = u.id
 		WHERE ac.navigateur_id = $1 AND u.id <> $1 AND coalesce(ap.jeton_push, '') <> '' AND `+col+`
 		AND (ac.perimetre = 'navigateur' OR ($2::uuid IS NOT NULL AND ac.navigation_id = $2::uuid))
 		AND NOT EXISTS (SELECT 1 FROM retraits_navigation r WHERE r.navigation_id = $2::uuid AND r.ami_id = u.id)
@@ -271,7 +292,7 @@ func (a *app) notifierTelephones(ctx context.Context, dests []telephonePush, nav
 		titre, corps := texte(d.langue)
 		err := a.push.envoyer(ctx, d.plateforme, d.jeton, messagePush{titre, corps, typ, nav})
 		if err == errJetonPerime {
-			_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", d.id, d.jeton)
+			a.oublierJetonPush(ctx, d.plateforme, d.id, d.jeton)
 		} else if err != nil {
 			log.Printf("notification push %s vers %s : %v", typ, d.id, err)
 		}
@@ -314,6 +335,21 @@ func (a *app) notifierNavigation(ctx context.Context, navigation, typ string, he
 	})
 }
 
+// navigationOuverteSos : navigation qu'ouvre la notification d'un SOS : la
+// sienne, sinon (SOS hors navigation) la dernière navigation du bateau,
+// comme le lien de ses SMS et e-mails (RG-SMS-09, D-419).
+func (a *app) navigationOuverteSos(ctx context.Context, alerte string, navigation *string) *string {
+	if navigation != nil {
+		return navigation
+	}
+	var der string
+	if err := a.b.pool.QueryRow(ctx, `SELECT n.id::text FROM navigations n JOIN alertes_sos al ON al.bateau_id = n.bateau_id
+		WHERE al.id = $1 AND n.supprimee_le IS NULL ORDER BY n.debut DESC LIMIT 1`, alerte).Scan(&der); err != nil {
+		return nil
+	}
+	return &der
+}
+
 // notifierSos : alerte SOS, en plus de l'e-mail (RG-IOS-06, RG-AND-08).
 func (a *app) notifierSos(ctx context.Context, alerte string) {
 	if !a.push.actif() {
@@ -330,13 +366,44 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 		log.Printf("notification push SOS : %v", err)
 		return
 	}
-	a.notifier(navigateur, navigation, "sos", func(l string) (string, string) {
+	a.notifierVers(navigateur, navigation, a.navigationOuverteSos(ctx, alerte, navigation), "sos", func(l string) (string, string) {
 		h := heureEnvoyee(heure, decalage, false)
 		t := enLangue(l, qui+" a déclenché une alerte SOS à "+h+".", qui+" raised an SOS alert at "+h+".", qui+" ha activado una alerta SOS a las "+h+".", qui+" ha lanciato un allarme SOS alle "+h+".", qui+" hat um "+h+" einen SOS-Alarm ausgelöst.")
 		if probleme != nil && *probleme != "" {
 			t += " " + *probleme
 		}
 		return "SOS — " + bateau, t
+	})
+}
+
+// notifierPositionSos : seconde alerte « Position du SOS » (RG-SOS-23,
+// D-411) : position du GPS, ou choisie sur la carte (Web et applications),
+// aux mêmes amis que la notification SOS.
+func (a *app) notifierPositionSos(ctx context.Context, alerte string) {
+	if !a.push.actif() {
+		return
+	}
+	var navigateur, bateau, qui string
+	var navigation *string
+	var heure time.Time
+	var decalage *int
+	var choisie bool
+	if err := a.b.pool.QueryRow(ctx, `SELECT al.navigateur_id, al.navigation_id::text, b.nom, u.nom, coalesce(al.heure_position, al.heure_declenchement),
+		al.decalage_minutes, al.position_choisie
+		FROM alertes_sos al JOIN bateaux b ON b.id = al.bateau_id JOIN utilisateurs u ON u.id = al.navigateur_id
+		WHERE al.id = $1`, alerte).Scan(&navigateur, &navigation, &bateau, &qui, &heure, &decalage, &choisie); err != nil {
+		log.Printf("notification push « Position du SOS » : %v", err)
+		return
+	}
+	a.notifierVers(navigateur, navigation, a.navigationOuverteSos(ctx, alerte, navigation), "sos", func(l string) (string, string) {
+		h := heureEnvoyee(heure, decalage, false)
+		if choisie {
+			return "SOS — " + bateau, enLangue(l, "Position de l'alerte SOS de "+qui+" à "+h, "Position of "+qui+"'s SOS alert at "+h,
+				"Posición de la alerta SOS de "+qui+" a las "+h, "Posizione dell'allarme SOS di "+qui+" alle "+h, "Position des SOS-Alarms von "+qui+" um "+h) +
+				suffixeChoisie(l, true) + "."
+		}
+		return "SOS — " + bateau, enLangue(l, "Position GPS de l'alerte SOS de "+qui+" à "+h+".", "GPS position of "+qui+"'s SOS alert at "+h+".",
+			"Posición GPS de la alerta SOS de "+qui+" a las "+h+".", "Posizione GPS dell'allarme SOS di "+qui+" alle "+h+".", "GPS-Position des SOS-Alarms von "+qui+" um "+h+".")
 	})
 }
 
@@ -347,7 +414,7 @@ func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m mes
 	if !a.push.actif() {
 		return nil
 	}
-	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, jeton_push FROM appareils
+	lignes, err := a.b.pool.Query(ctx, `SELECT id, plateforme, jeton_push FROM (`+appareilsPush+`) ap
 		WHERE utilisateur_id = $1 AND coalesce(jeton_push, '') <> ''`, utilisateur)
 	if err != nil {
 		return err
@@ -363,10 +430,25 @@ func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m mes
 	}
 	for _, d := range dests {
 		if err := a.push.envoyer(ctx, d.plateforme, d.jeton, m); err == errJetonPerime {
-			_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", d.id, d.jeton)
+			a.oublierJetonPush(ctx, d.plateforme, d.id, d.jeton)
 		} else if err != nil {
 			log.Printf("notification push %s vers %s : %v", m.Type, d.id, err)
 		}
 	}
 	return nil
+}
+
+// appareilsPush : téléphones et navigateurs Internet abonnés aux
+// notifications Web Push (plateforme « web », jeton : abonnement, webpush.go).
+const appareilsPush = `SELECT id::text AS id, plateforme, jeton_push, utilisateur_id FROM appareils
+	UNION ALL SELECT endpoint, 'web', endpoint || chr(10) || p256dh || chr(10) || auth, utilisateur_id FROM abonnements_web_push`
+
+// oublierJetonPush : jeton refusé (application désinstallée, abonnement
+// du navigateur Internet retiré).
+func (a *app) oublierJetonPush(ctx context.Context, plateforme, id, jeton string) {
+	if plateforme == "web" {
+		_, _ = a.b.pool.Exec(ctx, "DELETE FROM abonnements_web_push WHERE endpoint = $1", id)
+		return
+	}
+	_, _ = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE id = $1 AND jeton_push = $2", id, jeton)
 }

@@ -823,6 +823,76 @@ var migrations = []string{
 	// choix dans « Paramètres » (RG-PRM-12, D-409).
 	`UPDATE parametres SET frequence_secondes_defaut = NULL, version = version + 1, modifie_le = now()
 		WHERE frequence_secondes_defaut IS NOT NULL;`,
+	// 61 — SMS du serveur pour chaque type que l'iPhone envoie (RG-SMS-11,
+	// RG-SMS-12, D-411) : événement traité par la tâche des SMS (les
+	// anciens le sont d'office) ; déclaration du téléphone par événement.
+	`ALTER TABLE evenements ADD COLUMN sms_traite_le timestamptz;
+	UPDATE evenements SET sms_traite_le = now();
+	CREATE INDEX evenements_sms_a_traiter ON evenements (recu_le) WHERE sms_traite_le IS NULL
+		AND type IN ('position_manuelle', 'note', 'photo', 'note_vocale', 'incident');
+	ALTER TABLE sms_declares ADD COLUMN evenement_id text NOT NULL DEFAULT '';
+	ALTER TABLE sms_declares DROP CONSTRAINT sms_declares_pkey;
+	ALTER TABLE sms_declares ADD PRIMARY KEY (navigation_id, type, evenement_id, telephone);`,
+	// 62 — abonnements Web Push des navigateurs Internet (RG-IOS-06,
+	// D-414, TODO-6.81).
+	`CREATE TABLE abonnements_web_push (
+		endpoint text PRIMARY KEY,
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		p256dh text NOT NULL,
+		auth text NOT NULL,
+		cree_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE INDEX abonnements_web_push_utilisateur ON abonnements_web_push (utilisateur_id);`,
+
+	// 63 — RG-NAV-29, D-424 : dalles du fond de carte des PDF gardées en
+	// base (règles d'usage d'OpenStreetMap) ; contenu nul : dalle absente
+	// (404) ; effacées après 30 jours sans usage.
+	`CREATE TABLE dalles_carte (
+		adresse text PRIMARY KEY,
+		contenu bytea,
+		etag text NOT NULL DEFAULT '',
+		modifiee text NOT NULL DEFAULT '',
+		expire timestamptz NOT NULL,
+		le timestamptz NOT NULL
+	);
+	CREATE INDEX dalles_carte_le ON dalles_carte (le);`,
+	// 64 : un achat n'ouvre qu'un abonnement (TODO-4.79) ; doublons
+	// éventuels gardés, marqués, avant l'index unique.
+	`UPDATE abonnements a SET reference = a.reference || '#doublon-' || a.utilisateur_id
+		WHERE a.reference <> '' AND EXISTS (SELECT 1 FROM abonnements b
+			WHERE b.reference = a.reference AND b.utilisateur_id < a.utilisateur_id);
+	CREATE UNIQUE INDEX abonnements_reference ON abonnements (reference) WHERE reference <> '';`,
+	// 65 — D-428 : import des fichiers météo GRIB2 supprimé ; fichiers
+	// importés effacés.
+	`DROP TABLE IF EXISTS fichiers_meteo;`,
+	// 66 — RG-BAT-04, D-429 : empreinte (SHA-256) du secret tiré par le
+	// téléphone, exigée pour qu'un autre compte le reprenne.
+	`ALTER TABLE appareils ADD COLUMN secret_empreinte text;`,
+	// 67 — RG-PAR-16, D-434 : invitations par e-mail comptées par jour pour
+	// tout compte (la table compte aussi les e-mails des autres comptes).
+	`ALTER TABLE envois_par_defaut ADD COLUMN invitations integer NOT NULL DEFAULT 0;`,
+	// 68 — RG-NAV-45, D-435 : site ajouté par un navigateur, à relire par un
+	// administrateur avant d'entrer dans la liste ; les sites déjà là restent.
+	`ALTER TABLE sites_meteo ADD COLUMN a_relire boolean NOT NULL DEFAULT false;`,
+	// 69 — D-437 : jetons des invitations et du lien public cherchés par leur
+	// empreinte SHA-256, la colonne du jeton pouvant être chiffrée.
+	`ALTER TABLE invitations ADD COLUMN jeton_empreinte bytea;
+	UPDATE invitations SET jeton_empreinte = sha256(convert_to(jeton, 'UTF8'));
+	CREATE UNIQUE INDEX invitations_jeton_empreinte ON invitations (jeton_empreinte);
+	ALTER TABLE navigations ADD COLUMN jeton_public_empreinte bytea;
+	UPDATE navigations SET jeton_public_empreinte = sha256(convert_to(jeton_public, 'UTF8')) WHERE jeton_public IS NOT NULL;
+	CREATE UNIQUE INDEX navigations_jeton_public_empreinte ON navigations (jeton_public_empreinte);`,
+	// 70 — RG-NOT-12, D-440 : adresses désabonnées par le lien signé des
+	// e-mails, clé de signature de ces liens, lien gardé avec l'e-mail en
+	// file (en-tête List-Unsubscribe).
+	`CREATE TABLE emails_desabonnes (email text PRIMARY KEY, desabonne_le timestamptz NOT NULL DEFAULT now());
+	CREATE TABLE cle_desabonnement (id integer PRIMARY KEY CHECK (id = 1), cle bytea NOT NULL);
+	ALTER TABLE emails_a_envoyer ADD COLUMN desabonnement text;`,
+	// 71 — sorties de Roadlink (API commune, A4) : délai sans position
+	// choisi au départ, en minutes (nul : une heure, RG-NOT-09) ; veille
+	// coupée : pas d'alerte de retard.
+	`ALTER TABLE navigations ADD COLUMN delai_sans_point_minutes integer;
+	ALTER TABLE navigations ADD COLUMN veille boolean NOT NULL DEFAULT true;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

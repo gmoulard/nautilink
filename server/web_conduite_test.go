@@ -249,3 +249,17 @@ func TestPositionChoisieSurCarte(t *testing.T) {
 		t.Fatal("alertes SOS : marque absente")
 	}
 }
+
+// TestRenduProposerFin : fenêtre « Navigation terminée ? » de la page de la
+// navigation en cours, ouverte par conduite.js (RG-NAV-24, D-414).
+func TestRenduProposerFin(t *testing.T) {
+	s := rendu(t, "navigation.html", donneesNavEssai(true, true))
+	for _, attendu := range []string{`<dialog id="proposer-fin"`, "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.", "data-terminer>Terminer la navigation</button>", "data-continuer>Continuer</button>"} {
+		if !strings.Contains(s, attendu) {
+			t.Errorf("proposition de terminer : %q absent", attendu)
+		}
+	}
+	if s := rendu(t, "navigation.html", donneesNavEssai(false, true)); strings.Contains(s, "proposer-fin") {
+		t.Error("ami : proposition de terminer")
+	}
+}

@@ -18,7 +18,7 @@ func nouveauRouteur(cfg config, b *base) http.Handler {
 }
 
 func (a *app) routeur() http.Handler {
-	cfg, b := a.cfg, a.b
+	cfg := a.cfg
 	c := cfg.Chemin
 	mux := http.NewServeMux()
 
@@ -29,14 +29,14 @@ func (a *app) routeur() http.Handler {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		// Lecture publique depuis une autre page (onglet « Versions » de la
-		// documentation technique) : rien de personnel, pas de cookie.
+		// documentation technique) : rien de personnel, pas de cookie,
+		// pas l'état de la base (TODO-4.83).
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"etat":    "ok",
 			"version": version,
 			"build":   build,
 			"commit":  commit,
-			"base":    b.etat(r.Context()),
 		})
 	})
 
@@ -44,9 +44,11 @@ func (a *app) routeur() http.Handler {
 	a.routesComptesParDefaut(mux, c+"/api/v1")
 	a.routesWebComptes(mux, c)
 	a.routesWebComptesParDefaut(mux, c)
+	a.routesDesabonnement(mux, c, c+"/api/v1")
 	a.routesWebIdentites(mux, c)
 	a.routesBateaux(mux, c+"/api/v1")
 	a.routesCouverture(mux, c+"/api/v1", c)
+	a.routesDalles(mux, c)
 	a.routesTrousReseau(mux, c)
 	a.routesWebBateaux(mux, c)
 	a.routesContacts(mux, c+"/api/v1")
@@ -68,6 +70,8 @@ func (a *app) routeur() http.Handler {
 	a.routesWebJournal(mux, c)
 	a.routesWebConduite(mux, c)
 	a.routesWebDemarrage(mux, c)
+	a.routesWebSms(mux, c)
+	a.routesWebPush(mux, c)
 	a.routesWebPDF(mux, c)
 	a.routesWebPublic(mux, c)
 	a.routesWebExports(mux, c)
@@ -76,8 +80,6 @@ func (a *app) routeur() http.Handler {
 	a.routesExportsLog(mux, c+"/api/v1", c)
 	a.routesPolaire(mux, c+"/api/v1", c)
 	a.routesPolaireDirecte(mux, c+"/api/v1", c)
-	routesFichiersMeteo(a, mux, c+"/api/v1")
-	a.routesWebFichiersMeteo(mux, c)
 	a.routesWebPolaire(mux, c)
 	a.routesQuota(mux, c+"/api/v1")
 	a.routesAchats(mux, c+"/api/v1")
@@ -133,9 +135,11 @@ func rediriger(vers string) http.HandlerFunc {
 func entetes(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Referrer-Policy", "same-origin")
+		// Origine seule (jamais le chemin) envoyée aux autres sites : les
+		// serveurs de dalles d'OpenStreetMap exigent un Referer (D-424).
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("X-Frame-Options", "DENY")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: "+sourcesCarte+"; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		h.ServeHTTP(w, r)
 	})
 }

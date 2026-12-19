@@ -78,6 +78,9 @@ func validerMotDePasse(mdp string) error {
 	if len([]rune(mdp)) < 8 || len(mdp) > 256 {
 		return errInvalide("Le mot de passe doit faire au moins 8 caractères.")
 	}
+	if motDePasseCourant(mdp) {
+		return errInvalide("Ce mot de passe est trop courant : choisissez-en un autre.")
+	}
 	return nil
 }
 
@@ -160,7 +163,7 @@ func (a *app) envoyerVerification(ctx context.Context, r *http.Request, utilisat
 		return err
 	}
 	lien := a.adressePublique(r) + "/verification?jeton=" + jeton
-	a.courriel(email, l, titreMail(l, false, enLangue(l, "Confirmez votre adresse e-mail", "Confirm your e-mail address")),
+	a.courrielEssentiel(email, l, titreMail(l, false, enLangue(l, "Confirmez votre adresse e-mail", "Confirm your e-mail address")),
 		enLangue(l, "Bonjour "+nom+",\n\nPour confirmer l'adresse e-mail de votre compte NautiLink, ouvrez ce lien :\n\n"+lien+"\n\n"+
 			"Ce lien est valable 7 jours. Si vous n'avez pas créé de compte NautiLink, ignorez cet e-mail.",
 			"Hello "+nom+",\n\nTo confirm the e-mail address of your NautiLink account, open this link:\n\n"+lien+"\n\n"+
@@ -222,7 +225,7 @@ func (a *app) connexionEmail(ctx context.Context, r *http.Request, email, mdp, a
 	requete := "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE email = $1"
 	if parNom {
 		requete = "SELECT id, mot_de_passe, avertissement_version FROM utilisateurs WHERE " +
-			fmt.Sprintf(cleNomSQL, "nom") + " = " + fmt.Sprintf(cleNomSQL, "$1") + " ORDER BY cree_le, id LIMIT 20"
+			fmt.Sprintf(cleNomSQL, "nom") + " = " + fmt.Sprintf(cleNomSQL, "$1") + " ORDER BY cree_le, id LIMIT 5"
 	}
 	lignes, err := a.b.pool.Query(ctx, requete, email)
 	if err != nil {
@@ -362,10 +365,14 @@ func (a *app) connexionExterneVerifiee(ctx context.Context, r *http.Request, fou
 	if err != nil {
 		return "", errInvalide("Le fournisseur n'a pas donné d'adresse e-mail.")
 	}
-	err = a.b.pool.QueryRow(ctx, "SELECT id, avertissement_version FROM utilisateurs WHERE email = $1",
-		email).Scan(&id, &version)
+	var parDefaut, confirme bool
+	err = a.b.pool.QueryRow(ctx, "SELECT id, avertissement_version, par_defaut, email_verifie_le IS NOT NULL FROM utilisateurs WHERE email = $1",
+		email).Scan(&id, &version, &parDefaut, &confirme)
 	if err == nil {
-		return id, a.rattacherIdentite(ctx, fournisseur, idt, id, version, avertissement)
+		if parDefaut {
+			return "", errEmailDejaUtilise
+		}
+		return id, a.rattacherIdentite(ctx, fournisseur, idt, id, version, avertissement, confirme)
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return "", err
@@ -414,8 +421,10 @@ func (a *app) connexionExterneVerifiee(ctx context.Context, r *http.Request, fou
 
 // rattacherIdentite : identité Google ou Apple rattachée au compte existant
 // de même adresse, seulement si le fournisseur garantit l'adresse vérifiée
-// (RG-CPT-11) ; l'adresse du compte est alors tenue pour confirmée.
-func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt identiteExterne, id, version, avertissement string) error {
+// (RG-CPT-11) ; l'adresse du compte est alors tenue pour confirmée. Adresse
+// pas encore confirmée : mot de passe effacé et sessions fermées avant le
+// rattachement (D-425).
+func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt identiteExterne, id, version, avertissement string, confirme bool) error {
 	if !idt.EmailVerifie {
 		return &erreurAPI{http.StatusConflict, "email_deja_utilise",
 			"Un compte existe déjà avec cette adresse e-mail : connectez-vous avec votre adresse e-mail et votre mot de passe.", 0}
@@ -428,6 +437,14 @@ func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt ide
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if !confirme {
+		if _, err := tx.Exec(ctx, "UPDATE utilisateurs SET mot_de_passe = '' WHERE id = $1", id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, "DELETE FROM sessions WHERE utilisateur_id = $1", id); err != nil {
+			return err
+		}
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO identites_externes (fournisseur, sujet, utilisateur_id) VALUES ($1, $2, $3)
 		ON CONFLICT DO NOTHING`, fournisseur, idt.Sujet, id); err != nil {
 		return err
@@ -470,6 +487,7 @@ type profilJSON struct {
 	ParDefaut                    bool      `json:"parDefaut"`                // compte par défaut, sans mot de passe (RG-CPT-18)
 	Libelle                      string    `json:"libelle,omitempty"`        // anonyme_<6 chiffres> (RG-CPT-19)
 	EmailsRestants               *int      `json:"emailsRestants,omitempty"` // compte par défaut : e-mails encore permis aujourd'hui (RG-CPT-21)
+	Desabonne                    bool      `json:"desabonne"`                // adresse désabonnée par le lien des e-mails (RG-NOT-12)
 }
 
 func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
@@ -482,6 +500,9 @@ func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard, &p.Push.ToutVaBien,
 		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe, &p.LienPublic, &p.ParDefaut, &p.Libelle, &p.ContribuerTrousReseau)
 	p.EmailVerifie = verifie != nil
+	if err == nil && p.Email != "" {
+		p.Desabonne = a.desabonne(ctx, p.Email)
+	}
 	if err == nil && p.ParDefaut {
 		n := a.emailsRestants(ctx, id)
 		p.EmailsRestants = &n

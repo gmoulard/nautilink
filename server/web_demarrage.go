@@ -26,6 +26,8 @@ type personneAlertee struct {
 	ID, Nom     string
 	Sos, Cochee bool
 	SansEmail   bool // ni e-mail ni compte : aucun e-mail possible
+	// AvecTelephone : case « SMS » montrée (RG-NAV-25, D-411) ; Sms : cochée.
+	AvecTelephone, Sms bool
 }
 
 type donneesDemarrage struct {
@@ -94,6 +96,9 @@ func demarrageWeb(r *http.Request, nomNavigateur string, h time.Time) demarrageJ
 	d := demarrageJSON{web: true, BateauID: r.FormValue("bateauId"), Debut: evenementJSON{ID: nouvelUUID(), Type: "debut",
 		Origine: "web", HeureAcquisition: h, Position: positionWeb(r, h)}}
 	d.FrequenceMinutes = frequenceAutomatique
+	// Page ouverte sur un téléphone : elle ouvre les SMS préremplis et les
+	// déclare ; le serveur attend 10 minutes (RG-SMS-12, D-411).
+	d.DeclareSms = r.FormValue("declareSms") != ""
 	d.PersonnesABord, _ = strconv.Atoi(r.FormValue("personnesABord"))
 	if dest := strings.TrimSpace(r.FormValue("destination")); dest != "" {
 		d.Destination = &destinationJSON{Texte: dest}
@@ -108,15 +113,21 @@ func demarrageWeb(r *http.Request, nomNavigateur string, h time.Time) demarrageJ
 		}
 	}
 	d.PersonnesAlertees = &alertees
-	// Cases de chaque ami listé (champ caché « ami ») : « E-mail » ; pas de
-	// case SMS sur le Web (RG-NAV-25, RG-WEB-01, D-298).
+	// Cases de chaque ami listé (champ caché « ami ») : « E-mail » et
+	// « SMS » (RG-NAV-25, RG-WEB-01, D-411) ; un ami sans numéro (pas de
+	// case « SMS ») garde la case nulle.
 	cases := []caseAmiJSON{}
 	for _, id := range r.Form["ami"] {
 		if !estUUID(id) || slices.ContainsFunc(cases, func(c caseAmiJSON) bool { return c.ContactID == id }) {
 			continue
 		}
 		email := slices.Contains(alertees, id)
-		cases = append(cases, caseAmiJSON{ContactID: id, Email: &email})
+		ca := caseAmiJSON{ContactID: id, Email: &email}
+		if slices.Contains(r.Form["avecTelephone"], id) {
+			sms := slices.Contains(r.Form["sms"], id)
+			ca.Sms = &sms
+		}
+		cases = append(cases, ca)
 	}
 	if len(r.Form["ami"]) > 0 {
 		d.CasesAmis = &cases
@@ -138,7 +149,13 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 		return d, err
 	}
 	var cochees []string
+	smsDecoches := map[string]bool{}
 	if saisie != nil {
+		if saisie.CasesAmis != nil {
+			for _, ca := range *saisie.CasesAmis {
+				smsDecoches[ca.ContactID] = ca.Sms != nil && !*ca.Sms
+			}
+		}
 		d.BateauID, d.PersonnesABord = saisie.BateauID, saisie.PersonnesABord
 		if saisie.Destination != nil {
 			d.Destination = saisie.Destination.Texte
@@ -162,7 +179,7 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 	// aucun n'est coché (RG-NAV-25, D-176, D-280).
 	for _, c := range contacts {
 		pa := personneAlertee{ID: c.ID, Nom: c.Nom, Sos: true, Cochee: saisie == nil || slices.Contains(cochees, c.ID),
-			SansEmail: c.Email == nil && c.UtilisateurID == nil}
+			SansEmail: c.Email == nil && c.UtilisateurID == nil, AvecTelephone: c.Telephone != nil && *c.Telephone != "", Sms: !smsDecoches[c.ID]}
 		d.Personnes = append(d.Personnes, pa)
 	}
 	return d, nil
@@ -217,7 +234,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 		id := nouvelUUID()
 		_, _, err = a.demarrer(r.Context(), s.utilisateur, id, saisie)
 		if err == nil {
-			http.Redirect(w, r, c+"/navigations/"+id+"?ok=demarree", http.StatusSeeOther)
+			http.Redirect(w, r, pageSms(c, r, "/navigations/"+id+"/sms", "debut", "", c+"/navigations/"+id+"?ok=demarree"), http.StatusSeeOther)
 			return nil
 		}
 		statut := http.StatusUnprocessableEntity

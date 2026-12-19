@@ -51,8 +51,8 @@
 
   function couches() {
     var l = [
-      { modele: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', max: 19 },
-      { modele: 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', max: 18 }
+      { modele: base + '/dalles/osm/{z}/{x}/{y}.png', max: 19 },
+      { modele: base + '/dalles/seamark/{z}/{x}/{y}.png', max: 18 }
     ];
     var op = choixOperateur ? choixOperateur.value : '';
     if (op) {

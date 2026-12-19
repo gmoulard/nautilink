@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -17,13 +18,22 @@ import 'reel_widget_test.dart' show reveal, setPhone, tapText;
 void main() {
   test('chemins de l\'API et nom du fichier', () {
     expect(cheminExportLog('b1', 'gpx'), '/v1/bateaux/b1/log.gpx');
-    expect(cheminExportNavigation('n1', 'csv'), '/v1/navigations/n1/export.csv');
-    expect(cheminExportNavigation('n1', 'yaml'), '/v1/navigations/n1/export.yaml');
+    expect(
+      cheminExportNavigation('n1', 'csv'),
+      '/v1/navigations/n1/export.csv',
+    );
+    expect(
+      cheminExportNavigation('n1', 'yaml'),
+      '/v1/navigations/n1/export.yaml',
+    );
     expect(cheminExportNavigation('n1', 'pdf'), '/v1/navigations/n1/pdf');
     expect(cheminExportNavigation('n1', 'gpx'), '/v1/navigations/n1/trace.gpx');
     // « Polaire » (RG-NAV-54, D-372).
     expect(cheminExportLog('b1', 'pol'), '/v1/bateaux/b1/polaire.pol');
-    expect(cheminExportNavigation('n1', 'pol'), '/v1/navigations/n1/polaire.pol');
+    expect(
+      cheminExportNavigation('n1', 'pol'),
+      '/v1/navigations/n1/polaire.pol',
+    );
     expect(
       nomDuFichier('attachment; filename="log-de-nav-alize.csv"', 'x.csv'),
       'log-de-nav-alize.csv',
@@ -40,6 +50,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'nautilink.compteEmail': 'ancien@exemple.fr',
     });
+    FlutterSecureStorage.setMockInitialValues({});
     serveur = FauxServeurNautiLink();
     SeaMap.tilesEnabled = false;
     partages = [];
@@ -84,11 +95,17 @@ void main() {
       findsOneWidget,
     );
     for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
-      expect(find.descendant(of: barre, matching: find.text(f)), findsOneWidget);
+      expect(
+        find.descendant(of: barre, matching: find.text(f)),
+        findsOneWidget,
+      );
     }
     await toucher(
       tester,
-      find.descendant(of: barre, matching: find.byKey(const Key('export-log-gpx'))),
+      find.descendant(
+        of: barre,
+        matching: find.byKey(const Key('export-log-gpx')),
+      ),
     );
     expect(serveur.appels, contains('GET /v1/bateaux/b1/log.gpx'));
     expect(partages, [('export-log.gpx', 'application/gpx+xml')]);
@@ -97,68 +114,77 @@ void main() {
     serveur.coupe = true;
     await toucher(
       tester,
-      find.descendant(of: barre, matching: find.byKey(const Key('export-log-pdf'))),
+      find.descendant(
+        of: barre,
+        matching: find.byKey(const Key('export-log-pdf')),
+      ),
     );
     expect(find.text('Pas de réseau : rien n\'a été exporté.'), findsOneWidget);
     expect(partages, hasLength(1));
   });
 
-  testWidgets('log de nav : « Polaire » exportée, polaire du bateau repliée (RG-NAV-52, RG-NAV-54)', (
-    tester,
-  ) async {
-    await ouvrirLog(tester);
-    final barre = find.byKey(const Key('exports-navigateur|Alizé'));
-    expect(
-      find.descendant(of: barre, matching: find.text('Polaire')),
-      findsOneWidget,
-    );
-    await toucher(
-      tester,
-      find.descendant(of: barre, matching: find.byKey(const Key('export-log-pol'))),
-    );
-    expect(serveur.appels, contains('GET /v1/bateaux/b1/polaire.pol'));
-    expect(partages.last, ('export-polaire.pol', 'text/plain'));
+  testWidgets(
+    'log de nav : « Polaire » exportée, polaire du bateau repliée (RG-NAV-52, RG-NAV-54)',
+    (tester) async {
+      await ouvrirLog(tester);
+      final barre = find.byKey(const Key('exports-navigateur|Alizé'));
+      expect(
+        find.descendant(of: barre, matching: find.text('Polaire')),
+        findsOneWidget,
+      );
+      await toucher(
+        tester,
+        find.descendant(
+          of: barre,
+          matching: find.byKey(const Key('export-log-pol')),
+        ),
+      );
+      expect(serveur.appels, contains('GET /v1/bateaux/b1/polaire.pol'));
+      expect(partages.last, ('export-polaire.pol', 'text/plain'));
 
-    // Repliée : rien n'est demandé avant l'ouverture.
-    expect(serveur.polairesDemandees, isEmpty);
-    await toucher(tester, find.byKey(const Key('polaire-navigateur|Alizé')));
-    expect(serveur.polairesDemandees, hasLength(1));
-    expect(find.byKey(const Key('polaire-dessin')), findsOneWidget);
-  });
+      // Repliée : rien n'est demandé avant l'ouverture.
+      expect(serveur.polairesDemandees, isEmpty);
+      await toucher(tester, find.byKey(const Key('polaire-navigateur|Alizé')));
+      expect(serveur.polairesDemandees, hasLength(1));
+      expect(find.byKey(const Key('polaire-dessin')), findsOneWidget);
+    },
+  );
 
-  testWidgets('log de nav : pas de « Fichiers météo » (D-398)', (
-    tester,
-  ) async {
+  testWidgets('log de nav : pas de « Fichiers météo » (D-398)', (tester) async {
     await ouvrirLog(tester);
     expect(find.byKey(const Key('meteo-navigateur|Alizé')), findsNothing);
     expect(find.byKey(const Key('meteo-importer')), findsNothing);
   });
 
-  testWidgets('écran de détail : exports d\'une navigation terminée seulement', (
-    tester,
-  ) async {
-    await ouvrirLog(tester);
-    await tapText(tester, 'Alizé — Belle-Île');
-    final barre = find.byKey(const Key('detail-exports'));
-    expect(barre, findsOneWidget);
-    for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
-      expect(find.descendant(of: barre, matching: find.text(f)), findsOneWidget);
-    }
-    await toucher(tester, find.byKey(const Key('export-detail-csv')));
-    expect(serveur.appels, contains('GET /v1/navigations/n0/export.csv'));
-    await toucher(tester, find.byKey(const Key('export-detail-gpx')));
-    expect(serveur.appels, contains('GET /v1/navigations/n0/trace.gpx'));
-    expect(partages, [
-      ('export-export.csv', 'text/csv'),
-      ('export-trace.gpx', 'application/gpx+xml'),
-    ]);
+  testWidgets(
+    'écran de détail : exports d\'une navigation terminée seulement',
+    (tester) async {
+      await ouvrirLog(tester);
+      await tapText(tester, 'Alizé — Belle-Île');
+      final barre = find.byKey(const Key('detail-exports'));
+      expect(barre, findsOneWidget);
+      for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
+        expect(
+          find.descendant(of: barre, matching: find.text(f)),
+          findsOneWidget,
+        );
+      }
+      await toucher(tester, find.byKey(const Key('export-detail-csv')));
+      expect(serveur.appels, contains('GET /v1/navigations/n0/export.csv'));
+      await toucher(tester, find.byKey(const Key('export-detail-gpx')));
+      expect(serveur.appels, contains('GET /v1/navigations/n0/trace.gpx'));
+      expect(partages, [
+        ('export-export.csv', 'text/csv'),
+        ('export-trace.gpx', 'application/gpx+xml'),
+      ]);
 
-    // Navigation en cours : aucun bouton d'export (D-260).
-    // L'écran de détail n'a pas de bouton retour d'AppBar : retour par le Navigator.
-    Navigator.of(tester.element(find.byKey(const Key('detail')))).pop();
-    await tester.pumpAndSettle();
-    await tapText(tester, 'Alizé — Houat');
-    expect(find.byKey(const Key('detail')), findsOneWidget);
-    expect(find.byKey(const Key('detail-exports')), findsNothing);
-  });
+      // Navigation en cours : aucun bouton d'export (D-260).
+      // L'écran de détail n'a pas de bouton retour d'AppBar : retour par le Navigator.
+      Navigator.of(tester.element(find.byKey(const Key('detail')))).pop();
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Alizé — Houat');
+      expect(find.byKey(const Key('detail')), findsOneWidget);
+      expect(find.byKey(const Key('detail-exports')), findsNothing);
+    },
+  );
 }

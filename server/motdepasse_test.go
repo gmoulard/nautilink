@@ -11,7 +11,7 @@ func TestMotDePasseOublie(t *testing.T) {
 	e := nouvelEssai(t)
 	mobile := e.compte("oubli@exemple.org", "Oubli")
 	n := e.navigateur()
-	n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "oubli@exemple.org", "motdepasse": "motdepasse"})
+	n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "oubli@exemple.org", "motdepasse": "essai-nautilink"})
 	if rec := n.envoyer("GET", "/nautilink/compte", nil); rec.Code != 200 {
 		t.Fatalf("session Web : %d", rec.Code)
 	}
@@ -54,7 +54,7 @@ func TestMotDePasseOublie(t *testing.T) {
 		t.Fatalf("session Web encore ouverte : %d", rec.Code)
 	}
 	// Ancien mot de passe refusé, nouveau accepté.
-	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "oubli@exemple.org", "motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "oubli@exemple.org", "motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("ancien mot de passe : %d", code)
 	}
 	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "oubli@exemple.org", "motDePasse": "nouveaumdp"}); code != 200 {

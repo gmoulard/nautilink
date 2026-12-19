@@ -34,8 +34,7 @@ func TestTexteMeteoDebut(t *testing.T) {
 
 // TestEmailMeteoDebut : RG-NOT-07 : navigation démarrée sur un iPhone :
 // e-mail de la météo du départ aux amis de l'e-mail de début et copie au
-// navigateur, une seule fois ; démarrée sur Android : pas d'e-mail (SMS,
-// RG-SMS-10).
+// navigateur, une seule fois ; démarrée sur Android : e-mail aussi (D-411).
 func TestEmailMeteoDebut(t *testing.T) {
 	e := nouvelEssai(t)
 	f := &fauxMeteoFrance{}
@@ -59,7 +58,7 @@ func TestEmailMeteoDebut(t *testing.T) {
 		return id
 	}
 	idIOS := demarrer("ios@exemple.org", "Alizé", "ios")
-	demarrer("android@exemple.org", "Mistral", "android")
+	idAndroid := demarrer("android@exemple.org", "Mistral", "android")
 	avant := e.courrier.nombre()
 	if err := e.a.relevesMeteo(t.Context()); err != nil {
 		t.Fatal(err)
@@ -83,8 +82,12 @@ func TestEmailMeteoDebut(t *testing.T) {
 	if c := meteo("ios@exemple.org"); len(c) != 1 || !strings.Contains(c[0], "ami-ios@exemple.org") {
 		t.Errorf("copie au navigateur : %q", c)
 	}
-	if l := meteo("ami-android@exemple.org"); len(l) != 0 {
-		t.Errorf("navigation Android : e-mail météo envoyé : %q", l)
+	if l := meteo("ami-android@exemple.org"); len(l) != 1 || !strings.Contains(l[0], "NautiLink Mistral — météo au départ à ") ||
+		!strings.Contains(l[0], e.lienPublicDe(idAndroid)) {
+		t.Errorf("navigation Android : e-mail météo : %q", l)
+	}
+	if c := meteo("android@exemple.org"); len(c) != 1 {
+		t.Errorf("navigation Android : copie au navigateur : %q", c)
 	}
 	// Second passage : la météo est déjà gardée, pas de nouvel e-mail.
 	e.a.meteo.dernierPassage = time.Time{}

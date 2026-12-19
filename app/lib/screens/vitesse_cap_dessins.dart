@@ -25,6 +25,7 @@ class CouleursVitesseCap {
     required this.bordBarreGps,
     required this.barreVitesse,
     required this.fondBarre,
+    required this.vent,
   });
 
   /// Couleurs du mode jour ; grille, heures et nœuds du graphe de la couleur
@@ -48,6 +49,7 @@ class CouleursVitesseCap {
         ? const Color(0xFF7EDDE4)
         : const Color(0xFF0B7F86),
     fondBarre: Colors.transparent,
+    vent: const Color(0xFF1A73E8),
   );
 
   /// Couleurs du mode nuit, avec le rouge [rouge].
@@ -67,6 +69,7 @@ class CouleursVitesseCap {
     bordBarreGps: rouge,
     barreVitesse: rouge,
     fondBarre: Colors.black,
+    vent: rouge,
   );
 
   final Color bord;
@@ -86,6 +89,9 @@ class CouleursVitesseCap {
   final Color bordBarreGps;
   final Color barreVitesse;
   final Color fondBarre;
+
+  /// Flèche du vent prévu, sur la boussole et dans sa légende (D-420).
+  final Color vent;
 }
 
 /// Rayon du disque central, en part du rayon de la boussole.
@@ -106,7 +112,8 @@ class Boussole extends StatelessWidget {
     this.ventDegres,
   });
 
-  /// Direction d'où vient le vent (degrés vrais) : flèche dans la rose.
+  /// Direction d'où vient le vent prévu (degrés vrais) : flèche bleue
+  /// tournée vers ce degré des graduations (D-420) ; vide : pas de flèche.
   final double? ventDegres;
 
   /// Cadran et disque un peu transparents, pour voir au travers la courbe
@@ -130,7 +137,12 @@ class Boussole extends StatelessWidget {
             children: [
               CustomPaint(
                 size: Size.square(cote),
-                painter: _PeintreBoussole(routes, couleurs, transparente, ventDegres),
+                painter: _PeintreBoussole(
+                  routes,
+                  couleurs,
+                  transparente,
+                  ventDegres,
+                ),
               ),
               SizedBox(
                 width: cote * _rayonDisque * 1.7,
@@ -244,30 +256,30 @@ class _PeintreBoussole extends CustomPainter {
 
     final vent = ventDegres;
     if (vent != null) {
-      // Flèche du vent dans la rose : de l'endroit d'où il vient (bord)
-      // vers le centre, avec la pointe tournée vers le disque.
+      // Flèche du vent prévu (D-420), grosse (trait de 10, pointe de 36 de
+      // large) : du disque vers les graduations, la pointe sur le degré
+      // d'où vient le vent.
       final a = vent * pi / 180;
       final dir = Offset(sin(a), -cos(a));
       final cote = Offset(cos(a), sin(a));
-      final queue = centre + dir * 130 * k;
-      final pointe = centre + dir * 100 * k;
+      final queue = centre + dir * 100 * k;
       final epaule = centre + dir * 112 * k;
-      const bleu = Color(0xFF1A73E8);
+      final pointe = centre + dir * 140 * k;
       canvas.drawLine(
         queue,
-        epaule,
+        epaule + dir * 2 * k,
         Paint()
-          ..color = bleu
-          ..strokeWidth = 5 * k
+          ..color = c.vent
+          ..strokeWidth = 10 * k
           ..strokeCap = StrokeCap.round,
       );
       canvas.drawPath(
         Path()
           ..moveTo(pointe.dx, pointe.dy)
-          ..lineTo((epaule + cote * 9 * k).dx, (epaule + cote * 9 * k).dy)
-          ..lineTo((epaule - cote * 9 * k).dx, (epaule - cote * 9 * k).dy)
+          ..lineTo((epaule + cote * 18 * k).dx, (epaule + cote * 18 * k).dy)
+          ..lineTo((epaule - cote * 18 * k).dx, (epaule - cote * 18 * k).dy)
           ..close(),
-        Paint()..color = bleu,
+        Paint()..color = c.vent,
       );
     }
 
@@ -675,76 +687,47 @@ class _PeintreBarre extends CustomPainter {
   bool shouldRepaint(_PeintreBarre old) => old.gps != gps || old.c != c;
 }
 
-/// Rose de l'angle du vent réel (RG-NAV-44, D-394) : le bateau vers le haut,
-/// une flèche à l'angle d'où vient le vent, positif vers tribord (à droite).
-class RoseVent extends StatelessWidget {
-  const RoseVent({
-    super.key,
-    required this.angle,
-    required this.couleurs,
-    required this.couleurFleche,
-    this.taille = 72,
-  });
+/// Flèche de la légende « Vent prévu » sous la boussole (D-420), de la
+/// couleur de celle de la boussole, pointe à droite.
+class FlecheVentLegende extends StatelessWidget {
+  const FlecheVentLegende({super.key, required this.couleurs});
 
-  final double angle;
   final CouleursVitesseCap couleurs;
-  final Color couleurFleche;
-  final double taille;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(taille),
-    painter: _RoseVentPainter(angle, couleurs, couleurFleche),
+    size: const Size(30, 16),
+    painter: _PeintreFlecheVent(couleurs.vent),
   );
 }
 
-class _RoseVentPainter extends CustomPainter {
-  _RoseVentPainter(this.angle, this.couleurs, this.couleurFleche);
-  final double angle;
-  final CouleursVitesseCap couleurs;
-  final Color couleurFleche;
+class _PeintreFlecheVent extends CustomPainter {
+  _PeintreFlecheVent(this.couleur);
+
+  final Color couleur;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final k = size.width / 200;
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(k);
-    canvas.drawCircle(
-      Offset.zero,
-      90,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..color = couleurs.bord,
+    final milieu = size.height / 2;
+    final epaule = size.width - size.height;
+    final p = Paint()..color = couleur;
+    canvas.drawLine(
+      Offset(1, milieu),
+      Offset(epaule, milieu),
+      p
+        ..strokeWidth = 6
+        ..strokeCap = StrokeCap.round,
     );
     canvas.drawPath(
       Path()
-        ..moveTo(0, -40)
-        ..lineTo(14, 25)
-        ..lineTo(0, 15)
-        ..lineTo(-14, 25)
-        ..close(),
-      Paint()..color = couleurs.graduations.withValues(alpha: 0.6),
-    );
-    canvas.rotate(angle * pi / 180);
-    final p = Paint()
-      ..color = couleurFleche
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.butt;
-    canvas.drawLine(const Offset(0, -88), const Offset(0, -50), p);
-    canvas.drawPath(
-      Path()
-        ..moveTo(-9, -60)
-        ..lineTo(0, -45)
-        ..lineTo(9, -60)
+        ..moveTo(size.width, milieu)
+        ..lineTo(epaule, 0)
+        ..lineTo(epaule, size.height)
         ..close(),
       p..style = PaintingStyle.fill,
     );
   }
 
   @override
-  bool shouldRepaint(_RoseVentPainter o) =>
-      o.angle != angle ||
-      o.couleurs != couleurs ||
-      o.couleurFleche != couleurFleche;
+  bool shouldRepaint(_PeintreFlecheVent o) => o.couleur != couleur;
 }

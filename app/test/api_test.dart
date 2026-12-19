@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,6 +18,7 @@ http.Response json(int statut, Object? corps) => http.Response.bytes(
 
 Future<StockageSession> sessionOuverte() async {
   SharedPreferences.setMockInitialValues({});
+  FlutterSecureStorage.setMockInitialValues({});
   final s = await StockageSession.ouvrir();
   await s.enregistrer({'jetonAcces': 'A1', 'jetonRenouvellement': 'R1'});
   return s;
@@ -177,6 +179,7 @@ void main() {
 
   test('identifiant du téléphone tiré une fois et gardé (UUID v4)', () async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     final s = await StockageSession.ouvrir();
     final id = await s.appareilId();
     expect(

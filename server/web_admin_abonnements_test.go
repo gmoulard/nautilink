@@ -16,7 +16,7 @@ func TestAbonnementsAdmin(t *testing.T) {
 	jAutre := e.compte("autre@exemple.org", "Autre")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	marin, autre := e.id(jMarin), e.id(jAutre)

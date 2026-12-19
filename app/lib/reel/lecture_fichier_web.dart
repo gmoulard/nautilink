@@ -7,3 +7,5 @@ Future<String> dossierEnvois() =>
 Future<int> tailleFichier(String chemin) async => 0;
 
 Future<void> effacerFichier(String chemin) async {}
+
+Future<void> effacerFichiersMeteo() async {}

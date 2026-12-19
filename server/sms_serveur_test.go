@@ -72,7 +72,8 @@ func avecOctopush(t *testing.T, e *essai) *octopushEssai {
 
 // TestSmsDuServeur : RG-SMS-11 à RG-SMS-14, D-313 : le serveur envoie par
 // Octopush les SMS que le téléphone n'a pas déclarés, après 10 minutes
-// (début, fin) ou 2 minutes (SOS) ; rien pour une ancienne application ;
+// (début, fin) ; le SOS sans attendre à tous, déclarés compris, et en copie
+// au navigateur (D-411) ; rien pour une ancienne application hors SOS ;
 // alerte de retard par SMS ; plafond de 20 par navigation hors SOS ;
 // accusé de réception.
 func TestSmsDuServeur(t *testing.T) {
@@ -153,7 +154,11 @@ func TestSmsDuServeur(t *testing.T) {
 		t.Fatalf("second passage : %d SMS (doublon)", n)
 	}
 
-	// SOS d'un téléphone qui déclare : Léa déclarée, Paul après 2 minutes.
+	// SOS d'un téléphone qui déclare : Léa déclarée, SMS du serveur tout de
+	// suite à Léa, à Paul et en copie au navigateur (D-411).
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE utilisateurs SET telephone = '+33699999999' WHERE email = 'nav@exemple.org'"); err != nil {
+		t.Fatal(err)
+	}
 	sos := uuid(t)
 	al := alerteSos(bateau, id, t0.Add(20*time.Minute), true)
 	al["appareilId"], al["declareSms"] = tel, true
@@ -165,17 +170,14 @@ func TestSmsDuServeur(t *testing.T) {
 		{"telephone": "+33 6 11 11 11 11", "rang": 1, "statut": "accepte_pour_envoi", "essais": 1}}); code != 204 {
 		t.Fatalf("statuts SOS : %d", code)
 	}
-	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE alertes_sos SET recue_le = $2 WHERE id = $1", sos, t0.Add(20*time.Minute)); err != nil {
-		t.Fatal(err)
+	jouer(20 * time.Minute)
+	l = o.pour("+33622222222")
+	if len(l) != 2 || len(o.pour("+33611111111")) != 1 || len(o.pour("+33699999999")) != 1 {
+		t.Fatalf("SOS : Paul %d, Léa %d, navigateur %d", len(l), len(o.pour("+33611111111")), len(o.pour("+33699999999")))
 	}
 	jouer(21 * time.Minute)
-	if n := len(o.pour("+33622222222")); n != 1 {
-		t.Fatalf("SOS avant 2 minutes : %d SMS à Paul", n)
-	}
-	jouer(23 * time.Minute)
-	l = o.pour("+33622222222")
-	if len(l) != 2 || len(o.pour("+33611111111")) != 0 {
-		t.Fatalf("SOS : Paul %d, Léa %d", len(l), len(o.pour("+33611111111")))
+	if n := len(o.pour("+33622222222")); n != 2 {
+		t.Fatalf("SOS renvoyé : %d", n)
 	}
 	for _, attendu := range []string{"SOS Alizé", "Problème : Voie d'eau.", "Appelez d'abord Navigateur", "(suite). Port d'attache"} {
 		if !strings.Contains(l[1], attendu) {
@@ -193,7 +195,7 @@ func TestSmsDuServeur(t *testing.T) {
 	if n := o.nombre() - n0; n != 2 {
 		t.Fatalf("retard : %d SMS, 2 attendus", n)
 	}
-	if l := o.pour("+33611111111"); len(l) != 1 || !strings.HasPrefix(l[0], "PAN PAN PAN NautiLink Alizé : aucune position de Navigateur depuis") {
+	if l := o.pour("+33611111111"); len(l) != 2 || !strings.HasPrefix(l[1], "PAN PAN PAN NautiLink Alizé : aucune position de Navigateur depuis") {
 		t.Fatalf("SMS de retard : %v", l)
 	}
 	// Signal revenu : fin d'alerte par SMS aux mêmes (D-343).
@@ -207,7 +209,7 @@ func TestSmsDuServeur(t *testing.T) {
 		t.Fatal(err)
 	}
 	jouer(67 * time.Minute)
-	if l := o.pour("+33611111111"); len(l) != 2 || !strings.HasPrefix(l[1], "NautiLink Alizé : FIN D'ALERTE : ") || !strings.Contains(l[1], "q=47.20000,-3.20000") {
+	if l := o.pour("+33611111111"); len(l) != 3 || !strings.HasPrefix(l[2], "NautiLink Alizé : FIN D'ALERTE : ") || !strings.Contains(l[2], "q=47.20000,-3.20000") {
 		t.Fatalf("SMS de fin d'alerte : %v", l)
 	}
 
@@ -309,7 +311,7 @@ func TestTexteSmsSos(t *testing.T) {
 	d := donneesSos{lng: "fr", navigateur: "Marc", telNav: "+33600000000", chef: "Anne",
 		bateau: bateauJSON{Nom: "Alizé", Type: "Voilier", LongueurPieds: &lp, LargeurMetres: &lm, Immatriculation: "AB123"},
 		al:     alerteSosJSON{PersonnesABord: &p, ProblemeRencontre: &pb, Position: &positionJSON{Latitude: 47.5, Longitude: -3.25, HeureAcquisition: time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)}}}
-	s := texteSmsSos(d)
+	s := texteSmsSos(d, "")
 	for _, attendu := range []string{"SOS Alizé, Voilier, longueur 30 pieds, largeur 3.2 m, AB123.", "2 personnes à bord.", "Chef de bord : Anne.",
 		"Problème : Voie d'eau.", "https://www.google.com/maps?q=47.50000,-3.25000", "Appelez d'abord Marc au +33600000000", "SOS Alizé (suite). Port d'attache : —."} {
 		if !strings.Contains(s, attendu) {
@@ -317,7 +319,7 @@ func TestTexteSmsSos(t *testing.T) {
 		}
 	}
 	d.lng = "en"
-	if s := texteSmsSos(d); !strings.Contains(s, "2 people on board.") || !strings.Contains(s, "First call Marc on") {
+	if s := texteSmsSos(d, ""); !strings.Contains(s, "2 people on board.") || !strings.Contains(s, "First call Marc on") {
 		t.Errorf("anglais : %q", s)
 	}
 }
@@ -410,7 +412,7 @@ func TestReglagesSmsAdmin(t *testing.T) {
 	e.compte("admin@exemple.org", "Admin")
 	e.confirmerEmail("admin@exemple.org")
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	if page := n.envoyer("GET", "/nautilink-admin/reglages", nil).Body.String(); !strings.Contains(page, "Aucun : aucun SMS ne part du serveur.") {

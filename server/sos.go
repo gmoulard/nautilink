@@ -399,6 +399,28 @@ type donneesSos struct {
 	debut                     *time.Time  // début de la navigation, pour le titre (RG-NOT-10) ; nul hors navigation
 	reseau                    *reseauMail // couverture du réseau mobile (RG-NOT-11) ; nul sans cartes
 	lienPublic                string      // lien public valable de la navigation (RG-PAR-15), donné à la place du lien avec connexion
+	// navLien : navigation des liens : celle de l'alerte, sinon, hors
+	// navigation, la dernière du bateau (RG-SMS-09, D-411) ; vide sans
+	// navigation.
+	navLien string
+}
+
+// lien : lien vers la navigation des liens (lienDe), vide sans navigation
+// ou sans adresse.
+func (d donneesSos) lien(adresse string) string {
+	if d.navLien == "" || adresse == "" {
+		return ""
+	}
+	return d.lienDe(adresse, d.navLien)
+}
+
+// ligneSuivre : « Suivre la navigation : <lien> » des SMS (RG-SMS-09),
+// vide sans lien.
+func ligneSuivre(l, lien string) string {
+	if lien == "" {
+		return ""
+	}
+	return enLangue(l, "Suivre la navigation : ", "Follow the voyage: ", "Seguir la navegación: ", "Segui la navigazione: ", "Törn verfolgen: ") + lien
 }
 
 // lienDe : lien de l'e-mail vers la navigation : le lien public s'il y en a
@@ -487,7 +509,20 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 			return d, nil, err
 		}
 		d.nomNavigation, d.chef, d.debut = n.nom, chefDeBord(n, d.navigateur), &n.debut
-		d.lienPublic = a.lienPublicValable(n)
+		d.lienPublic, d.navLien = a.lienPublicValable(n), n.id
+	} else {
+		// SOS hors navigation : lien de la dernière navigation du bateau
+		// (RG-SMS-09, D-411).
+		var der string
+		err := a.b.pool.QueryRow(ctx, `SELECT id::text FROM navigations WHERE bateau_id = $1 AND supprimee_le IS NULL
+			ORDER BY debut DESC LIMIT 1`, al.BateauID).Scan(&der)
+		if err == nil {
+			if n, err := a.navigation(ctx, a.b.pool, der); err == nil {
+				d.lienPublic, d.navLien = a.lienPublicValable(n), n.id
+			}
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return d, nil, err
+		}
 	}
 	if p := al.Position; p != nil && !p.ChoisieSurCarte && al.NaturePosition != "derniere_connue" { // RG-NOT-11
 		d.reseau = a.reseauPour(ctx, al.AppareilID, p.Latitude, p.Longitude, 0)
@@ -519,7 +554,7 @@ func (a *app) emailsSosSuite(ctx context.Context, adresse, id string, d donneesS
 		if deja[strings.ToLower(dest)] {
 			return
 		}
-		if err := a.envoyer(dest, nil, sujet, m.texte(), m.html()); err != nil {
+		if err := a.envoyer(dest, nil, sujet, m.texte(), m.html(), ""); err != nil {
 			if premiere == nil {
 				premiere = fmt.Errorf("%s : %w", dest, err)
 			}
@@ -643,8 +678,12 @@ func texteSos(d donneesSos, adresse string) (string, string) {
 // la page de la navigation.
 func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	al, b := d.al, d.bateau
+	depuis := enLangue(l, " depuis le bateau ", " from the boat ")
+	if d.sortie() { // RG-SOS-03 de Roadlink : type de sortie, pas de bateau
+		depuis = enLangue(l, " pendant une sortie : ", " during an outing: ", " durante una salida: ", " durante un'uscita: ", " während eines Ausflugs: ")
+	}
 	gras := []string{enLangue(l, "ALERTE SOS envoyée par ", "SOS ALERT sent by ") + d.navigateur +
-		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + "."}
+		depuis + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + "."}
 	if al.ProblemeRencontre != nil && strings.TrimSpace(*al.ProblemeRencontre) != "" {
 		gras = append(gras, enLangue(l, "Problème rencontré : ", "Problem: ")+*al.ProblemeRencontre)
 	}
@@ -664,12 +703,10 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 				"GPS unavailable. Last known position, not necessarily the current position."))
 		}
 	}
-	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
-	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
-		suite: nilSiVide(d.reseau.ligneSos(l)), desabonnement: lienDesabonnement(adresse, l)}
-	if al.NavigationID != nil && adresse != "" {
-		m.lien = d.lienDe(adresse, *al.NavigationID)
-	}
+	gras = append(gras, d.procedure(l))
+	m := messageNL{langue: l, rouge: true, gras: gras, champs: d.champs(l, al.PersonnesABord, pos, nomPos),
+		suite: nilSiVide(d.reseau.ligneSos(l)), essentiel: true} // RG-NOT-12
+	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
 
@@ -859,10 +896,9 @@ func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sans
 }
 
 // emailMeteoDebut : e-mail de la météo du départ (RG-NOT-07), pour une
-// navigation démarrée sur un iPhone (RG-IOS-02) ou sur l'Application web
-// (sans téléphone) ; mêmes destinataires que l'e-mail de début ; rien pour
-// une navigation démarrée sur Android, où la météo part par SMS
-// (RG-SMS-10).
+// navigation démarrée sur l'iPhone, sur Android ou sur l'Application web
+// (D-411 : plus de SMS météo sur Android) ; mêmes destinataires que l'e-mail
+// de début.
 func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error {
 	n, err := a.navigation(ctx, a.b.pool, id)
 	if err != nil {
@@ -870,16 +906,6 @@ func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error
 	}
 	if n.supprimee != nil {
 		return nil
-	}
-	if n.appareil != "" {
-		var plateforme string
-		err := a.b.pool.QueryRow(ctx, "SELECT plateforme FROM appareils WHERE id = $1", n.appareil).Scan(&plateforme)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return err
-		}
-		if plateforme != "ios" {
-			return nil
-		}
 	}
 	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
 	if err != nil {
@@ -1007,6 +1033,26 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+	// Position du SOS donnée par le GPS après l'alerte (D-411).
+	mux.HandleFunc("PUT "+v+"/alertes-sos/{alerteId}/position", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		var p positionJSON
+		if err := lireJSON(r, &p); err != nil {
+			return err
+		}
+		if p.ChoisieSurCarte {
+			// Position choisie sur la carte faute de GPS (TODO-5.100, RG-WEB-05, D-212).
+			origine := ""
+			_ = a.b.pool.QueryRow(r.Context(), `SELECT ap.plateforme FROM sessions se JOIN appareils ap ON ap.id = se.appareil_id
+				WHERE se.id = $1::uuid`, s.id).Scan(&origine)
+			if err := a.positionChoisieSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("alerteId"), origine, p); err != nil {
+				return err
+			}
+		} else if err := a.positionGpsSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("alerteId"), p); err != nil {
+			return err
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
 	// SMS envoyés par le serveur (RG-SMS-11 à RG-SMS-14, D-313).
 	mux.HandleFunc("PUT "+v+"/navigations/{navigationId}/sms", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 		var l []smsDeclareJSON
@@ -1046,14 +1092,16 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 
 // ------------------------------------------------------------------ position choisie sur la carte (RG-WEB-05)
 
-// positionChoisieSos : position choisie sur la carte après un SOS de
-// l'Application web parti sans position du navigateur Internet (RG-WEB-05,
+// positionChoisieSos : position choisie sur la carte après un SOS parti
+// sans position du navigateur Internet ou du GPS du téléphone (RG-WEB-05,
 // D-212, D-217, D-218) : l'alerte la reprend comme dernière position
 // connue, marquée « choisie sur la carte » ; pendant une navigation en
 // cours, elle entre aussi au journal comme position manuelle ; les amis
 // alertés reçoivent un second e-mail « Position du SOS », avec copie au
-// navigateur.
-func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id string, p positionJSON) error {
+// navigateur, la notification push et, pour un abonné, le SMS du serveur
+// (RG-SOS-23). [origine] : « web », « android » ou « ios » pour l'entrée
+// du journal (vide : téléphone inconnu, pas d'entrée au journal).
+func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id, origine string, p positionJSON) error {
 	var auteur, nature string
 	var navigation *string
 	err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id::text, nature_position, navigation_id::text FROM alertes_sos WHERE id = $1", id).
@@ -1075,13 +1123,61 @@ func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id s
 		nature_position = 'derniere_connue', position_choisie = true WHERE id = $1`, id, p.Latitude, p.Longitude, p.HeureAcquisition); err != nil {
 		return err
 	}
-	if navigation != nil {
+	if navigation != nil && origine != "" {
 		if n, err := a.navigationConduite(ctx, utilisateur, *navigation); err == nil {
-			e := evenementJSON{ID: nouvelUUID(), Type: "position_manuelle", Origine: "web", HeureAcquisition: p.HeureAcquisition.In(zoneDe(n.decalage)), Position: &p}
+			e := evenementJSON{ID: nouvelUUID(), Type: "position_manuelle", Origine: origine, HeureAcquisition: p.HeureAcquisition.In(zoneDe(n.decalage)), Position: &p}
 			if _, _, err := a.envoyerEvenement(ctx, utilisateur, n.id, e); err != nil {
 				return err
 			}
 		}
+	}
+	// Seconde alerte aussi par notification push et SMS (RG-SOS-23, D-411).
+	a.notifierPositionSos(ctx, id)
+	if err := a.smsPositionSos(ctx, id, utilisateur); err != nil {
+		log.Printf("alerte SOS %s : SMS « Position du SOS » : %v", id, err)
+	}
+	envoi := func() {
+		if err := a.emailPositionSos(context.Background(), adresse, id); err != nil {
+			log.Printf("alerte SOS %s : e-mail « Position du SOS » : %v", id, err)
+		}
+	}
+	if a.mailSynchrone {
+		envoi()
+	} else {
+		go envoi()
+	}
+	return nil
+}
+
+// positionGpsSos : PUT /v1/alertes-sos/{id}/position (D-411) : position
+// donnée par le GPS du téléphone après une alerte SOS de l'application
+// mobile partie avec la dernière position connue. L'alerte la reprend comme
+// position actuelle ; les amis alertés reçoivent le second e-mail « Position
+// du SOS » (copie au navigateur), la notification push et, pour un
+// navigateur abonné, le SMS du serveur. Une alerte qui a déjà sa position
+// actuelle ne change plus : un envoi répété ne refait rien.
+func (a *app) positionGpsSos(ctx context.Context, adresse, utilisateur, id string, p positionJSON) error {
+	var auteur string
+	err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id::text FROM alertes_sos WHERE id = $1", id).Scan(&auteur)
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && auteur != utilisateur {
+		return errIntrouvable()
+	}
+	if err != nil {
+		return err
+	}
+	p.ChoisieSurCarte = false
+	if err := p.valider(); err != nil {
+		return err
+	}
+	t, err := a.b.pool.Exec(ctx, `UPDATE alertes_sos SET latitude = $2, longitude = $3, precision_metres = $4, heure_position = $5,
+		nature_position = 'actuelle', position_choisie = false WHERE id = $1 AND nature_position <> 'actuelle'`,
+		id, p.Latitude, p.Longitude, p.PrecisionMetres, p.HeureAcquisition)
+	if err != nil || t.RowsAffected() == 0 {
+		return err
+	}
+	a.notifierPositionSos(ctx, id)
+	if err := a.smsPositionSos(ctx, id, utilisateur); err != nil {
+		log.Printf("alerte SOS %s : SMS « Position du SOS » : %v", id, err)
 	}
 	envoi := func() {
 		if err := a.emailPositionSos(context.Background(), adresse, id); err != nil {
@@ -1128,17 +1224,26 @@ func textePositionSos(d donneesSos, adresse string) (string, string) {
 // avec la position choisie sur la carte.
 func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 	al, b, p := d.al, d.bateau, d.al.Position
-	gras := []string{enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
-		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".",
-		enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS.", "Position picked on the map by "+d.navigateur+", not a GPS position.", "Posición elegida en el mapa por "+d.navigateur+", no es una posición GPS.", "Posizione scelta sulla mappa da "+d.navigateur+", non è una posizione GPS.", "Position von "+d.navigateur+" auf der Karte gewählt, keine GPS-Position."),
-		procedureSos(l, d.navigateur, d.telNav)}
-	pos := &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: true}
-	m := messageNL{langue: l, rouge: true, gras: gras,
-		champs:        champsBateau(l, b, al.PersonnesABord, d.chef, pos, enLangue(l, "Position choisie", "Picked position"), d.decalage),
-		desabonnement: lienDesabonnement(adresse, l)}
-	if al.NavigationID != nil && adresse != "" {
-		m.lien = d.lienDe(adresse, *al.NavigationID)
+	depuis := enLangue(l, " depuis le bateau ", " from the boat ")
+	if d.sortie() {
+		depuis = enLangue(l, " pendant une sortie : ", " during an outing: ", " durante una salida: ", " durante un'uscita: ", " während eines Ausflugs: ")
 	}
+	gras := []string{enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
+		depuis + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".",
+		enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS.", "Position picked on the map by "+d.navigateur+", not a GPS position.", "Posición elegida en el mapa por "+d.navigateur+", no es una posición GPS.", "Posizione scelta sulla mappa da "+d.navigateur+", non è una posizione GPS.", "Position von "+d.navigateur+" auf der Karte gewählt, keine GPS-Position."),
+		d.procedure(l)}
+	libelle := enLangue(l, "Position choisie", "Picked position")
+	if !p.ChoisieSurCarte {
+		// Position du GPS reçue après une alerte partie avec la dernière
+		// position connue (application mobile, D-411).
+		gras[1] = enLangue(l, "Position GPS du téléphone de "+d.navigateur+", reçue après l'envoi de l'alerte.", "GPS position from "+d.navigateur+"'s phone, received after the alert was sent.", "Posición GPS del teléfono de "+d.navigateur+", recibida después del envío de la alerta.", "Posizione GPS del telefono di "+d.navigateur+", ricevuta dopo l'invio dell'allarme.", "GPS-Position vom Telefon von "+d.navigateur+", nach dem Senden des Alarms empfangen.")
+		libelle = enLangue(l, "Position GPS", "GPS position", "Posición GPS", "Posizione GPS", "GPS-Position")
+	}
+	pos := &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: p.ChoisieSurCarte}
+	m := messageNL{langue: l, rouge: true, gras: gras,
+		champs:    d.champs(l, al.PersonnesABord, pos, libelle),
+		essentiel: true} // RG-NOT-12
+	m.lien = d.lien(adresse)
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
 

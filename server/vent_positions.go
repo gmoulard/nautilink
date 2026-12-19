@@ -39,6 +39,9 @@ type ventJSON struct {
 	Source          string    `json:"source"`
 	Modele          string    `json:"modele"`
 	ReleveLe        time.Time `json:"releveLe"`
+	// État de la mer à l'heure ronde (MFWAM), absent sans donnée (D-449).
+	HauteurVaguesMetres *float64 `json:"hauteurVaguesMetres,omitempty"`
+	EtatMer             string   `json:"etatMer,omitempty"`
 }
 
 // composantesVent : vent d'une heure de prévision ; rafales nil si le
@@ -91,6 +94,12 @@ func (m *meteoFrance) releverVent(ctx context.Context, lat, lon float64, t, main
 		HeurePrevision:  t, Source: sourceMeteo, Modele: mod.nom, ReleveLe: maintenant.UTC()}
 	if a.rafales != nil && b.rafales != nil {
 		r.RafalesNoeuds = arrondiA((*a.rafales+p*(*b.rafales-*a.rafales))*noeudsParMs, 1)
+	}
+	if m.vaguesURL != "" {
+		if hv, ok, err := m.hauteurVagues(ctx, lat, lon, h0, maintenant); err == nil && ok {
+			r.HauteurVaguesMetres = arrondiA(hv, 1)
+			r.EtatMer = etatMerDouglas(hv)
+		}
 	}
 	return r, nil
 }

@@ -52,8 +52,8 @@ jobs:
     # Sur Ubuntu, avant la construction sur macOS (plus chère).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -74,11 +74,11 @@ jobs:
       build: ${{ steps.v.outputs.build }}
       release: ${{ steps.v.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0   # build = nombre de commits (D-217)
       - name: Xcode 27 (SDK iOS 27, exigé par l'App Store dès avril 2027, ITMS-90725)
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
         with:
           xcode-version: '27'
       - name: Version de Xcode et du SDK
@@ -91,22 +91,34 @@ jobs:
           # Variables), publiques, pas des secrets. Vides : bouton désactivé.
           GOOGLE_SERVEUR: ${{ vars.NAUTILINK_GOOGLE_SERVEUR }}
           GOOGLE_IOS: ${{ vars.NAUTILINK_GOOGLE_IOS }}
+          # Notifications push (RG-IOS-06) : application Firebase iOS (jeton APNs),
+          # variables du dépôt, publiques (configuration du client Firebase).
+          # Vides : pas de notifications push.
+          FCM_CLE: ${{ vars.NAUTILINK_FCM_CLE_IOS }}
+          FCM_APPLICATION: ${{ vars.NAUTILINK_FCM_APPLICATION_IOS }}
+          FCM_EXPEDITEUR: ${{ vars.NAUTILINK_FCM_EXPEDITEUR }}
+          FCM_PROJET: ${{ vars.NAUTILINK_FCM_PROJET }}
         run: |
           # Version de l'application : partie avant « + » de app/pubspec.yaml.
           version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
           build=$(git rev-list --count HEAD)
           {
             echo "version=$version"; echo "build=$build"
-            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            defines="--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA --dart-define=NAUTILINK_EXECUTION=$GITHUB_RUN_ID"
             [ -n "$GOOGLE_SERVEUR" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_SERVEUR=$GOOGLE_SERVEUR"
             [ -n "$GOOGLE_IOS" ] && defines="$defines --dart-define=NAUTILINK_GOOGLE_IOS=$GOOGLE_IOS"
+            for v in CLE APPLICATION EXPEDITEUR PROJET; do
+              eval "val=\$FCM_$v"
+              [ -n "$val" ] && defines="$defines --dart-define=NAUTILINK_FCM_$v=$val"
+            done
             echo "defines=$defines"
           } >> "$GITHUB_OUTPUT"
           [ -n "$GOOGLE_SERVEUR" ] || echo "::notice title=Connexion Google::variable NAUTILINK_GOOGLE_SERVEUR absente : bouton Google désactivé"
+          [ -n "$FCM_CLE" ] && [ -n "$FCM_APPLICATION" ] && [ -n "$FCM_PROJET" ] || echo "::notice title=Notifications push::variables NAUTILINK_FCM_* absentes : pas de notifications push"
           echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
           # Release seulement si app/ a changé depuis la dernière (D-228).
           echo "release=$(bash .github/scripts/release-necessaire.sh)" >> "$GITHUB_OUTPUT"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -150,7 +162,7 @@ jobs:
           cp "../livrables/$IPA_PROD" "../livrables/$nom"
           { echo "$IPA_PROD $GITHUB_SHA $VERSION $BUILD"; echo "$nom $GITHUB_SHA $VERSION $BUILD"; } > ../livrables/COMMITS.txt
           cat ../livrables/COMMITS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ipa
           path: livrables
@@ -292,10 +304,10 @@ jobs:
       group: app-release-${{ needs.ios.outputs.version }}-${{ needs.ios.outputs.build }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           sparse-checkout: .github/scripts
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ipa
           path: livrables

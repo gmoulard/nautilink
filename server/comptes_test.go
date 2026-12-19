@@ -122,7 +122,7 @@ func TestMemeOrigine(t *testing.T) {
 
 func TestInscriptionVerificationConnexion(t *testing.T) {
 	e := nouvelEssai(t)
-	corps := map[string]string{"email": "Marin@Exemple.org", "motDePasse": "motdepasse", "nom": "Marin"}
+	corps := map[string]string{"email": "Marin@Exemple.org", "motDePasse": "essai-nautilink", "nom": "Marin"}
 	if code, r := e.appel("POST", "/comptes", "", corps); code != 422 || r["code"] != "avertissement_a_accepter" {
 		t.Fatalf("sans avertissement : %d %v", code, r)
 	}
@@ -131,7 +131,7 @@ func TestInscriptionVerificationConnexion(t *testing.T) {
 	if code, _ := e.appel("POST", "/comptes", "", corps); code != 422 {
 		t.Fatalf("mot de passe court : %d", code)
 	}
-	corps["motDePasse"] = "motdepasse"
+	corps["motDePasse"] = "essai-nautilink"
 	code, s := e.appel("POST", "/comptes", "", corps)
 	if code != 201 || s["jetonAcces"] == "" || s["jetonRenouvellement"] == "" {
 		t.Fatalf("création : %d %v", code, s)
@@ -146,7 +146,7 @@ func TestInscriptionVerificationConnexion(t *testing.T) {
 	}
 	var hache string
 	_ = e.a.b.pool.QueryRow(t.Context(), "SELECT mot_de_passe FROM utilisateurs").Scan(&hache)
-	if !strings.HasPrefix(hache, "$argon2id$") || strings.Contains(hache, "motdepasse") {
+	if !strings.HasPrefix(hache, "$argon2id$") || strings.Contains(hache, "essai-nautilink") {
 		t.Fatalf("mot de passe mal gardé : %q", hache)
 	}
 
@@ -173,10 +173,10 @@ func TestInscriptionVerificationConnexion(t *testing.T) {
 	if code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "faux"}); code != 401 || r["code"] != "non_authentifie" {
 		t.Fatalf("mauvais mot de passe : %d %v", code, r)
 	}
-	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "inconnu@exemple.org", "motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "inconnu@exemple.org", "motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("compte inconnu : %d", code)
 	}
-	code, s2 := e.appel("POST", "/sessions", "", map[string]string{"email": "MARIN@exemple.org", "motDePasse": "motdepasse"})
+	code, s2 := e.appel("POST", "/sessions", "", map[string]string{"email": "MARIN@exemple.org", "motDePasse": "essai-nautilink"})
 	if code != 200 || s2["jetonAcces"] == jeton {
 		t.Fatalf("connexion : %d %v", code, s2)
 	}
@@ -195,8 +195,8 @@ func TestConnexionParNom(t *testing.T) {
 	}
 	second := e.id(s["jetonAcces"].(string))
 	for _, c := range []struct{ nom, mdp, id string }{
-		{"hélène le gall", "motdepasse", premier},
-		{"  HELENE   LE GALL ", "motdepasse", premier},
+		{"hélène le gall", "essai-nautilink", premier},
+		{"  HELENE   LE GALL ", "essai-nautilink", premier},
 		{"Hélène Le Gall", "autresecret", second},
 	} {
 		code, r := e.appel("POST", "/sessions", "", map[string]string{"email": c.nom, "motDePasse": c.mdp})
@@ -213,11 +213,11 @@ func TestConnexionParNom(t *testing.T) {
 	if code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "Hélène Le Gall", "motDePasse": "faux"}); code != 401 || r["code"] != "non_authentifie" {
 		t.Fatalf("mauvais mot de passe : %d %v", code, r)
 	}
-	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "Inconnu", "motDePasse": "motdepasse"}); code != 401 {
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "Inconnu", "motDePasse": "essai-nautilink"}); code != 401 {
 		t.Fatalf("nom inconnu : %d", code)
 	}
 	n := e.navigateur()
-	if rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "helene le gall", "motdepasse": "motdepasse"}); rec.Code != 303 {
+	if rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "helene le gall", "motdepasse": "essai-nautilink"}); rec.Code != 303 {
 		t.Fatalf("connexion web par le nom : %d", rec.Code)
 	}
 }
@@ -231,7 +231,7 @@ func TestEssaisRepetes(t *testing.T) {
 	if code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "faux"}); code != 401 {
 		t.Fatalf("3e essai faux : %d %v", code, r)
 	}
-	code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "motdepasse"})
+	code, r := e.appel("POST", "/sessions", "", map[string]string{"email": "marin@exemple.org", "motDePasse": "essai-nautilink"})
 	if code != 429 || r["code"] != "trop_d_essais" || r["message"] != "Trop d'essais. Réessayez dans 1 minute." {
 		t.Fatalf("après 3 essais faux (RG-CPT-17) : %d %v", code, r)
 	}
@@ -239,7 +239,7 @@ func TestEssaisRepetes(t *testing.T) {
 
 func TestSessions(t *testing.T) {
 	e := nouvelEssai(t)
-	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": "a@exemple.org", "motDePasse": "motdepasse",
+	code, s := e.appel("POST", "/comptes", "", map[string]string{"email": "a@exemple.org", "motDePasse": "essai-nautilink",
 		"nom": "A", "avertissementVersion": versionAvertissement})
 	if code != 201 {
 		t.Fatal(code)
@@ -276,7 +276,7 @@ func TestSessions(t *testing.T) {
 		t.Fatalf("renouvellement d'une session expirée : %d", code)
 	}
 	// Déconnexion.
-	_, s3 := e.appel("POST", "/sessions", "", map[string]string{"email": "a@exemple.org", "motDePasse": "motdepasse"})
+	_, s3 := e.appel("POST", "/sessions", "", map[string]string{"email": "a@exemple.org", "motDePasse": "essai-nautilink"})
 	acces = s3["jetonAcces"].(string)
 	if code, _ := e.appel("DELETE", "/sessions/courante", acces, nil); code != 204 {
 		t.Fatalf("déconnexion : %d", code)
@@ -319,12 +319,12 @@ func TestPagesWebComptes(t *testing.T) {
 		t.Fatalf("page protégée : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 	rec := n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse"})
+		"motdepasse": "essai-nautilink"})
 	if rec.Code != 422 || !strings.Contains(rec.Body.String(), "avertissement") {
 		t.Fatalf("inscription sans avertissement : %d", rec.Code)
 	}
 	rec = n.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	if rec.Code != 303 || n.cookies[nomCookie] == nil || !n.cookies[nomCookie].HttpOnly || !n.cookies[nomCookie].Secure {
 		t.Fatalf("inscription : %d %v", rec.Code, n.cookies)
 	}
@@ -353,12 +353,12 @@ func TestPagesWebComptes(t *testing.T) {
 	if rec := n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "faux"}); rec.Code != 401 {
 		t.Fatalf("connexion refusée : %d", rec.Code)
 	}
-	rec = n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "motdepasse",
+	rec = n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "essai-nautilink",
 		"retour": "/nautilink/compte"})
 	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/compte" {
 		t.Fatalf("connexion : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
-	rec = n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "motdepasse",
+	rec = n.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "paul@exemple.org", "motdepasse": "essai-nautilink",
 		"retour": "//pirate.example/"})
 	if rec.Header().Get("Location") != "/nautilink/" {
 		t.Fatalf("retour vers un autre site : %q", rec.Header().Get("Location"))
@@ -447,6 +447,7 @@ func TestConnexionGoogle(t *testing.T) {
 	// Adresse d'un compte NautiLink existant (RG-CPT-11) : refusée si le
 	// fournisseur ne la garantit pas vérifiée, rattachée sinon.
 	jetonPris := e.compte("pris@exemple.org", "Pris")
+	idPris := e.id(jetonPris)
 	rev["sub"], rev["email"], rev["email_verified"] = "g-456", "pris@exemple.org", false
 	corps["jetonIdentite"] = f.jeton(rev)
 	delete(corps, "avertissementVersion")
@@ -456,14 +457,42 @@ func TestConnexionGoogle(t *testing.T) {
 	rev["email_verified"] = "true" // forme d'Apple
 	corps["jetonIdentite"] = f.jeton(rev)
 	code, s = e.appel("POST", "/sessions", "", corps)
-	if code != 200 || e.id(s["jetonAcces"].(string)) != e.id(jetonPris) {
+	if code != 200 || e.id(s["jetonAcces"].(string)) != idPris {
 		t.Fatalf("rattachement au compte existant : %d %v", code, s)
 	}
-	if _, p := e.appel("GET", "/compte", jetonPris, nil); p["emailVerifie"] != true {
+	// Adresse pas encore confirmée (D-425) : mot de passe effacé, sessions fermées.
+	if code, _ := e.appel("GET", "/compte", jetonPris, nil); code != 401 {
+		t.Fatalf("session d'avant le rattachement gardée : %d", code)
+	}
+	if mdp := e.texte("SELECT mot_de_passe FROM utilisateurs WHERE email = 'pris@exemple.org'"); mdp != "" {
+		t.Fatal("mot de passe gardé au rattachement")
+	}
+	if _, p := e.appel("GET", "/compte", s["jetonAcces"].(string), nil); p["emailVerifie"] != true {
 		t.Fatalf("adresse garantie par le fournisseur non tenue pour confirmée : %v", p)
 	}
+	// Adresse confirmée : mot de passe et sessions gardés.
+	jetonConf := e.compte("conf@exemple.org", "Conf")
+	e.confirmerEmail("conf@exemple.org")
+	rev["sub"], rev["email"] = "g-457", "conf@exemple.org"
+	corps["jetonIdentite"] = f.jeton(rev)
+	if code, _ := e.appel("POST", "/sessions", "", corps); code != 200 {
+		t.Fatalf("rattachement au compte confirmé : %d", code)
+	}
+	if code, _ := e.appel("GET", "/compte", jetonConf, nil); code != 200 {
+		t.Fatalf("session d'un compte confirmé fermée : %d", code)
+	}
+	// Compte par défaut (D-425) : jamais rattaché par son adresse.
+	accesDefaut, _, _ := e.compteParDefaut()
+	e.sql("UPDATE utilisateurs SET email = 'defaut@exemple.org' WHERE id = $1", e.id(accesDefaut))
+	rev["sub"], rev["email"] = "g-458", "defaut@exemple.org"
+	corps["jetonIdentite"] = f.jeton(rev)
+	if code, _ := e.appel("POST", "/sessions", "", corps); code != 409 {
+		t.Fatalf("identité rattachée à un compte par défaut : %d", code)
+	}
+	rev["sub"], rev["email"] = "g-456", "pris@exemple.org"
+	corps["jetonIdentite"] = f.jeton(rev)
 	// Seconde connexion : par l'identité rattachée.
-	if code, s2 := e.appel("POST", "/sessions", "", corps); code != 200 || e.id(s2["jetonAcces"].(string)) != e.id(jetonPris) {
+	if code, s2 := e.appel("POST", "/sessions", "", corps); code != 200 || e.id(s2["jetonAcces"].(string)) != idPris {
 		t.Fatalf("seconde connexion après rattachement : %d", code)
 	}
 }

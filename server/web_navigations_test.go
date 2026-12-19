@@ -49,7 +49,7 @@ func TestCadrer(t *testing.T) {
 		t.Fatalf("dalles : %d et %d", len(c.Dalles), len(plus.Dalles))
 	}
 	for _, d := range c.Dalles {
-		if !strings.HasPrefix(d.Fond, "https://tile.openstreetmap.org/") || !strings.HasPrefix(d.Balise, "https://tiles.openseamap.org/seamark/") {
+		if !strings.Contains(d.Fond, "/dalles/osm/") || !strings.Contains(d.Balise, "/dalles/seamark/") {
 			t.Fatalf("dalle : %+v", d)
 		}
 		if d.X > 800 || d.X+256 < 0 || d.Y > 500 || d.Y+256 < 0 {
@@ -184,7 +184,7 @@ func TestRenduTableau(t *testing.T) {
 		"20-nov-26 09:00-11:05 UTC 5 milles", "20-nov-26 09:00-en cours UTC", "En cours",
 		"2 h 05", "9,3 km (5,0 milles)", "2026-11-20 09:00 UTC", `class="bulle"`, "<polyline",
 		`href="/nautilink/navigations/11111111-0000-4000-8000-000000000001"`, "?curseur=50\"",
-		"https://tile.openstreetmap.org/", "https://tiles.openseamap.org/seamark/", "Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap"} {
+		"/dalles/osm/", "/dalles/seamark/", "Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent du log de nav", attendu)
 		}
@@ -216,7 +216,7 @@ func TestTableauDeBordWeb(t *testing.T) {
 	e.suivre(nav, lea, "lea@exemple.org", "navigateur", "")
 
 	web := e.navigateur()
-	rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "motdepasse"})
+	rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "essai-nautilink"})
 	if rec.Code != 303 || rec.Header().Get("Location") != "/nautilink/" {
 		t.Fatalf("connexion : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
@@ -235,5 +235,32 @@ func TestTableauDeBordWeb(t *testing.T) {
 	p := navWeb.envoyer("GET", "/nautilink/", nil).Body.String()
 	if !strings.Contains(p, "/navigations/"+terminee) || !strings.Contains(p, "Votre navigation") || !strings.Contains(p, "<polyline") {
 		t.Fatalf("tableau de bord du navigateur : %s", p)
+	}
+}
+
+// TestRenduReprendre : « Reprendre la dernière navigation » sur l'accueil
+// quand une navigation du compte est en cours, vers sa page (RG-NAV-12,
+// D-414, TODO-6.91) ; rien sinon.
+func TestRenduReprendre(t *testing.T) {
+	if page := rendu(t, "tableau.html", &donneesPage{Base: "/nautilink", Connecte: true, D: donneesTableau{}}); strings.Contains(page, "Reprendre") {
+		t.Error("bouton sans navigation en cours")
+	}
+	page := rendu(t, "tableau.html", &donneesPage{Base: "/nautilink", Connecte: true, D: donneesTableau{Reprendre: "n1"}})
+	if !strings.Contains(page, `<a class="bouton" href="/nautilink/navigations/n1">Reprendre la dernière navigation</a>`) {
+		t.Errorf("bouton « Reprendre » : %s", page)
+	}
+}
+
+// TestMillesChrono : distance du chronomètre sans décimale nulle (D-441).
+func TestMillesChrono(t *testing.T) {
+	for _, c := range []struct {
+		l       string
+		m       float64
+		attendu string
+	}{{"fr", 0, "0 mille"}, {"fr", 1852, "1 mille"}, {"fr", 1.5 * 1852, "1,5 mille"}, {"fr", 2 * 1852, "2 milles"},
+		{"fr", 12.34 * 1852, "12,3 milles"}, {"en", 0, "0 nautical miles"}, {"en", 1852, "1 nautical mile"}, {"de", 1852, "1 Seemeile"}} {
+		if x := millesChronoDans(c.l, c.m); x != c.attendu {
+			t.Errorf("%s %v : %q au lieu de %q", c.l, c.m, x, c.attendu)
+		}
 	}
 }

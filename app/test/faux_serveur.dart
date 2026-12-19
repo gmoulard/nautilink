@@ -10,7 +10,6 @@ import 'package:nautilink/reel/achats.dart';
 import 'package:nautilink/reel/api.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/depot_reel.dart';
-import 'package:nautilink/reel/stockage_meteo.dart';
 import 'package:nautilink/reel/file_attente.dart';
 import 'package:nautilink/reel/medias.dart';
 import 'package:nautilink/reel/sms.dart';
@@ -31,6 +30,9 @@ http.Response erreur(int statut, String code, String message) =>
 class FauxServeurNautiLink {
   /// Vrai : `GET /v1/contacts` ne rend aucun ami (D-359).
   bool sansAmi = false;
+
+  /// Dernier dépôt créé par [depot].
+  DepotReel? dernierDepot;
 
   /// Types de SMS réglés dans le compte (RG-SMS-02).
   Map<String, bool> smsParType = {'debut': true};
@@ -84,6 +86,7 @@ class FauxServeurNautiLink {
 
   /// « Lien public pour mes nouvelles navigations » (RG-PAR-15).
   bool lienPublic = true;
+  bool desabonne = false;
 
   /// « Contribuer à la carte des trous de réseau » (RG-PRM-11, D-382).
   bool contribuerTrousReseau = true;
@@ -131,6 +134,12 @@ class FauxServeurNautiLink {
 
   /// Navigation « Alizé — Houat » en cours sur le serveur.
   bool navigationEnCours = true;
+
+  /// « Position du SOS » reçues (`PUT /v1/alertes-sos/{id}/position`).
+  final positionsSos = <String, Map>{};
+
+  /// Téléphones qui ont rejoint la navigation n1 (RG-NAV-39).
+  List<String> telephonesRejointsN1 = [];
   bool quotaEpuise = false;
 
   /// Clôture automatique annoncée par `GET /v1/quota` (RG-ECO-05).
@@ -160,9 +169,8 @@ class FauxServeurNautiLink {
   List<Map<String, Object?>> pointsPolaire = [];
   DateTime? finPointsPolaire;
 
-  /// Fichiers météo reçus (RG-NAV-61) : description et contenu, par
-  /// identifiant ; noms reçus avec `?nom=`.
-  final fichiersMeteo = <String, (Map<String, Object?>, List<int>)>{};
+  /// Allures du bateau de GET …/polaire/points (RG-NAV-71).
+  Map<String, Object?>? alluresPolaire;
 
   /// Navigations démarrées depuis le téléphone (identifiant → résumé).
   final demarrees = <String, Map<String, Object?>>{};
@@ -328,6 +336,11 @@ class FauxServeurNautiLink {
         final c = e['contenu'];
         if (c is Map) {
           journaux[e['navigationId']]?.add({...c, 'id': id});
+          // Ajout à la navigation terminée n0 (RG-JRN-05), par la file.
+          if (e['navigationId'] == 'n0') {
+            ajoutsN0.add(c);
+            journalN0.add({...c, 'id': id});
+          }
         }
       case 'fin':
         final n = demarrees[id];
@@ -435,48 +448,13 @@ class FauxServeurNautiLink {
       }
       return reponse(204);
     }
-    // Fichiers météo du bateau (RG-NAV-61, D-383).
-    final meteo = RegExp(r'^/v1/bateaux/([^/]+)/fichiers-meteo(?:/([^/]+))?$')
-        .firstMatch(chemin);
-    if (meteo != null) {
-      final id = meteo.group(2);
-      switch ((r.method, id)) {
-        case ('GET', null):
-          return reponse(200, [for (final f in fichiersMeteo.values) f.$1]);
-        case ('GET', final String id):
-          final f = fichiersMeteo[id];
-          return f == null
-              ? erreur(404, 'introuvable', 'Introuvable.')
-              : http.Response.bytes(f.$2, 200);
-        case ('PUT', final String id):
-          fichiersMeteo[id] ??= (
-            {
-              'id': id,
-              'nom': r.url.queryParameters['nom'],
-              'taille': r.bodyBytes.length,
-              'debut': '2026-12-17T06:00:00Z',
-              'fin': '2026-12-17T09:00:00Z',
-              'latMin': 47.6,
-              'latMax': 47.8,
-              'lonMin': -3.5,
-              'lonMax': -3.3,
-              'importeLe': '2026-12-17T10:00:00Z',
-            },
-            r.bodyBytes,
-          );
-          return reponse(200, fichiersMeteo[id]!.$1);
-        case ('DELETE', final String id):
-          return fichiersMeteo.remove(id) == null
-              ? erreur(404, 'introuvable', 'Introuvable.')
-              : reponse(204);
-      }
-    }
     if (r.method == 'GET' &&
         RegExp(r'^/v1/navigations/[^/]+/polaire/points$').hasMatch(chemin)) {
       return reponse(200, {
         'debut': pointsPolaire.firstOrNull?['heure'] ?? '2026-12-17T09:00:00Z',
         'fin': finPointsPolaire?.toUtc().toIso8601String(),
         'enCours': finPointsPolaire == null,
+        'allures': alluresPolaire,
         'points': pointsPolaire,
       });
     }
@@ -519,7 +497,8 @@ class FauxServeurNautiLink {
     if (r.method == 'GET' &&
         RegExp(
           r'^/v1/(bateaux/[^/]+/(log\.\w+|polaire\.pol)|'
-          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol))$',
+          r'navigations/[^/]+/(export\.\w+|pdf|trace\.gpx|polaire\.pol)|'
+          r'compte/(export\.json|traces\.gpx))$',
         ).hasMatch(chemin)) {
       return http.Response.bytes(
         utf8.encode('fichier $chemin'),
@@ -532,6 +511,16 @@ class FauxServeurNautiLink {
     }
     if (chemin.startsWith('/v1/appareils/')) {
       return reponse(200, {...c as Map, 'id': chemin.split('/').last});
+    }
+    if (r.method == 'PUT' &&
+        chemin.startsWith('/v1/alertes-sos/') &&
+        chemin.endsWith('/position')) {
+      final id = chemin.split('/')[3];
+      if (!alertesRecues.containsKey(id)) {
+        return erreur(404, 'introuvable', 'Alerte inconnue.');
+      }
+      positionsSos.putIfAbsent(id, () => c as Map);
+      return reponse(204);
     }
     if (r.method == 'PUT' && chemin.startsWith('/v1/alertes-sos/')) {
       final id = chemin.split('/')[3];
@@ -607,6 +596,36 @@ class FauxServeurNautiLink {
         chemin.startsWith('/v1/navigations/n0/evenements/')) {
       journalN0.removeWhere((e) => e['id'] == chemin.split('/').last);
       return reponse(204);
+    }
+    // SMS envoyés par le serveur (RG-SMS-14).
+    if (r.method == 'GET' && chemin == '/v1/navigations/n0/sms-serveur') {
+      return reponse(200, [
+        {
+          'id': 's-1',
+          'type': 'debut',
+          'telephone': '+33612345678',
+          'nom': 'Claire',
+          'statut': 'envoye',
+          'livraison': 'DELIVERED',
+          'creeLe': '2026-11-20T09:10:00+01:00',
+        },
+      ]);
+    }
+    // Corbeille (RG-NAV-20, RG-NAV-30).
+    if (r.method == 'GET' && chemin == '/v1/corbeille') {
+      return reponse(200, [
+        if (n0Supprimee)
+          {
+            ...n0,
+            'etat': 'corbeille',
+            'debut': '2026-11-20T09:00:00+01:00',
+            'supprimeeDefinitivementLe': '2026-12-20T09:00:00+01:00',
+          },
+      ]);
+    }
+    if (r.method == 'POST' && chemin == '/v1/navigations/n0/restauration') {
+      n0Supprimee = false;
+      return reponse(200, n0);
     }
     if (chemin == '/v1/navigations/n0') {
       switch (r.method) {
@@ -750,6 +769,7 @@ class FauxServeurNautiLink {
           'debut': '2026-11-25T09:00:00+01:00',
           'frequenceMinutes': 60,
           'personnesABord': 3,
+          'telephonesRejoints': telephonesRejointsN1,
         });
       }
     }
@@ -837,6 +857,7 @@ class FauxServeurNautiLink {
           'telephone': ?telephoneNavigateur,
           'langue': 'fr',
           'lienPublic': lienPublic,
+          'desabonne': desabonne,
           'contribuerTrousReseau': contribuerTrousReseau,
           'recevoirSms': recevoirSms,
           'emailsDebut': emailsDebut,
@@ -1002,12 +1023,9 @@ class FauxServeurNautiLink {
       case ('POST', '/v1/compte/suppression'):
         final m = c as Map;
         suppressions.add(m);
+        // D-412 : sans mot de passe, simple confirmation.
         final ok =
-            parDefaut ||
-            (avecMotDePasse
-                ? m['motDePasse'] == motDePasse
-                : m['fournisseur'] != null &&
-                      m['jetonIdentite'] == 'jeton-$motDePasse');
+            parDefaut || !avecMotDePasse || m['motDePasse'] == motDePasse;
         if (!ok) {
           return erreur(
             403,
@@ -1038,15 +1056,15 @@ class FauxServeurNautiLink {
     Stream<bool>? reseau,
     AchatsAbonnement? achats,
     Future<(Uint8List, String)?> Function()? choisirImage,
-    Future<(String, Uint8List)?> Function()? choisirFichierMeteo,
     TelephoneAndroid? telephone,
+    Duration? pasRelectureVent,
   }) {
     final api = ClientApi(
       base: 'https://essai.example/nautilink/api',
       session: session,
       client: client,
     );
-    return DepotReel(
+    return dernierDepot = DepotReel(
       api: api,
       session: session,
       base: base,
@@ -1056,13 +1074,12 @@ class FauxServeurNautiLink {
       positions: positions,
       horloge: horloge,
       pasVerification: null,
+      pasRelectureVent: pasRelectureVent,
       medias: medias,
       canalSms: sms,
       reseau: reseau,
       achats: achats,
       choisirImage: choisirImage ?? () async => null,
-      choisirFichierMeteo: choisirFichierMeteo ?? () async => null,
-      stockageMeteo: StockageMeteoMemoire(),
       file: FileAttente(
         base: base,
         api: api,
@@ -1094,6 +1111,12 @@ class FauxGps implements SourcePosition {
 
   @override
   PositionGps? get derniereConnue => position;
+
+  /// Cause rendue quand [position] est vide.
+  CauseSansPosition cause = CauseSansPosition.refusee;
+
+  @override
+  CauseSansPosition? get causeSansPosition => position == null ? cause : null;
 
   @override
   Stream<PositionGps> suivre(Duration frequence) {

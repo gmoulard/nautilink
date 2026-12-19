@@ -118,6 +118,20 @@ func TestSitesMeteo(t *testing.T) {
 		t.Fatalf("ajout : %d %v %v", code, x, demandes)
 	}
 	vent := x["id"].(string)
+	// D-439 : à relire par un administrateur, listé pour son auteur seul,
+	// choisi par lui seul avant l'acceptation.
+	if code, _ := e.appelBrut("PUT", "/sites-meteo/"+vent+"/choix", lea, nil); code != 404 || x["aRelire"] != true {
+		t.Fatalf("site à relire choisi par un autre : %d %v", code, x)
+	}
+	if _, l := e.liste("GET", "/sites-meteo", lea, nil); len(l) != 2 {
+		t.Fatalf("site à relire listé pour un autre : %v", l)
+	}
+	if _, l := e.liste("GET", "/sites-meteo", paul, nil); len(l) != 3 {
+		t.Fatalf("site à relire absent pour son auteur : %v", l)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sites_meteo SET a_relire = false WHERE id = $1", vent); err != nil {
+		t.Fatal(err)
+	}
 	for adresse, message := range map[string]string{
 		"https://absent.fr":                         "code 404",
 		"https://muet.fr":                           "ne répond pas",
@@ -189,11 +203,26 @@ func TestSitesMeteo(t *testing.T) {
 	if rec := n.envoyer("GET", "/nautilink-admin/sites-meteo", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("administration sans session : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "lea@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion : %d", rec.Code)
 	}
 	if p := n.envoyer("GET", "/nautilink-admin/sites-meteo", nil).Body.String(); !strings.Contains(p, "Sites proposés") || !strings.Contains(p, "PredictWind</a> : pas encore essayé") || !strings.Contains(p, "<h2>Vent</h2>") {
 		t.Fatal("page « Sites météo » : sites ou sites proposés absents")
+	}
+	// D-435 : un site à relire, montré avec son auteur, puis accepté.
+	if _, err := e.a.b.pool.Exec(t.Context(), "INSERT INTO sites_meteo (nom, adresse, a_relire, createur_id) VALUES ('Brise', 'https://brise.fr/', true, $1)", e.id(lea)); err != nil {
+		t.Fatal(err)
+	}
+	brise := e.texte("SELECT id::text FROM sites_meteo WHERE nom = 'Brise'")
+	if p := n.envoyer("GET", "/nautilink-admin/sites-meteo", nil).Body.String(); !strings.Contains(p, "<h2>Brise — à relire</h2>") || !strings.Contains(p, "Ajouté par Léa") {
+		t.Fatal("site à relire absent de l'administration")
+	}
+	if rec := n.envoyer("POST", "/nautilink-admin/sites-meteo/"+brise+"/acceptation", map[string]string{}); rec.Code != http.StatusSeeOther ||
+		e.compter("SELECT count(*) FROM sites_meteo WHERE a_relire") != 0 {
+		t.Fatalf("acceptation : %d", rec.Code)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "DELETE FROM sites_meteo WHERE id = $1", brise); err != nil {
+		t.Fatal(err)
 	}
 	avant := len(demandes)
 	if rec := n.envoyer("POST", "/nautilink-admin/sites-meteo/"+mf, map[string]string{"nom": "MF", "adresse": "https://meteofrance.com/recherche/{commune}"}); rec.Code != http.StatusSeeOther || len(demandes) != avant {
@@ -253,6 +282,7 @@ func TestPageMeteoWeb(t *testing.T) {
 	}
 	ouvre("https://meteofrance.com/meteo-marine") // ajouté, pas choisi
 	vent := e.texte("SELECT id::text FROM sites_meteo WHERE nom = 'Vent'")
+	// D-439 : son auteur le choisit avant l'acceptation.
 	if rec := n.envoyer("POST", parametres+"/meteo", map[string]string{"site": vent}); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != parametres+"?ok=meteo#meteo" {
 		t.Fatalf("choix : %d", rec.Code)
 	}

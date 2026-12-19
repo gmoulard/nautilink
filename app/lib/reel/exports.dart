@@ -24,7 +24,13 @@ const typesExport = {
   'gpx': 'application/gpx+xml',
   'yaml': 'application/yaml',
   'pol': 'text/plain',
+  'json': 'application/json',
 };
+
+/// « Mes données » de « Mon compte » (RG-DON-02) : mêmes fichiers que
+/// l'Application web.
+const cheminExportDonnees = '/v1/compte/export.json';
+const cheminExportTraces = '/v1/compte/traces.gpx';
 
 /// Chemin de l'API du log de nav du bateau [bateauId] au [format].
 String cheminExportLog(String bateauId, String format) => format == 'pol'

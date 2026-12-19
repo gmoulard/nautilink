@@ -76,7 +76,7 @@ func TestActiviteDesComptes(t *testing.T) {
 	if rec := n.envoyer("GET", "/nautilink-admin/utilisateurs/"+id+"/activite", nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("détail sans session : %d", rec.Code)
 	}
-	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+	if rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "essai-nautilink"}); rec.Code != http.StatusSeeOther {
 		t.Fatalf("connexion admin : %d", rec.Code)
 	}
 	rec := n.envoyer("GET", "/nautilink-admin/utilisateurs", nil)

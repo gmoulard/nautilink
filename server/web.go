@@ -14,6 +14,9 @@ import (
 
 // fonctionsPages : petites aides des gabarits.
 var fonctionsPages = template.FuncMap{
+	// langues : drapeaux des langues (RG-PRM-03, D-413), dans l'ordre de
+	// l'application mobile, nom de chaque langue écrit dans cette langue.
+	"langues": func() []drapeauLangue { return drapeauxLangues },
 	// geste : page de premier geste utile, où un compte par défaut peut
 	// être créé (RG-CPT-18).
 	"geste": func(retour string) bool { return gesteUtile(retour) },
@@ -101,6 +104,7 @@ type donneesPage struct {
 	DemanderAvertissement  bool
 	ConnexionGoogle        bool              // « Continuer avec Google » sur les écrans d'accès (TODO-6.22)
 	ConnexionApple         bool              // « Continuer avec Apple »
+	CleWebPush             string            // clé publique VAPID : notifications du navigateur Internet proposées (TODO-6.81)
 	Annonces               []annonceJSON     // bandeau du tableau de bord (RG-ADM-06)
 	Rubrique               string            // entrée du menu de la page ouverte, en bleu foncé (D-178)
 	F                      map[string]string // valeurs saisies, renvoyées après une erreur
@@ -113,11 +117,12 @@ var messages = map[string]string{
 	"verifie":         "Adresse e-mail confirmée.",
 	"lien":            "Un nouveau lien vous a été envoyé par e-mail.",
 	"enregistre":      "Modifications enregistrées.",
+	"reabonne":        "Vous recevez de nouveau les e-mails de NautiLink.",
 	"deconnecte":      "Vous êtes déconnecté.",
 	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
 	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",
 	"bateau_supprime": "Bateau supprimé.",
-	"site_meteo":      "Site vérifié et ajouté à la liste.",
+	"site_meteo":      "Site vérifié et ajouté : vous pouvez le choisir ; il sera proposé aux autres une fois accepté par un administrateur.",
 	"renvoyee":        "Nouvelle invitation envoyée, valable un mois.",
 }
 
@@ -144,8 +149,9 @@ func rubriqueDe(chemin string) string {
 	switch premier {
 	case "", "navigations", "demarrer":
 		return "log"
-	case "mot-de-passe":
-		return "compte"
+	case "mot-de-passe", "compte", "bateaux", "corbeille", "forum":
+		// Rubriques de « Paramètres » (RG-CPT-15, D-413, D-416).
+		return "parametres"
 	case "mot-de-passe-oublie":
 		return "connexion"
 	}
@@ -157,9 +163,12 @@ func rubriqueDe(chemin string) string {
 // cookie de session prolongé.
 func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueNavigateur(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
+		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueDePage(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
+		if a.push != nil && a.push.vapid != nil {
+			d.CleWebPush = a.push.vapid.publique
+		}
 		d.ConnexionGoogle, d.ConnexionApple = a.fournisseursWeb["google"] != nil, a.fournisseursWeb["apple"] != nil
 		if !a.b.prete() && (connecte || r.Method != http.MethodGet) {
 			w.WriteHeader(http.StatusServiceUnavailable)
@@ -174,8 +183,6 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 		taille := int64(12 << 20)
 		if strings.HasPrefix(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin), "/forum") {
 			taille = forumRequeteMax // photos du forum (RG-WEB-21)
-		} else if requeteFichierMeteo(r.URL.Path) {
-			taille = tailleMaxFichierMeteo + 1<<20 // fichier météo (RG-NAV-61)
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, taille)
 		var s *session
@@ -212,6 +219,14 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				if v, err := a.versionFond(r.Context(), s.utilisateur); err == nil {
 					d.FondPerso = v != versionFondNulle
 				}
+			}
+		}
+		if s == nil && r.Method == http.MethodGet && a.b.prete() {
+			// Compte par défaut gardé de côté, l'autre compte quitté (session
+			// perdue) : repris sans écran de connexion (RG-CPT-23, D-412).
+			if jeton := a.reprendreGarde(r.Context(), w, r); jeton != "" {
+				http.Redirect(w, r, r.URL.RequestURI(), http.StatusSeeOther)
+				return
 			}
 		}
 		if connecte && s == nil {
@@ -284,6 +299,14 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		if s != nil {
 			// Connecté : tableau de bord (TODO-6.1, web_navigations.go).
 			return a.pageTableau(w, r, s, d)
+		}
+		// Première ouverture hors session : compte par défaut créé d'office,
+		// une fois l'avertissement accepté et le défi anti-robot passé
+		// (RG-CPT-18, D-412) ; après « Supprimer mon compte » ou un lien de
+		// confirmation, la page « Se connecter ».
+		if ok := r.URL.Query().Get("ok"); ok != "verifie" && ok != "compte_supprime" && a.b.prete() {
+			http.Redirect(w, r, c+"/sans-compte", http.StatusSeeOther)
+			return nil
 		}
 		// Hors session, l'accueil est la page « Se connecter », avec la
 		// présentation, « Démarrer navigation » et « SOS - Mayday » (D-306).
@@ -367,8 +390,9 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		if err == nil {
 			var jeton string
 			if jeton, _, err = a.ouvrirSession(r.Context(), id, "web", rester); err == nil {
+				suite := a.apresConnexion(r.Context(), w, r, id, a.retourSur(d.Retour)) // RG-CPT-23, D-412
 				a.poserCookie(w, jeton, rester)
-				http.Redirect(w, r, a.retourSur(d.Retour), http.StatusSeeOther)
+				http.Redirect(w, r, suite, http.StatusSeeOther)
 				return nil
 			}
 		}
@@ -386,6 +410,11 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 			if _, err := a.b.pool.Exec(r.Context(), "DELETE FROM sessions WHERE id = $1", s.id); err != nil {
 				return err
 			}
+		}
+		// Compte par défaut gardé de côté : repris (RG-CPT-23, D-412).
+		if a.reprendreGarde(r.Context(), w, r) != "" {
+			http.Redirect(w, r, c+"/?ok=deconnecte", http.StatusSeeOther)
+			return nil
 		}
 		a.effacerCookie(w)
 		http.Redirect(w, r, c+"/?ok=deconnecte", http.StatusSeeOther)

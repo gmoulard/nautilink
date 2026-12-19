@@ -71,7 +71,12 @@ class _MeteoScreenState extends State<MeteoScreen> {
     final ajoute = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const AjoutSiteMeteoScreen()),
     );
-    if (ajoute == true && mounted) await _charger();
+    if (ajoute != true || !mounted) return;
+    // D-439 : choisi par son auteur, proposé aux autres après acceptation.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).weatherSiteToReview)),
+    );
+    await _charger();
   }
 
   @override

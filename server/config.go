@@ -63,6 +63,9 @@ type config struct {
 	// NAUTILINK_MISE_A_JOUR_JETON, son jeton.
 	MiseAJour      string
 	MiseAJourJeton string
+	// CleSecrets : NAUTILINK_CLE_SECRETS, clé AES-256 en base64 des secrets
+	// gardés en base (D-437) ; vide : en clair.
+	CleSecrets string
 
 	// Achats intégrés (RG-ECO-11, TODO-5.8, TODO-10.6) ; vides : achat refusé
 	// avec le code achat_non_configure.
@@ -81,11 +84,15 @@ type config struct {
 	StripeSecretRappel string // NAUTILINK_STRIPE_SECRET_RAPPEL, secret de signature des avis
 
 	// Notifications push (RG-IOS-06, RG-AND-08, D-86) ; vides : pas de push.
-	FCMCompte   string // NAUTILINK_FCM_COMPTE, fichier JSON du compte de service Firebase
-	APNsCle     string // NAUTILINK_APNS_CLE, fichier .p8 d'APNs
-	APNsCleID   string // NAUTILINK_APNS_CLE_ID
-	APNsEquipe  string // NAUTILINK_APNS_EQUIPE, « Team ID »
-	APNsSandbox bool   // NAUTILINK_APNS_SANDBOX=1 : applications d'essai
+	FCMCompte string // NAUTILINK_FCM_COMPTE, fichier JSON du compte de service Firebase
+	APNsCle   string // NAUTILINK_APNS_CLE, fichier .p8 d'APNs
+	// VapidPrivee : NAUTILINK_VAPID_PRIVEE, clé privée VAPID (P-256, 32
+	// octets en base64url) des notifications Web Push ; VapidSujet :
+	// NAUTILINK_VAPID_SUJET, « mailto: » de contact (TODO-6.81).
+	VapidPrivee, VapidSujet string
+	APNsCleID               string // NAUTILINK_APNS_CLE_ID
+	APNsEquipe              string // NAUTILINK_APNS_EQUIPE, « Team ID »
+	APNsSandbox             bool   // NAUTILINK_APNS_SANDBOX=1 : applications d'essai
 
 	// SMS envoyés par le serveur par l'API d'Octopush (RG-SMS-11, D-313) ;
 	// identifiant ou clé vides : aucun SMS du serveur (statut
@@ -126,6 +133,7 @@ func configDepuisEnv() config {
 		Couverture:      strings.TrimSpace(os.Getenv("NAUTILINK_COUVERTURE")),
 		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),
 		MiseAJourJeton:  os.Getenv("NAUTILINK_MISE_A_JOUR_JETON"),
+		CleSecrets:      os.Getenv("NAUTILINK_CLE_SECRETS"),
 
 		Produit:            env("NAUTILINK_PRODUIT", "nautilink_abonnement_10_ans"),
 		GooglePlayCompte:   os.Getenv("NAUTILINK_GOOGLE_PLAY_COMPTE"),
@@ -142,6 +150,8 @@ func configDepuisEnv() config {
 		APNsCleID:          os.Getenv("NAUTILINK_APNS_CLE_ID"),
 		APNsEquipe:         os.Getenv("NAUTILINK_APNS_EQUIPE"),
 		APNsSandbox:        os.Getenv("NAUTILINK_APNS_SANDBOX") == "1",
+		VapidPrivee:        os.Getenv("NAUTILINK_VAPID_PRIVEE"),
+		VapidSujet:         os.Getenv("NAUTILINK_VAPID_SUJET"),
 
 		OctopushLogin:       strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_LOGIN")),
 		OctopushCle:         strings.TrimSpace(os.Getenv("NAUTILINK_OCTOPUSH_CLE")),

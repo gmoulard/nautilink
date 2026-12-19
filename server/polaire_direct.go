@@ -57,9 +57,14 @@ func echellePolaireDirecte(pts []pointPolaire, o optionsPolaire) float64 {
 // svgPolaireDirecte : polaire des points jusqu'à l'heure a, à l'échelle de
 // toute la navigation, avec la traînée et le point du moment (le dernier
 // point jusqu'à a), et l'heure dans le fuseau zone.
-func svgPolaireDirecte(pts []pointPolaire, a time.Time, o optionsPolaire, t textesPolaire, zone *time.Location) string {
+// al : allures du bateau (RG-NAV-71), dessinées même sans point.
+func svgPolaireDirecte(pts []pointPolaire, a time.Time, o optionsPolaire, t textesPolaire, zone *time.Location, al *allures) string {
 	o.Voilure = ""
+	o.AlluresDirectes = true
 	o.Echelle = echellePolaireDirecte(pts, o)
+	if al != nil {
+		o.Echelle = math.Max(o.Echelle, al.maximum(o.Pourcentage))
+	}
 	var vus, trainee []pointPolaire
 	for _, p := range pts {
 		if p.Heure.After(a) {
@@ -73,6 +78,12 @@ func svgPolaireDirecte(pts []pointPolaire, a time.Time, o optionsPolaire, t text
 	}
 	p := calculerPolaire(vus, o)
 	svg := svgPolaire(p, o, t)
+	// Échelle du dessin pour les points gardés par le navigateur Internet
+	// (static/polaire-direct.js, TODO-6.94) ; 0 : cercle vide.
+	if m := math.Max(p.maximum(), o.Echelle); m > 0 {
+		svg = strings.Replace(svg, `<svg class="polaire"`, fmt.Sprintf(`<svg class="polaire" data-echelle="%g" data-cx="%g" data-cy="%g" data-rayon="%g"`, echelleDessin(m, o.Pourcentage), cxPolaire, cyPolaire, rayonPolaire), 1)
+		svg = strings.Replace(svg, "</svg>", svgAllures(al, echelleDessin(m, o.Pourcentage), o.Pourcentage)+"</svg>", 1)
+	}
 	if len(trainee) == 0 {
 		return strings.Replace(svg, "</svg>", horlogePolaire(a, zone)+"</svg>", 1)
 	}
@@ -113,6 +124,7 @@ type pointsPolaireJSON struct {
 	Fin     *time.Time         `json:"fin"`
 	EnCours bool               `json:"enCours"`
 	Points  []pointPolaireJSON `json:"points"`
+	Allures *alluresJSON       `json:"allures"` // RG-NAV-71 ; null sans polaire du bateau
 }
 
 func arrondi2(v float64) float64 { return math.Round(v*100) / 100 }
@@ -153,7 +165,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		if err != nil {
 			return err
 		}
-		rep := pointsPolaireJSON{Debut: n.debut, Fin: n.fin, EnCours: n.enCours(), Points: []pointPolaireJSON{}}
+		rep := pointsPolaireJSON{Debut: n.debut, Fin: n.fin, EnCours: n.enCours(), Points: []pointPolaireJSON{}, Allures: a.alluresNavigation(r.Context(), n, pts).json()}
 		for _, p := range pts {
 			rep.Points = append(rep.Points, pointPolaireJSON{Heure: p.Heure.UTC(), AngleDegres: arrondi2(p.Angle), Tribord: p.Tribord, VentNoeuds: arrondi2(p.Vent),
 				DirectionDegres: arrondi2(p.Direction), VitesseNoeuds: arrondi2(p.Vitesse), Voilure: p.Voilure})
@@ -170,10 +182,18 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		o := optionsDe(r)
 		fin := a.momentPolaire(r, n)
 		dp := &donneesPolaireDirecte{ID: n.id, Nom: n.nom, EnCours: n.enCours(), Pourcentage: o.Pourcentage, Points: len(pts), Images: imagesRejeu,
-			Debut: n.debut.UTC().Format(time.RFC3339), Fin: fin.UTC().Format(time.RFC3339),
-			SVG: template.HTML(svgPolaireDirecte(pts, fin, o, textesPolaireDe(d.langue()), zoneDe(n.decalage)))}
+			Debut: n.debut.UTC().Format(time.RFC3339), Fin: fin.UTC().Format(time.RFC3339), Allures: tableauAllures(d.langue()),
+			SVG: template.HTML(svgPolaireDirecte(pts, fin, o, textesPolaireDe(d.langue()), zoneDe(n.decalage), a.alluresNavigation(r.Context(), n, pts)))}
 		if len(pts) > 0 {
 			dp.Debut = pts[0].Heure.UTC().Format(time.RFC3339)
+		}
+		// Vent du moment pour les points du navigateur Internet (TODO-6.94) :
+		// celui du dernier point du serveur.
+		for i := len(pts) - 1; i >= 0; i-- {
+			if pts[i].Vent > 0 {
+				dp.VentForce, dp.VentDirection = pts[i].Vent, pts[i].Direction
+				break
+			}
 		}
 		// « Moteur », « Voilure », « Vent » sous la polaire, pour le
 		// navigateur pendant la navigation (RG-NAV-53, D-387, TODO-6.68).
@@ -185,6 +205,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 			if dp.Bord, err = a.bordDe(r.Context(), n, evts, d.langue()); err != nil {
 				return err
 			}
+			dp.Locaux = true
 		}
 		d.Titre, d.D = n.nom, dp
 		a.rendre(w, "polaire-direct.html", d)
@@ -197,7 +218,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		}
 		w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
 		w.Header().Set("Cache-Control", "private, max-age=60")
-		_, err = w.Write([]byte(svgPolaireDirecte(pts, a.momentPolaire(r, n), optionsDe(r), textesPolaireDe(d.langue()), zoneDe(n.decalage))))
+		_, err = w.Write([]byte(svgPolaireDirecte(pts, a.momentPolaire(r, n), optionsDe(r), textesPolaireDe(d.langue()), zoneDe(n.decalage), a.alluresNavigation(r.Context(), n, pts))))
 		return err
 	}))
 }
@@ -211,5 +232,10 @@ type donneesPolaireDirecte struct {
 	Images      int    // images de « Rejouer »
 	Debut, Fin  string // RFC 3339 : premier point et moment montré
 	SVG         template.HTML
-	Bord        *bordWeb // « Moteur », « Voilure », « Vent » (RG-NAV-53)
+	Allures     []ligneAllure // tableau du texte « Info » (RG-NAV-71, D-453)
+	Bord        *bordWeb      // « Moteur », « Voilure », « Vent » (RG-NAV-53)
+	// Points de la géolocalisation gardés par le navigateur Internet, jamais
+	// envoyés (RG-NAV-63, TODO-6.94) : navigateur, navigation en cours.
+	Locaux                   bool
+	VentForce, VentDirection float64 // vent du moment (nœuds, degrés d'où il vient)
 }

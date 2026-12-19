@@ -21,7 +21,7 @@ func TestReglagesAdmins(t *testing.T) {
 
 	connexion := func(email string) (*navigateurWeb, int) {
 		n := e.navigateur()
-		rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": email, "motdepasse": "motdepasse"})
+		rec := n.envoyer("POST", "/nautilink-admin/connexion", map[string]string{"email": email, "motdepasse": "essai-nautilink"})
 		return n, rec.Code
 	}
 	n, code := connexion("admin@exemple.org")

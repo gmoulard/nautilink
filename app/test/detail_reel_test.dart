@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
+import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/reel/depot_reel.dart';
+import 'package:nautilink/reel/medias.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show reveal, setPhone, tapText;
+import 'reel_widget_test.dart' show reveal, revealDetail, setPhone, tapText;
 
 /// Écran de détail d'une navigation en lecture seule et son écran
 /// « Modification » (RG-NAV-41, D-200 ; bateau : D-199).
@@ -20,15 +24,18 @@ void main() {
       // Téléphone qui a déjà porté un compte : écran de connexion (RG-CPT-18).
       'nautilink.compteEmail': 'ancien@exemple.fr',
     });
+    FlutterSecureStorage.setMockInitialValues({});
     serveur = FauxServeurNautiLink();
     SeaMap.tilesEnabled = false;
   });
 
-  Future<void> ouvrirListe(WidgetTester tester) async {
+  Future<void> ouvrirListe(WidgetTester tester, {Medias? medias}) async {
     setPhone(tester);
     final session = await tester.runAsync(StockageSession.ouvrir);
     await tester.pumpWidget(
-      NautiLinkApp(depot: serveur.depot(session!, BaseMemoire())),
+      NautiLinkApp(
+        depot: serveur.depot(session!, BaseMemoire(), medias: medias),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -50,7 +57,9 @@ void main() {
     if (detail.hitTestable().evaluate().isNotEmpty) {
       final position = tester
           .state<ScrollableState>(
-            find.descendant(of: detail, matching: find.byType(Scrollable)).first,
+            find
+                .descendant(of: detail, matching: find.byType(Scrollable))
+                .first,
           )
           .position;
       while (find.byKey(cle).evaluate().isEmpty &&
@@ -84,7 +93,22 @@ void main() {
         }
       }
       expect(valeurs, containsAll(['1', 'Alizé', '2', 'Marin', 'Belle-Île']));
+      // Rubriques dans l'ordre de la page du Web (RG-WEB-12, D-414).
+      expect(find.text('Informations'), findsOneWidget);
+      expect(find.text('Carte'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Informations')).dy,
+        lessThan(tester.getTopLeft(find.text('Carte')).dy),
+      );
+      await revealDetail(tester, find.text('Dauphins par le travers'));
       expect(find.text('Dauphins par le travers'), findsWidgets);
+      // « SMS envoyés par NautiLink » (RG-SMS-14).
+      await revealDetail(tester, find.byKey(const Key('detail-sms-serveur')));
+      expect(find.text('SMS envoyés par NautiLink'), findsOneWidget);
+      expect(
+        find.textContaining('Claire (+33612345678) · Reçu'),
+        findsOneWidget,
+      );
       // Lecture seule : aucun champ de saisie sur l'écran de détail.
       expect(find.byType(TextField), findsNothing);
 
@@ -140,6 +164,44 @@ void main() {
       expect(find.text('Sortie à Belle-Île'), findsNothing);
     },
   );
+
+  testWidgets('ajout d\'une note vocale sans Internet : gardé sur le téléphone '
+      '(RG-JRN-05, RG-COM-05, D-414)', (tester) async {
+    await ouvrirListe(tester, medias: FauxMedias());
+    await tapText(tester, 'Alizé — Belle-Île');
+    await toucher(tester, const Key('detail-edit'));
+    serveur.coupe = true;
+    await reveal(tester, find.byKey(const Key('detail-add-voice')));
+    await tester.tap(find.byKey(const Key('detail-add-voice')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Arrêter et envoyer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vocal'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('detail-add-text')),
+      'Mouillage à Port-Andro',
+    );
+    await toucher(tester, const Key('detail-add'));
+    expect(
+      find.text(
+        'Ajout gardé sur le téléphone, envoyé au retour de la connexion.',
+      ),
+      findsOneWidget,
+    );
+    expect(serveur.ajoutsN0, isEmpty);
+    // Retour de la connexion : l'ajout part avec sa note vocale.
+    serveur.coupe = false;
+    final depot =
+        DepotScope.of(tester.element(find.byType(Scaffold).last)) as DepotReel;
+    await tester.runAsync(depot.file.envoyer);
+    expect(serveur.ajoutsN0.single['type'], 'ajout');
+    expect(serveur.ajoutsN0.single['texte'], 'Mouillage à Port-Andro');
+    expect(
+      (serveur.ajoutsN0.single['fichier'] as Map)['typeMedia'],
+      'audio/mp4',
+    );
+  });
 
   testWidgets(
     'navigation en cours : ni bateau, ni heures, ni ajout, ni suppression (D-199)',
@@ -202,6 +264,7 @@ void main() {
     serveur.n0['lienPublic'] = 'https://essai.example/public/jeton1';
     await ouvrirListe(tester);
     await tapText(tester, 'Alizé — Belle-Île');
+    await revealDetail(tester, find.text('Lien public'));
     expect(find.text('Lien public'), findsOneWidget);
     expect(find.text('https://essai.example/public/jeton1'), findsOneWidget);
     await toucher(tester, const Key('detail-copy-public-link'));

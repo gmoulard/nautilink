@@ -252,7 +252,7 @@ func TestPagesWebContacts(t *testing.T) {
 	e := nouvelEssai(t)
 	nav := e.navigateur()
 	nav.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Navigateur", "email": "nav@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement})
 	formulaire := map[string]string{"nom": "Paul", "telephone": "+33612345678",
 		"perimetre": "navigateur"}
 	// Adresse non confirmée : pas d'invitation, message affiché (RG-CPT-09).
@@ -277,7 +277,7 @@ func TestPagesWebContacts(t *testing.T) {
 		t.Fatalf("page d'invitation : %s", rec.Body.String())
 	}
 	rec = paul.envoyer("POST", "/nautilink/inscription", map[string]string{"nom": "Paul", "email": "paul@exemple.org",
-		"motdepasse": "motdepasse", "avertissement": versionAvertissement, "retour": "/nautilink/invitation?jeton=" + jeton})
+		"motdepasse": "essai-nautilink", "avertissement": versionAvertissement, "retour": "/nautilink/invitation?jeton=" + jeton})
 	if loc := rec.Header().Get("Location"); !strings.HasPrefix(loc, "/nautilink/invitation?jeton=") {
 		t.Fatalf("retour vers l'invitation : %q", loc)
 	}

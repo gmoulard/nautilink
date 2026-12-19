@@ -192,13 +192,13 @@ func TestPointsVitesseCalculee(t *testing.T) {
 		{Type: "position_automatique", HeureAcquisition: p1.HeureAcquisition, Position: &p1, Vent: vent},
 		{Type: "position_automatique", HeureAcquisition: p2.HeureAcquisition, Position: &p2, Vent: vent},
 	}
-	pts := pointsDeNavigation(evts, nil)
+	pts := pointsDeNavigation(evts)
 	if len(pts) != 1 || math.Abs(pts[0].Vitesse-6) > 0.05 || math.Abs(pts[0].Angle-90) > 0.5 || !pts[0].Tribord {
 		t.Fatalf("points : %+v", pts)
 	}
 	// Position choisie sur la carte ou sans GPS : écartée.
 	p2.ChoisieSurCarte = true
-	if pts := pointsDeNavigation(evts, nil); len(pts) != 0 {
+	if pts := pointsDeNavigation(evts); len(pts) != 0 {
 		t.Errorf("position choisie sur la carte retenue : %+v", pts)
 	}
 }

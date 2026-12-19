@@ -171,6 +171,28 @@ String fmtClock(Duration d) {
   return '$h:$m:$s';
 }
 
+/// Chronomètre de l'écran de navigation sans zéros non significatifs
+/// (D-441) : « 57 », « 4:05 », « 1:02:03 ».
+String fmtChrono(Duration d) {
+  final h = d.inHours;
+  final m = d.inMinutes.remainder(60);
+  final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  if (h > 0) return '$h:${m.toString().padLeft(2, '0')}:$s';
+  if (m > 0) return '$m:$s';
+  return '${d.inSeconds.remainder(60)}';
+}
+
+/// Distance du chronomètre (D-441) : sans décimale nulle, singulier sous 2
+/// en français, pour 1 dans les autres langues.
+String fmtMillesChrono(AppLocalizations l, double metres) {
+  final v = (metres / 1852 * 10).round() / 10;
+  final n = v == v.truncateToDouble()
+      ? v.toStringAsFixed(0)
+      : fmtMilles(l, metres);
+  final fr = l.localeName.startsWith('fr');
+  return (fr ? v < 2 : v == 1) ? l.distanceNmOne(n) : l.distanceNm(n);
+}
+
 /// Date et heure, au format de la langue de l'interface.
 String fmtDate(AppLocalizations l, DateTime t) =>
     l.dateTime(DateFormat.yMMMd(l.localeName).format(t), fmtTime(t));
@@ -234,10 +256,10 @@ const securityMemoUrl = 'https://nautilink.org/memo.html';
 const securityMemoUrlEn = 'https://nautilink.org/en/memo.html';
 
 /// Site vitrine, cité en pied de page (TODO-3.13 ; lien « NautiLink » : D-149, D-178).
-const siteUrl = 'https://nautilink.org/index.html';
+const siteUrl = 'https://nautilink.org';
 
 /// Politique de confidentialité, section du site (D-195).
-const privacyUrl = '$siteUrl#confidentialite';
+const privacyUrl = '$siteUrl/index.html#confidentialite';
 
 class AppState extends ChangeNotifier {
   AppState() {
@@ -376,10 +398,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// RG-NAV-24 : aucune position à plus de 20 m de la dernière depuis 2 heures.
+  /// RG-NAV-24 : aucune position à plus de 10 m de la dernière depuis 2 heures.
   bool isStationary({
     Duration span = const Duration(hours: 2),
-    double meters = 20,
+    double meters = 10,
   }) {
     final v = current;
     if (v == null || v.track.isEmpty) return false;

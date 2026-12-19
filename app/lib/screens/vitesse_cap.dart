@@ -5,10 +5,10 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
-import '../data.dart' show fmtTime;
-import '../reel/angle_vent.dart';
 import '../reel/filtre_vitesse.dart';
+import '../reel/frequence_gps.dart';
 import '../reel/historique_vitesse.dart';
+import '../reel/journal_gps.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart' show rougeNuit;
 import 'mode_nuit.dart';
@@ -22,14 +22,17 @@ import 'vitesse_cap_dessins.dart';
 /// passe en mode nuit (fond noir, gros chiffres rouges,
 /// boutons noirs bordés de rouge, barres du système masquées, D-328) et
 /// revient au mode jour ; le bouton « Réactif » / « Stable » / « Mixte »
-/// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour aux messages »
-/// ramène à l'écran de navigation. Derrière la vitesse, son graphe depuis
+/// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour »
+/// ramène à l'écran de navigation (D-415) ; ces deux boutons ont la même
+/// largeur et leur texte tient sur une ligne (D-420). Derrière la vitesse, son graphe depuis
 /// l'ouverture de l'écran (deux heures au plus) ; la route au centre d'une
 /// boussole fixe dont une pointe rouge montre la route (D-333). Toucher la
 /// vitesse ou la boussole l'affiche en pleine page ; toucher de nouveau
 /// ramène aux deux (D-368). Derrière la boussole, la courbe de la route des
 /// dix dernières minutes, avec les deux moitiés comme en pleine page, et
-/// les barres « GPS » et « Route » comme celles de la vitesse. L'écran
+/// les barres « GPS » et « Route » comme celles de la vitesse ; sur la
+/// boussole, une flèche montre la direction d'où vient le vent prévu,
+/// « Vent prévu » dans la légende (D-420). L'écran
 /// reste allumé tant qu'il est ouvert (`wakelock_plus`).
 class VitesseCapScreen extends StatefulWidget {
   const VitesseCapScreen({
@@ -40,7 +43,13 @@ class VitesseCapScreen extends StatefulWidget {
     this.lissage = Lissage.reactif,
     this.surLissage,
     this.ventRecu,
+    this.journal,
   });
+
+  /// Mesures du GPS de la navigation en cours (RG-NAV-67) : rejouées à
+  /// l'ouverture, les historiques partent du début de la navigation ; vide
+  /// sans navigation : ils partent de l'ouverture de l'écran.
+  final List<MesureVitesse> Function()? journal;
 
   final SourcePosition positions;
 
@@ -50,8 +59,9 @@ class VitesseCapScreen extends StatefulWidget {
   final void Function(Lissage)? surLissage;
 
   /// Dernier vent reçu du serveur pour la navigation (`dernierVent`,
-  /// RG-NAV-56), relu à chaque rafraîchissement ; null : pas d'angle du
-  /// vent (RG-NAV-44, D-394).
+  /// RG-NAV-56), relu à chaque rafraîchissement ; sa direction place la
+  /// flèche du vent prévu sur la boussole (RG-NAV-44, D-420) ; null : pas
+  /// de flèche.
   final Map<String, Object?>? Function()? ventRecu;
 
   /// Unité de la vitesse affichée (RG-NAV-47).
@@ -90,7 +100,13 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   /// Routes des dix dernières minutes, pour la courbe de cap (D-368).
   late final _routesReactif = HistoriqueRoute(_ouverture);
   late final _routesStable = HistoriqueRoute(_ouverture);
-  final _ouverture = DateTime.now();
+  late final List<MesureVitesse> _journal = widget.journal?.call() ?? const [];
+
+  /// Début des historiques : la première mesure de la navigation, sinon
+  /// l'ouverture de l'écran (RG-NAV-67).
+  late final DateTime _ouverture = _journal.isEmpty
+      ? DateTime.now()
+      : _journal.first.heure;
 
   /// Dernière mesure du GPS qui donne une vitesse, sans filtre : « GPS ».
   MesureVitesse? _gps;
@@ -105,8 +121,25 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   @override
   void initState() {
     super.initState();
+    ecransGpsRapides.value++; // RG-NAV-70, D-447
     modeNuit.addListener(_changerNuit);
     unawaited(widget.ecranAllume(true));
+    // Historiques refaits avec les mesures de la navigation (RG-NAV-67) :
+    // la courbe de la vitesse garde deux heures au plus.
+    final debut = DateTime.now().subtract(
+      HistoriqueVitesse.dureeMax + const Duration(minutes: 1),
+    );
+    rejouerMesures(
+      _journal,
+      DateTime.now(),
+      depuis: debut,
+      ajouter: (m) {
+        if (m.metresParSeconde >= 0) _gps = m;
+        _reactif.ajouter(m);
+        _stable.ajouter(m);
+      },
+      chaqueSeconde: _ajouterAuxHistoriques,
+    );
     _abonnement = widget.positions.mesuresVitesse().listen(
       (m) => setState(() {
         if (m.metresParSeconde >= 0 &&
@@ -120,23 +153,25 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     // Chaque seconde : vitesses ajoutées au graphe ; sans mesure récente
     // (GPS perdu), « — » et rien d'ajouté.
     _horloge = Timer.periodic(const Duration(seconds: 1), (_) {
-      final maintenant = DateTime.now();
-      setState(() {
-        for (final (f, h, r) in [
-          (_reactif, _histReactif, _routesReactif),
-          (_stable, _histStable, _routesStable),
-        ]) {
-          final valeur = f.valeurA(maintenant);
-          final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
-          if (v != null) h.ajouter(maintenant, v);
-          if (route != null) r.ajouterRoute(maintenant, route);
-        }
-      });
+      setState(() => _ajouterAuxHistoriques(DateTime.now()));
     });
+  }
+
+  void _ajouterAuxHistoriques(DateTime maintenant) {
+    for (final (f, h, r) in [
+      (_reactif, _histReactif, _routesReactif),
+      (_stable, _histStable, _routesStable),
+    ]) {
+      final valeur = f.valeurA(maintenant);
+      final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
+      if (v != null) h.ajouter(maintenant, v);
+      if (route != null) r.ajouterRoute(maintenant, route);
+    }
   }
 
   @override
   void dispose() {
+    ecransGpsRapides.value--;
     unawaited(widget.ecranAllume(false));
     modeNuit.removeListener(_changerNuit);
     _horloge?.cancel();
@@ -291,6 +326,8 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       ),
     );
     final pleineRoute = _page == _Page.route;
+    final ventDegres = (widget.ventRecu?.call()?['directionDegres'] as num?)
+        ?.toDouble();
     final boussole = Center(
       child: Boussole(
         routes: [
@@ -299,8 +336,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         ],
         couleurs: couleurs,
         transparente: true,
-        ventDegres: (widget.ventRecu?.call()?['directionDegres'] as num?)
-            ?.toDouble(),
+        ventDegres: ventDegres,
         chiffre: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -350,6 +386,8 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
             vitesse:
                 '${l.courseLabel} '
                 '${[for (final (_, f, _, _, _, _) in filtres) routeDe(f)].join(' / ')}',
+            // Flèche de la boussole : « Vent prévu » (D-420).
+            vent: ventDegres == null ? null : l.forecastWindLegend,
             couleur: texte,
             couleurs: couleurs,
             nuit: _nuit,
@@ -393,15 +431,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
           Divider(color: texte.withValues(alpha: 0.4), height: 1),
       if (_page != _Page.vitesse) Expanded(child: moitieRoute),
     ];
-    final bandeVent = widget.ventRecu == null
-        ? null
-        : _BandeVent(
-            vent: widget.ventRecu!(),
-            route: _reactif.valeurA(maintenant).routeDegres,
-            couleur: texte,
-            couleurs: couleurs,
-            nuit: _nuit,
-          );
     final texteBouton = _nuit
         ? const TextStyle(fontWeight: FontWeight.w400)
         : null;
@@ -415,38 +444,40 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   ? Row(children: moities)
                   : Column(children: moities),
             ),
-            if (bandeVent != null && _page == _Page.deux) bandeVent,
+            // « Réactif » et « Retour » de même largeur, chacun sur une
+            // ligne, son texte réduit s'il ne tient pas (D-420).
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(
                 children: [
                   const BoutonModeNuit(taille: 56),
                   const SizedBox(width: 12),
-                  OutlinedButton(
-                    key: const Key('lissage'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: _nuit ? rougeNuit : null,
-                      backgroundColor: _nuit ? Colors.black : null,
-                      side: _nuit ? const BorderSide(color: rougeNuit) : null,
-                      minimumSize: const Size(0, 56),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('lissage'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _nuit ? rougeNuit : null,
+                        backgroundColor: _nuit ? Colors.black : null,
+                        side: _nuit ? const BorderSide(color: rougeNuit) : null,
+                        minimumSize: const Size(0, 56),
+                      ),
+                      onPressed: () {
+                        setState(
+                          () => _lissage =
+                              Lissage.values[(_lissage.index + 1) %
+                                  Lissage.values.length],
+                        );
+                        widget.surLissage?.call(_lissage);
+                      },
+                      child: _UneLigne(switch (_lissage) {
+                        Lissage.reactif => l.smoothingReactive,
+                        Lissage.stable => l.smoothingStable,
+                        Lissage.mixte => l.smoothingMixed,
+                      }, style: texteBouton),
                     ),
-                    onPressed: () {
-                      setState(
-                        () => _lissage =
-                            Lissage.values[(_lissage.index + 1) %
-                                Lissage.values.length],
-                      );
-                      widget.surLissage?.call(_lissage);
-                    },
-                    child: Text(switch (_lissage) {
-                      Lissage.reactif => l.smoothingReactive,
-                      Lissage.stable => l.smoothingStable,
-                      Lissage.mixte => l.smoothingMixed,
-                    }, style: texteBouton),
                   ),
                   const SizedBox(width: 12),
-                  const Spacer(),
-                  Flexible(
+                  Expanded(
                     child: _nuit
                         ? OutlinedButton.icon(
                             key: const Key('retour-messages'),
@@ -457,7 +488,10 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                               minimumSize: const Size(0, 56),
                             ),
                             icon: const Icon(Icons.arrow_back),
-                            label: Text(l.backToMessages, style: texteBouton),
+                            label: _UneLigne(
+                              l.backToMessages,
+                              style: texteBouton,
+                            ),
                             onPressed: () => Navigator.of(context).pop(),
                           )
                         : FilledButton.icon(
@@ -466,7 +500,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                               minimumSize: const Size(0, 56),
                             ),
                             icon: const Icon(Icons.arrow_back),
-                            label: Text(l.backToMessages),
+                            label: _UneLigne(l.backToMessages),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                   ),
@@ -561,13 +595,15 @@ class _Mesure extends StatelessWidget {
 
 /// Sous le graphe de la vitesse (D-368) : « GPS » et la vitesse mesurée,
 /// l'unité au milieu, « Vitesse » et la vitesse pondérée, chacune avec sa
-/// barre ; de même sous la boussole, « GPS » et « Route », sans unité.
+/// barre ; de même sous la boussole, « GPS » et « Route », sans unité, avec
+/// au milieu la flèche « Vent prévu » quand le vent est connu (D-420).
 class _Legende extends StatelessWidget {
   const _Legende({
     required this.cle,
     required this.gps,
     required this.vitesse,
     this.unite,
+    this.vent,
     required this.couleur,
     required this.couleurs,
     required this.nuit,
@@ -580,12 +616,22 @@ class _Legende extends StatelessWidget {
 
   /// Unité écrite au milieu ; aucune pour la route.
   final String? unite;
+
+  /// Nom de la flèche du vent, écrit au milieu avec elle à la place de
+  /// l'unité (clé `<cle>-vent`) ; vide : pas de flèche.
+  final String? vent;
   final Color couleur;
   final CouleursVitesseCap couleurs;
   final bool nuit;
 
   @override
   Widget build(BuildContext context) {
+    final style = TextStyle(
+      color: couleur,
+      fontSize: 14,
+      fontWeight: nuit ? FontWeight.w400 : FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     Widget entree(String texte, bool estGps) => Expanded(
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -598,12 +644,7 @@ class _Legende extends StatelessWidget {
             Text(
               texte,
               key: Key(estGps ? '$cle-gps' : '$cle-vitesse'),
-              style: TextStyle(
-                color: couleur,
-                fontSize: 14,
-                fontWeight: nuit ? FontWeight.w400 : FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: style,
             ),
           ],
         ),
@@ -614,14 +655,24 @@ class _Legende extends StatelessWidget {
         entree(gps, true),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(
-            unite ?? '',
-            style: TextStyle(
-              color: couleur,
-              fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
-              fontSize: 20,
+          child: switch (vent) {
+            final v? => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FlecheVentLegende(couleurs: couleurs),
+                const SizedBox(width: 6),
+                Text(v, key: Key('$cle-vent'), style: style),
+              ],
             ),
-          ),
+            null => Text(
+              unite ?? '',
+              style: TextStyle(
+                color: couleur,
+                fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
+                fontSize: 20,
+              ),
+            ),
+          },
         ),
         entree(vitesse, false),
       ],
@@ -680,101 +731,17 @@ class _Valeurs extends StatelessWidget {
   }
 }
 
-/// Angle du vent réel (RG-NAV-44, D-394) : la rose, le bateau vers le haut,
-/// « 50° tribord » et le vent reçu avec sa source et l'heure de la prévision.
-/// Sans vent reçu, ou sans route, « — ».
-class _BandeVent extends StatelessWidget {
-  const _BandeVent({
-    required this.vent,
-    required this.route,
-    required this.couleur,
-    required this.couleurs,
-    required this.nuit,
-  });
+/// Texte d'un bouton sur une seule ligne, réduit s'il ne tient pas dans la
+/// largeur du bouton (D-420).
+class _UneLigne extends StatelessWidget {
+  const _UneLigne(this.texte, {this.style});
 
-  final Map<String, Object?>? vent;
-  final double? route;
-  final Color couleur;
-  final CouleursVitesseCap couleurs;
-  final bool nuit;
+  final String texte;
+  final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final direction = (vent?['directionDegres'] as num?)?.toDouble();
-    final force = vent?['vitesseNoeuds'] as num?;
-    final heure = DateTime.tryParse('${vent?['heurePrevision']}');
-    final angle = direction == null || route == null
-        ? null
-        : angleVentReel(direction, route!);
-    String? angleTexte;
-    if (angle != null) {
-      final n = angle.abs().round().toString();
-      angleTexte = angle.round() == 0 || angle.abs().round() == 180
-          ? '$n°'
-          : angle > 0
-          ? l.windAngleStarboard(n)
-          : l.windAnglePort(n);
-    }
-    String? detail;
-    if (force != null && direction != null && heure != null) {
-      final rafales = vent?['rafalesNoeuds'] as num?;
-      final v = rafales == null
-          ? l.weatherLogWindNoGusts('${force.round()}', '${direction.round()}')
-          : l.weatherLogWind(
-              '${force.round()}',
-              '${rafales.round()}',
-              '${direction.round()}',
-            );
-      detail = l.windAngleSource(
-        v,
-        (vent?['source'] as String?) ?? 'Météo-France',
-        fmtTime(heure.toLocal()),
-      );
-    }
-    final fleche = nuit ? rougeNuit : const Color(0xFFCC0033);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      child: Row(
-        key: const Key('bande-vent'),
-        children: [
-          if (angle != null)
-            RoseVent(
-              key: const Key('rose-vent'),
-              angle: angle,
-              couleurs: couleurs,
-              couleurFleche: fleche,
-              taille: 64,
-            ),
-          if (angle != null) const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${l.windAngleLabel} ${angleTexte ?? '—'}',
-                  key: const Key('angle-vent'),
-                  style: TextStyle(
-                    color: couleur,
-                    fontSize: 22,
-                    fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
-                  ),
-                ),
-                if (detail != null)
-                  Text(
-                    detail,
-                    key: const Key('detail-vent'),
-                    style: TextStyle(
-                      color: couleur,
-                      fontSize: 13,
-                      fontWeight: nuit ? FontWeight.w400 : FontWeight.normal,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(texte, maxLines: 1, softWrap: false, style: style),
+  );
 }

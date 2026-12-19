@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -293,6 +294,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
     session = await StockageSession.ouvrir();
     base = BaseMemoire();
     serveur = FauxServeurCompte();
@@ -381,20 +383,23 @@ void main() {
       d.dispose();
     });
 
-    test('adresse confirmée par le lien : annoncée à l\'accueil une fois (D-285)', () async {
-      serveur.emailVerifie = false;
-      final d = serveur.depotSur(session, base);
-      await d.ouvrir();
-      await d.connexion('marin@example.org', 'secret123');
-      expect(d.adresseConfirmee, isFalse);
-      serveur.emailVerifie = true;
-      await d.actualiser();
-      expect(d.adresseConfirmee, isTrue);
-      d.oublierAdresseConfirmee();
-      await d.actualiser();
-      expect(d.adresseConfirmee, isFalse);
-      d.dispose();
-    });
+    test(
+      'adresse confirmée par le lien : annoncée à l\'accueil une fois (D-285)',
+      () async {
+        serveur.emailVerifie = false;
+        final d = serveur.depotSur(session, base);
+        await d.ouvrir();
+        await d.connexion('marin@example.org', 'secret123');
+        expect(d.adresseConfirmee, isFalse);
+        serveur.emailVerifie = true;
+        await d.actualiser();
+        expect(d.adresseConfirmee, isTrue);
+        d.oublierAdresseConfirmee();
+        await d.actualiser();
+        expect(d.adresseConfirmee, isFalse);
+        d.dispose();
+      },
+    );
 
     test('paramètres : seuls les champs changés partent, hors connexion gardés (RG-PRM-01, RG-COM-04)', () async {
       final d = serveur.depotSur(session, base);
@@ -763,7 +768,10 @@ void main() {
         await menu(tester, 'Paramètres');
         final cle = find.byKey(const Key('contribute-gaps'));
         await reveal(tester, cle);
-        expect(find.text('Contribuer à la carte des trous de réseau'), findsOneWidget);
+        expect(
+          find.text('Contribuer à la carte des trous de réseau'),
+          findsOneWidget,
+        );
         expect(tester.widget<SwitchListTile>(cle).value, isTrue);
         await tester.tap(cle);
         await tester.runAsync(

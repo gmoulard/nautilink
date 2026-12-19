@@ -13,6 +13,22 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// Allures de « Polaire en direct » (RG-NAV-71)
+	{"Allure", "Rumbo", "Andatura", "Kurs"},
+	{"Angle du vent", "Ángulo del viento", "Angolo del vento", "Windwinkel"},
+	{"Description", "Descripción", "Descrizione", "Beschreibung"},
+	{"Info", "Info", "Info", "Info"},
+	{"Allures du bateau, d'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.", "Rumbos del barco, según su polar: la curva de puntos da la velocidad óptima según el rumbo, para la fuerza del viento del momento; las rectas verdes, el mejor ángulo de ceñida, a babor y a estribor; las rectas naranjas, el mejor ángulo de descenso: hacia el destino cuando se conoce (mejor VMG hacia él, a babor y a estribor), si no, en empopada. Estos ángulos dan el mejor VMG (Velocity Made Good), es decir, la velocidad real de avance hacia el viento o hacia el destino. El rendimiento esperado depende de la fuerza del viento: cada curva de la polar corresponde a una fuerza. Evite los ángulos donde la curva está cerca del centro, sobre todo proa al viento: el barco avanza poco.", "Andature della barca, secondo la sua polare: la curva tratteggiata dà la velocità ottimale per ogni andatura, per la forza del vento del momento; le rette verdi, il miglior angolo di bolina, a sinistra e a dritta; le rette arancioni, il miglior angolo di discesa: verso la destinazione quando è nota (miglior VMG verso di essa, a sinistra e a dritta), altrimenti in poppa. Questi angoli danno il miglior VMG (Velocity Made Good), cioè la velocità reale di avanzamento verso il vento o verso la destinazione. Le prestazioni attese dipendono dalla forza del vento: ogni curva della polare corrisponde a una forza. Evitate gli angoli in cui la curva è vicina al centro, soprattutto controvento: la barca avanza poco.", "Kurse des Bootes nach seiner Polare: Die gepunktete Kurve zeigt die optimale Geschwindigkeit je Kurs bei der aktuellen Windstärke; die grünen Linien den besten Am-Wind-Winkel, an Backbord und Steuerbord; die orangen Linien den besten Raumwind-Winkel: zum Ziel, wenn es bekannt ist (beste VMG zum Ziel, an Backbord und Steuerbord), sonst vor dem Wind. Diese Winkel ergeben die beste VMG (Velocity Made Good), also die tatsächliche Geschwindigkeit in Richtung Wind oder Ziel. Die erwartete Leistung hängt von der Windstärke ab: Jede Kurve der Polare entspricht einer Windstärke. Meiden Sie die Winkel, bei denen die Kurve nahe am Mittelpunkt liegt, vor allem gegen den Wind: Dort kommt das Boot kaum voran."},
+	{"Recentrer", "Recentrar", "Ricentra", "Zentrieren"},
+	// Désabonnement (RG-NOT-12)
+	{"Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.",
+		"Se ha dado de baja: NautiLink ya no envía correos a esta dirección, salvo las alertas SOS, la confirmación de dirección y la contraseña olvidada.",
+		"Ha annullato l'iscrizione: NautiLink non invia più e-mail a questo indirizzo, tranne le allerte SOS, la conferma dell'indirizzo e la password dimenticata.",
+		"Sie haben sich abgemeldet: NautiLink sendet keine E-Mails mehr an diese Adresse, außer SOS-Alarmen, Adressbestätigung und vergessenem Passwort."},
+	{"Recevoir de nouveau les e-mails de NautiLink", "Volver a recibir los correos de NautiLink", "Ricevere di nuovo le e-mail di NautiLink", "NautiLink-E-Mails wieder erhalten"},
+	{"Vous recevez de nouveau les e-mails de NautiLink.", "Vuelve a recibir los correos de NautiLink.", "Riceve di nuovo le e-mail di NautiLink.", "Sie erhalten wieder NautiLink-E-Mails."},
+	{"Se désabonner", "Darse de baja", "Annulla l'iscrizione", "Abmelden"},
+	{"Lien de désabonnement invalide", "Enlace de baja no válido", "Link di annullamento non valido", "Ungültiger Abmeldelink"},
 	// Commun
 	{"Bonjour,", "Hola:", "Buongiorno,", "Hallo,"},
 	{" : ", ": ", ": ", ": "},
@@ -33,6 +49,8 @@ var textesAutres = []traduction{
 	{"Comment se désabonner : ", "Cómo darse de baja: ", "Come annullare l'iscrizione: ", "Abmelden: "},
 	{"Comment se désabonner", "Cómo darse de baja", "Come annullare l'iscrizione", "Abmelden"},
 	// Tableau du bateau des e-mails (mail_html.go)
+	{"Carte", "Mapa", "Mappa", "Karte"},
+	{"En attente de la position…", "Esperando la posición…", "In attesa della posizione…", "Warte auf Position…"},
 	{"Bateau", "Barco", "Barca", "Boot"},
 	{"Type", "Tipo", "Tipo", "Typ"},
 	{"Longueur", "Eslora", "Lunghezza", "Länge"},
@@ -46,6 +64,7 @@ var textesAutres = []traduction{
 	{"Capacité en carburant", "Capacidad de combustible", "Capacità carburante", "Tankinhalt"},
 	{"Vitesse", "Velocidad", "Velocità", "Geschwindigkeit"},
 	{"Vent réel", "Viento real", "Vento reale", "Wahrer Wind"},
+	{"Vent prévu", "Viento previsto", "Vento previsto", "Vorhergesagter Wind"},
 	{"tribord", "estribor", "dritta", "Steuerbord"},
 	{"bâbord", "babor", "sinistra", "Backbord"},
 	{"Tirant d'eau", "Calado", "Pescaggio", "Tiefgang"},
@@ -62,6 +81,7 @@ var textesAutres = []traduction{
 	{"votre téléphone", "su teléfono", "il suo telefono", "Ihr Telefon"},
 	{"Téléphone connecté à un autre compte", "Teléfono conectado a otra cuenta", "Telefono collegato a un altro account", "Telefon mit einem anderen Konto verbunden"},
 	{"Confirmez votre adresse e-mail", "Confirme su dirección de correo electrónico", "Confermi il suo indirizzo e-mail", "Bestätigen Sie Ihre E-Mail-Adresse"},
+	{"Navigations", "Navegaciones", "Navigazioni", "Fahrten"},
 	{"Réunir vos comptes NautiLink", "Unir sus cuentas NautiLink", "Unire i suoi account NautiLink", "Ihre NautiLink-Konten zusammenführen"},
 	{"Compte NautiLink bientôt supprimé", "Cuenta NautiLink eliminada pronto", "Account NautiLink presto eliminato", "NautiLink-Konto wird bald gelöscht"},
 	{"Choisir un nouveau mot de passe", "Elegir una nueva contraseña", "Scegliere una nuova password", "Neues Passwort wählen"},
@@ -183,12 +203,55 @@ var textesAutres = []traduction{
 	// Positions de la navigation en cours (D-400)
 	{"Envois position", "Posición enviada", "Posizione inviata", "Position gesendet"},
 	{"prochain", "siguiente", "prossima", "nächste"},
+	// SMS préremplis de l'Application web (D-411, TODO-6.80)
+	{"Envoyer les SMS", "Enviar los SMS", "Invia gli SMS", "SMS senden"},
+	{"copie", "copia", "copia", "Kopie"},
+	{"SMS", "SMS", "SMS", "SMS"},
+	// Compte par défaut de l'Application web (TODO-6.82)
+	{"Avertissement", "Advertencia", "Avvertenza", "Warnhinweis"},
+	{"Compte sans mot de passe de cet appareil", "Cuenta sin contraseña de este dispositivo", "Account senza password di questo dispositivo", "Konto ohne Passwort dieses Geräts"},
+	{"Ce navigateur Internet porte un compte sans mot de passe qui a des amis ou des navigations.", "Este navegador tiene una cuenta sin contraseña con amigos o navegaciones.", "Questo browser ha un account senza password con amici o navigazioni.", "Dieser Browser enthält ein Konto ohne Passwort mit Freunden oder Törns."},
+	{"Fusionner", "Fusionar", "Unisci", "Zusammenführen"},
+	{"Garder sur cet appareil", "Conservar en este dispositivo", "Conserva su questo dispositivo", "Auf diesem Gerät behalten"},
+	{"Il est repris quand vous quittez ce compte.", "Se recupera cuando sale de esta cuenta.", "Viene ripreso quando esci da questo account.", "Es wird wieder geöffnet, wenn Sie dieses Konto verlassen."},
+	// Notifications du navigateur Internet (TODO-6.81)
+	{"Notifications de ce navigateur Internet : mêmes types, même page fermée. Sur iPhone, ajoutez d'abord l'Application web à l'écran d'accueil (iOS 16.4 ou plus récent).", "Notificaciones de este navegador: mismos tipos, incluso con la página cerrada. En iPhone, añada primero la aplicación web a la pantalla de inicio (iOS 16.4 o posterior).", "Notifiche di questo browser: stessi tipi, anche a pagina chiusa. Su iPhone, aggiungi prima l'applicazione web alla schermata Home (iOS 16.4 o successivo).", "Benachrichtigungen dieses Browsers: gleiche Arten, auch bei geschlossener Seite. Auf dem iPhone fügen Sie die Web-App zuerst zum Home-Bildschirm hinzu (iOS 16.4 oder neuer)."},
+	{"Notifications activées sur ce navigateur Internet.", "Notificaciones activadas en este navegador.", "Notifiche attivate su questo browser.", "Benachrichtigungen in diesem Browser aktiviert."},
+	{"Notifications non activées sur ce navigateur Internet.", "Notificaciones no activadas en este navegador.", "Notifiche non attivate su questo browser.", "Benachrichtigungen in diesem Browser nicht aktiviert."},
+	{"Notifications refusées : autorisez-les dans les réglages du site de votre navigateur Internet.", "Notificaciones rechazadas: autorícelas en los ajustes del sitio de su navegador.", "Notifiche rifiutate: consentile nelle impostazioni del sito del tuo browser.", "Benachrichtigungen abgelehnt: erlauben Sie sie in den Website-Einstellungen Ihres Browsers."},
+	{"Ce navigateur Internet ne reçoit pas de notifications.", "Este navegador no recibe notificaciones.", "Questo browser non riceve notifiche.", "Dieser Browser empfängt keine Benachrichtigungen."},
+	{"Abonnement impossible pour le moment.", "Suscripción imposible por el momento.", "Iscrizione impossibile per il momento.", "Abonnieren derzeit nicht möglich."},
+	{"Activer les notifications", "Activar las notificaciones", "Attiva le notifiche", "Benachrichtigungen aktivieren"},
+	{"Désactiver les notifications", "Desactivar las notificaciones", "Disattiva le notifiche", "Benachrichtigungen deaktivieren"},
+	{"Touchez chaque nom pour ouvrir le SMS SOS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie aussi le SMS SOS à tous vos amis.",
+		"Toque cada nombre para abrir el SMS SOS prellenado y luego « Enviar ». Con la suscripción, NautiLink también envía el SMS SOS a todos sus amigos.",
+		"Tocca ogni nome per aprire l'SMS SOS precompilato, poi « Invia ». Con l'abbonamento, NautiLink invia anche l'SMS SOS a tutti i tuoi amici.",
+		"Tippen Sie auf jeden Namen, um die vorausgefüllte SOS-SMS zu öffnen, dann auf « Senden ». Mit dem Abonnement sendet NautiLink die SOS-SMS auch an alle Ihre Freunde."},
+	{"Touchez chaque nom pour ouvrir le SMS prérempli, puis « Envoyer ». Avec l'abonnement, NautiLink envoie le SMS 10 minutes après aux amis dont vous n'avez pas ouvert le SMS.",
+		"Toque cada nombre para abrir el SMS prellenado y luego « Enviar ». Con la suscripción, NautiLink envía el SMS 10 minutos después a los amigos cuyo SMS no abrió.",
+		"Tocca ogni nome per aprire l'SMS precompilato, poi « Invia ». Con l'abbonamento, NautiLink invia l'SMS 10 minuti dopo agli amici di cui non hai aperto l'SMS.",
+		"Tippen Sie auf jeden Namen, um die vorausgefüllte SMS zu öffnen, dann auf « Senden ». Mit dem Abonnement sendet NautiLink die SMS 10 Minuten später an die Freunde, deren SMS Sie nicht geöffnet haben."},
+	{"« SMS » cochée, l'ami reçoit les SMS de cette navigation selon vos réglages des SMS. Sur un téléphone, la page ouvre chaque SMS prérempli ; avec l'abonnement et un compte validé, NautiLink envoie ceux que vous n'avez pas ouverts, 10 minutes après, ou tout de suite depuis un ordinateur.",
+		"« SMS » marcada, el amigo recibe los SMS de esta navegación según sus ajustes de SMS. En un teléfono, la página abre cada SMS prellenado; con la suscripción y una cuenta validada, NautiLink envía los que no abrió, 10 minutos después, o de inmediato desde un ordenador.",
+		"« SMS » selezionata, l'amico riceve gli SMS di questa navigazione secondo le tue impostazioni SMS. Su un telefono, la pagina apre ogni SMS precompilato; con l'abbonamento e un account convalidato, NautiLink invia quelli che non hai aperto, 10 minuti dopo, o subito da un computer.",
+		"« SMS » angekreuzt, erhält der Freund die SMS dieses Törns gemäß Ihren SMS-Einstellungen. Auf einem Telefon öffnet die Seite jede vorausgefüllte SMS; mit dem Abonnement und einem bestätigten Konto sendet NautiLink die nicht geöffneten 10 Minuten später, oder sofort von einem Computer aus."},
 }
 
 // Texte anglais du message d'erreur de la langue, ajouté ici pour garder
 // langue_textes.go tel quel.
 func init() {
 	anglais["Langue invalide : fr, en, es, it ou de."] = "Invalid language: fr, en, es, it or de."
+	anglais["Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié."] = "You have unsubscribed: NautiLink no longer sends e-mails to this address, except SOS alerts, address confirmation and forgotten password."
+	anglais["Recevoir de nouveau les e-mails de NautiLink"] = "Receive NautiLink e-mails again"
+	anglais["Vous recevez de nouveau les e-mails de NautiLink."] = "You receive NautiLink e-mails again."
+	anglais["Se désabonner"] = "Unsubscribe"
+	anglais["Recentrer"] = "Recenter"
+	anglais["Info"] = "Info"
+	anglais["Allure"] = "Point of sail"
+	anglais["Angle du vent"] = "Wind angle"
+	anglais["Description"] = "Description"
+	anglais["Allures du bateau, d'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu."] = "Boat's points of sail, from its polar: the dotted curve gives the optimal speed for each point of sail, for the current wind strength; the green lines, the best upwind angle, to port and starboard; the orange lines, the best downwind angle: towards the destination when it is known (best VMG towards it, to port and starboard), otherwise dead downwind. These angles give the best VMG (Velocity Made Good), that is the real speed of progress towards the wind or towards the destination. Expected performance depends on the wind strength: each curve of the polar is one wind strength. Avoid the angles where the curve is close to the centre, especially head to wind: the boat makes little headway there."
+	anglais["Lien de désabonnement invalide"] = "Invalid unsubscribe link"
 	for fr, en := range map[string]string{
 		"Vent %d nœuds, rafales %d nœuds, %d°": "Wind %d knots, gusts %d knots, %d°", "Vent %d nœuds, %d°": "Wind %d knots, %d°"} {
 		anglais[fr] = en

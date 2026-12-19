@@ -25,7 +25,7 @@ type champGRIB struct {
 	Present                          []bool // nil : tous les points ont une valeur
 	// Heure de validité (référence de la section 1 et échéance de la
 	// section 4) et niveau (type de surface, valeur en mètres pour une
-	// hauteur), pour les fichiers météo importés (RG-NAV-61) ; Heure nulle
+	// hauteur) ; Heure nulle
 	// si le message ne la donne pas.
 	Heure        time.Time
 	Reference    time.Time // heure du calcul de la prévision (section 1)
@@ -151,7 +151,16 @@ func lireMessage(m []byte, discipline int, garder func(int, int, int) bool) ([]c
 			if !grilleLue || sec5 == nil {
 				return nil, errors.New("GRIB2 : données sans grille ni représentation")
 			}
-			brutes, err := decoderValeurs(sec5, s[5:])
+			attendu := grille.Ni * grille.Nj
+			if masque != nil {
+				attendu = 0
+				for _, v := range masque {
+					if v {
+						attendu++
+					}
+				}
+			}
+			brutes, err := decoderValeurs(sec5, s[5:], attendu)
 			if err != nil {
 				return nil, err
 			}
@@ -215,6 +224,10 @@ func signeGRIB(v uint32, bits uint) int64 {
 	return int64(v)
 }
 
+// maxPointsGRIB : nombre de points d'une grille au plus, vérifié avant
+// toute allocation.
+const maxPointsGRIB = 1 << 24
+
 func lireGrille(s []byte) (champGRIB, error) {
 	var g champGRIB
 	if len(s) < 72 || binary.BigEndian.Uint16(s[12:14]) != 0 {
@@ -231,7 +244,10 @@ func lireGrille(s []byte) (champGRIB, error) {
 	g.Di = float64(u(64)) * unite
 	g.Dj = float64(u(68)) * unite
 	g.Balayage = s[71]
-	if g.Ni <= 0 || g.Nj <= 0 || g.Di <= 0 || g.Dj <= 0 || g.Balayage&0x20 != 0 {
+	if g.Ni <= 0 || g.Nj <= 0 || g.Ni > maxPointsGRIB || g.Nj > maxPointsGRIB || g.Ni*g.Nj > maxPointsGRIB {
+		return g, errors.New("GRIB2 : grille trop grande")
+	}
+	if g.Di <= 0 || g.Dj <= 0 || g.Balayage&0x20 != 0 {
 		return g, errGRIBNonPris
 	}
 	return g, nil
@@ -239,16 +255,25 @@ func lireGrille(s []byte) (champGRIB, error) {
 
 // decoderValeurs : valeurs de la section 7, selon la section 5 (Y = (R +
 // X × 2^E) / 10^D).
-func decoderValeurs(s5, donnees []byte) ([]float64, error) {
+func decoderValeurs(s5, donnees []byte, attendu int) ([]float64, error) {
 	if len(s5) < 21 {
 		return nil, errors.New("GRIB2 : section 5 tronquée")
 	}
 	n := int(binary.BigEndian.Uint32(s5[5:9]))
+	if n != attendu || n > maxPointsGRIB {
+		return nil, fmt.Errorf("GRIB2 : %d valeurs annoncées pour %d points", n, attendu)
+	}
 	modele := binary.BigEndian.Uint16(s5[9:11])
 	r := float64(math.Float32frombits(binary.BigEndian.Uint32(s5[11:15])))
 	e := signeGRIB(uint32(binary.BigEndian.Uint16(s5[15:17])), 16)
 	d := signeGRIB(uint32(binary.BigEndian.Uint16(s5[17:19])), 16)
 	bits := int(s5[19])
+	if bits > 32 {
+		return nil, errors.New("GRIB2 : plus de 32 bits par valeur")
+	}
+	if modele == 0 && bits > 0 && int64(len(donnees))*8 < int64(n)*int64(bits) {
+		return nil, errors.New("GRIB2 : section 7 trop courte")
+	}
 	var x []uint32
 	var err error
 	switch {
@@ -343,7 +368,7 @@ const (
 // compression ; puis prédicteur à délai unitaire inversé si les données
 // sont prétraitées.
 func decoderAEC(d []byte, bits, bloc, rsi, drapeaux, n int) ([]uint32, error) {
-	if bits < 1 || bits > 32 || bloc <= 0 || rsi <= 0 || drapeaux&aecSigne != 0 {
+	if bits < 1 || bits > 32 || bloc <= 0 || bloc > 64 || rsi <= 0 || rsi > 4096 || drapeaux&aecSigne != 0 {
 		return nil, errGRIBNonPris
 	}
 	var lgId int

@@ -27,20 +27,26 @@ const essaiEnCours = 50 * time.Second
 
 // mettreEnFile : inscrit l'e-mail dans la file puis l'essaie (sans faire
 // attendre la réponse, sauf dans les essais). Sans base prête, envoi direct
-// sans relance. copie : adresses en copie (Cc).
-func (a *app) mettreEnFile(dest string, copie []string, sujet, texte, html string, invitation *string) {
+// sans relance. copie : adresses en copie (Cc). desab : lien « Se
+// désabonner » (en-tête List-Unsubscribe) ; non vide, l'e-mail ne part pas
+// vers une adresse désabonnée ; vide pour les e-mails essentiels (RG-NOT-12).
+func (a *app) mettreEnFile(dest string, copie []string, sujet, texte, html string, invitation *string, desab string) {
 	if strings.TrimSpace(dest) == "" { // compte par défaut, sans adresse (RG-CPT-18)
 		return
 	}
+	if desab != "" && a.desabonne(context.Background(), dest) {
+		log.Printf("e-mail « %s » (@%s) non envoyé : adresse désabonnée", sujet, domaineEmail(dest))
+		return
+	}
 	if a.b == nil || !a.b.prete() {
-		a.essaiDirect(dest, copie, sujet, texte, html)
+		a.essaiDirect(dest, copie, sujet, texte, html, desab)
 		return
 	}
 	var id int64
-	if err := a.b.pool.QueryRow(context.Background(), `INSERT INTO emails_a_envoyer (destinataire, sujet, texte, html, invitation_id, cree_le, copie)
-		VALUES ($1, $2, $3, nullif($4, ''), $5, $6, $7) RETURNING id`, dest, sujet, texte, html, invitation, a.maintenant(), append([]string{}, copie...)).Scan(&id); err != nil {
+	if err := a.b.pool.QueryRow(context.Background(), `INSERT INTO emails_a_envoyer (destinataire, sujet, texte, html, invitation_id, cree_le, copie, desabonnement)
+		VALUES ($1, $2, $3, nullif($4, ''), $5, $6, $7, nullif($8, '')) RETURNING id`, dest, sujet, texte, html, invitation, a.maintenant(), append([]string{}, copie...), desab).Scan(&id); err != nil {
 		log.Printf("e-mail « %s » (@%s) non mis en file : %v", sujet, domaineEmail(dest), err)
-		a.essaiDirect(dest, copie, sujet, texte, html)
+		a.essaiDirect(dest, copie, sujet, texte, html, desab)
 		return
 	}
 	envoi := func() { a.essayerEmail(context.Background(), id) }
@@ -52,8 +58,8 @@ func (a *app) mettreEnFile(dest string, copie []string, sujet, texte, html strin
 }
 
 // essaiDirect : envoi sans file (base absente), inscrit dans les journaux.
-func (a *app) essaiDirect(dest string, copie []string, sujet, texte, html string) {
-	envoi := func() { a.journaliserEnvoi(dest, sujet, a.envoyer(dest, copie, sujet, texte, html)) }
+func (a *app) essaiDirect(dest string, copie []string, sujet, texte, html, desab string) {
+	envoi := func() { a.journaliserEnvoi(dest, sujet, a.envoyer(dest, copie, sujet, texte, html, desab)) }
 	if a.mailSynchrone {
 		envoi()
 	} else {
@@ -76,12 +82,12 @@ func (a *app) journaliserEnvoi(dest, sujet string, err error) {
 // qu'aucun autre essai n'est en cours.
 func (a *app) essayerEmail(ctx context.Context, id int64) {
 	t := a.maintenant()
-	var dest, sujet, texte, html string
+	var dest, sujet, texte, html, desab string
 	var copie []string
 	var invitation *string
 	err := a.b.pool.QueryRow(ctx, `UPDATE emails_a_envoyer SET essai_le = $2, essais = essais + 1
 		WHERE id = $1 AND (essai_le IS NULL OR essai_le <= $3)
-		RETURNING destinataire, sujet, texte, coalesce(html, ''), invitation_id::text, copie`, id, t, t.Add(-essaiEnCours)).Scan(&dest, &sujet, &texte, &html, &invitation, &copie)
+		RETURNING destinataire, sujet, texte, coalesce(html, ''), invitation_id::text, copie, coalesce(desabonnement, '')`, id, t, t.Add(-essaiEnCours)).Scan(&dest, &sujet, &texte, &html, &invitation, &copie, &desab)
 	if err == pgx.ErrNoRows {
 		return
 	}
@@ -89,7 +95,7 @@ func (a *app) essayerEmail(ctx context.Context, id int64) {
 		log.Printf("e-mail %d : %v", id, err)
 		return
 	}
-	errEnvoi := a.envoyer(dest, copie, sujet, texte, html)
+	errEnvoi := a.envoyer(dest, copie, sujet, texte, html, desab)
 	a.journaliserEnvoi(dest, sujet, errEnvoi)
 	if errEnvoi != nil {
 		// Essai suivant à la minute qui suit (tâche relancerEmails).

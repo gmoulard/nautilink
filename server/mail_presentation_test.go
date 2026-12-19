@@ -59,7 +59,7 @@ func TestPresentationMail(t *testing.T) {
 	for _, attendu := range []string{"background:" + fondRougeMail, "<strong>ALERTE SOS envoyée par Paul.</strong>", "<strong>Appelez d&#39;abord Paul.</strong>",
 		`border="0" style="border:none;border-collapse:collapse`, ">Longueur</td>", ">31 pieds</td>", ">Largeur</td>", ">3.2 m</td>", ">Personnes à bord</td>", ">Chef de bord</td>",
 		">Port d&#39;attache</td>", `href="https://www.google.com/maps?q=47.50000,-3.25000"`, `href="https://exemple.org/nautilink/navigations/n1"`,
-		"Voir la navigation dans NautiLink", `href="https://exemple.org/nautilink/desabonnement"`, "Comment se désabonner",
+		"Voir la navigation dans NautiLink", `href="https://exemple.org/nautilink/desabonnement"`, "Se désabonner",
 		`src="cid:logo@nautilink.org"`, "Mémo sécurité en mer", "Version bêta"} {
 		if !strings.Contains(h, attendu) {
 			t.Errorf("HTML sans %q", attendu)
@@ -71,13 +71,13 @@ func TestPresentationMail(t *testing.T) {
 	x := m.texte()
 	for _, attendu := range []string{"ALERTE SOS envoyée par Paul.\n\nAppelez d'abord Paul.\n\nBateau : Alizé\n", "Personnes à bord : 2\n",
 		"https://www.google.com/maps?q=47.50000,-3.25000\n", "Navigation dans NautiLink : https://exemple.org/nautilink/navigations/n1\n",
-		"Comment se désabonner : https://exemple.org/nautilink/desabonnement\n", "NautiLink — Version bêta\n"} {
+		"Se désabonner : https://exemple.org/nautilink/desabonnement\n", "NautiLink — Version bêta\n"} {
 		if !strings.Contains(x, attendu) {
 			t.Errorf("texte sans %q : %q", attendu, x)
 		}
 	}
 	bleu := messageNL{langue: "en", gras: []string{"Hello"}, desabonnement: lienDesabonnement("https://exemple.org/nautilink", "en")}.html()
-	if !strings.Contains(bleu, `bgcolor="`+fondBleuMail+`"`) || !strings.Contains(bleu, "/desabonnement?langue=en") || !strings.Contains(bleu, "How to unsubscribe") ||
+	if !strings.Contains(bleu, `bgcolor="`+fondBleuMail+`"`) || !strings.Contains(bleu, "/desabonnement?langue=en") || !strings.Contains(bleu, "Unsubscribe") ||
 		strings.Contains(bleu, fondRougeMail) {
 		t.Errorf("message en bleu, en anglais : %s", bleu)
 	}
@@ -93,8 +93,8 @@ func TestPageDesabonnement(t *testing.T) {
 		adresse  string
 		attendus []string
 	}{
-		{"/nautilink/desabonnement", []string{"Comment se désabonner", "« E-mail au début d'une navigation »", "les alertes SOS", "les alertes de retard",
-			"les incidents et avaries", "la confirmation d'adresse e-mail", "le mot de passe oublié"}},
+		{"/nautilink/desabonnement", []string{"Comment se désabonner", "« E-mail au début d'une navigation »", "les alertes SOS", "Tout arrêter",
+			"« Se désabonner »", "la confirmation d'adresse e-mail", "le mot de passe oublié"}},
 		{"/nautilink/desabonnement?langue=en", []string{"How to unsubscribe", "“E-mail at the start of a trip”", "SOS alerts", "overdue alerts", "forgotten password"}},
 	} {
 		rec := httptest.NewRecorder()
@@ -146,7 +146,7 @@ func TestEmailIncident(t *testing.T) {
 			}
 			for _, attendu := range []string{"INCIDENT OR DAMAGE reported by Navigateur on the boat Alizé", "safran cassé", "Boat : Alizé",
 				"https://www.google.com/maps?q=47.60000,-3.40000", "Photo attached to the incident: see the trip page.", e.lienPublicDe(id),
-				"How to unsubscribe: https://exemple.org/nautilink/desabonnement?langue=en"} {
+				"Unsubscribe: https://exemple.org/nautilink/desabonnement/", "?langue=en\n"} {
 				if !strings.Contains(m.Texte, attendu) {
 					t.Errorf("e-mail de l'ami sans %q : %q", attendu, m.Texte)
 				}

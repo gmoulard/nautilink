@@ -734,7 +734,6 @@ abstract class AppLocalizations {
   /// **'Invitation par SMS impossible hors connexion : le lien vient du serveur.'**
   String get smsInviteOffline;
 
-
   /// No description provided for @settingsSynced.
   ///
   /// In fr, this message translates to:
@@ -1014,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @stationaryText.
   ///
   /// In fr, this message translates to:
-  /// **'Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.'**
+  /// **'Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.'**
   String get stationaryText;
 
   /// No description provided for @endVoyage.
@@ -1071,6 +1070,18 @@ abstract class AppLocalizations {
   /// **'Position'**
   String get positionButton;
 
+  /// No description provided for @mapButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get mapButton;
+
+  /// No description provided for @mapWaitingPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la position…'**
+  String get mapWaitingPosition;
+
   /// No description provided for @speedCourseButton.
   ///
   /// In fr, this message translates to:
@@ -1106,6 +1117,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.'**
   String get speedUnitHint;
+
+  /// No description provided for @mapCacheSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cache des cartes'**
+  String get mapCacheSetting;
+
+  /// No description provided for @mapCacheHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonds de carte gardés sur ce téléphone, même sans réseau ; au démarrage, ceux à 15 milles autour de vous sont téléchargés ou mis à jour. Taille maximale appliquée au prochain démarrage.'**
+  String get mapCacheHint;
+
+  /// No description provided for @mapCacheSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} Mo'**
+  String mapCacheSize(int n);
 
   /// No description provided for @courseLastMinutes.
   ///
@@ -2204,47 +2233,6 @@ abstract class AppLocalizations {
   /// **'NautiLink {boat} — {kind} à {time}.'**
   String smsHeader(String boat, String kind, String time);
 
-  /// SMS météo du début (RG-SMS-10, D-198).
-  ///
-  /// In fr, this message translates to:
-  /// **'NautiLink {boat} — météo au départ à {time} : {weather} ({source}).'**
-  String smsWeatherStart(
-    String boat,
-    String time,
-    String weather,
-    String source,
-  );
-
-  /// No description provided for @smsWeatherWind.
-  ///
-  /// In fr, this message translates to:
-  /// **'vent {direction} {speed} nœuds'**
-  String smsWeatherWind(String direction, String speed);
-
-  /// No description provided for @smsWeatherWindNoDirection.
-  ///
-  /// In fr, this message translates to:
-  /// **'vent {speed} nœuds'**
-  String smsWeatherWindNoDirection(String speed);
-
-  /// No description provided for @smsWeatherSea.
-  ///
-  /// In fr, this message translates to:
-  /// **'mer {state}'**
-  String smsWeatherSea(String state);
-
-  /// No description provided for @smsWeatherPressure.
-  ///
-  /// In fr, this message translates to:
-  /// **'pression {pressure} hPa'**
-  String smsWeatherPressure(String pressure);
-
-  /// No description provided for @smsWeatherModel.
-  ///
-  /// In fr, this message translates to:
-  /// **'Météo-France, modèle {model}'**
-  String smsWeatherModel(String model);
-
   /// No description provided for @smsKindStart.
   ///
   /// In fr, this message translates to:
@@ -2367,8 +2355,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'SMS : prérempli dans l\'application SMS, appuyez sur « Envoyer »'**
   String get smsResultPrefilled;
-
-
 
   /// No description provided for @smsResultOff.
   ///
@@ -2844,6 +2830,12 @@ abstract class AppLocalizations {
   /// **'Donnez un nom et une adresse.'**
   String get weatherSiteMissing;
 
+  /// No description provided for @weatherSiteToReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site vérifié et ajouté : vous pouvez le choisir ; il sera proposé aux autres une fois accepté par un administrateur.'**
+  String get weatherSiteToReview;
+
   /// No description provided for @weatherCheckAndAdd.
   ///
   /// In fr, this message translates to:
@@ -2928,28 +2920,10 @@ abstract class AppLocalizations {
   /// **'Mes amis en mer'**
   String get filterFriend;
 
-  /// No description provided for @joinQuestion.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une navigation est en cours sur {boat}. Envoyer les positions automatiques depuis ce téléphone ?'**
-  String joinQuestion(String boat);
-
-  /// No description provided for @joinYes.
-  ///
-  /// In fr, this message translates to:
-  /// **'Oui'**
-  String get joinYes;
-
-  /// No description provided for @joinNo.
-  ///
-  /// In fr, this message translates to:
-  /// **'Non, rejoindre seulement'**
-  String get joinNo;
-
   /// No description provided for @joinedInfo.
   ///
   /// In fr, this message translates to:
-  /// **'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS ; les positions automatiques et la fin restent sur le téléphone qui l\'a démarrée.'**
+  /// **'Navigation rejointe : vous ajoutez positions, notes, photos, notes vocales et SOS, et ce téléphone envoie aussi les positions automatiques ; la fin reste sur le téléphone qui l\'a démarrée.'**
   String get joinedInfo;
 
   /// No description provided for @recapBackHome.
@@ -3027,20 +3001,8 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountNoPassword.
   ///
   /// In fr, this message translates to:
-  /// **'Votre compte n\'a pas de mot de passe : confirmez en vous connectant de nouveau.'**
+  /// **'Compte créé avec Google ou Apple : la suppression se confirme sans nouvelle connexion.'**
   String get deleteAccountNoPassword;
-
-  /// No description provided for @deleteAccountGoogle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer avec Google'**
-  String get deleteAccountGoogle;
-
-  /// No description provided for @deleteAccountApple.
-  ///
-  /// In fr, this message translates to:
-  /// **'Confirmer avec Apple'**
-  String get deleteAccountApple;
 
   /// No description provided for @deleteAccountDone.
   ///
@@ -3113,6 +3075,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Numéro'**
   String get detailNumber;
+
+  /// No description provided for @detailInfoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get detailInfoTitle;
+
+  /// No description provided for @detailMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get detailMapTitle;
 
   /// No description provided for @backgroundTitle.
   ///
@@ -3246,6 +3220,12 @@ abstract class AppLocalizations {
   /// **'Ajouter une photo'**
   String get detailAddPhoto;
 
+  /// No description provided for @detailAddVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une note vocale'**
+  String get detailAddVoice;
+
   /// No description provided for @detailAddHint.
   ///
   /// In fr, this message translates to:
@@ -3263,6 +3243,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajout enregistré dans le journal.'**
   String get detailAdded;
+
+  /// No description provided for @detailAddPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout gardé sur le téléphone, envoyé au retour de la connexion.'**
+  String get detailAddPending;
 
   /// No description provided for @detailDelete.
   ///
@@ -3900,6 +3886,18 @@ abstract class AppLocalizations {
   /// **'Polaire en direct'**
   String get livePolar;
 
+  /// No description provided for @polarInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Info'**
+  String get polarInfo;
+
+  /// No description provided for @polarAllures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.'**
+  String get polarAllures;
+
   /// No description provided for @replay.
   ///
   /// In fr, this message translates to:
@@ -4008,89 +4006,11 @@ abstract class AppLocalizations {
   /// **'Polaire'**
   String get exportPolar;
 
-  /// No description provided for @weatherFiles.
+  /// No description provided for @seaStateLine.
   ///
   /// In fr, this message translates to:
-  /// **'Fichiers météo'**
-  String get weatherFiles;
-
-  /// No description provided for @importWeatherFile.
-  ///
-  /// In fr, this message translates to:
-  /// **'Importer un fichier météo'**
-  String get importWeatherFile;
-
-  /// No description provided for @weatherFilesHelp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fichier GRIB2 de vent à 10 m, par exemple un export AROME ou ARPEGE de Météo-France (80 Mo au plus). Son vent sert à la polaire, après le vent saisi avec « Vent » et avant celui de Météo-France, et s\'affiche pendant la navigation, même sans réseau.'**
-  String get weatherFilesHelp;
-
-  /// No description provided for @weatherFileImported.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fichier météo importé.'**
-  String get weatherFileImported;
-
-  /// No description provided for @weatherFileWaiting.
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente d\'envoi'**
-  String get weatherFileWaiting;
-
-  /// No description provided for @weatherFileNotGrib.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le fichier n\'est pas un GRIB2 que NautiLink sait lire (grille régulière en latitude et longitude, compression simple ou CCSDS, comme les fichiers de Météo-France).'**
-  String get weatherFileNotGrib;
-
-  /// No description provided for @weatherFileNoWind.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le fichier ne contient pas de vent à 10 m (composantes U et V, ou force et direction) avec son heure.'**
-  String get weatherFileNoWind;
-
-  /// No description provided for @weatherFileTooBig.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fichier météo trop gros (80 Mo au plus).'**
-  String get weatherFileTooBig;
-
-  /// No description provided for @noWeatherFile.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun fichier météo.'**
-  String get noWeatherFile;
-
-  /// No description provided for @weatherFileDetails.
-  ///
-  /// In fr, this message translates to:
-  /// **'{zone}\n{heures}\nimporté le {date}'**
-  String weatherFileDetails(String zone, String heures, String date);
-
-  /// No description provided for @weatherFileDeleteOffline.
-  ///
-  /// In fr, this message translates to:
-  /// **'Suppression impossible sans réseau : réessayez avec le réseau.'**
-  String get weatherFileDeleteOffline;
-
-  /// No description provided for @weatherFileDelete.
-  ///
-  /// In fr, this message translates to:
-  /// **'Supprimer'**
-  String get weatherFileDelete;
-
-  /// No description provided for @forecastWindGrib.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vent prévu (GRIB) : {vitesse} nœuds du {direction}° à {heure}'**
-  String forecastWindGrib(String vitesse, String direction, String heure);
-
-  /// No description provided for @forecastWavesGrib.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vagues prévues (GRIB) : {m} m'**
-  String forecastWavesGrib(String m);
+  /// **'Mer {state} {height} m'**
+  String seaStateLine(String state, String height);
 
   /// No description provided for @latestWind.
   ///
@@ -4098,35 +4018,35 @@ abstract class AppLocalizations {
   /// **'{wind} ({cardinal})\n{source} {time}'**
   String latestWind(String wind, String cardinal, String time, String source);
 
-  /// Intitulé de l'angle du vent réel sur « Vitesse & cap » (RG-NAV-44).
+  /// No description provided for @forecastWindLegend.
   ///
   /// In fr, this message translates to:
-  /// **'Vent réel'**
-  String get windAngleLabel;
-
-  /// Angle du vent réel, venant de tribord.
-  ///
-  /// In fr, this message translates to:
-  /// **'{degres}° tribord'**
-  String windAngleStarboard(String degres);
-
-  /// Angle du vent réel, venant de bâbord.
-  ///
-  /// In fr, this message translates to:
-  /// **'{degres}° bâbord'**
-  String windAnglePort(String degres);
-
-  /// Vent, source et heure sous l'angle du vent réel.
-  ///
-  /// In fr, this message translates to:
-  /// **'{wind} — {source}, {time}'**
-  String windAngleSource(String wind, String source, String time);
+  /// **'Vent prévu'**
+  String get forecastWindLegend;
 
   /// Rose des vents à 16 directions, de N dans le sens des aiguilles d'une montre, séparées par des virgules (RG-NAV-56).
   ///
   /// In fr, this message translates to:
   /// **'N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO'**
   String get compassPoints;
+
+  /// No description provided for @compassPointsFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'nord,nord-nord-est,nord-est,est-nord-est,est,est-sud-est,sud-est,sud-sud-est,sud,sud-sud-ouest,sud-ouest,ouest-sud-ouest,ouest,ouest-nord-ouest,nord-ouest,nord-nord-ouest'**
+  String get compassPointsFull;
+
+  /// No description provided for @latestWindShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nd, rafales {gusts} nd, {direction}°'**
+  String latestWindShort(String force, String gusts, String direction);
+
+  /// No description provided for @latestWindShortNoGusts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent {force} nd, {direction}°'**
+  String latestWindShortNoGusts(String force, String direction);
 
   /// Mois abrégés, de janvier à décembre, séparés par des virgules, pour « 17 déc 21:40 » (D-401).
   ///
@@ -4239,7 +4159,7 @@ abstract class AppLocalizations {
   /// No description provided for @coverageNone.
   ///
   /// In fr, this message translates to:
-  /// **'transparent : pas de couverture'**
+  /// **'transparent : zone inconnue de l\'Arcep'**
   String get coverageNone;
 
   /// No description provided for @coverageSource.
@@ -4263,7 +4183,7 @@ abstract class AppLocalizations {
   /// No description provided for @coverageNoOperator.
   ///
   /// In fr, this message translates to:
-  /// **'Réseau de votre téléphone inconnu : choisissez-le dans « Paramètres » pour voir sa couverture.'**
+  /// **'Réseau de votre téléphone inconnu : couverture d\'Orange affichée. Choisissez le vôtre dans « Paramètres ».'**
   String get coverageNoOperator;
 
   /// No description provided for @lateSegments.
@@ -4289,6 +4209,366 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réseau souvent absent (positions des utilisateurs)'**
   String get networkGapsLegend;
+
+  /// No description provided for @sosPositionSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS {boat} : position GPS {position} à {time}'**
+  String sosPositionSms(String boat, String position, String time);
+
+  /// No description provided for @sosPositionChosenSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS {boat} : position {position} à {time} (choisie sur la carte)'**
+  String sosPositionChosenSms(String boat, String position, String time);
+
+  /// No description provided for @sosPositionChooseOnMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la position du SOS sur la carte'**
+  String get sosPositionChooseOnMap;
+
+  /// No description provided for @sosPositionSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position du SOS envoyée : {position} à {time}.'**
+  String sosPositionSent(String position, String time);
+
+  /// No description provided for @positionCauseDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : localisation refusée pour NautiLink.'**
+  String get positionCauseDenied;
+
+  /// No description provided for @positionCauseOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : localisation du téléphone coupée.'**
+  String get positionCauseOff;
+
+  /// No description provided for @positionCauseTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position non envoyée : délai dépassé, le GPS n\'a pas répondu.'**
+  String get positionCauseTimeout;
+
+  /// No description provided for @positionMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position sur la carte'**
+  String get positionMapTitle;
+
+  /// No description provided for @positionMapHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte pour placer la position.'**
+  String get positionMapHint;
+
+  /// No description provided for @positionChosenOnMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'choisie sur la carte'**
+  String get positionChosenOnMap;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes données'**
+  String get myDataTitle;
+
+  /// No description provided for @myDataExportJson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes données (JSON)'**
+  String get myDataExportJson;
+
+  /// No description provided for @myDataExportGpx.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter mes traces (GPX)'**
+  String get myDataExportGpx;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corbeille'**
+  String get trashTitle;
+
+  /// No description provided for @trashHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une navigation supprimée reste ici 30 jours, puis elle est supprimée définitivement. Vos amis n\'y ont plus accès tant qu\'elle est dans la corbeille.'**
+  String get trashHint;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'La corbeille est vide.'**
+  String get trashEmpty;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get trashRestore;
+
+  /// No description provided for @trashDeletedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression définitive le {date}'**
+  String trashDeletedOn(String date);
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation restaurée.'**
+  String get trashRestored;
+
+  /// No description provided for @forumMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forum'**
+  String get forumMenu;
+
+  /// No description provided for @rateMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez NautiLink'**
+  String get rateMenu;
+
+  /// No description provided for @smsServerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS envoyés par NautiLink'**
+  String get smsServerTitle;
+
+  /// No description provided for @smsServerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS que votre téléphone n\'a pas envoyés : NautiLink les envoie à sa place, avec l\'abonnement.'**
+  String get smsServerHint;
+
+  /// No description provided for @smsServerTypeOverdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte de retard'**
+  String get smsServerTypeOverdue;
+
+  /// No description provided for @smsServerTypeStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get smsServerTypeStart;
+
+  /// No description provided for @smsServerTypeEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get smsServerTypeEnd;
+
+  /// No description provided for @smsServerTypePosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position'**
+  String get smsServerTypePosition;
+
+  /// No description provided for @smsServerTypeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get smsServerTypeNote;
+
+  /// No description provided for @smsServerTypePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get smsServerTypePhoto;
+
+  /// No description provided for @smsServerTypeVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale'**
+  String get smsServerTypeVoice;
+
+  /// No description provided for @smsServerTypeIncident.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incident - avarie'**
+  String get smsServerTypeIncident;
+
+  /// No description provided for @smsServerDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get smsServerDelivered;
+
+  /// No description provided for @smsServerNotDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non reçu'**
+  String get smsServerNotDelivered;
+
+  /// No description provided for @smsServerPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À envoyer'**
+  String get smsServerPending;
+
+  /// No description provided for @smsServerSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get smsServerSent;
+
+  /// No description provided for @smsServerFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec'**
+  String get smsServerFailed;
+
+  /// No description provided for @smsServerLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé : plafond atteint'**
+  String get smsServerLimit;
+
+  /// No description provided for @smsServerNoSubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé : réservé à l\'abonnement'**
+  String get smsServerNoSubscription;
+
+  /// No description provided for @smsServerNotSetUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé : SMS du serveur non réglés'**
+  String get smsServerNotSetUp;
+
+  /// No description provided for @accountUnsubscribed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vous êtes désabonné : NautiLink n\'envoie plus d\'e-mails à cette adresse, sauf les alertes SOS, la confirmation d\'adresse et le mot de passe oublié.'**
+  String get accountUnsubscribed;
+
+  /// No description provided for @accountResubscribe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir de nouveau les e-mails de NautiLink'**
+  String get accountResubscribe;
+
+  /// No description provided for @distanceNmOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'{distance} mille'**
+  String distanceNmOne(String distance);
+
+  /// No description provided for @mapRecenter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recentrer'**
+  String get mapRecenter;
+
+  /// No description provided for @allureHeadToWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bout au vent'**
+  String get allureHeadToWind;
+
+  /// No description provided for @allureCloseHauled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Près'**
+  String get allureCloseHauled;
+
+  /// No description provided for @allureCloseReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon plein'**
+  String get allureCloseReach;
+
+  /// No description provided for @allureBeamReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travers'**
+  String get allureBeamReach;
+
+  /// No description provided for @allureBroadReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largue'**
+  String get allureBroadReach;
+
+  /// No description provided for @allureDeepReach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand largue'**
+  String get allureDeepReach;
+
+  /// No description provided for @allureRunning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent arrière'**
+  String get allureRunning;
+
+  /// No description provided for @allureHeadToWindHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voilier ne peut pas avancer face au vent'**
+  String get allureHeadToWindHelp;
+
+  /// No description provided for @allureCloseHauledHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant de l\'avant, voiles bordées'**
+  String get allureCloseHauledHelp;
+
+  /// No description provided for @allureCloseReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent légèrement plus ouvert que le près'**
+  String get allureCloseReachHelp;
+
+  /// No description provided for @allureBeamReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant perpendiculairement au bateau'**
+  String get allureBeamReachHelp;
+
+  /// No description provided for @allureBroadReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant de l\'arrière sur le côté'**
+  String get allureBroadReachHelp;
+
+  /// No description provided for @allureDeepReachHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant largement de l\'arrière'**
+  String get allureDeepReachHelp;
+
+  /// No description provided for @allureRunningHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent venant directement de l\'arrière'**
+  String get allureRunningHelp;
+
+  /// No description provided for @allureColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allure'**
+  String get allureColumn;
+
+  /// No description provided for @allureAngleColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Angle du vent'**
+  String get allureAngleColumn;
+
+  /// No description provided for @allureDescriptionColumn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get allureDescriptionColumn;
 }
 
 class _AppLocalizationsDelegate

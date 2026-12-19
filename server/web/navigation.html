@@ -33,24 +33,41 @@
 <h2 id="titre-conduite" class="cache">{{t "Pendant la navigation"}}</h2>
 <script src="{{$.Base}}/static/nuit.js"></script>
 <div class="chrono" id="chrono" data-debut="{{.N.Debut.Unix}}">
-  <span class="chrono-ligne"><strong id="chrono-valeur" aria-live="off">00:00:00</strong> <span class="chrono-distance" id="chrono-distance">{{.DistanceChrono}}</span></span>
+  <span class="chrono-ligne"><strong id="chrono-valeur" aria-live="off">0</strong> <span class="chrono-distance" id="chrono-distance">{{.DistanceChrono}}</span></span>
   <span class="dernier-vent" id="chrono-vent">{{template "chrono-vent" .}}</span>
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Envois position"}} <span data-dernier-heure>{{.L.HeureD}}</span> ok<span data-prochain hidden>, {{t "prochain"}} <span data-prochain-heure></span></span></p>
-{{with .Bord}}{{if .VentGRIB}}<p class="infos-nav vent-grib" id="vent-grib">{{.VentGRIB}}</p>{{if .VaguesGRIB}}<p class="infos-nav vagues-grib" id="vagues-grib">{{.VaguesGRIB}}</p>{{end}}{{end}}{{end}}
 <div class="rangee">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
 </div>
-{{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>
-{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite"></p>{{end}}
+{{/* Reprise sans question (RG-NAV-33, RG-NAV-39, D-414) : la page envoie ses positions automatiques d'office, même quand le téléphone associé envoie aussi les siennes. */}}
+{{/* Limites des navigateurs Internet en arrière-plan (RG-WEB-05, D-417) : avertissement seul, pas de verrou d'écran. */}}<p class="message avertissement-arriere-plan" role="note">{{t "En arrière-plan ou écran éteint, les positions automatiques peuvent s'arrêter (surtout sur iPhone)."}}</p>
+{{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>{{end}}
+<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite"></p>
 {{/* Même ordre que l'application mobile (TODO-6.69) : « Vitesse & cap » et « Polaire en direct »,
    puis « Position », « Note », « Photo », « Vocal ». */}}
 <div class="rangee position-vitesse">
   {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js. */}}
   <button class="compact bleu" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
   <a class="bouton compact bleu" id="ouvrir-polaire-direct" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12c3-4 5-5 7-5M12 12c-3-4-5-5-7-5"/></svg>{{t "Polaire en direct"}}</a>
+  {{/* « Carte » plein écran avec le cap (RG-NAV-65, D-421) : montré par static/conduite.js. */}}
+  <button class="compact bleu" type="button" id="ouvrir-carte-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>{{t "Carte"}}</button>
+</div>
+<div class="carte-cap" id="carte-cap" role="dialog" aria-modal="true" aria-label="{{t "Carte"}}" hidden>
+  <div class="fond" id="carte-cap-fond"></div>
+  <svg class="trait" id="carte-cap-trajet" aria-hidden="true"><polyline fill="none" stroke="#0E2A47" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <svg class="trait" id="carte-cap-trait" aria-hidden="true"><line stroke="red" stroke-width="6" stroke-linecap="round"/></svg>
+  <span class="point" id="carte-cap-point" hidden></span>
+  <p class="attente" id="carte-cap-attente">{{t "En attente de la position…"}}</p>
+  <p class="mention">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a></p>
+  <div class="boutons">
+    <button type="button" id="carte-cap-recentrer" aria-label="{{t "Recentrer"}}" title="{{t "Recentrer"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button type="button" id="carte-cap-plus" aria-label="+">+</button>
+    <button type="button" id="carte-cap-moins" aria-label="−">−</button>
+    <button type="button" class="retour" id="carte-cap-retour">{{t "Retour"}}</button>
+  </div>
 </div>
 <form id="form-position" class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
@@ -58,18 +75,14 @@
 </form>
 <div class="vitesse-cap" id="vitesse-cap" role="dialog" aria-modal="true" aria-label="{{t "Vitesse & cap"}}" hidden>
   <div class="moities">
-    <div class="moitie"><span class="titre">{{t "Vitesse"}}</span><strong class="valeur" id="vitesse-valeur">—</strong><select class="unite" id="vitesse-unite" aria-label="{{t "Unité de vitesse"}}"><option value="kn">{{t "nœuds"}}</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="mph">mph</option></select></div>
-    <div class="moitie"><span class="titre">{{t "Route"}}</span><strong class="valeur" id="route-valeur">—</strong><span class="unite">&nbsp;</span></div>
+    <div class="moitie"><svg class="graphe" id="vitesse-graphe" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="reactif"/><path class="stable"/></svg><span class="titre">{{t "Vitesse"}}</span><strong class="valeur" id="vitesse-valeur">—</strong><select class="unite" id="vitesse-unite" aria-label="{{t "Unité de vitesse"}}"><option value="kn">{{t "nœuds"}}</option><option value="km/h">km/h</option><option value="m/s">m/s</option><option value="mph">mph</option></select></div>
+    <div class="moitie"><svg class="boussole" id="route-boussole" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="cadran" r="96"/><g class="graduations"><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(0)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(5)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(10)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(15)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(20)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(25)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(30)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(35)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(40)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(45)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(50)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(55)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(60)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(65)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(70)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(75)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(80)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(85)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(90)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(95)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(100)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(105)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(110)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(115)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(120)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(125)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(130)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(135)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(140)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(145)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(150)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(155)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(160)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(165)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(170)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(175)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(180)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(185)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(190)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(195)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(200)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(205)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(210)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(215)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(220)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(225)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(230)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(235)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(240)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(245)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(250)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(255)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(260)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(265)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(270)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(275)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(280)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(285)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(290)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(295)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(300)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(305)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(310)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(315)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(320)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(325)"/><line x1="0" y1="-95" x2="0" y2="-78" transform="rotate(330)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(335)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(340)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(345)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(350)"/><line x1="0" y1="-95" x2="0" y2="-85" transform="rotate(355)"/></g><g class="lettres"><text transform="rotate(0) translate(0,-64)" text-anchor="middle">N</text><text transform="rotate(90) translate(0,-64)" text-anchor="middle">E</text><text transform="rotate(180) translate(0,-64)" text-anchor="middle">S</text><text transform="rotate(270) translate(0,-64)" text-anchor="middle">W</text><text transform="rotate(30) translate(0,-64)" text-anchor="middle" class="degre">30</text><text transform="rotate(60) translate(0,-64)" text-anchor="middle" class="degre">60</text><text transform="rotate(120) translate(0,-64)" text-anchor="middle" class="degre">120</text><text transform="rotate(150) translate(0,-64)" text-anchor="middle" class="degre">150</text><text transform="rotate(210) translate(0,-64)" text-anchor="middle" class="degre">210</text><text transform="rotate(240) translate(0,-64)" text-anchor="middle" class="degre">240</text><text transform="rotate(300) translate(0,-64)" text-anchor="middle" class="degre">300</text><text transform="rotate(330) translate(0,-64)" text-anchor="middle" class="degre">330</text></g><path id="pointe-reactif" class="pointe" d="M0,-96 L7,-76 L-7,-76 Z"/><path id="pointe-stable" class="pointe bordee" d="M0,-96 L7,-76 L-7,-76 Z"/><g id="vent-fleche" class="vent-fleche" style="visibility: hidden"><line x1="0" y1="-64" x2="0" y2="-73"/><path d="M0,-93 L12,-72 L-12,-72 Z"/></g></svg><span class="titre">{{t "Route"}}</span><strong class="valeur" id="route-valeur">—</strong><span class="unite"><span class="legende-vent" id="legende-vent" hidden><svg viewBox="0 0 30 16" width="30" height="16" aria-hidden="true"><line x1="3" y1="8" x2="16" y2="8"/><path d="M30,8 L14,0 L14,16 Z"/></svg>{{t "Vent prévu"}}</span>&nbsp;</span></div>
   </div>
   <p class="etat" id="vitesse-etat" role="status" aria-live="polite"></p>
-  {{/* Angle du vent réel (RG-NAV-44, D-394) : rose, bateau vers le haut, flèche à l'angle d'où vient le vent ; rempli par static/conduite.js. */}}
-  <div class="vent-reel" id="vitesse-vent" data-tribord="{{t "tribord"}}" data-babord="{{t "bâbord"}}" hidden>
-    <svg viewBox="-100 -100 200 200" width="64" height="64" aria-hidden="true"><circle r="90" fill="none" stroke="currentColor" stroke-width="4"/><path class="bateau" d="M0,-40 L14,25 L0,15 L-14,25 Z"/><g id="vent-fleche"><line x1="0" y1="-88" x2="0" y2="-50" stroke-width="10"/><path d="M-9,-60 L0,-45 L9,-60 Z"/></g></svg>
-    <div><strong>{{t "Vent réel"}} <span id="vent-angle">—</span></strong><span id="vent-detail"></span></div>
-  </div>
   <div id="vent-donnees" hidden>{{template "vent-donnees" .}}</div>
   <div class="boutons">
     <button type="button" class="mode-nuit" id="vitesse-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button type="button" id="vitesse-lissage" data-reactif="{{t "Réactif"}}" data-stable="{{t "Stable"}}" data-mixte="{{t "Mixte"}}">{{t "Réactif"}}</button>
     <button type="button" class="retour" id="vitesse-retour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>{{t "Retour"}}</button>
   </div>
 </div>
@@ -119,6 +132,12 @@
   <button class="pleine" type="submit" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>{{t "Terminer la navigation"}}</button>
 </form>
 <dialog id="confirmer-fin" aria-labelledby="titre-confirmer-fin">{{template "confirmer-fin" $}}</dialog>
+{{/* Proposition de terminer (RG-NAV-24, D-414) : ouverte par static/conduite.js après 2 heures sans s'éloigner de plus de 10 mètres ; jamais de fin d'office. */}}
+<dialog id="proposer-fin" aria-labelledby="titre-proposer-fin">
+<h2 id="titre-proposer-fin">{{t "Navigation terminée ?"}}</h2>
+<p>{{t "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures."}}</p>
+<div class="choix"><button type="button" data-terminer>{{t "Terminer la navigation"}}</button> <button type="button" class="secondaire" data-continuer>{{t "Continuer"}}</button></div>
+</dialog>
 </section>
 {{end}}{{end}}{{end}}
 
@@ -232,7 +251,7 @@
 {{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
 {{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
-{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/journal-gps.js"></script><script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 
@@ -332,12 +351,14 @@
 {{end}}{{end}}
 
 {{/* Dernier vent reçu, dans le chronomètre (RG-NAV-56, TODO-6.70). */}}
-{{define "chrono-vent"}}{{.DernierVent}}{{end}}
-{{/* Vent de « Vitesse & cap » (D-394) : direction et détail, relus par static/conduite.js. */}}
-{{define "vent-donnees"}}{{with .VentReel}}<i data-direction="{{.Direction}}" data-detail="{{.Detail}}"></i>{{end}}{{end}}
+{{define "chrono-vent"}}{{template "vent-lignes" .DernierVent}}{{end}}
+{{/* Deux lignes au plus (D-420) : static/navigation.js garde la première forme qui tient. */}}
+{{define "vent-lignes"}}{{with .}}<span class="vent-ligne" data-complet="{{.Complet}}" data-abrege="{{.Abrege}}" data-court="{{.Court}}">{{.Complet}}</span><span class="vent-source">{{.Source}}</span>{{end}}{{end}}
+{{/* Vent de « Vitesse & cap » (D-420) : direction de la flèche « Vent prévu », relue par static/conduite.js. */}}
+{{define "vent-donnees"}}{{with .VentReel}}<i data-direction="{{.Direction}}"></i>{{end}}{{end}}
 
 {{define "navigation-journal"}}{{with .D}}
-{{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{.DernierVent}}</p>{{end}}{{end}}
+{{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{template "vent-lignes" .DernierVent}}</p>{{end}}{{end}}
 <section class="carte" aria-labelledby="titre-journal">
 <h2 id="titre-journal">{{t "Journal de bord"}}</h2>
 {{if .Journal}}

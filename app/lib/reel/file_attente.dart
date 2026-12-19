@@ -99,7 +99,12 @@ class FileAttente implements Envois {
   /// Délai du prochain essai programmé, s'il y en a un.
   Duration? prochainEssai;
 
-  static const _sansCorps = {'statuts_sms', 'sms_navigation', 'fichier'};
+  static const _sansCorps = {
+    'statuts_sms',
+    'sms_navigation',
+    'fichier',
+    'position_sos',
+  };
 
   bool _sortie(String operation, int statut) =>
       statut == 200 ||
@@ -221,6 +226,34 @@ class FileAttente implements Envois {
     }
   }
 
+  /// « Position du SOS » (RG-SOS-23, D-411) : `PUT
+  /// /v1/alertes-sos/{alerteId}/position`, avec les alertes SOS, après
+  /// celle qu'elle complète ; un envoi répété ne refait rien (204).
+  Future<void> positionSos(
+    String alerteId,
+    Map<String, Object?> position,
+  ) async {
+    final e = ElementFile(
+      operation: 'position_sos',
+      id: alerteId,
+      contenu: position,
+      priorite: Priorite.sos,
+    );
+    await base.ajouterElement(e);
+    // L'alerte attend encore : la position part après elle, à la passe.
+    if ((await base.elementsAEnvoyer()).any(
+      (x) => x.cle == 'alerte_sos:$alerteId',
+    )) {
+      _programmer();
+      return;
+    }
+    try {
+      if (await _envoyerSos(e) == _Issue.garde) _programmer();
+    } on HorsConnexion {
+      _programmer();
+    }
+  }
+
   @override
   Future<void> statutsSms(
     String alerteId,
@@ -278,22 +311,6 @@ class FileAttente implements Envois {
           priorite: Priorite.fichier,
         ),
       );
-
-  /// Fichier météo importé sur le téléphone (RG-NAV-61) : envoyé avec les
-  /// fichiers, `PUT /v1/bateaux/{bateauId}/fichiers-meteo/{id}` ; son
-  /// contenu est lu par [lireFichierMeteo] au moment de l'envoi.
-  Future<void> fichierMeteo(String id, String bateauId, String nom) => _ajouter(
-    ElementFile(
-      operation: 'fichier_meteo',
-      id: id,
-      contenu: {'bateauId': bateauId, 'nom': nom},
-      typeMedia: 'application/octet-stream',
-      priorite: Priorite.fichier,
-    ),
-  );
-
-  /// Contenu d'un fichier météo à envoyer (fourni par `FichiersMeteo`).
-  Future<List<int>> Function(String id)? lireFichierMeteo;
 
   @override
   Future<void> relancer() async {
@@ -382,7 +399,9 @@ class FileAttente implements Envois {
   Future<_Issue> _envoyerSos(ElementFile e) async {
     final r = await api.requete(
       'PUT',
-      '/v1/alertes-sos/${e.id}',
+      e.operation == 'position_sos'
+          ? '/v1/alertes-sos/${e.id}/position'
+          : '/v1/alertes-sos/${e.id}',
       json: e.contenu,
     );
     return _traiter(e, r.statut, r.corps);
@@ -406,8 +425,18 @@ class FileAttente implements Envois {
     }
     try {
       // 1. Alertes SOS, une par une, avant tout le reste.
+      final alertesRestees = <String>{};
       for (final e in elements.where((e) => e.priorite == Priorite.sos)) {
-        switch (await _envoyerSos(e)) {
+        // « Position du SOS » : seulement après son alerte (RG-SOS-23).
+        if (e.operation == 'position_sos' && alertesRestees.contains(e.id)) {
+          joignable = false;
+          continue;
+        }
+        final issue = await _envoyerSos(e);
+        if (issue != _Issue.sorti && e.operation == 'alerte_sos') {
+          alertesRestees.add(e.id);
+        }
+        switch (issue) {
           case _Issue.sorti:
             envoyes++;
           case _Issue.misDeCote:
@@ -476,14 +505,14 @@ class FileAttente implements Envois {
         };
         for (final e in elements.where((e) => e.priorite == Priorite.fichier)) {
           if (restantes.contains(e.id)) continue;
-          final meteo = e.operation == 'fichier_meteo';
-          final c = e.contenu is Map ? e.contenu as Map : const {};
+          // Fichier météo d'une version d'avant D-428 : import supprimé.
+          if (e.operation == 'fichier_meteo') {
+            await base.retirer(e.cle);
+            continue;
+          }
           List<int> octets;
           try {
-            octets = meteo
-                ? await (lireFichierMeteo ??
-                      (throw StateError('sans lecteur')))(e.id)
-                : await _lireFichier(e.chemin ?? '');
+            octets = await _lireFichier(e.chemin ?? '');
           } catch (err) {
             await base.noterEchec(
               e.cle,
@@ -495,12 +524,9 @@ class FileAttente implements Envois {
           }
           final r = await api.requete(
             'PUT',
-            meteo
-                ? '/v1/bateaux/${c['bateauId']}/fichiers-meteo/${e.id}'
-                : '/v1/fichiers/${e.id}',
+            '/v1/fichiers/${e.id}',
             octets: octets,
             typeContenu: e.typeMedia,
-            parametres: meteo ? {'nom': '${c['nom']}'} : null,
           );
           final issue = await _traiter(e, r.statut, r.corps);
           if (issue == _Issue.sorti) {

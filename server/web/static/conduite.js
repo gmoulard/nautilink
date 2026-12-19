@@ -11,6 +11,8 @@
 (function () {
   "use strict";
   var geo = navigator.geolocation;
+  // D-446 : dalles de carte demandées au serveur NautiLink seulement.
+  var dalles = (document.currentScript ? document.currentScript.src : "").replace(/\/static\/conduite\.js.*$/, "") + "/dalles";
 
   function champ(form, nom) {
     return form.querySelector('input[name="' + nom + '"]');
@@ -108,7 +110,7 @@
         if (ty < 0 || ty >= n) { continue; }
         for (var tx = Math.floor(x0 / T); tx * T < x0 + l; tx++) {
           var chemin = "/" + z + "/" + (((tx % n) + n) % n) + "/" + ty + ".png";
-          ["https://tile.openstreetmap.org", "https://tiles.openseamap.org/seamark"].forEach(function (base) {
+          [dalles + "/osm", dalles + "/seamark"].forEach(function (base) {
             var img = document.createElement("img");
             img.src = base + chemin;
             img.alt = "";
@@ -235,6 +237,23 @@
     return valeurs;
   }
 
+  // Page ouverte sur un téléphone (iPhone, iPad, Android) : le serveur
+  // renvoie vers les SMS préremplis à ouvrir et déclarer (RG-WEB-01,
+  // D-411) ; sur un ordinateur, rien : le serveur envoie seul.
+  var telephone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (telephone) {
+    Array.prototype.forEach.call(document.querySelectorAll('form[method="post"]'), function (form) {
+      if (!champ(form, "declareSms")) {
+        var i = document.createElement("input");
+        i.type = "hidden";
+        i.name = "declareSms";
+        i.value = "1";
+        form.appendChild(i);
+      }
+    });
+  }
+
   var formulaires = document.querySelectorAll("form.avec-position");
   Array.prototype.forEach.call(formulaires, function (form) {
     var d = champ(form, "decalage");
@@ -336,8 +355,10 @@
     var debutS = chrono ? parseInt(chrono.getAttribute("data-debut"), 10) : 0;
     if (debutS > 0) {
       var s = Math.max(0, Math.floor(Date.now() / 1000) - debutS);
+      // D-441 : sans zéros non significatifs (57 ; 4:05 ; 1:02:03).
+      var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
       document.getElementById("chrono-valeur").textContent =
-        deuxChiffres(Math.floor(s / 3600)) + ":" + deuxChiffres(Math.floor(s / 60) % 60) + ":" + deuxChiffres(s % 60);
+        h > 0 ? h + ":" + deuxChiffres(m) + ":" + deuxChiffres(sec) : m > 0 ? m + ":" + deuxChiffres(sec) : String(sec);
     }
     if (infos) {
       var dernier = parseInt(infos.getAttribute("data-dernier"), 10);
@@ -540,12 +561,22 @@
   // tri sur la précision de la vitesse, que le navigateur Internet ne donne
   // pas. Écran gardé allumé tant qu'il est ouvert, si le navigateur Internet
   // le permet (Screen Wake Lock).
+  // Journal du GPS de la navigation en cours (RG-NAV-67, D-443,
+  // static/journal-gps.js) : toutes les positions reçues tant que la page
+  // de la navigation est ouverte, écrans fermés compris.
+  var pageAuto = document.getElementById("positions-auto");
+  var idNav = pageAuto ? ((pageAuto.getAttribute("data-adresse") || "").match(/navigations\/([^\/]+)\/position/) || [])[1] : null;
+  var journal = idNav && window.NautiJournal ? window.NautiJournal : null;
+  if (journal && geo && window.isSecureContext !== false) {
+    geo.watchPosition(function (p) { journal.ajouter(idNav, p); }, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
+  }
+
   var ouvrirVitesse = document.getElementById("ouvrir-vitesse-cap");
   var ecranVitesse = document.getElementById("vitesse-cap");
   if (ouvrirVitesse && ecranVitesse) {
     (function () {
       var NOEUD = 1852 / 3600; // m/s
-      var TAU = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
+      var TAUS = [3, 6], tau = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
       var SECOURS_MS = 10000, PEREMPTION_MS = 15000, SEUIL_AFFICHAGE = 0.5, SEUIL_MASQUAGE = 0.3;
       var valeurVitesse = document.getElementById("vitesse-valeur");
       var valeurRoute = document.getElementById("route-valeur");
@@ -561,6 +592,22 @@
         if (gardee && Object.prototype.hasOwnProperty.call(UNITES, gardee)) { choixUnite.value = gardee; }
       } catch (e) { /* stockage refusé : nœuds */ }
       var suivi = null, horloge = null, verrou = null, avant = null, f = null;
+      // Lissage « Réactif » (3 s), « Stable » (6 s) ou « Mixte » (les deux),
+      // calculés en permanence, choix gardé par le navigateur Internet
+      // (RG-NAV-44, D-329) ; « Réactif » par défaut.
+      var LISSAGES = ["reactif", "stable", "mixte"], CLE_LISSAGE = "nautilink.lissage";
+      var boutonLissage = document.getElementById("vitesse-lissage");
+      var lissage = "reactif";
+      try {
+        var lu = window.localStorage.getItem(CLE_LISSAGE);
+        if (LISSAGES.indexOf(lu) >= 0) { lissage = lu; }
+      } catch (e) { /* stockage refusé : « Réactif » */ }
+      var filtres = [], histoire = [];
+      var GRAPHE_MS = 2 * 3600 * 1000;
+      var graphe = document.getElementById("vitesse-graphe");
+      var boussole = document.getElementById("route-boussole");
+      function nomLissage(l) { return boutonLissage ? boutonLissage.getAttribute("data-" + l) : l; }
+      function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null }; }
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
 
@@ -610,7 +657,7 @@
           f.nord = vn;
           f.est = ve;
         } else {
-          var a = 1 - Math.exp(-dt / TAU);
+          var a = 1 - Math.exp(-dt / tau);
           f.nord += a * (vn - f.nord);
           f.est += a * (ve - f.est);
         }
@@ -620,48 +667,99 @@
         if (noeuds >= SEUIL_AFFICHAGE) { f.route = true; } else if (noeuds < SEUIL_MASQUAGE) { f.route = false; }
       }
 
-      // Angle du vent réel par rapport à la route (RG-NAV-44, D-394) : vent
-      // reçu du serveur (relu avec la page), route filtrée ; positif :
-      // tribord. Sans vent, zone cachée ; sans route, « — ».
-      var zoneVent = document.getElementById("vitesse-vent");
-      function afficherVent(route) {
+      // Flèche du vent prévu sur la boussole (RG-NAV-44, D-420) : du centre
+      // vers le degré d'où vient le dernier vent reçu (relu avec la page),
+      // « Vent prévu » dans la légende ; sans vent, ni l'une ni l'autre.
+      function afficherVent() {
         var v = document.querySelector("#vent-donnees [data-direction]");
-        if (!zoneVent) { return; }
-        if (!v) { zoneVent.hidden = true; return; }
-        zoneVent.hidden = false;
-        var angle = null;
-        if (route !== null) {
-          angle = (Number(v.getAttribute("data-direction")) - route) % 360;
-          if (angle < 0) { angle += 360; }
-          if (angle > 180) { angle -= 360; }
-          angle = Math.round(angle);
-        }
-        var texte = "—";
-        if (angle !== null) {
-          texte = Math.abs(angle) + "°" + (angle === 0 || Math.abs(angle) === 180 ? ""
-            : " " + zoneVent.getAttribute(angle > 0 ? "data-tribord" : "data-babord"));
-        }
-        document.getElementById("vent-angle").textContent = texte;
-        document.getElementById("vent-detail").textContent = v.getAttribute("data-detail");
         var fleche = document.getElementById("vent-fleche");
-        fleche.setAttribute("transform", "rotate(" + (angle === null ? 0 : angle) + ")");
-        fleche.style.visibility = angle === null ? "hidden" : "visible";
+        var legende = document.getElementById("legende-vent");
+        if (!fleche) { return; }
+        fleche.style.visibility = v ? "visible" : "hidden";
+        if (legende) { legende.hidden = !v; }
+        if (v) { fleche.setAttribute("transform", "rotate(" + Number(v.getAttribute("data-direction")) + ")"); }
+      }
+
+      // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
+      // de 15 s ; route masquée sous 0,3 nœud.
+      function vitesseDe(g) { return Math.sqrt(g.nord * g.nord + g.est * g.est) / NOEUD * UNITES[choixUnite.value]; }
+      function routeDe(g) { return g.route ? degres(Math.atan2(g.est, g.nord)) : null; }
+      function texteVitesse(g) { var v = vitesseDe(g).toFixed(1); return anglais ? v : v.replace(".", ","); }
+      function texteRoute(g) { var r = routeDe(g); return r === null ? "—" : ("00" + Math.round(r) % 360).slice(-3); }
+      // En « Mixte », les deux valeurs côte à côte, chacune sous son nom.
+      function ecrire(zone, textes) {
+        while (zone.firstChild) { zone.removeChild(zone.firstChild); }
+        if (textes.length === 1) { zone.textContent = textes[0]; return; }
+        ["reactif", "stable"].forEach(function (l, i) {
+          var b = document.createElement("span");
+          b.className = "double";
+          var n = document.createElement("small");
+          n.textContent = nomLissage(l);
+          b.appendChild(n);
+          b.appendChild(document.createTextNode(textes[i]));
+          zone.appendChild(b);
+        });
+      }
+      function choisis() { return lissage === "mixte" ? filtres : [filtres[lissage === "stable" ? 1 : 0]]; }
+
+      // Graphe de la vitesse filtrée (D-333) : depuis l'ouverture de
+      // l'écran, sur deux heures au plus ; courbe coupée sans mesure.
+      function dessinerGraphe() {
+        if (!graphe) { return; }
+        var maintenant = Date.now();
+        while (histoire.length && maintenant - histoire[0].t > GRAPHE_MS) { histoire.shift(); }
+        var debut = histoire.length ? histoire[0].t : maintenant, duree = Math.max(maintenant - debut, 60000);
+        var max = 1;
+        histoire.forEach(function (h) { if (h.v) { max = Math.max(max, h.v[0], h.v[1]); } });
+        var traces = choisis().map(function (g) { return g === filtres[0] ? 0 : 1; });
+        var d = traces.map(function () { return ""; });
+        traces.forEach(function (k, n) {
+          var leve = true;
+          histoire.forEach(function (h) {
+            if (!h.v) { leve = true; return; }
+            var x = (h.t - debut) / duree * 1000, y = 1000 - h.v[k] / (max * 1.1) * 1000;
+            d[n] += (leve ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+            leve = false;
+          });
+        });
+        var chemins = graphe.querySelectorAll("path");
+        for (var i = 0; i < chemins.length; i++) {
+          chemins[i].setAttribute("d", d[i] || "");
+        }
+      }
+
+      // Boussole fixe, nord en haut, pointe rouge sur la route ; en
+      // « Mixte », pointe « Stable » seulement bordée.
+      function pointer(id, route) {
+        var p = boussole && boussole.querySelector(id);
+        if (!p) { return; }
+        p.style.visibility = route === null ? "hidden" : "visible";
+        p.setAttribute("transform", "rotate(" + (route === null ? 0 : route) + ")");
       }
 
       // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
       // de 15 s ; route masquée sous 0,3 nœud.
       function afficher() {
+        f = filtres[0];
+        if (boutonLissage) { boutonLissage.textContent = nomLissage(lissage); }
+        var vus = choisis();
         if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
-          valeurVitesse.textContent = "—";
-          valeurRoute.textContent = "—";
-          afficherVent(null);
+          ecrire(valeurVitesse, ["—"]);
+          ecrire(valeurRoute, ["—"]);
+          pointer("#pointe-reactif", null);
+          pointer("#pointe-stable", null);
+          afficherVent();
+          histoire.push({ t: Date.now(), v: null });
+          dessinerGraphe();
           return;
         }
-        var v = (Math.sqrt(f.nord * f.nord + f.est * f.est) / NOEUD * UNITES[choixUnite.value]).toFixed(1);
-        valeurVitesse.textContent = anglais ? v : v.replace(".", ",");
-        valeurRoute.textContent = f.route
-          ? ("00" + Math.round(degres(Math.atan2(f.est, f.nord))) % 360).slice(-3) : "—";
-        afficherVent(f.route ? degres(Math.atan2(f.est, f.nord)) : null);
+        ecrire(valeurVitesse, vus.map(texteVitesse));
+        ecrire(valeurRoute, vus.map(texteRoute));
+        pointer("#pointe-reactif", lissage === "stable" ? null : routeDe(filtres[0]));
+        pointer("#pointe-stable", lissage === "reactif" ? null : routeDe(filtres[1]));
+        afficherVent();
+        histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
+        dessinerGraphe();
       }
 
       function garderAllume() {
@@ -681,7 +779,26 @@
       });
 
       function ouvrir() {
-        f = { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null };
+        filtres = [nouveauFiltre(), nouveauFiltre()];
+        f = filtres[0];
+        histoire = [];
+        // Historiques refaits avec les positions de la navigation
+        // (RG-NAV-67) : le graphe part de son début, deux heures au plus.
+        var ms = journal ? journal.mesures(idNav) : [];
+        if (ms.length) {
+          var k = 0, t = Math.max(ms[0][0], Date.now() - GRAPHE_MS - 60000);
+          var tous = function (x) {
+            var p = journal.position(x);
+            for (var i = 0; i < filtres.length; i++) { f = filtres[i]; tau = TAUS[i]; ajouter(p); }
+          };
+          for (; t < Date.now(); t += 1000) {
+            while (k < ms.length && ms[k][0] <= t) { tous(ms[k++]); }
+            histoire.push({ t: t, v: filtres[0].heure === null || t - filtres[0].heure > PEREMPTION_MS ? null : [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
+          }
+          while (k < ms.length) { tous(ms[k++]); }
+          f = filtres[0];
+        }
+        ecranVitesse.classList.remove("une-seule");
         avant = document.activeElement;
         ecranVitesse.hidden = false;
         document.documentElement.style.overflow = "hidden";
@@ -700,7 +817,7 @@
               ? tr("Position trop imprécise (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m au plus) : vitesse et route indisponibles.",
                 "Position too inaccurate (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m at most): speed and course unavailable.")
               : "";
-            ajouter(p);
+            for (var i = 0; i < filtres.length; i++) { f = filtres[i]; tau = TAUS[i]; ajouter(p); }
             afficher();
           }, function (e) {
             var c = e && e.code;
@@ -726,11 +843,165 @@
         if (f) { afficher(); }
       });
       retour.addEventListener("click", fermer);
+      if (boutonLissage) {
+        boutonLissage.addEventListener("click", function () {
+          lissage = LISSAGES[(LISSAGES.indexOf(lissage) + 1) % LISSAGES.length];
+          try { window.localStorage.setItem(CLE_LISSAGE, lissage); } catch (e) { /* choix de cette page seulement */ }
+          if (filtres.length) { afficher(); }
+        });
+      }
+      // Toucher une moitié l'affiche seule en pleine page ; de nouveau,
+      // retour aux deux moitiés (D-368).
+      Array.prototype.forEach.call(ecranVitesse.querySelectorAll(".moitie"), function (m) {
+        m.addEventListener("click", function (ev) {
+          if (ev.target.closest("select")) { return; }
+          var seule = !m.classList.contains("seule");
+          Array.prototype.forEach.call(ecranVitesse.querySelectorAll(".moitie"), function (x) { x.classList.remove("seule"); });
+          m.classList.toggle("seule", seule);
+          ecranVitesse.classList.toggle("une-seule", seule);
+        });
+      });
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }
       });
       ouvrirVitesse.addEventListener("click", ouvrir);
       ouvrirVitesse.hidden = false;
+    }());
+  }
+
+  // « Carte » plein écran (RG-NAV-65, D-421) : tuiles OpenStreetMap et
+  // OpenSeaMap sans bibliothèque (comme couverture.js), point bleu de la
+  // position du navigateur Internet, trait rouge vers le cap qui sort de
+  // l'écran (rien à l'arrêt) ; carte qui suit la position, nord en haut ;
+  // + et −, molette, deux doigts ; « Retour » en bas à droite.
+  var ouvrirCarte = document.getElementById("ouvrir-carte-cap");
+  var ecranCarte = document.getElementById("carte-cap");
+  if (ouvrirCarte && ecranCarte && navigator.geolocation) {
+    (function () {
+      var T = 256, ZMIN = 3, ZMAX = 18, z = 13, pos = null, centre = null, cap = null, prec = null, suivi = null;
+      var fond = document.getElementById("carte-cap-fond");
+      var trait = document.getElementById("carte-cap-trait");
+      var ligne = trait.querySelector("line");
+      var trajet = document.getElementById("carte-cap-trajet").querySelector("polyline");
+      var point = document.getElementById("carte-cap-point");
+      var attente = document.getElementById("carte-cap-attente");
+      function px(la, lo, zz) {
+        var n = T * Math.pow(2, zz), s = Math.sin(la * Math.PI / 180);
+        return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+      }
+      function dessiner() {
+        var w = ecranCarte.clientWidth, h = ecranCarte.clientHeight;
+        attente.hidden = !!pos;
+        point.hidden = !pos;
+        fond.textContent = "";
+        if (!pos) { trait.style.display = "none"; return; }
+        // D-442 : la carte reste sur son centre ; « Recentrer » la ramène sur la position.
+        if (!centre) { centre = pos.slice(); }
+        var c = px(centre[0], centre[1], z), ox = c[0] - w / 2, oy = c[1] - h / 2;
+        var q = px(pos[0], pos[1], z), qx = q[0] - ox, qy = q[1] - oy;
+        var n = Math.pow(2, z);
+        [dalles + "/osm/", dalles + "/seamark/"].forEach(function (base) {
+          for (var x = Math.floor(ox / T); x * T < ox + w; x++) {
+            for (var y = Math.max(0, Math.floor(oy / T)); y * T < oy + h && y < n; y++) {
+              var img = document.createElement("img");
+              img.src = base + z + "/" + (((x % n) + n) % n) + "/" + y + ".png";
+              img.alt = "";
+              img.style.left = (x * T - ox) + "px";
+              img.style.top = (y * T - oy) + "px";
+              img.addEventListener("error", function () { this.style.visibility = "hidden"; });
+              fond.appendChild(img);
+            }
+          }
+        });
+        point.style.left = qx + "px";
+        point.style.top = qy + "px";
+        // Trajet déjà fait pendant la navigation (RG-NAV-68).
+        var pts = (journal ? journal.mesures(idNav) : []).map(function (x) {
+          var r = px(x[1], x[2], z);
+          return (r[0] - ox).toFixed(1) + "," + (r[1] - oy).toFixed(1);
+        });
+        pts.push(qx.toFixed(1) + "," + qy.toFixed(1));
+        trajet.setAttribute("points", pts.length > 1 ? pts.join(" ") : "");
+        if (cap === null) { trait.style.display = "none"; return; }
+        trait.style.display = "";
+        var a = cap * Math.PI / 180, L = 2 * (w + h);
+        ligne.setAttribute("x1", qx);
+        ligne.setAttribute("y1", qy);
+        ligne.setAttribute("x2", qx + Math.sin(a) * L);
+        ligne.setAttribute("y2", qy - Math.cos(a) * L);
+      }
+      function zoomer(dz) { z = Math.max(ZMIN, Math.min(ZMAX, z + dz)); dessiner(); }
+      function recevoir(p) {
+        var c = p.coords, m = { t: p.timestamp, la: c.latitude, lo: c.longitude };
+        pos = [m.la, m.lo];
+        if (typeof c.speed === "number" && c.speed >= 0) {
+          cap = c.speed * 3600 / 1852 >= 0.5 && typeof c.heading === "number" && c.heading >= 0 ? c.heading : null;
+          prec = null;
+        } else if (prec && m.t - prec.t >= 10000) {
+          var p1 = prec.la * Math.PI / 180, p2 = m.la * Math.PI / 180, dl = (m.lo - prec.lo) * Math.PI / 180;
+          var d = 6371000 * Math.hypot(p2 - p1, dl * Math.cos((p1 + p2) / 2));
+          var v = d / ((m.t - prec.t) / 1000) * 3600 / 1852;
+          cap = v >= 0.5 ? (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360 : null;
+          prec = m;
+        } else if (!prec) { prec = m; }
+        dessiner();
+      }
+      function fermer() {
+        if (suivi !== null) { navigator.geolocation.clearWatch(suivi); suivi = null; }
+        ecranCarte.hidden = true;
+        ouvrirCarte.focus();
+      }
+      ouvrirCarte.addEventListener("click", function () {
+        ecranCarte.hidden = false;
+        dessiner();
+        suivi = navigator.geolocation.watchPosition(recevoir, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
+        document.getElementById("carte-cap-retour").focus();
+      });
+      document.getElementById("carte-cap-retour").addEventListener("click", fermer);
+      document.getElementById("carte-cap-recentrer").addEventListener("click", function () { if (pos) { centre = pos.slice(); dessiner(); } });
+      document.getElementById("carte-cap-plus").addEventListener("click", function () { zoomer(1); });
+      // Déplacement de la carte au doigt ou à la souris (D-442).
+      var glisse = null;
+      fond.parentNode.addEventListener("pointerdown", function (e) {
+        if (e.target.closest && e.target.closest("button")) { return; }
+        if (centre) { glisse = { x: e.clientX, y: e.clientY, c: px(centre[0], centre[1], z) }; }
+      });
+      window.addEventListener("pointerup", function () { glisse = null; });
+      window.addEventListener("pointermove", function (e) {
+        if (!glisse || ecranCarte.hidden) { return; }
+        var n = T * Math.pow(2, z), gx = glisse.c[0] - (e.clientX - glisse.x), gy = glisse.c[1] - (e.clientY - glisse.y);
+        var m = Math.PI - 2 * Math.PI * gy / n;
+        centre = [180 / Math.PI * Math.atan(0.5 * (Math.exp(m) - Math.exp(-m))), gx / n * 360 - 180];
+        dessiner();
+      });
+      document.getElementById("carte-cap-moins").addEventListener("click", function () { zoomer(-1); });
+      ecranCarte.addEventListener("keydown", function (e) { if (e.key === "Escape") { fermer(); } });
+      var dernier = 0;
+      ecranCarte.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        var t = Date.now();
+        if (t - dernier < 300) { return; }
+        dernier = t;
+        zoomer(e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+      var doigts = {}, ecart0 = null;
+      function ecart() {
+        var l = Object.keys(doigts).map(function (k) { return doigts[k]; });
+        return l.length === 2 ? Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) : null;
+      }
+      fond.addEventListener("pointerdown", function (e) { doigts[e.pointerId] = { x: e.clientX, y: e.clientY }; ecart0 = ecart(); });
+      fond.addEventListener("pointermove", function (e) {
+        if (!doigts[e.pointerId]) { return; }
+        doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var d = ecart();
+        if (d === null || ecart0 === null) { return; }
+        if (d > ecart0 * 1.4) { zoomer(1); ecart0 = d; } else if (d < ecart0 / 1.4) { zoomer(-1); ecart0 = d; }
+      });
+      ["pointerup", "pointercancel"].forEach(function (n) {
+        fond.addEventListener(n, function (e) { delete doigts[e.pointerId]; ecart0 = ecart(); });
+      });
+      window.addEventListener("resize", function () { if (!ecranCarte.hidden) { dessiner(); } });
+      ouvrirCarte.hidden = false;
     }());
   }
 
@@ -741,6 +1012,41 @@
   }
   var texte = auto.textContent;
   var minuterie;
+
+  // Proposition de terminer (RG-NAV-24, D-414) : 2 heures sans s'éloigner
+  // de plus de 10 mètres d'après les positions de la page : « Terminer la
+  // navigation » (fenêtre de confirmation habituelle) ou « Continuer » (la
+  // proposition revient après 2 nouvelles heures) ; jamais de fin d'office.
+  var proposer = document.getElementById("proposer-fin");
+  var ancre = null;
+  var DUREE_IMMOBILE = 2 * 3600 * 1000, ECART_IMMOBILE = 10;
+  function metres(a, b) {
+    var r = Math.PI / 180, la1 = a.latitude * r, la2 = b.latitude * r;
+    var dla = la2 - la1, dlo = (b.longitude - a.longitude) * r;
+    var h = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dlo / 2) * Math.sin(dlo / 2);
+    return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function surveiller(p) {
+    if (!proposer || typeof proposer.showModal !== "function") { return; }
+    var c = p.coords, maintenant = Date.now();
+    if (!ancre || metres(ancre, c) > ECART_IMMOBILE) {
+      ancre = { latitude: c.latitude, longitude: c.longitude, depuis: maintenant };
+      return;
+    }
+    if (maintenant - ancre.depuis >= DUREE_IMMOBILE && !proposer.open) {
+      proposer.showModal();
+    }
+  }
+  if (proposer) {
+    proposer.querySelector("[data-continuer]").addEventListener("click", function () {
+      if (ancre) { ancre.depuis = Date.now(); }
+      proposer.close();
+    });
+    proposer.querySelector("[data-terminer]").addEventListener("click", function () {
+      proposer.close();
+      if (fenetre && typeof fenetre.showModal === "function") { fenetre.showModal(); } else if (terminer) { terminer.submit(); }
+    });
+  }
 
   function annoncer(s) {
     auto.textContent = texte ? texte + " " + s : s;
@@ -754,6 +1060,7 @@
           : tr(" Nouvel essai au prochain envoi.", " New try at the next sending.")));
         return;
       }
+      surveiller(p);
       var v = remplir({ type: "position_automatique" }, p);
       var corps = new URLSearchParams();
       Object.keys(v).forEach(function (nom) { corps.set(nom, v[nom]); });
@@ -774,5 +1081,20 @@
     });
   }
 
-  minuterie = window.setInterval(envoyer, secondes * 1000);
+  // Arrière-plan (RG-WEB-05, D-414, étude navigation-web-arriere-plan.md) :
+  // les navigateurs Internet retardent les minuteries d'un onglet caché
+  // (au plus une par minute) ; l'envoi part donc dès que l'échéance est
+  // passée, vérifiée toutes les 15 secondes, et dès que la page revient au
+  // premier plan.
+  var dernierEnvoi = Date.now();
+  function echeance() {
+    if (Date.now() - dernierEnvoi >= secondes * 1000) {
+      dernierEnvoi = Date.now();
+      envoyer();
+    }
+  }
+  minuterie = window.setInterval(echeance, Math.min(15, secondes) * 1000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { echeance(); }
+  });
 }());

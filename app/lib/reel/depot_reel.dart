@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import '../data.dart' show frequenceAdmise;
 import '../config.dart';
@@ -14,20 +15,19 @@ import 'base_locale.dart';
 import 'compte.dart';
 import 'conduite.dart';
 import 'file_attente.dart';
-import 'fichiers_meteo.dart';
 import 'gps.dart';
 import 'identites.dart';
+import 'journal_gps.dart';
 import 'lecture_fichier.dart';
 import 'medias.dart';
 import 'notifications.dart';
 import 'sms.dart';
-import 'sms_meteo.dart';
 import 'sms_navigation.dart';
-import 'stockage_meteo.dart';
 import 'stockage_session.dart';
 import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
 import 'telephone.dart';
+import 'tuiles_prechargement.dart';
 import 'couverture_tuiles.dart';
 import 'reseau_telephone.dart';
 
@@ -46,6 +46,7 @@ class DepotReel extends Depot {
     SourcePosition? positions,
     DateTime Function()? horloge,
     Duration? pasVerification = const Duration(minutes: 1),
+    this.pasRelectureVent = const Duration(seconds: 30),
     this.medias,
     CanalSms? canalSms,
     this.telephone,
@@ -54,8 +55,6 @@ class DepotReel extends Depot {
     this.pageNavigation = _pageParDefaut,
     Stream<bool>? reseau,
     this.choisirImage = choisirImageDansGalerie,
-    this.choisirFichierMeteo = choisirFichierMeteoDuTelephone,
-    StockageMeteo? stockageMeteo,
     this.tuilesCouverture = const TuilesAbsentes(),
   }) : positions = positions ?? const PositionsIndisponibles(),
        canalSms = canalSms ?? const SmsIndisponible() {
@@ -75,6 +74,11 @@ class DepotReel extends Depot {
       maintenant: horloge,
       pasVerification: pasVerification,
     )..addListener(_notifier);
+    // Journal du GPS de la navigation en cours (RG-NAV-67, D-443).
+    journalGps = JournalGps(base: base, positions: this.positions);
+    conduite.addListener(
+      () => unawaited(journalGps.suivre(conduite.enCours?.id)),
+    );
     envoisSms = EnvoisSms(canal: this.canalSms, nouvelId: this.file.nouvelId)
       ..addListener(_notifier);
     sms = SmsNavigation(
@@ -87,20 +91,12 @@ class DepotReel extends Depot {
       pageNavigation: pageNavigation,
       statutsSos: this.file.statutsSms,
     )..declarerSms = this.file.smsNavigation;
-    // SMS météo du début (RG-SMS-10) : météo du départ lue sur le serveur.
-    smsMeteo = SmsMeteoDebut(
-      base: base,
-      sms: sms,
-      lire: (id) => api.appelObjet('GET', '/v1/navigations/$id'),
-      demarrageEnFile: (id) async {
-        final e = await this.file.etat('demarrage:$id');
-        return !e.recu && !e.refuse;
-      },
-      pas: pasVerification == null ? null : const Duration(minutes: 2),
-    );
     // Navigation en cours retenue pour la notification après un redémarrage
     // (RG-NAV-12).
     conduite.surEnCours = (v) => unawaited(session.marquerNavigationEnCours(v));
+    // Vent relevé par le serveur après le début et chaque position
+    // automatique : navigation relue sans attendre (RG-NAV-55, D-420).
+    conduite.surVentAttendu = _attendreVent;
     achats?.surOuvert = () => unawaited(actualiser());
     // Jeton push renouvelé : remis au serveur.
     _jetons = notifications?.jetonsRenouveles.listen((_) {
@@ -121,14 +117,6 @@ class DepotReel extends Depot {
       if (!session.reseauEnvoye) unawaited(associerTelephone());
     });
     // Photo ou note vocale déposée : sa copie locale n'est plus utile.
-    // Fichiers météo du bateau (RG-NAV-61, RG-NAV-62).
-    meteo = FichiersMeteo(
-      api: api,
-      base: base,
-      file: this.file,
-      stockage: stockageMeteo,
-      horloge: horloge,
-    )..addListener(_notifier);
     _fichiersDeposes = this.file.reussis
         .where((e) => e.operation == 'fichier')
         .listen((e) => medias?.oublier(e.id));
@@ -138,6 +126,8 @@ class DepotReel extends Depot {
   /// où sqflite n'existe pas) et serveur de [kApiUrl].
   static Future<DepotReel> creer() async {
     final session = await StockageSession.ouvrir();
+    // RG-PRM-13 : taille du cache des fonds de carte, avant toute carte.
+    tailleCacheCarteMo = session.cacheCarteMo ?? tailleCacheCarteParDefautMo;
     BaseLocale base;
     try {
       base = kIsWeb ? BaseMemoire() : await BaseSqlite.ouvrir();
@@ -147,12 +137,16 @@ class DepotReel extends Depot {
     final api = ClientApi(base: kApiUrl, session: session);
     final p = plateformeDuTelephone();
     final push = p == null ? null : await PushFirebase.creer(ios: p == 'ios');
+    final positions = kIsWeb ? null : GpsTelephone();
+    // RG-PRM-13, D-445 : fonds de carte préchargés autour de la position
+    // actuelle, en arrière-plan.
+    if (positions != null) unawaited(_prechargerCarte(positions));
     return DepotReel(
       api: api,
       session: session,
       base: base,
       plateforme: plateformeDuTelephone(),
-      positions: kIsWeb ? null : GpsTelephone(),
+      positions: positions,
       medias: kIsWeb ? null : MediasTelephone(),
       canalSms: switch (p) {
         'android' => SmsAndroid(),
@@ -181,6 +175,27 @@ class DepotReel extends Depot {
     );
   }
 
+  /// Préchargement des fonds de carte au démarrage (RG-PRM-13, D-445) :
+  /// quelques secondes après l'ouverture, autour de la position actuelle
+  /// (sinon la dernière connue), sans demander l'autorisation.
+  static Future<void> _prechargerCarte(SourcePosition positions) async {
+    await Future<void>.delayed(const Duration(seconds: 10));
+    final p = await positions.positionActuelle() ?? positions.derniereConnue;
+    final cache = cacheCarte();
+    if (p == null || cache == null) return;
+    final client = http.Client();
+    try {
+      await prechargerTuiles(
+        latitude: p.latitude,
+        longitude: p.longitude,
+        cache: cache,
+        client: client,
+      );
+    } finally {
+      client.close();
+    }
+  }
+
   /// Page d'une navigation sur l'Application web, domaine des liens des SMS
   /// (D-237).
   static String _pageParDefaut(String id) => '$kWebUrl/navigations/$id';
@@ -207,13 +222,6 @@ class DepotReel extends Depot {
   /// (`image/jpeg` ou `image/png`) ; vide si l'utilisateur annule.
   final Future<(Uint8List, String)?> Function() choisirImage;
 
-  /// Fichier météo choisi dans les fichiers du téléphone (RG-NAV-61) : nom
-  /// et octets ; vide si l'utilisateur annule.
-  final Future<(String, Uint8List)?> Function() choisirFichierMeteo;
-
-  /// Fichiers météo importés des bateaux (RG-NAV-61, RG-NAV-62).
-  late final FichiersMeteo meteo;
-
   /// Version du fond d'écran reçue (`fondEcranVersion` des paramètres).
   String? _versionFond;
 
@@ -223,7 +231,6 @@ class DepotReel extends Depot {
   late final SmsNavigation sms;
 
   /// SMS météo du début attendus (RG-SMS-10).
-  late final SmsMeteoDebut smsMeteo;
 
   /// Notifications push de l'ami (RG-IOS-06, RG-AND-08) ; vides sans
   /// configuration Firebase.
@@ -372,7 +379,11 @@ class DepotReel extends Depot {
   }
 
   Future<void> _chargerCopies() async {
-    await meteo.charger();
+    // Fichiers météo importés avant D-428 : effacés du téléphone.
+    if (await base.lireCopie('fichiers_meteo') != null) {
+      await base.ecrireCopie('fichiers_meteo', null, DateTime.now());
+    }
+    unawaited(effacerFichiersMeteo().catchError((_) {}));
     final p = await base.lireCopie('profil');
     final avant = _profil;
     _profil = ProfilNl.depuisJson(p?.valeur);
@@ -482,12 +493,6 @@ class DepotReel extends Depot {
       final bateaux = await api.appel('GET', '/v1/bateaux');
       await base.ecrireCopie('bateaux', bateaux, maintenant);
 
-      // Fichiers météo du bateau de la navigation en cours, pour la ligne
-      // « Vent prévu (GRIB) » sans réseau (RG-NAV-62).
-      if (conduite.enCours case final n? when !n.rejointe) {
-        await meteo.actualiser(n.bateauId);
-      }
-
       await _actualiserContacts(maintenant);
       final parametres = await api.appel('GET', '/v1/parametres');
       await base.ecrireCopie('parametres', parametres, maintenant);
@@ -515,7 +520,6 @@ class DepotReel extends Depot {
       }
       await base.ecrireCopie('actualise', null, maintenant);
       _horsConnexion = false;
-      unawaited(smsMeteo.verifier());
     } on HorsConnexion {
       _horsConnexion = true;
     } on ErreurApi catch (e) {
@@ -526,6 +530,80 @@ class DepotReel extends Depot {
     await _chargerCopies();
     await _rapprocherNavigation();
     _notifier();
+  }
+
+  /// Navigation en cours relue du serveur : dernier vent de Météo-France
+  /// (RG-NAV-56), paramètres changés ailleurs (RG-NAV-42), événements du
+  /// journal écrits par le serveur, « Paramètres » (D-221) et « Météo »
+  /// (RG-NAV-57).
+  Future<void> _relireNavigationEnCours(NavigationLocale n) async {
+    try {
+      final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
+      await conduite.dernierVentRecu(d);
+      if (n.parametresEnAttente == null) {
+        await conduite.reprendreParametres(d);
+      }
+    } catch (e) {
+      debugPrint('Paramètres de la navigation : $e');
+    }
+    try {
+      final c = conduite.enCours?.curseurJournal;
+      await conduite.journalServeur(
+        n.id,
+        await api.appelObjet(
+          'GET',
+          '/v1/navigations/${n.id}/evenements',
+          parametres: {'depuis': ?c},
+        ),
+      );
+    } catch (e) {
+      debugPrint('Journal de la navigation : $e');
+    }
+  }
+
+  // ------------------------------------------------ vent de Météo-France
+
+  /// Pas des relectures de la navigation en cours qui attendent le vent
+  /// relevé par le serveur (D-420) ; vide : pas de relecture (essais).
+  final Duration? pasRelectureVent;
+
+  /// Relectures au plus après le début ou une position automatique reçus
+  /// par le serveur : sa tâche de fond passe chaque minute (D-403), puis
+  /// interroge Météo-France.
+  static const relecturesVent = 5;
+
+  Timer? _minuterieVent;
+  var _relecturesVentRestantes = 0;
+
+  /// Le serveur a reçu le début ou une position automatique : la navigation
+  /// est relue tous les [pasRelectureVent] jusqu'à l'arrivée de son vent,
+  /// [relecturesVent] fois au plus, au lieu d'attendre la relecture
+  /// suivante (retour au premier plan, D-135) (RG-NAV-55, D-420).
+  void _attendreVent() {
+    if (pasRelectureVent == null || _ferme) return;
+    _relecturesVentRestantes = relecturesVent;
+    _planifierRelectureVent();
+  }
+
+  void _planifierRelectureVent() {
+    _minuterieVent?.cancel();
+    _minuterieVent = Timer(pasRelectureVent!, () => unawaited(_relireVent()));
+  }
+
+  Future<void> _relireVent() async {
+    final n = conduite.enCours;
+    if (_ferme || n == null || _etat != EtatSession.connecte) return;
+    if (_relecturesVentRestantes <= 0) return;
+    _relecturesVentRestantes--;
+    final avant = n.dernierVent;
+    await _relireNavigationEnCours(n);
+    if (_ferme) return;
+    if (identical(conduite.enCours?.dernierVent, avant) &&
+        _relecturesVentRestantes > 0) {
+      _planifierRelectureVent();
+    } else {
+      _relecturesVentRestantes = 0;
+    }
   }
 
   /// « Paramètres navigation » (RG-NAV-42) : changements appliqués sur le
@@ -624,30 +702,7 @@ class DepotReel extends Depot {
       if (r.id != n.id) continue;
       if (r.enCours) {
         await conduite.nommer(r.nom);
-        try {
-          final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
-          // Dernier vent de Météo-France (RG-NAV-56).
-          await conduite.dernierVentRecu(d);
-          if (n.parametresEnAttente == null) {
-            await conduite.reprendreParametres(d);
-          }
-        } catch (e) {
-          debugPrint('Paramètres de la navigation : $e');
-        }
-        // Événements « paramètres » du journal, écrits par le serveur (D-221).
-        try {
-          final c = conduite.enCours?.curseurJournal;
-          await conduite.journalServeur(
-            n.id,
-            await api.appelObjet(
-              'GET',
-              '/v1/navigations/${n.id}/evenements',
-              parametres: {'depuis': ?c},
-            ),
-          );
-        } catch (e) {
-          debugPrint('Journal de la navigation : $e');
-        }
+        await _relireNavigationEnCours(n);
       } else {
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
         if (await _retenirCloture(n)) await conduite.oublierTerminee();
@@ -772,9 +827,10 @@ class DepotReel extends Depot {
   /// sur le téléphone ; sinon celle que le serveur dit en cours, relue sur le
   /// serveur (personnes à bord) ou, hors connexion, d'après la
   /// dernière liste reçue (D-140). Vide s'il n'y en a pas.
-  /// [automatiques] faux : le téléphone la rejoint seulement, sans en
-  /// envoyer les positions automatiques ni la fin (RG-NAV-39, D-184).
-  Future<NavigationLocale?> reprendre({bool automatiques = true}) async {
+  /// [rejointe] vrai : le téléphone la rejoint (il l'avait déjà rejointe) ;
+  /// il en envoie aussi les positions automatiques, mais pas la fin
+  /// (RG-NAV-39, D-414).
+  Future<NavigationLocale?> reprendre({bool rejointe = false}) async {
     final locale = conduite.enCours;
     if (locale != null) return locale;
     final r = super.navigationEnCours;
@@ -786,7 +842,7 @@ class DepotReel extends Depot {
       debugPrint('Reprise : $e');
     }
     // Rejoindre, par la file d'attente : avant les événements de ce téléphone.
-    if (!automatiques) await file.rejoindre(r.id);
+    if (rejointe) await file.rejoindre(r.id);
     final dest = detail['destination'];
     final cases = lireCasesAmis(detail['casesAmis']);
     await conduite.adopter(
@@ -811,7 +867,7 @@ class DepotReel extends Depot {
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],
         personnesSms: cases?.sms,
         derniereAutomatique: conduite.maintenant,
-        rejointe: !automatiques,
+        rejointe: rejointe,
         frequenceSecondes: frequenceAdmise(
           (detail['frequenceSecondes'] as num?)?.toInt(),
         ),
@@ -836,6 +892,15 @@ class DepotReel extends Depot {
     _notifier();
   }
 
+  /// Taille maximale du cache des fonds de carte, en Mo (RG-PRM-13) ;
+  /// appliquée au prochain démarrage de l'application.
+  int get cacheCarteMo => session.cacheCarteMo ?? tailleCacheCarteParDefautMo;
+
+  Future<void> choisirCacheCarteMo(int mo) async {
+    await session.choisirCacheCarteMo(mo);
+    _notifier();
+  }
+
   /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
   /// RG-NAV-63, D-384) : reactif, stable ou mixte.
   String get lissage => session.lissage ?? 'reactif';
@@ -849,6 +914,9 @@ class DepotReel extends Depot {
   /// navigation en cours (RG-NAV-63) : gardés en mémoire tant que
   /// l'application reste ouverte, jamais envoyés.
   final pointsPolaireTelephone = <String, List<PointPolaire>>{};
+
+  /// Mesures du GPS de la navigation en cours (RG-NAV-67, D-443).
+  late final JournalGps journalGps;
 
   /// Langue choisie dans les paramètres ; vide : langue du téléphone (RG-PRM-03).
   String? get langueChoisie => session.langue;
@@ -936,42 +1004,43 @@ class DepotReel extends Depot {
   }
 
   /// Ajout au journal d'une navigation terminée depuis l'écran
-  /// « Modification » (RG-JRN-05, RG-NAV-41) : texte, photo ou les deux ;
-  /// il prend l'heure à laquelle il est fait. La photo est prise par
-  /// [Medias.photo] avec l'identifiant [evenementId].
-  Future<void> ajouterAuJournal(
+  /// « Modification » (RG-JRN-05, RG-NAV-41, D-414) : texte (information
+  /// complémentaire), photo ou note vocale, comme la page « Modification » du
+  /// Web ; il prend l'heure à laquelle il est fait. Il passe par la file
+  /// d'attente : sans Internet, il est gardé sur le téléphone et envoyé au
+  /// retour de la connexion (RG-COM-05). La photo ([Medias.photo]) ou la note
+  /// vocale ([Medias.commencerVocal]) porte l'identifiant [evenementId].
+  Future<EtatEnvoi> ajouterAuJournal(
     String navigationId, {
     required String evenementId,
     String? texte,
     FichierMedia? photo,
+    FichierMedia? vocal,
+    int? dureeSecondes,
   }) async {
     final t = texte?.trim();
-    await api.appel(
-      'PUT',
-      '/v1/navigations/$navigationId/evenements/$evenementId',
-      json: {
-        'id': evenementId,
-        'type': 'ajout',
-        'heureAcquisition': heureRfc3339(DateTime.now()),
-        'origine': conduite.origine,
-        if (t != null && t.isNotEmpty) 'texte': t,
-        if (photo != null)
-          'fichier': {
-            'typeMedia': 'image/jpeg',
-            'tailleOctets': photo.tailleOctets,
-          },
-      },
-    );
-    if (photo != null) {
-      final r = await api.requete(
-        'PUT',
-        '/v1/fichiers/$evenementId',
-        octets: await lireFichier(photo.chemin),
-        typeContenu: 'image/jpeg',
-      );
-      if (!r.reussie) throw ErreurApi.depuis(r);
-      await medias?.oublier(evenementId);
+    final media = photo ?? vocal;
+    final typeMedia = photo != null ? 'image/jpeg' : 'audio/mp4';
+    final duree = vocal != null && photo == null
+        ? (dureeSecondes ?? 1).clamp(1, 60)
+        : null;
+    await file.evenement(navigationId, {
+      'id': evenementId,
+      'type': 'ajout',
+      'heureAcquisition': heureRfc3339(DateTime.now()),
+      'origine': conduite.origine,
+      if (t != null && t.isNotEmpty) 'texte': t,
+      if (media != null)
+        'fichier': {
+          'typeMedia': typeMedia,
+          'tailleOctets': media.tailleOctets,
+          'dureeSecondes': ?duree,
+        },
+    });
+    if (media != null) {
+      await file.fichier(evenementId, media.chemin, typeMedia);
     }
+    return file.etatApresPasse('evenement:$evenementId', conduite.attenteEnvoi);
   }
 
   /// Suppression d'une navigation terminée depuis l'écran « Modification »
@@ -992,6 +1061,13 @@ class DepotReel extends Depot {
   /// « Lien public pour mes nouvelles navigations » (RG-PAR-15, D-233).
   Future<void> modifierLienPublic(bool actif) async {
     await api.appel('PATCH', '/v1/compte', json: {'lienPublic': actif});
+    await actualiser();
+  }
+
+  /// « Recevoir de nouveau les e-mails de NautiLink » : réabonnement de
+  /// l'adresse désabonnée par le lien des e-mails (RG-NOT-12, D-440).
+  Future<void> reabonner() async {
+    await api.appel('DELETE', '/v1/compte/desabonnement');
     await actualiser();
   }
 
@@ -1089,6 +1165,7 @@ class DepotReel extends Depot {
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
     String? chefDeBord,
+    Future<PositionGps?> Function()? surCarte,
   }) async {
     final appareil = await session.appareilId();
     final q = quota;
@@ -1118,6 +1195,7 @@ class DepotReel extends Depot {
       parametres: parametres,
       quota: quota,
       chefDeBord: chefDeBord,
+      surCarte: surCarte,
     );
     await session.retenirNombrePersonnes(personnesABord);
     unawaited(actualiser());
@@ -1155,7 +1233,10 @@ class DepotReel extends Depot {
 
   /// Trimestre des cartes, lu par `GET /v1/couverture` ; hors connexion, le
   /// dernier connu reste.
-  Future<void> lireTrimestreCouverture(double latitude, double longitude) async {
+  Future<void> lireTrimestreCouverture(
+    double latitude,
+    double longitude,
+  ) async {
     try {
       final r = await api.appelObjet(
         'GET',
@@ -1190,12 +1271,7 @@ class DepotReel extends Depot {
     );
     return [
       for (final o in (r['reseaux'] as List?) ?? const [])
-        if (o is Map)
-          (
-            '${o['nom']}',
-            '${o['internet']}',
-            '${o['appelsSms']}',
-          ),
+        if (o is Map) ('${o['nom']}', '${o['internet']}', '${o['appelsSms']}'),
     ];
   }
 
@@ -1673,6 +1749,7 @@ class DepotReel extends Depot {
           'versionApplication': versionApplication,
           'jetonPush': ?await notifications?.jeton(),
           'operateur': ?reseau,
+          'secretAppareil': ?await session.secretAppareil(),
         },
       );
       if (reseau != null && !session.reseauEnvoye) {
@@ -1706,7 +1783,9 @@ class DepotReel extends Depot {
   /// quand il est inconnu (RG-NAV-58, D-391).
   ReseauTelephone get reseauCouverture {
     final r = reseauTelephone;
-    return r == null || r == ReseauTelephone.inconnu ? ReseauTelephone.orange : r;
+    return r == null || r == ReseauTelephone.inconnu
+        ? ReseauTelephone.orange
+        : r;
   }
 
   ReseauTelephone? get reseauTelephone => session.reseauTelephone == null
@@ -1908,19 +1987,13 @@ class DepotReel extends Depot {
   /// n'est effacé. Supprimé : retour à l'écran de connexion et effacement
   /// des données du compte sur le téléphone, file d'attente et fichiers en
   /// attente compris.
-  Future<void> supprimerCompte({
-    String? motDePasse,
-    String? fournisseur,
-    String? jetonIdentite,
-  }) async {
+  Future<void> supprimerCompte({String? motDePasse}) async {
+    // Compte Google ou Apple : simple confirmation, sans nouvelle connexion
+    // au fournisseur (D-412).
     await api.appel(
       'POST',
       '/v1/compte/suppression',
-      json: {
-        'motDePasse': ?motDePasse,
-        'fournisseur': ?fournisseur,
-        'jetonIdentite': ?jetonIdentite,
-      },
+      json: {'motDePasse': ?motDePasse},
     );
     await conduite.oublierTerminee();
     for (final e in [
@@ -1934,26 +2007,31 @@ class DepotReel extends Depot {
         } catch (_) {}
       }
     }
-    await meteo.effacerTout();
     await base.effacerTout();
-    smsMeteo.fermer();
     await compte.charger();
     await _chargerCopies();
     await session.effacer();
-    await session.oublierCompte();
+    // RG-CPT-14, D-412 : retour à l'écran de connexion, aussi au lancement
+    // suivant, sans compte par défaut recréé ni repris d'office.
+    await session.oublierParDefaut();
+    await session.retenirCompte(compteSupprime);
     sessionExpiree = false;
-    if (await _reprendreParDefaut()) return; // D-289
     _etat = EtatSession.deconnecte;
     _notifier();
   }
 
+  /// Marque, à la place de l'adresse du dernier compte, d'un compte supprimé
+  /// sur ce téléphone : l'écran de connexion, et non le premier lancement
+  /// (RG-CPT-14, D-412).
+  static const compteSupprime = 'supprime:';
+
   @override
   void dispose() {
     _ferme = true;
-    smsMeteo.fermer();
+    _minuterieVent?.cancel();
     conduite.dispose();
+    journalGps.dispose();
     envoisSms.dispose();
-    meteo.dispose();
     _fichiersDeposes?.cancel();
     _reseau?.cancel();
     _jetons?.cancel();

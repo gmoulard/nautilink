@@ -547,9 +547,9 @@ func (a *app) relevesMeteo(ctx context.Context) error {
 		heure       time.Time
 	}
 	lignes, err := a.b.pool.Query(ctx, `SELECT id, 'meteo_depart', debut FROM navigations
-			WHERE meteo_depart IS NULL AND supprimee_le IS NULL AND debut > $1::timestamptz - interval '2 hours' AND debut <= $1::timestamptz
+			WHERE meteo_depart IS NULL AND supprimee_le IS NULL AND application <> 'fil_de_route' AND debut > $1::timestamptz - interval '2 hours' AND debut <= $1::timestamptz
 		UNION ALL SELECT id, 'meteo_arrivee', fin FROM navigations
-			WHERE meteo_arrivee IS NULL AND supprimee_le IS NULL AND fin_enregistree IS NOT NULL
+			WHERE meteo_arrivee IS NULL AND supprimee_le IS NULL AND application <> 'fil_de_route' AND fin_enregistree IS NOT NULL
 			AND fin > $1::timestamptz - interval '2 hours' AND fin <= $1::timestamptz`, now)
 	if err != nil {
 		return err
@@ -597,7 +597,7 @@ func (a *app) relevesMeteo(ctx context.Context) error {
 			return err
 		}
 		// Météo du départ relevée : e-mail aux amis pour une navigation
-		// démarrée sur un iPhone ou sur l'Application web (RG-NOT-07) ;
+		// démarrée sur l'iPhone, Android ou le Web (RG-NOT-07, D-411) ;
 		// une seule fois (la colonne n'est écrite qu'une fois).
 		if r.colonne == "meteo_depart" && ct.RowsAffected() == 1 && avecMeteo(mj) {
 			if err := a.emailMeteoDebut(ctx, r.id, mj); err != nil {

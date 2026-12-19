@@ -21,11 +21,11 @@ func TestFileEmails(t *testing.T) {
 
 	envoyer := e.a.envoyer
 	refus := true
-	e.a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
+	e.a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
 		if refus {
 			return errors.New("451 envoi impossible pour le moment")
 		}
-		return envoyer(dest, copie, sujet, texte, html)
+		return envoyer(dest, copie, sujet, texte, html, desab)
 	}
 	code, k := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "perimetre": "navigateur"})
 	if code != 201 || k["etatInvitation"] != "envoyee" || k["invitationNonEnvoyee"] != true {

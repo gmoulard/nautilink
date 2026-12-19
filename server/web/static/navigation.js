@@ -4,6 +4,28 @@
 // changé. Arrêt à la fin de la navigation.
 (function () {
   "use strict";
+  // Dernier vent reçu toujours sur deux lignes (RG-NAV-56, D-420) :
+  // direction en clair si elle tient, sinon abrégée, puis nœuds abrégés ;
+  // police réduite seulement en dernier recours.
+  function ajusterVent() {
+    Array.prototype.forEach.call(document.querySelectorAll(".dernier-vent .vent-ligne, .dernier-vent .vent-source"), function (l) {
+      l.style.fontSize = "";
+      if (!l.clientWidth) { return; }
+      var formes = ["data-complet", "data-abrege", "data-court"].map(function (a) { return l.getAttribute(a); })
+        .filter(function (t) { return t; });
+      for (var i = 0; i < formes.length; i++) {
+        l.textContent = formes[i];
+        if (l.scrollWidth <= l.clientWidth) { return; }
+      }
+      var taille = parseFloat(window.getComputedStyle(l).fontSize);
+      while (l.scrollWidth > l.clientWidth && taille > 8) {
+        taille -= 0.5;
+        l.style.fontSize = taille + "px";
+      }
+    });
+  }
+  ajusterVent();
+  window.addEventListener("resize", ajusterVent);
   var zone = document.getElementById("direct");
   var journal = document.getElementById("direct-journal");
   var parametres = document.getElementById("direct-parametres");
@@ -63,6 +85,7 @@
           var cible = document.getElementById(p.getAttribute("data-partie"));
           if (cible) { cible.innerHTML = p.innerHTML; }
         });
+        ajusterVent();
         if (ouvert && parametres.querySelector("details")) { parametres.querySelector("details").open = true; }
         noter(reponse);
         if (annonce) {

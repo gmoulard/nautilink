@@ -10,7 +10,7 @@ import (
 func (e *essai) webConnecte(email string) *navigateurWeb {
 	e.t.Helper()
 	web := e.navigateur()
-	if rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": email, "motdepasse": "motdepasse"}); rec.Code != 303 {
+	if rec := web.envoyer("POST", "/nautilink/connexion", map[string]string{"email": email, "motdepasse": "essai-nautilink"}); rec.Code != 303 {
 		e.t.Fatalf("connexion Web : %d", rec.Code)
 	}
 	return web

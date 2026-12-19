@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
@@ -88,6 +89,7 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
       final session = await StockageSession.ouvrir();
       serveur = FauxServeurNautiLink()..navigationEnCours = false;
       gps = FauxGps(positionEssai());
@@ -110,6 +112,68 @@ void main() {
 
     DessinPolaire dessin(WidgetTester tester) =>
         tester.widget<DessinPolaire>(find.byKey(const Key('polaire-direct')));
+
+    testWidgets('sans point : allures du bateau et « Info » (RG-NAV-71)', (
+      tester,
+    ) async {
+      serveur.pointsPolaire = [];
+      serveur.finPointsPolaire = t0.add(const Duration(hours: 2));
+      serveur.alluresPolaire = {
+        'forceNoeuds': 12,
+        'vitessesNoeuds': [
+          null,
+          null,
+          null,
+          4,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          5,
+          5,
+          4,
+          4,
+          3,
+          null,
+        ],
+        'remonteeDegres': 45,
+        'descenteDegres': 145,
+      };
+      await afficher(
+        tester,
+        PolaireDirecteScreen(
+          depot: depot,
+          navigationId: 'n0',
+          enCours: false,
+          ecranAllume: (_) async {},
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('polaire-allures')), findsOneWidget);
+      expect(find.byKey(const Key('polaire-direct-vide')), findsNothing);
+      expect(dessin(tester).echelleFixe, greaterThan(0));
+      expect(find.byKey(const Key('polaire-explication')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('polaire-info')),
+        300,
+      );
+      await tester.tap(find.byKey(const Key('polaire-info')));
+      await tester.pump();
+      expect(find.textContaining('Velocity Made Good'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('polaire-tableau-allures')),
+        300,
+      );
+      expect(find.text('Grand largue'), findsOneWidget);
+      expect(find.text('140° – 160°'), findsOneWidget);
+      serveur.alluresPolaire = null;
+      await tester.pumpWidget(const SizedBox());
+    });
 
     testWidgets(
       'navigation terminée : « Rejouer la polaire » montre sa construction',
@@ -281,5 +345,25 @@ void main() {
         await tester.runAsync(() => depot.conduite.terminer());
       },
     );
+  });
+
+  test('descente vers la destination, sinon au vent arrière (D-453)', () {
+    final sans = Allures.depuisJson({
+      'forceNoeuds': 12,
+      'vitessesNoeuds': [],
+      'remonteeDegres': 45,
+      'descenteDegres': 135,
+    })!;
+    expect(sans.descenteDe(true), 135);
+    expect(sans.descenteDe(false), 135);
+    final avec = Allures.depuisJson({
+      'forceNoeuds': 12,
+      'vitessesNoeuds': [],
+      'remonteeDegres': 45,
+      'descenteDegres': 135,
+      'descenteBabordDegres': 85,
+    })!;
+    expect(avec.descenteDe(true), 0);
+    expect(avec.descenteDe(false), 85);
   });
 }

@@ -107,3 +107,25 @@ func formulaireEssai(v url.Values) *http.Request {
 	_ = r.ParseForm()
 	return r
 }
+
+// TestFicheBateauSansTelephonePourLesAmis : TODO-4.74 : l'identifiant du
+// téléphone associé au bateau n'est pas envoyé aux amis.
+func TestFicheBateauSansTelephonePourLesAmis(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Paul", "Alizé")
+	id := uuid(t)
+	d := demarrage(bateau, tel, time.Now().Add(-time.Hour).Truncate(time.Second), 47.7, -3.36)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	lea := e.compte("lea@exemple.org", "Léa")
+	e.suivre(nav, lea, "lea@exemple.org", "navigateur", "")
+	if _, r := e.appel("GET", "/navigations/"+id, nav, nil); r["fiche"].(map[string]any)["appareilAssocieId"] != tel {
+		t.Fatalf("fiche du navigateur : %v", r["fiche"])
+	}
+	code, r := e.appel("GET", "/navigations/"+id, lea, nil)
+	if code != 200 || r["fiche"].(map[string]any)["appareilAssocieId"] != nil {
+		t.Fatalf("fiche de l'ami : %d %v", code, r["fiche"])
+	}
+}

@@ -28,13 +28,15 @@ services:
       NAUTILINK_ADRESSE: ":8080"
       NAUTILINK_CHEMIN: "/nautilink"
       NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
-      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}@base:5432/nautilink?sslmode=disable"
+      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable"
       # Serveur d'envoi : plutôt réglé dans l'espace administrateur (D-205),
       # qui l'emporte sur ces variables.
       NAUTILINK_SMTP_HOTE: "${NAUTILINK_SMTP_HOTE:-}"
       NAUTILINK_SMTP_PORT: "${NAUTILINK_SMTP_PORT:-587}"
       NAUTILINK_SMTP_UTILISATEUR: "${NAUTILINK_SMTP_UTILISATEUR:-}"
       NAUTILINK_SMTP_MOT_DE_PASSE: "${NAUTILINK_SMTP_MOT_DE_PASSE:-}"
+      NAUTILINK_VAPID_PRIVEE: "${NAUTILINK_VAPID_PRIVEE:-}"
+      NAUTILINK_VAPID_SUJET: "${NAUTILINK_VAPID_SUJET:-mailto:contact@nautilink.org}"
       NAUTILINK_EXPEDITEUR: "${NAUTILINK_EXPEDITEUR:-nautilink@moulard.org}"
       NAUTILINK_GOOGLE_CLIENTS: "${NAUTILINK_GOOGLE_CLIENTS:-}"
       NAUTILINK_APPLE_CLIENTS: "${NAUTILINK_APPLE_CLIENTS:-}"
@@ -54,8 +56,23 @@ services:
       NAUTILINK_OCTOPUSH_SIMULATION: "${NAUTILINK_OCTOPUSH_SIMULATION:-}"
       NAUTILINK_OCTOPUSH_JETON: "${NAUTILINK_OCTOPUSH_JETON:-}"
       NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
+      # Notifications push des applications mobiles (RG-IOS-06, RG-AND-08),
+      # achats App Store et Google Play (RG-IOS-07, RG-ECO-06) : fichiers dans
+      # secrets/ (voir plus bas), chemins /run/secrets/… dans .env ; vides :
+      # fonction désactivée.
+      NAUTILINK_FCM_COMPTE: "${NAUTILINK_FCM_COMPTE:-}"
+      NAUTILINK_APNS_CLE: "${NAUTILINK_APNS_CLE:-}"
+      NAUTILINK_APNS_CLE_ID: "${NAUTILINK_APNS_CLE_ID:-}"
+      NAUTILINK_APNS_EQUIPE: "${NAUTILINK_APNS_EQUIPE:-}"
+      NAUTILINK_APNS_SANDBOX: "${NAUTILINK_APNS_SANDBOX:-}"
+      NAUTILINK_APP_STORE_CLE: "${NAUTILINK_APP_STORE_CLE:-}"
+      NAUTILINK_APP_STORE_CLE_ID: "${NAUTILINK_APP_STORE_CLE_ID:-}"
+      NAUTILINK_APP_STORE_EMETTEUR: "${NAUTILINK_APP_STORE_EMETTEUR:-}"
+      NAUTILINK_APP_STORE_SANDBOX: "${NAUTILINK_APP_STORE_SANDBOX:-}"
+      NAUTILINK_GOOGLE_PLAY_COMPTE: "${NAUTILINK_GOOGLE_PLAY_COMPTE:-}"
       NAUTILINK_MISE_A_JOUR: "http://mise-a-jour:8080/v1/update"
-      NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+      NAUTILINK_MISE_A_JOUR_JETON: "${NAUTILINK_MISE_A_JOUR_JETON:?NAUTILINK_MISE_A_JOUR_JETON manque}"
+      NAUTILINK_CLE_SECRETS: "${NAUTILINK_CLE_SECRETS:-}" # D-437 : clé des secrets gardés en base (32 octets en base64)
     labels:
       com.centurylinklabs.watchtower.enable: "true"
       com.centurylinklabs.watchtower.scope: "nautilink"
@@ -64,6 +81,23 @@ services:
     networks:
       - default
       - base-interne
+    # Clés et comptes de service, dans secrets/ à côté de ce fichier, hors du
+    # dépôt, lisibles par l'utilisateur du conteneur (chown 65532:65532,
+    # chmod 400), chemin vu du conteneur dans .env :
+    #   apple.p8      NAUTILINK_APPLE_CLE=/run/secrets/apple.p8 (« Continuer
+    #                 avec Apple » sur le Web, TODO-6.84) ;
+    #   apns.p8       NAUTILINK_APNS_CLE=/run/secrets/apns.p8 (push iPhone) ;
+    #   fcm.json      NAUTILINK_FCM_COMPTE=/run/secrets/fcm.json (push
+    #                 Android, compte de service Firebase) ;
+    #   app-store.p8  NAUTILINK_APP_STORE_CLE=/run/secrets/app-store.p8
+    #                 (App Store Server API, achats) ;
+    #   google-play.json  NAUTILINK_GOOGLE_PLAY_COMPTE=/run/secrets/google-play.json
+    #                 (compte de service de la Google Play Developer API, achats).
+    # Une même clé Apple peut servir à « Sign in with Apple » et à APNs : les
+    # deux variables désignent alors le même fichier. Fichier absent : la
+    # variable reste vide, la fonction est désactivée.
+    volumes:
+      - ./secrets:/run/secrets:ro
     mem_limit: 256m
     read_only: true
     security_opt:
@@ -77,11 +111,8 @@ services:
     restart: unless-stopped
     environment:
       NAUTILINK_DOMAINE: "${NAUTILINK_DOMAINE:-app.nautilink.org}"
-      # Adresse publique de la machine, appelée par le relais du Pi (D-363).
-      NAUTILINK_IP_RELAIS: "${NAUTILINK_IP_RELAIS:-141.253.109.22}"
-      # Ancien nom, servi ici ; autres adresses renvoyées au Pi (D-364).
+      # Ancien nom, servi ici (D-364, D-427).
       NAUTILINK_ANCIEN_DOMAINE: "${NAUTILINK_ANCIEN_DOMAINE:-vdl.moulard.org}"
-      NAUTILINK_NOM_PI: "${NAUTILINK_NOM_PI:-vdl.pi-appliance.com}"
     ports:
       - "80:80"
       - "443:443"
@@ -102,7 +133,7 @@ services:
     restart: unless-stopped
     environment:
       WATCHTOWER_HTTP_API_UPDATE: "true"
-      WATCHTOWER_HTTP_API_TOKEN: "${NAUTILINK_MISE_A_JOUR_JETON:-nautilink-mise-a-jour}"
+      WATCHTOWER_HTTP_API_TOKEN: "${NAUTILINK_MISE_A_JOUR_JETON:?NAUTILINK_MISE_A_JOUR_JETON manque}"
       WATCHTOWER_LABEL_ENABLE: "true"
       WATCHTOWER_SCOPE: "nautilink"
       WATCHTOWER_CLEANUP: "true"
@@ -124,7 +155,7 @@ services:
     shm_size: 2g
     environment:
       POSTGRES_USER: nautilink
-      POSTGRES_PASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+      POSTGRES_PASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}"
       POSTGRES_DB: nautilink
     volumes:
       - nautilink-base:/var/lib/postgresql/data
@@ -155,7 +186,7 @@ services:
     depends_on:
       - base
     environment:
-      PGPASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}"
+      PGPASSWORD: "${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}"
     volumes:
       # Dossier qui appartient déjà au compte postgres dans l'image.
       - nautilink-sauvegardes:/var/lib/postgresql/data

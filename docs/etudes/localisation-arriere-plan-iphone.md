@@ -2,7 +2,7 @@
 
 Action : [TODO-10.2](../todo/TODO.md) · Questions : [Q-09](../06-questions-ouvertes.md#q-09), [D-51](../07-decisions.md#d-51) · Règles : RG-GPS-03, RG-NAV-05, RG-NAV-12, RG-IOS-01, RG-IOS-03.
 
-**Statut : recherche documentaire faite (novembre 2026). Le prototype sur deux modèles d'iPhone reste à faire** : aucune mesure n'est donnée ici. Rien de ce document n'est une décision ; la décision du 2026-12-18 ([D-415](../07-decisions.md#d-415)) est de viser la reprise comme sur Android, avec l'autorisation « Toujours » : voir les § 4 et § 6.
+**Statut : recherche documentaire faite (novembre 2026). Le prototype sur deux modèles d'iPhone reste à faire** : aucune mesure n'est donnée ici. Rien de ce document n'est une décision.
 
 ## 1. Besoin
 
@@ -40,12 +40,12 @@ Source : [App Review Guidelines](https://developer.apple.com/app-store/review/gu
 |-------|-------------------|----------------------|
 | 2.5.4 | Les services d'arrière-plan ne servent qu'à leur usage prévu : VoIP, lecture audio, localisation, fin de tâche, notifications locales, etc. | La localisation en arrière-plan doit servir au suivi de la navigation, rien d'autre. |
 | 2.4.2 | Les applications ne doivent pas vider rapidement la batterie ni chauffer le téléphone. | Mesure de batterie à faire au prototype (§ 5). |
-| 5.1.1 | Consentement avant collecte ; textes d'explication (*purpose strings*) clairs et complets ; fonctions payantes non conditionnées à l'accès aux données. | Textes `NSLocationWhenInUseUsageDescription` et `NSLocationAlwaysAndWhenInUseUsageDescription` (« Toujours » visé, [D-415](../07-decisions.md#d-415)) à rédiger. La fonction gratuite comme l'abonnement ne doivent pas dépendre d'une autorisation non nécessaire. |
+| 5.1.1 | Consentement avant collecte ; textes d'explication (*purpose strings*) clairs et complets ; fonctions payantes non conditionnées à l'accès aux données. | Textes `NSLocationWhenInUseUsageDescription` (et `NSLocationAlwaysAndWhenInUseUsageDescription` si « Toujours ») à rédiger. La fonction gratuite comme l'abonnement ne doivent pas dépendre d'une autorisation non nécessaire. |
 | 5.1.5 | Localisation seulement quand elle sert directement la fonction ; prévenir et obtenir le consentement avant de collecter, transmettre ou utiliser la position. **Les API de localisation ne devraient pas servir à fournir des services d'urgence**, sauf exceptions citées (petits drones, jouets, alarmes de voiture…). | **Risque pour le SOS sur iPhone (RG-IOS-03)** : la présentation de NautiLink et de son SOS devant la revue Apple est à étudier (par exemple : alerte envoyée à des proches, pas service d'urgence ; renvoi vers les moyens officiels). À traiter avant la soumission. |
 
 ## 4. Reprise après fermeture ou redémarrage (éclaire [D-51](../07-decisions.md#d-51))
 
-- **Terminaison par le système** : relancement possible en arrière-plan par un événement de localisation (changement significatif, § 2.4) ; l'application doit alors recréer sa `CLBackgroundActivitySession` et relancer ses services (§ 2.1 et § 2.2). Les pages consultées ne disent pas si l'autorisation « Pendant l'utilisation » suffit à ce relancement : **à constater au prototype**. [D-415](../07-decisions.md#d-415) (2026-12-18) vise l'autorisation « Toujours » avec ce suivi, pour envoyer la notification qui invite à rouvrir l'application ([RG-NAV-12](../02-regles-metier.md#rg-nav-12)) : à constater de même.
+- **Terminaison par le système** : relancement possible en arrière-plan par un événement de localisation (changement significatif, § 2.4) ; l'application doit alors recréer sa `CLBackgroundActivitySession` et relancer ses services (§ 2.1 et § 2.2). Les pages consultées ne disent pas si l'autorisation « Pendant l'utilisation » suffit à ce relancement : **à constater au prototype**.
 - **Fermeture par l'utilisateur** (balayage dans le sélecteur d'applications) et **redémarrage** de l'iPhone : non décrits par les pages consultées. D'après le fonctionnement connu d'iOS, une application fermée par l'utilisateur n'est pas relancée par les événements de localisation et rien ne redémarre seul après un redémarrage avant le lancement de l'application. **À constater au prototype** ; si c'est confirmé, la seule reprise possible sur iPhone est celle du lancement suivant (RG-NAV-12).
 
 ## 5. Protocole du prototype (critères d'acceptation de TODO-10.2)
@@ -58,6 +58,6 @@ Source : [App Review Guidelines](https://developer.apple.com/app-store/review/gu
 
 ## 6. Questions pour l'utilisateur (non tranchées)
 
-- Autorisation demandée sur iPhone : tranché le 2026-12-18 ([D-415](../07-decisions.md#d-415)) : « Pendant l'utilisation », puis « Toujours » pour la reprise comme sur Android ; reste à décider quand et comment la demander, ce qui se passe en cas de refus et les textes ([Q-122](../06-questions-ouvertes.md#q-122)).
+- Autorisation demandée sur iPhone : « Pendant l'utilisation » seule (suffisante d'après Apple pour une navigation démarrée au premier plan) ou « Toujours » (utile seulement si elle améliore la reprise, à constater).
 - Présentation du SOS sur iPhone face à la règle 5.1.5 de l'App Store.
 - Version minimale d'iOS : celle par défaut de Flutter 3.47.9 ([D-89](../07-decisions.md#d-89), RG-IOS-09) ; `CLBackgroundActivitySession` demanderait iOS 17, à comparer avec elle.

@@ -56,7 +56,8 @@ type messageNL struct {
 	champs        []champMail // tableau du bateau
 	suite         []string    // lignes après le tableau (journal de bord)
 	lien          string      // page de la navigation dans NautiLink
-	desabonnement string      // page « Comment se désabonner »
+	desabonnement string      // lien « Se désabonner » (RG-NOT-12)
+	essentiel     bool        // SOS, confirmation d'adresse, mot de passe oublié : ni lien ni blocage (RG-NOT-12)
 	copie         []string    // adresses en copie (Cc), qui reçoivent aussi les réponses
 }
 
@@ -81,7 +82,7 @@ func (m messageNL) texte() string {
 		s.WriteString("\n" + enLangue(l, "Navigation dans NautiLink : ", "Trip in NautiLink: ") + m.lien + "\n")
 	}
 	if m.desabonnement != "" {
-		s.WriteString("\n" + enLangue(l, "Comment se désabonner : ", "How to unsubscribe: ") + m.desabonnement + "\n")
+		s.WriteString("\n" + enLangue(l, "Se désabonner : ", "Unsubscribe: ", "Darse de baja: ", "Annulla l'iscrizione: ", "Abmelden: ") + m.desabonnement + "\n")
 	}
 	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
 	return s.String()
@@ -121,7 +122,7 @@ func (m messageNL) html() string {
 	}
 	if m.desabonnement != "" {
 		c.WriteString(`<p style="margin:14px 0 0 0;font-size:13px"><a href="` + html.EscapeString(m.desabonnement) + `" style="color:#556677">` +
-			enLangue(l, "Comment se désabonner", "How to unsubscribe") + "</a></p>\n")
+			enLangue(l, "Se désabonner", "Unsubscribe", "Darse de baja", "Annulla l'iscrizione", "Abmelden") + "</a></p>\n")
 	}
 	return `<!DOCTYPE html>
 <html lang="` + enLangue(l, "fr", "en", "es", "it", "de") + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
@@ -289,12 +290,15 @@ func (a *app) langueCompte(ctx context.Context, email, defaut string) string {
 }
 
 // envoyerMessage : met l'e-mail dans la file (RG-NOT-08), avec le lien
-// « Comment se désabonner ».
+// signé « Se désabonner » sauf pour un e-mail essentiel (RG-NOT-12).
 func (a *app) envoyerMessage(dest, sujet string, m messageNL) {
-	if m.desabonnement == "" {
-		m.desabonnement = lienDesabonnement(a.cfg.AdressePublique, m.langue)
+	if m.essentiel {
+		m.desabonnement = ""
+		a.mettreEnFile(dest, m.copie, sujet, m.texte(), m.html(), nil, "")
+		return
 	}
-	a.mettreEnFile(dest, m.copie, sujet, m.texte(), m.html(), nil)
+	m.desabonnement = a.lienDesabonnementSigne(context.Background(), dest, m.langue)
+	a.mettreEnFile(dest, m.copie, sujet, m.texte(), m.html(), nil, m.desabonnement)
 }
 
 // enQuotedPrintable : partie codée en quoted-printable (lignes courtes,

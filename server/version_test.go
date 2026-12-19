@@ -24,19 +24,23 @@ func TestPiedDePage(t *testing.T) {
 	t.Cleanup(func() { version, build, commit = ancienV, ancienB, ancienC })
 
 	h := nouveauRouteur(config{Chemin: "/nautilink"}, &base{})
-	for chemin, lien := range map[string]string{
-		"/nautilink/":       `<p><a href="https://nautilink.org">NautiLink</a> · <a href=`,
-		"/nautilink-admin/": `<a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a>`,
-	} {
+	attendus := map[string][]string{
+		// Application web : ligne commune de RG-WEB-24 (D-413).
+		"/nautilink/": {`<p><a href="https://nautilink.org">NautiLink</a> · <a href=`, "Tous droits réservés",
+			`V<a href="https://github.com/gmoulard/NautiLink/releases">0.0.1</a>-<a href="https://github.com/gmoulard/NautiLink/actions/workflows/webSite.yml">12</a>-<a href="https://github.com/gmoulard/NautiLink/commit/93b0f974518eacd5a3357763ed9eae4e437f1d33">93b0f97</a>`},
+		"/nautilink-admin/": {`<a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a>`, "Tous droits réservés",
+			"V0.0.1", "build 12", `commit <a href="https://github.com/gmoulard/NautiLink/commit/93b0f974518eacd5a3357763ed9eae4e437f1d33">93b0f97</a>`},
+	}
+	for chemin, liste := range attendus {
 		corps := requete(t, h, chemin).Body.String()
-		for _, attendu := range []string{
-			"Tous droits réservés", lien,
-			"V0.0.1", "build 12", `commit <a href="https://github.com/gmoulard/NautiLink/commit/93b0f974518eacd5a3357763ed9eae4e437f1d33">93b0f97</a>`,
-		} {
+		for _, attendu := range liste {
 			if !strings.Contains(corps, attendu) {
 				t.Errorf("%s : %q absent du pied de page", chemin, attendu)
 			}
 		}
+	}
+	if w := (construction{Execution: "42"}).Workflow(); w != "https://github.com/gmoulard/NautiLink/actions/runs/42" {
+		t.Errorf("lien du build : %s", w)
 	}
 	// D-178 : plus de bandeau bêta, un lien « Version bêta » dans le pied de page.
 	corps := requete(t, h, "/nautilink/").Body.String()

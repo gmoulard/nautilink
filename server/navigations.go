@@ -238,6 +238,9 @@ func lireNav(l pgx.Row) (navLigne, error) {
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
 		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis, &n.jetonPublic,
 		&n.frequenceSecondes)
+	if err == nil {
+		n.jetonPublic, err = dechiffrerNul(n.jetonPublic) // D-437
+	}
 	return n, err
 }
 
@@ -525,6 +528,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	if err != nil {
 		return r, err
 	}
+	if role != "navigateur" {
+		b.AppareilAssocieID = nil // TODO-4.74 : jamais montré aux amis
+	}
 	r.Fiche = &b
 	if role == "navigateur" {
 		if r.TelephonesRejoints, err = a.telephonesRejoints(ctx, n.id); err != nil {
@@ -544,6 +550,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 				}
 			}
 		}
+	}
+	if role != "navigateur" {
+		return r, nil // RG-PAR-08, D-431 : la liste « Amis » au navigateur seul
 	}
 	amis, err := a.amisQuiSuivent(ctx, n)
 	if err != nil {
@@ -637,12 +646,18 @@ type demarrageJSON struct {
 	CasesAmis         *[]caseAmiJSON  `json:"casesAmis"`
 	ChefDeBord        *string         `json:"chefDeBord"`
 	Debut             evenementJSON   `json:"debut"`
-	// DeclareSms : le téléphone déclarera les SMS de début et de fin qu'il
-	// envoie (PUT /v1/navigations/{id}/sms) ; sans déclaration 10 minutes
-	// après, le serveur les envoie (RG-SMS-12, D-313). Faux pour une
-	// ancienne application : le serveur n'envoie rien pour elle.
+	// DeclareSms : le téléphone (ou la page de l'Application web ouverte
+	// sur un téléphone) déclarera les SMS ordinaires qu'il envoie (PUT
+	// /v1/navigations/{id}/sms) ; sans déclaration 10 minutes après, le
+	// serveur les envoie (RG-SMS-12, D-313, D-411). Faux pour une ancienne
+	// application : le serveur n'envoie rien pour elle ; faux pour une page
+	// qui n'ouvre pas de SMS : le serveur envoie sans attendre.
 	DeclareSms bool `json:"declareSms"`
-	web        bool // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
+	// DelaiSansPointMinutes et Veille : sorties de Roadlink seulement (API
+	// commune, A4) ; ignorés pour une navigation NautiLink.
+	DelaiSansPointMinutes *int  `json:"delaiSansPointMinutes,omitempty"`
+	Veille                *bool `json:"veille,omitempty"`
+	web                   bool  // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
 }
 
 func (d *demarrageJSON) empreinte() []byte {
@@ -660,6 +675,9 @@ func (d *demarrageJSON) empreinte() []byte {
 	}
 	if d.FrequenceSecondes != 0 { // absente : même empreinte qu'avant D-372
 		l = append(l, "s", d.FrequenceSecondes)
+	}
+	if d.DelaiSansPointMinutes != nil || d.Veille != nil { // absents : même empreinte qu'avant A4
+		l = append(l, "v", d.DelaiSansPointMinutes, d.Veille)
 	}
 	b, _ := json.Marshal(l)
 	h := sha256.Sum256(b)
@@ -691,6 +709,9 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		d.FrequenceMinutes = minutesDe(d.FrequenceSecondes)
 	} else {
 		d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
+	}
+	if m := d.DelaiSansPointMinutes; m != nil && (*m < 15 || *m > 720 || *m%15 != 0) { // RG-SOR-02 de Roadlink
+		return 0, navigationJSON{}, errInvalide("Délai sans position invalide : de 15 à 720 minutes, de quart d'heure en quart d'heure.")
 	}
 	if d.PersonnesABord < 1 || d.PersonnesABord > personnesABordMax { // RG-NAV-27
 		return 0, navigationJSON{}, errPersonnesABord()
@@ -788,15 +809,17 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
 	}
+	jetonPublic := nouveauJeton()
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
-		jeton_public, frequence_secondes, application)
+		jeton_public, frequence_secondes, application, jeton_public_empreinte)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
 		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0),
-		(SELECT application FROM bateaux WHERE id = $3))`, // celle du bateau (API commune, A1)
+		(SELECT application FROM bateaux WHERE id = $3),
+		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $19::bytea END)`, // application : celle du bateau (API commune, A1)
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
-		nouveauJeton(), d.FrequenceSecondes) // RG-PAR-15 : selon le réglage du compte
+		chiffrer(jetonPublic), d.FrequenceSecondes, empreinte(jetonPublic)) // RG-PAR-15 : selon le réglage du compte ; D-437
 	if estDoublon(err) {
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
@@ -809,6 +832,12 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	}
 	if err := a.insererParametresInitiaux(ctx, tx, id, utilisateur, nomBateau, d); err != nil { // RG-NAV-42
 		return 0, navigationJSON{}, err
+	}
+	if (d.DelaiSansPointMinutes != nil || d.Veille != nil) && esFilDeRoute(ctx, tx, d.BateauID) { // A4
+		if _, err := tx.Exec(ctx, "UPDATE navigations SET delai_sans_point_minutes = $2, veille = coalesce($3, true) WHERE id = $1",
+			id, d.DelaiSansPointMinutes, d.Veille); err != nil {
+			return 0, navigationJSON{}, err
+		}
 	}
 	if d.DeclareSms { // RG-SMS-12, D-313 : le téléphone déclare ses SMS de début et de fin
 		if _, err := tx.Exec(ctx, "UPDATE navigations SET declare_sms = true WHERE id = $1", id); err != nil {
@@ -1572,13 +1601,15 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 	}))
 
 	mux.HandleFunc("GET "+v+"/navigations/{navigationId}/amis", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		n, _, err := a.navigationVue(r.Context(), s.utilisateur, r.PathValue("navigationId"))
+		n, role, err := a.navigationVue(r.Context(), s.utilisateur, r.PathValue("navigationId"))
 		if err != nil {
 			return err
 		}
-		l, err := a.amisQuiSuivent(r.Context(), n)
-		if err != nil {
-			return err
+		l := []personneJSON{} // RG-PAR-08, D-431 : rien pour un ami
+		if role == "navigateur" {
+			if l, err = a.amisQuiSuivent(r.Context(), n); err != nil {
+				return err
+			}
 		}
 		ecrireJSON(w, http.StatusOK, l)
 		return nil
@@ -1705,4 +1736,13 @@ func (a *app) apresDemarrage(ctx context.Context, n navLigne) {
 		log.Printf("navigation %s : e-mails de début : %v", n.id, err)
 	}
 	a.notifierNavigation(ctx, n.id, "debut", n.debutEnr)
+}
+
+// esFilDeRoute : le bateau est un type de sortie de Roadlink (A1, A2).
+func esFilDeRoute(ctx context.Context, q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, bateau string) bool {
+	var app string
+	_ = q.QueryRow(ctx, "SELECT application FROM bateaux WHERE id = $1", bateau).Scan(&app)
+	return app == appFilDeRoute
 }

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // Achats intégrés de l'abonnement (RG-ECO-06, RG-ECO-07, RG-ECO-11,
@@ -207,6 +208,8 @@ func (a *achatsIntegres) verifierAppStore(ctx context.Context, transactionSignee
 // (RG-ECO-06), un seul par compte quel que soit le canal (RG-ECO-07). Un
 // abonnement encore actif est gardé ; un achat déjà reconnu pour un autre
 // compte est refusé.
+var errAchatDejaUtilise = &erreurAPI{http.StatusConflict, "achat_deja_utilise", "Cet achat a déjà ouvert l'abonnement d'un autre compte.", 0}
+
 func (a *app) ouvrirAbonnement(ctx context.Context, utilisateur, canal, reference string) error {
 	if a.estParDefaut(ctx, utilisateur) { // RG-ECO-07, RG-CPT-22
 		return errAbonnementParDefaut
@@ -220,7 +223,7 @@ func (a *app) ouvrirAbonnement(ctx context.Context, utilisateur, canal, referenc
 	err = tx.QueryRow(ctx, "SELECT utilisateur_id FROM abonnements WHERE reference = $1 AND utilisateur_id <> $2",
 		reference, utilisateur).Scan(&autre)
 	if err == nil {
-		return &erreurAPI{http.StatusConflict, "achat_deja_utilise", "Cet achat a déjà ouvert l'abonnement d'un autre compte.", 0}
+		return errAchatDejaUtilise
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return err
@@ -232,6 +235,10 @@ func (a *app) ouvrirAbonnement(ctx context.Context, utilisateur, canal, referenc
 			fin = EXCLUDED.fin, reference = EXCLUDED.reference
 		WHERE abonnements.fin <= $3`,
 		utilisateur, canal, t, t.AddDate(10, 0, 0), reference); err != nil {
+		var pe *pgconn.PgError
+		if errors.As(err, &pe) && pe.Code == "23505" { // deux demandes simultanées (TODO-4.79)
+			return errAchatDejaUtilise
+		}
 		return err
 	}
 	return tx.Commit(ctx)

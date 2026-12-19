@@ -23,7 +23,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Demandes en vrac de l'utilisateur | `docs/todo/Todo-ithem-for-todo.md` |
 | Textes affichés aux utilisateurs (avertissement bêta, conduite à tenir après un SOS) | `docs/textes/` |
 | Application mobile (Flutter : Android, iPhone ; vraie application avec `--dart-define=NAUTILINK_MODE=reel`) | `app/` (`lib/`, `test/`), voir `app/README.md` ; Flutter 3.47.9 |
-| Serveur central (Go, hébergé sur pi-appliance, D-62, puis sur une machine Oracle Cloud après la bascule, D-362) | `server/`, voir `server/README.md` ; image publiée par `.github/workflows/webSite.yml` ; Oracle : `server/compose.oracle.yaml`, `server/Caddyfile.oracle` ; relais du Pi : `server/compose.relais.yaml`, `server/Caddyfile.relais` (D-363) |
+| Serveur central (Go, hébergé sur pi-appliance, D-62, puis sur une machine Oracle Cloud après la bascule, D-362) | `server/`, voir `server/README.md` ; image publiée par `.github/workflows/webSite.yml` ; Oracle : `server/compose.oracle.yaml`, `server/Caddyfile.oracle` ; Pi plus utilisé, sa configuration retirée (D-427) |
 | Site de présentation (GitHub Pages) | `site/index.html` (français) et `site/en/index.html` (anglais, mêmes sections, à modifier ensemble, RG-PRM-09, D-231), page unique à sections (`#installer`, `#tarifs`, `#securite`, `#faq`, `#a-propos`, `#avertissement`, D-192), `style.css`, `memo.css` (styles du mémo sécurité) ; `memo.html`, page du mémo pour les applications, fabriquée par `app/outils/copier-memo.sh` avec la copie hors ligne de l'application (D-193), et `en/memo.html` en anglais ; anciennes pages (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) en renvois vers leur section (`securite.html` vers `memo.html`) ; `app-store.txt`, adresse de l'application sur l'App Store (D-194, D-259) ; publié par `.github/workflows/vitrine.yml` (APK et IPA : `AppAndroidAPK.yml`, `AppIphoneIPA.yml`, D-214) |
 | Envoi de SMS et MMS sur Android (Google Play, API, MMS) | `docs/etudes/sms-mms-android.md` |
 | SMS envoyés par le serveur (Octopush, quand le téléphone ne l'a pas fait) : prestataire, réglage, coût, suivi | `docs/etudes/sms-serveur.md`, D-313, `server/sms_serveur.go` |
@@ -44,7 +44,8 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Étude du look de l'application mobile de décembre 2026 : diagnostic de la 0.5.23, 10 propositions, atelier interactif | `docs/etudes/etudeLook2dec/` (`index.html`, `atelier.html`, `evolution-0.5.23.md`, `atelier.md`), D-232 (thème clair annulé, D-243) |
 | Compte créé par défaut, sans mot de passe : impacts, garde-fous, questions | `docs/etudes/compte-par-defaut.md`, D-265, D-266 |
 | Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture, soumission du dernier build par un lancement manuel : `AppStoreSoumission.yml`, D-269, D-275, D-278) et sur Google Play (Android, envoi du dernier AAB par un lancement manuel : `GooglePlaySoumission.yml`, D-274, D-277, D-278 ; compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |
-| Différences entre l'Application web, l'application iPhone et l'application Android : tableaux numérotés `DIF-<nn>` (identifiants stables, jamais renumérotés), écarts relevés en les préparant (D-410), décisions sur les écarts restés ouverts (D-411 à D-415) | `docs/etudes/differences-web-iphone-android.md` |
+| Bancs d'essai de charge du serveur en production : machine, méthode (k6 par Docker), scénarios `NAV_TYPE<n>`, résultats datés, estimation de la capacité | `docs/etudes/banc-essai-charge.md`, scripts et photos d'essai dans `outils/bench/` |
+| Différences entre l'Application web, l'application iPhone et l'application Android : tableaux numérotés `DIF-<nn>` (identifiants stables, jamais renumérotés), écarts relevés en les préparant (D-410) | `docs/etudes/differences-web-iphone-android.md` |
 
 ## Ordre de priorité en cas d'écart
 
@@ -88,7 +89,7 @@ Dans un même commit :
 
 ## Versions
 
-Serveur (`server/VERSION`), application (`version:` de `app/pubspec.yaml`) et site (`site/VERSION`) ont chacun leur version (D-128). Changer une version : dans le même commit, ajouter une ligne à la matrice de `docs/09-versions.md` et mettre à jour le tableau « Versions » du `README.md` (version et modifications majeures du composant) et celui de `README.en.md` (version et dernière modification, traduite). Le serveur est déployé par l'image `:latest` de `server/compose.yaml` (D-173) : aucune étiquette à changer.
+Serveur (`server/VERSION`), application (`version:` de `app/pubspec.yaml`) et site (`site/VERSION`) ont chacun leur version (D-128). Changer une version : dans le même commit, ajouter une ligne à la matrice de `docs/09-versions.md` et mettre à jour le tableau « Versions » du `README.md` (version et modifications majeures du composant) et celui de `README.en.md` (version et dernière modification, traduite). Le serveur est déployé par l'image `:latest` de `server/compose.oracle.yaml` (D-173) : aucune étiquette à changer.
 
 ## Vérifications avant commit
 

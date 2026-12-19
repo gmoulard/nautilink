@@ -1,0 +1,21 @@
+{{template "haut" .}}
+{{with .D}}
+{{if eq $.Langue "en"}}
+<h1>Unsubscribe</h1>
+<div class="carte">
+{{if .Fait}}<p><strong>{{.Email}}</strong> will no longer receive any e-mail from NautiLink, except SOS alerts, address confirmation and forgotten password.</p>
+<p>To receive them again, sign in and choose “Receive NautiLink e-mails again” in “My account”.</p>
+{{else}}<p>Stop all NautiLink e-mails to <strong>{{.Email}}</strong>, invitations included? SOS alerts, address confirmation and forgotten password still arrive.</p>
+<form method="post" action="{{$.Base}}/desabonnement/{{.Jeton}}?langue=en"><button class="danger" type="submit">Unsubscribe</button></form>{{end}}
+</div>
+{{else}}
+<h1>Se désabonner</h1>
+<div class="carte">
+{{if .Fait}}<p><strong>{{.Email}}</strong> ne recevra plus aucun e-mail de NautiLink, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.</p>
+<p>Pour les recevoir de nouveau, connectez-vous et choisissez « Recevoir de nouveau les e-mails de NautiLink » dans « Mon compte ».</p>
+{{else}}<p>Ne plus envoyer aucun e-mail de NautiLink à <strong>{{.Email}}</strong>, invitations comprises ? Les alertes SOS, la confirmation d'adresse et le mot de passe oublié arrivent toujours.</p>
+<form method="post" action="{{$.Base}}/desabonnement/{{.Jeton}}"><button class="danger" type="submit">Se désabonner</button></form>{{end}}
+</div>
+{{end}}
+{{end}}
+{{template "bas" .}}

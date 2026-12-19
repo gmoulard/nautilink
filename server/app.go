@@ -18,7 +18,7 @@ import (
 type app struct {
 	cfg           config
 	b             *base
-	envoyer       func(a string, copie []string, sujet, texte, html string) error
+	envoyer       func(a string, copie []string, sujet, texte, html, desab string) error
 	mailSynchrone bool // tests : e-mails envoyés avant la réponse
 	// verifSMTP : vérification d'un serveur d'envoi (RG-ADM-11) ; remplacée
 	// par les essais.
@@ -66,6 +66,13 @@ type app struct {
 }
 
 func nouvelleApp(cfg config, b *base) *app {
+	if cfg.CleSecrets != "" { // D-437
+		c, err := nouveauChiffreur(cfg.CleSecrets)
+		if err != nil {
+			log.Fatal(err)
+		}
+		coffreSecrets = c
+	}
 	a := &app{
 		cfg: cfg, b: b,
 		// Protection contre les essais répétés : 5 mots de passe faux par
@@ -86,8 +93,8 @@ func nouvelleApp(cfg config, b *base) *app {
 		hits:              &compteurHits{},
 	}
 	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
-	a.envoyer = func(dest string, copie []string, sujet, texte, html string) error {
-		return envoyerSMTP(a.reglageSMTPEnService(), dest, copie, sujet, texte, html)
+	a.envoyer = func(dest string, copie []string, sujet, texte, html, desab string) error {
+		return envoyerSMTP(a.reglageSMTPEnService(), dest, copie, sujet, texte, html, desab)
 	}
 	a.verifSMTP = verifierSMTP
 	a.achats = nouveauxAchats(cfg)
@@ -98,6 +105,9 @@ func nouvelleApp(cfg config, b *base) *app {
 		a.meteo.cache = cacheMeteoBase{b} // D-374 : cache gardé en base
 	}
 	a.dalles = nouveauxDalles()
+	if b != nil && b.pool != nil {
+		a.dalles.cache = cacheDallesBase{b} // D-424 : dalles gardées en base
+	}
 	if c, err := chargerCouvertures(cfg.Couverture); err != nil {
 		log.Printf("couverture du réseau mobile : %v", err)
 	} else {
@@ -115,6 +125,13 @@ func nouvelleApp(cfg config, b *base) *app {
 // paragraphe par bloc séparé d'une ligne vide, langue [l].
 func (a *app) courriel(dest, l, sujet, texte string) {
 	a.envoyerMessage(dest, sujet, messageNL{langue: l, gras: strings.Split(strings.TrimSpace(texte), "\n\n")})
+}
+
+// courrielEssentiel : e-mail demandé par la personne elle-même (confirmation
+// d'adresse, mot de passe oublié) : envoyé même à une adresse désabonnée,
+// sans lien « Se désabonner » (RG-NOT-12).
+func (a *app) courrielEssentiel(dest, l, sujet, texte string) {
+	a.envoyerMessage(dest, sujet, messageNL{langue: l, gras: strings.Split(strings.TrimSpace(texte), "\n\n"), essentiel: true})
 }
 
 // adressePublique : base des liens envoyés par e-mail (chemin compris).
@@ -232,8 +249,8 @@ type session struct {
 
 const (
 	nomCookie         = "nautilink_session"
-	dureeSansUsage    = 90 * 24 * time.Hour // applications mobiles, RG-CPT-08
-	dureeSansUsageWeb = time.Hour           // Application web, RG-CPT-08, D-160
+	dureeSansUsage    = 90 * 24 * time.Hour // applications mobiles et Application web, RG-CPT-08, D-412
+	dureeSansUsageWeb = dureeSansUsage      // Application web, RG-CPT-08, D-412 (TODO-6.83)
 )
 
 // jetonDe : jeton porteur (applications mobiles) ou cookie (Application web).
@@ -249,9 +266,9 @@ func jetonDe(r *http.Request) (string, bool) {
 
 // sessionDe : session de la requête, ou nil. Une session des applications
 // mobiles expire après 90 jours sans usage, jamais sur le téléphone associé
-// pendant une navigation en cours ; une session de l'Application web expire
-// après 1 heure sans usage (RG-CPT-08, D-160). Chaque usage repousse
-// l'expiration.
+// pendant une navigation en cours ; une session de l'Application web de même,
+// jamais pendant une navigation en cours du compte (RG-CPT-08, D-412). Chaque
+// usage repousse l'expiration.
 func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) {
 	jeton, parCookie := jetonDe(r)
 	if jeton == "" || !a.b.prete() {
@@ -273,7 +290,8 @@ func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) 
 	if s.support != "mobile" {
 		duree = dureeSansUsageWeb
 	}
-	if !parDefaut && time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) {
+	if !parDefaut && time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) &&
+		!(s.support != "mobile" && a.navigationEnCoursDuCompte(ctx, s.utilisateur)) {
 		_, err := a.b.pool.Exec(ctx, "DELETE FROM sessions WHERE id = $1", s.id)
 		a.noterActionServeur(ctx, s.utilisateur, "Session expirée") // RG-ADM-12, D-222
 		return nil, err
@@ -293,6 +311,15 @@ func (a *app) navigationEnCoursSurAppareil(ctx context.Context, appareil string)
 	var ok bool
 	_ = a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations WHERE appareil_id = $1 AND fin_enregistree IS NULL)",
 		appareil).Scan(&ok)
+	return ok
+}
+
+// navigationEnCoursDuCompte : vrai si le compte mène une navigation en
+// cours (session de l'Application web, RG-CPT-08).
+func (a *app) navigationEnCoursDuCompte(ctx context.Context, utilisateur string) bool {
+	var ok bool
+	_ = a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations WHERE navigateur_id = $1 AND fin_enregistree IS NULL AND supprimee_le IS NULL)",
+		utilisateur).Scan(&ok)
 	return ok
 }
 
@@ -325,7 +352,7 @@ func nouvelleSessionJSON(acces, renouvellement string) sessionJSON {
 }
 
 // poserCookie : cookie de l'Application web, prolongé à chaque page.
-// « Rester connecté » coché : cookie persistant d'une heure, qui survit à la
+// « Rester connecté » coché : cookie persistant de 90 jours, qui survit à la
 // fermeture du navigateur Internet ; décoché : cookie de session, sans date
 // d'expiration (RG-CPT-08, D-160).
 func (a *app) poserCookie(w http.ResponseWriter, jeton string, persistante bool) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/data.dart';
 import 'package:nautilink/depot/modeles.dart';
@@ -131,6 +132,7 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
       final session = await StockageSession.ouvrir();
       serveur = FauxServeurNautiLink()..navigationEnCours = false;
       depot = serveur.depot(

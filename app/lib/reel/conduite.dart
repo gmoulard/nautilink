@@ -410,10 +410,14 @@ class ConduiteNavigation extends ChangeNotifier {
   final BaseLocale base;
   final SourcePosition positions;
 
-
   /// Appelée à chaque changement de la navigation en cours (notification
   /// après un redémarrage, RG-NAV-12).
   void Function(bool enCours)? surEnCours;
+
+  /// Appelée quand le serveur a reçu le début ou une position automatique
+  /// de la navigation en cours : il en relève le vent de Météo-France dans
+  /// la minute (RG-NAV-55, D-403), à relire (D-420).
+  void Function()? surVentAttendu;
   final Future<String> Function() appareilId;
 
   /// `android` ou `ios` (schéma `Evenement`).
@@ -430,9 +434,8 @@ class ConduiteNavigation extends ChangeNotifier {
 
   /// Intervalle entre deux positions automatiques de la navigation en
   /// cours (RG-NAV-05, D-372) ; 5 minutes sans navigation.
-  Duration get frequence => Duration(
-    seconds: _nav?.frequenceSecondes ?? frequenceParDefautSecondes,
-  );
+  Duration get frequence =>
+      Duration(seconds: _nav?.frequenceSecondes ?? frequenceParDefautSecondes);
 
   /// Avance tolérée sur l'heure d'une position automatique : le suivi du
   /// téléphone remet ses positions à peu près à la fréquence demandée ;
@@ -496,8 +499,8 @@ class ConduiteNavigation extends ChangeNotifier {
   /// d'acquisition, que le serveur soit joignable ou non.
   void _lancerAutomatiques() {
     final n = _nav;
-    // Navigation rejointe : pas de positions automatiques (RG-NAV-39).
-    if (n == null || n.rejointe || _suivi != null) return;
+    // Navigation rejointe : positions automatiques aussi (RG-NAV-39, D-414).
+    if (n == null || _suivi != null) return;
     _suivi = positions.suivre(frequence).listen((p) {
       _derniereRecue = p;
       unawaited(verifierPositionAutomatique());
@@ -621,9 +624,6 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
   }
 
-  /// Paramètres relus du serveur, changés sur l'Application web ou un autre
-  /// téléphone (RG-NAV-42, RG-NAV-39) ; ignorés tant que des changements de
-  /// ce téléphone attendent.
   /// Dernier vent de la navigation relu du serveur (RG-NAV-56) ; absent de
   /// la réponse : le dernier vent reçu reste affiché.
   Future<void> dernierVentRecu(Map<String, Object?> d) async {
@@ -640,6 +640,9 @@ class ConduiteNavigation extends ChangeNotifier {
     _notifier();
   }
 
+  /// Paramètres relus du serveur, changés sur l'Application web ou un autre
+  /// téléphone (RG-NAV-42, RG-NAV-39) ; ignorés tant que des changements de
+  /// ce téléphone attendent.
   Future<void> reprendreParametres(Map<String, Object?> d) async {
     final n = _nav;
     if (n == null || d['id'] != n.id) return;
@@ -693,7 +696,9 @@ class ConduiteNavigation extends ChangeNotifier {
       change = true;
     }
     final f = (d['frequenceSecondes'] as num?)?.toInt();
-    if (f != null && frequencesSecondes.contains(f) && f != n.frequenceSecondes) {
+    if (f != null &&
+        frequencesSecondes.contains(f) &&
+        f != n.frequenceSecondes) {
       n.frequenceSecondes = f;
       change = true;
       if (_suivi != null) {
@@ -802,10 +807,10 @@ class ConduiteNavigation extends ChangeNotifier {
 
   /// Durée et distance de RG-NAV-24.
   static const dureeImmobile = Duration(hours: 2);
-  static const rayonImmobile = 20.0;
+  static const rayonImmobile = 10.0;
 
   /// RG-NAV-24 : vrai quand les positions des 2 dernières heures (depuis le
-  /// début, ou depuis « Continuer ») restent toutes à 20 mètres au plus de
+  /// début, ou depuis « Continuer ») restent toutes à 10 mètres au plus de
   /// la dernière ; l'application propose alors de terminer, sans jamais
   /// terminer d'elle-même.
   bool get propositionFin {
@@ -843,7 +848,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Heure de la prochaine position automatique.
   DateTime? get prochaineAutomatique {
     final n = _nav;
-    if (n == null || n.rejointe) return null;
+    if (n == null) return null;
     return (n.derniereAutomatique ?? n.debut).add(frequence);
   }
 
@@ -859,8 +864,7 @@ class ConduiteNavigation extends ChangeNotifier {
     _acquisition = true;
     try {
       var p = _derniereRecue;
-      if (p == null ||
-          maintenant.difference(p.heureAcquisition) > fraicheur) {
+      if (p == null || maintenant.difference(p.heureAcquisition) > fraicheur) {
         p = await positions.positionActuelle();
       }
       if (_nav?.id != n.id) return; // navigation terminée pendant l'acquisition
@@ -920,9 +924,10 @@ class ConduiteNavigation extends ChangeNotifier {
   /// notes vocales et SMS ne comptent pas.
   void _envoiReussi(EnvoiReussi e) {
     final n = _nav;
-    if (n == null || e.navigationId != n.id || e.operation != 'evenement') {
-      return;
-    }
+    if (n == null || e.navigationId != n.id) return;
+    // Début parti après le lancement (sans réseau au départ).
+    if (e.operation == 'demarrage') surVentAttendu?.call();
+    if (e.operation != 'evenement') return;
     EvenementLocal? local;
     for (final j in n.journal) {
       if (j.id == e.id) local = j;
@@ -938,8 +943,10 @@ class ConduiteNavigation extends ChangeNotifier {
   }
 
   /// Retient l'heure de [e] si c'est une position plus récente que la
-  /// dernière reçue ; rend vrai si elle change.
+  /// dernière reçue ; rend vrai si elle change. Une position automatique
+  /// reçoit son vent sur le serveur (RG-NAV-55) : [surVentAttendu].
   bool _positionRecue(NavigationLocale n, EvenementLocal e) {
+    if (e.type == 'position_automatique') surVentAttendu?.call();
     if (e.type != 'position_automatique' && e.type != 'position_manuelle') {
       return false;
     }
@@ -966,6 +973,7 @@ class ConduiteNavigation extends ChangeNotifier {
     ParametresGeneraux? parametres,
     EtatQuota? quota,
     String? chefDeBord,
+    Future<PositionGps?> Function()? surCarte,
   }) async {
     if (quota != null && quota.epuise && !quota.abonnementActif) {
       throw RefusDemarrage(
@@ -975,7 +983,9 @@ class ConduiteNavigation extends ChangeNotifier {
     }
     final id = file.nouvelId();
     final debut = maintenant;
-    final position = await positions.positionActuelle(demander: true);
+    var position = await positions.positionActuelle(demander: true);
+    // Sans position du GPS : choisie sur une carte (RG-WEB-05, D-414).
+    if (position == null && surCarte != null) position = await surCarte();
     final dest = destination?.trim();
     // RG-NAV-35, RG-NAV-36 : chef de bord ; vide, le serveur prend le
     // nom du navigateur.
@@ -1054,6 +1064,8 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
     _notifier();
     _lancerAutomatiques(); // RG-NAV-08 : activation des positions automatiques
+    // Vent du début relevé par le serveur dans la minute (D-403).
+    surVentAttendu?.call();
     return n;
   }
 
@@ -1064,13 +1076,26 @@ class ConduiteNavigation extends ChangeNotifier {
       : file.etatApresPasse(cle, attenteEnvoi);
 
   /// « Envoyer information position » (RG-NAV-11) : position acquise à
-  /// l'écran, l'autorisation refusée est redemandée (RG-AND-03).
-  Future<EtatEnvoi> positionManuelle() async {
-    final p = await positions.positionActuelle(demander: true);
+  /// l'écran, l'autorisation refusée est redemandée (RG-AND-03) ; sans
+  /// position du GPS, [surCarte] propose de la choisir sur une carte
+  /// (RG-WEB-05, D-414).
+  Future<EtatEnvoi> positionManuelle({
+    Future<PositionGps?> Function()? surCarte,
+  }) async {
+    var p = await positions.positionActuelle(demander: true);
+    if (p == null && surCarte != null) {
+      final choisie = await surCarte();
+      if (choisie != null) return positionChoisie(choisie);
+    }
     return _etat(
       await enregistrer('position_manuelle', position: p, gps: true),
     );
   }
+
+  /// Position choisie sur la carte, envoyée comme une position manuelle,
+  /// marquée « choisie sur la carte » (RG-WEB-05, D-212).
+  Future<EtatEnvoi> positionChoisie(PositionGps p) async =>
+      _etat(await enregistrer('position_manuelle', position: p));
 
   /// « NOTE » : note écrite (RG-JRN-02).
   Future<EtatEnvoi> note(String texte) async =>
@@ -1177,7 +1202,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Reprend sur ce téléphone une navigation en cours qu'il ne connaît pas
   /// (copie locale perdue : réinstallation, autre compte entre-temps), d'après
   /// le serveur (D-140), ou la rejoint ([NavigationLocale.rejointe], sans
-  /// positions automatiques, RG-NAV-39).
+  /// la fin, RG-NAV-39) ; positions automatiques dans les deux cas (D-414).
   Future<void> adopter(NavigationLocale n) async {
     if (_nav != null) return;
     _nav = n;
@@ -1199,23 +1224,11 @@ class ConduiteNavigation extends ChangeNotifier {
 
   // ------------------------------------------------ alerte SOS
 
-  /// Attente maximale du GPS pour une alerte SOS, avant de prendre la
-  /// dernière position connue (D-142).
-  static const attenteGpsSos = Duration(seconds: 20);
-
-  /// Position d'une alerte SOS : actuelle (RG-SOS-09), sinon la dernière
-  /// connue, du GPS ou du journal de la navigation (RG-SOS-10), sinon aucune
-  /// (RG-SOS-11).
+  /// Position d'une alerte SOS : elle part sans attendre le GPS, avec la
+  /// dernière position connue, du GPS ou du journal de la navigation
+  /// (RG-SOS-23, RG-SOS-10, D-411), sinon aucune (RG-SOS-11). La position du
+  /// GPS suit par [positionGpsApresSos].
   Future<(PositionGps?, NaturePosition)> positionSos() async {
-    PositionGps? p;
-    try {
-      p = await positions
-          .positionActuelle(demander: true)
-          .timeout(attenteGpsSos);
-    } on TimeoutException {
-      p = null;
-    }
-    if (p != null) return (p, NaturePosition.actuelle);
     var derniere = positions.derniereConnue;
     for (final e in _nav?.journal.reversed ?? const <EvenementLocal>[]) {
       final q = e.position;
@@ -1229,6 +1242,18 @@ class ConduiteNavigation extends ChangeNotifier {
     return derniere == null
         ? (null, NaturePosition.aucune)
         : (derniere, NaturePosition.derniereConnue);
+  }
+
+  /// « Position du SOS » (RG-SOS-23, D-411) : première position du GPS
+  /// après l'alerte [alerteId], envoyée une seule fois au serveur, par la
+  /// file d'attente, après l'alerte (RG-COM-05) ; le serveur envoie le second
+  /// e-mail, la notification push et, pour un abonné, le SMS. Vide si le GPS
+  /// ne donne pas de position.
+  Future<PositionGps?> positionGpsApresSos(String alerteId) async {
+    final p = await positions.positionActuelle(demander: true);
+    if (p == null) return null;
+    await file.positionSos(alerteId, p.versJson());
+    return p;
   }
 
   /// Alerte SOS (RG-SOS-02 à RG-SOS-04) : pendant la navigation en cours,
@@ -1379,8 +1404,7 @@ class VentSaisi {
   static const duree = Duration(hours: 1);
 
   /// Encore valable à [maintenant].
-  bool valableA(DateTime maintenant) =>
-      maintenant.difference(heure) <= duree;
+  bool valableA(DateTime maintenant) => maintenant.difference(heure) <= duree;
 
   Map<String, Object?> versJson() => {
     'vitesseNoeuds': vitesseNoeuds,
