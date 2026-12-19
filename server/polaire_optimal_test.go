@@ -40,18 +40,18 @@ func TestValeursOptimales(t *testing.T) {
 	}
 }
 
-func TestMeilleursAnglesVoisines(t *testing.T) {
+func TestOptimauxVoisines(t *testing.T) {
 	var v [nombreCases]float64
 	for i := range v {
 		v[i] = math.NaN()
 	}
 	v[3] = 8
-	if r, d := meilleursAngles(v); r != -1 || d != -1 {
-		t.Errorf("case isolée : %d %d", r, d)
+	if o := optimauxDuCote(v); o.Remontee != nil || o.Descente != nil {
+		t.Errorf("case isolée : %+v", o)
 	}
-	v[2], v[4] = 7, 7
-	if r, _ := meilleursAngles(v); r != 3 {
-		t.Errorf("remontée %d", r)
+	v[4] = 7
+	if o := optimauxDuCote(v); o.Remontee == nil || o.Remontee.AngleDegres != 17.5 {
+		t.Errorf("remontée %+v", o.Remontee)
 	}
 }
 

@@ -233,7 +233,6 @@ func textePolaireRoutage(points []pointPolaire) string {
 		}
 		b.WriteString("\r\n")
 	}
-	b.WriteString(texteOptimales(p))
 	return b.String()
 }
 

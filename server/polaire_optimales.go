@@ -1,10 +1,7 @@
 package main
 
 import (
-	"fmt"
 	"math"
-	"strconv"
-	"strings"
 )
 
 // Valeurs optimales de la polaire (RG-NAV-74, D-462) : par force de vent et
@@ -60,22 +57,4 @@ func optimauxDuCote(v [nombreCases]float64) optimauxCoteAPI {
 
 func (c courbePolaire) optimales() optimalesAPI {
 	return optimalesAPI{Tribord: optimauxDuCote(c.Tribord), Babord: optimauxDuCote(c.Babord)}
-}
-
-// texteOptimales : lignes de commentaire ajoutées sous le tableau de
-// l'export « Polaire » (RG-NAV-54, RG-NAV-74), en nœuds, deux côtés
-// réunis (rangés du côté tribord) : par force, vitesse optimale de la case, meilleurs angles.
-func texteOptimales(p polaire) string {
-	var b strings.Builder
-	f := func(x float64) string { return strconv.FormatFloat(math.Round(x*10)/10, 'f', 1, 64) }
-	for _, c := range p.Courbes {
-		o := c.optimales()
-		if o.Tribord.Remontee != nil {
-			fmt.Fprintf(&b, "# %g nds remontee %g deg %s nds vmg %s\r\n", c.Force, o.Tribord.Remontee.AngleDegres, f(o.Tribord.Remontee.Vitesse), f(o.Tribord.Remontee.VMG))
-		}
-		if o.Tribord.Descente != nil {
-			fmt.Fprintf(&b, "# %g nds descente %g deg %s nds vmg %s\r\n", c.Force, o.Tribord.Descente.AngleDegres, f(o.Tribord.Descente.Vitesse), f(o.Tribord.Descente.VMG))
-		}
-	}
-	return b.String()
 }

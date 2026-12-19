@@ -28,11 +28,11 @@ func textesOptimauxDe(l string) textesOptimaux {
 		Babord:   enLangue(l, "Bâbord amures", "Port tack", "Amura de babor", "Mure a sinistra", "Backbordbug"),
 		Remontee: enLangue(l, "Meilleur angle de remontée (VMG)", "Best upwind angle (VMG)", "Mejor ángulo de ceñida (VMG)", "Miglior angolo di bolina (VMG)", "Bester Kreuzwinkel (VMG)"),
 		Descente: enLangue(l, "Meilleur angle de descente (VMG)", "Best downwind angle (VMG)", "Mejor ángulo de descenso (VMG)", "Miglior angolo di poppa (VMG)", "Bester Vorwindwinkel (VMG)"),
-		Aide: enLangue(l, "Vitesse optimale de chaque case de %d° d'angle du vent réel. Le meilleur angle de remontée maximise la vitesse vers le vent, celui de descente la vitesse vers le vent arrière (VMG, Velocity Made Good) ; une valeur n'est donnée que si les cases voisines ont des points.",
-			"Optimal speed of each %d° box of true wind angle. The best upwind angle maximizes the speed towards the wind, the downwind one the speed away from it (VMG, Velocity Made Good); a value is given only when the neighbouring boxes have points.",
-			"Velocidad óptima de cada casilla de %d° de ángulo del viento real. El mejor ángulo de ceñida maximiza la velocidad hacia el viento, el de descenso la velocidad hacia la popa (VMG, Velocity Made Good); solo se da un valor si las casillas vecinas tienen puntos.",
-			"Velocità ottimale di ogni casella di %d° di angolo del vento reale. Il miglior angolo di bolina massimizza la velocità verso il vento, quello di poppa la velocità verso poppa (VMG, Velocity Made Good); un valore è dato solo se le caselle vicine hanno punti.",
-			"Optimale Geschwindigkeit jedes %d°-Feldes des wahren Windwinkels. Der beste Kreuzwinkel maximiert die Geschwindigkeit zum Wind, der Vorwindwinkel die Geschwindigkeit vom Wind weg (VMG, Velocity Made Good); ein Wert wird nur angegeben, wenn die Nachbarfelder Punkte haben."),
+		Aide: enLangue(l, "Vitesse optimale de chaque case de %d° d'angle du vent réel. Le meilleur angle de remontée maximise la vitesse vers le vent, celui de descente la vitesse vers le vent arrière (VMG, Velocity Made Good) ; une valeur n'est donnée que si la case ou une case voisine a des points.",
+			"Optimal speed of each %d° box of true wind angle. The best upwind angle maximizes the speed towards the wind, the downwind one the speed away from it (VMG, Velocity Made Good); a value is given only when the box or a neighbouring box has points.",
+			"Velocidad óptima de cada casilla de %d° de ángulo del viento real. El mejor ángulo de ceñida maximiza la velocidad hacia el viento, el de descenso la velocidad hacia la popa (VMG, Velocity Made Good); solo se da un valor si la casilla o una casilla vecina tiene puntos.",
+			"Velocità ottimale di ogni casella di %d° di angolo del vento reale. Il miglior angolo di bolina massimizza la velocità verso il vento, quello di poppa la velocità verso poppa (VMG, Velocity Made Good); un valore è dato solo se la casella o una casella vicina ha punti.",
+			"Optimale Geschwindigkeit jedes %d°-Feldes des wahren Windwinkels. Der beste Kreuzwinkel maximiert die Geschwindigkeit zum Wind, der Vorwindwinkel die Geschwindigkeit vom Wind weg (VMG, Velocity Made Good); ein Wert wird nur angegeben, wenn das Feld oder ein Nachbarfeld Punkte hat."),
 	}
 }
 
@@ -69,27 +69,6 @@ func vitesseOptimale(v float64, pourcentage bool, l string) string {
 	return t
 }
 
-// meilleursAngles : angles du meilleur VMG au près et au portant d'un côté
-// (centre de la case) ; -1 si inconnu. Une case ne compte que si ses deux
-// voisines ont aussi une valeur (RG-NAV-74).
-func meilleursAngles(v [nombreCases]float64) (remontee, descente int) {
-	remontee, descente = -1, -1
-	haut, bas := 0.0, 0.0
-	for i := 1; i < nombreCases-1; i++ {
-		if math.IsNaN(v[i]) || math.IsNaN(v[i-1]) || math.IsNaN(v[i+1]) {
-			continue
-		}
-		vmg := v[i] * math.Cos((float64(i*largeurCase)+largeurCase/2.0)*math.Pi/180)
-		if vmg > haut {
-			haut, remontee = vmg, i
-		}
-		if -vmg > bas {
-			bas, descente = -vmg, i
-		}
-	}
-	return
-}
-
 // valeursOptimales : tableau de la polaire [p], nil sans aucune case.
 func valeursOptimales(p polaire, l string) *tableauOptimal {
 	t := textesOptimauxDe(l)
@@ -111,14 +90,14 @@ func valeursOptimales(p polaire, l string) *tableauOptimal {
 			continue
 		}
 		for k, v := range [2][nombreCases]float64{c.Tribord, c.Babord} {
-			haut, bas := meilleursAngles(v)
-			texte := func(i int) string {
-				if i < 0 {
+			o := optimauxDuCote(v)
+			texte := func(m *optimumAPI) string {
+				if m == nil {
 					return ""
 				}
-				return angleTexte(float64(i*largeurCase)+largeurCase/2.0, l) + " : " + vitesseOptimale(v[i], p.Pourcentage, l)
+				return angleTexte(m.AngleDegres, l) + " : " + vitesseOptimale(m.Vitesse, p.Pourcentage, l)
 			}
-			f.Remontee[k], f.Descen[k] = texte(haut), texte(bas)
+			f.Remontee[k], f.Descen[k] = texte(o.Remontee), texte(o.Descente)
 		}
 		r.Forces = append(r.Forces, f)
 	}

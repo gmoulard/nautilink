@@ -215,7 +215,7 @@ func TestOptimalesPolaire(t *testing.T) {
 	if r := reponsePolaire(pts, optionsPolaire{}); r.LargeurCaseDegres != 5 || len(r.Courbes[0].Tribord) != 36 || r.Courbes[0].Optimales.Tribord.Remontee == nil {
 		t.Errorf("réponse API : %+v", r)
 	}
-	if txt := textePolaireRoutage(pts); !strings.Contains(txt, "# 12 nds remontee 47.5 deg") {
-		t.Errorf("export sans valeurs optimales : %q", txt)
+	if txt := textePolaireRoutage(pts); strings.Contains(txt, "remontee") {
+		t.Errorf("export : lignes de commentaire inattendues : %q", txt)
 	}
 }

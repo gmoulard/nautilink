@@ -2630,7 +2630,7 @@ components:
               babord: {type: array, minItems: 36, maxItems: 36, items: {type: [number, 'null']}}
               optimales:
                 type: object
-                description: 'RG-NAV-74, D-462 : par côté, meilleur angle de remontée (max de V × cos de l''angle, angle < 90°) et de descente (max de −V × cos, angle > 90°), au milieu de la case. Valeurs dans l''unité de la polaire (nœuds ou %). `null` sans valeur : une case sans case voisine qui a des points n''est jamais retenue. La vitesse optimale de chaque case est la valeur de `tribord` / `babord`.'
+                description: 'RG-NAV-74, D-462 : par côté, meilleur angle de remontée (max de V × cos de l''angle, angle < 90°) et de descente (max de −V × cos, angle > 90°), au milieu de la case. Valeurs dans l''unité de la polaire (nœuds ou %). `null` sans valeur : une case n''est retenue que si elle ou une case voisine (±5°) a des points (D-463). La vitesse optimale de chaque case est la valeur de `tribord` / `babord`.'
                 properties:
                   tribord: {$ref: '#/components/schemas/OptimalesCote'}
                   babord: {$ref: '#/components/schemas/OptimalesCote'}
