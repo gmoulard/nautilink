@@ -191,7 +191,9 @@ void main() {
             : http.Response('{"ok":true}', 200);
       }),
     )
-      ..attendre = (d) async => attentes.add(d)
+      ..attendre = (d) async {
+        attentes.add(d);
+      }
       ..surServeurCharge = (d) {};
     final c = await api.appelObjet('GET', '/v1/quota');
     expect(c['ok'], true);
