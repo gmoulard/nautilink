@@ -134,10 +134,26 @@
     }
   }
 
+  // Performance et valeurs optimales (RG-NAV-74), relues avec l'image.
+  var valeurs = document.getElementById("valeurs-polaire");
+  function relireValeurs() {
+    if (!valeurs) { return; }
+    var ouverts = [];
+    valeurs.querySelectorAll("details").forEach(function (d, i) { if (d.open) { ouverts.push(i); } });
+    window.fetch(valeurs.getAttribute("data-adresse") + "?unite=" + encodeURIComponent(unite), { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { return r.status === 200 ? r.text() : null; })
+      .then(function (h) {
+        if (h === null) { return; }
+        valeurs.innerHTML = h;
+        var d = valeurs.querySelectorAll("details");
+        ouverts.forEach(function (i) { if (d[i]) { d[i].open = true; } });
+      }).catch(function () {});
+  }
+
   function direct() {
     if (!enCours) { return; }
     window.setTimeout(function () {
-      if (!rejeu) { image(null).then(montrer); }
+      if (!rejeu) { image(null).then(montrer); relireValeurs(); }
       direct();
     }, 30000);
   }

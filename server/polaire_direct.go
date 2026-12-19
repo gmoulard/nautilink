@@ -184,6 +184,7 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		dp := &donneesPolaireDirecte{ID: n.id, Nom: n.nom, EnCours: n.enCours(), Pourcentage: o.Pourcentage, Points: len(pts), Images: imagesRejeu,
 			Debut: n.debut.UTC().Format(time.RFC3339), Fin: fin.UTC().Format(time.RFC3339), Allures: tableauAllures(d.langue()),
 			SVG: template.HTML(svgPolaireDirecte(pts, fin, o, textesPolaireDe(d.langue()), zoneDe(n.decalage), a.alluresNavigation(r.Context(), n, pts)))}
+		dp.Valeurs = a.valeursDirectesNavigation(r, n, jusqua(pts, fin), o, d.langue())
 		if len(pts) > 0 {
 			dp.Debut = pts[0].Heure.UTC().Format(time.RFC3339)
 		}
@@ -211,6 +212,17 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 		a.rendre(w, "polaire-direct.html", d)
 		return nil
 	}))
+	mux.HandleFunc("GET "+c+"/navigations/{id}/polaire-direct-valeurs", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		pts, n, err := a.pointsPolaireDirecte(r, s.utilisateur, r.PathValue("id"))
+		if err != nil {
+			return err
+		}
+		d.D = a.valeursDirectesNavigation(r, n, jusqua(pts, a.momentPolaire(r, n)), optionsDe(r), d.langue())
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "private, no-store")
+		_ = pagesDe(d.langue()).ExecuteTemplate(w, "valeurs-directes", d.D)
+		return nil
+	}))
 	mux.HandleFunc("GET "+c+"/navigations/{id}/polaire-direct.svg", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		pts, n, err := a.pointsPolaireDirecte(r, s.utilisateur, r.PathValue("id"))
 		if err != nil {
@@ -232,10 +244,22 @@ type donneesPolaireDirecte struct {
 	Images      int    // images de « Rejouer »
 	Debut, Fin  string // RFC 3339 : premier point et moment montré
 	SVG         template.HTML
-	Allures     []ligneAllure // tableau du texte « Info » (RG-NAV-71, D-453)
-	Bord        *bordWeb      // « Moteur », « Voilure », « Vent » (RG-NAV-53)
+	Allures     []ligneAllure    // tableau du texte « Info » (RG-NAV-71, D-453)
+	Valeurs     *valeursDirectes // performance et valeurs optimales (RG-NAV-74)
+	Bord        *bordWeb         // « Moteur », « Voilure », « Vent » (RG-NAV-53)
 	// Points de la géolocalisation gardés par le navigateur Internet, jamais
 	// envoyés (RG-NAV-63, TODO-6.94) : navigateur, navigation en cours.
 	Locaux                   bool
 	VentForce, VentDirection float64 // vent du moment (nœuds, degrés d'où il vient)
+}
+
+// jusqua : points au plus tard à l'heure [a].
+func jusqua(pts []pointPolaire, a time.Time) []pointPolaire {
+	var r []pointPolaire
+	for _, p := range pts {
+		if !p.Heure.After(a) {
+			r = append(r, p)
+		}
+	}
+	return r
 }

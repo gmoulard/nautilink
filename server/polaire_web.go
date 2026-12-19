@@ -20,14 +20,15 @@ type donneesPolaire struct {
 	Voilure          string
 	Voilures         []string
 	Points           int
-	Export           string // export « Polaire » (RG-NAV-54)
+	Export           string          // export « Polaire » (RG-NAV-54)
+	Valeurs          *tableauOptimal // valeurs optimales (RG-NAV-74)
 }
 
 func donneesPolaireDe(pts []pointPolaire, o optionsPolaire, l, action, export string) *donneesPolaire {
 	voilures := voiluresUtilisees(pts)
 	p := calculerPolaire(pts, o)
 	return &donneesPolaire{Action: action, SVG: template.HTML(svgPolaire(p, o, textesPolaireDe(l))), Pourcentage: o.Pourcentage,
-		ForcesNavigation: o.ForcesNavigation, Voilure: o.Voilure, Voilures: voilures, Points: p.Points, Export: export}
+		ForcesNavigation: o.ForcesNavigation, Voilure: o.Voilure, Voilures: voilures, Points: p.Points, Export: export, Valeurs: valeursOptimales(p, l)}
 }
 
 func (a *app) routesWebPolaire(mux *http.ServeMux, c string) {
