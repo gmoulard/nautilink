@@ -239,7 +239,7 @@ Constats :
 
 ## Pistes d'optimisation pour résister à une forte montée en charge
 
-Propositions **non décidées** (à trancher par une décision `D-nn`), en actions du TODO pour les points 1 et 2 : LOT-69, TODO-4.84 à TODO-4.88, TODO-5.121, TODO-6.98, tirées de l'essai à débit constant ci-dessus et du code du serveur 0.2.158. But : sous une charge trop forte, **les utilisateurs attendent ou sont priés de réessayer, le serveur ne tombe pas**. Aujourd'hui, rien ne limite le travail accepté : `server/main.go` crée le serveur HTTP avec le seul `ReadHeaderTimeout`, chaque requête reçue est traitée tout de suite, et la mémoire grimpe jusqu'à l'arrêt du conteneur par le noyau (256 Mo, `mem_limit` de `server/compose.oracle.yaml`).
+Propositions **décidées le 2026-12-19** ([D-454](../07-decisions.md#d-454), [RG-DON-05](../02-regles-metier.md#rg-don-05)), en actions du TODO pour les points 1 et 2 : LOT-69, TODO-4.84 à TODO-4.88, TODO-5.121, TODO-6.98, tirées de l'essai à débit constant ci-dessus et du code du serveur 0.2.158. But : sous une charge trop forte, **les utilisateurs attendent ou sont priés de réessayer, le serveur ne tombe pas**. Aujourd'hui, rien ne limite le travail accepté : `server/main.go` crée le serveur HTTP avec le seul `ReadHeaderTimeout`, chaque requête reçue est traitée tout de suite, et la mémoire grimpe jusqu'à l'arrêt du conteneur par le noyau (256 Mo, `mem_limit` de `server/compose.oracle.yaml`).
 
 ### 1. Faire attendre au lieu de planter (serveur)
 
