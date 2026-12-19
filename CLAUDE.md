@@ -75,7 +75,7 @@ Un écart entre documents est un défaut : le signaler et le corriger, ne pas ch
 
 ## Feuille de route
 
-Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Mettre le TODO à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
+Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Mettre le TODO à jour dans le même commit que le travail : une action faite est déplacée tout de suite dans `Todo-done.md`, en `[~]` tant que ses critères d'acceptation ne sont pas constatés, en `[x]` une fois constatés (demande de l'utilisateur du 2026-12-19) ; `TODO.md` ne garde que les actions à faire (`[ ]`, `[!]`). Une question tranchée débloque l'action `[!]` correspondante de la section 1.
 
 ## Trancher une question
 
