@@ -342,6 +342,8 @@
   "pageOffline": "The voyage page will be available when the connection is back.",
   "exportLabel": "Export:",
   "exportOffline": "No network: nothing was exported.",
+  "serverBusy": "Server very busy, trying again in {duree}",
+  "@serverBusy": {"placeholders": {"duree": {"type": "String"}}},
   "serverQueued": "Server: waiting, sent when the connection is back",
   "voyageStarted": "Voyage started",
   "startRefused": "Start refused",

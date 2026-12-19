@@ -342,6 +342,8 @@
   "pageOffline": "Die Seite des Törns ist verfügbar, sobald die Verbindung zurück ist.",
   "exportLabel": "Export:",
   "exportOffline": "Kein Netz: Es wurde nichts exportiert.",
+  "serverBusy": "Server stark ausgelastet, neuer Versuch in {duree}",
+  "@serverBusy": {"placeholders": {"duree": {"type": "String"}}},
   "serverQueued": "Server: wartet, gesendet, sobald die Verbindung zurück ist",
   "voyageStarted": "Törn gestartet",
   "startRefused": "Start abgelehnt",

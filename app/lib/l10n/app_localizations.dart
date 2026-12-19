@@ -2059,6 +2059,12 @@ abstract class AppLocalizations {
   /// **'Pas de réseau : rien n\'a été exporté.'**
   String get exportOffline;
 
+  /// No description provided for @serverBusy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur très chargé, nouvel essai dans {duree}'**
+  String serverBusy(String duree);
+
   /// No description provided for @serverQueued.
   ///
   /// In fr, this message translates to:

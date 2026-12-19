@@ -1159,6 +1159,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportOffline => 'Kein Netz: Es wurde nichts exportiert.';
 
   @override
+  String serverBusy(String duree) {
+    return 'Server stark ausgelastet, neuer Versuch in $duree';
+  }
+
+  @override
   String get serverQueued =>
       'Server: wartet, gesendet, sobald die Verbindung zurück ist';
 

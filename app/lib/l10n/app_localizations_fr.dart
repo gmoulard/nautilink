@@ -1159,6 +1159,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportOffline => 'Pas de réseau : rien n\'a été exporté.';
 
   @override
+  String serverBusy(String duree) {
+    return 'Serveur très chargé, nouvel essai dans $duree';
+  }
+
+  @override
   String get serverQueued =>
       'Serveur : en attente, envoi au retour de la connexion';
 

@@ -20,9 +20,14 @@ String messageErreur(AppLocalizations l, Object e) => switch (e) {
   HorsConnexion() => l.loginOffline,
   EchecFournisseur(fournisseur: final f, raison: final r) =>
     l.loginProviderFailed(f == 'apple' ? 'Apple' : 'Google', r),
+  ErreurApi(reessaiApres: final d?) => l.serverBusy(dureeCourte(d)),
   ErreurApi(message: final m) when m.isNotEmpty => m,
   _ => l.errorGeneric,
 };
+
+/// « 45 s », « 2 min » : durée d'attente affichée à l'utilisateur.
+String dureeCourte(Duration d) =>
+    d.inSeconds < 90 ? '${d.inSeconds} s' : '${(d.inSeconds / 60).ceil()} min';
 
 DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
 

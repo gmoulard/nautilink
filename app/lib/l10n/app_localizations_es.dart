@@ -1162,6 +1162,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportOffline => 'Sin red: no se ha exportado nada.';
 
   @override
+  String serverBusy(String duree) {
+    return 'Servidor muy cargado, nuevo intento en $duree';
+  }
+
+  @override
   String get serverQueued =>
       'Servidor: en espera, enviado cuando vuelva la conexión';
 

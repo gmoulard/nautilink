@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_localizations.dart';
 import 'api.dart';
+import '../screens/connexion.dart' show messageErreur;
 import 'depot_reel.dart';
 
 /// Exports du log de nav d'un bateau (RG-NAV-48, D-369) et d'une navigation
@@ -111,7 +112,7 @@ Future<void> exporter(
   } on HorsConnexion {
     dire(l.exportOffline);
   } on ErreurApi catch (e) {
-    dire(e.message);
+    dire(e.reessaiApres != null ? messageErreur(l, e) : e.message);
   }
 }
 

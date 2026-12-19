@@ -392,6 +392,8 @@
   "pageOffline": "La page de la navigation sera disponible au retour de la connexion.",
   "exportLabel": "Export :",
   "exportOffline": "Pas de réseau : rien n'a été exporté.",
+  "serverBusy": "Serveur très chargé, nouvel essai dans {duree}",
+  "@serverBusy": {"placeholders": {"duree": {"type": "String"}}},
   "serverQueued": "Serveur : en attente, envoi au retour de la connexion",
   "voyageStarted": "Navigation démarrée",
   "startRefused": "Démarrage refusé",

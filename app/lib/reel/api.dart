@@ -29,10 +29,21 @@ class ReponseApi {
 /// Erreur rendue par le serveur : objet `Erreur` de `docs/api/openapi.yaml`
 /// (`code` stable, `message` dans la langue de l'utilisateur).
 class ErreurApi implements Exception {
-  const ErreurApi(this.statut, this.code, this.message, {this.disponibleLe});
+  const ErreurApi(
+    this.statut,
+    this.code,
+    this.message, {
+    this.disponibleLe,
+    this.reessaiApres,
+  });
 
   factory ErreurApi.depuis(ReponseApi r) {
     final c = r.corps;
+    Duration? attente;
+    if (r.statut == 503 || r.statut == 429) {
+      final s = int.tryParse(r.entetes['retry-after'] ?? '');
+      attente = Duration(seconds: s != null && s > 0 ? s : 30);
+    }
     if (c is Map) {
       return ErreurApi(
         r.statut,
@@ -41,12 +52,14 @@ class ErreurApi implements Exception {
         disponibleLe: c['disponibleLe'] is String
             ? DateTime.tryParse(c['disponibleLe'] as String)
             : null,
+        reessaiApres: attente,
       );
     }
     return ErreurApi(
       r.statut,
       r.statut >= 500 ? 'erreur_interne' : 'invalide',
       '',
+      reessaiApres: attente,
     );
   }
 
@@ -56,6 +69,10 @@ class ErreurApi implements Exception {
 
   /// Pour `quota_epuise` : heure à laquelle des minutes redeviennent disponibles (RG-ECO-04).
   final DateTime? disponibleLe;
+
+  /// Serveur chargé (`503`, `429`) : délai de `Retry-After`, 30 s sans lui
+  /// (D-454, TODO-5.121).
+  final Duration? reessaiApres;
 
   @override
   String toString() => 'ErreurApi($statut, $code, $message)';
