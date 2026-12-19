@@ -101,6 +101,7 @@ func brancherServices(t *testing.T, e *essai) *fauxServices {
 	}
 	cfg := config{Produit: "nautilink_abonnement_10_ans", GooglePlayCompte: chemin, GooglePlayPaquet: "fr.nautilink.nautilink",
 		AppStoreCle: p8, AppStoreCleID: "CLE1", AppStoreEmetteur: "emetteur", AppleBundle: "org.moulard.nautilink",
+		RoadlinkProduit: "roadlink_abonnement_10_ans", RoadlinkPaquet: "org.moulard.roadlink", RoadlinkBundle: "org.moulard.roadlink",
 		FCMCompte: chemin, APNsCle: p8, APNsCleID: "CLE2", APNsEquipe: "EQUIPE"}
 	e.a.achats = nouveauxAchats(cfg)
 	e.a.achats.urlPlay, e.a.achats.urlStore, e.a.achats.client = srv.URL, srv.URL, srv.Client()
@@ -155,6 +156,38 @@ func TestAchatsIntegres(t *testing.T) {
 	}
 	if code, _ := e.appel("POST", "/abonnement/app-store", autre, map[string]string{"transactionSignee": "pas un jws"}); code != 422 {
 		t.Fatalf("transaction illisible : %d", code)
+	}
+}
+
+// Réglages par application (A8, RG-ECO-02 de Roadlink) : le paquet Android et
+// l'identifiant iPhone de Roadlink sont ceux vérifiés, l'abonnement s'ouvre sur
+// le même compte.
+func TestAchatsParApplication(t *testing.T) {
+	e := nouvelEssai(t)
+	j := e.compte("voyageur@exemple.org", "Voyageur")
+	f := brancherServices(t, e)
+	if code, _ := e.appel("POST", "/abonnement/google-play", j, map[string]string{"jetonAchat": "j9", "application": "inconnue"}); code != 422 {
+		t.Fatalf("application inconnue : %d", code)
+	}
+	code, q := e.appel("POST", "/abonnement/google-play", j, map[string]string{"jetonAchat": "j9", "application": "fil_de_route"})
+	if ab, _ := q["abonnement"].(map[string]any); code != 200 || ab["actif"] != true {
+		t.Fatalf("achat Roadlink : %d %v", code, q)
+	}
+	f.mu.Lock()
+	vu := false
+	for _, r := range f.requetes {
+		if strings.Contains(r, "/applications/org.moulard.roadlink/purchases/products/roadlink_abonnement_10_ans/") {
+			vu = true
+		}
+	}
+	f.mu.Unlock()
+	if !vu {
+		t.Fatalf("paquet et produit de Roadlink non vérifiés : %v", f.requetes)
+	}
+	// App Store : le faux Apple répond avec l'identifiant de NautiLink, refusé pour Roadlink.
+	charge := base64.RawURLEncoding.EncodeToString([]byte(`{"transactionId":"t7"}`))
+	if code, _ := e.appel("POST", "/abonnement/app-store", j, map[string]string{"transactionSignee": "e30." + charge + ".c2ln", "application": "fil_de_route"}); code != 402 {
+		t.Fatalf("identifiant iPhone d'une autre application : %d", code)
 	}
 }
 

@@ -2025,6 +2025,7 @@ paths:
               required: [jetonAchat]
               properties:
                 jetonAchat: {type: string}
+                application: {type: string, enum: [nautilink, fil_de_route], description: 'Application qui vend l''achat (paquet, identifiant iPhone et produit de la sienne) ; NautiLink si absent.'}
       responses:
         '200':
           description: 'Abonnement ouvert.'
@@ -2048,6 +2049,7 @@ paths:
               required: [transactionSignee]
               properties:
                 transactionSignee: {type: string}
+                application: {type: string, enum: [nautilink, fil_de_route], description: 'Application qui vend l''achat (paquet, identifiant iPhone et produit de la sienne) ; NautiLink si absent.'}
       responses:
         '200':
           description: 'Abonnement ouvert.'
