@@ -1254,6 +1254,7 @@ func (a *app) modifierNavigation(ctx context.Context, utilisateur, id string, c 
 		return navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"La destination, le bateau et les heures se modifient une fois la navigation terminée.", 0}
 	}
+	finAvant := n.fin
 	if c.a("nom") {
 		var nom string
 		if err := c.lire("nom", &nom); err != nil {
@@ -1307,6 +1308,14 @@ func (a *app) modifierNavigation(ctx context.Context, utilisateur, id string, c 
 	if n.fin != nil && n.fin.Before(n.debut) {
 		return navigationJSON{}, errInvalide("La fin ne peut pas précéder le début.")
 	}
+	var lienPublic *bool // ajout compatible : lien public créé (true) ou désactivé (false)
+	if c.a("lienPublic") {
+		var actif bool
+		if err := c.lire("lienPublic", &actif); err != nil {
+			return navigationJSON{}, err
+		}
+		lienPublic = &actif
+	}
 	// Changement de bateau : la navigation prend le numéro suivant de son
 	// nouveau bateau (RG-NAV-40).
 	if _, err := a.b.pool.Exec(ctx, `WITH nouveau AS (
@@ -1318,10 +1327,43 @@ func (a *app) modifierNavigation(ctx context.Context, utilisateur, id string, c 
 		version = version + 1, modifiee_le = now() WHERE id = $1`, id, n.nom, n.destination, n.bateau, n.debut, n.fin, n.chef); err != nil {
 		return navigationJSON{}, err
 	}
+	if lienPublic != nil {
+		if err := a.changerLienPublic(ctx, utilisateur, id, *lienPublic); err != nil {
+			return navigationJSON{}, err
+		}
+	}
+	if finAvant != nil && c.a("fin") && n.fin != nil && !n.fin.Equal(*finAvant) {
+		a.noterArretCorrige(ctx, id, *n.fin, n.decalage)
+	}
 	if n, err = a.navigation(ctx, a.b.pool, id); err != nil {
 		return navigationJSON{}, err
 	}
 	return a.detailler(ctx, n, "navigateur")
+}
+
+// noterArretCorrige : ligne du journal d'une sortie de Roadlink quand
+// l'heure de fin est corrigée après un arrêt oublié : « Corrigée : arrêt
+// oublié jusqu'à <heure> » (ajout compatible ; rien pour NautiLink).
+func (a *app) noterArretCorrige(ctx context.Context, id string, fin time.Time, decalage *int) {
+	var application, langue string
+	if err := a.b.pool.QueryRow(ctx, `SELECT n.application, u.langue FROM navigations n
+		JOIN utilisateurs u ON u.id = n.navigateur_id WHERE n.id = $1`, id).Scan(&application, &langue); err != nil || application != appFilDeRoute {
+		return
+	}
+	h := heureEnvoyee(fin, decalage, false)
+	t := enLangue(langue, "Corrigée : arrêt oublié jusqu'à "+h, "Corrected: forgotten stop until "+h,
+		"Corregida: parada olvidada hasta las "+h, "Corretta: arresto dimenticato fino alle "+h, "Korrigiert: Stopp vergessen bis "+h)
+	e := evenementJSON{ID: nouvelUUID(), Type: "note", HeureAcquisition: fin, Texte: &t}
+	tx, err := a.b.pool.Begin(ctx)
+	if err != nil {
+		return
+	}
+	defer tx.Rollback(ctx)
+	if err := insererEvenement(ctx, tx, id, e); err != nil {
+		log.Printf("navigation %s : ligne de correction : %v", id, err)
+		return
+	}
+	tx.Commit(ctx)
 }
 
 // ------------------------------------------------------------------ fichiers

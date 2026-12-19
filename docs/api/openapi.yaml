@@ -2754,7 +2754,8 @@ components:
             position: {$ref: '#/components/schemas/Position'}
         bateauId: {type: string, format: uuid}
         debut: {type: string, format: date-time}
-        fin: {type: string, format: date-time}
+        fin: {type: string, format: date-time, description: 'Pour une sortie de Fil de Route, une fin changée ajoute au journal une note « Corrigée : arrêt oublié jusqu''à <heure> » (cinq langues, langue du compte). Ajouté par le lot 23 (API commune).'}
+        lienPublic: {type: boolean, description: 'Vrai : crée un nouveau lien public (l''ancien n''ouvre plus la navigation) ; faux : le désactive. À tout moment, navigateur seulement. Le lien se lit dans `lienPublic` de la navigation. Ajout compatible (lot 23).'}
 
     ResumeNavigation:
       type: object
