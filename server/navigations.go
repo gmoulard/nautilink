@@ -1524,6 +1524,7 @@ func (a *app) synchroniser(ctx context.Context, r *http.Request, s *session, ele
 // ------------------------------------------------------------------ routes de l'API
 
 func (a *app) routesNavigations(mux *http.ServeMux, v string) {
+	a.routesTraces(mux, v)
 	ops := a.operations()
 	unitaire := func(nom string, navigationDuChemin bool) gestionnaire {
 		return func(w http.ResponseWriter, r *http.Request, s *session) error {

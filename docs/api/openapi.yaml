@@ -1338,6 +1338,49 @@ paths:
                     type: array
                     items: {$ref: '#/components/schemas/ResumeNavigation'}
                   curseurSuivant: {type: [string, 'null']}
+  /v1/navigations/traces:
+    get:
+      tags: [Navigations]
+      summary: 'Tracés simplifiés de toutes les sorties terminées du compte (carte générale du book de Roadlink). Ajouté par le lot 23.'
+      description: 'Mêmes navigations, même ordre et même pagination que `GET /v1/navigations` avec `etat=terminee` (50 au plus par page, `curseur`), sans appel par sortie. Chaque tracé est simplifié (Ramer-Douglas-Peucker, 150 points au plus, début et fin gardés) et ne contient que les positions de la plage affichée (RG-NAV-22). Sans `application`, comme la liste : NautiLink.'
+      parameters:
+        - name: role
+          in: query
+          schema: {type: string, enum: [navigateur, ami]}
+        - {$ref: '#/components/parameters/Application'}
+        - {$ref: '#/components/parameters/Curseur'}
+      responses:
+        '200':
+          description: 'Page de tracés.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [traces, curseurSuivant]
+                properties:
+                  traces:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, nom, numero, bateauId, role, debut, distanceMetres, points]
+                      properties:
+                        id: {type: string, format: uuid}
+                        nom: {type: string}
+                        numero: {type: integer}
+                        bateauId: {type: string, format: uuid}
+                        role: {type: string, enum: [navigateur, ami]}
+                        debut: {type: string, format: date-time}
+                        fin: {type: [string, 'null'], format: date-time}
+                        distanceMetres: {type: number}
+                        points:
+                          type: array
+                          items:
+                            type: object
+                            required: [latitude, longitude]
+                            properties:
+                              latitude: {type: number}
+                              longitude: {type: number}
+                  curseurSuivant: {type: [string, 'null']}
   /v1/navigations/{navigationId}:
     parameters:
       - {$ref: '#/components/parameters/NavigationId'}

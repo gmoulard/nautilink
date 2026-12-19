@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -61,4 +62,28 @@ func TestCorrectionArretOublie(t *testing.T) {
 	if !trouve {
 		t.Fatalf("ligne de correction absente : %v", l)
 	}
+}
+
+func TestSimplifierTrace(t *testing.T) {
+	var p []pointTraceJSON
+	for i := 0; i < 1000; i++ { // ligne droite puis virage
+		p = append(p, pointTraceJSON{45 + float64(i)*1e-5, 6})
+	}
+	for i := 0; i < 1000; i++ {
+		p = append(p, pointTraceJSON{45.01, 6 + float64(i)*1e-5})
+	}
+	r := simplifierTrace(p, pointsTraceMax)
+	if len(r) < 3 || len(r) > pointsTraceMax || r[0] != p[0] || r[len(r)-1] != p[len(p)-1] {
+		t.Fatalf("tracé simplifié : %d points", len(r))
+	}
+	if q := simplifierTrace(p[:2], 10); len(q) != 2 {
+		t.Fatal("deux points gardés")
+	}
+}
+
+func TestRouteTracesSansConflit(t *testing.T) {
+	mux := http.NewServeMux()
+	a := &app{}
+	a.routesTraces(mux, "/v1")
+	mux.HandleFunc("GET /v1/navigations/{navigationId}", func(http.ResponseWriter, *http.Request) {})
 }
