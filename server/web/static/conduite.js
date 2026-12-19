@@ -1064,7 +1064,7 @@
       var v = remplir({ type: "position_automatique" }, p);
       var corps = new URLSearchParams();
       Object.keys(v).forEach(function (nom) { corps.set(nom, v[nom]); });
-      window.fetch(auto.getAttribute("data-adresse"), { method: "POST", credentials: "same-origin", body: corps }).then(function (r) {
+      (window.nlCharge ? window.nlCharge.fetch : window.fetch)(auto.getAttribute("data-adresse"), { method: "POST", credentials: "same-origin", body: corps }).then(function (r) {
         if (r.status === 204) {
           if (infos) { infos.setAttribute("data-dernier", String(Math.floor(Date.now() / 1000))); majInfos(); }
           annoncer(tr("Dernière position automatique envoyée à ", "Last automatic position sent at ") + heure() + ".");

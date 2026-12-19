@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NautiLink</title>
+<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;text-align:center;color:#0b2c4a}</style>
+</head>
+<body>
+<!-- Page servie avec la réponse 503 de surcharge (D-461, RG-NAV-73, TODO-4.84) :
+     se recharge seule après Retry-After (30 s à défaut), cinq langues. -->
+<h1 id="titre">Serveur très chargé</h1>
+<p id="texte">Nouvel essai dans <span id="duree">30</span> s.</p>
+<script>
+(function () {
+  var textes = {
+    fr: ["Serveur très chargé", "Nouvel essai dans ", " s."],
+    en: ["Server very busy", "Trying again in ", " s."],
+    de: ["Server stark ausgelastet", "Neuer Versuch in ", " s."],
+    es: ["Servidor muy cargado", "Nuevo intento en ", " s."],
+    it: ["Server molto carico", "Nuovo tentativo tra ", " s."]
+  };
+  var langue = (navigator.language || "fr").slice(0, 2);
+  var t = textes[langue] || textes.fr;
+  document.documentElement.lang = textes[langue] ? langue : "fr";
+  document.getElementById("titre").textContent = t[0];
+  var reste = parseInt(new URLSearchParams(location.search).get("attente"), 10) || 30;
+  var texte = document.getElementById("texte");
+  function afficher() { texte.textContent = t[1] + reste + t[2]; }
+  afficher();
+  window.setInterval(function () {
+    reste -= 1;
+    if (reste <= 0) { location.reload(); return; }
+    afficher();
+  }, 1000);
+}());
+</script>
+</body>
+</html>
