@@ -1,0 +1,192 @@
+package main
+
+import (
+	"context"
+	"log"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+)
+
+// File d'attente à l'entrée du serveur (D-454, RG-DON-05, TODO-4.84) : au
+// plus 32 requêtes traitées en même temps ; les suivantes attendent dans une
+// file de 500 places, 20 s au plus, puis reçoivent `503` avec
+// `Retry-After: 30`. Quatre classes (TODO-4.85) : plus la classe est basse,
+// plus elle est servie tôt et plus elle garde de places en réserve.
+const (
+	fileSimultanees = 32
+	filePlaces      = 500
+	fileAttenteMax  = 20 * time.Second
+	fileRetryApres  = "30"
+)
+
+// Classes : 0 SOS, alertes et positions ; 1 démarrage et fin de navigation ;
+// 2 consultation ; 3 PDF, exports et compte par défaut.
+const nbClasses = 4
+
+var (
+	// Requêtes traitées en même temps au plus, par classe : la classe 0 garde
+	// une réserve de places, la dernière est refusée la première.
+	plafondEnCours = [nbClasses]int{fileSimultanees, 28, 24, 16}
+	// Places de la file, par classe (attente de toutes les classes comprise).
+	plafondAttente = [nbClasses]int{filePlaces, 450, 350, 150}
+)
+
+type serveurAttente struct {
+	mu            sync.Mutex
+	enCours       int
+	attentes      [nbClasses][]*attenteRequete
+	maintenant    func() time.Time
+	derniereLigne time.Time
+
+	simultanees int
+	places      int
+	delai       time.Duration
+	enCoursMax  [nbClasses]int
+	attenteMax  [nbClasses]int
+}
+
+type attenteRequete struct {
+	pret chan struct{}
+	ok   bool
+}
+
+func nouvelleFileAttente() *serveurAttente {
+	return &serveurAttente{
+		simultanees: fileSimultanees, places: filePlaces, delai: fileAttenteMax,
+		enCoursMax: plafondEnCours, attenteMax: plafondAttente,
+		maintenant: time.Now,
+	}
+}
+
+func (f *serveurAttente) totalAttente() int {
+	n := 0
+	for _, l := range f.attentes {
+		n += len(l)
+	}
+	return n
+}
+
+// entrer : vrai quand la requête peut être traitée (appeler sortir ensuite).
+func (f *serveurAttente) entrer(ctx context.Context, classe int) bool {
+	f.mu.Lock()
+	if f.enCours < f.enCoursMax[classe] && f.totalAttente() == 0 {
+		f.enCours++
+		f.mu.Unlock()
+		return true
+	}
+	if f.totalAttente() >= f.attenteMax[classe] {
+		f.journal()
+		f.mu.Unlock()
+		return false
+	}
+	w := &attenteRequete{pret: make(chan struct{})}
+	f.attentes[classe] = append(f.attentes[classe], w)
+	f.journal()
+	f.mu.Unlock()
+
+	minuteur := time.NewTimer(f.delai)
+	defer minuteur.Stop()
+	select {
+	case <-w.pret:
+		return true
+	case <-minuteur.C:
+	case <-ctx.Done():
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if w.ok {
+		if ctx.Err() != nil {
+			f.enCours--
+			f.repartir()
+			return false
+		}
+		return true
+	}
+	for i, x := range f.attentes[classe] {
+		if x == w {
+			f.attentes[classe] = append(f.attentes[classe][:i], f.attentes[classe][i+1:]...)
+			break
+		}
+	}
+	return false
+}
+
+func (f *serveurAttente) sortir() {
+	f.mu.Lock()
+	f.enCours--
+	f.repartir()
+	f.mu.Unlock()
+}
+
+// repartir : sert les files dans l'ordre des classes (verrou pris).
+func (f *serveurAttente) repartir() {
+	for c := 0; c < nbClasses; c++ {
+		for len(f.attentes[c]) > 0 && f.enCours < f.enCoursMax[c] {
+			w := f.attentes[c][0]
+			f.attentes[c] = f.attentes[c][1:]
+			f.enCours++
+			w.ok = true
+			close(w.pret)
+		}
+	}
+}
+
+// journal : requêtes en cours et en attente, au plus une ligne par seconde
+// (verrou pris).
+func (f *serveurAttente) journal() {
+	t := f.maintenant()
+	if t.Sub(f.derniereLigne) < time.Second {
+		return
+	}
+	f.derniereLigne = t
+	log.Printf("file d'attente : %d en cours, %d en attente", f.enCours, f.totalAttente())
+}
+
+// classeRequete : classe de priorité d'une requête (TODO-4.85), chemin du
+// service [c] retiré.
+func classeRequete(methode, chemin string) int {
+	p := strings.TrimPrefix(chemin, "/api/v1")
+	switch {
+	case strings.HasPrefix(p, "/alertes-sos"), strings.HasPrefix(p, "/sos"):
+		return 0
+	case strings.Contains(p, "/evenements"):
+		return 0
+	case strings.HasSuffix(p, "/pdf"), strings.Contains(p, "/pdf/"), strings.Contains(p, "/export"),
+		strings.HasPrefix(p, "/comptes/par-defaut"), strings.HasPrefix(p, "/compte/par-defaut"),
+		strings.HasPrefix(p, "/compte-par-defaut"), strings.HasPrefix(p, "/comptes-par-defaut"):
+		return 3
+	case methode == http.MethodPost && p == "/navigations",
+		methode == http.MethodPatch && strings.HasPrefix(p, "/navigations/") && strings.Count(p, "/") == 2,
+		strings.HasSuffix(p, "/fin"), strings.HasSuffix(p, "/demarrage"),
+		strings.HasSuffix(p, "/terminer"), strings.HasSuffix(p, "/demarrer"):
+		return 1
+	}
+	return 2
+}
+
+// entreeAvecFile : intergiciel ; la santé n'attend jamais.
+func (a *app) entreeAvecFile(h http.Handler) http.Handler {
+	c := a.cfg.Chemin
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := strings.TrimPrefix(r.URL.Path, c)
+		if a.file == nil || p == "/api/sante" {
+			h.ServeHTTP(w, r)
+			return
+		}
+		if !a.file.entrer(r.Context(), classeRequete(r.Method, p)) {
+			if r.Context().Err() != nil {
+				return
+			}
+			w.Header().Set("Retry-After", fileRetryApres)
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-store")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"code":"serveur_charge","message":"Serveur très chargé : réessayez dans 30 secondes."}` + "\n"))
+			return
+		}
+		defer a.file.sortir()
+		h.ServeHTTP(w, r)
+	})
+}

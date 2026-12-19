@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -47,6 +48,7 @@ type app struct {
 	hits *compteurHits
 
 	// pdfJetons : PDF produits en même temps ; cachePDF : PDF gardés (TODO-4.86).
+	file      *serveurAttente
 	pdfJetons chan struct{}
 	cachePDF  cachePDF
 
@@ -95,6 +97,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		maintenant:        time.Now,
 		systeme:           nouveauMesureur(),
 		hits:              &compteurHits{},
+		file:              nouvelleFileAttente(),
 		pdfJetons:         make(chan struct{}, pdfSimultanes),
 	}
 	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
@@ -213,7 +216,7 @@ func ecrireJSON(w http.ResponseWriter, statut int, v any) {
 func ecrireErreurJSON(w http.ResponseWriter, err error) {
 	e := enErreurAPI(err)
 	if e.attente > 0 {
-		w.Header().Set("Retry-After", strconv.Itoa(int(e.attente.Seconds())+1))
+		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(e.attente.Seconds()))))
 	}
 	corps := map[string]string{"code": e.code, "message": e.message}
 	ecrireJSON(w, e.statut, corps)
