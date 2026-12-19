@@ -255,21 +255,26 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                     depot: DepotScope.of(context) as DepotReel,
                     chemin: '/v1/navigations/${r.id}/polaire',
                     titre: l.voyagePolar,
-                  ),
-                  // « Rejouer la polaire » (RG-NAV-63).
-                  OutlinedButton.icon(
-                    key: const Key('detail-rejouer-polaire'),
-                    icon: const Icon(Icons.replay),
-                    label: Text(l.replayPolar),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PolaireDirecteScreen(
-                          depot: DepotScope.of(context) as DepotReel,
-                          navigationId: r.id,
-                          enCours: false,
-                          rejouer: true,
-                        ),
-                      ),
+                    // Pas assez de points : pas de section (RG-NAV-72).
+                    masquerSiVide: true,
+                    suite: Builder(
+                      builder: (context) =>
+                          // « Rejouer la polaire » (RG-NAV-63).
+                          OutlinedButton.icon(
+                            key: const Key('detail-rejouer-polaire'),
+                            icon: const Icon(Icons.replay),
+                            label: Text(l.replayPolar),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => PolaireDirecteScreen(
+                                  depot: DepotScope.of(context) as DepotReel,
+                                  navigationId: r.id,
+                                  enCours: false,
+                                  rejouer: true,
+                                ),
+                              ),
+                            ),
+                          ),
                     ),
                   ),
                 ],

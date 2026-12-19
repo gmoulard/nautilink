@@ -57,14 +57,13 @@ func polairePDF(doc *docPDF, pts []pointPolaire) {
 	o := optionsPolaire{}
 	p := calculerPolaire(pts, o)
 	t := textesPolaireDe("fr")
+	max := p.maximum()
+	if max <= 0 { // pas assez de points : pas de section (RG-NAV-72)
+		return
+	}
 	doc.besoin(2*rayon + 130)
 	doc.espace(14)
 	doc.paragraphe("Polaire des vitesses du bateau", 13, true, 0)
-	max := p.maximum()
-	if max <= 0 {
-		doc.paragraphe(t.Vide, 10, false, 0)
-		return
-	}
 	filet := [3]int{214, 230, 242}
 	cx, cy := largeurA4/2, doc.y+rayon+26
 	pas := pasGraduation(max, false)

@@ -363,7 +363,10 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 				return err
 			}
 			base := d.Base + "/navigations/" + n.N.ID
-			n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
+			// Pas assez de points (aucune case) : pas de section (RG-NAV-72).
+			if calculerPolaire(pts, optionsPolaire{}).maximum() > 0 {
+				n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
+			}
 		}
 		n.Couverture = r.URL.Query().Get("couverture") == "1"
 		if n.Couverture { // RG-NAV-58 : désactivée par défaut

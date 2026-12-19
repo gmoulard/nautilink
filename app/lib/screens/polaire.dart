@@ -124,8 +124,17 @@ class PolaireVitesses extends StatefulWidget {
     required this.depot,
     required this.chemin,
     this.titre,
+    this.masquerSiVide = false,
+    this.suite,
   });
   final DepotReel depot;
+
+  /// Navigation terminée (RG-NAV-72, D-452) : rien, pas même le titre ni
+  /// [suite], tant que la polaire n'a aucune case (pas assez de points).
+  final bool masquerSiVide;
+
+  /// Sous la polaire, montré avec elle (« Rejouer la polaire »).
+  final Widget? suite;
 
   /// `/v1/bateaux/{id}/polaire` ou `/v1/navigations/{id}/polaire`.
   final String chemin;
@@ -191,6 +200,11 @@ class _PolaireVitessesState extends State<PolaireVitesses> {
     final l = AppLocalizations.of(context);
     final p = polaire;
     final petit = Theme.of(context).textTheme.bodySmall;
+    if (widget.masquerSiVide &&
+        voilure.isEmpty &&
+        (erreur || p == null || p.maximum <= 0)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -286,6 +300,7 @@ class _PolaireVitessesState extends State<PolaireVitesses> {
             const SizedBox(height: 6),
             Text(l.polarNote(p.points), style: petit),
           ],
+          ?widget.suite,
         ],
       ),
     );
