@@ -42,6 +42,12 @@ Aucune question ouverte.
 
 ## 5. Évolutions futures
 
+### <a id="q-121"></a>Q-121 — Valeurs de la montée en charge du serveur et des applications
+
+- Priorité : avant la prochaine campagne d'essais de charge.
+- Les actions TODO-4.84 à TODO-4.88, TODO-5.121 et TODO-6.98 demandent de fixer des valeurs que l'[étude](etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge) ne fait que proposer : requêtes simultanées, taille et durée de la file, `Retry-After`, classes de priorité et réserves, PDF simultanés, `GOMEMLIMIT`, délais HTTP, connexions, `pool_max_conns`, attente croissante des applications.
+- Proposition (non validée) : valeurs de l'étude : 32 requêtes simultanées, file de 500 places et 20 s, `Retry-After` 30 s ; 4 classes (SOS, alertes et positions ; démarrage et fin ; consultation ; PDF, exports et compte par défaut) ; 2 PDF simultanés ; `GOMEMLIMIT` à 80 % de `mem_limit` ; nouvel essai des applications à 5 s, 15 s, 45 s, au plus 5 minutes, avec une part de hasard.
+
 ### <a id="q-120"></a>Q-120 — Épaves du SHOM : autorisation d'usage
 
 - Priorité : plus tard.
