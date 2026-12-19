@@ -2681,6 +2681,12 @@ components:
             notesVocales: {type: [boolean, 'null']}
             incidents: {type: [boolean, 'null'], description: 'Incidents et avaries (RG-JRN-11, D-154).'}
             fin: {type: [boolean, 'null']}
+            toutVaBien: {type: [boolean, 'null'], description: 'SMS aux amis à chaque « Tout va bien » (sorties de Roadlink) ; absent tant que jamais réglé. Lot 23.'}
+        lienParAventure: {type: [boolean, 'null'], description: 'Lot 23 (Roadlink, « Mes sorties ») : chaque nouvelle sortie reçoit un lien public ; absent : réglage « lienPublic » du compte. Valable pour les sorties seulement.'}
+        rappelArret: {type: [boolean, 'null'], description: 'Lot 23 : rappel d''arrêt de la sortie. Valeur gardée pour l''application, sans effet sur le serveur.'}
+        veille: {type: [boolean, 'null'], description: 'Lot 23 : veille des sorties. Valeur gardée pour l''application.'}
+        delaiEnPauseMinutes: {type: [integer, 'null'], enum: [15, 30, 45, 60, 120, null], description: 'Lot 23 : délai avant « En pause ». Autre valeur : 422.'}
+        dureeToutVaBienEnTeteHeures: {type: [integer, 'null'], enum: [1, 2, 4, 8, 12, null], description: 'Lot 23 : durée du « Tout va bien » en tête. Autre valeur : 422.'}
         photoEnMms: {type: [boolean, 'null'], description: 'Sans effet : MMS abandonnés (D-388, RG-SMS-05).'}
         frequenceParDefaut:
           oneOf:

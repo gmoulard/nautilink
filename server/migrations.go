@@ -912,6 +912,14 @@ var migrations = []string{
 	// chaque position d'une sortie de Roadlink, relevées comme le vent.
 	`ALTER TABLE evenements ADD COLUMN meteo_terre jsonb;
 	ALTER TABLE evenements ADD COLUMN meteo_terre_cherche_le timestamptz;`,
+	// 75 — API commune (lot 23) : réglages de « Mes sorties » de Roadlink,
+	// facultatifs (null : jamais réglé).
+	`ALTER TABLE parametres ADD COLUMN sms_tout_va_bien boolean;
+	ALTER TABLE parametres ADD COLUMN lien_par_aventure boolean;
+	ALTER TABLE parametres ADD COLUMN rappel_arret boolean;
+	ALTER TABLE parametres ADD COLUMN veille boolean;
+	ALTER TABLE parametres ADD COLUMN delai_en_pause_minutes integer;
+	ALTER TABLE parametres ADD COLUMN duree_tout_va_bien_heures integer;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

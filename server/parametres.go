@@ -67,6 +67,9 @@ type smsParTypeJSON struct {
 	NotesVocales          *bool `json:"notesVocales"`
 	Incidents             *bool `json:"incidents"` // RG-JRN-11, D-154
 	Fin                   *bool `json:"fin"`
+	// ToutVaBien : SMS aux amis à chaque « Tout va bien » d'une sortie de
+	// Roadlink (lot 23) ; absent tant que jamais réglé.
+	ToutVaBien *bool `json:"toutVaBien,omitempty"`
 }
 
 type parametresJSON struct {
@@ -80,13 +83,26 @@ type parametresJSON struct {
 	FrequenceSecondes int        `json:"frequenceSecondes"`
 	ModifieLe         *time.Time `json:"modifieLe,omitempty"`
 	FondEcranVersion  string     `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
+	// Réglages de « Mes sorties » de Roadlink (lot 23), tous facultatifs et
+	// absents tant que jamais réglés ; sans effet pour NautiLink.
+	LienParAventure             *bool `json:"lienParAventure,omitempty"`             // lien de chaque nouvelle aventure
+	RappelArret                 *bool `json:"rappelArret,omitempty"`                 // rappel d'arrêt
+	Veille                      *bool `json:"veille,omitempty"`                      // veille
+	DelaiEnPauseMinutes         *int  `json:"delaiEnPauseMinutes,omitempty"`         // délai de « En pause »
+	DureeToutVaBienEnTeteHeures *int  `json:"dureeToutVaBienEnTeteHeures,omitempty"` // durée du « Tout va bien » en tête
 }
+
+// Valeurs admises des réglages de « Mes sorties » (lot 23).
+var (
+	delaisEnPauseMinutes   = []int{15, 30, 45, 60, 120}
+	dureesToutVaBienHeures = []int{1, 2, 4, 8, 12}
+)
 
 func (p *parametresJSON) types() map[string]**bool {
 	t := &p.SmsParType
 	return map[string]**bool{"debut": &t.Debut, "positionsAutomatiques": &t.PositionsAutomatiques,
 		"positionsManuelles": &t.PositionsManuelles, "notes": &t.Notes, "photos": &t.Photos,
-		"notesVocales": &t.NotesVocales, "incidents": &t.Incidents, "fin": &t.Fin}
+		"notesVocales": &t.NotesVocales, "incidents": &t.Incidents, "fin": &t.Fin, "toutVaBien": &t.ToutVaBien}
 }
 
 func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSON, error) {
@@ -94,10 +110,12 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 	t := &p.SmsParType
 	err := a.b.pool.QueryRow(ctx, `SELECT version, sms_actifs, sms_debut, sms_positions_automatiques, sms_positions_manuelles,
 		sms_notes, sms_photos, sms_notes_vocales, sms_fin, photo_en_mms, frequence_par_defaut, modifie_le, sms_incidents,
-		coalesce(frequence_secondes_defaut, $2)
+		coalesce(frequence_secondes_defaut, $2), sms_tout_va_bien, lien_par_aventure, rappel_arret, veille,
+		delai_en_pause_minutes, duree_tout_va_bien_heures
 		FROM parametres WHERE utilisateur_id = $1`, utilisateur, frequenceSecondesParDefaut).Scan(&p.Version, &p.SmsActifs, &t.Debut,
 		&t.PositionsAutomatiques, &t.PositionsManuelles, &t.Notes, &t.Photos, &t.NotesVocales, &t.Fin,
-		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents, &p.FrequenceSecondes)
+		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents, &p.FrequenceSecondes,
+		&t.ToutVaBien, &p.LienParAventure, &p.RappelArret, &p.Veille, &p.DelaiEnPauseMinutes, &p.DureeToutVaBienEnTeteHeures)
 	// MMS interdits par le serveur (D-388) : toujours rendu décoché.
 	non := false
 	p.PhotoEnMms = &non
@@ -155,6 +173,27 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 			}
 		}
 	}
+	for nom, v := range map[string]**bool{"lienParAventure": &p.LienParAventure, "rappelArret": &p.RappelArret, "veille": &p.Veille} {
+		if c.a(nom) {
+			if err := c.lire(nom, v); err != nil {
+				return p, err
+			}
+		}
+	}
+	for nom, r := range map[string]struct {
+		v       **int
+		admises []int
+	}{"delaiEnPauseMinutes": {&p.DelaiEnPauseMinutes, delaisEnPauseMinutes},
+		"dureeToutVaBienEnTeteHeures": {&p.DureeToutVaBienEnTeteHeures, dureesToutVaBienHeures}} {
+		if c.a(nom) {
+			if err := c.lire(nom, r.v); err != nil {
+				return p, err
+			}
+			if *r.v != nil && !slices.Contains(r.admises, **r.v) {
+				return p, errInvalide("Champ « " + nom + " » : valeur non admise.")
+			}
+		}
+	}
 	// frequenceParDefaut, en minutes, d'une ancienne application : ignorée
 	// (D-342). frequenceSecondes d'une application d'avant D-409 : ignorée
 	// aussi, la fréquence par défaut est 5 minutes pour tous (RG-PRM-12) ;
@@ -169,6 +208,11 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 		version = version + 1, modifie_le = now()
 		WHERE utilisateur_id = $1`, utilisateur, p.SmsActifs, t.Debut, t.PositionsAutomatiques, t.PositionsManuelles,
 		t.Notes, t.Photos, t.NotesVocales, t.Fin, p.PhotoEnMms, p.FrequenceParDefaut, t.Incidents, p.FrequenceSecondes); err != nil {
+		return p, err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE parametres SET sms_tout_va_bien = $2, lien_par_aventure = $3, rappel_arret = $4, veille = $5,
+		delai_en_pause_minutes = $6, duree_tout_va_bien_heures = $7 WHERE utilisateur_id = $1`, utilisateur, t.ToutVaBien,
+		p.LienParAventure, p.RappelArret, p.Veille, p.DelaiEnPauseMinutes, p.DureeToutVaBienEnTeteHeures); err != nil {
 		return p, err
 	}
 	if err := tx.Commit(ctx); err != nil {

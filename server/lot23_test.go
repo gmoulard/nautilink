@@ -87,3 +87,29 @@ func TestRouteTracesSansConflit(t *testing.T) {
 	a.routesTraces(mux, "/v1")
 	mux.HandleFunc("GET /v1/navigations/{navigationId}", func(http.ResponseWriter, *http.Request) {})
 }
+
+// TestReglagesMesSorties : réglages facultatifs de « Mes sorties » et
+// toutVaBien dans smsParType (lot 23).
+func TestReglagesMesSorties(t *testing.T) {
+	e := nouvelEssai(t)
+	j, _, _ := e.marin("voyageur@exemple.org", "Voyageur", "Alizé")
+	code, p := e.appel("GET", "/parametres", j, nil)
+	if code != 200 || p["veille"] != nil || p["delaiEnPauseMinutes"] != nil {
+		t.Fatalf("par défaut : %d %v", code, p)
+	}
+	for _, c := range []map[string]any{{"delaiEnPauseMinutes": 20}, {"dureeToutVaBienEnTeteHeures": 3}, {"veille": "x"}} {
+		if code, r := e.appel("PATCH", "/parametres", j, c); code != 422 {
+			t.Errorf("%v : %d %v", c, code, r)
+		}
+	}
+	code, p = e.appel("PATCH", "/parametres", j, map[string]any{"lienParAventure": false, "rappelArret": true, "veille": true,
+		"delaiEnPauseMinutes": 45, "dureeToutVaBienEnTeteHeures": 12, "smsParType": map[string]any{"toutVaBien": true}})
+	if code != 200 || p["lienParAventure"] != false || p["rappelArret"] != true || p["veille"] != true ||
+		p["delaiEnPauseMinutes"] != 45.0 || p["dureeToutVaBienEnTeteHeures"] != 12.0 || p["smsParType"].(map[string]any)["toutVaBien"] != true {
+		t.Fatalf("réglages : %d %v", code, p)
+	}
+	code, p = e.appel("PATCH", "/parametres", j, map[string]any{"delaiEnPauseMinutes": nil})
+	if code != 200 || p["delaiEnPauseMinutes"] != nil || p["veille"] != true {
+		t.Fatalf("remise à zéro : %d %v", code, p)
+	}
+}

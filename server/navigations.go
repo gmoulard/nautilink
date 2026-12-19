@@ -831,9 +831,13 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
 		jeton_public, frequence_secondes, application, jeton_public_empreinte)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
-		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END, nullif($18, 0),
+		CASE WHEN CASE WHEN (SELECT application FROM bateaux WHERE id = $3) = 'fil_de_route'
+			THEN coalesce((SELECT lien_par_aventure FROM parametres WHERE utilisateur_id = $2), (SELECT lien_public FROM utilisateurs WHERE id = $2))
+			ELSE (SELECT lien_public FROM utilisateurs WHERE id = $2) END THEN $17 END, nullif($18, 0),
 		(SELECT application FROM bateaux WHERE id = $3),
-		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $19::bytea END)`, // application : celle du bateau (API commune, A1)
+		CASE WHEN CASE WHEN (SELECT application FROM bateaux WHERE id = $3) = 'fil_de_route'
+			THEN coalesce((SELECT lien_par_aventure FROM parametres WHERE utilisateur_id = $2), (SELECT lien_public FROM utilisateurs WHERE id = $2))
+			ELSE (SELECT lien_public FROM utilisateurs WHERE id = $2) END THEN $19::bytea END)`, // application : celle du bateau (API commune, A1)
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
 		chiffrer(jetonPublic), d.FrequenceSecondes, empreinte(jetonPublic)) // RG-PAR-15 : selon le réglage du compte ; D-437
