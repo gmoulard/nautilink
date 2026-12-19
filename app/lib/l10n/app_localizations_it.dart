@@ -2247,17 +2247,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get polarOptimalTitle => 'Valori ottimali';
 
   @override
-  String get polarUpwind => 'Bolina';
+  String get polarUpwind => 'Miglior angolo di bolina (VMG)';
 
   @override
-  String get polarDownwind => 'Poppa';
+  String get polarDownwind => 'Miglior angolo di poppa (VMG)';
 
   @override
   String get polarSpeedByAngle => 'Velocità per angolo (caselle di 5°)';
 
   @override
   String polarBoatPercent(String pct) {
-    return '$pct % della polare della barca';
+    return 'Prestazione: $pct% della polare della barca';
   }
 
   @override
