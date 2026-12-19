@@ -31,7 +31,7 @@ services:
       GOMEMLIMIT: "200MiB"
       NAUTILINK_CHEMIN: "/nautilink"
       NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
-      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable"
+      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable&pool_max_conns=10"
       # Serveur d'envoi : plutôt réglé dans l'espace administrateur (D-205),
       # qui l'emporte sur ces variables.
       NAUTILINK_SMTP_HOTE: "${NAUTILINK_SMTP_HOTE:-}"

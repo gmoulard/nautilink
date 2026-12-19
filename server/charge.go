@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"strconv"
@@ -20,6 +21,10 @@ var (
 	chargeFile        = 500
 	chargeAttente     = 20 * time.Second
 	chargeReessai     = 30 // secondes, Retry-After
+
+	// Durée donnée à une requête admise, connexion à la base comprise.
+	delaiRequete       = 15 * time.Second
+	delaiRequeteLourde = 60 * time.Second
 )
 
 // Priorités (TODO-4.85, D-456) : quatre classes, servies dans cet ordre,
@@ -159,6 +164,13 @@ func (l *portillon) limite(h http.Handler) http.Handler {
 			return
 		}
 		defer l.sortir()
-		h.ServeHTTP(w, r)
+		// Connexion à la base obtenue en quelques secondes ou 503 (TODO-4.88).
+		delai := delaiRequete
+		if classeDe(r.Method, strings.TrimPrefix(r.URL.Path, l.chemin)) == classeLourde {
+			delai = delaiRequeteLourde
+		}
+		ctx, annuler := context.WithTimeout(r.Context(), delai)
+		defer annuler()
+		h.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

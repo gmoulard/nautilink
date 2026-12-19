@@ -45,8 +45,12 @@ func (a *app) tachesDeFond(ctx context.Context) {
 		if !a.b.prete() {
 			continue
 		}
-		for _, t := range a.tachesMinute() {
-			if err := t(ctx); err != nil {
+		lourd := a.serveurCharge()
+		for i, t := range a.tachesMinute() {
+			if lourd && tacheDifferable(i) {
+				continue
+			}
+			if err := t(ctx); err != nil && !estNavigationSupprimee(err) {
 				log.Printf("tâche de fond : %v", err)
 			}
 		}
@@ -174,4 +178,37 @@ func (a *app) nomDuLieu(ctx context.Context, client *http.Client, lat, lon float
 	}
 	_, err = a.b.pool.Exec(ctx, "INSERT INTO lieux (latitude, longitude, nom) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", la, lo, nom)
 	return nom, err
+}
+
+// serveurCharge : la file d'attente de l'entrée est chargée (TODO-4.88) ; les
+// tâches différables sautent alors un tour, au plus 5 minutes de suite.
+func (a *app) serveurCharge() bool {
+	if a.charge == nil {
+		return false
+	}
+	a.charge.mu.Lock()
+	chargee := a.charge.attendent() > 0 || a.charge.enCours >= chargeSimultanees*3/4
+	a.charge.mu.Unlock()
+	if !chargee {
+		a.toursSautes = 0
+		return false
+	}
+	if a.toursSautes >= 5 {
+		a.toursSautes = 0
+		return false
+	}
+	a.toursSautes++
+	return true
+}
+
+// tacheDifferable : rang (dans tachesMinute) des tâches non urgentes :
+// corbeille, météo, vent des positions, journal météo, purges, système,
+// trous de réseau, dalles. Les e-mails et SMS SOS, retards, mise à jour et
+// effacement des médias (disque) ne sont jamais différés.
+func tacheDifferable(i int) bool {
+	switch i {
+	case 0, 5, 6, 7, 8, 9, 12, 13, 15, 16:
+		return true
+	}
+	return false
 }

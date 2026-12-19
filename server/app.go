@@ -18,7 +18,9 @@ import (
 type app struct {
 	cfg           config
 	b             *base
-	pdfs          *pdfGarde // PDF bornés et gardés (TODO-4.86)
+	charge        *portillon // file d'attente de l'entrée (TODO-4.84)
+	toursSautes   int        // tâches de fond différées de suite (TODO-4.88)
+	pdfs          *pdfGarde  // PDF bornés et gardés (TODO-4.86)
 	envoyer       func(a string, copie []string, sujet, texte, html, desab string) error
 	mailSynchrone bool // tests : e-mails envoyés avant la réponse
 	// verifSMTP : vérification d'un serveur d'envoi (RG-ADM-11) ; remplacée
@@ -190,6 +192,9 @@ func enErreurAPI(err error) *erreurAPI {
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return errIntrouvable().(*erreurAPI)
+	}
+	if errors.Is(err, context.DeadlineExceeded) { // base saturée : connexion non obtenue à temps (TODO-4.88)
+		return &erreurAPI{http.StatusServiceUnavailable, "service_charge", "Serveur très chargé : réessayez dans quelques secondes.", time.Duration(chargeReessai) * time.Second}
 	}
 	log.Printf("erreur interne : %v", err)
 	return &erreurAPI{http.StatusInternalServerError, "erreur_interne", "Erreur interne. Réessayez plus tard.", 0}

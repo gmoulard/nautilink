@@ -62,6 +62,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 | 2026-12-19 | 0.2.181 | 0.2.60 | 0.6.68 | 0.0.45 | Priorités des requêtes : quatre classes, réserve de places pour les SOS, alertes et positions ([D-456](07-decisions.md#d-456)) |
 | 2026-12-19 | 0.2.182 | 0.2.60 | 0.6.68 | 0.0.45 | PDF bornés à 2 en même temps (`503` au-delà), PDF d'une navigation terminée gardé et resservi ([D-457](07-decisions.md#d-457)) |
 | 2026-12-19 | 0.2.183 | 0.2.60 | 0.6.68 | 0.0.45 | Délais du serveur HTTP, 600 connexions au plus, `GOMEMLIMIT` à 80 % de la mémoire du conteneur ([D-458](07-decisions.md#d-458)) |
+| 2026-12-19 | 0.2.184 | 0.2.60 | 0.6.68 | 0.0.45 | Base : 10 connexions, requête limitée à 15 s (`503` au-delà), tâches de fond différées sous charge ([D-459](07-decisions.md#d-459)) |
 | 2026-12-18 | 0.2.174 | 0.2.57 | 0.6.64 | 0.0.45 | Champs `hauteurVaguesMetres` et `etatMer` du vent décrits dans l'API (TODO-6.107, [D-449](07-decisions.md#d-449)) |
 | 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.64 | 0.0.45 | Secours direct de l'application mobile quand le relais de dalles refuse ([D-450](07-decisions.md#d-450)) |
 | 2026-12-18 | 0.2.174 | 0.2.56 | 0.6.63 | 0.0.45 | État de la mer et son modèle sous le dernier vent reçu ([D-449](07-decisions.md#d-449)) |

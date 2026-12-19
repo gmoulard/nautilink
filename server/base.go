@@ -2,12 +2,28 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
+	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// connexionsBase : connexions à PostgreSQL ouvertes au plus, sauf
+// `pool_max_conns` dans NAUTILINK_BASE (TODO-4.88, D-459) ; 4 par défaut de
+// pgxpool sur un cœur. Une requête attend sa connexion [delaiRequete] au
+// plus, puis 503 avec Retry-After (enErreurAPI) au lieu d'attendre 60 s.
+const connexionsBase = 10
+
+// estNavigationSupprimee : écriture refusée parce que la navigation a été
+// effacée (clé étrangère evenements_navigation_id_fkey).
+func estNavigationSupprimee(err error) bool {
+	var pe *pgconn.PgError
+	return errors.As(err, &pe) && pe.Code == "23503" && strings.Contains(pe.ConstraintName, "navigation_id")
+}
 
 // base : connexion à PostgreSQL (service « base » de compose.yaml sur le Pi, D-130).
 // Le serveur démarre même sans base : le point de santé dit alors pourquoi.
@@ -23,7 +39,14 @@ func ouvrirBase(ctx context.Context, url string) *base {
 	if url == "" {
 		return &base{}
 	}
-	pool, err := pgxpool.New(ctx, url)
+	cfg, err := pgxpool.ParseConfig(url)
+	var pool *pgxpool.Pool
+	if err == nil {
+		if !strings.Contains(url, "pool_max_conns") {
+			cfg.MaxConns = connexionsBase
+		}
+		pool, err = pgxpool.NewWithConfig(ctx, cfg)
+	}
 	if err != nil {
 		log.Printf("base : réglage refusé : %v", err)
 		return &base{err: err}

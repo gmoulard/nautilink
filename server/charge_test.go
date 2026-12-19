@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -81,5 +82,27 @@ func TestChargeReserveEtOrdre(t *testing.T) {
 	}
 	if <-fin {
 		t.Fatal("la lourde devait être refusée")
+	}
+}
+
+func TestChargeTachesEtDelai(t *testing.T) {
+	a := &app{charge: nouveauPortillon("")}
+	if a.serveurCharge() {
+		t.Fatal("serveur au repos jugé chargé")
+	}
+	a.charge.enCours = chargeSimultanees
+	for i := 0; i < 5; i++ {
+		if !a.serveurCharge() {
+			t.Fatalf("tour %d : tâches non différées", i)
+		}
+	}
+	if a.serveurCharge() {
+		t.Fatal("tâches différées plus de 5 tours de suite")
+	}
+	if tacheDifferable(1) || tacheDifferable(4) || tacheDifferable(10) || !tacheDifferable(6) {
+		t.Fatal("mauvaises tâches différées")
+	}
+	if e := enErreurAPI(context.DeadlineExceeded); e.statut != 503 || e.attente == 0 {
+		t.Fatalf("délai de la base : %+v", e)
 	}
 }

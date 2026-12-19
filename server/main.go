@@ -66,7 +66,8 @@ func servir(cfg config) error {
 
 	a := nouvelleApp(cfg, base)
 	go a.tachesDeFond(ctx)
-	srv := serveurHTTP(cfg.Adresse, nouveauPortillon(cfg.Chemin).limite(a.routeur()))
+	a.charge = nouveauPortillon(cfg.Chemin)
+	srv := serveurHTTP(cfg.Adresse, a.charge.limite(a.routeur()))
 	go func() {
 		<-ctx.Done()
 		arret, annuler := context.WithTimeout(context.Background(), 10*time.Second)
