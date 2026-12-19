@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
+	"strings"
 	"sync/atomic"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -23,7 +26,14 @@ func ouvrirBase(ctx context.Context, url string) *base {
 	if url == "" {
 		return &base{}
 	}
-	pool, err := pgxpool.New(ctx, url)
+	cfg, err := pgxpool.ParseConfig(url)
+	if err == nil && !strings.Contains(url, "pool_max_conns") {
+		cfg.MaxConns = poolConnexionsMax
+	}
+	var pool *pgxpool.Pool
+	if err == nil {
+		pool, err = pgxpool.NewWithConfig(ctx, cfg)
+	}
 	if err != nil {
 		log.Printf("base : réglage refusé : %v", err)
 		return &base{err: err}
@@ -80,4 +90,19 @@ func (b *base) fermer() {
 	if b != nil && b.pool != nil {
 		b.pool.Close()
 	}
+}
+
+// Connexions à la base (D-454, TODO-4.88) : `pool_max_conns` de l'adresse
+// l'emporte ; sinon 10 (le défaut de pgxpool est 4 sur un cœur). Une requête
+// qui attend plus de délaiBase une connexion est abandonnée en `503`.
+const (
+	poolConnexionsMax = 10
+	delaiBase         = 8 * time.Second
+)
+
+// navigationSupprimee : erreur d'écriture d'un événement pour une navigation
+// supprimée entre-temps (clé étrangère evenements_navigation_id_fkey).
+func navigationSupprimee(err error) bool {
+	var pe *pgconn.PgError
+	return errors.As(err, &pe) && pe.Code == "23503" && pe.ConstraintName == "evenements_navigation_id_fkey"
 }

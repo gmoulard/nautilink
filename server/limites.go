@@ -23,10 +23,7 @@ const (
 // et de PDF, plus longues que les autres.
 func limiteEcritureLongue(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		p := r.URL.Path
-		if strings.Contains(p, "pdf") || strings.Contains(p, "export") ||
-			strings.Contains(p, "photo") || strings.Contains(p, "fichier") ||
-			strings.Contains(p, "dalle") || strings.Contains(p, "sauvegarde") {
+		if routeLongue(r.URL.Path) {
 			_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(delaiEcritureLong))
 		}
 		h.ServeHTTP(w, r)
@@ -75,4 +72,11 @@ func (c *connLimitee) Close() error {
 	err := c.Conn.Close()
 	c.once.Do(c.liberer)
 	return err
+}
+
+// routeLongue : fichiers, photos, PDF et exports.
+func routeLongue(p string) bool {
+	return strings.Contains(p, "pdf") || strings.Contains(p, "export") ||
+		strings.Contains(p, "photo") || strings.Contains(p, "fichier") ||
+		strings.Contains(p, "dalle") || strings.Contains(p, "sauvegarde")
 }

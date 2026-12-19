@@ -55,7 +55,8 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.meteoDuJournal, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto, a.recompterTrous, a.purgerDalles}
+	calme := a.siCalme
+	return []func(context.Context) error{calme(a.purgerLaCorbeille), a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, calme(a.relevesMeteo), calme(a.ventsDesPositions), calme(a.meteoDuJournal), calme(a.purgerJournalAdmin), calme(a.mesurerSysteme), calme(a.effacerMedias), a.enregistrerHits, calme(a.purgerActivite), calme(a.purgeHoraireComptesParDefaut), a.miseAJourAuto, calme(a.recompterTrous), calme(a.purgerDalles)}
 }
 
 // purgerDalles : dalles du fond de carte inutilisées depuis 30 jours

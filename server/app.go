@@ -198,6 +198,10 @@ func enErreurAPI(err error) *erreurAPI {
 	if errors.Is(err, pgx.ErrNoRows) {
 		return errIntrouvable().(*erreurAPI)
 	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		// Base saturée : délai d'obtention d'une connexion dépassé (TODO-4.88).
+		return &erreurAPI{http.StatusServiceUnavailable, "serveur_charge", "Serveur très chargé : réessayez dans 30 secondes.", 30 * time.Second}
+	}
 	log.Printf("erreur interne : %v", err)
 	return &erreurAPI{http.StatusInternalServerError, "erreur_interne", "Erreur interne. Réessayez plus tard.", 0}
 }

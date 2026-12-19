@@ -187,6 +187,31 @@ func (a *app) entreeAvecFile(h http.Handler) http.Handler {
 			return
 		}
 		defer a.file.sortir()
+		// Délai de la base (TODO-4.88) : sauf PDF, exports et fichiers, une
+		// requête qui attend trop une connexion échoue vite en `503`.
+		if !routeLongue(p) {
+			ctx, annuler := context.WithTimeout(r.Context(), delaiBase)
+			defer annuler()
+			r = r.WithContext(ctx)
+		}
 		h.ServeHTTP(w, r)
 	})
+}
+
+// chargee : des requêtes attendent à l'entrée (les tâches de fond non
+// urgentes se mettent en retrait, TODO-4.88).
+func (f *serveurAttente) chargee() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.totalAttente() > 0
+}
+
+// siCalme : tâche non urgente, sautée tant que la file d'attente est chargée.
+func (a *app) siCalme(t func(context.Context) error) func(context.Context) error {
+	return func(ctx context.Context) error {
+		if a.file != nil && a.file.chargee() {
+			return nil
+		}
+		return t(ctx)
+	}
 }

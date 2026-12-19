@@ -95,3 +95,22 @@ func TestClasseRequete(t *testing.T) {
 		t.Error("démarrage : classe 1")
 	}
 }
+
+func TestSiCalmeEtBase(t *testing.T) {
+	a := &app{file: nouvelleFileAttente()}
+	n := 0
+	t1 := a.siCalme(func(context.Context) error { n++; return nil })
+	_ = t1(context.Background())
+	a.file.attentes[2] = append(a.file.attentes[2], &attenteRequete{})
+	_ = t1(context.Background())
+	if n != 1 {
+		t.Fatalf("tâche non urgente sautée quand la file est chargée : %d", n)
+	}
+	e := enErreurAPI(context.DeadlineExceeded)
+	if e.statut != 503 || e.attente != 30*time.Second {
+		t.Fatalf("503 attendu : %+v", e)
+	}
+	if navigationSupprimee(context.Canceled) {
+		t.Fatal("pas une clé étrangère")
+	}
+}
