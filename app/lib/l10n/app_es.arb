@@ -648,6 +648,8 @@
   "polarNote": "Polar hecha con el viento previsto por Météo-France, salvo el viento introducido con «Viento» o un archivo meteorológico importado, y con la velocidad sobre el fondo: la corriente cuenta; los momentos a motor se descartan. {count} puntos.",
   "polarEmpty": "Aún no hay suficientes puntos para la polar.",
   "livePolar": "Polar en directo",
+  "polarInfo": "Info",
+  "polarAllures": "Rumbos del barco, según su polar: la curva de puntos da la velocidad óptima según el rumbo, para la fuerza del viento del momento; las rectas verdes, el mejor ángulo de ceñida, a babor y a estribor; las rectas naranjas, el mejor ángulo de empopada. Estos ángulos dan el mejor VMG (Velocity Made Good), es decir, la velocidad real de avance hacia el viento o hacia el destino. El rendimiento esperado depende de la fuerza del viento: cada curva de la polar corresponde a una fuerza. Evite los ángulos donde la curva está cerca del centro, sobre todo proa al viento: el barco avanza poco.",
   "replay": "Reproducir",
   "replayPolar": "Reproducir la polar",
   "livePolarHelp": "La polar se actualiza cada 5 segundos con el GPS del teléfono, incluso sin red. Los puntos de los últimos 10 minutos se atenúan con el tiempo; el punto rojo es el momento presente.",

@@ -8,6 +8,15 @@
   var zone = document.getElementById("polaire-direct");
   var cadre = document.getElementById("image-polaire");
   var bouton = document.getElementById("rejouer-polaire");
+  // « Info » (RG-NAV-71) : montre ou cache l'explication sous la polaire.
+  var info = document.getElementById("info-polaire");
+  var explication = document.getElementById("explication-polaire");
+  if (info && explication) {
+    info.addEventListener("click", function () {
+      explication.hidden = !explication.hidden;
+      info.setAttribute("aria-expanded", explication.hidden ? "false" : "true");
+    });
+  }
   if (!zone || !cadre || !window.fetch) { return; }
   var adresse = zone.getAttribute("data-adresse");
   var unite = zone.getAttribute("data-unite");

@@ -113,6 +113,62 @@ void main() {
     DessinPolaire dessin(WidgetTester tester) =>
         tester.widget<DessinPolaire>(find.byKey(const Key('polaire-direct')));
 
+    testWidgets('sans point : allures du bateau et « Info » (RG-NAV-71)', (
+      tester,
+    ) async {
+      serveur.pointsPolaire = [];
+      serveur.finPointsPolaire = t0.add(const Duration(hours: 2));
+      serveur.alluresPolaire = {
+        'forceNoeuds': 12,
+        'vitessesNoeuds': [
+          null,
+          null,
+          null,
+          4,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          5,
+          5,
+          4,
+          4,
+          3,
+          null,
+        ],
+        'remonteeDegres': 45,
+        'descenteDegres': 145,
+      };
+      await afficher(
+        tester,
+        PolaireDirecteScreen(
+          depot: depot,
+          navigationId: 'n0',
+          enCours: false,
+          ecranAllume: (_) async {},
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('polaire-allures')), findsOneWidget);
+      expect(find.byKey(const Key('polaire-direct-vide')), findsNothing);
+      expect(dessin(tester).echelleFixe, greaterThan(0));
+      expect(find.byKey(const Key('polaire-explication')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('polaire-info')),
+        300,
+      );
+      await tester.tap(find.byKey(const Key('polaire-info')));
+      await tester.pump();
+      expect(find.textContaining('Velocity Made Good'), findsOneWidget);
+      serveur.alluresPolaire = null;
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets(
       'navigation terminée : « Rejouer la polaire » montre sa construction',
       (tester) async {

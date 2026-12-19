@@ -169,6 +169,9 @@ class FauxServeurNautiLink {
   List<Map<String, Object?>> pointsPolaire = [];
   DateTime? finPointsPolaire;
 
+  /// Allures du bateau de GET …/polaire/points (RG-NAV-71).
+  Map<String, Object?>? alluresPolaire;
+
   /// Navigations démarrées depuis le téléphone (identifiant → résumé).
   final demarrees = <String, Map<String, Object?>>{};
 
@@ -451,6 +454,7 @@ class FauxServeurNautiLink {
         'debut': pointsPolaire.firstOrNull?['heure'] ?? '2026-12-17T09:00:00Z',
         'fin': finPointsPolaire?.toUtc().toIso8601String(),
         'enCours': finPointsPolaire == null,
+        'allures': alluresPolaire,
         'points': pointsPolaire,
       });
     }

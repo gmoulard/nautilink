@@ -743,6 +743,8 @@
   "@polarNote": {"placeholders": {"count": {"type": "int"}}},
   "polarEmpty": "Pas encore assez de points pour la polaire.",
   "livePolar": "Polaire en direct",
+  "polarInfo": "Info",
+  "polarAllures": "Allures du bateau, d'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente, au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.",
   "replay": "Rejouer",
   "replayPolar": "Rejouer la polaire",
   "livePolarHelp": "La polaire se met à jour toutes les 5 secondes avec le GPS du téléphone, même sans réseau. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent.",

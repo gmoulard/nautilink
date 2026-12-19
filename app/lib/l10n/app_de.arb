@@ -648,6 +648,8 @@
   "polarNote": "Polare mit dem von Météo-France vorhergesagten Wind, außer mit „Wind“ eingegebenem Wind oder importierter Wetterdatei, und mit der Fahrt über Grund: die Strömung zählt; Zeiten unter Motor sind ausgeschlossen. {count} Punkte.",
   "polarEmpty": "Noch nicht genug Punkte für die Polare.",
   "livePolar": "Live-Polare",
+  "polarInfo": "Info",
+  "polarAllures": "Kurse des Bootes nach seiner Polare: Die gepunktete Kurve zeigt die optimale Geschwindigkeit je Kurs bei der aktuellen Windstärke; die grünen Linien den besten Am-Wind-Winkel, an Backbord und Steuerbord; die orangen Linien den besten Vorwind-Winkel. Diese Winkel ergeben die beste VMG (Velocity Made Good), also die tatsächliche Geschwindigkeit in Richtung Wind oder Ziel. Die erwartete Leistung hängt von der Windstärke ab: Jede Kurve der Polare entspricht einer Windstärke. Meiden Sie die Winkel, bei denen die Kurve nahe am Mittelpunkt liegt, vor allem gegen den Wind: Dort kommt das Boot kaum voran.",
   "replay": "Abspielen",
   "replayPolar": "Polare abspielen",
   "livePolarHelp": "Die Polare wird alle 5 Sekunden mit dem GPS des Telefons aktualisiert, auch ohne Netz. Punkte der letzten 10 Minuten verblassen mit der Zeit; der rote Punkt ist der aktuelle Moment.",

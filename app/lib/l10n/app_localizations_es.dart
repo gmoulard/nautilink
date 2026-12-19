@@ -2241,6 +2241,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get livePolar => 'Polar en directo';
 
   @override
+  String get polarInfo => 'Info';
+
+  @override
+  String get polarAllures =>
+      'Rumbos del barco, según su polar: la curva de puntos da la velocidad óptima según el rumbo, para la fuerza del viento del momento; las rectas verdes, el mejor ángulo de ceñida, a babor y a estribor; las rectas naranjas, el mejor ángulo de empopada. Estos ángulos dan el mejor VMG (Velocity Made Good), es decir, la velocidad real de avance hacia el viento o hacia el destino. El rendimiento esperado depende de la fuerza del viento: cada curva de la polar corresponde a una fuerza. Evite los ángulos donde la curva está cerca del centro, sobre todo proa al viento: el barco avanza poco.';
+
+  @override
   String get replay => 'Reproducir';
 
   @override

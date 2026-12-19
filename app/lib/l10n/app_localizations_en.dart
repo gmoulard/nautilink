@@ -2231,6 +2231,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get livePolar => 'Live polar';
 
   @override
+  String get polarInfo => 'Info';
+
+  @override
+  String get polarAllures =>
+      'Boat\'s points of sail, from its polar: the dotted curve gives the optimal speed for each point of sail, for the current wind strength; the green lines, the best upwind angle, to port and starboard; the orange lines, the best downwind angle. These angles give the best VMG (Velocity Made Good), that is the real speed of progress towards the wind or towards the destination. Expected performance depends on the wind strength: each curve of the polar is one wind strength. Avoid the angles where the curve is close to the centre, especially head to wind: the boat makes little headway there.';
+
+  @override
   String get replay => 'Replay';
 
   @override

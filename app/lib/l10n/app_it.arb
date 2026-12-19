@@ -648,6 +648,8 @@
   "polarNote": "Polare fatta con il vento previsto da Météo-France, salvo il vento inserito con «Vento» o un file meteo importato, e con la velocità sul fondo: la corrente conta; i momenti a motore sono esclusi. {count} punti.",
   "polarEmpty": "Non ci sono ancora abbastanza punti per la polare.",
   "livePolar": "Polare in diretta",
+  "polarInfo": "Info",
+  "polarAllures": "Andature della barca, secondo la sua polare: la curva tratteggiata dà la velocità ottimale per ogni andatura, per la forza del vento del momento; le rette verdi, il miglior angolo di bolina, a sinistra e a dritta; le rette arancioni, il miglior angolo di poppa. Questi angoli danno il miglior VMG (Velocity Made Good), cioè la velocità reale di avanzamento verso il vento o verso la destinazione. Le prestazioni attese dipendono dalla forza del vento: ogni curva della polare corrisponde a una forza. Evitate gli angoli in cui la curva è vicina al centro, soprattutto controvento: la barca avanza poco.",
   "replay": "Riproduci",
   "replayPolar": "Riproduci la polare",
   "livePolarHelp": "La polare si aggiorna ogni 5 secondi con il GPS del telefono, anche senza rete. I punti degli ultimi 10 minuti sbiadiscono col tempo; il punto rosso è il momento presente.",

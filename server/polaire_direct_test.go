@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"regexp"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func TestSvgPolaireDirecte(t *testing.T) {
 	o := optionsPolaire{}
 
 	a := t0.Add(30 * time.Minute)
-	svg := svgPolaireDirecte(pts, a, o, tx, time.UTC)
+	svg := svgPolaireDirecte(pts, a, o, tx, time.UTC, nil)
 	// TODO-6.94 : échelle et centre pour les points du navigateur Internet.
 	if !regexp.MustCompile(`<svg class="polaire" data-echelle="[0-9.]+" data-cx="380" data-cy="300" data-rayon="230"`).MatchString(svg) {
 		t.Error("échelle du dessin absente")
@@ -45,7 +46,7 @@ func TestSvgPolaireDirecte(t *testing.T) {
 	if !strings.Contains(svg, `class="moment"`) || !strings.Contains(svg, ">10:30</text>") {
 		t.Errorf("point du moment ou heure absents")
 	}
-	if !strings.Contains(svgPolaireDirecte(pts, a, o, tx, time.FixedZone("", 60*60)), ">11:30</text>") {
+	if !strings.Contains(svgPolaireDirecte(pts, a, o, tx, time.FixedZone("", 60*60), nil), ">11:30</text>") {
 		t.Errorf("heure pas dans le fuseau de la navigation")
 	}
 
@@ -53,26 +54,26 @@ func TestSvgPolaireDirecte(t *testing.T) {
 	cercles := func(s string) string {
 		return strings.Join(regexp.MustCompile(`r="[0-9.]+"/><text[^>]*>[^<]* nds<`).FindAllString(s, -1), "|")
 	}
-	debut := svgPolaireDirecte(pts, t0.Add(5*time.Minute), o, tx, time.UTC)
-	fin := svgPolaireDirecte(pts, t0.Add(time.Hour), o, tx, time.UTC)
+	debut := svgPolaireDirecte(pts, t0.Add(5*time.Minute), o, tx, time.UTC, nil)
+	fin := svgPolaireDirecte(pts, t0.Add(time.Hour), o, tx, time.UTC, nil)
 	if cercles(debut) == "" || cercles(debut) != cercles(fin) {
 		t.Errorf("échelle changée :\n%s\n%s", cercles(debut), cercles(fin))
 	}
 
 	// Un point de la traînée plus rapide que l'échelle l'agrandit.
 	vite := append(append([]pointPolaire{}, pts...), pointPolaire{Angle: 90, Tribord: true, Vent: 12, Vitesse: 40, Heure: t0.Add(61 * time.Minute)})
-	if !strings.Contains(svgPolaireDirecte(vite, t0.Add(62*time.Minute), o, tx, time.UTC), ">40 nds<") {
+	if !strings.Contains(svgPolaireDirecte(vite, t0.Add(62*time.Minute), o, tx, time.UTC, nil), ">40 nds<") {
 		t.Errorf("le point de 40 nœuds n'agrandit pas l'échelle")
 	}
 
 	// Sans point : cercle vide et heure, sans traînée.
-	vide := svgPolaireDirecte(nil, a, o, tx, time.UTC)
+	vide := svgPolaireDirecte(nil, a, o, tx, time.UTC, nil)
 	if strings.Contains(vide, "trainee") || !strings.Contains(vide, ">10:30</text>") || !strings.Contains(vide, tx.Vide) {
 		t.Errorf("polaire vide : %s", vide)
 	}
 
 	// En % du vent : valeurs en pour cent.
-	if !strings.Contains(svgPolaireDirecte(pts, a, optionsPolaire{Pourcentage: true}, tx, time.UTC), " %</text>") {
+	if !strings.Contains(svgPolaireDirecte(pts, a, optionsPolaire{Pourcentage: true}, tx, time.UTC, nil), " %</text>") {
 		t.Errorf("pas de graduation en %%")
 	}
 }
@@ -138,5 +139,33 @@ func TestPolaireDirecteAPI(t *testing.T) {
 	}
 	if rec := e.webConnecte("autre@exemple.org").envoyer("GET", page+"/polaire-direct", nil); rec.Code == 200 {
 		t.Errorf("page vue par un inconnu : %d", rec.Code)
+	}
+}
+
+// Allures du bateau (RG-NAV-71) : vitesse optimale, meilleurs angles de
+// remontée et de descente, dessinés même sans point.
+func TestAlluresPolaireDirecte(t *testing.T) {
+	t0 := time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC)
+	var pts []pointPolaire
+	for a := 5.0; a < 180; a += 10 {
+		v := 6 * math.Sin(a*math.Pi/180) // lent près du vent et au vent arrière
+		if a < 30 {
+			v = 0.5
+		}
+		pts = append(pts, pointPolaire{Heure: t0, Angle: a, Tribord: true, Vent: 12, Vitesse: v})
+	}
+	al := calculerAllures(pts, 11)
+	if al == nil || al.Force != 12 {
+		t.Fatalf("allures : %+v", al)
+	}
+	if al.Remontee != 45 || al.Descente != 135 {
+		t.Fatalf("remontée %v, descente %v", al.Remontee, al.Descente)
+	}
+	svg := svgPolaireDirecte(nil, t0, optionsPolaire{}, textesPolaireDe("fr"), time.UTC, al)
+	if !strings.Contains(svg, `class="allures"`) || strings.Count(svg, "<line x1=") != 4 {
+		t.Fatalf("allures non dessinées : %s", svg)
+	}
+	if calculerAllures(nil, 10) != nil {
+		t.Fatal("sans polaire du bateau : pas d'allures")
 	}
 }

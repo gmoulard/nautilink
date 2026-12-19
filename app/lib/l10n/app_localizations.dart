@@ -3886,6 +3886,18 @@ abstract class AppLocalizations {
   /// **'Polaire en direct'**
   String get livePolar;
 
+  /// No description provided for @polarInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Info'**
+  String get polarInfo;
+
+  /// No description provided for @polarAllures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allures du bateau, d\'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l\'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente, au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c\'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.'**
+  String get polarAllures;
+
   /// No description provided for @replay.
   ///
   /// In fr, this message translates to:
