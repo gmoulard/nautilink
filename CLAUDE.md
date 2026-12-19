@@ -62,8 +62,8 @@ Un écart entre documents est un défaut : le signaler et le corriger, ne pas ch
 - **Une information, un seul endroit.** Une règle est écrite dans `02-regles-metier.md` ; les autres documents la citent par son identifiant (`RG-NAV-05`) au lieu de la recopier.
 - **Ne rien inventer.** Un comportement non décidé va dans `06-questions-ouvertes.md` (avec une proposition marquée non validée), jamais directement dans les règles. Pour trancher, demander à l'utilisateur (skill `clarify-request`).
 - **Identifiants stables.** `RG-…`, `Q-nn`, `D-nn` ne sont jamais renumérotés ni réutilisés. Nouvelle règle : numéro suivant du domaine. Règle abandonnée : la barrer avec un renvoi vers la décision.
-- **Nouveaux `D-`, `Q-` et `TODO-` : horodatage, plus de numéro** (demande de l'utilisateur du 2026-12-19, pour ne plus avoir de conflit de numéro entre sessions et agents qui travaillent en parallèle). Forme `AAMMJJ-HHMMSS` en UTC, pris à la création avec `date -u +%y%m%d-%H%M%S` : `D-261219-163045`, `Q-261219-163045`, `TODO-261219-163045` (le TODO se range sous la section de son sujet, l'identifiant ne porte plus le numéro de section). Deux créations à la même seconde : ajouter une seconde. Les identifiants numérotés existants (`D-453`, `Q-137`, `TODO-4.88`) restent tels quels, ne sont ni renumérotés ni convertis. `RG-<DOMAINE>-<nn>` et `TS-<DOMAINE>-<nn>` restent numérotés par domaine.
-- **Ancres** : chaque identifiant porte une ancre HTML minuscule (`<a id="rg-nav-05"></a>`, `<a id="q-12"></a>`, `<a id="d-07"></a>`, `<a id="d-261219-163045"></a>`) pour les liens entre fichiers.
+- **Nouveaux `D-`, `Q-` et `TODO-` : horodatage, plus de numéro** (demande de l'utilisateur du 2026-12-19, pour ne plus avoir de conflit de numéro entre sessions et agents qui travaillent en parallèle). Forme `<jour><mois><année>-<heure:minute>-<aléa>`, par exemple `D-6may26-22:12-583` : jour sans zéro, mois en trois lettres anglaises minuscules (`jan feb mar apr may jun jul aug sep oct nov dec`), année sur deux chiffres, heure UTC, aléa de 0 à 999. Pris à la création avec `echo "$(LC_ALL=C date -u +%-d%b%y | tr A-Z a-z)-$(date -u +%H:%M)-$((RANDOM%1000))"` (exemple : `D-19dec26-16:31-810`, `Q-…`, `TODO-…`). Le TODO se range sous la section de son sujet : l'identifiant ne porte plus le numéro de section. Les identifiants numérotés existants (`D-453`, `Q-137`, `TODO-4.88`) restent tels quels, ne sont ni renumérotés ni convertis. `RG-<DOMAINE>-<nn>` et `TS-<DOMAINE>-<nn>` restent numérotés par domaine.
+- **Ancres** : chaque identifiant porte une ancre HTML minuscule (`<a id="rg-nav-05"></a>`, `<a id="q-12"></a>`, `<a id="d-07"></a>`, `<a id="d-19dec26-16:31-810"></a>`) pour les liens entre fichiers.
 - **Vocabulaire** du glossaire uniquement : *navigateur*, *ami* (qui remplace *suiveur* et *contact SOS*, D-176), *navigation*, *accès* de périmètre *navigation* ou *navigateur*, etc. Nouveau terme : l'ajouter au glossaire.
 - **Libellés d'interface** entre guillemets français, tels qu'affichés : « Démarrer navigation », « Envoyer un SOS ».
 - Noms de fichiers : minuscules, sans accents ni espaces, préfixe numérique pour l'ordre de lecture ; exception : `TODO.md`, `Todo-done.md` et `Todo-ithem-for-todo.md`, noms imposés par le skill `todo`, rangés dans `docs/todo/`.
@@ -101,8 +101,8 @@ Serveur (`server/`) : `gofmt -l .` vide, `go vet ./...` et `go test ./...` sans 
 
 ```bash
 # identifiants cités mais non définis (doit être vide)
-grep -rhoE '\b(RG-[A-Z]+-[0-9]{2}|Q-[0-9]{2,3}|D-[0-9]{2,3}|(Q|D|TODO)-[0-9]{6}-[0-9]{6})\b' docs README.md | sort -u > /tmp/cites
-grep -rhoE 'id="(rg-[a-z]+-[0-9]{2}|q-[0-9]{2,3}|d-[0-9]{2,3}|(q|d|todo)-[0-9]{6}-[0-9]{6})"' docs | sed -E 's/id="(.*)"/\1/' | tr a-z A-Z | sort -u > /tmp/definis
+grep -rhoE '\b(RG-[A-Z]+-[0-9]{2}|Q-[0-9]{2,3}|D-[0-9]{2,3}|(Q|D|TODO)-[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})\b' docs README.md | tr A-Z a-z | sort -u > /tmp/cites
+grep -rhoE 'id="(rg-[a-z]+-[0-9]{2}|q-[0-9]{2,3}|d-[0-9]{2,3}|(q|d|todo)-[0-9]{1,2}[a-z]{3}[0-9]{2}-[0-9]{2}:[0-9]{2}-[0-9]{1,3})"' docs | sed -E 's/id="(.*)"/\1/' | tr A-Z a-z | sort -u > /tmp/definis
 comm -23 /tmp/cites /tmp/definis
 ```
 
