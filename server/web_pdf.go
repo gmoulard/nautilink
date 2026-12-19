@@ -295,15 +295,32 @@ func (a *app) routesWebPDF(mux *http.ServeMux, c string) {
 	}))
 }
 
-// pdfDe : PDF de la navigation [n], données de la page [nav].
+// pdfDe : PDF de la navigation [n], données de la page [nav]. Au plus
+// pdfSimultanes PDF composés en même temps (D-454), au-delà 503 avec
+// Retry-After ; le PDF d'une navigation terminée est gardé et resservi.
 func (a *app) pdfDe(ctx context.Context, n navLigne, nav donneesNavigation) ([]byte, error) {
 	evts, _, _, err := a.journalDeBord(ctx, n, 0)
 	if err != nil {
 		return nil, err
 	}
+	cle := signaturePDF(n, nav, evts)
+	garde := !nav.EnCours
+	if garde {
+		if doc, ok := pdfGardes.lire(n.id, cle); ok {
+			return doc, nil
+		}
+	}
+	if err := pdfLimite.prendre(ctx); err != nil {
+		return nil, err
+	}
+	defer pdfLimite.rendre()
 	photos, err := a.photosDuJournal(ctx, n.id)
 	if err != nil {
 		return nil, err
 	}
-	return exportPDF(nav, evts, photos, func(c *carte) []byte { return a.dalles.composer(ctx, c) }, constructionServeur()), nil
+	doc := exportPDF(nav, evts, photos, func(c *carte) []byte { return a.dalles.composer(ctx, c) }, constructionServeur())
+	if garde {
+		pdfGardes.ecrire(n.id, cle, doc)
+	}
+	return doc, nil
 }

@@ -1573,6 +1573,7 @@ paths:
           description: 'Document PDF.'
           content:
             application/pdf: {schema: {type: string, contentMediaType: application/pdf}}
+        '503': {description: 'Trop de PDF composés en même temps (2 au plus, D-454) : `Retry-After` de 30 s, nouvel essai plus tard. Le PDF d''une navigation terminée est gardé et renvoyé tel quel.'}
   /v1/navigations/{navigationId}/trace.gpx:
     parameters:
       - {$ref: '#/components/parameters/NavigationId'}

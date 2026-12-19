@@ -261,6 +261,9 @@ func (a *app) rendre(w http.ResponseWriter, nom string, d *donneesPage) {
 
 func (a *app) erreurPage(w http.ResponseWriter, d *donneesPage, err error) {
 	e := enErreurAPI(err)
+	if e.attente > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(e.attente.Seconds())+1))
+	}
 	w.WriteHeader(e.statut)
 	d.Titre, d.Erreur = "Impossible d'afficher cette page", e.message
 	a.rendre(w, "message.html", d)
