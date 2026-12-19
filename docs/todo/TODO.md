@@ -88,6 +88,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 
 Pour chaque action : critères d'acceptation communs — choix de l'utilisateur tracé en `D-nn`, règle écrite dans les règles métier, question retirée des questions ouvertes.
 
+- [!] **TODO-1.43**: Polaire des vitesses : angle fin, vitesses optimales, remontée et descente ([Q-121](../06-questions-ouvertes.md#q-121)). Bloqué : question à trancher par l'utilisateur. Dépend de : aucune.
+  - Critères d'acceptation : choix de l'utilisateur tracé en `D-nn`, règles `RG-NAV-51` et `RG-NAV-52` mises à jour, question retirée des questions ouvertes.
+
 Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-done.md).
 
 - [~] **TODO-2.1**: **À faire en premier.** Envoi de SMS par une application Android publiée sur Google Play ([Q-12](../06-questions-ouvertes.md#q-12), RG-COM-01). Tout le circuit SMS en dépend, SOS compris. Dépend de : aucune.
