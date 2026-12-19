@@ -103,7 +103,7 @@ void main() {
     files,
     FileAttente(
       base: baseLocale,
-      api: ClientApi(base: base, session: session, client: s.client),
+      api: ClientApi(base: base, session: session, client: s.client, attendre: (_) async {}),
       appareilId: session.appareilId,
       tailleLot: tailleLot,
       lireFichier: (c) async => fichiers?[c] ?? (throw StateError('absent')),

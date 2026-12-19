@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-19 | 0.2.178 | 0.2.60 | 0.6.68 | 0.0.45 | L'application mobile attend et réessaie quand le serveur est chargé ([D-460](07-decisions.md#d-460)) |
 | 2026-12-19 | 0.2.178 | 0.2.60 | 0.6.67 | 0.0.45 | Polaire en direct : allures nommées (bout au vent à vent arrière) et leur tableau dans « Info », descente vers la destination quand elle est connue ([D-453](07-decisions.md#d-453)) |
 | 2026-12-19 | 0.2.177 | 0.2.59 | 0.6.66 | 0.0.45 | Sorties de Roadlink : délai sans position choisi au départ et veille coupée (`delaiSansPointMinutes`, `veille` au démarrage) ; alerte sans position et SOS d'une sortie avec des mots de la terre, sans météo ; navigations NautiLink inchangées |
 | 2026-12-19 | 0.2.176 | 0.2.58 | 0.6.66 | 0.0.45 | Navigation terminée sans section polaire quand il n'y a pas assez de points ([D-452](07-decisions.md#d-452)) |
