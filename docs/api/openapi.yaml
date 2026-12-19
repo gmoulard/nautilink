@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.59
+  version: 0.2.60
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2583,7 +2583,9 @@ components:
             forceNoeuds: {type: number, description: 'Force de la courbe retenue.'}
             vitessesNoeuds: {type: array, items: {type: [number, 'null']}, description: 'Vitesse optimale par case de 10° (0 à 180°), le côté le plus rapide ; nulle sans valeur.'}
             remonteeDegres: {type: number, description: 'Angle du meilleur VMG au près ; 0 inconnu.'}
-            descenteDegres: {type: number, description: 'Angle du meilleur VMG au portant ; 0 inconnu.'}
+            descenteDegres: {type: number, description: 'Angle du meilleur VMG au portant (vers le vent arrière) ; 0 inconnu.'}
+            descenteTribordDegres: {type: number, description: 'Destination connue (D-453) : angle du vent réel du meilleur VMG vers la destination, tribord amures ; absent ou 0 inconnu.'}
+            descenteBabordDegres: {type: number, description: 'Destination connue (D-453) : angle du vent réel du meilleur VMG vers la destination, bâbord amures ; absent ou 0 inconnu.'}
         points:
           type: array
           items:
