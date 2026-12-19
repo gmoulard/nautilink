@@ -197,6 +197,9 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	}
 	if !d.sansReponse {
 		d.reseau = a.reseauDeRetard(ctx, n, pos, derniere)
+		if d.reseau != nil {
+			d.reseau.sortie = d.sortie()
+		}
 	}
 	// Comme le SOS : à tous les amis, cochés « E-mail » ou non (D-301).
 	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, nil)

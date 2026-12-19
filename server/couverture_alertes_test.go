@@ -40,6 +40,11 @@ func TestParagrapheReseauRetard(t *testing.T) {
 	if n := strings.Count(strings.Join(l, "\n"), "zone inconnue de l'Arcep"); n < 3 {
 		t.Errorf("trois réseaux sans carte attendus : %v", l)
 	}
+	r.sortie = true
+	sx := strings.Join(r.paragrapheRetard("fr"), "\n")
+	if !strings.Contains(sx, "Internet (points)") || !strings.Contains(sx, "conduite à tenir ci-dessus") || strings.Contains(sx, "procédure") {
+		t.Errorf("mots de Roadlink :\n%s", sx)
+	}
 	var nul *reseauMail
 	if nul.paragrapheRetard("fr") != nil || nul.phrasePush("fr") != "" || nul.ligneSos("fr") != "" {
 		t.Error("nul : rien attendu")

@@ -19,6 +19,7 @@ const adresseMonReseauMobile = "https://monreseaumobile.arcep.fr"
 // par alerte ; nul sans cartes (NAUTILINK_COUVERTURE vide) ou sans position.
 type reseauMail struct {
 	c         couvertureJSON
+	sortie    bool   // sortie de Roadlink : mots du voyageur (TODO-4.10 de Roadlink)
 	lienCarte string // page « couverture » de la navigation (TODO-6.61) ; vide tant qu'elle n'existe pas
 }
 
@@ -102,7 +103,7 @@ func (r *reseauMail) paragrapheRetard(l string) []string {
 	if len(r.c.Reseaux) == 1 {
 		e := r.c.Reseaux[0]
 		lignes = append(lignes, nomReseau(e.Operateur)+enLangue(l, ", d'après la carte théorique de l'Arcep", ", from the theoretical Arcep map", ", según el mapa teórico de la Arcep", ", secondo la mappa teorica dell'Arcep", ", laut theoretischer Arcep-Karte")+r.trimestre()+" :",
-			"- "+enLangue(l, "Internet (positions) : ", "Internet (positions): ", "Internet (posiciones): ", "Internet (posizioni): ", "Internet (Positionen): ")+niveauEnClair(l, e.Internet),
+			"- "+r.internetPoints(l)+niveauEnClair(l, e.Internet),
 			"- "+enLangue(l, "Appels et SMS : ", "Calls and text messages: ", "Llamadas y SMS: ", "Chiamate e SMS: ", "Anrufe und SMS: ")+niveauEnClair(l, e.AppelsSms))
 	} else {
 		lignes = append(lignes, enLangue(l, "Opérateur inconnu, d'après la carte théorique de l'Arcep", "Operator unknown, from the theoretical Arcep map", "Operador desconocido, según el mapa teórico de la Arcep", "Operatore sconosciuto, secondo la mappa teorica dell'Arcep", "Betreiber unbekannt, laut theoretischer Arcep-Karte")+r.trimestre()+" :")
@@ -129,8 +130,26 @@ func (r *reseauMail) paragrapheRetard(l string) []string {
 		lignes = append(lignes, enLangue(l, "Carte de couverture : ", "Coverage map: ", "Mapa de cobertura: ", "Mappa di copertura: ", "Abdeckungskarte: ")+r.lienCarte)
 	}
 	lignes = append(lignes, enLangue(l, "Vérifier sur le site de l'Arcep : ", "Check on the Arcep site: ", "Comprobar en el sitio de la Arcep: ", "Verificare sul sito dell'Arcep: ", "Auf der Arcep-Website prüfen: ")+adresseMonReseauMobile,
-		enLangue(l, "Carte théorique de l'Arcep, qui ne garantit rien : suivez la procédure ci-dessus.", "Theoretical Arcep map, which guarantees nothing: follow the procedure above.", "Mapa teórico de la Arcep, que no garantiza nada: siga el procedimiento anterior.", "Mappa teorica dell'Arcep, che non garantisce nulla: seguite la procedura indicata sopra.", "Theoretische Arcep-Karte, die nichts garantiert: befolgen Sie das obige Verfahren."))
+		r.finParagraphe(l, enLangue(l, "Carte théorique de l'Arcep, qui ne garantit rien : suivez la procédure ci-dessus.", "Theoretical Arcep map, which guarantees nothing: follow the procedure above.", "Mapa teórico de la Arcep, que no garantiza nada: siga el procedimiento anterior.", "Mappa teorica dell'Arcep, che non garantisce nulla: seguite la procedura indicata sopra.", "Theoretische Arcep-Karte, die nichts garantiert: befolgen Sie das obige Verfahren.")))
 	return lignes
+}
+
+// internetPoints : « Internet (positions) », « Internet (points) » pour une
+// sortie de Roadlink (RG-VEI-05 de Roadlink, TODO-4.10).
+func (r *reseauMail) internetPoints(l string) string {
+	if r.sortie {
+		return enLangue(l, "Internet (points) : ", "Internet (points): ", "Internet (puntos): ", "Internet (punti): ", "Internet (Punkte): ")
+	}
+	return enLangue(l, "Internet (positions) : ", "Internet (positions): ", "Internet (posiciones): ", "Internet (posizioni): ", "Internet (Positionen): ")
+}
+
+// finParagraphe : dernière ligne du paragraphe ; une sortie de Roadlink
+// renvoie à la « conduite à tenir » et non à la « procédure ».
+func (r *reseauMail) finParagraphe(l, general string) string {
+	if !r.sortie {
+		return general
+	}
+	return enLangue(l, "Carte théorique de l'Arcep, qui ne garantit rien : suivez la conduite à tenir ci-dessus.", "Theoretical Arcep map, which guarantees nothing: follow the instructions above.", "Mapa teórico de la Arcep, que no garantiza nada: siga la conducta indicada arriba.", "Mappa teorica dell'Arcep, che non garantisce nulla: seguite le indicazioni qui sopra.", "Theoretische Arcep-Karte, die nichts garantiert: befolgen Sie die obigen Hinweise.")
 }
 
 // phrasePush : « Réseau <opérateur> au dernier point : <niveau pour
