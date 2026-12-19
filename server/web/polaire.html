@@ -20,5 +20,15 @@
   <button class="secondaire" type="submit">{{t "Afficher"}}</button>
 </form>
 <div class="polaire">{{.SVG}}</div>
+{{template "valeurs-optimales" .Valeurs}}
 <p class="aide">{{t "Polaire faite avec le vent prévu par Météo-France, sauf vent saisi avec « Vent », et avec la vitesse sur le fond : le courant compte ; les moments au moteur sont écartés. %d points." .Points}}</p>
 {{end}}
+
+{{define "valeurs-optimales"}}{{with .}}
+<div class="valeurs-optimales"><h3>{{.T.Titre}}</h3><p class="aide">{{.Aide}}</p>
+{{range .Forces}}<details><summary>{{.Titre}}</summary>
+<table class="allures"><thead><tr><th>{{$.T.Angle}}</th><th>{{$.T.Tribord}}</th><th>{{$.T.Babord}}</th></tr></thead><tbody>
+{{range .Lignes}}<tr><td>{{.Angle}}</td><td>{{.Tribord}}</td><td>{{.Babord}}</td></tr>{{end}}
+<tr><th>{{$.T.Remontee}}</th><td>{{index .Remontee 0}}</td><td>{{index .Remontee 1}}</td></tr>
+<tr><th>{{$.T.Descente}}</th><td>{{index .Descen 0}}</td><td>{{index .Descen 1}}</td></tr>
+</tbody></table></details>{{end}}</div>{{end}}{{end}}

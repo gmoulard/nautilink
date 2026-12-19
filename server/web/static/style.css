@@ -638,3 +638,7 @@ form.drapeaux button.choisi { border-color: var(--action); }
 /* Tableau des allures du texte « Info » (RG-NAV-71, D-453) */
 .aide table.allures { border-collapse: collapse; margin-top: .5rem; }
 .aide table.allures th, .aide table.allures td { text-align: left; padding: .15rem .5rem; border-bottom: 1px solid #d6e6f2; }
+.valeurs-optimales details { margin: 4px 0; }
+.valeurs-optimales summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+.valeurs-optimales table { width: 100%; }
+.performance-polaire { font-size: 1.1rem; margin: 8px 0; text-align: center; }
