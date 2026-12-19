@@ -52,6 +52,8 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-19 | 0.2.183 | 0.2.61 | 0.6.67 | 0.0.45 | Mémoire et connexions du serveur HTTP bornées : `GOMEMLIMIT`, délais, 1 000 connexions au plus ([D-458](07-decisions.md#d-458)) |
+| 2026-12-19 | 0.2.182 | 0.2.61 | 0.6.67 | 0.0.45 | PDF des navigations bornés : 2 à la fois, au-delà `503` avec `Retry-After`, PDF d'une navigation terminée gardé ([D-457](07-decisions.md#d-457)) |
 | 2026-12-19 | 0.2.181 | 0.2.61 | 0.6.67 | 0.0.45 | Base à 10 connexions, 503 avec Retry-After après 5 s d'attente d'une connexion, tâches de fond différables sautées quand la file est chargée ([D-456](07-decisions.md#d-456)) |
 | 2026-12-19 | 0.2.180 | 0.2.61 | 0.6.67 | 0.0.45 | Priorités des requêtes à l'entrée : SOS, alertes et positions d'abord, PDF et exports refusés les premiers ([D-455](07-decisions.md#d-455)) |
 | 2026-12-19 | 0.2.179 | 0.2.61 | 0.6.67 | 0.0.45 | File d'attente à l'entrée du serveur : 32 requêtes en même temps, 500 places, 20 s, puis 503 avec Retry-After ([D-454](07-decisions.md#d-454)) |
