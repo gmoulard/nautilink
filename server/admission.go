@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -22,8 +23,8 @@ type reglageAdmission struct {
 
 func reglageParDefaut() reglageAdmission {
 	return reglageAdmission{
-		limites:    []int{32},
-		files:      []int{500},
+		limites:    []int{32, 28, 24, 12},
+		files:      []int{500, 300, 150, 30},
 		attenteMax: 20 * time.Second,
 		retryApres: 30,
 	}
@@ -150,11 +151,38 @@ func (ad *admission) intergiciel(h http.Handler) http.Handler {
 	})
 }
 
-// classeRequete : toutes les requêtes dans une seule classe, sauf le point
-// de santé (-1 : jamais retenu, le healthcheck de Docker en dépend).
+// Classes (TODO-4.85, D-455), de la plus urgente à la moins urgente. Une
+// classe ne dépasse jamais sa limite de requêtes en cours : les dernières
+// classes laissent donc des places aux premières, et la file de chacune est
+// plus petite, si bien que les dernières sont refusées d'abord.
+const (
+	classeSecurite     = 0 // SOS, alertes, positions et événements d'une navigation
+	classeNavigation   = 1 // démarrage, fin et modification d'une navigation
+	classeConsultation = 2 // pages, listes, journal de bord
+	classeLourd        = 3 // PDF, exports, création d'un compte par défaut
+)
+
 func (a *app) classeRequete(r *http.Request) int {
-	if r.URL.Path == a.cfg.Chemin+"/api/sante" {
-		return -1
+	return classerChemin(r.Method, strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))
+}
+
+func classerChemin(methode, chemin string) int {
+	lecture := methode == http.MethodGet || methode == http.MethodHead
+	switch {
+	case chemin == "/api/sante":
+		return -1 // jamais retenu : le healthcheck de Docker en dépend
+	case strings.Contains(chemin, "/alertes-sos"), strings.HasSuffix(chemin, "/sos"):
+		return classeSecurite
+	case !lecture && strings.Contains(chemin, "/evenements"):
+		return classeSecurite
+	case strings.HasSuffix(chemin, "/pdf"), strings.Contains(chemin, "/export"),
+		strings.HasSuffix(chemin, ".gpx"), strings.HasSuffix(chemin, ".geojson"),
+		strings.Contains(chemin, "/log."), strings.Contains(chemin, "/log/"):
+		return classeLourd
+	case !lecture && strings.HasSuffix(chemin, "/par-defaut"):
+		return classeLourd
+	case !lecture && strings.Contains(chemin, "/navigations"):
+		return classeNavigation
 	}
-	return 0
+	return classeConsultation
 }

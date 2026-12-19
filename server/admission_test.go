@@ -86,3 +86,68 @@ func TestAdmissionSanteJamaisRetenue(t *testing.T) {
 	}
 	close(lache)
 }
+
+func TestClasserChemin(t *testing.T) {
+	cas := []struct {
+		m, p string
+		c    int
+	}{
+		{"GET", "/api/sante", -1},
+		{"PUT", "/api/v1/alertes-sos/x", classeSecurite},
+		{"PUT", "/api/v1/alertes-sos/x/position", classeSecurite},
+		{"POST", "/sos", classeSecurite},
+		{"PUT", "/api/v1/navigations/n/evenements/e", classeSecurite},
+		{"GET", "/api/v1/navigations/n/evenements", classeConsultation},
+		{"POST", "/api/v1/navigations", classeNavigation},
+		{"PATCH", "/api/v1/navigations/n", classeNavigation},
+		{"GET", "/navigations/n/pdf", classeLourd},
+		{"GET", "/api/v1/navigations/n/export.csv", classeLourd},
+		{"GET", "/api/v1/navigations/n/trace.gpx", classeLourd},
+		{"GET", "/api/v1/bateaux/b/log.pdf", classeLourd},
+		{"POST", "/api/v1/comptes/par-defaut", classeLourd},
+		{"POST", "/par-defaut", classeLourd},
+		{"GET", "/api/v1/compte/par-defaut", classeConsultation},
+		{"GET", "/navigations", classeConsultation},
+	}
+	for _, c := range cas {
+		if g := classerChemin(c.m, c.p); g != c.c {
+			t.Errorf("%s %s : classe %d, attendu %d", c.m, c.p, g, c.c)
+		}
+	}
+}
+
+func TestAdmissionPrioriteEtReserve(t *testing.T) {
+	r := reglageAdmission{limites: []int{3, 2, 1, 1}, files: []int{5, 5, 5, 0}, attenteMax: 2 * time.Second, retryApres: 7}
+	ad := nouvelleAdmission(r, nil)
+	nonAnnule := make(chan struct{})
+	// Une requête de la dernière classe occupe sa limite : la suivante de
+	// cette classe est refusée (file de 0) alors que la classe 0 passe.
+	if !ad.admettre(3, nonAnnule) {
+		t.Fatal("première lourde refusée")
+	}
+	if ad.admettre(3, nonAnnule) {
+		t.Fatal("seconde lourde admise")
+	}
+	if !ad.admettre(0, nonAnnule) || !ad.admettre(0, nonAnnule) {
+		t.Fatal("la sécurité doit passer")
+	}
+	// Plein (3 en cours) : une consultation et une sécurité attendent ;
+	// à la libération, la sécurité passe d'abord.
+	ordre := make(chan string, 2)
+	go func() {
+		if ad.admettre(2, nonAnnule) {
+			ordre <- "consultation"
+		}
+	}()
+	time.Sleep(50 * time.Millisecond)
+	go func() {
+		if ad.admettre(0, nonAnnule) {
+			ordre <- "securite"
+		}
+	}()
+	time.Sleep(50 * time.Millisecond)
+	ad.liberer()
+	if g := <-ordre; g != "securite" {
+		t.Fatalf("premier admis : %s", g)
+	}
+}
