@@ -358,6 +358,16 @@ func calculs(h time.Time, pas time.Duration, nombre int) []time.Time {
 // morceaux pris dans le cache, Météo-France n'est appelé que pour une
 // donnée absente (D-374).
 func (m *meteoFrance) valeurWCS(ctx context.Context, mod modeleWCS, couverture string, hauteur bool, lat, lon float64, h, maintenant time.Time) (float64, error) {
+	hm := 0
+	if hauteur {
+		hm = 10
+	}
+	return m.valeurWCSA(ctx, mod, couverture, hm, lat, lon, h, maintenant)
+}
+
+// valeurWCSA : comme valeurWCS, à la hauteur donnée en mètres (0 : sans
+// hauteur).
+func (m *meteoFrance) valeurWCSA(ctx context.Context, mod modeleWCS, couverture string, hauteur int, lat, lon float64, h, maintenant time.Time) (float64, error) {
 	latMin, latMax, lonMin, lonMax := mod.morceauWCS(lat, lon)
 	sousLat, sousLon := fmt.Sprintf("lat(%.3f,%.3f)", latMin, latMax), fmt.Sprintf("long(%.3f,%.3f)", lonMin, lonMax)
 	for _, run := range calculs(h, mod.calcul, 5) {
@@ -365,8 +375,8 @@ func (m *meteoFrance) valeurWCS(ctx context.Context, mod modeleWCS, couverture s
 			"coverageid": {couverture + "___" + run.UTC().Format("2006-01-02T15.04.05Z")},
 			"format":     {"application/wmo-grib"},
 			"subset":     {"time(" + h.UTC().Format(time.RFC3339) + ")", sousLat, sousLon}}
-		if hauteur {
-			q["subset"] = append(q["subset"], "height(10)")
+		if hauteur > 0 {
+			q["subset"] = append(q["subset"], fmt.Sprintf("height(%d)", hauteur))
 		}
 		cle := cleMeteo{modele: mod.nom, donnee: couverture, calcul: run, heure: h, morceau: sousLat + " " + sousLon}
 		b, err := m.obtenirEnCache(ctx, cle, mod.adresse+"?"+q.Encode(), 1<<20, maintenant, nil)

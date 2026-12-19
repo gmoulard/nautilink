@@ -908,6 +908,10 @@ var migrations = []string{
 	);
 	CREATE INDEX navigation_participants_utilisateur ON navigation_participants (utilisateur_id);
 	ALTER TABLE evenements ADD COLUMN auteur_id uuid REFERENCES utilisateurs ON DELETE CASCADE;`,
+	// 74 — API commune (lot 23) : température à 2 m et pluie de l'heure à
+	// chaque position d'une sortie de Roadlink, relevées comme le vent.
+	`ALTER TABLE evenements ADD COLUMN meteo_terre jsonb;
+	ALTER TABLE evenements ADD COLUMN meteo_terre_cherche_le timestamptz;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

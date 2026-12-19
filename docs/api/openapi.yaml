@@ -2803,6 +2803,7 @@ components:
             meteoDepart: {$ref: '#/components/schemas/Meteo'}
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
             dernierVent: {$ref: '#/components/schemas/Vent', description: 'Dans `GET /v1/navigations/{navigationId}` : vent de la dernière position qui en a un, affiché pendant la navigation (RG-NAV-56) ; absent sans vent. Ajouté par l''API 0.2.40.'}
+            derniereMeteoTerre: {$ref: '#/components/schemas/MeteoTerre', description: 'Dans `GET /v1/navigations/{navigationId}`, sortie de Fil de Route : météo de terre de la dernière position qui en a une ; absente sans relevé. Lot 23.'}
             clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, pour une navigation clôturée avant l''API 0.2.38 (RG-ECO-12).'}
             fiche: {$ref: '#/components/schemas/Bateau'}
             telephonesRejoints:
@@ -2863,7 +2864,20 @@ components:
             moteur: {type: boolean}
             voilure: {type: array, items: {type: string}}
             vent: {$ref: '#/components/schemas/VentSaisi'}
+        meteoTerre: {$ref: '#/components/schemas/MeteoTerre', readOnly: true, description: 'Sortie de Fil de Route seulement : météo de terre relevée par le serveur pour une position (automatique, manuelle) ou le début, comme le vent ; absente tant qu''elle n''est pas relevée. Lot 23.'}
         vent: {$ref: '#/components/schemas/Vent', readOnly: true, description: 'Position automatique : vent de Météo-France relevé par le serveur (RG-NAV-55) ; absent tant qu''il n''est pas relevé, ou si Météo-France ne l''a pas donné. Ajouté par l''API 0.2.40. Élément `meteo` : vent relevé toutes les 5 minutes (RG-NAV-57), depuis l''API 0.2.42.'}
+
+    MeteoTerre:
+      type: object
+      description: 'Lot 23 (API commune) : météo de terre au point et à l''heure d''une position d''une sortie de Fil de Route (Roadlink), du même modèle que le vent (AROME, sinon ARPEGE). Jamais pour NautiLink.'
+      required: [heurePrevision, source, modele, releveLe]
+      properties:
+        temperatureCelsius: {type: number, description: 'Température à 2 m, en °C, à une décimale ; absente si le modèle ne la donne pas.'}
+        pluieMmHeure: {type: number, description: 'Pluie de l''heure ronde de la position, en mm ; absente si inconnue.'}
+        heurePrevision: {type: string, format: date-time}
+        source: {type: string, description: '« Météo-France ».'}
+        modele: {type: string}
+        releveLe: {type: string, format: date-time}
 
     AlerteSos:
       type: object

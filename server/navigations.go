@@ -116,6 +116,10 @@ type evenementJSON struct {
 	// Vent : vent de Météo-France relevé par le serveur pour une position
 	// automatique (RG-NAV-55) ; jamais lu dans un envoi du téléphone.
 	Vent *ventJSON `json:"vent,omitempty"`
+	// MeteoTerre : température à 2 m et pluie de l'heure relevées par le
+	// serveur pour une position d'une sortie de Roadlink (lot 23) ; jamais
+	// lue dans un envoi du téléphone.
+	MeteoTerre *meteoTerreJSON `json:"meteoTerre,omitempty"`
 	// AuteurID, Auteur : participant qui a écrit la ligne dans une aventure à
 	// plusieurs (RG-GRP-02) ; absents pour le navigateur ; écrits par le serveur.
 	AuteurID *string `json:"auteurId,omitempty"`
@@ -395,7 +399,8 @@ type navigationJSON struct {
 	PersonnesABord            int              `json:"personnesABord,omitempty"`
 	MeteoDepart               json.RawMessage  `json:"meteoDepart,omitempty"`
 	MeteoArrivee              json.RawMessage  `json:"meteoArrivee,omitempty"`
-	DernierVent               json.RawMessage  `json:"dernierVent,omitempty"` // RG-NAV-55, RG-NAV-56 : vent de la dernière position
+	DerniereMeteoTerre        json.RawMessage  `json:"derniereMeteoTerre,omitempty"` // lot 23 : dernière météo de terre d'une sortie
+	DernierVent               json.RawMessage  `json:"dernierVent,omitempty"`        // RG-NAV-55, RG-NAV-56 : vent de la dernière position
 	ClotureAutomatiqueLe      *time.Time       `json:"clotureAutomatiqueLe,omitempty"`
 	Fiche                     *bateauJSON      `json:"fiche,omitempty"`
 	AppareilID                string           `json:"appareilId,omitempty"`         // téléphone qui l'a démarrée (RG-NAV-39), pour son navigateur
@@ -523,6 +528,9 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	r.PersonnesABord = n.personnes
 	r.MeteoDepart, r.MeteoArrivee = n.meteoDepart, n.meteoArrivee // RG-NAV-28, RG-NAV-38 : Météo-France
 	if r.DernierVent, err = a.dernierVent(ctx, n.id); err != nil {
+		return r, err
+	}
+	if r.DerniereMeteoTerre, err = a.derniereMeteoTerre(ctx, n.id); err != nil {
 		return r, err
 	}
 	r.ClotureAutomatiqueLe = n.cloture
@@ -978,7 +986,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 const colonnesEvenement = `id, type, heure_acquisition, numero_ordre, latitude, longitude, precision_metres, heure_position,
 	gps_disponible, lieu, texte, fichier_type, fichier_taille, fichier_duree,
 	EXISTS (SELECT 1 FROM fichiers f WHERE f.evenement_id = e.id), fichier_efface_le IS NOT NULL, coalesce(origine, ''), recu_le, alerte_sos_id::text, position_choisie,
-	vitesse_noeuds, route_degres, etat, vent, altitude_metres, auteur_id::text, (SELECT u.nom FROM utilisateurs u WHERE u.id = e.auteur_id)`
+	vitesse_noeuds, route_degres, etat, vent, altitude_metres, auteur_id::text, (SELECT u.nom FROM utilisateurs u WHERE u.id = e.auteur_id), meteo_terre`
 
 func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var e evenementJSON
@@ -987,9 +995,15 @@ func lireEvenement(l pgx.Row, n navLigne) (evenementJSON, error) {
 	var ft *string
 	var taille, duree *int
 	var recu, efface, choisie bool
-	var vent []byte
+	var vent, terre []byte
 	err := l.Scan(&e.ID, &e.Type, &e.HeureAcquisition, &e.NumeroOrdre, &lat, &lon, &prec, &hp, &e.GpsDisponible, &e.Lieu,
-		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent, &altitude, &e.AuteurID, &e.Auteur)
+		&e.Texte, &ft, &taille, &duree, &recu, &efface, &e.Origine, &e.RecuLe, &e.AlerteSosID, &choisie, &vitesse, &route, &e.Etat, &vent, &altitude, &e.AuteurID, &e.Auteur, &terre)
+	if terre != nil {
+		var v meteoTerreJSON
+		if json.Unmarshal(terre, &v) == nil {
+			e.MeteoTerre = &v
+		}
+	}
 	if vent != nil {
 		var v ventJSON
 		if json.Unmarshal(vent, &v) == nil {
