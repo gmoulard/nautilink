@@ -1,6 +1,6 @@
 #!/bin/sh
 # Déploiement de test reproductible (TODO-3.4) : construit et lance
-# compose.test.yaml, vérifie le point de santé (base « ok »), envoie un e-mail
+# compose.test.yaml, vérifie le point de santé (état « ok »), envoie un e-mail
 # d'essai et vérifie qu'il est capturé par Mailpit, puis arrête tout.
 # Garder l'environnement lancé : GARDER=1 ./essai-test.sh
 # Fichiers compose : COMPOSE_FILE (par défaut compose.test.yaml), par exemple pour
@@ -15,7 +15,7 @@ trap arreter EXIT
 $dc up -d --build --wait --wait-timeout 180
 
 i=0
-until sante=$(curl -fsS http://127.0.0.1:8080/nautilink/api/sante 2>/dev/null) && echo "$sante" | grep -q '"base":"ok"'; do
+until sante=$(curl -fsS http://127.0.0.1:8080/nautilink/api/sante 2>/dev/null) && echo "$sante" | grep -q '"etat":"ok"'; do
   i=$((i + 1))
   [ "$i" -lt 30 ] || { echo "échec : point de santé : ${sante:-sans réponse}"; $dc logs nautilink; exit 1; }
   sleep 1

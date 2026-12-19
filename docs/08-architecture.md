@@ -157,7 +157,7 @@ Pas de relais d'hébergeur. Sur la machine Oracle ([D-362](07-decisions.md#d-362
 | Données | D'essai seulement | D'essai seulement, jamais copiées de la production | Réelles |
 | Secrets | Aucun dans le dépôt | Mots de passe d'essai de `compose.test.yaml`, sans valeur | Posés dans le `.env` du service sur le Pi jamais dans le dépôt, sauf le mot de passe par défaut de la base, joignable par le seul serveur (D-130) |
 
-**Déploiement de test reproductible** : `server/essai-test.sh` construit et lance l'environnement de test, vérifie le point de santé (base `ok`), envoie un e-mail d'essai et vérifie qu'il arrive dans Mailpit, puis arrête tout. Essayé le 2026-11-25 sous Docker, plusieurs fois de suite, avec succès (image faite d'un binaire construit hors de Docker, le réseau du poste d'essai empêchant `go mod download` dans la construction) ; la construction complète par le `Dockerfile` sera vérifiée par la tâche `essai` du workflow « webSite ».
+**Déploiement de test reproductible** : `server/essai-test.sh` construit et lance l'environnement de test, vérifie le point de santé (état `ok`), envoie un e-mail d'essai et vérifie qu'il arrive dans Mailpit, puis arrête tout. Essayé le 2026-11-25 sous Docker, plusieurs fois de suite, avec succès (image faite d'un binaire construit hors de Docker, le réseau du poste d'essai empêchant `go mod download` dans la construction) ; la construction complète par le `Dockerfile` sera vérifiée par la tâche `essai` du workflow « webSite ».
 
 ## 7. Application web : carte, mise à jour en direct, PDF
 
