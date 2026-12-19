@@ -109,10 +109,14 @@ func TestPolaireWeb(t *testing.T) {
 		t.Fatalf("fin : %d", code)
 	}
 	corps = web.envoyer("GET", page+"?unite=pourcentage", nil).Body.String()
-	for _, m := range []string{`id="polaire"`, `<svg class="polaire"`, `<option value="pourcentage" selected>`, page + `/polaire.pol`} {
-		if !strings.Contains(corps, m) {
-			t.Errorf("navigation terminée sans %q", m)
+	// Sans assez de points, pas de section polaire sur la page (D-452).
+	for _, m := range []string{`id="polaire"`, `<svg class="polaire"`, `<option value="pourcentage" selected>`} {
+		if strings.Contains(corps, m) {
+			t.Errorf("navigation terminée sans point, mais avec %q (D-452)", m)
 		}
+	}
+	if !strings.Contains(corps, page+`/polaire.pol`) {
+		t.Errorf("navigation terminée sans %q", page+`/polaire.pol`)
 	}
 	tableau := web.envoyer("GET", "/nautilink/", nil).Body.String()
 	if !strings.Contains(tableau, `src="/nautilink/log/`+bateau+`/polaire"`) {
