@@ -39,6 +39,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String serveurCharge(int duree) {
+    return 'Server stark ausgelastet, neuer Versuch in $duree s';
+  }
+
+  @override
   String get footerSiteLink => 'Website von NautiLink';
 
   @override

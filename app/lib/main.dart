@@ -8,6 +8,7 @@ import 'data.dart';
 import 'depot/depot.dart';
 import 'depot/depot_demo.dart';
 import 'l10n/app_localizations.dart';
+import 'reel/attente_charge.dart';
 import 'reel/depot_reel.dart';
 import 'screens/compte_par_defaut.dart';
 import 'screens/connexion.dart';
@@ -170,7 +171,12 @@ class _NautiLinkAppState extends State<NautiLinkApp>
           theme: nlTheme(Brightness.light, reel: !depot.demonstration),
           darkTheme: nlTheme(Brightness.dark, reel: !depot.demonstration),
           // Pied de page de tous les écrans : licence, dépôt, version (D-128).
-          builder: (context, child) => AppFrame(child: child!),
+          builder: (context, child) => Stack(
+            children: [
+              AppFrame(child: child!),
+              const _BandeauChargeServeur(),
+            ],
+          ),
           home: const _Root(),
         ),
       ),
@@ -323,4 +329,36 @@ class PhoneFrame extends StatelessWidget {
       },
     );
   }
+}
+
+/// « Serveur très chargé, nouvel essai dans <durée> » (D-460, RG-NAV-73) :
+/// affiché pendant l'attente avant un nouvel essai, à la place d'une erreur.
+class _BandeauChargeServeur extends StatelessWidget {
+  const _BandeauChargeServeur();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int?>(
+    valueListenable: attenteServeurCharge,
+    builder: (context, secondes, _) {
+      if (secondes == null) return const SizedBox.shrink();
+      return Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        child: SafeArea(
+          child: Material(
+            color: Colors.orange.shade800,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                AppLocalizations.of(context).serveurCharge(secondes),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }

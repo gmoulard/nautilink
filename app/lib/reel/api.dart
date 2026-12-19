@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'attente_charge.dart';
+
 import 'stockage_session.dart';
 
 /// Réponse du serveur : code HTTP et corps JSON décodé (vide sans corps).
@@ -83,7 +85,10 @@ class ClientApi {
     required this.session,
     http.Client? client,
     this.delai = const Duration(seconds: 30),
-  }) : base = base.endsWith('/') ? base.substring(0, base.length - 1) : base,
+    this.essaisCharge = kEssaisCharge,
+    Future<void> Function(Duration)? attendre,
+  }) : _attendre = attendre ?? ((d) => Future<void>.delayed(d)),
+       base = base.endsWith('/') ? base.substring(0, base.length - 1) : base,
        _client = client ?? http.Client();
 
   /// Point d'entrée, sans `/v1` (`https://app.nautilink.org/nautilink/api`).
@@ -91,6 +96,10 @@ class ClientApi {
   final StockageSession session;
   final http.Client _client;
   final Duration delai;
+
+  /// Nouveaux essais après un `503` ou `429` (D-460).
+  final int essaisCharge;
+  final Future<void> Function(Duration) _attendre;
 
   /// Appelé quand la session est perdue (renouvellement refusé : session
   /// expirée, mot de passe changé, RG-CPT-08, RG-CPT-10).
@@ -178,7 +187,39 @@ class ClientApi {
     return c is Map<String, Object?> ? c : <String, Object?>{};
   }
 
+  /// Envoi qui attend et réessaie quand le serveur est chargé (D-460,
+  /// RG-NAV-73) : `Retry-After` respecté, sinon attente croissante avec de
+  /// la gigue, nombre d'essais borné. Pas pour le SOS (jamais refusé, qui garde
+  /// le SMS du téléphone, RG-SOS-04) ni le renouvellement de session.
   Future<ReponseApi> _envoyer(
+    String methode,
+    String chemin,
+    Object? json,
+    List<int>? octets,
+    String? typeContenu,
+    Map<String, String>? parametres,
+    bool authentifie,
+  ) async {
+    var r = await _envoyerUneFois(
+      methode, chemin, json, octets, typeContenu, parametres, authentifie,
+    );
+    if (chemin.startsWith('/v1/alertes-sos')) return r;
+    try {
+      for (var essai = 0; essai < essaisCharge && estSurcharge(r.statut); essai++) {
+        final d = delaiCharge(essai, lireRetryAfter(r.entetes));
+        attenteServeurCharge.value = (d.inMilliseconds / 1000).ceil();
+        await _attendre(d);
+        r = await _envoyerUneFois(
+          methode, chemin, json, octets, typeContenu, parametres, authentifie,
+        );
+      }
+    } finally {
+      attenteServeurCharge.value = null;
+    }
+    return r;
+  }
+
+  Future<ReponseApi> _envoyerUneFois(
     String methode,
     String chemin,
     Object? json,

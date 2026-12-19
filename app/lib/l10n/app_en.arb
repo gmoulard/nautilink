@@ -12,6 +12,8 @@
   "buildLocal": "local build",
   "buildCommit": "Commit {commit}",
   "@buildCommit": {"placeholders": {"commit": {"type": "String"}}},
+  "serveurCharge": "Server very busy, trying again in {duree} s",
+  "@serveurCharge": {"placeholders": {"duree": {"type": "int"}}},
   "footerSiteLink": "NautiLink website",
   "sosButton": "SOS - Mayday",
   "panButton": "PAN - Incident",

@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Commit {commit}'**
   String buildCommit(String commit);
 
+  /// Serveur chargé : attente avant un nouvel essai (D-460).
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur très chargé, nouvel essai dans {duree} s'**
+  String serveurCharge(int duree);
+
   /// No description provided for @footerSiteLink.
   ///
   /// In fr, this message translates to:
