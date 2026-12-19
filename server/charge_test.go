@@ -8,8 +8,8 @@ import (
 )
 
 func TestChargeFileEtRefus(t *testing.T) {
-	s, f, a := chargeSimultanees, chargeFile, chargeAttente
-	defer func() { chargeSimultanees, chargeFile, chargeAttente = s, f, a }()
+	s, f, a, p, fs := chargeSimultanees, chargeFile, chargeAttente, chargePlaces, chargeFiles
+	defer func() { chargeSimultanees, chargeFile, chargeAttente, chargePlaces, chargeFiles = s, f, a, p, fs }()
 	chargeSimultanees, chargeFile, chargeAttente = 1, 1, 200*time.Millisecond
 	l := nouveauPortillon("")
 	bloc := make(chan struct{})
@@ -44,5 +44,42 @@ func TestChargeFileEtRefus(t *testing.T) {
 	l.limite(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})).ServeHTTP(w, httptest.NewRequest("GET", "/nautilink/api/sante", nil))
 	if w.Code != 200 {
 		t.Fatal(w.Code)
+	}
+}
+
+func TestChargeClasses(t *testing.T) {
+	for chemin, k := range map[string]int{
+		"/api/v1/alertes-sos/x": classeSecurite, "/api/v1/navigations/n/evenements/e": classeSecurite,
+		"/api/v1/navigations/n/fin": classeNavigation, "/api/v1/navigations/n/pdf": classeLourde,
+		"/navigations/n": classeConsultation, "/par-defaut": classeLourde,
+	} {
+		m := "GET"
+		if k == classeSecurite && chemin[len(chemin)-1] == 'e' || k == classeNavigation {
+			m = "PUT"
+		}
+		if got := classeDe(m, chemin); got != k {
+			t.Errorf("%s %s : classe %d, attendue %d", m, chemin, got, k)
+		}
+	}
+}
+
+func TestChargeReserveEtOrdre(t *testing.T) {
+	s, a, p := chargeSimultanees, chargeAttente, chargePlaces
+	defer func() { chargeSimultanees, chargeAttente, chargePlaces = s, a, p }()
+	chargeSimultanees, chargeAttente = 2, 300*time.Millisecond
+	chargePlaces = [nbClasses]int{2, 2, 1, 1}
+	l := nouveauPortillon("")
+	if !l.entrer(classeLourde) {
+		t.Fatal("première lourde refusée")
+	}
+	// Une lourde de plus attend (part atteinte) et est refusée à l'échéance ; la sécurité passe.
+	fin := make(chan bool)
+	go func() { fin <- l.entrer(classeLourde) }()
+	time.Sleep(30 * time.Millisecond)
+	if !l.entrer(classeSecurite) {
+		t.Fatal("la sécurité doit garder sa réserve")
+	}
+	if <-fin {
+		t.Fatal("la lourde devait être refusée")
 	}
 }

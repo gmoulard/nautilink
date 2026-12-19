@@ -22,35 +22,80 @@ var (
 	chargeReessai     = 30 // secondes, Retry-After
 )
 
+// Priorités (TODO-4.85, D-456) : quatre classes, servies dans cet ordre,
+// chacune avec sa part des places et sa file ; les dernières sont refusées
+// les premières, la première garde une réserve.
+const (
+	classeSecurite     = iota // SOS, alertes, positions et événements d'une navigation
+	classeNavigation          // démarrage et fin de navigation
+	classeConsultation        // pages de l'Application web, log de nav
+	classeLourde              // PDF, exports, création de compte par défaut
+	nbClasses
+)
+
+var (
+	// places en cours au-delà desquelles la classe attend (la sécurité peut tout prendre).
+	chargePlaces = [nbClasses]int{32, 28, 20, 12}
+	// taille de la file de chaque classe.
+	chargeFiles = [nbClasses]int{500, 300, 150, 50}
+)
+
+// classeDe : classe d'une requête d'après son chemin (sans le préfixe).
+func classeDe(methode, chemin string) int {
+	switch {
+	case strings.Contains(chemin, "/alertes-sos") || strings.HasSuffix(chemin, "/sos"),
+		methode != "GET" && strings.Contains(chemin, "/evenements"):
+		return classeSecurite
+	case strings.HasSuffix(chemin, "/pdf"), strings.Contains(chemin, "/export"), strings.Contains(chemin, "par-defaut"):
+		return classeLourde
+	case methode != "GET" && (strings.HasSuffix(chemin, "/fin") || strings.HasSuffix(chemin, "/demarrer") || strings.Contains(chemin, "/navigations/")):
+		return classeNavigation
+	}
+	return classeConsultation
+}
+
 type portillon struct {
 	mu       sync.Mutex
 	enCours  int
-	attente  int
 	refusees int
 	dernier  time.Time
-	file     []chan struct{}
+	files    [nbClasses][]chan struct{}
 	chemin   string
 }
 
 func nouveauPortillon(chemin string) *portillon { return &portillon{chemin: chemin} }
 
-// entrer rend vrai quand la requête peut être traitée (appeler sortir
-// ensuite), faux si elle est refusée.
-func (l *portillon) entrer() bool {
+func (l *portillon) attendent() int {
+	n := 0
+	for _, f := range l.files {
+		n += len(f)
+	}
+	return n
+}
+
+func (l *portillon) places(k int) int {
+	if chargePlaces[k] > chargeSimultanees {
+		return chargeSimultanees
+	}
+	return chargePlaces[k]
+}
+
+// entrer rend vrai quand la requête de la classe k peut être traitée
+// (appeler sortir ensuite), faux si elle est refusée.
+func (l *portillon) entrer(k int) bool {
 	l.mu.Lock()
-	if l.enCours < chargeSimultanees {
+	if l.enCours < l.places(k) {
 		l.enCours++
 		l.mu.Unlock()
 		return true
 	}
-	if l.attente >= chargeFile {
+	if len(l.files[k]) >= chargeFiles[k] || l.attendent() >= chargeFile {
 		l.refuser()
 		l.mu.Unlock()
 		return false
 	}
 	c := make(chan struct{}, 1)
-	l.file = append(l.file, c)
-	l.attente++
+	l.files[k] = append(l.files[k], c)
 	l.noter()
 	l.mu.Unlock()
 	t := time.NewTimer(chargeAttente)
@@ -62,10 +107,9 @@ func (l *portillon) entrer() bool {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	for i, x := range l.file {
+	for i, x := range l.files[k] {
 		if x == c {
-			l.file = append(l.file[:i], l.file[i+1:]...)
-			l.attente--
+			l.files[k] = append(l.files[k][:i], l.files[k][i+1:]...)
 			l.refuser()
 			return false
 		}
@@ -77,14 +121,17 @@ func (l *portillon) entrer() bool {
 func (l *portillon) sortir() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if len(l.file) > 0 {
-		c := l.file[0]
-		l.file = l.file[1:]
-		l.attente--
-		c <- struct{}{} // la place passe à la première en attente
-		return
-	}
 	l.enCours--
+	// La place va à la première file non vide, dans l'ordre des classes,
+	// dont la part n'est pas atteinte.
+	for k := range l.files {
+		for len(l.files[k]) > 0 && l.enCours < l.places(k) {
+			c := l.files[k][0]
+			l.files[k] = l.files[k][1:]
+			l.enCours++
+			c <- struct{}{}
+		}
+	}
 }
 
 // refuser, noter : verrou pris. Une ligne de journal au plus toutes les 5 s.
@@ -94,7 +141,7 @@ func (l *portillon) noter() {
 		return
 	}
 	l.dernier = time.Now()
-	log.Printf("charge : %d requêtes en cours, %d en attente, %d refusées (503) depuis la dernière ligne", l.enCours, l.attente, l.refusees)
+	log.Printf("charge : %d requêtes en cours, %d en attente (par classe %d/%d/%d/%d), %d refusées (503) depuis la dernière ligne", l.enCours, l.attendent(), len(l.files[0]), len(l.files[1]), len(l.files[2]), len(l.files[3]), l.refusees)
 	l.refusees = 0
 }
 
@@ -105,7 +152,7 @@ func (l *portillon) limite(h http.Handler) http.Handler {
 			h.ServeHTTP(w, r)
 			return
 		}
-		if !l.entrer() {
+		if !l.entrer(classeDe(r.Method, strings.TrimPrefix(r.URL.Path, l.chemin))) {
 			w.Header().Set("Retry-After", strconv.Itoa(chargeReessai))
 			w.Header().Set("Cache-Control", "no-store")
 			http.Error(w, "Serveur très chargé, réessayez dans quelques secondes.", http.StatusServiceUnavailable)
