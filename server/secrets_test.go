@@ -59,7 +59,7 @@ func TestSecretsEnBase(t *testing.T) {
 	if _, err := e.a.b.pool.Exec(ctx, "UPDATE navigations SET jeton_public = 'clair-0123456789-0123456789-0123456789' WHERE id = $1", id); err != nil {
 		t.Fatal(err)
 	}
-	if err := chiffrerExistants(ctx, e.a.b.pool); err != nil {
+	if err := chiffrerExistants(ctx, e.a.b.pool.Pool); err != nil {
 		t.Fatal(err)
 	}
 	if e.compter("SELECT count(*) FROM reglages WHERE cle = $1 AND valeur LIKE 'c1:%'", cleSMTP) != 1 ||

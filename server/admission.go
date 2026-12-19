@@ -186,3 +186,19 @@ func classerChemin(methode, chemin string) int {
 	}
 	return classeConsultation
 }
+
+// fileChargee : la file d'entrée travaille à plus des trois quarts de sa
+// capacité ou des requêtes y attendent (D-456).
+func (a *app) fileChargee() bool {
+	if a.adm == nil {
+		return false
+	}
+	a.adm.mu.Lock()
+	defer a.adm.mu.Unlock()
+	for _, f := range a.adm.attente {
+		if len(f) > 0 {
+			return true
+		}
+	}
+	return a.adm.enCours*4 >= a.adm.r.limites[0]*3
+}

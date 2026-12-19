@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -14,7 +15,7 @@ import (
 // Les migrations (migrations.go) sont appliquées au démarrage, puis
 // réessayées toutes les 5 secondes tant que la base n'est pas joignable.
 type base struct {
-	pool *pgxpool.Pool
+	pool *bassin
 	err  error
 	pret atomic.Bool
 }
@@ -23,12 +24,20 @@ func ouvrirBase(ctx context.Context, url string) *base {
 	if url == "" {
 		return &base{}
 	}
-	pool, err := pgxpool.New(ctx, url)
+	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		log.Printf("base : réglage refusé : %v", err)
 		return &base{err: err}
 	}
-	b := &base{pool: pool}
+	if !strings.Contains(url, "pool_max_conns") {
+		cfg.MaxConns = connexionsParDefaut // D-456
+	}
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		log.Printf("base : réglage refusé : %v", err)
+		return &base{err: err}
+	}
+	b := &base{pool: nouveauBassin(pool)}
 	go b.migrerEnBoucle(ctx)
 	return b
 }
@@ -36,9 +45,9 @@ func ouvrirBase(ctx context.Context, url string) *base {
 func (b *base) migrerEnBoucle(ctx context.Context) {
 	for {
 		essai, annuler := context.WithTimeout(ctx, time.Minute)
-		err := migrer(essai, b.pool)
+		err := migrer(essai, b.pool.Pool)
 		if err == nil {
-			err = chiffrerExistants(essai, b.pool) // D-437
+			err = chiffrerExistants(essai, b.pool.Pool) // D-437
 		}
 		annuler()
 		if err == nil {

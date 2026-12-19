@@ -17,6 +17,7 @@ import (
 // app : état partagé par l'API (/api/v1/…) et l'Application web.
 type app struct {
 	cfg           config
+	adm           *admission // file d'entrée (routeur), nil sans routeur
 	b             *base
 	envoyer       func(a string, copie []string, sujet, texte, html, desab string) error
 	mailSynchrone bool // tests : e-mails envoyés avant la réponse
