@@ -84,6 +84,10 @@ class _InstrumentRoseState extends State<InstrumentRose> {
   /// qu'aucun cap n'a été connu).
   double _orientation = 0;
 
+  /// Un cap a déjà été connu : l'allure se calcule avec la dernière
+  /// orientation quand le bateau s'arrête.
+  bool _capConnu = false;
+
   void _changerNuit() => setState(() {});
 
   @override
@@ -121,7 +125,10 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     final nuit = modeNuit.value;
     final valeur = _filtre.valeurA(DateTime.now());
     final cap = valeur.routeDegres;
-    if (cap != null) _orientation = cap;
+    if (cap != null) {
+      _orientation = cap;
+      _capConnu = true;
+    }
     final vent = (widget.ventRecu?.call()?['directionDegres'] as num?)
         ?.toDouble();
     final francais = !l.localeName.startsWith('en');
@@ -134,9 +141,9 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     final texteCap = cap == null
         ? '—'
         : (cap.round() % 360).toString().padLeft(3, '0');
-    final allure = vent == null || cap == null
+    final allure = vent == null || !_capConnu
         ? null
-        : nomAllure(l, angleDuVent(vent, cap));
+        : nomAllure(l, angleDuVent(vent, cap ?? _orientation));
     final texte = nuit ? rougeNuit : Theme.of(context).colorScheme.onSurface;
     final unite = widget.unite.nom(l.knotsUnit);
     return Semantics(
@@ -145,7 +152,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
           '${allure == null ? '' : ', $allure'}',
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(2),
           child: AspectRatio(
             aspectRatio: 1,
             child: CustomPaint(
@@ -207,7 +214,8 @@ class PeintreRose extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
-    final k = size.shortestSide / 360;
+    // Marges réduites : la rose occupe presque tout le carré (RG-NAV-74).
+    final k = size.shortestSide / 344;
     Offset point(double degres, double rayon) {
       final a = degres * pi / 180;
       return centre + Offset(sin(a), -cos(a)) * rayon * k;
@@ -307,7 +315,7 @@ class PeintreRose extends CustomPainter {
     const lettres = {'N': 0.0, 'E': 90.0, 'S': 180.0, 'W': 270.0};
     lettres.forEach(
       (lettre, a) =>
-          ecrire(lettre, point(a - orientation, 166), 20, graisse: poids),
+          ecrire(lettre, point(a - orientation, 161), 20, graisse: poids),
     );
     final vent = ventDegres;
     if (vent != null) {
@@ -337,9 +345,9 @@ class PeintreRose extends CustomPainter {
     // Repère rouge fixe et cap en haut, par-dessus les graduations.
     canvas.drawPath(
       Path()
-        ..moveTo(centre.dx, centre.dy - 156 * k)
-        ..lineTo(centre.dx + 10 * k, centre.dy - 174 * k)
-        ..lineTo(centre.dx - 10 * k, centre.dy - 174 * k)
+        ..moveTo(centre.dx, centre.dy - 153 * k)
+        ..lineTo(centre.dx + 10 * k, centre.dy - 170 * k)
+        ..lineTo(centre.dx - 10 * k, centre.dy - 170 * k)
         ..close(),
       Paint()..color = rouge,
     );
@@ -372,9 +380,8 @@ class PeintreRose extends CustomPainter {
         ..strokeWidth = (nuit ? 3 : 3.5) * k,
     );
     canvas.drawCircle(p(0, -62), 5 * k, Paint()..color = nuit ? rougeNuit : NlColors.button);
-    if (allure case final a?) {
-      ecrire(a, p(0, -40), 16, graisse: poids, largeurMax: 96);
-    }
+    // Toujours une allure : « — » sans vent prévu ni cap connu.
+    ecrire(allure ?? '—', p(0, -40), 16, graisse: poids, largeurMax: 96);
     ecrire(vitesse, p(0, 12), 92, graisse: poids, largeurMax: 100);
     ecrire(unite, p(0, 64), 15, largeurMax: 80);
   }
