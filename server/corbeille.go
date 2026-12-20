@@ -51,6 +51,7 @@ func (a *app) mettreALaCorbeille(ctx context.Context, s *session, id string) err
 	}
 	_, err = a.b.pool.Exec(ctx, `UPDATE navigations SET supprimee_le = $2, version = version + 1, modifiee_le = now()
 		WHERE id = $1 AND supprimee_le IS NULL`, id, a.maintenant())
+	a.pdfs.effacer(id)
 	return err
 }
 

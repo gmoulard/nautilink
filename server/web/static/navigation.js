@@ -34,10 +34,12 @@
     return;
   }
   var delai = 30000;
+  var attente = 0; // D-456 : délai imposé par un serveur chargé (503, 429)
 
   function plusTard() {
     if (zone.getAttribute("data-etat") === "en_cours") {
-      window.setTimeout(relire, delai);
+      window.setTimeout(relire, Math.max(delai, attente));
+      attente = 0;
     }
   }
 
@@ -68,6 +70,16 @@
     window.fetch(adresse, { credentials: "same-origin", cache: "no-store" }).then(function (reponse) {
       if (reponse.status === 204) {
         noter(reponse);
+        return null;
+      }
+      if (reponse.status === 503 || reponse.status === 429) {
+        var ra = parseInt(reponse.headers.get("Retry-After"), 10);
+        attente = Math.min(ra > 0 ? ra * 1000 : delai, 300000) * (1 + Math.random() * 0.25);
+        if (annonce) {
+          annonce.textContent = document.documentElement.lang === "en"
+            ? "Server very busy, new try in " + Math.round(attente / 1000) + " s."
+            : "Serveur très chargé, nouvel essai dans " + Math.round(attente / 1000) + " s.";
+        }
         return null;
       }
       if (reponse.status !== 200) {

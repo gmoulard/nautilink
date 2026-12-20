@@ -295,8 +295,8 @@ func (a *app) routesWebPDF(mux *http.ServeMux, c string) {
 	}))
 }
 
-// pdfDe : PDF de la navigation [n], données de la page [nav].
-func (a *app) pdfDe(ctx context.Context, n navLigne, nav donneesNavigation) ([]byte, error) {
+// composerPDF : PDF de la navigation [n], données de la page [nav].
+func (a *app) composerPDF(ctx context.Context, n navLigne, nav donneesNavigation) ([]byte, error) {
 	evts, _, _, err := a.journalDeBord(ctx, n, 0)
 	if err != nil {
 		return nil, err

@@ -99,6 +99,19 @@ class FileAttente implements Envois {
   /// Délai du prochain essai programmé, s'il y en a un.
   Duration? prochainEssai;
 
+  /// Passes de suite où le serveur a répondu `503` ou `429`, et plus long
+  /// `Retry-After` reçu pendant la passe.
+  int _charges = 0;
+  Duration? _retryRecu;
+  bool _chargeCettePasse = false;
+
+  void _noterCharge(int statut, Map<String, String> entetes) {
+    if (statut != 503 && statut != 429) return;
+    _chargeCettePasse = true;
+    final r = ReponseApi(statut, null, const [], entetes).retryApres;
+    if (r != null && (_retryRecu == null || r > _retryRecu!)) _retryRecu = r;
+  }
+
   static const _sansCorps = {
     'statuts_sms',
     'sms_navigation',
@@ -329,15 +342,19 @@ class FileAttente implements Envois {
     return _passe = () async {
       try {
         BilanEnvoi b;
+        _chargeCettePasse = false;
+        _retryRecu = null;
         do {
           _redemandee = false;
           b = await _unePasse();
         } while (_redemandee && b.joignable);
         if (!b.joignable && b.restants > 0) {
           _echecs++;
+          _charges = _chargeCettePasse ? _charges + 1 : 0;
           _programmer();
         } else {
           _echecs = 0;
+          _charges = 0;
         }
         return b;
       } finally {
@@ -348,7 +365,12 @@ class FileAttente implements Envois {
 
   void _programmer() {
     if (_minuterie != null || prochainEssai != null) return;
-    final d = delaiApres(_echecs);
+    var d = delaiApres(_echecs);
+    // Serveur chargé : Retry-After puis attente croissante avec du hasard.
+    if (_charges > 0) {
+      final c = _retryRecu ?? ClientApi.delaiCharge(_charges);
+      if (c < const Duration(minutes: 5) || _retryRecu != null) d = c;
+    }
     prochainEssai = d;
     void action() {
       _minuterie = null;
@@ -404,6 +426,7 @@ class FileAttente implements Envois {
           : '/v1/alertes-sos/${e.id}',
       json: e.contenu,
     );
+    _noterCharge(r.statut, r.entetes);
     return _traiter(e, r.statut, r.corps);
   }
 
@@ -469,6 +492,7 @@ class FileAttente implements Envois {
             ],
           },
         );
+        _noterCharge(r.statut, r.entetes);
         final resultats = r.corps is Map ? (r.corps as Map)['resultats'] : null;
         if (r.statut != 200 ||
             resultats is! List ||
@@ -485,6 +509,7 @@ class FileAttente implements Envois {
           // file n'est pas mis de côté : son refus vient sans doute de là.
           final nav = e.navigationId;
           final garder = nav != null && bloquees.contains(nav);
+          _noterCharge(statut, const {});
           switch (await _traiter(e, statut, res['erreur'], garder4xx: garder)) {
             case _Issue.sorti:
               envoyes++;
@@ -492,7 +517,7 @@ class FileAttente implements Envois {
               deCote++;
             case _Issue.garde:
               if (nav != null) bloquees.add(nav);
-              if (statut >= 500) joignable = false;
+              if (statut >= 500 || statut == 429) joignable = false;
           }
         }
       }
@@ -528,6 +553,7 @@ class FileAttente implements Envois {
             octets: octets,
             typeContenu: e.typeMedia,
           );
+          _noterCharge(r.statut, r.entetes);
           final issue = await _traiter(e, r.statut, r.corps);
           if (issue == _Issue.sorti) {
             envoyes++;

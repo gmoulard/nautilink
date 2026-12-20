@@ -8,6 +8,14 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
+### <a id="q-124"></a>Q-124 — iPhone : autorisation « Toujours » et reprise après un redémarrage
+
+- Priorité : lancement.
+- Décidé le 2026-12-18 ([D-455](07-decisions.md#d-455)) : viser, comme sur Android ([RG-NAV-12](02-regles-metier.md#rg-nav-12)), la relance de l'application par le système après un redémarrage du téléphone ou une fermeture, avec une notification qui invite à la rouvrir ; l'application iPhone demande « Pendant l'utilisation », puis « Toujours » ([RG-IOS-08](02-regles-metier.md#rg-ios-08)).
+- Reste à trancher : quand et comment demander « Toujours » (iOS ne le propose qu'après « Pendant l'utilisation », dans une seconde fenêtre du système) ; ce que fait l'application s'il est refusé ou retiré ; le texte qui l'explique avant la demande ; le texte de la notification de reprise.
+- À voir : par essai sur un iPhone réel, si la relance par changement de position important (500 mètres environ) a lieu assez tôt pour une navigation à la voile, après une fermeture par balayage, un redémarrage et une terminaison par le système ([étude](etudes/localisation-arriere-plan-iphone.md), § 4 et § 5) ; ce qu'en pense la relecture de l'App Store ([guide](etudes/app-store.md), § 9).
+- Proposition (non validée) : demander « Toujours » au premier « Démarrer navigation » réussi sur l'iPhone, après un écran qui explique en une phrase que c'est pour prévenir si l'application est fermée pendant la navigation ; en cas de refus, rien ne bloque : la navigation continue avec « Pendant l'utilisation », sans relance ni notification, et « Paramètres » porte une ligne qui renvoie vers les réglages du téléphone.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
@@ -41,6 +49,13 @@ Aucune question ouverte.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
 
 ## 5. Évolutions futures
+
+### <a id="q-137"></a>Q-137 — Valeurs de l'attente et du nouvel essai quand le serveur est chargé
+
+- Priorité : avant la montée en charge ([TODO-5.121](todo/TODO.md), [étude](etudes/banc-essai-charge.md#2-applications--attendre-et-réessayer)).
+- Mis en œuvre dans l'application mobile (0.6.68) avec les valeurs de l'étude, non décidées : `Retry-After` respecté, sinon 5 s, 15 s, 45 s, 2 min 15 s, 5 min au plus, plus 0 à 25 % de hasard ; actions faites à la main : 3 nouveaux essais puis message « Serveur très chargé, nouvel essai dans <durée> » ; file d'envoi : refus gardés en file, prochain essai selon la même attente.
+- Écart à régler avec [D-456](07-decisions.md#d-456) (Web : 10 s sans en-tête, 5 min au plus) ; à fixer : ces valeurs, le nombre d'essais manuels, l'affichage du message pendant l'attente (aujourd'hui rendu seulement quand l'erreur remonte).
+- Proposition (non validée) : garder ces valeurs.
 
 ### <a id="q-120"></a>Q-120 — Épaves du SHOM : autorisation d'usage
 

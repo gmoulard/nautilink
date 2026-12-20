@@ -18,11 +18,19 @@ import 'warning.dart';
 /// le message du serveur, dans la langue de l'utilisateur.
 String messageErreur(AppLocalizations l, Object e) => switch (e) {
   HorsConnexion() => l.loginOffline,
+  ErreurApi(serveurCharge: true, reessaiDans: final d) => l.serverBusy(
+    dureeCourte(d ?? const Duration(seconds: 30)),
+  ),
   EchecFournisseur(fournisseur: final f, raison: final r) =>
     l.loginProviderFailed(f == 'apple' ? 'Apple' : 'Google', r),
   ErreurApi(message: final m) when m.isNotEmpty => m,
   _ => l.errorGeneric,
 };
+
+/// « 30 s » ou « 2 min » : durée annoncée avant un nouvel essai.
+String dureeCourte(Duration d) => d.inSeconds < 90
+    ? '${d.inSeconds} s'
+    : '${(d.inSeconds / 60).round()} min';
 
 DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
 

@@ -1915,6 +1915,12 @@ abstract class AppLocalizations {
   /// **'Connexion impossible sans Internet.'**
   String get loginOffline;
 
+  /// Serveur chargé (503, 429) : nouvel essai automatique (TODO-5.121).
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur très chargé, nouvel essai dans {duree}.'**
+  String serverBusy(String duree);
+
   /// No description provided for @sessionExpired.
   ///
   /// In fr, this message translates to:

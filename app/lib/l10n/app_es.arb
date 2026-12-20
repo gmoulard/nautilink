@@ -318,6 +318,7 @@
   "providerUnavailable": "Inicio de sesión con Google o Apple: todavía no disponible.",
   "loginProviderFailed": "El inicio de sesión con {fournisseur} ha fallado ({raison}).",
   "loginOffline": "No es posible iniciar sesión sin Internet.",
+  "serverBusy": "Servidor muy cargado, nuevo intento en {duree}.",
   "sessionExpired": "Su sesión ha caducado: vuelva a iniciar sesión.",
   "errorGeneric": "El servidor no ha podido tratar la solicitud.",
   "fieldRequired": "Campo obligatorio",

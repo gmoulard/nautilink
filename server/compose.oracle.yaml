@@ -26,9 +26,12 @@ services:
     restart: unless-stopped
     environment:
       NAUTILINK_ADRESSE: ":8080"
+      # Environ 80 % de mem_limit (256m) : le ramasse-miettes travaille plus
+      # avant la limite du conteneur au lieu de la dépasser (D-460).
+      GOMEMLIMIT: "200MiB"
       NAUTILINK_CHEMIN: "/nautilink"
       NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
-      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable"
+      NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable&pool_max_conns=10"
       # Serveur d'envoi : plutôt réglé dans l'espace administrateur (D-205),
       # qui l'emporte sur ces variables.
       NAUTILINK_SMTP_HOTE: "${NAUTILINK_SMTP_HOTE:-}"

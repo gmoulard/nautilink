@@ -361,6 +361,13 @@
     }
   },
   "loginOffline": "Connexion impossible sans Internet.",
+  "serverBusy": "Serveur très chargé, nouvel essai dans {duree}.",
+  "@serverBusy": {
+    "description": "Serveur chargé (503, 429) : nouvel essai automatique (TODO-5.121).",
+    "placeholders": {
+      "duree": {"type": "String"}
+    }
+  },
   "sessionExpired": "Votre session a expiré : reconnectez-vous.",
   "errorGeneric": "Le serveur n'a pas pu traiter la demande.",
   "fieldRequired": "Champ obligatoire",

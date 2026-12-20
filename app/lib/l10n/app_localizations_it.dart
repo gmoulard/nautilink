@@ -1068,6 +1068,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get loginOffline => 'Impossibile accedere senza Internet.';
 
   @override
+  String serverBusy(String duree) {
+    return 'Server molto carico, nuovo tentativo tra $duree.';
+  }
+
+  @override
   String get sessionExpired => 'La sua sessione è scaduta: acceda di nuovo.';
 
   @override

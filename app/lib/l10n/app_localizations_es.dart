@@ -1070,6 +1070,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loginOffline => 'No es posible iniciar sesión sin Internet.';
 
   @override
+  String serverBusy(String duree) {
+    return 'Servidor muy cargado, nuevo intento en $duree.';
+  }
+
+  @override
   String get sessionExpired =>
       'Su sesión ha caducado: vuelva a iniciar sesión.';
 

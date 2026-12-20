@@ -242,7 +242,7 @@ class FauxServeurCompte extends FauxServeurNautiLink {
       base: 'https://essai.example/nautilink/api',
       session: session,
       client: client,
-    );
+    )..attendre = (_) async {};
     return DepotReel(
       api: api,
       session: session,

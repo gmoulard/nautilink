@@ -318,6 +318,7 @@
   "providerUnavailable": "Accesso con Google o Apple: non ancora disponibile.",
   "loginProviderFailed": "L'accesso con {fournisseur} non è riuscito ({raison}).",
   "loginOffline": "Impossibile accedere senza Internet.",
+  "serverBusy": "Server molto carico, nuovo tentativo tra {duree}.",
   "sessionExpired": "La sua sessione è scaduta: acceda di nuovo.",
   "errorGeneric": "Il server non ha potuto elaborare la richiesta.",
   "fieldRequired": "Campo obbligatorio",
