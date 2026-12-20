@@ -16,6 +16,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - À voir : par essai sur un iPhone réel, si la relance par changement de position important (500 mètres environ) a lieu assez tôt pour une navigation à la voile, après une fermeture par balayage, un redémarrage et une terminaison par le système ([étude](etudes/localisation-arriere-plan-iphone.md), § 4 et § 5) ; ce qu'en pense la relecture de l'App Store ([guide](etudes/app-store.md), § 9).
 - Proposition (non validée) : demander « Toujours » au premier « Démarrer navigation » réussi sur l'iPhone, après un écran qui explique en une phrase que c'est pour prévenir si l'application est fermée pendant la navigation ; en cas de refus, rien ne bloque : la navigation continue avec « Pendant l'utilisation », sans relance ni notification, et « Paramètres » porte une ligne qui renvoie vers les réglages du téléphone.
 
+### <a id="q-20dec26-13:31-318"></a>Q-20dec26-13:31-318 — Quel écran demande le GPS toutes les 20 secondes ?
+
+- Priorité : avant de développer [TODO-20dec26-13:31-317](todo/TODO.md#todo-20dec26-13:31-317).
+- Demande du 2026-12-20 : une alarme de batterie (30, 20, 10, 5 %) sur « l'écran qui demande la position GPS toutes les 20 secondes ». Aucun écran décrit dans `docs/` n'a cet intervalle : « Vitesse & cap » lit le GPS chaque seconde, « Polaire en direct » prend un point toutes les 5 secondes ([RG-NAV-63](02-regles-metier.md#rg-nav-63)).
+- À trancher : quel est cet écran (nouveau, ou l'un des deux existants), s'il existe aussi sur l'Application web, et si l'alarme revient à chaque seuil ou une seule fois par navigation.
+- Proposition (non validée) : l'alarme vaut pour tout écran dont le GPS est lu plus souvent que la navigation, une fois par seuil franchi en descendant.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
