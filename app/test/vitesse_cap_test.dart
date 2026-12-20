@@ -117,19 +117,6 @@ void main() {
       expect(ecartFlou, lessThan(ecartPrecis / 2));
     });
 
-    test('lissage « Stable » plus lent que « Réactif » (D-326)', () {
-      final reactif = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
-      final stable = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauStable)
-        ..ajouter(m(0, 3, 90));
-      reactif.ajouter(m(1, 3.8, 90));
-      stable.ajouter(m(1, 3.8, 90));
-      expect(
-        stable.valeur.vitesseNoeuds!,
-        lessThan(reactif.valeur.vitesseNoeuds!),
-      );
-      expect(stable.valeur.vitesseNoeuds!, greaterThan(5.83));
-    });
-
     test('hystérésis : route gardée à 0,4 nœud, masquée sous 0,3', () {
       final f = FiltreVitesseRoute()..ajouter(m(0, 1, 200));
       expect(f.valeur.routeDegres, isNotNull);
@@ -293,7 +280,7 @@ void main() {
     }
     // Aucun blanc ni fond clair en mode nuit (D-328) : boutons noirs ou
     // rouges.
-    for (final cle in ['lissage', 'retour-messages']) {
+    for (final cle in ['retour-messages']) {
       final bouton = find.descendant(
         of: find.byKey(Key(cle)),
         matching: find.byType(Material),
@@ -307,40 +294,13 @@ void main() {
       isNot(Colors.black),
     );
 
-    // Lissage : « Réactif » par défaut, « Stable » au toucher, et retour.
-    expect(find.text('Réactif'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('lissage')));
-    await tester.pump();
-    expect(find.text('Stable'), findsOneWidget);
-    // « Mixte » (D-329) : vitesse et route des deux lissages ensemble.
-    await tester.tap(find.byKey(const Key('lissage')));
-    await tester.pump();
-    expect(find.text('Mixte'), findsOneWidget);
-    for (final cle in [
-      'vitesse-valeur-reactif',
-      'vitesse-valeur-stable',
-      'route-valeur-reactif',
-      'route-valeur-stable',
-    ]) {
-      expect(find.byKey(Key(cle)), findsOneWidget);
-    }
-    expect(find.text('6,2'), findsNWidgets(2));
-    expect(find.text('007'), findsNWidgets(2));
-    expect(find.text('Réactif'), findsNWidgets(2));
-    expect(find.text('Stable'), findsNWidgets(2));
-    // Deux courbes (« Stable » en pointillé) et deux pointes (D-333).
+    // Un seul lissage, « Réactif » : pas de bouton, une valeur, une courbe.
+    expect(find.byKey(const Key('lissage')), findsNothing);
+    expect(find.byKey(const Key('vitesse-valeur')), findsOneWidget);
     expect(
       tester.widget<GrapheVitesse>(find.byType(GrapheVitesse)).historiques,
-      hasLength(2),
+      hasLength(1),
     );
-    expect(
-      tester.widget<Boussole>(find.byType(Boussole)).routes.map((r) => r.$2),
-      [false, true],
-    );
-    await tester.tap(find.byKey(const Key('lissage')));
-    await tester.pump();
-    expect(find.text('Réactif'), findsOneWidget);
-    expect(find.byKey(const Key('vitesse-valeur')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('retour-messages')));
     await tester.pumpAndSettle();
@@ -433,7 +393,7 @@ void main() {
   );
 
   testWidgets(
-    '« Réactif » et « Retour » : même largeur, texte sur une ligne, même en grands caractères (D-420)',
+    '« Retour » : texte sur une ligne, même en grands caractères (D-420)',
     (tester) async {
       // Téléphone de 411 points de large, caractères agrandis par le
       // système : « Retour » s'écrivait une lettre par ligne.
@@ -454,11 +414,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final lissage = tester.getSize(find.byKey(const Key('lissage')));
-      final retour = tester.getSize(find.byKey(const Key('retour-messages')));
-      expect(lissage.width, retour.width);
       // Une seule ligne : chaque mot plus large que haut.
-      for (final t in ['Réactif', 'Retour']) {
+      for (final t in ['Retour']) {
         final texte = tester.widget<Text>(find.text(t));
         expect(texte.maxLines, 1);
         expect(texte.softWrap, isFalse);

@@ -901,15 +901,6 @@ class DepotReel extends Depot {
     _notifier();
   }
 
-  /// Lissage de « Vitesse & cap » et de « Polaire en direct » (RG-NAV-44,
-  /// RG-NAV-63, D-384) : reactif, stable ou mixte.
-  String get lissage => session.lissage ?? 'reactif';
-
-  Future<void> choisirLissage(String code) async {
-    await session.choisirLissage(code);
-    _notifier();
-  }
-
   /// Points de « Polaire en direct » pris par le GPS du téléphone, par
   /// navigation en cours (RG-NAV-63) : gardés en mémoire tant que
   /// l'application reste ouverte, jamais envoyés.

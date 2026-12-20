@@ -238,19 +238,14 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .vitesse-cap.une-seule .moitie:not(.seule) { display: none; }
 .vitesse-cap .graphe { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
 .vitesse-cap .graphe path { fill: none; stroke: var(--action); stroke-width: 3; vector-effect: non-scaling-stroke; opacity: .5; }
-.vitesse-cap .graphe path.stable { stroke-dasharray: 6 4; }
 .vitesse-cap .boussole { position: absolute; inset: 0; margin: auto; height: 90%; max-width: 90%; opacity: .45; }
 .vitesse-cap .boussole .cadran { fill: #F5FAFB; stroke: var(--action); stroke-width: 1.5; }
 .vitesse-cap .boussole .graduations line { stroke: currentColor; stroke-width: 1; }
 .vitesse-cap .boussole text { font-size: 12px; font-weight: 700; fill: currentColor; dominant-baseline: middle; }
 .vitesse-cap .boussole text.degre { font-size: 8px; font-weight: 400; }
 .vitesse-cap .boussole .pointe { fill: #CC0033; }
-.vitesse-cap .boussole .pointe.bordee { fill: none; stroke: #CC0033; stroke-width: 1.5; }
-.vitesse-cap .valeur .double { display: inline-flex; flex-direction: column; align-items: center; margin: 0 .2em; font-size: .55em; }
-.vitesse-cap .valeur .double small { font-size: 1.2rem; }
 .nuit .vitesse-cap .boussole .cadran { fill: #000; stroke: #E00000; }
 .nuit .vitesse-cap .boussole .pointe { fill: #E00000; }
-.nuit .vitesse-cap .boussole .pointe.bordee { fill: none; stroke: #E00000; }
 .nuit .vitesse-cap .graphe path { stroke: #E00000; }
 .vitesse-cap .etat { margin: 0 16px; text-align: center; font-size: .95rem; }
 .vitesse-cap .etat:empty { display: none; }

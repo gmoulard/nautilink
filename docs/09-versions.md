@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-20 | 0.2.188 | 0.2.61 | 0.6.69 | 0.0.46 | Un seul lissage « Réactif » ; menu de tous les bateaux au démarrage avec « Ajouter un bateau » ; lien public au début de la navigation ; journal copiable (aucun changement d'API) |
 | 2026-12-20 | 0.2.187 | 0.2.61 | 0.6.68 | 0.0.46 | Corrections du serveur : ligne « Corrigée : arrêt oublié » de Roadlink de nouveau écrite (heure de fin copiée avant la lecture de la nouvelle) ; `403` quand un ami ou un ancien participant écrit dans une navigation, comme avant l'aventure à plusieurs. Rien ne change pour l'API ni l'application |
 | 2026-12-20 | 0.2.186 | 0.2.61 | 0.6.68 | 0.0.46 | Application web : polaire en direct sur la page d'une navigation en cours, « Rejouer la polaire » sur place sur une navigation terminée ([D-20dec26-14:49-453](07-decisions.md#d-20dec26-14:49-453)). Rien ne change pour l'API ni l'application |
 | 2026-12-20 | 0.2.185 | 0.2.61 | 0.6.68 | 0.0.46 | Site : lien vers le site de Roadlink, en français et en anglais |

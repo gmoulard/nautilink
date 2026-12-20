@@ -21,9 +21,8 @@ import 'vitesse_cap_dessins.dart';
 /// bouton du mode nuit, le même que sur l'écran de navigation (D-344),
 /// passe en mode nuit (fond noir, gros chiffres rouges,
 /// boutons noirs bordés de rouge, barres du système masquées, D-328) et
-/// revient au mode jour ; le bouton « Réactif » / « Stable » / « Mixte »
-/// change le lissage (D-326, D-329 : « Mixte » montre les deux) ; « Retour »
-/// ramène à l'écran de navigation (D-415) ; ces deux boutons ont la même
+/// revient au mode jour ; le lissage est toujours « Réactif » (D-326) ;
+/// « Retour » ramène à l'écran de navigation (D-415) ; ces deux boutons ont la même
 /// largeur et leur texte tient sur une ligne (D-420). Derrière la vitesse, son graphe depuis
 /// l'ouverture de l'écran (deux heures au plus) ; la route au centre d'une
 /// boussole fixe dont une pointe rouge montre la route (D-333). Toucher la
@@ -40,8 +39,6 @@ class VitesseCapScreen extends StatefulWidget {
     required this.positions,
     this.unite = UniteVitesse.noeuds,
     this.ecranAllume = garderEcranAllume,
-    this.lissage = Lissage.reactif,
-    this.surLissage,
     this.ventRecu,
     this.journal,
   });
@@ -52,11 +49,6 @@ class VitesseCapScreen extends StatefulWidget {
   final List<MesureVitesse> Function()? journal;
 
   final SourcePosition positions;
-
-  /// Lissage à l'ouverture, et choix à garder : le même pour « Polaire en
-  /// direct » (RG-NAV-44, RG-NAV-63).
-  final Lissage lissage;
-  final void Function(Lissage)? surLissage;
 
   /// Dernier vent reçu du serveur pour la navigation (`dernierVent`,
   /// RG-NAV-56), relu à chaque rafraîchissement ; sa direction place la
@@ -88,18 +80,14 @@ Future<void> garderEcranAllume(bool allume) async {
 class _VitesseCapScreenState extends State<VitesseCapScreen> {
   StreamSubscription<MesureVitesse>? _abonnement;
 
-  /// Les deux lissages tournent ensemble : le bouton choisit lequel
-  /// s'affiche, ou les deux en « Mixte » (D-329).
+  /// Lissage « Réactif » seul (D-326).
   final _reactif = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
-  final _stable = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauStable);
 
   /// Vitesses vues depuis l'ouverture, pour le graphe (D-333).
   late final _histReactif = HistoriqueVitesse(_ouverture);
-  late final _histStable = HistoriqueVitesse(_ouverture);
 
   /// Routes des dix dernières minutes, pour la courbe de cap (D-368).
   late final _routesReactif = HistoriqueRoute(_ouverture);
-  late final _routesStable = HistoriqueRoute(_ouverture);
   late final List<MesureVitesse> _journal = widget.journal?.call() ?? const [];
 
   /// Début des historiques : la première mesure de la navigation, sinon
@@ -114,7 +102,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   _Page _page = _Page.deux;
   Timer? _horloge;
   bool get _nuit => modeNuit.value;
-  late Lissage _lissage = widget.lissage;
 
   void _changerNuit() => setState(() {});
 
@@ -136,7 +123,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       ajouter: (m) {
         if (m.metresParSeconde >= 0) _gps = m;
         _reactif.ajouter(m);
-        _stable.ajouter(m);
       },
       chaqueSeconde: _ajouterAuxHistoriques,
     );
@@ -147,7 +133,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
           _gps = m;
         }
         _reactif.ajouter(m);
-        _stable.ajouter(m);
       }),
     );
     // Chaque seconde : vitesses ajoutées au graphe ; sans mesure récente
@@ -160,7 +145,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   void _ajouterAuxHistoriques(DateTime maintenant) {
     for (final (f, h, r) in [
       (_reactif, _histReactif, _routesReactif),
-      (_stable, _histStable, _routesStable),
     ]) {
       final valeur = f.valeurA(maintenant);
       final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
@@ -231,32 +215,8 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final routeGps = _routeGps(maintenant);
 
     // Étiquette, filtre, suffixe des clés, historiques de la vitesse et de
-    // la route, tracé du lissage « Stable » en « Mixte » (pointillé, pointe
-    // et barre bordées).
-    final filtres = switch (_lissage) {
-      Lissage.reactif => [
-        ('', _reactif, '', _histReactif, _routesReactif, false),
-      ],
-      Lissage.stable => [('', _stable, '', _histStable, _routesStable, false)],
-      Lissage.mixte => [
-        (
-          l.smoothingReactive,
-          _reactif,
-          '-reactif',
-          _histReactif,
-          _routesReactif,
-          false,
-        ),
-        (
-          l.smoothingStable,
-          _stable,
-          '-stable',
-          _histStable,
-          _routesStable,
-          true,
-        ),
-      ],
-    };
+    // la route, tracé bordé ou non.
+    final filtres = [('', _reactif, '', _histReactif, _routesReactif, false)];
     final couleurs = _nuit
         ? CouleursVitesseCap.nuit(rougeNuit)
         : CouleursVitesseCap.jour(texte);
@@ -444,38 +404,11 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   ? Row(children: moities)
                   : Column(children: moities),
             ),
-            // « Réactif » et « Retour » de même largeur, chacun sur une
-            // ligne, son texte réduit s'il ne tient pas (D-420).
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(
                 children: [
                   const BoutonModeNuit(taille: 56),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('lissage'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _nuit ? rougeNuit : null,
-                        backgroundColor: _nuit ? Colors.black : null,
-                        side: _nuit ? const BorderSide(color: rougeNuit) : null,
-                        minimumSize: const Size(0, 56),
-                      ),
-                      onPressed: () {
-                        setState(
-                          () => _lissage =
-                              Lissage.values[(_lissage.index + 1) %
-                                  Lissage.values.length],
-                        );
-                        widget.surLissage?.call(_lissage);
-                      },
-                      child: _UneLigne(switch (_lissage) {
-                        Lissage.reactif => l.smoothingReactive,
-                        Lissage.stable => l.smoothingStable,
-                        Lissage.mixte => l.smoothingMixed,
-                      }, style: texteBouton),
-                    ),
-                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _nuit
@@ -512,18 +445,6 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       ),
     );
   }
-}
-
-/// Lissage affiché par « Vitesse & cap » : l'un des deux, ou les deux côte
-/// à côte (« Mixte », D-329).
-enum Lissage {
-  reactif,
-  stable,
-  mixte;
-
-  /// Lissage gardé sur le téléphone ; inconnu : « Réactif ».
-  static Lissage depuisCode(String? code) =>
-      values.where((l) => l.name == code).firstOrNull ?? reactif;
 }
 
 /// Style des gros chiffres, réduits ensuite pour tenir dans leur place.

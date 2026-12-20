@@ -72,3 +72,13 @@
   });
   fenetre.querySelector("[data-fermer]").addEventListener("click", function () { fenetre.close(); });
 })();
+
+// « Ajouter un bateau » du menu des bateaux de « Démarrer navigation »
+// (RG-NAV-02) : ouvre la page « Bateaux » à son formulaire d'ajout.
+(function () {
+  var menu = document.getElementById("bateauId");
+  if (!menu || !menu.getAttribute("data-ajout")) { return; }
+  menu.addEventListener("change", function () {
+    if (menu.value === "nouveau") { window.location.href = menu.getAttribute("data-ajout"); }
+  });
+}());

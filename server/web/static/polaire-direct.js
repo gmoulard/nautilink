@@ -46,7 +46,7 @@
 
   // Points de la géolocalisation du navigateur Internet (RG-NAV-63,
   // TODO-6.94) : vitesse et route environ chaque seconde, lissées comme
-  // « Vitesse & cap » (« Mixte » compte comme « Réactif ») ; toutes les
+  // « Vitesse & cap » ; toutes les
   // 5 secondes, moteur arrêté et vent connu, un point avec le vent du
   // moment. Gardés dans le navigateur Internet pour cette navigation,
   // jamais envoyés. Écran gardé allumé tant que la page est ouverte.
@@ -82,9 +82,7 @@
   }
 
   if (avecLocaux) {
-    var lissage = "reactif";
-    try { lissage = window.localStorage.getItem("nautilink.lissage") || "reactif"; } catch (e) { /* « Réactif » */ }
-    var tau = lissage === "stable" ? 6 : 3;
+    var tau = 3; // « Réactif » seul
     var nord = null, est = null, heure = null;
     var journal = window.NautiJournal, id = zone.getAttribute("data-id");
     var filtrer = function (p) {

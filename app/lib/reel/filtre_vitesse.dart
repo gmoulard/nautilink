@@ -13,8 +13,7 @@ import '../depot/depot.dart';
 ///    accélération de plus de [accelerationMax] ; après [rejetsMax]
 ///    accélérations écartées de suite, la mesure est reprise (le bateau a
 ///    vraiment changé d'allure) ; aucune vitesse maximale (D-340) ;
-/// 3. lissage exponentiel, de constante de temps [tau] ([tauReactif] ou
-///    [tauStable]), qui tient compte de l'intervalle réel entre deux mesures
+/// 3. lissage exponentiel, de constante de temps [tau] ([tauReactif]), qui tient compte de l'intervalle réel entre deux mesures
 ///    et pondéré par la précision de la vitesse donnée par le GPS (une mesure
 ///    moins précise que [precisionReferenceVitesse] compte moins) ; sont
 ///    lissés à la fois la vitesse seule et le vecteur vitesse (composantes
@@ -32,14 +31,11 @@ class FiltreVitesseRoute {
   FiltreVitesseRoute({this.tau = tauReactif});
 
   /// Constante de temps du lissage, en secondes ; peut changer en cours de
-  /// route (« Réactif » ou « Stable »).
+  /// route.
   double tau;
 
   /// Lissage « Réactif » : suit vite les réglages des voiles.
   static const tauReactif = 3.0;
-
-  /// Lissage « Stable » : couvre une période de houle.
-  static const tauStable = 6.0;
 
   static const precisionMaxMetres = 20.0;
   static const precisionMaxVitesse = 0.5; // m/s

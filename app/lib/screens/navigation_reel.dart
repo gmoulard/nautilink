@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:url_launcher/url_launcher.dart';
@@ -22,6 +23,7 @@ import '../reel/telephone.dart';
 import '../theme.dart';
 import 'pied.dart';
 import 'recapitulatif_reel.dart';
+import 'bateaux.dart' show FicheBateauScreen;
 import 'compte_par_defaut.dart';
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
@@ -173,9 +175,23 @@ Future<void> openStartReel(BuildContext context) async {
     bateaux = await depot.bateauxPourDemarrer();
     if (!context.mounted || bateaux.isEmpty) return;
   }
-  await Navigator.of(
-    context,
-  ).push(MaterialPageRoute(builder: (_) => StartReelScreen(bateaux: bateaux)));
+  // Bateau de la dernière navigation du compte, choisi d'office (RG-NAV-34).
+  String? dernier;
+  DateTime? plusRecent;
+  for (final n in depot.navigations) {
+    if (n.bateauId == null) continue;
+    if (plusRecent == null || n.debut.isAfter(plusRecent)) {
+      plusRecent = n.debut;
+      dernier = n.bateauId;
+    }
+  }
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) =>
+          StartReelScreen(bateaux: bateaux, bateauInitialId: dernier),
+    ),
+  );
 }
 
 /// Écran de démarrage (cahier des charges §5.3) de la vraie application.
@@ -189,15 +205,28 @@ Color _fondAlerte(BuildContext context) =>
 const maxPersonnesABord = 100;
 
 class StartReelScreen extends StatefulWidget {
-  const StartReelScreen({super.key, required this.bateaux});
+  const StartReelScreen({
+    super.key,
+    required this.bateaux,
+    this.bateauInitialId,
+  });
   final List<BateauNl> bateaux;
+
+  /// Bateau de la dernière navigation du compte : choisi d'office ; sans
+  /// lui, le premier de la liste.
+  final String? bateauInitialId;
 
   @override
   State<StartReelScreen> createState() => _StartReelScreenState();
 }
 
 class _StartReelScreenState extends State<StartReelScreen> {
-  int bateau = 0;
+  /// Bateaux du menu ; refaits après « Ajouter un bateau ».
+  late List<BateauNl> bateaux = List.of(widget.bateaux);
+  late int bateau = () {
+    final i = widget.bateaux.indexWhere((b) => b.id == widget.bateauInitialId);
+    return i < 0 ? 0 : i;
+  }();
   int? personnes;
 
   /// Personnes cochées « E-mail » (alertes du serveur : e-mails et
@@ -220,14 +249,9 @@ class _StartReelScreenState extends State<StartReelScreen> {
   /// démarre.
   final nouvelles = <({String id, Contact c, String perimetre})>[];
 
-  /// Nom du bateau, modifiable sur l'écran quand le compte n'a qu'un
-  /// bateau (D-280).
-  late final nomBateau = TextEditingController(text: widget.bateaux.first.nom);
-
   @override
   void dispose() {
     destination.dispose();
-    nomBateau.dispose();
     chef?.dispose();
     super.dispose();
   }
@@ -389,24 +413,23 @@ class _StartReelScreenState extends State<StartReelScreen> {
     }
   }
 
-  /// Bateau choisi, renommé d'abord si son nom a été changé sur l'écran
-  /// (D-280) ; sans réponse du serveur, la navigation part avec le nouveau
-  /// nom et la fiche garde l'ancien.
-  Future<BateauNl> _bateauRenomme(DepotReel depot) async {
-    final b = widget.bateaux[bateau];
-    final nom = nomBateau.text.trim();
-    if (widget.bateaux.length > 1 || nom.isEmpty || nom == b.nom) return b;
-    try {
-      return await depot.enregistrerBateau(b.id, {'nom': nom});
-    } catch (e) {
-      debugPrint('Nom du bateau : $e');
-      return BateauNl(
-        id: b.id,
-        nom: nom,
-        type: b.type,
-        appareilAssocieId: b.appareilAssocieId,
-      );
-    }
+  /// « Ajouter un bateau » du menu : la fiche d'un nouveau bateau s'ouvre ;
+  /// au retour, la liste est refaite et le bateau créé est choisi.
+  Future<void> _ajouterBateau() async {
+    final depot = _depot(context);
+    final avant = {for (final b in bateaux) b.id};
+    final choisi = bateaux[bateau].id;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => FicheBateauScreen(depot: depot)),
+    );
+    final liste = await depot.bateauxPourDemarrer();
+    if (!mounted) return;
+    setState(() {
+      bateaux = liste;
+      final neuf = liste.indexWhere((b) => !avant.contains(b.id));
+      final garde = liste.indexWhere((b) => b.id == choisi);
+      bateau = neuf >= 0 ? neuf : (garde >= 0 ? garde : 0);
+    });
   }
 
   Future<void> _demarrer() async {
@@ -426,7 +449,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
       await proposerBatterie(context, depot);
       await depot.autoriserAvisDeCloture();
       final n = await depot.demarrer(
-        bateau: await _bateauRenomme(depot),
+        bateau: bateaux[bateau],
         personnesABord: personnes!,
         personnesAlertees: alertees!.toList(),
         personnesSms: depot.canalSms.disponible ? alerteesSms!.toList() : null,
@@ -598,40 +621,41 @@ class _StartReelScreenState extends State<StartReelScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // RG-NAV-02 : menu déroulant dès que le compte a plusieurs
-                // bateaux (D-254) ; pas de choix avec un seul bateau.
-                if (widget.bateaux.length > 1) ...[
-                  DropdownButtonFormField<int>(
-                    key: const Key('start-boat'),
-                    isExpanded: true,
-                    initialValue: bateau,
-                    decoration: InputDecoration(
-                      labelText: l.boat,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (var i = 0; i < widget.bateaux.length; i++)
-                        DropdownMenuItem(
-                          value: i,
-                          child: Text(widget.bateaux[i].nom),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => bateau = v ?? 0),
+                // RG-NAV-02 : menu déroulant de tous les bateaux, même avec
+                // un seul, avec « Ajouter un bateau » en dernier ; celui de
+                // la dernière navigation est choisi d'office.
+                DropdownButtonFormField<int>(
+                  key: const Key('start-boat'),
+                  isExpanded: true,
+                  initialValue: bateau,
+                  decoration: InputDecoration(
+                    labelText: l.boat,
+                    border: const OutlineInputBorder(),
                   ),
-                  const SizedBox(height: 16),
-                ] else ...[
-                  TextField(
-                    key: const Key('start-boat-name'),
-                    controller: nomBateau,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: l.boat,
-                      prefixIcon: const Icon(Icons.sailing),
-                      border: const OutlineInputBorder(),
+                  items: [
+                    for (var i = 0; i < bateaux.length; i++)
+                      DropdownMenuItem(value: i, child: Text(bateaux[i].nom)),
+                    DropdownMenuItem(
+                      value: -1,
+                      key: const Key('start-boat-add'),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add),
+                          const SizedBox(width: 8),
+                          Flexible(child: Text(l.boatAdd)),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                  ],
+                  onChanged: (v) {
+                    if (v == -1) {
+                      unawaited(_ajouterBateau());
+                    } else {
+                      setState(() => bateau = v ?? 0);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
                 // RG-NAV-04, D-331 : destination facultative, tapée ou
                 // nommée d'après un point touché sur une carte (la cible à
                 // droite du champ) ; seul le nom du lieu est gardé.
@@ -1332,8 +1356,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                   builder: (_) => VitesseCapScreen(
                     positions: depot.positions,
                     unite: depot.uniteVitesse,
-                    lissage: Lissage.depuisCode(depot.lissage),
-                    surLissage: (v) => unawaited(depot.choisirLissage(v.name)),
                     ventRecu: () => c.enCours?.dernierVent,
                     journal: () => depot.journalGps.pour(c.enCours?.id),
                   ),
@@ -1556,6 +1578,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
+                        // Lien public de la navigation, visible dès le
+                        // démarrage, à copier (RG-PAR-15).
+                        if ((n.lienPublic ?? '').isNotEmpty) ...[
+                          _LienPublicEnCours(lien: n.lienPublic!),
+                          const SizedBox(height: 8),
+                        ],
                         if (refus != null)
                           CarteErreur(
                             child: ListTile(
@@ -1698,23 +1726,32 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           l.logbook,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        for (final e in journalAffiche(
-                          n.journal,
-                          (e) => e.type,
-                          (e) => null,
-                        ).reversed)
-                          EvenementTile(
-                            evenement: e,
-                            onTap:
-                                const {
-                                  'note',
-                                  'photo',
-                                  'note_vocale',
-                                  'incident',
-                                }.contains(e.type)
-                                ? () => _actionsEvenement(depot, n, e)
-                                : null,
+                        // Texte du journal sélectionnable et copiable pendant
+                        // la navigation (TODO-20dec26-13:45-402).
+                        SelectionArea(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final e in journalAffiche(
+                                n.journal,
+                                (e) => e.type,
+                                (e) => null,
+                              ).reversed)
+                                EvenementTile(
+                                  evenement: e,
+                                  onTap:
+                                      const {
+                                        'note',
+                                        'photo',
+                                        'note_vocale',
+                                        'incident',
+                                      }.contains(e.type)
+                                      ? () => _actionsEvenement(depot, n, e)
+                                      : null,
+                                ),
+                            ],
                           ),
+                        ),
                         // RG-NAV-42 : « Paramètres navigation » sous le journal.
                         Align(
                           alignment: Alignment.centerLeft,
@@ -3227,6 +3264,38 @@ class _ParametresNavigationScreenState
           const PiedDePage(),
         ],
       ),
+    );
+  }
+}
+
+/// Lien public de la navigation en cours (RG-PAR-15) : texte sélectionnable
+/// et « Copier le lien ».
+class _LienPublicEnCours extends StatelessWidget {
+  const _LienPublicEnCours({required this.lien});
+  final String lien;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      key: const Key('voyage-public-link'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.publicLinkTitle, style: Theme.of(context).textTheme.labelLarge),
+        SelectableText(lien, key: const Key('voyage-public-link-text')),
+        TextButton.icon(
+          key: const Key('voyage-copy-public-link'),
+          icon: const Icon(Icons.copy),
+          label: Text(l.invitationCopyLink),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: lien));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l.linkCopied)));
+          },
+        ),
+      ],
     );
   }
 }
