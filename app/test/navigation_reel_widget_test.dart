@@ -13,7 +13,7 @@ import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:nautilink/screens/mode_nuit.dart';
 import 'package:nautilink/screens/instruments.dart' show dernierInstrument;
 import 'package:nautilink/screens/navigation_reel.dart';
-import 'package:nautilink/theme.dart' show NlColors, SosButton, rougeNuit;
+import 'package:nautilink/theme.dart' show SosButton, rougeNuit;
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/stockage_session.dart';

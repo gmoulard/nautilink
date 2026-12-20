@@ -83,13 +83,17 @@ func TestPolaireWeb(t *testing.T) {
 	}
 	// Dans l'écran « Instruments » (RG-NAV-73) : sans haut ni pied, liens
 	// et boutons qui y restent.
-	cadre := web.envoyer("GET", page+"/polaire-direct?instrument=1", nil).Body.String()
+	recInstrument := web.envoyer("GET", page+"/polaire-direct?instrument=1", nil)
+	if recInstrument.Header().Get("X-Frame-Options") != "SAMEORIGIN" {
+		t.Errorf("polaire en direct dans « Instruments » : X-Frame-Options %q", recInstrument.Header().Get("X-Frame-Options"))
+	}
+	dansInstruments := recInstrument.Body.String()
 	for _, m := range []string{` instrument"`, `name="instrument" value="1"`, `/polaire-direct?unite=pourcentage&amp;instrument=1"`} {
-		if !strings.Contains(cadre, m) {
+		if !strings.Contains(dansInstruments, m) {
 			t.Errorf("polaire en direct dans « Instruments » sans %q", m)
 		}
 	}
-	if strings.Contains(cadre, "Retour à la navigation") || strings.Contains(direct, `name="instrument"`) {
+	if strings.Contains(dansInstruments, "Retour à la navigation") || strings.Contains(direct, `name="instrument"`) {
 		t.Error("lien de retour dans « Instruments », ou champ « instrument » hors de l'écran")
 	}
 	if rec := web.envoyer("POST", page+"/moteur", map[string]string{"moteur": "marche", "instrument": "1"}); rec.Code != 303 || rec.Header().Get("Location") != page+"/polaire-direct?instrument=1" {

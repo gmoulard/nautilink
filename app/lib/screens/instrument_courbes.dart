@@ -522,7 +522,7 @@ class PeintreCourbes extends CustomPainter {
         text: TextSpan(text: t, style: styleAxe),
         textDirection: TextDirection.ltr,
       )..layout();
-      final dx = droiteAlignee ? tp.width : (centre ? tp.width / 2 : 0);
+      final double dx = droiteAlignee ? tp.width : (centre ? tp.width / 2 : 0);
       tp.paint(canvas, o - Offset(dx, tp.height / 2));
     }
 
