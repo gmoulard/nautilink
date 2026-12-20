@@ -576,7 +576,7 @@
   if (ouvrirVitesse && ecranVitesse) {
     (function () {
       var NOEUD = 1852 / 3600; // m/s
-      var TAUS = [3, 6], tau = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
+      var TAUS = [3], tau = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
       var SECOURS_MS = 10000, PEREMPTION_MS = 15000, SEUIL_AFFICHAGE = 0.5, SEUIL_MASQUAGE = 0.3;
       var valeurVitesse = document.getElementById("vitesse-valeur");
       var valeurRoute = document.getElementById("route-valeur");
@@ -592,21 +592,11 @@
         if (gardee && Object.prototype.hasOwnProperty.call(UNITES, gardee)) { choixUnite.value = gardee; }
       } catch (e) { /* stockage refusé : nœuds */ }
       var suivi = null, horloge = null, verrou = null, avant = null, f = null;
-      // Lissage « Réactif » (3 s), « Stable » (6 s) ou « Mixte » (les deux),
-      // calculés en permanence, choix gardé par le navigateur Internet
-      // (RG-NAV-44, D-329) ; « Réactif » par défaut.
-      var LISSAGES = ["reactif", "stable", "mixte"], CLE_LISSAGE = "nautilink.lissage";
-      var boutonLissage = document.getElementById("vitesse-lissage");
-      var lissage = "reactif";
-      try {
-        var lu = window.localStorage.getItem(CLE_LISSAGE);
-        if (LISSAGES.indexOf(lu) >= 0) { lissage = lu; }
-      } catch (e) { /* stockage refusé : « Réactif » */ }
+      // Lissage « Réactif » seul (3 s, RG-NAV-44, D-326).
       var filtres = [], histoire = [];
       var GRAPHE_MS = 2 * 3600 * 1000;
       var graphe = document.getElementById("vitesse-graphe");
       var boussole = document.getElementById("route-boussole");
-      function nomLissage(l) { return boutonLissage ? boutonLissage.getAttribute("data-" + l) : l; }
       function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null }; }
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
@@ -686,21 +676,8 @@
       function routeDe(g) { return g.route ? degres(Math.atan2(g.est, g.nord)) : null; }
       function texteVitesse(g) { var v = vitesseDe(g).toFixed(1); return anglais ? v : v.replace(".", ","); }
       function texteRoute(g) { var r = routeDe(g); return r === null ? "—" : ("00" + Math.round(r) % 360).slice(-3); }
-      // En « Mixte », les deux valeurs côte à côte, chacune sous son nom.
-      function ecrire(zone, textes) {
-        while (zone.firstChild) { zone.removeChild(zone.firstChild); }
-        if (textes.length === 1) { zone.textContent = textes[0]; return; }
-        ["reactif", "stable"].forEach(function (l, i) {
-          var b = document.createElement("span");
-          b.className = "double";
-          var n = document.createElement("small");
-          n.textContent = nomLissage(l);
-          b.appendChild(n);
-          b.appendChild(document.createTextNode(textes[i]));
-          zone.appendChild(b);
-        });
-      }
-      function choisis() { return lissage === "mixte" ? filtres : [filtres[lissage === "stable" ? 1 : 0]]; }
+      function ecrire(zone, textes) { zone.textContent = textes[0]; }
+      function choisis() { return filtres; }
 
       // Graphe de la vitesse filtrée (D-333) : depuis l'ouverture de
       // l'écran, sur deux heures au plus ; courbe coupée sans mesure.
@@ -710,8 +687,8 @@
         while (histoire.length && maintenant - histoire[0].t > GRAPHE_MS) { histoire.shift(); }
         var debut = histoire.length ? histoire[0].t : maintenant, duree = Math.max(maintenant - debut, 60000);
         var max = 1;
-        histoire.forEach(function (h) { if (h.v) { max = Math.max(max, h.v[0], h.v[1]); } });
-        var traces = choisis().map(function (g) { return g === filtres[0] ? 0 : 1; });
+        histoire.forEach(function (h) { if (h.v) { max = Math.max(max, h.v[0]); } });
+        var traces = [0];
         var d = traces.map(function () { return ""; });
         traces.forEach(function (k, n) {
           var leve = true;
@@ -729,7 +706,6 @@
       }
 
       // Boussole fixe, nord en haut, pointe rouge sur la route ; en
-      // « Mixte », pointe « Stable » seulement bordée.
       function pointer(id, route) {
         var p = boussole && boussole.querySelector(id);
         if (!p) { return; }
@@ -741,13 +717,11 @@
       // de 15 s ; route masquée sous 0,3 nœud.
       function afficher() {
         f = filtres[0];
-        if (boutonLissage) { boutonLissage.textContent = nomLissage(lissage); }
         var vus = choisis();
         if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
           ecrire(valeurVitesse, ["—"]);
           ecrire(valeurRoute, ["—"]);
           pointer("#pointe-reactif", null);
-          pointer("#pointe-stable", null);
           afficherVent();
           histoire.push({ t: Date.now(), v: null });
           dessinerGraphe();
@@ -755,10 +729,9 @@
         }
         ecrire(valeurVitesse, vus.map(texteVitesse));
         ecrire(valeurRoute, vus.map(texteRoute));
-        pointer("#pointe-reactif", lissage === "stable" ? null : routeDe(filtres[0]));
-        pointer("#pointe-stable", lissage === "reactif" ? null : routeDe(filtres[1]));
+        pointer("#pointe-reactif", routeDe(filtres[0]));
         afficherVent();
-        histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
+        histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0])] });
         dessinerGraphe();
       }
 
@@ -779,7 +752,7 @@
       });
 
       function ouvrir() {
-        filtres = [nouveauFiltre(), nouveauFiltre()];
+        filtres = [nouveauFiltre()];
         f = filtres[0];
         histoire = [];
         // Historiques refaits avec les positions de la navigation
@@ -793,7 +766,7 @@
           };
           for (; t < Date.now(); t += 1000) {
             while (k < ms.length && ms[k][0] <= t) { tous(ms[k++]); }
-            histoire.push({ t: t, v: filtres[0].heure === null || t - filtres[0].heure > PEREMPTION_MS ? null : [vitesseDe(filtres[0]), vitesseDe(filtres[1])] });
+            histoire.push({ t: t, v: filtres[0].heure === null || t - filtres[0].heure > PEREMPTION_MS ? null : [vitesseDe(filtres[0])] });
           }
           while (k < ms.length) { tous(ms[k++]); }
           f = filtres[0];
@@ -843,13 +816,6 @@
         if (f) { afficher(); }
       });
       retour.addEventListener("click", fermer);
-      if (boutonLissage) {
-        boutonLissage.addEventListener("click", function () {
-          lissage = LISSAGES[(LISSAGES.indexOf(lissage) + 1) % LISSAGES.length];
-          try { window.localStorage.setItem(CLE_LISSAGE, lissage); } catch (e) { /* choix de cette page seulement */ }
-          if (filtres.length) { afficher(); }
-        });
-      }
       // Toucher une moitié l'affiche seule en pleine page ; de nouveau,
       // retour aux deux moitiés (D-368).
       Array.prototype.forEach.call(ecranVitesse.querySelectorAll(".moitie"), function (m) {
