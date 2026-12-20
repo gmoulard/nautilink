@@ -368,33 +368,34 @@ void main() {
     expect(serveur.bateauxAjoutes.single['nom'], 'Mon bateau');
     expect(serveur.bateauxAjoutes.single['type'], 'voilier');
     expect(find.text('Nouveau bateau'), findsNothing);
-    final nom = find.byKey(const Key('start-boat-name'));
+    final menu = find.byKey(const Key('start-boat'));
     expect(
-      find.descendant(of: nom, matching: find.text('Mon bateau')),
+      find.descendant(of: menu, matching: find.text('Mon bateau')),
       findsOneWidget,
     );
     expect(find.text('Début de navigation'), findsWidgets);
   });
 
   testWidgets(
-    'un seul bateau : nom modifiable sur « Démarrer navigation », sans '
-    "encadré d'avertissement (D-280)",
+    'un seul bateau : menu déroulant avec « Ajouter un bateau », sans '
+    "encadré d'avertissement (RG-NAV-02)",
     (tester) async {
       serveur.unSeulBateau = true;
       await connecter(tester);
       await toucher(tester, 'Démarrer navigation');
-      expect(find.byKey(const Key('start-boat')), findsNothing);
-      final nom = find.byKey(const Key('start-boat-name'));
-      expect(nom, findsOneWidget);
+      expect(find.byKey(const Key('start-boat-name')), findsNothing);
+      final menu = find.byKey(const Key('start-boat'));
+      expect(menu, findsOneWidget);
       expect(
-        find.descendant(of: nom, matching: find.text('Alizé')),
+        find.descendant(of: menu, matching: find.text('Alizé')),
         findsOneWidget,
       );
       expect(find.textContaining('Sans autorisation'), findsNothing);
       expect(find.textContaining('aucun ami'), findsNothing);
-      await tester.enterText(nom, 'Alizé II');
-      await demarrer(tester);
-      expect(serveur.modifsBateaux['b1'], {'nom': 'Alizé II'});
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('start-boat-add')), findsOneWidget);
+      expect(find.text('Ajouter un bateau'), findsOneWidget);
     },
   );
 

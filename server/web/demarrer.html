@@ -15,9 +15,8 @@
 {{if not $.Nom}}{{/* nom facultatif sans ami à prévenir (RG-CPT-20, D-397) */}}<label for="nomNavigateur">{{if .Personnes}}{{t "Votre nom"}}{{else}}{{t "Votre nom (facultatif)"}}{{end}}</label>
 <input id="nomNavigateur" name="nomNavigateur" type="text" autocomplete="name" maxlength="100" {{if .Personnes}}required{{end}}>
 <p class="aide">{{t "Vos amis le verront dans les messages."}}</p>{{end}}
-{{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>{{t "Bateau"}}{{t " :"}} <strong>{{.Nom}}</strong></p>{{end}}
-{{else}}<label for="bateauId">{{t "Bateau"}}</label>
-<select id="bateauId" name="bateauId" required>{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>{{end}}
+<label for="bateauId">{{t "Bateau"}}</label>
+<select id="bateauId" name="bateauId" required data-ajout="{{$.Base}}/bateaux#ajouter-bateau">{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}<option value="nouveau">{{t "Ajouter un bateau"}}</option></select>
 <label for="destination">{{t "Destination (facultative)"}}</label>
 <div class="champ-cible"><input id="destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">{{template "cible-destination" "destination"}}</div>
 <div class="grille">

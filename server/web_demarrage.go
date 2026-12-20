@@ -144,6 +144,12 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 		return d, err
 	}
 	d.PersonnesABord, d.ChefDeBord = 1, nom
+	// Bateau de la dernière navigation du compte, choisi d'office
+	// (RG-NAV-02) ; sans navigation, le premier de la liste.
+	if err := a.b.pool.QueryRow(ctx, `SELECT coalesce((SELECT bateau_id::text FROM navigations WHERE navigateur_id = $1
+		ORDER BY debut_enregistre DESC LIMIT 1), '')`, utilisateur).Scan(&d.BateauID); err != nil {
+		return d, err
+	}
 	if err := a.b.pool.QueryRow(ctx, `SELECT coalesce((SELECT personnes_a_bord FROM navigations WHERE navigateur_id = $1
 		ORDER BY debut_enregistre DESC LIMIT 1), 1)`, utilisateur).Scan(&d.PersonnesABord); err != nil {
 		return d, err
