@@ -101,8 +101,8 @@ Le démarrage est toujours gratuit (RG-ECO-13).
 - un chronomètre « Depuis le début », puis « Envois position hh:mm ok, prochain hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - boutons « Météo », site météo choisi dans « Paramètres » (RG-NAV-45), et « Windy » (RG-NAV-37) ;
 - **Position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
-- **Carte**, en bleu, à droite de « Polaire en direct » : carte plein écran, point bleu de la position actuelle, trait rouge du cap, zoom, « Retour » en bas à droite (RG-NAV-65, D-421) ;
-- **Vitesse & cap**, en bleu, à côté de « Polaire en direct » (RG-NAV-63, D-387) : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges), « Retour » (RG-NAV-44) ;
+- **Instruments**, en vert, sur la ligne de « Météo » et « Windy » (RG-NAV-73, [D-20dec26-17:58-54](07-decisions.md#d-20dec26-17:58-54)) : un instrument à la fois, en boucle, avec les flèches de la ligne du haut, en glissant ou en touchant : « Rose », rose des vents cap en haut avec le bateau, le cap et la vitesse (RG-NAV-74) ; « Courbes », vitesse ou cap sur toute la navigation, réglables au doigt (RG-NAV-75) ; « Vitesse & cap » ; « Polaire en direct » (RG-NAV-63) ; « Carte » : carte plein écran, point bleu de la position actuelle, trait rouge du cap, zoom (RG-NAV-65, D-421) ;
+- **Vitesse & cap**, instrument de « Instruments » (RG-NAV-73) : écran de la vitesse, sur le graphe de la vitesse depuis l'ouverture de l'écran, et de la route en degrés, au centre d'une boussole, en direct, chacune en pleine page au toucher, unité au choix (RG-NAV-47), mode nuit (fond noir, chiffres rouges) (RG-NAV-44) ;
 - **Note**, sur la ligne de « Position », « Photo » et « Vocal » (D-387) : note écrite (RG-JRN-02) ;
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;
@@ -173,7 +173,7 @@ L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les
 
 ### 6.5 Fonctions de l'application mobile
 
-L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement ; les SMS de ses navigations sont envoyés par le serveur (RG-WEB-01, RG-WEB-02, RG-SMS-11, [D-150](07-decisions.md#d-150)) ; pas de menu « Administration », l'espace administrateur s'ouvrant à sa propre adresse (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Vitesse & cap » à côté de « Polaire en direct », comme sur le téléphone (RG-NAV-44, [D-334](07-decisions.md#d-334), [D-392](07-decisions.md#d-392)).
+L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement ; les SMS de ses navigations sont envoyés par le serveur (RG-WEB-01, RG-WEB-02, RG-SMS-11, [D-150](07-decisions.md#d-150)) ; pas de menu « Administration », l'espace administrateur s'ouvrant à sa propre adresse (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Instruments » sur la ligne de « Météo » et « Windy », comme sur le téléphone (RG-NAV-73) (RG-NAV-44, [D-334](07-decisions.md#d-334), [D-392](07-decisions.md#d-392)).
 
 ### 6.6 Forum
 
