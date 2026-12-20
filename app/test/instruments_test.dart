@@ -167,7 +167,7 @@ void main() {
     await tester.pump();
     expect(peintre().cap, '—');
     expect(peintre().orientation, closeTo(45, 1e-6));
-    expect(peintre().allure, isNull);
+    expect(peintre().allure, 'Bon plein', reason: 'allure gardée à l\'arrêt');
   });
 
   test('« Courbes » sans perte : le pic d\'une seconde reste (RG-NAV-75)', () {
