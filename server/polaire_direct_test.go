@@ -125,6 +125,12 @@ func TestPolaireDirecteAPI(t *testing.T) {
 	if !strings.Contains(corps, `id="ouvrir-polaire-direct"`) {
 		t.Errorf("pas de bouton « Polaire en direct » sur la navigation en cours")
 	}
+	// Polaire en direct sur la page même (RG-NAV-63).
+	for _, m := range []string{`id="polaire-en-direct"`, `data-polaire-direct`, `data-encours="true"`, `<svg class="polaire"`, `/polaire-direct.svg"`, "polaire-direct.js"} {
+		if !strings.Contains(corps, m) {
+			t.Errorf("navigation en cours : page sans %q", m)
+		}
+	}
 	rec := web.envoyer("GET", page+"/polaire-direct", nil)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "Polaire en direct") || !strings.Contains(rec.Body.String(), `<svg class="polaire"`) ||
 		!strings.Contains(rec.Body.String(), `data-encours="true"`) || !strings.Contains(rec.Body.String(), "polaire-direct.js") {
@@ -139,6 +145,21 @@ func TestPolaireDirecteAPI(t *testing.T) {
 	}
 	if rec := e.webConnecte("autre@exemple.org").envoyer("GET", page+"/polaire-direct", nil); rec.Code == 200 {
 		t.Errorf("page vue par un inconnu : %d", rec.Code)
+	}
+
+	// Navigation terminée : « Polaire de la navigation » et « Rejouer la
+	// polaire » sur la page même, plus de polaire en direct (RG-NAV-63).
+	if code, _ := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(time.Now())}); code != 200 {
+		t.Fatalf("fin : %d", code)
+	}
+	corps = web.envoyer("GET", page, nil).Body.String()
+	for _, m := range []string{`id="polaire"`, `data-polaire-direct`, `data-encours="false"`, `id="rejouer-la-polaire" data-rejouer>`, "polaire-direct.js"} {
+		if !strings.Contains(corps, m) {
+			t.Errorf("navigation terminée : page sans %q", m)
+		}
+	}
+	if strings.Contains(corps, `id="polaire-en-direct"`) || strings.Contains(corps, `href="`+page+`/polaire-direct"`) {
+		t.Error("navigation terminée : polaire en direct ou lien vers la page « Polaire en direct »")
 	}
 }
 

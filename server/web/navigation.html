@@ -17,11 +17,18 @@
 {{if not .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}"{{if .Couverture}} data-couverture="1"{{end}}>
 {{template "navigation-haut" $}}
 </div>{{end}}
-{{with .Polaire}}<section class="carte" id="polaire" aria-labelledby="titre-polaire">
+{{/* Navigation terminée : « Rejouer la polaire » sur la page même (RG-NAV-63), images de polaire-direct.svg (static/polaire-direct.js). */}}
+{{with .Polaire}}<section class="carte" id="polaire" aria-labelledby="titre-polaire"{{with $.D.PolaireAnimee}} data-polaire-direct data-adresse="{{.Adresse}}" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="false" data-images="{{.Images}}"{{end}}>
 <h2 id="titre-polaire">{{t "Polaire de la navigation"}}</h2>
 {{template "polaire-bloc" .}}
-{{if not $.D.Public}}<p><a class="bouton" id="rejouer-la-polaire" href="{{$.Base}}/navigations/{{$.D.N.ID}}/polaire-direct">{{t "Rejouer la polaire"}}</a></p>{{end}}
+{{with $.D.PolaireAnimee}}<p><button type="button" id="rejouer-la-polaire" data-rejouer{{if not .Points}} disabled{{end}}>{{t "Rejouer la polaire"}}</button></p>{{end}}
 </section>{{end}}
+{{/* Navigation en cours : la polaire en direct sur la page (RG-NAV-63), relue toutes les 30 secondes. */}}
+{{if .EnCours}}{{with .PolaireAnimee}}<section class="carte" id="polaire-en-direct" aria-labelledby="titre-polaire-en-direct" data-polaire-direct data-adresse="{{.Adresse}}" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="true" data-images="{{.Images}}">
+<h2 id="titre-polaire-en-direct">{{t "Polaire en direct"}}</h2>
+<div class="polaire">{{.SVG}}</div>
+<p class="aide">{{t "La polaire se met à jour à chaque position. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent."}} {{t "%d points." .Points}}</p>
+</section>{{end}}{{end}}
 {{if and .EnCours (not .Edition) (not .Navigateur) (not .Public)}}<p><a class="bouton" id="polaire-direct-ami" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct">{{t "Polaire en direct"}}</a></p>{{end}}
 {{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">{{t "La page se met à jour toute seule pendant la navigation."}}</p>
 <noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
@@ -251,6 +258,7 @@
 {{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
 {{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
+{{if .PolaireAnimee}}<script src="{{$.Base}}/static/polaire-direct.js"></script>{{end}}
 {{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/journal-gps.js"></script><script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}

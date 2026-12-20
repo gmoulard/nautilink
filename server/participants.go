@@ -42,7 +42,13 @@ func (a *app) navigationEcriture(ctx context.Context, utilisateur, navID string)
 		return n, false, err
 	}
 	if !ok {
-		return n, false, errIntrouvable()
+		// Ni navigateur ni participant : 403 pour qui voit la navigation
+		// (un ami), 404 pour les autres, comme avant les participants.
+		_, err := a.navigationDuNavigateur(ctx, utilisateur, navID)
+		if err == nil {
+			err = errIntrouvable()
+		}
+		return n, false, err
 	}
 	return n, true, nil
 }
