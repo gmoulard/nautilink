@@ -323,12 +323,19 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                 if (s.alertes.isNotEmpty) AlertesSosSuivi(alertes: s.alertes),
                 const SizedBox(height: 16),
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in journalAffiche(
-                  s.journal,
-                  (e) => e.type,
-                  (e) => e.lieu,
-                ).reversed)
-                  EvenementSuiviTile(evenement: e, suivi: s),
+                SelectionArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final e in journalAffiche(
+                        s.journal,
+                        (e) => e.type,
+                        (e) => e.lieu,
+                      ).reversed)
+                        EvenementSuiviTile(evenement: e, suivi: s),
+                    ],
+                  ),
+                ),
                 const PiedDePage(),
               ],
             ),

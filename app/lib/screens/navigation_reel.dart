@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:url_launcher/url_launcher.dart';
@@ -1554,6 +1555,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
+                        // Lien public de la navigation, visible dès le
+                        // démarrage, à copier (RG-PAR-15).
+                        if ((n.lienPublic ?? '').isNotEmpty) ...[
+                          _LienPublicEnCours(lien: n.lienPublic!),
+                          const SizedBox(height: 8),
+                        ],
                         if (refus != null)
                           CarteErreur(
                             child: ListTile(
@@ -1696,23 +1703,32 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           l.logbook,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        for (final e in journalAffiche(
-                          n.journal,
-                          (e) => e.type,
-                          (e) => null,
-                        ).reversed)
-                          EvenementTile(
-                            evenement: e,
-                            onTap:
-                                const {
-                                  'note',
-                                  'photo',
-                                  'note_vocale',
-                                  'incident',
-                                }.contains(e.type)
-                                ? () => _actionsEvenement(depot, n, e)
-                                : null,
+                        // Texte du journal sélectionnable et copiable pendant
+                        // la navigation (TODO-20dec26-13:45-402).
+                        SelectionArea(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final e in journalAffiche(
+                                n.journal,
+                                (e) => e.type,
+                                (e) => null,
+                              ).reversed)
+                                EvenementTile(
+                                  evenement: e,
+                                  onTap:
+                                      const {
+                                        'note',
+                                        'photo',
+                                        'note_vocale',
+                                        'incident',
+                                      }.contains(e.type)
+                                      ? () => _actionsEvenement(depot, n, e)
+                                      : null,
+                                ),
+                            ],
                           ),
+                        ),
                         // RG-NAV-42 : « Paramètres navigation » sous le journal.
                         Align(
                           alignment: Alignment.centerLeft,
@@ -3225,6 +3241,38 @@ class _ParametresNavigationScreenState
           const PiedDePage(),
         ],
       ),
+    );
+  }
+}
+
+/// Lien public de la navigation en cours (RG-PAR-15) : texte sélectionnable
+/// et « Copier le lien ».
+class _LienPublicEnCours extends StatelessWidget {
+  const _LienPublicEnCours({required this.lien});
+  final String lien;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      key: const Key('voyage-public-link'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.publicLinkTitle, style: Theme.of(context).textTheme.labelLarge),
+        SelectableText(lien, key: const Key('voyage-public-link-text')),
+        TextButton.icon(
+          key: const Key('voyage-copy-public-link'),
+          icon: const Icon(Icons.copy),
+          label: Text(l.invitationCopyLink),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: lien));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l.linkCopied)));
+          },
+        ),
+      ],
     );
   }
 }

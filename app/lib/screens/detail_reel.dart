@@ -286,12 +286,19 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                 if (d.amis.isNotEmpty) AmisSuivi(amis: d.amis),
                 const SizedBox(height: 16),
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
-                for (final e in journalAffiche(
-                  s.journal,
-                  (e) => e.type,
-                  (e) => e.lieu,
-                ).reversed)
-                  EvenementSuiviTile(evenement: e, suivi: s),
+                SelectionArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final e in journalAffiche(
+                        s.journal,
+                        (e) => e.type,
+                        (e) => e.lieu,
+                      ).reversed)
+                        EvenementSuiviTile(evenement: e, suivi: s),
+                    ],
+                  ),
+                ),
                 if (modifiable) ...[
                   const SizedBox(height: 16),
                   Align(

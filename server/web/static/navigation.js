@@ -95,6 +95,10 @@
         var ouvert = parametres && parametres.querySelector("details[open]");
         Array.prototype.forEach.call(recu.querySelectorAll("[data-partie]"), function (p) {
           var cible = document.getElementById(p.getAttribute("data-partie"));
+          // Texte sélectionné dans cette partie (copier-coller pendant la
+          // navigation) : elle est reprise à la prochaine mise à jour.
+          var choix = window.getSelection ? window.getSelection() : null;
+          if (cible && choix && !choix.isCollapsed && cible.contains(choix.anchorNode)) { return; }
           if (cible) { cible.innerHTML = p.innerHTML; }
         });
         ajusterVent();
