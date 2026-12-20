@@ -3,11 +3,14 @@
 // suite d'images, du premier point au moment montré, et les fait défiler
 // en 10 secondes, puis revient au direct. Images en SVG faites par le
 // serveur, mises dans la page (pas de style en ligne : Content-Security-Policy).
+// Sert aussi sur la page d'une navigation (zone [data-polaire-direct]) :
+// polaire en direct pendant la navigation ; une fois terminée, « Rejouer la
+// polaire » sur place, puis retour à la polaire de la navigation.
 (function () {
   "use strict";
-  var zone = document.getElementById("polaire-direct");
-  var cadre = document.getElementById("image-polaire");
-  var bouton = document.getElementById("rejouer-polaire");
+  var zone = document.querySelector("[data-polaire-direct]");
+  var cadre = zone && zone.querySelector("div.polaire");
+  var bouton = zone && zone.querySelector("[data-rejouer]");
   // « Info » (RG-NAV-71) : montre ou cache l'explication sous la polaire.
   var info = document.getElementById("info-polaire");
   var explication = document.getElementById("explication-polaire");
@@ -27,6 +30,9 @@
 
   function image(moment) {
     var u = adresse + "?unite=" + encodeURIComponent(unite);
+    // Choix « Forces » et « Voilure » de la page (RG-NAV-52).
+    var q = new URLSearchParams(window.location.search);
+    ["forces", "voilure"].forEach(function (c) { if (q.get(c)) { u += "&" + c + "=" + encodeURIComponent(q.get(c)); } });
     if (moment) { u += "&a=" + encodeURIComponent(moment.toISOString().replace(/\.\d+Z$/, "Z")); }
     return window.fetch(u, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.status === 200 ? r.text() : null;
@@ -150,6 +156,7 @@
       if (!(fin > debut)) { return; }
       rejeu = true;
       bouton.disabled = true;
+      var avant = cadre.innerHTML;
       var moments = [];
       for (var i = 1; i <= nombre; i++) {
         moments.push(new Date(debut.getTime() + (fin.getTime() - debut.getTime()) * i / nombre));
@@ -161,6 +168,8 @@
           k++;
           if (k >= images.length) {
             window.clearInterval(pas);
+            // Navigation terminée : retour à la polaire montrée avant.
+            if (!enCours) { cadre.innerHTML = avant; }
             rejeu = false;
             bouton.disabled = false;
           }

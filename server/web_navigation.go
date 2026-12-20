@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"math"
 	"net/http"
 	"strconv"
@@ -71,6 +72,7 @@ type donneesNavigation struct {
 	AvecTelephone      bool              // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
 	Edition            bool              // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
 	Polaire            *donneesPolaire   // navigation terminée, navigateur et amis (RG-NAV-52, D-372)
+	PolaireAnimee      *polaireAnimee    // polaire en direct, ou « Rejouer la polaire » sur la page (RG-NAV-63)
 	Bord               *bordWeb          // « Moteur », « Voilure », « Vent » pendant la navigation (RG-NAV-53)
 	Parametres         *parametresNav    // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
 	Public             bool              // page ouverte par le lien public, sans compte (RG-PAR-15)
@@ -357,8 +359,10 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		if !n.EnCours { // pas de polaire pendant la navigation (RG-NAV-52)
-			pts, _, err := a.polaireNavigation(r.Context(), s.utilisateur, n.N.ID)
+		if n.Public {
+			// Pas de polaire sur le lien public.
+		} else if !n.EnCours { // pas de « Polaire de la navigation » pendant la navigation (RG-NAV-52)
+			pts, nl, err := a.polaireNavigation(r.Context(), s.utilisateur, n.N.ID)
 			if err != nil {
 				return err
 			}
@@ -366,7 +370,16 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 			// Pas assez de points (aucune case) : pas de section (RG-NAV-72).
 			if calculerPolaire(pts, optionsPolaire{}).maximum() > 0 {
 				n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
+				n.PolaireAnimee = polaireAnimeeDe(d.Base, nl, pts, a.momentPolaire(r, nl), optionsDe(r))
 			}
+		} else if !n.Edition { // polaire en direct sur la page (RG-NAV-63)
+			pts, nl, err := a.pointsPolaireDirecte(r, s.utilisateur, n.N.ID)
+			if err != nil {
+				return err
+			}
+			fin := a.momentPolaire(r, nl)
+			n.PolaireAnimee = polaireAnimeeDe(d.Base, nl, pts, fin, optionsDe(r))
+			n.PolaireAnimee.SVG = template.HTML(svgPolaireDirecte(pts, fin, optionsDe(r), textesPolaireDe(d.langue()), zoneDe(nl.decalage), a.alluresNavigation(r.Context(), nl, pts)))
 		}
 		n.Couverture = r.URL.Query().Get("couverture") == "1"
 		if n.Couverture { // RG-NAV-58 : désactivée par défaut

@@ -56,8 +56,9 @@ func TestPolaireWeb(t *testing.T) {
 			t.Errorf("écran de navigation sans %q", m)
 		}
 	}
-	if strings.Contains(corps, `class="polaire"`) {
-		t.Error("polaire pendant la navigation")
+	// Pendant la navigation : polaire en direct, pas « Polaire de la navigation » (RG-NAV-52, RG-NAV-63).
+	if strings.Contains(corps, `id="polaire"`) || !strings.Contains(corps, `id="polaire-en-direct"`) {
+		t.Error("pendant la navigation : « Polaire de la navigation » montrée, ou polaire en direct absente")
 	}
 	// Boutons sous « Polaire en direct », plus sur la page (TODO-6.68).
 	if strings.Contains(corps, `/moteur"`) {

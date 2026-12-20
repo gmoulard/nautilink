@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-20 | 0.2.186 | 0.2.61 | 0.6.68 | 0.0.46 | Application web : polaire en direct sur la page d'une navigation en cours, « Rejouer la polaire » sur place sur une navigation terminée ([D-20dec26-14:49-453](07-decisions.md#d-20dec26-14:49-453)). Rien ne change pour l'API ni l'application |
 | 2026-12-20 | 0.2.185 | 0.2.61 | 0.6.68 | 0.0.46 | Site : lien vers le site de Roadlink, en français et en anglais |
 | 2026-12-19 | 0.2.179 | 0.2.61 | 0.6.67 | 0.0.45 | Sorties de Roadlink : lien par sortie (`lienPublic` dans `PATCH /v1/navigations/{id}`) et ligne « Corrigée : arrêt oublié jusqu'à <heure> » au journal ; météo de terre (température à 2 m et pluie de l'heure) relevée à chaque position ; tracés simplifiés de toutes les sorties terminées (`GET /v1/navigations/traces`) ; aventure à plusieurs (participants) ; réglages de « Mes sorties » dans `Parametres` ; achats par application (`application`) ; événement « ne répond pas » ; mots de Roadlink dans les alertes de réseau mobile ; navigations NautiLink inchangées (RG-APP-05) |
 | 2026-12-19 | 0.2.178 | 0.2.60 | 0.6.67 | 0.0.45 | Polaire en direct : allures nommées (bout au vent à vent arrière) et leur tableau dans « Info », descente vers la destination quand elle est connue ([D-453](07-decisions.md#d-453)) |

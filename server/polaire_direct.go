@@ -239,3 +239,26 @@ type donneesPolaireDirecte struct {
 	Locaux                   bool
 	VentForce, VentDirection float64 // vent du moment (nœuds, degrés d'où il vient)
 }
+
+// polaireAnimee : polaire de la page d'une navigation (RG-NAV-63) :
+// pendant la navigation, la polaire en direct, relue toutes les 30 secondes ;
+// navigation terminée, « Rejouer la polaire » sur la page même, avec les
+// images de polaire-direct.svg (static/polaire-direct.js).
+type polaireAnimee struct {
+	Adresse     string // image SVG de la polaire en direct
+	EnCours     bool
+	Pourcentage bool
+	Points      int
+	Images      int    // images de « Rejouer »
+	Debut, Fin  string // RFC 3339 : premier point et moment montré
+	SVG         template.HTML
+}
+
+func polaireAnimeeDe(base string, n navLigne, pts []pointPolaire, fin time.Time, o optionsPolaire) *polaireAnimee {
+	p := &polaireAnimee{Adresse: base + "/navigations/" + n.id + "/polaire-direct.svg", EnCours: n.enCours(), Pourcentage: o.Pourcentage,
+		Points: len(pts), Images: imagesRejeu, Debut: n.debut.UTC().Format(time.RFC3339), Fin: fin.UTC().Format(time.RFC3339)}
+	if len(pts) > 0 {
+		p.Debut = pts[0].Heure.UTC().Format(time.RFC3339)
+	}
+	return p
+}

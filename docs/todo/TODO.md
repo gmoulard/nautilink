@@ -1110,6 +1110,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Reste : constater sur un vrai téléphone et sur le Web.
 - [ ] **TODO-6.112**: Application web : la même demande « À quelle heure la navigation s'est-elle réellement terminée ? » après « Terminer la navigation » répondu à la proposition de la page de la navigation en cours ([D-454](../07-decisions.md#d-454), [RG-NAV-24](../02-regles-metier.md#rg-nav-24)). Dépend de : TODO-6.95.
   - Critères d'acceptation : mêmes règles que l'application mobile (TODO-5.122), dans la fenêtre « Navigation terminée ? » (`server/web/navigation.html`, `server/web/static/conduite.js`) ; heure proposée modifiable, fin enregistrée à l'heure donnée, positions d'après masquées du tracé ; aucune question quand le navigateur termine de lui-même ; cinq langues ; essais Go ; constaté dans un navigateur Internet.
+- [~] <a id="todo-20dec26-14:49-453"></a>**TODO-20dec26-14:49-453**: Polaire sur la page de la navigation de l'Application web : en direct pendant la navigation, « Rejouer la polaire » sur place une fois terminée ([D-20dec26-14:49-453](../07-decisions.md#d-20dec26-14:49-453), RG-NAV-52, RG-NAV-63).
+  - Critères d'acceptation : TS-NAV-74 constaté sur app.nautilink.org (navigation en cours et terminée, navigateur et ami) ; `gofmt`, `go vet` et `go test` sans nouvelle erreur.
+  - Fait (2026-12-20) : `server/web_navigation.go`, `server/polaire_direct.go` (`polaireAnimee`), `server/web/navigation.html`, `server/web/static/polaire-direct.js` (zone `[data-polaire-direct]`, retour à la polaire après le rejeu) ; essais dans `server/polaire_direct_test.go` et `server/polaire_web_test.go`.
+
 ## 7. Étape 4 — Administration
 
 - [~] **TODO-7.1**: Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09). Dépend de : TODO-4.1, TODO-1.15.
