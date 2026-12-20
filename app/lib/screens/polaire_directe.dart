@@ -79,8 +79,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
   DateTime? _debut, _fin;
   bool _charge = false;
   bool pourcentage = false;
-  late Lissage _lissage = Lissage.depuisCode(depot.lissage);
-  late final _filtre = FiltreVitesseRoute(tau: _tau(_lissage));
+  final _filtre = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
   StreamSubscription<MesureVitesse>? _abonnement;
   MesureVitesse? _mesure;
   Timer? _tic, _relire;
@@ -88,10 +87,6 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     vsync: this,
     duration: dureeRejeu,
   )..addListener(() => setState(() {}));
-
-  static double _tau(Lissage l) => l == Lissage.stable
-      ? FiltreVitesseRoute.tauStable
-      : FiltreVitesseRoute.tauReactif; // « Mixte » : « Réactif » (D-384)
 
   List<PointPolaire> get _telephone =>
       depot.pointsPolaireTelephone[e.navigationId] ?? const [];
@@ -203,7 +198,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     _journalRejoue = true;
     final mesures = depot.journalGps.pour(e.navigationId);
     if (mesures.isEmpty) return;
-    final filtre = FiltreVitesseRoute(tau: _tau(_lissage));
+    final filtre = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
     MesureVitesse? derniere;
     final points = <PointPolaire>[];
     rejouerMesures(
@@ -346,24 +341,6 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
                   onSelectionChanged: (s) =>
                       setState(() => pourcentage = s.first),
                 ),
-                if (e.enCours)
-                  OutlinedButton(
-                    key: const Key('polaire-direct-lissage'),
-                    onPressed: () {
-                      setState(() {
-                        _lissage =
-                            Lissage.values[(_lissage.index + 1) %
-                                Lissage.values.length];
-                        _filtre.tau = _tau(_lissage);
-                      });
-                      unawaited(depot.choisirLissage(_lissage.name));
-                    },
-                    child: Text(switch (_lissage) {
-                      Lissage.reactif => l.smoothingReactive,
-                      Lissage.stable => l.smoothingStable,
-                      Lissage.mixte => l.smoothingMixed,
-                    }),
-                  ),
               ],
             ),
             const SizedBox(height: 8),

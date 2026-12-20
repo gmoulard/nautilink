@@ -606,15 +606,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backToMessages => 'Volver';
 
   @override
-  String get smoothingReactive => 'Reactivo';
-
-  @override
-  String get smoothingStable => 'Estable';
-
-  @override
-  String get smoothingMixed => 'Mixto';
-
-  @override
   String get positionSent => 'Posición enviada';
 
   @override

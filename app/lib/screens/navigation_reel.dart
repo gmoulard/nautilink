@@ -1332,8 +1332,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                   builder: (_) => VitesseCapScreen(
                     positions: depot.positions,
                     unite: depot.uniteVitesse,
-                    lissage: Lissage.depuisCode(depot.lissage),
-                    surLissage: (v) => unawaited(depot.choisirLissage(v.name)),
                     ventRecu: () => c.enCours?.dernierVent,
                     journal: () => depot.journalGps.pour(c.enCours?.id),
                   ),
