@@ -18,7 +18,7 @@ var textesAutres = []traduction{
 	{"Instrument précédent", "Instrumento anterior", "Strumento precedente", "Vorheriges Instrument"},
 	{"Instrument suivant", "Instrumento siguiente", "Strumento successivo", "Nächstes Instrument"},
 	{"Rose", "Rosa", "Rosa", "Kompass"},
-	{"Courbes", "Curvas", "Curve", "Kurven"},
+	{"Rose & courbes", "Rosa y curvas", "Rosa e curve", "Kompass & Kurven"},
 	{"Cap", "Rumbo", "Rotta", "Kurs"},
 	{"Direct", "En directo", "In diretta", "Live"},
 	{"degrés", "grados", "gradi", "Grad"},

@@ -2613,10 +2613,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instrumentsButton => 'Instruments';
 
   @override
-  String get instrumentRose => 'Compass';
+  String get instrumentRose => 'Compass & graphs';
 
-  @override
-  String get instrumentCurves => 'Graphs';
 
   @override
   String get instrumentPrevious => 'Previous instrument';

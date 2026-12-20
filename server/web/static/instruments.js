@@ -1,10 +1,11 @@
 // Écran « Instruments » de la page d'une navigation en cours, pour son
 // navigateur (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : un instrument à la
-// fois, en boucle (« Rose », « Courbes », « Vitesse & cap », « Polaire en
-// direct », « Carte ») ; ligne du haut : retour, précédent, nom, suivant,
-// mode nuit ; flèches gauche et droite du clavier ; glisser change
-// d'instrument (depuis le bord seulement sur « Courbes » et « Carte ») ;
-// toucher « Rose » ou « Courbes » passe au suivant. « Vitesse & cap » et
+// fois, en boucle (« Rose & courbes », la rose et les courbes sur une seule
+// page, D-20dec26-20:07-940 ; « Vitesse & cap » ; « Polaire en direct » ;
+// « Carte ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
+// flèches gauche et droite du clavier ; glisser change d'instrument (depuis
+// le bord seulement sur les courbes et sur « Carte ») ; toucher la rose ou
+// les courbes passe au suivant. « Vitesse & cap » et
 // « Carte » sont les écrans de static/conduite.js, « Polaire en direct » la
 // page du même nom dans un cadre. Écran gardé allumé tant qu'il est ouvert.
 (function () {
@@ -393,7 +394,7 @@
   var ecrans = { "vitesse-cap": outils.vitesse, carte: outils.carte };
   function dessiner() {
     var p = panneaux[index].getAttribute("data-instrument");
-    if (p === "rose") { dessinerRose(); } else if (p === "courbes") { dessinerCourbes(); }
+    if (p === "rose-courbes") { dessinerRose(); dessinerCourbes(); }
   }
   function entrer() {
     var panneau = panneaux[index], quoi = panneau.getAttribute("data-instrument");
@@ -456,7 +457,7 @@
   document.getElementById("instrument-precedent").addEventListener("click", function () { aller(-1); });
   document.getElementById("instrument-suivant").addEventListener("click", function () { aller(1); });
   // Toucher la rose : le suivant (pas juste après un glissement).
-  ecran.querySelector("[data-instrument=rose]").addEventListener("click", function () {
+  rose.addEventListener("click", function () {
     if (Date.now() - dernierGlisse > 400) { aller(1); }
   });
   document.addEventListener("keydown", function (ev) {
@@ -464,21 +465,21 @@
     if (ev.key === "Escape") { fermer(); } else if (ev.key === "ArrowLeft") { aller(-1); } else if (ev.key === "ArrowRight") { aller(1); }
   }, true);
   // Glisser : vers la gauche le suivant, vers la droite le précédent ; sur
-  // « Courbes » et « Carte », seulement depuis le bord de l'écran.
+  // les courbes et sur « Carte », seulement depuis le bord de l'écran.
   var glisse = null, posees = 0, dernierGlisse = 0;
   document.addEventListener("pointerdown", function (ev) {
     if (!ouvert) { return; }
     posees++;
-    glisse = posees === 1 ? { x: ev.clientX, y: ev.clientY } : null;
+    glisse = posees === 1 ? { x: ev.clientX, y: ev.clientY, courbes: !!(ev.target.closest && ev.target.closest("#courbes")) } : null;
   }, true);
   ["pointerup", "pointercancel"].forEach(function (n) {
     document.addEventListener(n, function (ev) {
       posees = Math.max(0, posees - 1);
       if (!ouvert || !glisse || n === "pointercancel") { glisse = null; return; }
-      var dx = ev.clientX - glisse.x, dy = ev.clientY - glisse.y, depart = glisse.x;
+      var dx = ev.clientX - glisse.x, dy = ev.clientY - glisse.y, depart = glisse.x, bordSeul = glisse.courbes || panneaux[index].hasAttribute("data-bord");
       glisse = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) { return; }
-      if (panneaux[index].hasAttribute("data-bord") && depart > BORD && depart < window.innerWidth - BORD) { return; }
+      if (bordSeul && depart > BORD && depart < window.innerWidth - BORD) { return; }
       dernierGlisse = Date.now();
       aller(dx < 0 ? 1 : -1);
     }, true);

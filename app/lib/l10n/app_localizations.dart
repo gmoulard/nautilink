@@ -4567,14 +4567,9 @@ abstract class AppLocalizations {
   /// No description provided for @instrumentRose.
   ///
   /// In fr, this message translates to:
-  /// **'Rose'**
+  /// **'Rose & courbes'**
   String get instrumentRose;
 
-  /// No description provided for @instrumentCurves.
-  ///
-  /// In fr, this message translates to:
-  /// **'Courbes'**
-  String get instrumentCurves;
 
   /// No description provided for @instrumentPrevious.
   ///

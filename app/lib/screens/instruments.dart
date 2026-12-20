@@ -23,11 +23,14 @@ class Instrument {
   final String cle;
   final String Function(AppLocalizations) nom;
 
-  /// Construit l'instrument ; [suivant] passe à l'instrument suivant.
-  final Widget Function(BuildContext context, VoidCallback suivant) construire;
+  /// Construit l'instrument ; [aller] passe à l'instrument suivant (1) ou
+  /// précédent (−1).
+  final Widget Function(BuildContext context, void Function(int pas) aller)
+  construire;
 
   /// Seul un glissement parti du bord de l'écran change d'instrument : le
-  /// doigt sert déjà à l'instrument (« Courbes », « Carte »).
+  /// doigt sert déjà à l'instrument (« Rose & courbes », qui gère lui-même
+  /// sa rose, et « Carte »).
   final bool bordSeulement;
 
   /// Un toucher hors des boutons passe au suivant (carrousel).
@@ -174,10 +177,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
                             : _glisser,
                         child: KeyedSubtree(
                           key: Key('instrument-${instrument.cle}'),
-                          child: instrument.construire(
-                            context,
-                            () => _aller(1),
-                          ),
+                          child: instrument.construire(context, _aller),
                         ),
                       ),
                     ),

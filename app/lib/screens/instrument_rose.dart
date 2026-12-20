@@ -51,12 +51,17 @@ class InstrumentRose extends StatefulWidget {
   const InstrumentRose({
     super.key,
     required this.positions,
+    this.mesures,
     this.unite = UniteVitesse.noeuds,
     this.ventRecu,
     this.journal,
   });
 
   final SourcePosition positions;
+
+  /// Mesures du GPS partagées avec l'autre partie de « Rose & courbes »
+  /// (un seul abonnement au GPS) ; vide : celles de [positions].
+  final Stream<MesureVitesse>? mesures;
   final UniteVitesse unite;
 
   /// Dernier vent reçu pour la navigation (`dernierVent`, RG-NAV-56).
@@ -93,7 +98,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
       ajouter: _filtre.ajouter,
       chaqueSeconde: (_) {},
     );
-    _abonnement = widget.positions.mesuresVitesse().listen(
+    _abonnement = (widget.mesures ?? widget.positions.mesuresVitesse()).listen(
       (m) => setState(() => _filtre.ajouter(m)),
     );
     _horloge = Timer.periodic(

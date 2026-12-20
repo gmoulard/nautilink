@@ -164,8 +164,8 @@ func TestRenduNavigation(t *testing.T) {
 	// « Courbes », « Vitesse & cap », « Polaire en direct » et « Carte »
 	// (RG-NAV-73, D-20dec26-17:58-54).
 	conduite := rendu(t, "navigation.html", donneesNavEssai(true, true))
-	for _, attendu := range []string{"Position", `id="ouvrir-instruments"`, `class="bouton compact vert"`, `id="instruments"`, `id="instrument-precedent"`,
-		`id="instrument-suivant"`, `id="instruments-retour"`, `id="rose"`, `id="courbes"`, `id="courbe-cap"`, `id="courbes-direct"`,
+	for _, attendu := range []string{"Position", `<a class="bouton compact" id="ouvrir-instruments"`, `id="instruments"`, `id="instrument-precedent"`,
+		`id="instrument-suivant"`, `id="instruments-retour"`, `data-instrument="rose-courbes"`, `id="rose"`, `id="courbes"`, `id="courbe-cap"`, `id="courbes-direct"`,
 		`data-instrument="polaire"`, "/polaire-direct?instrument=1", `id="vitesse-cap"`, `id="carte-cap"`,
 		"Instruments", "Vitesse &amp; cap", "Retour", "Mode nuit", "nœuds", `id="vitesse-unite"`, `value="km/h"`,
 		"/nautilink/static/conduite.js", "/nautilink/static/instruments.js"} {

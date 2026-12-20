@@ -5,12 +5,13 @@ import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/screens/instrument_courbes.dart';
 import 'package:nautilink/screens/instrument_rose.dart';
+import 'package:nautilink/screens/instrument_rose_courbes.dart';
 import 'package:nautilink/screens/instruments.dart';
 
 import 'faux_serveur.dart';
 
-/// « Instruments » (RG-NAV-73), « Rose » (RG-NAV-74) et « Courbes »
-/// (RG-NAV-75), D-20dec26-17:58-54.
+/// « Instruments » (RG-NAV-73), rose (RG-NAV-74) et courbes (RG-NAV-75) de
+/// « Rose & courbes », D-20dec26-17:58-54, D-20dec26-20:07-940.
 void main() {
   Widget appli(Widget accueil) => MaterialApp(
     locale: const Locale('fr'),
@@ -287,5 +288,58 @@ void main() {
     expect(duree(), '10 min affichées');
     expect(courbeCapChoisie, isTrue);
     courbeCapChoisie = false;
+  });
+
+  testWidgets('« Rose & courbes » : la rose en haut, les courbes dessous, '
+      'mêmes mesures ; toucher ou glisser la rose change d\'instrument '
+      '(RG-NAV-73, D-20dec26-20:07-940)', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    courbeCapChoisie = false;
+    final gps = FauxGps();
+    final pas = <int>[];
+    await tester.pumpWidget(
+      appli(
+        Scaffold(
+          body: InstrumentRoseCourbes(
+            positions: gps,
+            ventRecu: () => {'directionDegres': 95},
+            aller: pas.add,
+          ),
+        ),
+      ),
+    );
+    final rose = tester.getRect(find.byKey(const Key('partie-rose')));
+    final courbes = tester.getRect(find.byKey(const Key('partie-courbes')));
+    expect(rose.bottom, lessThanOrEqualTo(courbes.top + 0.5));
+    expect(rose.height, closeTo(courbes.height, 1));
+    expect(gps.vitesses.hasListener, isTrue);
+
+    await tester.tap(find.byKey(const Key('partie-rose')));
+    await tester.pump();
+    expect(pas, [1]);
+    await tester.fling(
+      find.byKey(const Key('partie-rose')),
+      const Offset(300, 0),
+      1500,
+    );
+    await tester.pumpAndSettle();
+    expect(pas, [1, -1]);
+
+    // Une mesure du GPS arrive aux deux parties.
+    gps.vitesses.add(
+      MesureVitesse(heure: DateTime.now(), metresParSeconde: 3.19, degres: 45),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final peintre =
+        tester.widget<CustomPaint>(find.byKey(const Key('rose'))).painter!
+            as PeintreRose;
+    expect(peintre.cap, '045');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('courbes-valeur'))).data,
+      'Vitesse 6,2',
+    );
   });
 }

@@ -2625,10 +2625,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get instrumentsButton => 'Instrumente';
 
   @override
-  String get instrumentRose => 'Kompass';
+  String get instrumentRose => 'Kompass & Kurven';
 
-  @override
-  String get instrumentCurves => 'Kurven';
 
   @override
   String get instrumentPrevious => 'Vorheriges Instrument';

@@ -290,9 +290,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
-      // RG-NAV-73 : « Instruments », en vert, sur la ligne de « Météo » et
-      // « Windy », à la place de « Vitesse & cap », « Polaire en direct » et
-      // « Carte » ; quatre lignes de boutons de la même hauteur.
+      // RG-NAV-73 : « Instruments », de la couleur de « Météo » et « Windy »,
+      // sur leur ligne, à la place de « Vitesse & cap », « Polaire en
+      // direct » et « Carte » ; quatre lignes de boutons de la même hauteur.
       expect(find.byKey(const Key('instruments-ouvrir')), findsOneWidget);
       for (final cle in [
         'vitesse-cap',
@@ -311,8 +311,8 @@ void main() {
           .style
           ?.backgroundColor
           ?.resolve({});
-      expect(fond('instruments-ouvrir'), const Color(0xFF2E7D32));
-      expect(fond('send-position'), isNot(const Color(0xFF2E7D32)));
+      expect(fond('instruments-ouvrir'), fond('weather-link'));
+      expect(fond('arome-link'), fond('weather-link'));
       expect(
         tester.getTopLeft(find.byKey(const Key('instruments-ouvrir'))).dy,
         tester.getTopLeft(find.byKey(const Key('weather-link'))).dy,

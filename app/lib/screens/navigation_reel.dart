@@ -35,8 +35,7 @@ import 'suivi_reel.dart';
 import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
 import 'carte_cap.dart';
-import 'instrument_courbes.dart';
-import 'instrument_rose.dart';
+import 'instrument_rose_courbes.dart';
 import 'instruments.dart';
 
 /// Écrans de la navigation de la vraie application (D-127) : mêmes écrans que
@@ -1341,8 +1340,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   }
 
   /// Instruments de « Instruments », dans l'ordre (RG-NAV-73,
-  /// D-20dec26-17:58-54) : « Rose », « Courbes », « Vitesse & cap »,
-  /// « Polaire en direct », « Carte ».
+  /// D-20dec26-17:58-54, D-20dec26-20:07-940) : « Rose & courbes »,
+  /// « Vitesse & cap », « Polaire en direct », « Carte ».
   List<Instrument> _instruments(DepotReel depot, String navigationId) {
     final c = depot.conduite;
     Map<String, Object?>? vent() => c.enCours?.dernierVent;
@@ -1350,25 +1349,18 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     // L'écran « Instruments » garde lui-même l'écran allumé.
     Future<void> rien(bool _) async {}
     return [
+      // La rose et les courbes sur une seule page ; la rose gère elle-même
+      // le toucher et le glissement, le doigt règle les courbes.
       Instrument(
-        cle: 'rose',
+        cle: 'rose-courbes',
         nom: (l) => l.instrumentRose,
-        construire: (_, _) => InstrumentRose(
+        bordSeulement: true,
+        construire: (_, aller) => InstrumentRoseCourbes(
           positions: depot.positions,
           unite: depot.uniteVitesse,
           ventRecu: vent,
           journal: journal,
-        ),
-      ),
-      Instrument(
-        cle: 'courbes',
-        nom: (l) => l.instrumentCurves,
-        bordSeulement: true,
-        construire: (_, suivant) => InstrumentCourbes(
-          positions: depot.positions,
-          unite: depot.uniteVitesse,
-          journal: journal,
-          onToucher: suivant,
+          aller: aller,
         ),
       ),
       Instrument(
@@ -1687,16 +1679,16 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                                 },
                               ),
                             ),
-                            // D-20dec26-17:58-54 : « Instruments », en vert,
-                            // à la place de « Vitesse & cap », « Polaire en
-                            // direct » et « Carte » (RG-NAV-73).
+                            // D-20dec26-17:58-54 : « Instruments », à la place
+                            // de « Vitesse & cap », « Polaire en direct » et
+                            // « Carte », turquoise comme « Météo » et « Windy »
+                            // (RG-NAV-73, D-20dec26-20:07-940).
                             const SizedBox(width: 8),
                             Expanded(
                               child: BoutonCompact(
                                 key: const Key('instruments-ouvrir'),
                                 icon: Icons.explore_outlined,
                                 label: l.instrumentsButton,
-                                vert: true,
                                 onPressed: () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => InstrumentsScreen(
@@ -1941,7 +1933,6 @@ class BoutonCompact extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.bleu = false,
-    this.vert = false,
   });
 
   /// Hauteur des boutons de l'écran de navigation : ses quatre lignes ont
@@ -1956,24 +1947,11 @@ class BoutonCompact extends StatelessWidget {
   /// (D-387) ; le mode nuit garde ses couleurs (RG-NAV-46).
   final bool bleu;
 
-  /// Vert du bouton « Instruments » (RG-NAV-73).
-  final bool vert;
-
   @override
   Widget build(BuildContext context) => FilledButton(
     style: FilledButton.styleFrom(
-      backgroundColor: estNuit(context)
-          ? null
-          : vert
-          ? boutonVert(context)
-          : bleu
-          ? boutonBleu(context)
-          : null,
-      foregroundColor: estNuit(context)
-          ? null
-          : vert
-          ? boutonVertTexte(context)
-          : bleu
+      backgroundColor: bleu && !estNuit(context) ? boutonBleu(context) : null,
+      foregroundColor: bleu && !estNuit(context)
           ? boutonBleuTexte(context)
           : null,
       minimumSize: const Size.fromHeight(hauteur),

@@ -474,19 +474,6 @@ Color boutonBleuTexte(BuildContext context) =>
     ? NlColors.onAccentDark
     : Colors.white;
 
-/// Vert du bouton « Instruments » de l'écran de navigation (RG-NAV-73,
-/// D-20dec26-17:58-54) : contraste AA avec son texte.
-Color boutonVert(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFF81C784)
-    : const Color(0xFF2E7D32);
-
-/// Texte et icône du bouton vert « Instruments ».
-Color boutonVertTexte(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? NlColors.onAccentDark
-    : Colors.white;
-
 /// Couleur des icônes turquoise, rouge en mode nuit.
 Color couleurIcone(BuildContext context) =>
     estNuit(context) ? rougeNuit : NlColors.teal;

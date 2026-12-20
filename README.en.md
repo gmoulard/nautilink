@@ -14,7 +14,7 @@ NautiLink is sponsored by the SRT ([srtoulon.fr](https://srtoulon.fr/)).
 ## What's new
 
 - **Speed polar**: NautiLink computes the polar of each voyage and of the boat, over all its voyages: speed by true wind angle and wind strength, starboard and port tacks, in knots or % of wind, with sails and engine; “Live polar” during the voyage, even without network, and “Replay the polar” of a finished voyage, to fine-tune sail trim.
-- **Instruments**: a single green button during a trip; "Compass" (heading-up compass rose with the boat, heading, speed and current point of sail), "Graphs" (speed or heading over the whole trip, adjustable with the fingers), "Speed & heading", "Live polar" and "Map", in a loop ([RG-NAV-73](docs/02-regles-metier.md#rg-nav-73) to [RG-NAV-75](docs/02-regles-metier.md#rg-nav-75)).
+- **Instruments**: a single button during a trip; "Compass & graphs" (heading-up compass rose with the boat, heading, speed and current point of sail, and below it speed or heading over the whole trip, adjustable with the fingers), "Speed & heading", "Live polar" and "Map", in a loop ([RG-NAV-73](docs/02-regles-metier.md#rg-nav-73) to [RG-NAV-75](docs/02-regles-metier.md#rg-nav-75)).
 - **Speed & heading**: live GPS speed and course, full screen, compass, speed graph and heading curve, unit of your choice, night mode.
 - **Mobile network coverage** (in preparation): from the Arcep maps and the phone's operator, coverage level in the overdue alert and the SOS e-mail, “Coverage” layer on the maps, map of network gaps actually met.
 - **Roadlink**, NautiLink's twin app for outings on land (on foot, on skates, by bike…), the new name of Fil de Route: same server, same account, same friends and same subscription; under development ([repository](https://github.com/gmoulard/roadlink), D-386).
@@ -90,9 +90,9 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.189 (API 0.2.61) | Web App: "Instruments" screen ([D-20dec26-17:58-54](docs/07-decisions.md#d-20dec26-17:58-54)) |
-| Server (previous) | 0.2.188 (API 0.2.61) | Menu of all boats with the last trip's boat preselected when starting on the Web App, public link shown at the start of a trip, a single "Responsive" smoothing |
-| Mobile app (Android, iPhone) | 0.6.70 | "Instruments" screen: a green button instead of "Speed & course", "Live polar" and "Map", new "Compass" and "Graphs", four rows of buttons of the same height ([D-20dec26-17:58-54](docs/07-decisions.md#d-20dec26-17:58-54)) |
+| Server (API, Web App, administrator area) | 0.2.190 (API 0.2.61) | Web App: "Compass & graphs" on a single page, turquoise "Instruments" button ([D-20dec26-20:07-940](docs/07-decisions.md#d-20dec26-20:07-940)) |
+| Server (previous) | 0.2.189 (API 0.2.61) | Web App: "Instruments" screen ([D-20dec26-17:58-54](docs/07-decisions.md#d-20dec26-17:58-54)) |
+| Mobile app (Android, iPhone) | 0.6.71 | "Compass & graphs" on a single page, "Instruments" button turquoise like "Weather" and "Windy" ([D-20dec26-20:07-940](docs/07-decisions.md#d-20dec26-20:07-940)) |
 | Presentation website | 0.0.46 | Link to the Roadlink website in the twin app section; before: Privacy policy: network gaps map (RG-DON-04); before: Features: speed polar, “Speed & heading”, mobile network coverage (coming soon); Roadlink, the twin app, new name of Fil de Route (D-386); before: Pricing: free, with no time limit (D-367); before: Copy of messages to the skipper (D-361); before: Privacy policy: JSON export and GPX tracks from “My account” (RG-DON-02); before: Privacy policy updated (Octopush, RG-DON-02 retention periods, forum, `contact@nautilink.org`), pre-filled iPhone text messages (D-303); before: Positions sent every 5 minutes (D-342); before: Google Play links not yet active point to the “Install” section (D-332) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

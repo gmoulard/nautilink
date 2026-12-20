@@ -539,7 +539,7 @@ var anglais = map[string]string{
 	"Instrument précédent":             "Previous instrument",
 	"Instrument suivant":               "Next instrument",
 	"Rose":                             "Compass",
-	"Courbes":                          "Graphs",
+	"Rose & courbes":                   "Compass & graphs",
 	"Cap":                              "Heading",
 	"Direct":                           "Live",
 	"degrés":                           "degrees",

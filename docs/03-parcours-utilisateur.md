@@ -40,7 +40,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Envoyer une position** : « Position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
-**Instruments** : « Instruments » → dernier instrument regardé (« Rose » la première fois) → flèches de la ligne du haut, glissement ou toucher pour passer à « Courbes », « Vitesse & cap », « Polaire en direct », « Carte », puis de nouveau « Rose » → sur « Courbes » et « Carte », glissement depuis le bord seulement ; sur « Courbes », glisser et pincer pour régler la durée et l'échelle, double toucher pour la vue de départ, « Direct » → flèche retour (RG-NAV-73 à RG-NAV-75).
+**Instruments** : « Instruments » → dernier instrument regardé (« Rose & courbes » la première fois) → flèches de la ligne du haut, glissement ou toucher pour passer à « Vitesse & cap », « Polaire en direct », « Carte », puis de nouveau « Rose & courbes » → sur les courbes et sur « Carte », glissement depuis le bord seulement ; sur les courbes, glisser et pincer pour régler la durée et l'échelle, double toucher pour la vue de départ, « Direct » → flèche retour (RG-NAV-73 à RG-NAV-75).
 
 **Vitesse et route** : « Instruments », jusqu'à « Vitesse & cap » → vitesse sur son graphe et route en degrés au centre d'une boussole, en direct → toucher l'une ou l'autre pour la voir en pleine page, toucher de nouveau pour revenir → bouton du mode nuit si besoin (RG-NAV-46) → flèche retour (RG-NAV-44) ; de même, chiffres seuls, sur la page d'une navigation en cours de l'Application web ([D-334](07-decisions.md#d-334)).
 

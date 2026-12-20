@@ -46,12 +46,12 @@
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Envois position"}} <span data-dernier-heure>{{.L.HeureD}}</span> ok<span data-prochain hidden>, {{t "prochain"}} <span data-prochain-heure></span></span></p>
-{{/* « Instruments », en vert, sur la ligne de « Météo » et « Windy » (RG-NAV-73, D-20dec26-17:58-54) :
+{{/* « Instruments », turquoise, sur la ligne de « Météo » et « Windy » (RG-NAV-73, D-20dec26-17:58-54, D-20dec26-20:07-940) :
    écran ouvert par static/instruments.js ; sans JavaScript, la page « Polaire en direct ». */}}
 <div class="rangee trois">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
-  <a class="bouton compact vert" id="ouvrir-instruments" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>{{t "Instruments"}}</a>
+  <a class="bouton compact" id="ouvrir-instruments" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>{{t "Instruments"}}</a>
 </div>
 {{/* Reprise sans question (RG-NAV-33, RG-NAV-39, D-414) : la page envoie ses positions automatiques d'office, même quand le téléphone associé envoie aussi les siennes. */}}
 {{/* Limites des navigateurs Internet en arrière-plan (RG-WEB-05, D-417) : avertissement seul, pas de verrou d'écran. */}}<p class="message avertissement-arriere-plan" role="note">{{t "En arrière-plan ou écran éteint, les positions automatiques peuvent s'arrêter (surtout sur iPhone)."}}</p>
@@ -100,12 +100,15 @@
     <button type="button" class="icone" id="instrument-suivant" aria-label="{{t "Instrument suivant"}}" title="{{t "Instrument suivant"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button type="button" class="mode-nuit" id="instruments-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
   </div>
-  <div class="instrument" data-instrument="rose" data-nom="{{t "Rose"}}" hidden><svg class="rose" id="rose" viewBox="-180 -180 360 360" role="img" aria-label="{{t "Rose"}}"></svg></div>
-  <div class="instrument" data-instrument="courbes" data-nom="{{t "Courbes"}}" data-bord hidden>
+  {{/* La rose et les courbes sur une seule page (D-20dec26-20:07-940). */}}
+  <div class="instrument rose-courbes" data-instrument="rose-courbes" data-nom="{{t "Rose & courbes"}}" hidden>
+    <svg class="rose" id="rose" viewBox="-180 -180 360 360" role="img" aria-label="{{t "Rose"}}"></svg>
+    <div class="partie-courbes">
     <div class="rangee"><button type="button" id="courbe-vitesse" aria-pressed="true">{{t "Vitesse"}}</button><button type="button" id="courbe-cap" class="secondaire" aria-pressed="false">{{t "Cap"}}</button></div>
     <svg class="courbes" id="courbes" aria-hidden="true"></svg>
     <p class="legende"><span id="courbes-gps"></span><span id="courbes-unite"></span><span id="courbes-valeur"></span></p>
     <p class="duree"><span id="courbes-duree" aria-live="polite"></span><button type="button" class="secondaire" id="courbes-direct" hidden>{{t "Direct"}}</button></p>
+    </div>
   </div>
   <div class="instrument" data-instrument="vitesse-cap" data-nom="{{t "Vitesse & cap"}}" hidden></div>
   <div class="instrument" data-instrument="polaire" data-nom="{{t "Polaire en direct"}}" hidden><iframe title="{{t "Polaire en direct"}}"></iframe></div>

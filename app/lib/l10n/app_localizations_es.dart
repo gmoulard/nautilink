@@ -2627,10 +2627,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get instrumentsButton => 'Instrumentos';
 
   @override
-  String get instrumentRose => 'Rosa';
+  String get instrumentRose => 'Rosa y curvas';
 
-  @override
-  String get instrumentCurves => 'Curvas';
 
   @override
   String get instrumentPrevious => 'Instrumento anterior';

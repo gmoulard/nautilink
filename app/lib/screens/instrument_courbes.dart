@@ -43,12 +43,17 @@ class InstrumentCourbes extends StatefulWidget {
   const InstrumentCourbes({
     super.key,
     required this.positions,
+    this.mesures,
     this.unite = UniteVitesse.noeuds,
     this.journal,
     this.onToucher,
   });
 
   final SourcePosition positions;
+
+  /// Mesures du GPS partagées avec l'autre partie de « Rose & courbes »
+  /// (un seul abonnement au GPS) ; vide : celles de [positions].
+  final Stream<MesureVitesse>? mesures;
   final UniteVitesse unite;
 
   /// Mesures du GPS de la navigation en cours (RG-NAV-67) : les courbes
@@ -101,7 +106,7 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
       },
       chaqueSeconde: _ajouter,
     );
-    _abonnement = widget.positions.mesuresVitesse().listen((m) {
+    _abonnement = (widget.mesures ?? widget.positions.mesuresVitesse()).listen((m) {
       if (m.metresParSeconde >= 0 &&
           (_gps == null || m.heure.isAfter(_gps!.heure))) {
         _gps = m;
