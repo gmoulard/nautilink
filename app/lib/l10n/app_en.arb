@@ -762,5 +762,15 @@
   "allureRunningHelp": "Wind directly from astern",
   "allureColumn": "Point of sail",
   "allureAngleColumn": "Wind angle",
-  "allureDescriptionColumn": "Description"
+  "allureDescriptionColumn": "Description",
+  "instrumentsButton": "Instruments",
+  "instrumentRose": "Compass",
+  "instrumentCurves": "Graphs",
+  "instrumentPrevious": "Previous instrument",
+  "instrumentNext": "Next instrument",
+  "curvesHeading": "Heading",
+  "curvesLive": "Live",
+  "curvesDegrees": "degrees",
+  "curvesShown": "{duree} shown",
+  "curvesShownBefore": "{duree} shown, before {heure}"
 }

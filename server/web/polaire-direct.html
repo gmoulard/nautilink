@@ -5,11 +5,11 @@
    sa construction (static/polaire-direct.js). */}}
 {{with .D}}
 <h1>{{t "Polaire en direct"}} · {{.Nom}}</h1>
-<p><a class="lien" href="{{$.Base}}/navigations/{{.ID}}">{{t "Retour à la navigation"}}</a></p>
+{{if not $.Instrument}}<p><a class="lien" href="{{$.Base}}/navigations/{{.ID}}">{{t "Retour à la navigation"}}</a></p>{{end}}
 <section class="carte polaire-direct" id="polaire-direct" data-polaire-direct data-adresse="{{$.Base}}/navigations/{{.ID}}/polaire-direct.svg" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="{{.EnCours}}" data-images="{{.Images}}" data-locaux="{{.Locaux}}" data-id="{{.ID}}" data-vent="{{.VentForce}}" data-direction="{{.VentDirection}}" data-moteur="{{with .Bord}}{{.Moteur}}{{end}}">
   <div class="rangee">
-    <a class="bouton compact{{if not .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct"{{if not .Pourcentage}} aria-current="true"{{end}}>{{t "Nœuds"}}</a>
-    <a class="bouton compact{{if .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct?unite=pourcentage"{{if .Pourcentage}} aria-current="true"{{end}}>{{t "% du vent"}}</a>
+    <a class="bouton compact{{if not .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct{{if $.Instrument}}?instrument=1{{end}}"{{if not .Pourcentage}} aria-current="true"{{end}}>{{t "Nœuds"}}</a>
+    <a class="bouton compact{{if .Pourcentage}} actif{{end}}" href="{{$.Base}}/navigations/{{.ID}}/polaire-direct?unite=pourcentage{{if $.Instrument}}&amp;instrument=1{{end}}"{{if .Pourcentage}} aria-current="true"{{end}}>{{t "% du vent"}}</a>
     <button class="compact" type="button" id="rejouer-polaire" data-rejouer{{if not .Points}} disabled{{end}}>{{t "Rejouer"}}</button>
     <button class="compact" type="button" id="info-polaire" aria-expanded="false" aria-controls="explication-polaire">{{t "Info"}}</button>
   </div>
@@ -20,17 +20,17 @@
 </section>
 {{with .Bord}}{{/* « Moteur », « Voilure », « Vent » sous la polaire, pour le navigateur (RG-NAV-53, D-387, TODO-6.68) */}}
 <div class="conduite"><div class="rangee trois bord">
-  <form method="post" action="{{$.Base}}/navigations/{{$.D.ID}}/moteur">{{if $.D.Pourcentage}}<input type="hidden" name="unite" value="pourcentage">{{end}}<input type="hidden" name="moteur" value="{{if .Moteur}}arret{{else}}marche{{end}}">
+  <form method="post" action="{{$.Base}}/navigations/{{$.D.ID}}/moteur">{{if $.D.Pourcentage}}<input type="hidden" name="unite" value="pourcentage">{{end}}{{if $.Instrument}}<input type="hidden" name="instrument" value="1">{{end}}<input type="hidden" name="moteur" value="{{if .Moteur}}arret{{else}}marche{{end}}">
     <button class="compact{{if .Moteur}} actif{{end}}" type="submit" aria-pressed="{{if .Moteur}}true{{else}}false{{end}}">{{t "Moteur"}} : {{.TexteMoteur}}</button></form>
   <details class="bord-choix"><summary class="bouton compact">{{t "Voilure"}} : {{.Voilure}}</summary>
-    <form method="post" action="{{$.Base}}/navigations/{{$.D.ID}}/voilure">{{if $.D.Pourcentage}}<input type="hidden" name="unite" value="pourcentage">{{end}}
+    <form method="post" action="{{$.Base}}/navigations/{{$.D.ID}}/voilure">{{if $.D.Pourcentage}}<input type="hidden" name="unite" value="pourcentage">{{end}}{{if $.Instrument}}<input type="hidden" name="instrument" value="1">{{end}}
       {{range .Voiles}}<label class="case"><input type="checkbox" name="voile" value="{{.Nom}}"{{if .Cochee}} checked{{end}}><span>{{.Nom}}</span></label>{{end}}
       <label for="bord-autre">{{t "Autre voile"}}</label><input id="bord-autre" name="autre" type="text" maxlength="40">
       {{if not .Voiles}}<p class="aide">{{t "Ajoutez les voiles du bateau à sa fiche pour les cocher ici."}}</p>{{end}}
       <button class="compact" type="submit">{{t "Enregistrer la voilure"}}</button>
     </form></details>
   <details class="bord-choix"><summary class="bouton compact">{{t "Vent"}} : {{.Vent}}</summary>
-    <form method="post" action="{{$.Base}}/navigations/{{$.D.ID}}/vent">{{if $.D.Pourcentage}}<input type="hidden" name="unite" value="pourcentage">{{end}}
+    <form method="post" action="{{$.Base}}/navigations/{{$.D.ID}}/vent">{{if $.D.Pourcentage}}<input type="hidden" name="unite" value="pourcentage">{{end}}{{if $.Instrument}}<input type="hidden" name="instrument" value="1">{{end}}
       <p class="aide">{{t "Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure."}}</p>
       <div class="grille"><div><label for="bord-vitesse">{{t "Force (nœuds)"}}</label><input id="bord-vitesse" name="vitesse" type="number" min="0" max="100" step="0.5" inputmode="decimal" required value="{{.VentVitesse}}"></div>
       <div><label for="bord-direction">{{t "Vient du (degrés)"}}</label><input id="bord-direction" name="direction" type="number" min="0" max="359" step="1" inputmode="numeric" required value="{{.VentDir}}"></div></div>

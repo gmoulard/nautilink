@@ -2622,4 +2622,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get allureDescriptionColumn => 'Descripción';
+
+  @override
+  String get instrumentsButton => 'Instrumentos';
+
+  @override
+  String get instrumentRose => 'Rosa';
+
+  @override
+  String get instrumentCurves => 'Curvas';
+
+  @override
+  String get instrumentPrevious => 'Instrumento anterior';
+
+  @override
+  String get instrumentNext => 'Instrumento siguiente';
+
+  @override
+  String get curvesHeading => 'Rumbo';
+
+  @override
+  String get curvesLive => 'En directo';
+
+  @override
+  String get curvesDegrees => 'grados';
+
+  @override
+  String curvesShown(String duree) {
+    return '$duree visibles';
+  }
+
+  @override
+  String curvesShownBefore(String duree, String heure) {
+    return '$duree visibles, antes de las $heure';
+  }
 }

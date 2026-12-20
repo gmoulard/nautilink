@@ -122,8 +122,9 @@ func TestPolaireDirecteAPI(t *testing.T) {
 	web := e.webConnecte("nav@exemple.org")
 	page := "/nautilink/navigations/" + id
 	corps := web.envoyer("GET", page, nil).Body.String()
-	if !strings.Contains(corps, `id="ouvrir-polaire-direct"`) {
-		t.Errorf("pas de bouton « Polaire en direct » sur la navigation en cours")
+	// « Polaire en direct » dans « Instruments » (RG-NAV-73).
+	if !strings.Contains(corps, `id="ouvrir-instruments"`) || !strings.Contains(corps, "/polaire-direct?instrument=1") {
+		t.Errorf("pas de « Polaire en direct » dans « Instruments » sur la navigation en cours")
 	}
 	// Polaire en direct sur la page même (RG-NAV-63).
 	for _, m := range []string{`id="polaire-en-direct"`, `data-polaire-direct`, `data-encours="true"`, `<svg class="polaire"`, `/polaire-direct.svg"`, "polaire-direct.js"} {

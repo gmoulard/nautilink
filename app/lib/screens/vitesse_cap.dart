@@ -41,7 +41,12 @@ class VitesseCapScreen extends StatefulWidget {
     this.ecranAllume = garderEcranAllume,
     this.ventRecu,
     this.journal,
+    this.boutonsDuBas = true,
   });
+
+  /// Faux dans « Instruments » (RG-NAV-73) : ni « Retour » ni mode nuit en
+  /// bas, ce sont ceux de la ligne du haut.
+  final bool boutonsDuBas;
 
   /// Mesures du GPS de la navigation en cours (RG-NAV-67) : rejouées à
   /// l'ouverture, les historiques partent du début de la navigation ; vide
@@ -404,6 +409,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   ? Row(children: moities)
                   : Column(children: moities),
             ),
+            if (widget.boutonsDuBas)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(

@@ -13,6 +13,17 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// Écran « Instruments » (RG-NAV-73 à RG-NAV-75)
+	{"Instruments", "Instrumentos", "Strumenti", "Instrumente"},
+	{"Instrument précédent", "Instrumento anterior", "Strumento precedente", "Vorheriges Instrument"},
+	{"Instrument suivant", "Instrumento siguiente", "Strumento successivo", "Nächstes Instrument"},
+	{"Rose", "Rosa", "Rosa", "Kompass"},
+	{"Courbes", "Curvas", "Curve", "Kurven"},
+	{"Cap", "Rumbo", "Rotta", "Kurs"},
+	{"Direct", "En directo", "In diretta", "Live"},
+	{"degrés", "grados", "gradi", "Grad"},
+	{"%s affichées", "%s visibles", "%s visibili", "%s angezeigt"},
+	{"%s affichées, avant %s", "%s visibles, antes de las %s", "%s visibili, prima delle %s", "%s angezeigt, vor %s"},
 	// Allures de « Polaire en direct » (RG-NAV-71)
 	{"Allure", "Rumbo", "Andatura", "Kurs"},
 	{"Angle du vent", "Ángulo del viento", "Angolo del vento", "Windwinkel"},

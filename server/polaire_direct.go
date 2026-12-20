@@ -207,6 +207,8 @@ func (a *app) routesPolaireDirecte(mux *http.ServeMux, v, c string) {
 			}
 			dp.Locaux = true
 		}
+		// Dans l'écran « Instruments » (RG-NAV-73) : sans haut ni pied.
+		d.Instrument = r.URL.Query().Get("instrument") == "1"
 		d.Titre, d.D = n.nom, dp
 		a.rendre(w, "polaire-direct.html", d)
 		return nil

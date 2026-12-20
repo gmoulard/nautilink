@@ -35,6 +35,9 @@ import 'suivi_reel.dart';
 import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
 import 'carte_cap.dart';
+import 'instrument_courbes.dart';
+import 'instrument_rose.dart';
+import 'instruments.dart';
 
 /// Écrans de la navigation de la vraie application (D-127) : mêmes écrans que
 /// la démonstration (`navigation.dart`), branchés sur le serveur par
@@ -1337,73 +1340,80 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     if (lien != null) await ouvrirLien(Uri.parse(lien));
   }
 
+  /// Instruments de « Instruments », dans l'ordre (RG-NAV-73,
+  /// D-20dec26-17:58-54) : « Rose », « Courbes », « Vitesse & cap »,
+  /// « Polaire en direct », « Carte ».
+  List<Instrument> _instruments(DepotReel depot, String navigationId) {
+    final c = depot.conduite;
+    Map<String, Object?>? vent() => c.enCours?.dernierVent;
+    List<MesureVitesse> journal() => depot.journalGps.pour(c.enCours?.id);
+    // L'écran « Instruments » garde lui-même l'écran allumé.
+    Future<void> rien(bool _) async {}
+    return [
+      Instrument(
+        cle: 'rose',
+        nom: (l) => l.instrumentRose,
+        construire: (_, _) => InstrumentRose(
+          positions: depot.positions,
+          unite: depot.uniteVitesse,
+          ventRecu: vent,
+          journal: journal,
+        ),
+      ),
+      Instrument(
+        cle: 'courbes',
+        nom: (l) => l.instrumentCurves,
+        bordSeulement: true,
+        construire: (_, suivant) => InstrumentCourbes(
+          positions: depot.positions,
+          unite: depot.uniteVitesse,
+          journal: journal,
+          onToucher: suivant,
+        ),
+      ),
+      Instrument(
+        cle: 'vitesse-cap',
+        nom: (l) => l.speedCourseButton,
+        construire: (_, _) => VitesseCapScreen(
+          positions: depot.positions,
+          unite: depot.uniteVitesse,
+          ventRecu: vent,
+          journal: journal,
+          ecranAllume: rien,
+          boutonsDuBas: false,
+        ),
+      ),
+      Instrument(
+        cle: 'polaire',
+        nom: (l) => l.livePolar,
+        construire: (_, _) => PolaireDirecteScreen(
+          depot: depot,
+          navigationId: navigationId,
+          ecranAllume: rien,
+          barre: false,
+        ),
+      ),
+      Instrument(
+        cle: 'carte',
+        nom: (l) => l.mapButton,
+        bordSeulement: true,
+        toucherSuivant: false,
+        construire: (_, _) => CarteCapScreen(
+          positions: depot.positions,
+          journal: journal,
+          retour: false,
+        ),
+      ),
+    ];
+  }
+
   List<Widget> _boutons(DepotReel depot, AppLocalizations l) {
     final c = depot.conduite;
     final medias = depot.medias;
     return [
-      // D-387 : « Vitesse & cap » (RG-NAV-44) et « Polaire en direct »
-      // (RG-NAV-63) sur une ligne, en bleu.
-      Row(
-        children: [
-          Expanded(
-            child: BoutonCompact(
-              key: const Key('vitesse-cap'),
-              icon: Icons.speed,
-              label: l.speedCourseButton,
-              bleu: true,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => VitesseCapScreen(
-                    positions: depot.positions,
-                    unite: depot.uniteVitesse,
-                    ventRecu: () => c.enCours?.dernierVent,
-                    journal: () => depot.journalGps.pour(c.enCours?.id),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (c.enCours case final n?) ...[
-            const SizedBox(width: 8),
-            Expanded(
-              child: BoutonCompact(
-                key: const Key('polaire-direct-ouvrir'),
-                icon: Icons.track_changes,
-                label: l.livePolar,
-                bleu: true,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        PolaireDirecteScreen(depot: depot, navigationId: n.id),
-                  ),
-                ),
-              ),
-            ),
-          ],
-          // D-421 : « Carte » plein écran, cap en trait rouge (RG-NAV-65).
-          const SizedBox(width: 8),
-          Expanded(
-            child: BoutonCompact(
-              key: const Key('carte-ouvrir'),
-              icon: Icons.map,
-              label: l.mapButton,
-              bleu: true,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => CarteCapScreen(
-                    positions: depot.positions,
-                    journal: () => depot.journalGps.pour(c.enCours?.id),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
       // D-387 : « Position », « Note », « Photo », « Vocal » sur une ligne ;
       // « Moteur », « Voilure », « Vent » (RG-NAV-53) sont dans « Polaire en
       // direct ».
-      const SizedBox(height: 12),
       Row(
         children: [
           Expanded(
@@ -1677,10 +1687,28 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                                 },
                               ),
                             ),
+                            // D-20dec26-17:58-54 : « Instruments », en vert,
+                            // à la place de « Vitesse & cap », « Polaire en
+                            // direct » et « Carte » (RG-NAV-73).
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: BoutonCompact(
+                                key: const Key('instruments-ouvrir'),
+                                icon: Icons.explore_outlined,
+                                label: l.instrumentsButton,
+                                vert: true,
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => InstrumentsScreen(
+                                      instruments: _instruments(depot, n.id),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         ..._boutons(depot, l),
                         const SizedBox(height: 24),
                         // RG-SOS-01, RG-JRN-11, D-225 : « PAN - Incident » à
@@ -1712,7 +1740,13 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                         else
                           // Turquoise des boutons, comme sur l'Application web (D-178, D-185).
                           FilledButton.icon(
+                            key: const Key('terminer-navigation'),
                             style: FilledButton.styleFrom(
+                              // Quatre lignes de boutons de la même hauteur
+                              // (RG-NAV-73).
+                              minimumSize: const Size.fromHeight(
+                                BoutonCompact.hauteur,
+                              ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
                               ),
@@ -1869,17 +1903,16 @@ class _PoliceCommune extends StatelessWidget {
       final l = AppLocalizations.of(context);
       final largeur = contraintes.maxWidth - 32; // marges de la liste
       final deux = (largeur - 12) / 2 - 12, quatre = (largeur - 24) / 4 - 12;
-      final trois = (largeur - 16) / 3 - 12; // D-421 : ligne avec « Carte »
+      // RG-NAV-73 : « Météo », « Windy », « Instruments » sur une ligne.
+      final trois = (largeur - 16) / 3 - 12;
       return TaillePoliceBoutons(
         taille: TaillePoliceBoutons.calculer(context, [
+          for (final t in [l.panButton, l.sosButton]) (t, deux),
           for (final t in [
             l.weatherButton,
             l.weatherWindy,
-            l.panButton,
-            l.sosButton,
+            l.instrumentsButton,
           ])
-            (t, deux),
-          for (final t in [l.speedCourseButton, l.livePolar, l.mapButton])
             (t, trois),
           // D-387 : « Position », « Note », « Photo », « Vocal ».
           for (final t in [
@@ -1908,7 +1941,13 @@ class BoutonCompact extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.bleu = false,
+    this.vert = false,
   });
+
+  /// Hauteur des boutons de l'écran de navigation : ses quatre lignes ont
+  /// la même (RG-NAV-73), celle de « PAN - Incident » et « SOS - Mayday ».
+  static const hauteur = 72.0;
+
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
@@ -1917,14 +1956,27 @@ class BoutonCompact extends StatelessWidget {
   /// (D-387) ; le mode nuit garde ses couleurs (RG-NAV-46).
   final bool bleu;
 
+  /// Vert du bouton « Instruments » (RG-NAV-73).
+  final bool vert;
+
   @override
   Widget build(BuildContext context) => FilledButton(
     style: FilledButton.styleFrom(
-      backgroundColor: bleu && !estNuit(context) ? boutonBleu(context) : null,
-      foregroundColor: bleu && !estNuit(context)
+      backgroundColor: estNuit(context)
+          ? null
+          : vert
+          ? boutonVert(context)
+          : bleu
+          ? boutonBleu(context)
+          : null,
+      foregroundColor: estNuit(context)
+          ? null
+          : vert
+          ? boutonVertTexte(context)
+          : bleu
           ? boutonBleuTexte(context)
           : null,
-      minimumSize: const Size.fromHeight(64),
+      minimumSize: const Size.fromHeight(hauteur),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
     ),

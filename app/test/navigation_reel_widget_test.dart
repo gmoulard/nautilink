@@ -11,6 +11,7 @@ import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:nautilink/screens/mode_nuit.dart';
+import 'package:nautilink/screens/instruments.dart' show dernierInstrument;
 import 'package:nautilink/screens/navigation_reel.dart';
 import 'package:nautilink/theme.dart' show NlColors, SosButton, rougeNuit;
 import 'package:nautilink/reel/base_locale.dart';
@@ -289,9 +290,17 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
-      // D-387 : « Polaire en direct » à côté de « Vitesse & cap », tous deux
-      // en bleu ; « Position » en turquoise, comme « Note ».
-      expect(find.byKey(const Key('polaire-direct-ouvrir')), findsOneWidget);
+      // RG-NAV-73 : « Instruments », en vert, sur la ligne de « Météo » et
+      // « Windy », à la place de « Vitesse & cap », « Polaire en direct » et
+      // « Carte » ; quatre lignes de boutons de la même hauteur.
+      expect(find.byKey(const Key('instruments-ouvrir')), findsOneWidget);
+      for (final cle in [
+        'vitesse-cap',
+        'polaire-direct-ouvrir',
+        'carte-ouvrir',
+      ]) {
+        expect(find.byKey(Key(cle)), findsNothing);
+      }
       Color? fond(String cle) => tester
           .widget<FilledButton>(
             find.descendant(
@@ -302,18 +311,20 @@ void main() {
           .style
           ?.backgroundColor
           ?.resolve({});
-      expect(fond('vitesse-cap'), NlColors.accent);
-      expect(fond('polaire-direct-ouvrir'), NlColors.accent);
-      expect(fond('carte-ouvrir'), NlColors.accent); // D-421
+      expect(fond('instruments-ouvrir'), const Color(0xFF2E7D32));
+      expect(fond('send-position'), isNot(const Color(0xFF2E7D32)));
       expect(
-        tester.getTopLeft(find.byKey(const Key('carte-ouvrir'))).dy,
-        tester.getTopLeft(find.byKey(const Key('vitesse-cap'))).dy,
+        tester.getTopLeft(find.byKey(const Key('instruments-ouvrir'))).dy,
+        tester.getTopLeft(find.byKey(const Key('weather-link'))).dy,
       );
-      expect(fond('send-position'), isNot(NlColors.accent));
-      expect(
-        tester.getTopLeft(find.byKey(const Key('vitesse-cap'))).dy,
-        tester.getTopLeft(find.byKey(const Key('polaire-direct-ouvrir'))).dy,
-      );
+      double hauteur(String cle) => tester.getSize(find.byKey(Key(cle))).height;
+      final h = hauteur('instruments-ouvrir');
+      expect(hauteur('weather-link'), h);
+      expect(hauteur('send-position'), h);
+      expect(hauteur('pan-incident'), h);
+      if (find.byKey(const Key('terminer-navigation')).evaluate().isNotEmpty) {
+        expect(hauteur('terminer-navigation'), h);
+      }
       for (final t in ['Note', 'Photo', 'Vocal']) {
         expect(
           tester.getTopLeft(find.byKey(const Key('send-position'))).dy,
@@ -1236,16 +1247,17 @@ void main() {
     Navigator.of(tester.element(find.byType(AlertDialog))).pop();
     await attendre(tester);
 
-    // « Vitesse & cap » s'ouvre en mode nuit ; le retour au jour vaut pour
-    // les deux écrans.
-    await toucher(tester, 'Vitesse & cap');
+    // « Instruments » s'ouvre en mode nuit ; le retour au jour vaut pour
+    // les deux écrans (RG-NAV-73).
+    dernierInstrument = 0;
+    await toucher(tester, 'Instruments');
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
       Colors.black,
     );
     await tester.tap(find.byKey(const Key('mode-nuit')));
     await attendre(tester);
-    await tester.tap(find.byKey(const Key('retour-messages')));
+    await tester.tap(find.byKey(const Key('instruments-retour')));
     await attendre(tester);
     expect(fondBouton(), Colors.white);
     expect(theme('Note').scaffoldBackgroundColor, isNot(Colors.black));
@@ -1315,10 +1327,8 @@ void main() {
       for (final b in [
         'Météo',
         'Windy',
+        'Instruments',
         'Position',
-        'Vitesse & cap',
-        'Polaire en direct',
-        'Carte',
         'Note',
         'Photo',
         'Vocal',

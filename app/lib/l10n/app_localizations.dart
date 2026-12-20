@@ -4557,6 +4557,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Description'**
   String get allureDescriptionColumn;
+
+  /// No description provided for @instrumentsButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruments'**
+  String get instrumentsButton;
+
+  /// No description provided for @instrumentRose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rose'**
+  String get instrumentRose;
+
+  /// No description provided for @instrumentCurves.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courbes'**
+  String get instrumentCurves;
+
+  /// No description provided for @instrumentPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instrument précédent'**
+  String get instrumentPrevious;
+
+  /// No description provided for @instrumentNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instrument suivant'**
+  String get instrumentNext;
+
+  /// No description provided for @curvesHeading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cap'**
+  String get curvesHeading;
+
+  /// No description provided for @curvesLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct'**
+  String get curvesLive;
+
+  /// No description provided for @curvesDegrees.
+  ///
+  /// In fr, this message translates to:
+  /// **'degrés'**
+  String get curvesDegrees;
+
+  /// No description provided for @curvesShown.
+  ///
+  /// In fr, this message translates to:
+  /// **'{duree} affichées'**
+  String curvesShown(String duree);
+
+  /// No description provided for @curvesShownBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{duree} affichées, avant {heure}'**
+  String curvesShownBefore(String duree, String heure);
 }
 
 class _AppLocalizationsDelegate

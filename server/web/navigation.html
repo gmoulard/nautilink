@@ -46,23 +46,19 @@
   <button type="button" class="mode-nuit" id="conduite-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <p class="infos-nav" id="infos-nav" data-dernier="{{.DernierEnvoi}}" data-frequence="{{.N.FrequenceSecondes}}">{{t "Envois position"}} <span data-dernier-heure>{{.L.HeureD}}</span> ok<span data-prochain hidden>, {{t "prochain"}} <span data-prochain-heure></span></span></p>
-<div class="rangee">
+{{/* « Instruments », en vert, sur la ligne de « Météo » et « Windy » (RG-NAV-73, D-20dec26-17:58-54) :
+   écran ouvert par static/instruments.js ; sans JavaScript, la page « Polaire en direct ». */}}
+<div class="rangee trois">
   <a class="bouton compact" href="{{$.Base}}/navigations/{{.N.ID}}/meteo" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 0 9.5z"/></svg>{{t "Météo"}}</a>
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
+  <a class="bouton compact vert" id="ouvrir-instruments" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>{{t "Instruments"}}</a>
 </div>
 {{/* Reprise sans question (RG-NAV-33, RG-NAV-39, D-414) : la page envoie ses positions automatiques d'office, même quand le téléphone associé envoie aussi les siennes. */}}
 {{/* Limites des navigateurs Internet en arrière-plan (RG-WEB-05, D-417) : avertissement seul, pas de verrou d'écran. */}}<p class="message avertissement-arriere-plan" role="note">{{t "En arrière-plan ou écran éteint, les positions automatiques peuvent s'arrêter (surtout sur iPhone)."}}</p>
 {{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>{{end}}
 <p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite"></p>
-{{/* Même ordre que l'application mobile (TODO-6.69) : « Vitesse & cap » et « Polaire en direct »,
-   puis « Position », « Note », « Photo », « Vocal ». */}}
-<div class="rangee position-vitesse">
-  {{/* « Vitesse & cap » (RG-NAV-44, D-334) : montré par static/conduite.js. */}}
-  <button class="compact bleu" type="button" id="ouvrir-vitesse-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-6"/><circle cx="12" cy="14" r="1.5"/></svg>{{t "Vitesse & cap"}}</button>
-  <a class="bouton compact bleu" id="ouvrir-polaire-direct" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12c3-4 5-5 7-5M12 12c-3-4-5-5-7-5"/></svg>{{t "Polaire en direct"}}</a>
-  {{/* « Carte » plein écran avec le cap (RG-NAV-65, D-421) : montré par static/conduite.js. */}}
-  <button class="compact bleu" type="button" id="ouvrir-carte-cap" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>{{t "Carte"}}</button>
-</div>
+{{/* « Carte » plein écran avec le cap (RG-NAV-65, D-421) et « Vitesse & cap » (RG-NAV-44, D-334) :
+   instruments de « Instruments » (RG-NAV-73), ouverts par static/conduite.js. */}}
 <div class="carte-cap" id="carte-cap" role="dialog" aria-modal="true" aria-label="{{t "Carte"}}" hidden>
   <div class="fond" id="carte-cap-fond"></div>
   <svg class="trait" id="carte-cap-trajet" aria-hidden="true"><polyline fill="none" stroke="#0E2A47" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
@@ -92,6 +88,28 @@
     <button type="button" class="mode-nuit" id="vitesse-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <button type="button" class="retour" id="vitesse-retour"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>{{t "Retour"}}</button>
   </div>
+</div>
+{{/* Écran « Instruments » (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : static/instruments.js. */}}
+<div class="instruments" id="instruments" role="dialog" aria-modal="true" aria-label="{{t "Instruments"}}" hidden
+  data-polaire="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct?instrument=1" data-allures="{{.AlluresRose}}"
+  data-affichees="{{t "%s affichées"}}" data-affichees-avant="{{t "%s affichées, avant %s"}}" data-degres="{{t "degrés"}}" data-vitesse="{{t "Vitesse"}}" data-cap="{{t "Cap"}}">
+  <div class="instruments-haut">
+    <button type="button" class="icone" id="instruments-retour" aria-label="{{t "Retour"}}" title="{{t "Retour"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="icone" id="instrument-precedent" aria-label="{{t "Instrument précédent"}}" title="{{t "Instrument précédent"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 class="instrument-nom" id="instrument-nom" aria-live="polite"></h2>
+    <button type="button" class="icone" id="instrument-suivant" aria-label="{{t "Instrument suivant"}}" title="{{t "Instrument suivant"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="mode-nuit" id="instruments-nuit" title="{{t "Mode nuit"}}" aria-label="{{t "Mode nuit"}}" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  </div>
+  <div class="instrument" data-instrument="rose" data-nom="{{t "Rose"}}" hidden><svg class="rose" id="rose" viewBox="-180 -180 360 360" role="img" aria-label="{{t "Rose"}}"></svg></div>
+  <div class="instrument" data-instrument="courbes" data-nom="{{t "Courbes"}}" data-bord hidden>
+    <div class="rangee"><button type="button" id="courbe-vitesse" aria-pressed="true">{{t "Vitesse"}}</button><button type="button" id="courbe-cap" class="secondaire" aria-pressed="false">{{t "Cap"}}</button></div>
+    <svg class="courbes" id="courbes" aria-hidden="true"></svg>
+    <p class="legende"><span id="courbes-gps"></span><span id="courbes-unite"></span><span id="courbes-valeur"></span></p>
+    <p class="duree"><span id="courbes-duree" aria-live="polite"></span><button type="button" class="secondaire" id="courbes-direct" hidden>{{t "Direct"}}</button></p>
+  </div>
+  <div class="instrument" data-instrument="vitesse-cap" data-nom="{{t "Vitesse & cap"}}" hidden></div>
+  <div class="instrument" data-instrument="polaire" data-nom="{{t "Polaire en direct"}}" hidden><iframe title="{{t "Polaire en direct"}}"></iframe></div>
+  <div class="instrument" data-instrument="carte" data-nom="{{t "Carte"}}" data-bord hidden></div>
 </div>
 <details class="choix-position" id="choix-position">
 <summary>{{t "Choisir la position sur la carte"}}</summary>
@@ -259,7 +277,7 @@
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
 {{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
 {{if .PolaireAnimee}}<script src="{{$.Base}}/static/polaire-direct.js"></script>{{end}}
-{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/journal-gps.js"></script><script src="{{$.Base}}/static/conduite.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/journal-gps.js"></script><script src="{{$.Base}}/static/conduite.js"></script><script src="{{$.Base}}/static/instruments.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 

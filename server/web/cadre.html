@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="{{.Base}}/static/logo-nautilink.png">
 <link rel="stylesheet" href="{{.Base}}/static/style.css">
 </head>
-<body{{if .FondPerso}} class="fond-perso"{{end}}>
+<body{{if or .FondPerso .Instrument}} class="{{if .FondPerso}}fond-perso{{end}}{{if .Instrument}} instrument{{end}}"{{end}}>
 <header>
   <div class="ligne">
     {{/* Logo : site vitrine (D-405) ; « NautiLink » : accueil. */}}<span class="marque"><a class="vers-site" href="https://nautilink.org/{{if eq .Langue "en"}}en/{{end}}" title="nautilink.org"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="nautilink.org" width="36" height="36"></a><a href="{{.Base}}/">NautiLink</a></span>

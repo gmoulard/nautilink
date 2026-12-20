@@ -35,7 +35,12 @@ class PolaireDirecteScreen extends StatelessWidget {
     this.rejouer = false,
     this.maintenant = DateTime.now,
     this.ecranAllume = garderEcranAllume,
+    this.barre = true,
   });
+
+  /// Faux dans « Instruments » (RG-NAV-73) : pas de barre du haut, c'est
+  /// celle de « Instruments » (retour, mode nuit).
+  final bool barre;
 
   final DepotReel depot;
   final String navigationId;
@@ -299,7 +304,9 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     final petit = Theme.of(context).textTheme.bodySmall?.copyWith(color: texte);
     return Scaffold(
       backgroundColor: nuit ? Colors.black : null,
-      appBar: AppBar(
+      appBar: !e.barre
+          ? null
+          : AppBar(
         title: Text(l.livePolar),
         actions: [
           if (e.enCours)

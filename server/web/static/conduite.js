@@ -571,9 +571,12 @@
     geo.watchPosition(function (p) { journal.ajouter(idNav, p); }, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
   }
 
-  var ouvrirVitesse = document.getElementById("ouvrir-vitesse-cap");
+  // « Vitesse & cap » et « Carte » sont des instruments de « Instruments »
+  // (RG-NAV-73, D-20dec26-17:58-54) : ouverts et fermés par
+  // static/instruments.js, par window.NautiInstruments.
+  var instrumentsWeb = window.NautiInstruments = window.NautiInstruments || {};
   var ecranVitesse = document.getElementById("vitesse-cap");
-  if (ouvrirVitesse && ecranVitesse) {
+  if (ecranVitesse) {
     (function () {
       var NOEUD = 1852 / 3600; // m/s
       var TAUS = [3], tau = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
@@ -799,7 +802,7 @@
         }
         horloge = window.setInterval(afficher, 1000);
         garderAllume();
-        retour.focus();
+        if (!ecranVitesse.classList.contains("dans-instruments")) { retour.focus(); }
       }
 
       function fermer() {
@@ -830,8 +833,28 @@
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }
       });
-      ouvrirVitesse.addEventListener("click", ouvrir);
-      ouvrirVitesse.hidden = false;
+      instrumentsWeb.vitesse = { ouvrir: ouvrir, fermer: fermer, ecran: ecranVitesse };
+      // Filtre de la vitesse et de la route (D-320), repris par « Rose » et
+      // « Courbes » (RG-NAV-74, RG-NAV-75) : « Réactif » (3 s).
+      instrumentsWeb.filtre = {
+        nouveau: nouveauFiltre,
+        ajouter: function (g, p) {
+          var garde = f, gardeTau = tau;
+          f = g;
+          tau = 3;
+          ajouter(p);
+          f = garde;
+          tau = gardeTau;
+        },
+        noeuds: function (g) { return g.nord === null ? null : Math.sqrt(g.nord * g.nord + g.est * g.est) / NOEUD; },
+        route: function (g) { return g.nord === null ? null : routeDe(g); },
+        perime: function (g, t) { return g.heure === null || t - g.heure > PEREMPTION_MS; },
+        facteur: function () { return UNITES[choixUnite.value]; },
+        unite: function () { var o = choixUnite.options[choixUnite.selectedIndex]; return o ? o.textContent : ""; },
+        mesures: function () { return journal ? journal.mesures(idNav) : []; },
+        position: function (x) { return journal.position(x); },
+        precisionMax: PRECISION_MAX
+      };
     }());
   }
 
@@ -840,9 +863,8 @@
   // position du navigateur Internet, trait rouge vers le cap qui sort de
   // l'écran (rien à l'arrêt) ; carte qui suit la position, nord en haut ;
   // + et −, molette, deux doigts ; « Retour » en bas à droite.
-  var ouvrirCarte = document.getElementById("ouvrir-carte-cap");
   var ecranCarte = document.getElementById("carte-cap");
-  if (ouvrirCarte && ecranCarte && navigator.geolocation) {
+  if (ecranCarte && navigator.geolocation) {
     (function () {
       var T = 256, ZMIN = 3, ZMAX = 18, z = 13, pos = null, centre = null, cap = null, prec = null, suivi = null;
       var fond = document.getElementById("carte-cap-fond");
@@ -915,14 +937,14 @@
       function fermer() {
         if (suivi !== null) { navigator.geolocation.clearWatch(suivi); suivi = null; }
         ecranCarte.hidden = true;
-        ouvrirCarte.focus();
       }
-      ouvrirCarte.addEventListener("click", function () {
+      function ouvrirLaCarte() {
         ecranCarte.hidden = false;
         dessiner();
-        suivi = navigator.geolocation.watchPosition(recevoir, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
-        document.getElementById("carte-cap-retour").focus();
-      });
+        if (suivi === null) {
+          suivi = navigator.geolocation.watchPosition(recevoir, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
+        }
+      }
       document.getElementById("carte-cap-retour").addEventListener("click", fermer);
       document.getElementById("carte-cap-recentrer").addEventListener("click", function () { if (pos) { centre = pos.slice(); dessiner(); } });
       document.getElementById("carte-cap-plus").addEventListener("click", function () { zoomer(1); });
@@ -967,7 +989,7 @@
         fond.addEventListener(n, function (e) { delete doigts[e.pointerId]; ecart0 = ecart(); });
       });
       window.addEventListener("resize", function () { if (!ecranCarte.hidden) { dessiner(); } });
-      ouvrirCarte.hidden = false;
+      instrumentsWeb.carte = { ouvrir: ouvrirLaCarte, fermer: fermer, ecran: ecranCarte };
     }());
   }
 

@@ -762,5 +762,15 @@
   "allureRunningHelp": "Vento direttamente da poppa",
   "allureColumn": "Andatura",
   "allureAngleColumn": "Angolo del vento",
-  "allureDescriptionColumn": "Descrizione"
+  "allureDescriptionColumn": "Descrizione",
+  "instrumentsButton": "Strumenti",
+  "instrumentRose": "Rosa",
+  "instrumentCurves": "Curve",
+  "instrumentPrevious": "Strumento precedente",
+  "instrumentNext": "Strumento successivo",
+  "curvesHeading": "Rotta",
+  "curvesLive": "In diretta",
+  "curvesDegrees": "gradi",
+  "curvesShown": "{duree} visibili",
+  "curvesShownBefore": "{duree} visibili, prima delle {heure}"
 }

@@ -96,6 +96,7 @@ type donneesPage struct {
 	Connecte, EmailVerifie bool
 	Admin                  bool // menu « Administration » (RG-WEB-03)
 	FondPerso              bool // fond d'écran personnel du compte (RG-PRM-08) : body.fond-perso
+	Instrument             bool // page dans l'écran « Instruments » (RG-NAV-73) : body.instrument, sans haut ni pied
 	Nom                    string
 	Email                  string
 	ParDefaut              bool // compte par défaut : bandeau « Protéger mon compte » (RG-CPT-22)

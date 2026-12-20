@@ -82,6 +82,7 @@ type donneesNavigation struct {
 	SmsServeur         []ligneSmsServeur // SMS envoyés par le serveur (RG-SMS-14, D-313), pour son navigateur
 	DernierVent        *ventRecuAffiche  // dernier vent reçu, navigation en cours (RG-NAV-56) ; nil sans vent
 	VentReel           *ventReelAffiche  // vent de la flèche « Vent prévu » de « Vitesse & cap » (RG-NAV-44, D-420)
+	AlluresRose        string            // noms des allures de « Rose », séparés par « | » (RG-NAV-74)
 	DistanceChrono     string            // « 12,3 milles » dans le chronomètre (RG-NAV-10, TODO-6.71)
 }
 
@@ -274,6 +275,8 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 	if d.EnCours {
 		d.DernierVent = dernierVentDans(l, d.N.DernierVent, n.decalage)
 		d.VentReel = ventReelDans(d.N.DernierVent)
+		allures := textesPolaireDe(l).AlluresDirectes
+		d.AlluresRose = strings.Join(allures[:], "|")
 		d.DistanceChrono = millesChronoDans(l, d.N.DistanceMetres)
 	}
 	if d.L, err = a.ligneDeAvec(ctx, d.N, h, l); err != nil {

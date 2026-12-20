@@ -19,8 +19,17 @@ import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
 /// qui sort de l'écran, carte recentrée à la demande (« Recentrer », D-442), nord en haut, zoom par
 /// pincement, double toucher et boutons + et −, « Retour » en bas à droite.
 class CarteCapScreen extends StatefulWidget {
-  const CarteCapScreen({super.key, required this.positions, this.journal});
+  const CarteCapScreen({
+    super.key,
+    required this.positions,
+    this.journal,
+    this.retour = true,
+  });
   final SourcePosition positions;
+
+  /// Faux dans « Instruments » (RG-NAV-73) : pas de « Retour », c'est la
+  /// flèche de la ligne du haut.
+  final bool retour;
 
   /// Mesures du GPS de la navigation en cours : trajet déjà fait, tracé
   /// sur la carte (RG-NAV-68) ; vide sans navigation.
@@ -189,6 +198,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    if (widget.retour)
                     FilledButton(
                       key: const Key('carte-retour'),
                       style: FilledButton.styleFrom(

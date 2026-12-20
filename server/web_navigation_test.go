@@ -159,14 +159,27 @@ func TestRenduNavigation(t *testing.T) {
 		}
 	}
 
-	// « Vitesse & cap » à côté de « Position », pour le navigateur
-	// d'une navigation en cours seulement (RG-NAV-44, D-334).
+	// « Instruments », en vert, sur la ligne de « Météo » et « Windy », pour
+	// le navigateur d'une navigation en cours seulement : « Rose »,
+	// « Courbes », « Vitesse & cap », « Polaire en direct » et « Carte »
+	// (RG-NAV-73, D-20dec26-17:58-54).
 	conduite := rendu(t, "navigation.html", donneesNavEssai(true, true))
-	for _, attendu := range []string{"Position", `id="ouvrir-vitesse-cap"`, `id="vitesse-cap"`, `id="ouvrir-carte-cap"`, `id="carte-cap"`, `id="carte-cap-retour"`,
-		"Vitesse &amp; cap", "Retour", "Mode nuit", "nœuds", `id="vitesse-unite"`, `value="km/h"`, "/nautilink/static/conduite.js"} {
+	for _, attendu := range []string{"Position", `id="ouvrir-instruments"`, `class="bouton compact vert"`, `id="instruments"`, `id="instrument-precedent"`,
+		`id="instrument-suivant"`, `id="instruments-retour"`, `id="rose"`, `id="courbes"`, `id="courbe-cap"`, `id="courbes-direct"`,
+		`data-instrument="polaire"`, "/polaire-direct?instrument=1", `id="vitesse-cap"`, `id="carte-cap"`,
+		"Instruments", "Vitesse &amp; cap", "Retour", "Mode nuit", "nœuds", `id="vitesse-unite"`, `value="km/h"`,
+		"/nautilink/static/conduite.js", "/nautilink/static/instruments.js"} {
 		if !strings.Contains(conduite, attendu) {
 			t.Errorf("%q absent de la page de conduite", attendu)
 		}
+	}
+	for _, ancien := range []string{`id="ouvrir-vitesse-cap"`, `id="ouvrir-carte-cap"`, `id="ouvrir-polaire-direct"`} {
+		if strings.Contains(conduite, ancien) {
+			t.Errorf("%q encore sur la page de conduite (RG-NAV-73)", ancien)
+		}
+	}
+	if i, j := strings.Index(conduite, "/meteo"), strings.Index(conduite, `id="ouvrir-instruments"`); i < 0 || j < i || strings.Contains(conduite[i:j], "</div>") {
+		t.Error("« Instruments » hors de la ligne de « Météo » et « Windy »")
 	}
 	if strings.Contains(ami, "vitesse-cap") || strings.Contains(page, "vitesse-cap") {
 		t.Error("« Vitesse & cap » hors de la conduite d'une navigation en cours")

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -111,8 +112,16 @@ func (a *app) routesWebBord(mux *http.ServeMux, c string, echec func(http.Respon
 			}
 			// Retour à « Polaire en direct », où sont les boutons (TODO-6.68).
 			retour := c + "/navigations/" + id + "/polaire-direct"
+			q := url.Values{}
 			if r.FormValue("unite") == "pourcentage" {
-				retour += "?unite=pourcentage"
+				q.Set("unite", "pourcentage")
+			}
+			// Dans l'écran « Instruments » (RG-NAV-73), on y reste.
+			if r.FormValue("instrument") == "1" {
+				q.Set("instrument", "1")
+			}
+			if len(q) > 0 {
+				retour += "?" + q.Encode()
 			}
 			http.Redirect(w, r, retour, http.StatusSeeOther)
 			return nil

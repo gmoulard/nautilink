@@ -873,5 +873,17 @@
   "allureRunningHelp": "Vent venant directement de l'arrière",
   "allureColumn": "Allure",
   "allureAngleColumn": "Angle du vent",
-  "allureDescriptionColumn": "Description"
+  "allureDescriptionColumn": "Description",
+  "instrumentsButton": "Instruments",
+  "instrumentRose": "Rose",
+  "instrumentCurves": "Courbes",
+  "instrumentPrevious": "Instrument précédent",
+  "instrumentNext": "Instrument suivant",
+  "curvesHeading": "Cap",
+  "curvesLive": "Direct",
+  "curvesDegrees": "degrés",
+  "curvesShown": "{duree} affichées",
+  "@curvesShown": {"placeholders": {"duree": {"type": "String"}}},
+  "curvesShownBefore": "{duree} affichées, avant {heure}",
+  "@curvesShownBefore": {"placeholders": {"duree": {"type": "String"}, "heure": {"type": "String"}}}
 }

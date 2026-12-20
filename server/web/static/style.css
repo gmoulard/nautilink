@@ -210,15 +210,20 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .conduite .rangee.quatre { grid-template-columns: repeat(4, 1fr); }
 .conduite .rangee > * { min-width: 0; }
 .conduite .compact.bleu { background: var(--lien); color: #FFFFFF; }
+/* « Instruments », en vert (RG-NAV-73, D-20dec26-17:58-54). */
+.conduite .compact.vert { background: #2E7D32; color: #FFFFFF; }
+html.nuit .conduite .compact.vert { background: #000000; color: #E00000; border: 1px solid #E00000; }
 .conduite .rangee.pan-sos { margin: 24px 0 12px; gap: 12px; }
 .conduite .rangee[hidden] { display: none; }
 .conduite .bouton.compact, .conduite button.compact { display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; min-height: 64px; margin: 0; padding: 8px 6px; border-radius: 22px; white-space: nowrap; }
+  gap: 2px; min-height: 72px; margin: 0; padding: 8px 6px; border-radius: 22px; white-space: nowrap; }
 /* Même taille de police pour tous les boutons (D-339), réduite ensemble sur un
    écran étroit. */
 .conduite .bouton, .conduite button, .conduite button.pleine { font-size: clamp(.8rem, 4.2vw, 1rem); }
 .conduite .rangee.pan-sos .bouton.compact { min-height: 72px; }
 .conduite button.pleine { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; border-radius: 999px; }
+/* Quatre lignes de boutons de la même hauteur (RG-NAV-73). */
+.conduite form > button.pleine { min-height: 72px; }
 .conduite form { margin: 8px 0; }
 .conduite button[hidden] { display: none; }
 /* Écran « Vitesse & cap » : page entière, vitesse et route chacune sur une
@@ -633,3 +638,71 @@ form.drapeaux button.choisi { border-color: var(--action); }
 /* Tableau des allures du texte « Info » (RG-NAV-71, D-453) */
 .aide table.allures { border-collapse: collapse; margin-top: .5rem; }
 .aide table.allures th, .aide table.allures td { text-align: left; padding: .15rem .5rem; border-bottom: 1px solid #d6e6f2; }
+
+/* Écran « Instruments » (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : ligne
+   du haut (retour, précédent, nom, suivant, mode nuit), puis un instrument à
+   la fois. « Vitesse & cap » et « Carte » gardent leur écran, placé sous la
+   ligne du haut, sans leurs boutons « Retour » et du mode nuit. */
+.instruments { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; background: var(--surface); color: var(--texte); }
+.instruments[hidden] { display: none; }
+html.nuit .instruments { background: #000; color: #E00000; }
+.instruments-haut { flex: 0 0 56px; height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 4px 8px;
+  position: relative; z-index: 102; background: var(--surface); }
+html.nuit .instruments-haut { background: #000; }
+.instruments-haut button.icone { flex: none; width: 48px; height: 48px; min-height: 48px; margin: 0; padding: 0; display: flex; align-items: center;
+  justify-content: center; background: transparent; color: inherit; border: 0; box-shadow: none; }
+html.nuit main .instruments-haut button.icone { background: transparent; border: 0; color: #E00000; }
+.instruments-haut button.icone .ico { width: 32px; height: 32px; }
+.instruments-haut .instrument-nom { flex: 1; min-width: 0; margin: 0; text-align: center; font-size: 1.25rem; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; color: inherit; }
+.instruments-haut button.mode-nuit { flex: none; width: 44px; height: 44px; min-height: 44px; }
+.instruments .instrument { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 12px 12px; box-sizing: border-box; }
+.instruments .instrument[hidden] { display: none; }
+.instruments .rose { flex: 1; min-height: 0; width: 100%; user-select: none; }
+.instruments .rose text { font-family: inherit; font-variant-numeric: tabular-nums; dominant-baseline: central; text-anchor: middle; fill: var(--texte); }
+.instruments .rose .bord { fill: none; stroke: #17A2B0; stroke-width: 2; }
+.instruments .rose .graduation { stroke: var(--texte); }
+.instruments .rose .tribord { fill: none; stroke: #2E9E44; stroke-width: 10; }
+.instruments .rose .babord { fill: none; stroke: #D94343; stroke-width: 10; }
+.instruments .rose .arriere-bord { fill: none; stroke: #B3B3B3; stroke-width: 12; }
+.instruments .rose .arriere { fill: none; stroke: #FFFFFF; stroke-width: 9; }
+.instruments .rose .limite { stroke: #000; stroke-width: 2; }
+.instruments .rose .nuit-seulement { display: none; }
+.instruments .rose .vent line { stroke: #1A73E8; stroke-width: 7; }
+.instruments .rose .vent path { fill: #1A73E8; }
+.instruments .rose .repere { fill: #D94343; }
+.instruments .rose .coque { fill: rgba(23, 162, 176, .18); stroke: #0B7F86; stroke-width: 3.5; stroke-linejoin: round; }
+.instruments .rose .mat { fill: #0B7F86; }
+.instruments .rose .gras { font-weight: 600; }
+html.nuit .instruments .rose text { fill: #E00000; font-weight: 300; }
+html.nuit .instruments .rose .bord, html.nuit .instruments .rose .graduation { stroke: #E00000; }
+html.nuit .instruments .rose .jour-seulement { display: none; }
+html.nuit .instruments .rose .nuit-seulement { display: inline; }
+html.nuit .instruments .rose .babord { stroke: rgba(224, 0, 0, .85); }
+html.nuit .instruments .rose .tribord-bord { fill: none; stroke: #E00000; stroke-width: 1.5; }
+html.nuit .instruments .rose .arriere-nuit { fill: none; stroke: #E00000; stroke-width: 3; stroke-dasharray: 3 5; }
+html.nuit .instruments .rose .limite.tribord-limite { stroke: #E00000; }
+html.nuit .instruments .rose .vent line { stroke: #E00000; }
+html.nuit .instruments .rose .vent path, html.nuit .instruments .rose .repere, html.nuit .instruments .rose .mat { fill: #E00000; }
+html.nuit .instruments .rose .coque { fill: rgba(224, 0, 0, .16); stroke: #E00000; stroke-width: 3; }
+.instruments .instrument .rangee { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+.instruments .instrument .rangee button { margin: 0; min-height: 44px; }
+.instruments .courbes { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: grab; user-select: none; }
+.instruments .courbes .grille { stroke: currentColor; stroke-opacity: .2; stroke-width: 1; }
+.instruments .courbes text { fill: currentColor; fill-opacity: .8; font-size: 11px; dominant-baseline: central; }
+.instruments .courbes .ligne { fill: none; stroke: #13A6AD; stroke-width: 2.5; stroke-linejoin: round; }
+.instruments .courbes .barre { fill: #0B7F86; }
+.instruments .courbes .barre-gps { fill: #F59E42; stroke: #C2560A; stroke-width: 1; }
+html.nuit .instruments .courbes .ligne { stroke: #E00000; }
+html.nuit .instruments .courbes .barre { fill: #E00000; }
+html.nuit .instruments .courbes .barre-gps { fill: #000; stroke: #E00000; }
+.instruments .legende, .instruments .duree { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 0;
+  font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.instruments .duree { min-height: 44px; font-weight: 400; }
+.instruments .duree button { margin: 0; min-height: 40px; }
+.instruments iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--surface); }
+.vitesse-cap.dans-instruments, .carte-cap.dans-instruments { top: 56px; z-index: 101; }
+.vitesse-cap.dans-instruments .boutons, .carte-cap.dans-instruments button.retour { display: none; }
+/* « Polaire en direct » dans « Instruments » : sans haut ni pied ni titre. */
+body.instrument > header, body.instrument > footer, body.instrument main > h1 { display: none; }
+body.instrument main { margin: 0; padding: 8px; max-width: none; }

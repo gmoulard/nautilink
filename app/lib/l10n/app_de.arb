@@ -762,5 +762,15 @@
   "allureRunningHelp": "Wind genau von achtern",
   "allureColumn": "Kurs",
   "allureAngleColumn": "Windwinkel",
-  "allureDescriptionColumn": "Beschreibung"
+  "allureDescriptionColumn": "Beschreibung",
+  "instrumentsButton": "Instrumente",
+  "instrumentRose": "Kompass",
+  "instrumentCurves": "Kurven",
+  "instrumentPrevious": "Vorheriges Instrument",
+  "instrumentNext": "Nächstes Instrument",
+  "curvesHeading": "Kurs",
+  "curvesLive": "Live",
+  "curvesDegrees": "Grad",
+  "curvesShown": "{duree} angezeigt",
+  "curvesShownBefore": "{duree} angezeigt, vor {heure}"
 }
