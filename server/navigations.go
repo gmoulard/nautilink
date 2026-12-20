@@ -1272,7 +1272,13 @@ func (a *app) modifierNavigation(ctx context.Context, utilisateur, id string, c 
 		return navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"La destination, le bateau et les heures se modifient une fois la navigation terminée.", 0}
 	}
-	finAvant := n.fin
+	// Copie de l'heure, pas du pointeur : la lecture de « fin » écrit dans
+	// la valeur pointée par n.fin.
+	var finAvant *time.Time
+	if n.fin != nil {
+		f := *n.fin
+		finAvant = &f
+	}
 	if c.a("nom") {
 		var nom string
 		if err := c.lire("nom", &nom); err != nil {

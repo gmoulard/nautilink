@@ -77,7 +77,8 @@ func TestAventureAPlusieurs(t *testing.T) {
 	if code, _ := e.appel("DELETE", "/navigations/"+nav+"/participants/"+e.id(lea), lea, nil); code != 204 {
 		t.Fatalf("Léa quitte : %d", code)
 	}
-	if code, _ := note(lea, "après"); code != 404 {
+	// Léa reste une amie : 403, comme tout ami qui écrit (TestNavigationComplete).
+	if code, _ := note(lea, "après"); code != 403 {
 		t.Fatalf("note après départ : %d", code)
 	}
 }
