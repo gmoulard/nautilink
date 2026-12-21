@@ -116,7 +116,9 @@ Future<void> exporter(
 }
 
 /// « Export : CSV PDF GPX YAML » ; [prefixe] distingue les clés des
-/// boutons (`<prefixe>-csv`…).
+/// boutons (`<prefixe>-csv`…). Boutons de largeur égale ; chaque libellé
+/// tient sur une ligne, jamais coupé au milieu d'un mot : réduit s'il le
+/// faut, en grands caractères compris (TODO-20dec26-15:55-529).
 class BarreExports extends StatelessWidget {
   const BarreExports({
     super.key,
@@ -143,7 +145,14 @@ class BarreExports extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                 ),
                 onPressed: () => exporterAu(ctx, f),
-                child: Text(f == 'pol' ? l.exportPolar : f.toUpperCase()),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    f == 'pol' ? l.exportPolar : f.toUpperCase(),
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                ),
               ),
             ),
           ),
