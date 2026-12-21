@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NautiLink</title>
-<meta name="description" content="NautiLink, der vernetzte Begleiter für Wassersportler: Teilen Sie Ihre Position auf See mit Ihren Angehörigen, führen Sie Ihr Logbuch, senden Sie einen SOS-Alarm. Beta-Version.">
+<meta name="description" content="NautiLink, der kostenlose vernetzte Begleiter für Wassersportler, ohne Zeitbegrenzung: Teilen Sie Ihre Position auf See mit Ihren Angehörigen, führen Sie Ihr Logbuch, senden Sie einen SOS-Alarm. Beta-Version.">
 <link rel="icon" href="../assets/logo-nautilink.png">
-@@ALTERNATES@@
+<link rel="alternate" hreflang="fr" href="https://nautilink.org/">
+<link rel="alternate" hreflang="en" href="https://nautilink.org/en/">
+<link rel="alternate" hreflang="es" href="https://nautilink.org/es/">
+<link rel="alternate" hreflang="it" href="https://nautilink.org/it/">
+<link rel="alternate" hreflang="de" href="https://nautilink.org/de/">
+<link rel="alternate" hreflang="x-default" href="https://nautilink.org/">
 <!-- Deutsche Fassung von site/index.html (RG-PRM-09, D-356, TODO-8.15): gleiche Abschnitte, gleiche Anker.
      Die Abschnitte zwischen den Kommentaren « memo:debut » und « memo:fin » (Merkblatt und Hinweis) werden auch
      von app/outils/copier-memo.sh in site/de/memo.html kopiert: sie dürfen weder von style.css noch von den Bildern der Website abhängen.
@@ -35,7 +40,14 @@
       <a href="#confidentialite">Datenschutz</a>
       <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Loslegen</a>
     </nav>
-@@LANGUES@@
+    <!-- changement de langue : drapeaux des cinq langues, celui de la page marqué (RG-PRM-09, D-21dec26-15:14-30) -->
+    <div class="langues" role="group" aria-label="Sprache">
+      <a class="langue" href="../" hreflang="fr" lang="fr" data-langue="fr" aria-label="Version française" title="Français"><svg viewBox="0 0 3 2" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h1v2H0z" fill="#002654"/><path d="M1 0h1v2H1z" fill="#fff"/><path d="M2 0h1v2H2z" fill="#CE1126"/></svg></a>
+      <a class="langue" href="../en/" hreflang="en" lang="en" data-langue="en" aria-label="English version" title="English"><svg viewBox="0 0 60 30" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><clipPath id="drapeau-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#drapeau-uk)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
+      <a class="langue" href="../es/" hreflang="es" lang="es" data-langue="es" aria-label="Versión en español" title="Español"><svg viewBox="0 0 3 2" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h3v2H0z" fill="#AA151B"/><path d="M0 .5h3v1H0z" fill="#F1BF00"/></svg></a>
+      <a class="langue" href="../it/" hreflang="it" lang="it" data-langue="it" aria-label="Versione italiana" title="Italiano"><svg viewBox="0 0 3 2" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h1v2H0z" fill="#009246"/><path d="M1 0h1v2H1z" fill="#fff"/><path d="M2 0h1v2H2z" fill="#CE2B37"/></svg></a>
+      <span class="langue" aria-current="true" lang="de" title="Deutsch"><svg viewBox="0 0 5 3" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h5v1H0z" fill="#000"/><path d="M0 1h5v1H0z" fill="#DD0000"/><path d="M0 2h5v1H0z" fill="#FFCE00"/></svg></span>
+    </div>
   </div>
 </header>
 
@@ -44,6 +56,7 @@
     <h1 id="titre"><span>Sicher segeln.</span><span>Törns teilen.</span></h1>
     <div class="bar" aria-hidden="true"></div>
     <p class="slogan">Your sea, your safety, your story.</p>
+    <a class="ruban" href="#tarifs"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span><b>Kostenlos</b>: fahren ohne Zeitbegrenzung</span></a>
     <a class="ruban" href="#offre-beta"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg><span><b>Beta-Angebot</b>: 10 Jahre Abo kostenlos für die ersten 20 Skipper</span></a>
     <a class="button large" href="#fonctions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>NautiLink entdecken</a>
     <!-- Download-Badges (D-322); englische Badges, da keine deutsche Fassung vorliegt -->
@@ -123,6 +136,29 @@
           <h3>Mehrere Boote</h3>
           <p>Ein Konto, mehrere Boote, jedes mit seinen Daten: Typ, Länge, Breite, Kennzeichen, Heimathafen, technische Daten.</p>
         </div>
+        <div class="feature" id="polaire">
+          <h3>Polardiagramm</h3>
+          <p>NautiLink berechnet das Polardiagramm jedes Törns und Ihres Boots: Geschwindigkeit nach Windwinkel und Windstärke, Steuerbord- und Backbordbug. „Polardiagramm live“ während des Törns, um den Segeltrimm zu verfeinern.</p>
+        </div>
+        <div class="feature" id="vitesse-cap">
+          <h3>Geschwindigkeit &amp; Kurs</h3>
+          <p>GPS-Geschwindigkeit und Kurs live, im Vollbild: Kompass, Geschwindigkeitsgraph, Kurskurve, Einheit nach Wahl und Nachtmodus.</p>
+        </div>
+        <div class="feature" id="couverture">
+          <h3>Mobilfunkabdeckung</h3>
+          <p>Demnächst: die Abdeckung Ihres Netzbetreibers auf den Karten und in den Alarmen, nach den Karten der Arcep, um zu erkennen, ob eine Funkstille aus einem Gebiet ohne Netz kommt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadlink" data-menu="fonctions">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Zwillings-App</span>
+        <h2>Roadlink, NautiLink an Land</h2>
+        <p class="muted">Roadlink, der neue Name von Fil de Route, ist die Zwillings-App von NautiLink, um beruhigt aufzubrechen, zu Fuß, auf Inlinern, mit dem Fahrrad oder anders: Ihre Freunde sehen, wo Sie sind, und wissen, dass alles in Ordnung ist. Gleiches Konto, gleiche Freunde und gleiches Abo wie NautiLink. Sie ist in Entwicklung.</p>
+        <p><a class="button" href="https://gmoulard.github.io/roadlink/en/">Roadlink entdecken</a></p>
       </div>
     </div>
   </section>
@@ -216,7 +252,7 @@
             <li>Konto, Anmeldung, Datenblätter Ihrer Boote (anlegen, ändern, Foto) und Verknüpfung des Telefons;</li>
             <li>Start eines Törns (Ziel als Text oder auf der Karte, Personen an Bord, benachrichtigte Personen, „Person hinzufügen“), automatische Positionen bei ausgeschaltetem Bildschirm, Position, NOTIZ, Foto, Sprache, Ende des Törns;</li>
             <li>SMS über die SIM-Karte auf Android, automatisch gesendet, sobald das Senden von SMS erlaubt ist: SOS, Positionen, Notizen, Fotos (mit Link, und die MMS vorausgefüllt, wenn Sie möchten), Sprachnotizen, Start, Ende und Einladungen; ohne Erlaubnis öffnen sie sich vorausgefüllt in der Nachrichten-App;</li>
-            <li>SOS-Alarm: E-Mails vom Server, SOS-SMS vom Android-Telefon, auf dem iPhone vorausgefüllt (Sie tippen auf „Senden“), und vom Server an die Freunde, die das Telefon nicht erreicht hat;</li>
+            <li>SOS-Alarm: E-Mails vom Server, SOS-SMS vom Android-Telefon, auf dem iPhone vorausgefüllt (Sie tippen auf „Senden“), und, mit dem Abo, vom Server an die Freunde, die das Telefon nicht erreicht hat;</li>
             <li>ein Nachweis für Sie: Sie erhalten eine Kopie der SMS (Android) und E-Mails an Ihre Freunde, und am Ende des Törns das vollständige Protokoll per E-Mail;</li>
             <li>„Meine Freunde“, Einladungen, Einstellungen, Sprache, Verlauf der SOS-Alarme;</li>
             <li>die Törns Ihrer Freunde unter „Logbuch“, „Meine Freunde auf See“: Törnseite mit Karte, Logbuch, Fotos und Sprachnotizen.</li>
@@ -232,14 +268,14 @@
       <div class="head">
         <span class="kicker">Beta-Angebot · 20 Plätze</span>
         <h2 id="h-offre-beta">Testen Sie NautiLink: Ihr 10-Jahres-Abo ist kostenlos</h2>
-        <p class="muted">Die ersten 20 Skipper, die an der Beta teilnehmen, erhalten das NautiLink-Abo (15 €, 10 Jahre unbegrenztes Fahren), ohne etwas zu bezahlen. Es bleibt nach der Beta gültig.</p>
+        <p class="muted">Die ersten 20 Skipper, die an der Beta teilnehmen, erhalten das NautiLink-Abo (15 € für 10 Jahre), ohne etwas zu bezahlen. Es bleibt nach der Beta gültig.</p>
       </div>
       <div class="features">
         <div class="feature">
           <span class="kicker">Was Sie erhalten</span>
           <span class="big">10 Jahre</span>
-          <p>kostenloses Abo: fahren Sie ohne Zeitbegrenzung, mit Positionsteilung, Törnprotokoll, Wetter und SOS-Alarm.</p>
-          <p class="muted">Ein Angebot pro Konto, für das Konto, das fährt. Die Törns Ihrer Angehörigen zu verfolgen bleibt für alle kostenlos.</p>
+          <p>kostenloses Abo: Fotos und Sprachnotizen ohne zeitliche Begrenzung aufbewahrt und SMS von NautiLink, wenn Ihr Telefon sie nicht gesendet hat.</p>
+          <p class="muted">Ein Angebot pro Konto, für das Konto, das fährt. Fahren und Angehörige verfolgen ist für alle kostenlos.</p>
         </div>
         <div class="feature">
           <span class="kicker">So machen Sie mit</span>
@@ -266,43 +302,41 @@
   <section id="tarifs">
     <div class="wrap">
       <div class="head">
-        <span class="kicker">Kostenlose Version - Abo</span>
-        <h2>Kostenlos fahren, oder ohne Grenzen</h2>
-        <p class="muted">NautiLink ist kostenlos zum Ausprobieren und für gelegentliche Törns. Nur Fahrzeit über das kostenlose Kontingent hinaus erfordert ein Abo. Angehörige verfolgen und den eigenen Verlauf ansehen ist immer kostenlos.</p>
+        <span class="kicker">Kostenlos</span>
+        <h2>Fahren ist kostenlos, ohne Grenzen</h2>
+        <p class="muted">Fahren Sie so lange und so oft Sie wollen, ohne zu zahlen. Ohne Abo ist nur begrenzt, was NautiLink Geld kostet: das Aufbewahren von Fotos und Sprachnotizen und das Senden von SMS durch den Server.</p>
       </div>
       <div class="quota">
         <div class="feature">
           <span class="kicker">Kostenlose Version</span>
-          <span class="big">24 h</span>
-          <p>Fahrzeit insgesamt in den letzten 7 gleitenden Tagen, pro Konto, alle Boote zusammen.</p>
-          <p class="muted">Jede genutzte Minute wird 7 Tage später wieder verfügbar. Es gibt keine Rücksetzung zu einem festen Datum.</p>
+          <span class="big">0 €</span>
+          <ul class="free">
+            <li>Fahren, ohne Zeitbegrenzung: Positionen, Track, Törnprotokoll, Wetter.</li>
+            <li>Den Törn eines Angehörigen verfolgen.</li>
+            <li>Fotos und Sprachnotizen, mindestens 7 Tage aufbewahrt; danach werden bei Platzmangel auf dem Server die ältesten gelöscht.</li>
+            <li>SOS-Alarm per E-Mail, per Benachrichtigung und per SMS Ihres Telefons. <b>Der Server sendet keine SMS</b>, auch nicht für ein SOS.</li>
+          </ul>
         </div>
         <div class="feature">
           <span class="kicker">Abo</span>
-          <span class="big">Unbegrenzt</span>
-          <p>Ein einziger Tarif: 15 € einmalig, für 10 Jahre, der die Fahrzeitgrenze Ihres Kontos aufhebt.</p>
-          <p class="muted">Keine Testphase: Die kostenlose Version dient dazu. Keine automatische Verlängerung: Nach 10 Jahren kehren Sie zur kostenlosen Version zurück. Kauf bei Google Play, im App Store oder auf der Website (Bankkarte); ein Abo, überall anerkannt.</p>
+          <span class="big">15 € für 10 Jahre</span>
+          <p>Ein einziger Tarif, einmal bezahlt:</p>
+          <ul class="free">
+            <li>Fotos und Sprachnotizen ohne zeitliche Begrenzung aufbewahrt;</li>
+            <li>SMS von NautiLink, wenn Ihr Telefon sie nicht gesendet hat: SOS, Verspätungsalarm, Beginn und Ende eines Törns.</li>
+          </ul>
+          <p class="muted">Keine automatische Verlängerung: Nach 10 Jahren kehren Sie zur kostenlosen Version zurück. Kauf bei Google Play, im App Store oder auf der Website (Bankkarte); ein Abo, überall anerkannt.</p>
         </div>
       </div>
       <div class="stack">
         <p class="note">Während der Beta wird keine Zahlung verlangt. <a href="#offre-beta">Beta-Angebot</a>: Das 10-Jahres-Abo ist für die ersten 20 Skipper kostenlos.</p>
         <div class="legal">
           <span class="kicker">Gut zu wissen</span>
-          <h3>Was immer kostenlos bleibt</h3>
-          <ul class="free">
-            <li>Den Törn eines Angehörigen verfolgen: kostenlos, ohne Zeitbegrenzung.</li>
-            <li>Ihre Törns, Tracks, Fotos, Notizen und Logbücher ansehen: kostenlos, für immer.</li>
-            <li>Ein SOS senden: immer möglich, ob das Kontingent aufgebraucht ist oder nicht.</li>
-          </ul>
+          <h3>Und meine bereits gespeicherten Fotos?</h3>
+          <p>Die vor dieser Änderung vom Dezember 2026 gespeicherten bleiben erhalten, mit oder ohne Abo. Ein vom Server gelöschtes Foto lässt seine Zeile im Logbuch stehen, mit Uhrzeit, Position und Text.</p>
 
-          <h3>Wenn das kostenlose Kontingent aufgebraucht ist</h3>
-          <ul class="free">
-            <li><b>Vor dem Ablegen</b>: Sie können keinen neuen Törn starten. Sie können ein Abo abschließen oder warten, bis wieder Minuten verfügbar sind; die App sagt Ihnen, wann.</li>
-            <li><b>Während eines Törns</b>: er läuft höchstens 24 Stunden weiter. Sie werden benachrichtigt, wenn das Kontingent aufgebraucht ist, und erneut eine Stunde vor dem automatischen Abschluss, der entfällt, wenn Sie in der Zwischenzeit ein Abo abschließen.</li>
-          </ul>
-
-          <h3>Wo sehe ich mein Kontingent?</h3>
-          <p>Tippen Sie in der App unten auf dem Startbildschirm auf „Kostenlose Version“ (oder „Abonnenten-Version“): Der Bildschirm „Kontingent und Abo“ zeigt die genutzte Zeit, die verfügbare Zeit und die nächsten zurückkommenden Minuten.</p>
+          <h3>Wo sehe ich mein Angebot?</h3>
+          <p>Tippen Sie in der App unten auf dem Startbildschirm auf „Kostenlose Version“ (oder „Abonnenten-Version“); im Web „Angebot und Abonnement“ im Menü.</p>
         </div>
       </div>
     </div>
@@ -622,7 +656,7 @@
         </details>
         <details class="faq">
           <summary>Sendet das iPhone SMS?</summary>
-          <p>Ja, mit Ihrer Zustimmung: iOS verbietet das automatische Senden, also öffnet das iPhone die vorausgefüllte SMS (SOS, Start, Ende, von Hand gesendete Positionen, Notizen, Vorfälle, Einladungen) und Sie tippen auf „Senden“. Automatische Positionen gehen über das Internet. Für SOS, Start und Ende sendet NautiLink die SMS zusätzlich von seinem Server an die Freunde, die das Telefon nicht erreicht hat.</p>
+          <p>Ja, mit Ihrer Zustimmung: iOS verbietet das automatische Senden, also öffnet das iPhone die vorausgefüllte SMS (SOS, Start, Ende, von Hand gesendete Positionen, Notizen, Vorfälle, Einladungen) und Sie tippen auf „Senden“. Automatische Positionen gehen über das Internet. Mit dem Abo sendet NautiLink für SOS, Start und Ende die SMS zusätzlich von seinem Server an die Freunde, die das Telefon nicht erreicht hat.</p>
         </details>
         <details class="faq">
           <summary>Wie oft wird meine Position gesendet?</summary>
@@ -634,15 +668,15 @@
         </details>
         <details class="faq">
           <summary>Müssen meine Angehörigen zahlen, um mich zu verfolgen?</summary>
-          <p>Nein: siehe <a href="#tarifs">was immer kostenlos bleibt</a>.</p>
+          <p>Nein: einen Törn zu verfolgen ist kostenlos, ohne Grenzen.</p>
         </details>
         <details class="faq">
           <summary>Was kostet NautiLink?</summary>
-          <p>Siehe <a href="#tarifs">Kostenlose Version - Abo</a>.</p>
+          <p>Fahren ist kostenlos, ohne Zeitbegrenzung. Ein freiwilliges Abo, 15 € für 10 Jahre, bewahrt Ihre Fotos auf und fügt SMS vom Server hinzu: siehe <a href="#tarifs">Preise</a>.</p>
         </details>
         <details class="faq">
-          <summary>Funktioniert das SOS, wenn mein kostenloses Kontingent aufgebraucht ist?</summary>
-          <p>Ja: siehe <a href="#tarifs">was immer kostenlos bleibt</a>.</p>
+          <summary>Funktioniert das SOS ohne Abo?</summary>
+          <p>Ja, per E-Mail, per Benachrichtigung und per SMS Ihres Telefons. SMS vom Server erfordern das Abo: Ein aus der Web-App gesendetes SOS sendet ohne Abo also keine SMS.</p>
         </details>
         <details class="faq">
           <summary>Kann ich mehrere Boote haben?</summary>
@@ -694,13 +728,14 @@
           <li><b>Das Forum der Web-App</b>: Ihre Themen und Beiträge, deren Fotos (verkleinert und ohne GPS-Ort, Gerät oder Aufnahmedatum) und Ihre Bewertung der App. Jeder Beitrag wird per E-Mail an das NautiLink-Team kopiert, mit Ihrem Namen und Ihrer E-Mail-Adresse.</li>
           <li><b>Ihre SOS-Alarme</b>: Zeit, Position, gemeldetes Problem, Personen an Bord, benachrichtigte Personen.</li>
           <li><b>Ihre Freunde</b>: Name, E-Mail-Adresse und Telefonnummer der Personen, die Sie hinzufügen, gesendete Einladungen und erteilte Zugänge. Eine ohne NautiLink-Konto hinzugefügte Person erhält nur die Meldungen, die Sie ihr senden.</li>
+          <li><b>Die Karte der Funklöcher</b>: Ist die Einstellung „Zur Karte der Funklöcher beitragen“ aktiviert (standardmäßig, in „Einstellungen“), dienen die verspätet eingetroffenen Positionen Ihrer Törns dazu, je 100-Meter-Quadrat die Zahl der betroffenen Törns und Konten zu zählen. Die gespeicherte Zählung enthält weder Uhrzeit noch Konto- oder Törnkennung, und ein Quadrat wird erst ab 5 Törns von 3 Konten angezeigt. Deaktiviert zählen Ihre Positionen nicht mehr.</li>
           <li><b>Ihr Abo</b>: Beginn und Ende, und Zahlungsweg. Die Zahlung selbst läuft über Google Play, den App Store oder Stripe: NautiLink sieht Ihre Bankkarte nie.</li>
           <li><b>Technische Daten</b>: die mit Ihrem Konto verknüpften Telefone (Modell, App-Version, Token für Benachrichtigungen), Ihre Anmeldesitzungen und die technischen Protokolle des Servers.</li>
         </ul>
         <p>NautiLink liest das Adressbuch Ihres Telefons nicht: Freunde werden von Hand eingegeben. Ihre Position wird nur während eines von Ihnen gestarteten Törns oder für einen SOS-Alarm erfasst.</p>
 
         <h3>3. Wozu</h3>
-        <p>Diese Daten dienen nur dem Betrieb von NautiLink: Ihre Törns verfolgen, sie mit den eingeladenen Freunden teilen, diese im SOS-Fall alarmieren, das Logbuch führen, kostenlose Zeit und Abo zählen, Ihnen die Anmeldung auf mehreren Geräten ermöglichen und die Sicherheit des Dienstes gewährleisten. Sie werden verarbeitet, um den Dienst zu erbringen, den Sie mit der Kontoeröffnung anfordern (Vertragserfüllung), und für die technischen Protokolle und die Daten Ihrer Freunde aus dem berechtigten Interesse, den Dienst zu betreiben und zu schützen.</p>
+        <p>Diese Daten dienen nur dem Betrieb von NautiLink: Ihre Törns verfolgen, sie mit den eingeladenen Freunden teilen, diese im SOS-Fall alarmieren, das Logbuch führen, den Stand des Abos festhalten, Ihnen die Anmeldung auf mehreren Geräten ermöglichen und die Sicherheit des Dienstes gewährleisten. Sie werden verarbeitet, um den Dienst zu erbringen, den Sie mit der Kontoeröffnung anfordern (Vertragserfüllung), und für die technischen Protokolle und die Daten Ihrer Freunde aus dem berechtigten Interesse, den Dienst zu betreiben und zu schützen.</p>
         <p><b>Keine Werbung, kein Weiterverkauf.</b> NautiLink zeigt keine Werbung, verkauft oder vermietet Ihre Daten nicht, nutzt sie nicht für Profiling und verwendet keine Analyse- oder Tracking-Werkzeuge.</p>
 
         <h3>4. Wo die Daten sind und mit wem sie geteilt werden</h3>
@@ -720,7 +755,7 @@
         <h3>5. Wie lange</h3>
         <ul>
           <li><b>Konto</b>: solange Sie es behalten; Sie können es jederzeit löschen (Punkt 7).</li>
-          <li><b>Törns, Positionen, Logbücher, Fotos und Sprachnotizen</b>: ohne zeitliche Begrenzung, bis Sie sie löschen. Ein gelöschter Törn bleibt 30 Tage im Papierkorb, wo Sie ihn wiederherstellen können, und wird dann endgültig gelöscht.</li>
+          <li><b>Törns, Positionen, Logbücher</b>: ohne zeitliche Begrenzung, bis Sie sie löschen. Fotos und Sprachnotizen: ebenso mit dem Abo; ohne Abo mindestens 7 Tage, danach können die ältesten bei Platzmangel gelöscht werden (außer den vor dieser Änderung gespeicherten). Ein gelöschter Törn bleibt 30 Tage im Papierkorb, wo Sie ihn wiederherstellen können, und wird dann endgültig gelöscht.</li>
           <li><b>Technische Protokolle</b> des Servers: 1 Jahr.</li>
           <li><b>Protokoll der Verwaltungsaktionen</b>: eine Woche.</li>
           <li><b>Aktivitätszähler</b> (Anzahl der Anfragen jedes Kontos pro Tag): 1 Jahr; <b>Aktionsverlauf</b> jedes Kontos: 30 Tage.</li>
@@ -794,7 +829,7 @@
 </div>
 <footer>
   <div class="wrap">
-    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Startseite</a> · <a href="#avertissement">Hinweis</a> · <a href="#confidentialite">Datenschutz</a> · @@LANGUES_PIED@@ · <a href="https://github.com/gmoulard/NautiLink">Quellcode auf GitHub</a></p>
+    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Startseite</a> · <a href="#avertissement">Hinweis</a> · <a href="#confidentialite">Datenschutz</a> · <a href="../" hreflang="fr" lang="fr" data-langue="fr">Français</a> · <a href="../en/" hreflang="en" lang="en" data-langue="en">English</a> · <a href="../es/" hreflang="es" lang="es" data-langue="es">Español</a> · <a href="../it/" hreflang="it" lang="it" data-langue="it">Italiano</a> · <a href="https://github.com/gmoulard/NautiLink">Quellcode auf GitHub</a></p>
     <p class="commit">Alle Rechte vorbehalten · <a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a> · V@VERSION@ · Build @BUILD@ · Commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT@">@COMMIT_COURT@</a></p>
   </div>
 </footer>

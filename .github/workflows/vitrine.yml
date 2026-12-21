@@ -13,7 +13,8 @@ name: vitrine
 # pas acceptée, D-194) : blocs « app-store » de site/index.html montrés ou retirés.
 # Cadre « Application web » (D-207) : version du serveur de production, celle
 # de la dernière image publiée par le workflow « webSite ».
-# Pages anglaises (RG-PRM-09, D-231) : site/en/, mêmes marqueurs que les pages françaises.
+# Pages anglaises, espagnoles, italiennes et allemandes (RG-PRM-09, D-231, D-356) : site/en/, site/es/,
+# site/it/, site/de/, mêmes marqueurs que les pages françaises.
 # Versions (D-128, docs/09-versions.md) : site/VERSION pour le site ; build du
 # site = nombre de commits de main (git rev-list --count HEAD, D-223).
 #
@@ -78,14 +79,14 @@ jobs:
               echo "::error::site/app-store.txt : adresse inattendue (attendu https://apps.apple.com/…) : $app_store"
               exit 1
             fi
-            sed -i -e "s|@APP_STORE@|$app_store|g" -e 's/ hidden data-app-store/ data-app-store/g' _site/*.html _site/en/*.html
+            sed -i -e "s|@APP_STORE@|$app_store|g" -e 's/ hidden data-app-store/ data-app-store/g' _site/*.html _site/en/*.html _site/es/*.html _site/it/*.html _site/de/*.html
             echo "Lien de l'App Store : $app_store"
           else
-            sed -i '/<!-- app-store:debut/,/<!-- app-store:fin -->/d' _site/*.html _site/en/*.html
+            sed -i '/<!-- app-store:debut/,/<!-- app-store:fin -->/d' _site/*.html _site/en/*.html _site/es/*.html _site/it/*.html _site/de/*.html
           fi
           # Pied de page : version, build et commit du site.
           sed -i -e "s/@COMMIT_COURT@/${site_commit::7}/g" -e "s/@COMMIT@/$site_commit/g" \
-                 -e "s/@VERSION@/$site_version/g" -e "s/@BUILD@/$site_build/g" _site/*.html _site/en/*.html
+                 -e "s/@VERSION@/$site_version/g" -e "s/@BUILD@/$site_build/g" _site/*.html _site/en/*.html _site/es/*.html _site/it/*.html _site/de/*.html
           # Cadre « Application web » (D-207) : @VERSION_SERVEUR@, @BUILD_SERVEUR@,
           # @COMMIT_SERVEUR@, @COMMIT_SERVEUR_COURT@ du serveur de production, c'est-à-dire
           # de l'image :latest (D-173) publiée par la dernière exécution réussie du
@@ -102,7 +103,12 @@ jobs:
             s_commit=inconnu; s_build=inconnu; s_version=inconnue
           fi
           sed -i -e "s/@COMMIT_SERVEUR_COURT@/${s_commit::7}/g" -e "s/@COMMIT_SERVEUR@/$s_commit/g" \
-                 -e "s/@VERSION_SERVEUR@/$s_version/g" -e "s/@BUILD_SERVEUR@/$s_build/g" _site/*.html _site/en/*.html
+                 -e "s/@VERSION_SERVEUR@/$s_version/g" -e "s/@BUILD_SERVEUR@/$s_build/g" _site/*.html _site/en/*.html _site/es/*.html _site/it/*.html _site/de/*.html
+          # Aucune marque oubliée dans les pages publiées (@VERSION@…, @@LANGUES@@…, TODO-8.15).
+          if grep -lE '@[A-Z_]+@' _site/*.html _site/*/*.html; then
+            echo "::error::Marque non remplacée dans une page du site (liste ci-dessus)"
+            exit 1
+          fi
           # Plus aucun fichier d'application sur le site (D-228).
           if find _site -name '*.apk' -o -name '*.ipa' | grep -q .; then
             echo "::error::Fichier d'application dans le site : ils sont publiés dans les Releases GitHub (D-228)"

@@ -8,13 +8,19 @@
 <link rel="icon" href="assets/logo-nautilink.png">
 <link rel="alternate" hreflang="fr" href="https://nautilink.org/">
 <link rel="alternate" hreflang="en" href="https://nautilink.org/en/">
+<link rel="alternate" hreflang="es" href="https://nautilink.org/es/">
+<link rel="alternate" hreflang="it" href="https://nautilink.org/it/">
+<link rel="alternate" hreflang="de" href="https://nautilink.org/de/">
+<link rel="alternate" hreflang="x-default" href="https://nautilink.org/">
 <script>
-// Langue (RG-PRM-09, D-231) : à la première visite, navigateur Internet qui n'est pas en français → version anglaise ;
-// ensuite, le choix fait avec le drapeau de l'en-tête ou le lien du pied de page (gardé dans ce navigateur) l'emporte.
+// Langue (RG-PRM-09, D-231) : à la première visite, navigateur Internet en anglais, espagnol, italien ou allemand →
+// page de cette langue, autre langue que le français → version anglaise ; ensuite, le choix fait avec un drapeau de
+// l'en-tête ou un lien du pied de page (gardé dans ce navigateur) l'emporte.
 (() => { try {
-  const choix = localStorage.getItem("nautilink-langue");
-  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "fr";
-  if (choix === "en" || (!choix && !/^fr/i.test(nav))) location.replace("en/" + location.hash);
+  const autres = ["en", "es", "it", "de"];
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "fr").slice(0, 2).toLowerCase();
+  const choix = localStorage.getItem("nautilink-langue") || (nav === "fr" ? "fr" : (autres.includes(nav) ? nav : "en"));
+  if (autres.includes(choix)) location.replace(choix + "/" + location.hash);
 } catch (e) {} })();
 </script>
 <!-- Site vitrine sur une seule page à sections (D-192) : les anciennes pages (telecharger.html, abonnement.html,
@@ -50,8 +56,14 @@
       <a href="#confidentialite">Confidentialité</a>
       <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Utiliser</a>
     </nav>
-    <!-- changement de langue : drapeau de l'autre langue (RG-PRM-09, D-324) -->
-    <a class="langue" href="en/" hreflang="en" lang="en" data-langue="en" aria-label="English version" title="English"><svg viewBox="0 0 60 30" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><clipPath id="drapeau-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#drapeau-uk)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
+    <!-- changement de langue : drapeaux des cinq langues, celui de la page marqué (RG-PRM-09, D-21dec26-15:14-30) -->
+    <div class="langues" role="group" aria-label="Choix de la langue">
+      <span class="langue" aria-current="true" lang="fr" title="Français"><svg viewBox="0 0 3 2" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h1v2H0z" fill="#002654"/><path d="M1 0h1v2H1z" fill="#fff"/><path d="M2 0h1v2H2z" fill="#CE1126"/></svg></span>
+      <a class="langue" href="en/" hreflang="en" lang="en" data-langue="en" aria-label="English version" title="English"><svg viewBox="0 0 60 30" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><clipPath id="drapeau-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#drapeau-uk)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
+      <a class="langue" href="es/" hreflang="es" lang="es" data-langue="es" aria-label="Versión en español" title="Español"><svg viewBox="0 0 3 2" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h3v2H0z" fill="#AA151B"/><path d="M0 .5h3v1H0z" fill="#F1BF00"/></svg></a>
+      <a class="langue" href="it/" hreflang="it" lang="it" data-langue="it" aria-label="Versione italiana" title="Italiano"><svg viewBox="0 0 3 2" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h1v2H0z" fill="#009246"/><path d="M1 0h1v2H1z" fill="#fff"/><path d="M2 0h1v2H2z" fill="#CE2B37"/></svg></a>
+      <a class="langue" href="de/" hreflang="de" lang="de" data-langue="de" aria-label="Deutsche Version" title="Deutsch"><svg viewBox="0 0 5 3" width="42" height="28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h5v1H0z" fill="#000"/><path d="M0 1h5v1H0z" fill="#DD0000"/><path d="M0 2h5v1H0z" fill="#FFCE00"/></svg></a>
+    </div>
   </div>
 </header>
 
@@ -839,7 +851,7 @@
 </div>
 <footer>
   <div class="wrap">
-    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Accueil</a> · <a href="#avertissement">Avertissement</a> · <a href="#confidentialite">Confidentialité</a> · <a href="en/" hreflang="en" lang="en" data-langue="en">English</a> · <a href="https://github.com/gmoulard/NautiLink">Code source sur GitHub</a></p>
+    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Accueil</a> · <a href="#avertissement">Avertissement</a> · <a href="#confidentialite">Confidentialité</a> · <a href="en/" hreflang="en" lang="en" data-langue="en">English</a> · <a href="es/" hreflang="es" lang="es" data-langue="es">Español</a> · <a href="it/" hreflang="it" lang="it" data-langue="it">Italiano</a> · <a href="de/" hreflang="de" lang="de" data-langue="de">Deutsch</a> · <a href="https://github.com/gmoulard/NautiLink">Code source sur GitHub</a></p>
     <p class="commit">Tous droits réservés · <a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a> · V@VERSION@ · build @BUILD@ · commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT@">@COMMIT_COURT@</a></p>
   </div>
 </footer>
