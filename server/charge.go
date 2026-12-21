@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"html/template"
 	"log"
+	"math/rand/v2"
 	"net/http"
 	"strconv"
 	"strings"
@@ -160,6 +162,10 @@ func (l *portillon) limite(h http.Handler) http.Handler {
 		if !l.entrer(classeDe(r.Method, strings.TrimPrefix(r.URL.Path, l.chemin))) {
 			w.Header().Set("Retry-After", strconv.Itoa(chargeReessai))
 			w.Header().Set("Cache-Control", "no-store")
+			if strings.Contains(r.Header.Get("Accept"), "text/html") {
+				pageAttente(w, r)
+				return
+			}
 			http.Error(w, "Serveur très chargé, réessayez dans quelques secondes.", http.StatusServiceUnavailable)
 			return
 		}
@@ -174,3 +180,46 @@ func (l *portillon) limite(h http.Handler) http.Handler {
 		h.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
+
+// pageAttente : page servie avec le 503 à un navigateur Internet (TODO-6.98,
+// D-456), dans la langue de la page (sans lire la base, chargée) : une page
+// demandée (GET) se recharge seule après Retry-After plus 0 à 25 % de
+// hasard ; un envoi (formulaire) n'est pas parti, le bouton ramène à la page
+// pour le renvoyer. Styles dans la page : les fichiers statiques passent
+// aussi par la file.
+func pageAttente(w http.ResponseWriter, r *http.Request) {
+	l := langueDePage(r)
+	attente := chargeReessai + rand.IntN(chargeReessai/4+1)
+	envoi := r.Method != http.MethodGet && r.Method != http.MethodHead
+	d := struct {
+		Langue, Titre, Message, Bouton string
+		Recharger                      int
+		Envoi                          bool
+	}{Langue: l, Titre: traduire(l, "Serveur très chargé"), Recharger: attente, Envoi: envoi}
+	if envoi {
+		d.Message = traduire(l, "Votre envoi n'est pas parti : revenez à la page et renvoyez-le dans quelques secondes.")
+		d.Bouton = traduire(l, "Revenir à la page")
+	} else {
+		d.Message = traduire(l, "Serveur très chargé, nouvel essai dans %d secondes.", attente)
+		d.Bouton = traduire(l, "Réessayer maintenant")
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusServiceUnavailable)
+	if err := modelePageAttente.Execute(w, d); err != nil {
+		log.Printf("page d'attente : %v", err)
+	}
+}
+
+var modelePageAttente = template.Must(template.New("attente").Parse(`<!DOCTYPE html>
+<html lang="{{.Langue}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if not .Envoi}}<meta http-equiv="refresh" content="{{.Recharger}}">{{end}}
+<title>{{.Titre}} · NautiLink</title>
+<style>body{font-family:system-ui,sans-serif;background:#0B1F33;color:#F4F7FA;display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center;text-align:center}
+main{max-width:28rem;padding:1.5rem}h1{font-size:1.4rem}button,a{display:inline-block;margin-top:1rem;padding:.8rem 1.4rem;border-radius:.5rem;border:0;background:#14B8A6;color:#0B1F33;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}</style>
+</head><body><main id="attente">
+<h1>{{.Titre}}</h1>
+<p>{{.Message}}</p>
+{{if .Envoi}}<button type="button" onclick="history.back()">{{.Bouton}}</button>{{else}}<a href="">{{.Bouton}}</a>{{end}}
+</main></body></html>
+`))

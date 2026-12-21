@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -104,5 +106,67 @@ func TestChargeTachesEtDelai(t *testing.T) {
 	}
 	if e := enErreurAPI(context.DeadlineExceeded); e.statut != 503 || e.attente == 0 {
 		t.Fatalf("délai de la base : %+v", e)
+	}
+}
+
+// Page d'attente servie avec le 503 à un navigateur Internet (TODO-6.98,
+// D-456) : langue de la page, rechargement seul après Retry-After plus le
+// hasard pour une page demandée, retour à la page pour un envoi.
+func TestPageAttente(t *testing.T) {
+	for _, c := range []struct{ methode, langue, titre, message, bouton string }{
+		{"GET", "fr", "Serveur très chargé", "nouvel essai dans ", "Réessayer maintenant"},
+		{"GET", "de", "Server stark ausgelastet", "neuer Versuch in ", "Jetzt erneut versuchen"},
+		{"POST", "es", "Servidor muy ocupado", "Su envío no salió", "Volver a la página"},
+		{"POST", "en", "Server very busy", "Your entry was not sent", "Back to the page"},
+	} {
+		r := httptest.NewRequest(c.methode, "/nautilink/navigations/x/note", nil)
+		r.Header.Set("Accept-Language", c.langue)
+		r.Header.Set("Accept", "text/html,application/xhtml+xml")
+		w := httptest.NewRecorder()
+		pageAttente(w, r)
+		page := w.Body.String()
+		if w.Code != 503 || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") {
+			t.Fatalf("%s %s : %d %v", c.methode, c.langue, w.Code, w.Header())
+		}
+		for _, attendu := range []string{`lang="` + c.langue + `"`, c.titre, c.message, c.bouton} {
+			if !strings.Contains(page, attendu) {
+				t.Fatalf("%s %s : %q absent de %s", c.methode, c.langue, attendu, page)
+			}
+		}
+		recharge := strings.Contains(page, `http-equiv="refresh"`)
+		if recharge != (c.methode == "GET") {
+			t.Fatalf("%s : rechargement seul %v", c.methode, recharge)
+		}
+		if c.methode == "GET" {
+			i := strings.Index(page, `refresh" content="`) + len(`refresh" content="`)
+			n, err := strconv.Atoi(page[i : i+strings.Index(page[i:], `"`)])
+			if err != nil || n < chargeReessai || n > chargeReessai*5/4 {
+				t.Fatalf("délai de rechargement %d (%v)", n, err)
+			}
+		}
+	}
+}
+
+// Refus de la file : page d'attente pour un navigateur Internet, texte
+// court pour les applications.
+func TestRefusPageOuTexte(t *testing.T) {
+	s, f, a, p, fs := chargeSimultanees, chargeFile, chargeAttente, chargePlaces, chargeFiles
+	defer func() { chargeSimultanees, chargeFile, chargeAttente, chargePlaces, chargeFiles = s, f, a, p, fs }()
+	chargeSimultanees, chargeFile, chargeAttente = 1, 0, 50*time.Millisecond
+	l := nouveauPortillon("")
+	bloc := make(chan struct{})
+	defer close(bloc)
+	h := l.limite(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { <-bloc }))
+	go h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/x", nil))
+	time.Sleep(30 * time.Millisecond)
+	for _, accept := range []string{"text/html", "application/json"} {
+		r := httptest.NewRequest("GET", "/x", nil)
+		r.Header.Set("Accept", accept)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		html := strings.Contains(w.Body.String(), `id="attente"`)
+		if w.Code != 503 || html != (accept == "text/html") {
+			t.Fatalf("%s : %d, page %v", accept, w.Code, html)
+		}
 	}
 }

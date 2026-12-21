@@ -10,6 +10,11 @@ package main
 
 // anglais : textes des pages et formats remplis par « t » ou traduire().
 var anglais = map[string]string{
+	// Page d'attente du serveur chargé (TODO-6.98, D-456)
+	"Serveur très chargé": "Server very busy",
+	"Votre envoi n'est pas parti : revenez à la page et renvoyez-le dans quelques secondes.": "Your entry was not sent: go back to the page and send it again in a few seconds.",
+	"Revenir à la page":    "Back to the page",
+	"Réessayer maintenant": "Try again now",
 	// Compte par défaut, sans mot de passe (RG-CPT-18 à RG-CPT-22, D-265, D-266)
 	"Compte sans mot de passe : perdu si vous changez de téléphone.": "Account without a password: lost if you change phones.",
 	"Protéger mon compte":   "Protect my account",
@@ -858,14 +863,15 @@ var anglais = map[string]string{
 // heure, nombre) : modèles qui les reconnaissent dans un titre, un message
 // ou une erreur (langue.go).
 var anglaisComposes = map[string]string{
-	"Ce site répond par le code %d au lieu de 200 : il n'a pas été enregistré.":       "This site responds with code %d instead of 200: it was not saved.",
-	"Ce site est déjà dans la liste : « %s ».":                                        "This site is already in the list: “%s”.",
-	"Trop d'essais. Réessayez dans %d minutes.":                                       "Too many attempts. Try again in %d minutes.",
-	"Champ « %s » invalide.":                                                          "Invalid field “%s”.",
-	"Champ « %s » trop long.":                                                         "Field “%s” too long.",
-	"Image trop petite : %s pixels de large, 600 au moins (1000 ou plus conseillés).": "Image too small: %s pixels wide, 600 at least (1000 or more recommended).",
-	"Type d'événement invalide ici : %s.":                                             "Invalid event type here: %s.",
-	"Opération inconnue : %s.":                                                        "Unknown operation: %s.",
+	"Serveur très chargé, nouvel essai dans %d secondes.":                                                    "Server very busy, trying again in %d seconds.",
+	"Ce site répond par le code %d au lieu de 200 : il n'a pas été enregistré.":                              "This site responds with code %d instead of 200: it was not saved.",
+	"Ce site est déjà dans la liste : « %s ».":                                                               "This site is already in the list: “%s”.",
+	"Trop d'essais. Réessayez dans %d minutes.":                                                              "Too many attempts. Try again in %d minutes.",
+	"Champ « %s » invalide.":                                                                                 "Invalid field “%s”.",
+	"Champ « %s » trop long.":                                                                                "Field “%s” too long.",
+	"Image trop petite : %s pixels de large, 600 au moins (1000 ou plus conseillés).":                        "Image too small: %s pixels wide, 600 at least (1000 or more recommended).",
+	"Type d'événement invalide ici : %s.":                                                                    "Invalid event type here: %s.",
+	"Opération inconnue : %s.":                                                                               "Unknown operation: %s.",
 	"Cette invitation a expiré : elle était valable un mois. Demandez à %s de vous en envoyer une nouvelle.": "This invitation has expired: it was valid for one month. Ask %s to send you a new one.",
 	"Indiquez le nombre de personnes à bord : de 1 à %d.":                                                    "Enter the number of people on board: from 1 to %d.",
 	"%s Des minutes redeviennent disponibles le %s.":                                                         "%s Minutes will be available again on %s.",

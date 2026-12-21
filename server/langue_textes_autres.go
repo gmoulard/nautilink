@@ -13,6 +13,12 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// Page d'attente du serveur chargé (TODO-6.98, D-456)
+	{"Serveur très chargé", "Servidor muy ocupado", "Server molto carico", "Server stark ausgelastet"},
+	{"Serveur très chargé, nouvel essai dans %d secondes.", "Servidor muy ocupado, nuevo intento en %d segundos.", "Server molto carico, nuovo tentativo tra %d secondi.", "Server stark ausgelastet, neuer Versuch in %d Sekunden."},
+	{"Votre envoi n'est pas parti : revenez à la page et renvoyez-le dans quelques secondes.", "Su envío no salió: vuelva a la página y envíelo de nuevo en unos segundos.", "Il tuo invio non è partito: torna alla pagina e invialo di nuovo tra qualche secondo.", "Ihre Eingabe wurde nicht gesendet: Gehen Sie zur Seite zurück und senden Sie sie in einigen Sekunden erneut."},
+	{"Revenir à la page", "Volver a la página", "Torna alla pagina", "Zurück zur Seite"},
+	{"Réessayer maintenant", "Reintentar ahora", "Riprova ora", "Jetzt erneut versuchen"},
 	// Heure réelle de la fin après la proposition de terminer (D-454)
 	{"À quelle heure la navigation s'est-elle réellement terminée ?", "¿A qué hora terminó realmente la navegación?", "A che ora è finita davvero la navigazione?", "Wann endete der Törn wirklich?"},
 	// Carte publique « Couverture réseau » (RG-NAV-64, D-21dec26-09:02-641)
