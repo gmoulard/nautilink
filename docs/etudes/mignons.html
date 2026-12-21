@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mignons NautiLink et Roadlink</title>
-<meta name="claude:search" content="Planche de choix de petits personnages qui se baladent sur l'écran de deux applications, une marine et une terrestre. On coche dix mignons sur vingt pour chacune, on les voit marcher au hasard sur un téléphone, en taille réelle ou agrandis, et on copie sa sélection. Catalogue de mascottes, sprites, petits compagnons animés.">
+<meta name="claude:search" content="Planche de choix de petits personnages qui se baladent sur l'écran de deux applications, une marine et une terrestre. On coche dix mignons sur vingt pour chacune, on les voit marcher au hasard sur un téléphone en contournant les boutons, en taille réelle ou agrandis, et on copie sa sélection. Catalogue de mascottes, sprites, petits compagnons animés.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -77,7 +77,7 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
  </div>
 </div>
 <div class="grid" id="grid-nl"></div>
-<p class="note">Sur le téléphone : taille réelle 2 × 3 mm au départ ; « Agrandir × 3 » sert seulement à mieux voir le dessin ici.</p>
+<p class="note">Le mignon contourne les boutons. Sur le téléphone : taille réelle 2 × 3 mm au départ ; « Agrandir × 3 » sert seulement à mieux voir le dessin ici.</p>
 </div></section>
 
 <section class="band rl" id="roadlink"><div class="in">
@@ -169,7 +169,7 @@ function draw(k){
 function place(k){
  const p=pool(k),a=p[st.turn[k]%p.length],scr=document.getElementById('scr-'+k);
  let w=walkers[k];
- if(!w){const el=document.createElement('div');el.className='walker';scr.appendChild(el);w=walkers[k]={el,x:60,y:200,a:Math.random()*6.28,v:.35,pause:0};}
+ if(!w){const el=document.createElement('div');el.className='walker';scr.appendChild(el);w=walkers[k]={el,x:60,y:340,a:Math.random()*6.28,v:.35,pause:0};}
  const z=st.zoom[k]?3:1;w.el.style.setProperty('--w',(2*MM*z)+'px');w.el.style.setProperty('--h',(3*MM*z)+'px');
  if(w.id!==a[0]){w.el.innerHTML=SV(a[3]);w.id=a[0];}
  document.getElementById('now-'+k).textContent=`Sortie ${st.turn[k]+1} : ${a[1]}`;
@@ -195,7 +195,15 @@ function step(t){
  for(const k in walkers){const w=walkers[k],sc=w.el.parentElement,W=sc.clientWidth-w.el.offsetWidth,H=sc.clientHeight-w.el.offsetHeight;
   if(w.pause>0){w.pause-=dt}else{
    w.a+=(Math.random()-.5)*.25;const sp=w.v*(st.zoom[k]?2:1)*dt/16;
+   const ox=w.x,oy=w.y,ew=w.el.offsetWidth,eh=w.el.offsetHeight;
    w.x+=Math.cos(w.a)*sp;w.y+=Math.sin(w.a)*sp;
+   const sr=sc.getBoundingClientRect();
+   for(const bt of sc.querySelectorAll('.ui i')){const r=bt.getBoundingClientRect(),l=r.left-sr.left-2,tp=r.top-sr.top-2;
+    const hit=(x,y)=>x+ew>l&&x<l+r.width+4&&y+eh>tp&&y<tp+r.height+4;
+    if(!hit(ox,oy)&&hit(w.x,w.y)){
+     const _h=(x,y)=>x+ew>l&&x<l+r.width+4&&y+eh>tp&&y<tp+r.height+4;
+     if(!hit(ox,w.y)){w.a=Math.PI-w.a}else if(!hit(w.x,oy)){w.a=-w.a}else{w.a+=Math.PI}
+     w.x=ox;w.y=oy;break}}
    if(w.x<0||w.x>W){w.a=Math.PI-w.a;w.x=Math.max(0,Math.min(W,w.x))}
    if(w.y<0||w.y>H){w.a=-w.a;w.y=Math.max(0,Math.min(H,w.y))}
    if(Math.random()<.004)w.pause=600+Math.random()*1400;}
