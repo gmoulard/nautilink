@@ -1,6 +1,6 @@
 # Serveur NautiLink
 
-Serveur central de NautiLink : API, Application web et espace administrateur, en Go, hébergé pendant la bêta sur un Raspberry Pi sous pi-appliance ([D-62](../docs/07-decisions.md#d-62)), puis, après la bascule, sur une machine Oracle Cloud « Always Free » installée par [`compose.oracle.yaml`](compose.oracle.yaml) et [`Caddyfile.oracle`](Caddyfile.oracle) ([D-362](../docs/07-decisions.md#d-362), [architecture § 3.2](../docs/08-architecture.md#32-hébergeur)). L'API suit [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
+Serveur central de NautiLink : API, Application web et espace administrateur, en Go, hébergé d'abord sur un Raspberry Pi sous pi-appliance ([D-62](../docs/07-decisions.md#d-62)), plus utilisé ([D-427](../docs/07-decisions.md#d-427)), et maintenant sur une machine Oracle Cloud « Always Free » installée par [`compose.oracle.yaml`](compose.oracle.yaml) et [`Caddyfile.oracle`](Caddyfile.oracle) ([D-362](../docs/07-decisions.md#d-362), [architecture § 3.2](../docs/08-architecture.md#32-hébergeur)). L'API suit [`docs/api/openapi.yaml`](../docs/api/openapi.yaml).
 
 Réalisé :
 
@@ -61,11 +61,11 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | Variable | Rôle | Par défaut |
 |----------|------|------------|
 | `NAUTILINK_ADRESSE` | Adresse d'écoute | `:8080` |
-| `NAUTILINK_CHEMIN` | Chemin sous lequel tout est servi (`/nautilink` sur pi-appliance) | racine |
+| `NAUTILINK_CHEMIN` | Chemin sous lequel tout est servi (`/nautilink` sur la machine Oracle) | racine |
 | `NAUTILINK_CHEMIN_ADMIN` | Chemin de l'espace administrateur (D-312) | `<chemin>-admin`, `/admin` à la racine |
 | `NAUTILINK_ADRESSE_PUBLIQUE` | Adresse vue des utilisateurs, chemin compris, pour les liens des e-mails et les retours de Google, d'Apple et du paiement (`https://app.nautilink.org/nautilink`, D-204) | obligatoire : démarrage refusé sans elle (TODO-4.83) |
 | `NAUTILINK_BASE` | URL PostgreSQL (`postgres://…`) ; vide : pas de base. Service `base` de `compose.oracle.yaml` (D-130, D-427) | vide |
-| `NAUTILINK_SMTP_HOTE`, `NAUTILINK_SMTP_PORT` | Serveur d'envoi des e-mails. Sur le Pi : `${PI_SMTP_HOST}`, `${PI_SMTP_PORT}`, par défaut le relais de pi-appliance (`pi-appliance-mail`, 2525, sans mot de passe). Le serveur d'envoi réglé dans l'espace administrateur (« Réglages », RG-ADM-11, D-205) l'emporte sur ces variables | vide, `25` |
+| `NAUTILINK_SMTP_HOTE`, `NAUTILINK_SMTP_PORT` | Serveur d'envoi des e-mails (`compose.oracle.yaml` : port 587 par défaut). Le serveur d'envoi réglé dans l'espace administrateur (« Réglages », RG-ADM-11, D-205) l'emporte sur ces variables | vide, `25` |
 | `NAUTILINK_SMTP_UTILISATEUR`, `NAUTILINK_SMTP_MOT_DE_PASSE` | Boîte e-mail du serveur d'envoi (par exemple OVH : `ssl0.ovh.net`, port 465) ; port 465 : TLS, autre port : STARTTLS ; mot de passe jamais envoyé en clair. Plutôt à régler dans l'espace administrateur, gardé après une réinstallation | vides (relais sans mot de passe) |
 | `NAUTILINK_EXPEDITEUR` | Adresse de l'expéditeur | `nautilink@moulard.org` |
 | `NAUTILINK_GOOGLE_CLIENTS` | Identifiants clients OAuth Google acceptés (Web, Android, iPhone), séparés par des virgules ; vide : connexion Google désactivée | vide |
@@ -74,15 +74,15 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_APPLE_CLIENTS` | Identifiants clients Apple acceptés (identifiant de l'application, Services ID), séparés par des virgules ; vide : connexion Apple désactivée | vide |
 | `NAUTILINK_GOOGLE_WEB_CLIENT`, `NAUTILINK_GOOGLE_WEB_SECRET` | « Continuer avec Google » sur l'Application web (TODO-6.22) : identifiant client et secret d'un client OAuth « Application Web » de Google (voir « Connexion par Google et par Apple sur l'Application web ») ; le secret dans `.env` seulement, jamais dans le dépôt ; l'un des deux vide : bouton absent | vide |
 | `NAUTILINK_APPLE_WEB_CLIENT`, `NAUTILINK_APPLE_EQUIPE`, `NAUTILINK_APPLE_CLE_ID`, `NAUTILINK_APPLE_CLE` | « Continuer avec Apple » sur l'Application web (TODO-6.22) : « Services ID » d'Apple, identifiant de l'équipe (Team ID), identifiant de la clé « Sign in with Apple » et chemin de son fichier `.p8` dans le conteneur ; l'un des quatre vide : bouton absent | vide |
-| `NAUTILINK_NOMINATIM` | Service de géocodage inverse pour les noms de lieux (D-96), une requête par seconde au plus, avec cache. Sur le Pi : `https://nominatim.openstreetmap.org` ; vide : coordonnées à la place des noms | vide |
-| `NAUTILINK_METEOFRANCE` | Identifiant d'application OAuth2 de Météo-France, encodé pour l'en-tête `Authorization: Basic` tel que le portail le donne (RG-NAV-38, D-172) : météo du départ et de l'arrivée de chaque navigation et vent de chaque position automatique (RG-NAV-55) (AROME, ARPEGE hors de sa zone, MFWAM ; réponses gardées en cache dans la base, D-374 ; souscriptions « Modèle AROME », « Modèle ARPEGE » et « Package Modèles de vague et surcote », D-181). Posé par la console de pi-appliance ou dans `.env`, jamais dans le dépôt ; vide : pas de météo relevée, sans erreur. Un code posé dans l'espace administrateur (« Réglages », RG-ADM-08, gardé dans la base) l'emporte sur cette variable. |
+| `NAUTILINK_NOMINATIM` | Service de géocodage inverse pour les noms de lieux (D-96), une requête par seconde au plus, avec cache. Sur la machine Oracle : `https://nominatim.openstreetmap.org` ; vide : coordonnées à la place des noms | vide |
+| `NAUTILINK_METEOFRANCE` | Identifiant d'application OAuth2 de Météo-France, encodé pour l'en-tête `Authorization: Basic` tel que le portail le donne (RG-NAV-38, D-172) : météo du départ et de l'arrivée de chaque navigation et vent de chaque position automatique (RG-NAV-55) (AROME, ARPEGE hors de sa zone, MFWAM ; réponses gardées en cache dans la base, D-374 ; souscriptions « Modèle AROME », « Modèle ARPEGE » et « Package Modèles de vague et surcote », D-181). Posé dans `.env`, jamais dans le dépôt ; vide : pas de météo relevée, sans erreur. Un code posé dans l'espace administrateur (« Réglages », RG-ADM-08, gardé dans la base) l'emporte sur cette variable. |
 | `NAUTILINK_PRODUIT` | Identifiant de l'achat unique de 10 ans, le même sur Google Play et l'App Store (RG-ECO-06) | `nautilink_abonnement_10_ans` |
 | `NAUTILINK_GOOGLE_PLAY_COMPTE` | Fichier JSON du compte de service Google qui a accès à la Google Play Developer API ; vide : achat Google Play refusé (`achat_non_configure`) | vide |
 | `NAUTILINK_GOOGLE_PLAY_PAQUET` | Nom du paquet Android | `fr.nautilink.nautilink` |
 | `NAUTILINK_APP_STORE_CLE`, `NAUTILINK_APP_STORE_CLE_ID`, `NAUTILINK_APP_STORE_EMETTEUR` | Clé `.p8`, identifiant de la clé et « Issuer ID » de l'App Store Server API ; vides : achat App Store refusé | vides |
 | `NAUTILINK_APPLE_BUNDLE` | Identifiant de l'application iPhone (achats et notifications) | `org.moulard.nautilink` (D-194 ; Android garde `fr.nautilink.nautilink`) |
 | `NAUTILINK_APP_STORE_SANDBOX` | `1` : achats d'essai (environnement « sandbox ») | vide |
-| `NAUTILINK_STRIPE_CLE` | Clé secrète de l'API Stripe (`sk_test_…` en essai, `sk_live_…` en production), dans `.env` du Pi, jamais dans le dépôt ; vide : paiement Web refusé (`achat_non_configure`) | vide |
+| `NAUTILINK_STRIPE_CLE` | Clé secrète de l'API Stripe (`sk_test_…` en essai, `sk_live_…` en production), dans `.env` de la machine Oracle, jamais dans le dépôt ; vide : paiement Web refusé (`achat_non_configure`) | vide |
 | `NAUTILINK_STRIPE_SECRET_RAPPEL` | Secret de signature des avis Stripe (`whsec_…`), pour `POST <chemin>/api/v1/rappels/stripe` (événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`) ; vide : avis refusés, l'abonnement s'ouvre alors au retour de la page de paiement | vide |
 | `NAUTILINK_OCTOPUSH_LOGIN`, `NAUTILINK_OCTOPUSH_CLE` | Identifiant (adresse e-mail) et clé de l'API d'Octopush, dans `.env` ; vides : aucun SMS du serveur (RG-SMS-11, D-313, [étude](../docs/etudes/sms-serveur.md)) | vides |
 | `NAUTILINK_OCTOPUSH_EXPEDITEUR` | Expéditeur des SMS du serveur, 3 à 11 lettres ou chiffres | `NautiLink` |
@@ -104,22 +104,15 @@ Le schéma est créé puis mis à jour au démarrage ([`migrations.go`](migratio
 
 Chaque nuit, sur un autre Pi, sans chiffrement et avec une restauration d'essai : [`compose.sauvegarde.yaml`](compose.sauvegarde.yaml) (D-352) ; installation et remise en service : [guide](../docs/etudes/restauration-base.md).
 
-### Consulter la base sur le Pi (pgAdmin, psql)
+### Consulter la base (pgAdmin, psql)
 
-Par tunnel SSH (D-270) ou par le VPN WireGuard de pi-appliance (D-271), jamais directement par internet : le service `base` de [`compose.yaml`](compose.yaml) publie le port 5432 sur `127.0.0.1` du Pi et, si `NAUTILINK_BASE_ADRESSE_VPN` est posée dans `.env`, sur cette adresse du Pi dans le réseau de la maison.
+Par tunnel SSH seulement (D-270), jamais directement par internet : le service `base` de [`compose.oracle.yaml`](compose.oracle.yaml) publie le port 5432 sur `127.0.0.1` de la machine Oracle (pas de VPN WireGuard depuis l'abandon du Pi, D-427).
 
-1. `NAUTILINK_BASE_MOT_DE_PASSE` et `NAUTILINK_MISE_A_JOUR_JETON` sont obligatoires dans le `.env` de `compose.oracle.yaml` : sans elles, `docker compose` refuse de démarrer (TODO-3.38). Une seule fois, pour une base créée avec l'ancien mot de passe par défaut : poser `NAUTILINK_BASE_MOT_DE_PASSE` (lettres et chiffres) dans le `.env` du service, puis, le volume existant déjà, `docker compose exec base psql -U nautilink -c "ALTER USER nautilink PASSWORD '<nouveau>'"` et `docker compose up -d`.
-1. `NAUTILINK_CLE_SECRETS` (D-437) : clé AES-256 (32 octets en base64, `openssl rand -base64 32`) des secrets gardés chiffrés en base (jetons du lien public et des invitations, réglages SMTP, Octopush et Météo-France). Au démarrage, les valeurs encore en clair sont chiffrées ; les liens restent valables. À garder hors de la machine (sans elle, ces secrets sont illisibles) ; sans la variable, ils restent en clair.
-2. Accès SSH au Pi par clé, depuis la machine qui porte pgAdmin (sur internet : port SSH renvoyé par la box vers le Pi, mots de passe SSH désactivés).
-3. Dans pgAdmin, « Register > Server » : onglet « Connection », hôte `127.0.0.1`, port `5432`, base `nautilink`, utilisateur `nautilink` et le mot de passe de l'étape 1 ; onglet « SSH Tunnel », hôte `vdl.moulard.org`, port SSH, utilisateur SSH du Pi, « Identity file » (clé privée).
+1. Mot de passe de la base : `NAUTILINK_BASE_MOT_DE_PASSE` du `.env` de la machine Oracle (obligatoire, voir « Réglages »).
+2. Accès SSH à la machine Oracle par clé (utilisateur `ubuntu`), depuis la machine qui porte pgAdmin.
+3. Dans pgAdmin, « Register > Server » : onglet « Connection », hôte `127.0.0.1`, port `5432`, base `nautilink`, utilisateur `nautilink` et le mot de passe de l'étape 1 ; onglet « SSH Tunnel », hôte `app.nautilink.org`, port 22, utilisateur `ubuntu`, « Identity file » (clé privée).
 
-Par le VPN (D-271), au lieu des étapes 2 et 3 :
-
-1. Sur le Pi de NautiLink, installer le service « VPN WireGuard » du Marketplace de pi-appliance (port 51820 en UDP renvoyé par la box), et y ajouter un appareil pour le Pi qui porte pgAdmin (fiche du service, « Appareils ») ; garder sa configuration.
-2. Poser dans le `.env` de NautiLink `NAUTILINK_BASE_ADRESSE_VPN=<adresse du Pi dans le réseau de la maison>` (par exemple `192.168.1.20` ; une adresse fixe, réservée dans la box), puis redémarrer le service.
-3. Dans pgAdmin, relié au VPN par cette configuration : hôte `<adresse du Pi>`, port `5432`, base `nautilink`, utilisateur `nautilink`, sans tunnel SSH.
-
-Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 <utilisateur>@vdl.moulard.org`, puis `psql -h 127.0.0.1 -U nautilink nautilink` sur la machine locale ; ou, sur le Pi, `docker compose exec base psql -U nautilink nautilink`.
+Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 ubuntu@app.nautilink.org`, puis `psql -h 127.0.0.1 -U nautilink nautilink` sur la machine locale ; ou, sur la machine Oracle, dans `~/nautilink` : `docker compose -f compose.oracle.yaml exec base psql -U nautilink nautilink`.
 
 ## Adresses
 
@@ -151,33 +144,31 @@ Mots de passe hachés par argon2id ; jetons tirés au hasard, seule leur emprein
 ## Commandes
 
 - `nautilink-server sante` : vérifie le serveur local (healthcheck de l'image, qui n'a pas de shell) ;
-- `nautilink-server mail-essai <adresse>` : envoie un e-mail d'essai par le relais (sur le Pi : `docker exec <conteneur> /nautilink-server mail-essai …`) ;
+- `nautilink-server mail-essai <adresse>` : envoie un e-mail d'essai par le serveur d'envoi (sur la machine Oracle : `docker compose -f compose.oracle.yaml exec nautilink /nautilink-server mail-essai …`) ;
 - `nautilink-server version` : version, build et commit, par exemple `0.0.1 (build 12, commit 93b0f97)`.
 
 ## E-mails qui ne partent pas
 
-Chaque e-mail est inscrit dans les journaux du serveur (TODO-4.22) : `e-mail « <sujet> » (@<domaine>) remis au relais`, ou `… non envoyé : <réponse du relais>`. L'e-mail n'est pas renvoyé ensuite, sauf l'alerte SOS (RG-SOS-18). Sur le Pi, dans le dossier du service :
+Chaque e-mail est inscrit dans les journaux du serveur (TODO-4.22) : `e-mail « <sujet> » (@<domaine>) remis au relais`, ou `… non envoyé : <réponse du serveur d'envoi>`. L'e-mail n'est pas renvoyé ensuite, sauf l'alerte SOS (RG-SOS-18). Sur la machine Oracle, dans `~/nautilink` :
 
 ```bash
-docker compose logs --since 24h nautilink | grep -E "e-mail «"      # chaque envoi et son résultat
-docker compose exec nautilink /nautilink-server mail-essai <votre adresse>   # essai direct par le relais
-docker compose config | grep -E "NAUTILINK_SMTP|PI_SMTP|NAUTILINK_EXPEDITEUR|pi-appliance-mail"
-sudo journalctl -u pi-appliance --since today | grep "relais d'e-mails"   # côté console pi-appliance
+docker compose -f compose.oracle.yaml logs --since 24h nautilink | grep -E "e-mail «"      # chaque envoi et son résultat
+docker compose -f compose.oracle.yaml exec nautilink /nautilink-server mail-essai <votre adresse>   # essai direct
+docker compose -f compose.oracle.yaml config | grep -E "NAUTILINK_SMTP|NAUTILINK_EXPEDITEUR"
 ```
+
+Le serveur d'envoi est celui des « Réglages » de l'espace administrateur (RG-ADM-11, D-205), sinon `NAUTILINK_SMTP_HOTE` et `NAUTILINK_SMTP_PORT` ; il n'y a plus de relais de pi-appliance (D-427).
 
 | Message | Cause | Que faire |
 |---------|-------|-----------|
+
 | `serveur d'envoi des e-mails non réglé (NAUTILINK_SMTP_HOTE ou espace administrateur)` | variable vide et rien dans « Réglages » | régler le serveur d'envoi dans l'espace administrateur, ou relire `compose.yaml` et `.env` |
 | `identification refusée : 535 …` | utilisateur ou mot de passe de la boîte e-mail faux | « Réglages » de l'espace administrateur : reposer le mot de passe |
-| `dial tcp …: connect: connection refused` ou `i/o timeout` | relais injoignable : console arrêtée, `-mail-relay=false`, `extra_hosts` absent | case « Envoi d'e-mails » de la fiche du service, puis « Reconstruire » |
-| `554 relais refuse : ouvrez l'envoi d'e-mails…` | case « Envoi d'e-mails » non cochée, ou conteneur absent du réseau `pi-appliance` | cocher la case ; `docker network inspect pi-appliance` doit lister le conteneur `nautilink` |
-| `421 service temporairement indisponible` | la console ne lit pas le réseau `pi-appliance` | journal de la console |
-| `451 … l'envoi des e-mails n'est pas réglé sur ce Pi` | envoi des e-mails de la console pas réglé | régler et essayer l'envoi dans la console |
-| `451 … trop d'e-mails envoyés dans l'heure` | limite propre au service `nautilink` sur le relais de pi-appliance : 10 e-mails par minute (exception du 2026-12-02, hors de la limite de 60 par heure du Pi) ; avant cette version de pi-appliance, limite de 60 par heure pour tout le Pi, vite atteinte par la trace au navigateur (un e-mail par position, RG-NOT-06) | attendre une minute ; mettre à jour pi-appliance ; l'e-mail refusé est réessayé chaque minute pendant 24 heures ([RG-NOT-08](../docs/02-regles-metier.md#rg-not-08), [D-209](../docs/07-decisions.md#d-209), TODO-4.25) |
-| `451 … ` autre | le SMTP de la console refuse (mot de passe, fournisseur) | journal de la console |
-| `remis au relais` mais rien reçu | le relais l'a passé au SMTP de la console : courrier indésirable, ou refus du fournisseur | dossier « Indésirables » ; journal de la console |
 | aucune ligne pour l'invitation | l'invitation n'a pas été demandée par e-mail (ami sans adresse, adresse du navigateur non confirmée, invitation par téléphone) | fiche de l'ami dans « Contacts » |
+| `dial tcp …: connect: connection refused` ou `i/o timeout` | serveur d'envoi injoignable : hôte ou port faux, port sortant fermé par Oracle | « Réglages » de l'espace administrateur : hôte et port (465 ou 587) ; règles de sortie de la machine |
+| `4xx …` ou `5xx …` autre | le serveur d'envoi refuse (limite d'envoi, expéditeur non autorisé) ; une réponse `4xx` est réessayée chaque minute pendant 24 heures ([RG-NOT-08](../docs/02-regles-metier.md#rg-not-08), [D-209](../docs/07-decisions.md#d-209)) | message du fournisseur ; adresse d'expédition `NAUTILINK_EXPEDITEUR` autorisée par la boîte e-mail |
+| `remis au relais` mais rien reçu | accepté par le serveur d'envoi, puis classé ou refusé par le fournisseur du destinataire | dossier « Indésirables » ; enregistrements SPF et DKIM du domaine ([guide](../docs/etudes/domaine-nautilink.md)) |
 
 ## Image et déploiement
 
-L'image `ghcr.io/gmoulard/nautilink-serveur` (`arm64` et `amd64`) est construite par le workflow « webSite » (`.github/workflows/webSite.yml`) à chaque push sur `main` qui touche `server/`. Sur le Pi, NautiLink s'installe par « Docker Compose libre » avec [`compose.yaml`](compose.yaml), dont l'en-tête dit quoi cocher dans le panneau « Hébergement » de la console pi-appliance (envoi d'e-mails ; la case du chemin `/nautilink/` n'est plus nécessaire, `vdl.moulard.org/nautilink/` étant publié par les labels Traefik du fichier ; « Domaines renvoyés vers le service » laissé vide : `app.nautilink.org` est servi par les labels Traefik du fichier, D-204) ; la base PostgreSQL est le service `base` du même fichier, données dans le volume `nautilink-base`, sur le réseau interne `base-interne` partagé avec le serveur, port 5432 publié sur `127.0.0.1` du Pi seulement pour l'administration par tunnel SSH (D-270, voir « Consulter la base sur le Pi »), mot de passe « nautilink » par défaut remplaçable par `NAUTILINK_BASE_MOT_DE_PASSE` dans `.env` (D-130) ; administrateurs : `gmoulard@gmail.com` et `tomtomone247@gmail.com` par défaut, remplaçables par `NAUTILINK_ADMINS` dans `.env` (D-375). L'image porte la version de [`VERSION`](VERSION) (étiquettes `:<version>`, `:<version>-<build>`, `:<sha court>`, `:latest`, voir [docs/09-versions.md](../docs/09-versions.md)) ; `compose.yaml` pose l'étiquette `:latest`, téléchargée à chaque démarrage (`pull_policy: always`, D-173). Pour passer à une nouvelle version : changer `VERSION` et la matrice de compatibilité, puis pousser sur `main` ; sur le Pi, tant que « Mise à jour automatique » est activée dans « Réglages » de l'espace administrateur (RG-ADM-13, par défaut), le serveur demande toutes les 5 minutes au service « mise-a-jour » de `compose.yaml` (Watchtower en mode API, D-292 ; variables `NAUTILINK_MISE_A_JOUR` et `NAUTILINK_MISE_A_JOUR_JETON`) de télécharger la nouvelle image `:latest` et de recréer le seul service `nautilink` (la base n'est pas touchée) ; pour forcer tout de suite, `docker compose pull && docker compose up -d` ; les migrations de la base se font au démarrage. Le service « mise-a-jour » a besoin du socket Docker du Pi (`/var/run/docker.sock`). Le pied de page de chaque page donne la licence, le dépôt, la version, le build et le commit.
+L'image `ghcr.io/gmoulard/nautilink-serveur` (`arm64` et `amd64`) est construite par le workflow « webSite » (`.github/workflows/webSite.yml`) à chaque push sur `main` qui touche `server/`. Sur la machine Oracle Cloud (Ampere A1, Ubuntu 24.04 ARM, [D-362](../docs/07-decisions.md#d-362)), NautiLink s'installe dans `~/nautilink` avec [`compose.oracle.yaml`](compose.oracle.yaml), [`Caddyfile.oracle`](Caddyfile.oracle) (HTTPS par Let's Encrypt, ancien nom `vdl.moulard.org` gardé, [D-427](../docs/07-decisions.md#d-427)) et un `.env` hors du dépôt : `docker compose -f compose.oracle.yaml up -d`, ports 80 et 443 ouverts dans la liste de sécurité Oracle et dans iptables ; la base PostgreSQL est le service `base` du même fichier, données dans un volume, sur le réseau interne `base-interne` partagé avec le serveur, port 5432 publié sur `127.0.0.1` seulement (voir « Consulter la base ») ; `NAUTILINK_BASE_MOT_DE_PASSE` et `NAUTILINK_MISE_A_JOUR_JETON` obligatoires ; administrateurs : `gmoulard@gmail.com` et `tomtomone247@gmail.com` par défaut, remplaçables par `NAUTILINK_ADMINS` dans `.env` (D-375) ; clés et comptes de service dans `secrets/` (en-tête de `compose.oracle.yaml`). L'image porte la version de [`VERSION`](VERSION) (étiquettes `:<version>`, `:<version>-<build>`, `:<sha court>`, `:latest`, voir [docs/09-versions.md](../docs/09-versions.md)) ; `compose.oracle.yaml` pose l'étiquette `:latest`, téléchargée à chaque démarrage (`pull_policy: always`, D-173). Pour passer à une nouvelle version : changer `VERSION` et la matrice de compatibilité, puis pousser sur `main` ; tant que « Mise à jour automatique » est activée dans « Réglages » de l'espace administrateur (RG-ADM-13, par défaut), le serveur demande toutes les 5 minutes au service « mise-a-jour » (Watchtower en mode API, D-292 ; variables `NAUTILINK_MISE_A_JOUR` et `NAUTILINK_MISE_A_JOUR_JETON`) de télécharger la nouvelle image `:latest` et de recréer le seul service `nautilink` (la base n'est pas touchée) ; pour forcer tout de suite, `docker compose -f compose.oracle.yaml pull && docker compose -f compose.oracle.yaml up -d` ; les migrations de la base se font au démarrage. Le service « mise-a-jour » a besoin du socket Docker de la machine (`/var/run/docker.sock`). Le pied de page de chaque page donne la licence, le dépôt, la version, le build et le commit.

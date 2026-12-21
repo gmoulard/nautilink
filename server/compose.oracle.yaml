@@ -1,8 +1,8 @@
 # NautiLink sur une machine virtuelle Oracle Cloud (Ampere A1, Ubuntu 24.04
-# ARM), sans pi-appliance : essai d'hébergement, pas encore décidé (le serveur
-# de référence reste le Pi, D-62 ; compose.yaml).
+# ARM), sans pi-appliance : serveur de production depuis la bascule (D-362) ;
+# le Pi n'est plus utilisé et son compose.yaml est retiré (D-427).
 #
-# Différences avec compose.yaml (Pi) :
+# Différences avec l'ancien compose.yaml du Pi :
 #   - Caddy (service « web ») remplace le Traefik de pi-appliance : HTTPS par
 #     Let's Encrypt, mêmes adresses que les labels Traefik du Pi (Caddyfile.oracle) ;
 #     le certificat n'est obtenu que lorsque le DNS de NAUTILINK_DOMAINE mène
