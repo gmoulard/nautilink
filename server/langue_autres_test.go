@@ -140,6 +140,10 @@ func TestLanguesDesPages(t *testing.T) {
 	if traduire("es", "Langue") != "Idioma" || traduire("de", "Langue") != "Sprache" || traduire("it", "Langue") != "Lingua" {
 		t.Error("« Langue » non traduit")
 	}
+	// Tous les textes ont leur allemand : on en retire un pour l'essai.
+	de := catalogues["de"]["Protéger mon compte"]
+	delete(catalogues["de"], "Protéger mon compte")
+	defer func() { catalogues["de"]["Protéger mon compte"] = de }()
 	if traduire("de", "Protéger mon compte") != "Protect my account" {
 		t.Error("texte absent du catalogue allemand : anglais attendu")
 	}

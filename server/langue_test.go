@@ -57,6 +57,12 @@ func TestCatalogueAnglais(t *testing.T) {
 			if _, ok := anglais[texte]; !ok {
 				t.Errorf("%s : %q sans traduction anglaise", path.Base(g), texte)
 			}
+			// Espagnol, italien et allemand aussi (TODO-6.55).
+			for _, l := range []string{"es", "it", "de"} {
+				if _, ok := catalogues[l][texte]; !ok {
+					t.Errorf("%s : %q sans traduction (%s)", path.Base(g), texte, l)
+				}
+			}
 		}
 	}
 	if n < 300 {
