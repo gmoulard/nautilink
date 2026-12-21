@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.6.77+1
+version: 0.6.78+1
 
 environment:
   sdk: ^3.13.7
@@ -103,6 +103,9 @@ flutter:
     - assets/memo/securite.html
     # Mémo en anglais, tiré de site/en/index.html (RG-PRM-09, D-231).
     - assets/memo/securite-en.html
+    - assets/memo/securite-es.html
+    - assets/memo/securite-it.html
+    - assets/memo/securite-de.html
   # Police de l'identité graphique du 2026-11-26 (D-157, docs/05-identite-marque.md §15),
   # sous licence OFL : assets/fonts/Inter-OFL.txt.
   fonts:

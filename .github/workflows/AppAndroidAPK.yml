@@ -100,7 +100,7 @@ jobs:
       - name: Tests
         working-directory: app
         run: |
-          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html et site/en/index.html (RG-SOS-22, D-192, D-231)
+          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html et site/<langue>/index.html (RG-SOS-22, D-192, D-231, D-356)
           flutter pub get
           flutter analyze
           flutter test

@@ -71,5 +71,46 @@ void main() {
       'https://nautilink.org/en/memo.html',
     );
     expect(securityMemoUrlFor(const Locale('fr')), securityMemoUrl);
+    expect(securityMemoAssetFor(const Locale('pt')), securityMemoAssetEn);
   });
+
+  // Mémo en espagnol, italien et allemand (D-356, TODO-5.86) : copie
+  // intégrée et page du site tirées de site/<langue>/index.html, à jour.
+  for (final (langue, titre) in [
+    ('es', 'Memo de seguridad en el mar'),
+    ('it', 'Promemoria sicurezza in mare'),
+    ('de', 'Merkblatt Sicherheit auf See'),
+  ]) {
+    test('mémo $langue à jour', () {
+      final dossier = Directory.systemTemp.createTempSync('memo');
+      final attendu = '${dossier.path}/securite-$langue.html';
+      final r = Process.runSync('sh', [
+        'outils/copier-memo.sh',
+        attendu,
+        langue,
+      ]);
+      expect(r.exitCode, 0, reason: r.stderr.toString());
+      final site = File(attendu).readAsStringSync();
+      final asset = 'assets/memo/securite-$langue.html';
+      expect(
+        File(asset).readAsStringSync() == site,
+        isTrue,
+        reason: '$asset périmé : lancer app/outils/copier-memo.sh',
+      );
+      expect(
+        File('../site/$langue/memo.html').readAsStringSync() == site,
+        isTrue,
+        reason: 'site/$langue/memo.html périmé : lancer app/outils/copier-memo.sh',
+      );
+      expect(site, contains('<html lang="$langue"'));
+      expect(site, contains(titre));
+      expect(site, contains('id="avertissement"'));
+      expect(securityMemoAssetFor(Locale(langue)), asset);
+      expect(
+        securityMemoUrlFor(Locale(langue)),
+        'https://nautilink.org/$langue/memo.html',
+      );
+      dossier.deleteSync(recursive: true);
+    });
+  }
 }

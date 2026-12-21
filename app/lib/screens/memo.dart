@@ -16,14 +16,29 @@ const securityMemoAsset = 'assets/memo/securite.html';
 /// TODO-5.35), ouverte quand l'application est en anglais.
 const securityMemoAssetEn = 'assets/memo/securite-en.html';
 
-/// Copie intégrée du mémo dans la langue de l'application ; en espagnol,
-/// italien et allemand, la copie anglaise (pas encore de mémo traduit, D-356).
-String securityMemoAssetFor(Locale locale) =>
-    locale.languageCode == 'fr' ? securityMemoAsset : securityMemoAssetEn;
+/// Langues qui ont leur propre mémo, en plus du français (D-356, TODO-5.86).
+const _languesMemo = {'en', 'es', 'it', 'de'};
+
+/// Copie intégrée du mémo dans la langue de l'application : français, ou
+/// `assets/memo/securite-<langue>.html` (anglais, espagnol, italien,
+/// allemand), tirée de `site/<langue>/index.html` ; l'anglais pour une
+/// autre langue.
+String securityMemoAssetFor(Locale locale) {
+  final l = locale.languageCode;
+  if (l == 'fr') return securityMemoAsset;
+  return _languesMemo.contains(l)
+      ? 'assets/memo/securite-$l.html'
+      : securityMemoAssetEn;
+}
 
 /// Page du mémo sur le site dans la langue de l'application.
-String securityMemoUrlFor(Locale locale) =>
-    locale.languageCode == 'fr' ? securityMemoUrl : securityMemoUrlEn;
+String securityMemoUrlFor(Locale locale) {
+  final l = locale.languageCode;
+  if (l == 'fr') return securityMemoUrl;
+  return _languesMemo.contains(l)
+      ? 'https://nautilink.org/$l/memo.html'
+      : securityMemoUrlEn;
+}
 
 /// Ouvre le mémo depuis l'accueil, par « Mémo sécurité en mer ». Sur le
 /// téléphone (Android, iPhone), la copie intégrée ; dans la démonstration
