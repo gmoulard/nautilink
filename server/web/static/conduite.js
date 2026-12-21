@@ -614,7 +614,13 @@
       var filtres = [], histoire = [];
       var GRAPHE_MS = 2 * 3600 * 1000;
       var graphe = document.getElementById("vitesse-graphe");
+      var heures = document.getElementById("vitesse-heures");
+      var grapheRoute = document.getElementById("route-graphe");
       var boussole = document.getElementById("route-boussole");
+      // Routes des dix dernières minutes, pour la courbe derrière la
+      // boussole (D-368) ; vitesse et route mesurées par le GPS, pour les
+      // barres « GPS ».
+      var ROUTE_MS = 10 * 60 * 1000, histoireRoute = [], brut = { v: null, cap: null, t: null };
       function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null }; }
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
@@ -660,6 +666,7 @@
         f.rejets = 0;
         var rad = cap !== null ? cap * Math.PI / 180
           : (f.nord !== null && (f.nord !== 0 || f.est !== 0)) ? Math.atan2(f.est, f.nord) : 0;
+        brut = { v: v, cap: cap, t: m.heure };
         var vn = v * Math.cos(rad), ve = v * Math.sin(rad);
         if (f.nord === null) {
           f.nord = vn;
@@ -712,7 +719,7 @@
           var leve = true;
           histoire.forEach(function (h) {
             if (!h.v) { leve = true; return; }
-            var x = (h.t - debut) / duree * 1000, y = 1000 - h.v[k] / (max * 1.1) * 1000;
+            var x = (h.t - debut) / duree * largeurCourbe(graphe), y = 1000 - h.v[k] / (max * 1.1) * 1000;
             d[n] += (leve ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
             leve = false;
           });
@@ -721,6 +728,88 @@
         for (var i = 0; i < chemins.length; i++) {
           chemins[i].setAttribute("d", d[i] || "");
         }
+        var frais = f.heure !== null && maintenant - f.heure <= PEREMPTION_MS;
+        barre(graphe, "barre-vitesse", frais ? vitesseDe(f) / (max * 1.1) : null, BARRE_PX);
+        barre(graphe, "barre-vitesse-gps", frais && brut.v !== null ? brut.v / NOEUD * UNITES[choixUnite.value] / (max * 1.1) : null, BARRE_PX / 2);
+        ecrireHeures(debut, duree, largeurCourbe(graphe) / 10);
+      }
+
+      // Largeur de la courbe dans le graphe (sur 1000) : la place des
+      // barres est laissée à droite, comme dans l'application (D-368).
+      function largeurCourbe(svg) {
+        return 1000 - (BARRE_PX + 8) / Math.max(1, svg.getBoundingClientRect().width) * 1000;
+      }
+
+      // Petite barre horizontale au bord droit d'un graphe, à la hauteur
+      // [part] (0 en bas, 1 en haut), longue de [px] pixels ; « GPS » deux
+      // fois plus courte (D-368, BarreVitesse de l'application).
+      var BARRE_PX = 46;
+      function barre(svg, id, part, px) {
+        var b = document.getElementById(id);
+        if (!b) { return; }
+        b.style.visibility = part === null || !isFinite(part) ? "hidden" : "visible";
+        var y = (1000 - Math.min(1, Math.max(0, part || 0)) * 1000).toFixed(1);
+        var longueur = px / Math.max(1, svg.getBoundingClientRect().width) * 1000;
+        b.setAttribute("x1", (1000 - longueur).toFixed(1));
+        b.setAttribute("x2", "1000");
+        b.setAttribute("y1", y);
+        b.setAttribute("y2", y);
+      }
+
+      // Heures rondes en hh:mm sous le graphe de la vitesse (D-333), quatre
+      // au plus : toutes les 5, 10, 15 ou 30 minutes, ou toutes les heures.
+      function ecrireHeures(debut, duree, pourcent) {
+        if (!heures) { return; }
+        var pas = [5, 10, 15, 30, 60].map(function (m) { return m * 60000; }).filter(function (p) { return duree / p <= 4; })[0] || 3600000;
+        var textes = [];
+        for (var t = Math.ceil(debut / pas) * pas; t <= debut + duree; t += pas) {
+          var x = (t - debut) / duree * pourcent;
+          if (x > 4 && x < pourcent - 4) { textes.push('<span style="left:' + x.toFixed(1) + '%">' + hhmm(t) + "</span>"); }
+        }
+        heures.innerHTML = textes.join("");
+      }
+
+      // Route déroulée près de [avant] : sans saut au passage du nord.
+      function derouler(r, avant) { return avant === null ? r : avant + ((r - avant + 540) % 360 - 180); }
+
+      // Bas et haut de l'axe de la route pour les routes déroulées, en
+      // nombres ronds (echelleRoute de l'application, D-368).
+      function echelleRoute(rs) {
+        if (!rs.length) { return [0, 360]; }
+        var bas = Math.min.apply(null, rs) - 2, haut = Math.max.apply(null, rs) + 2;
+        var pas = [10, 20, 30, 45, 90, 180].filter(function (p) { return (haut - bas) / p <= 5; })[0] || Math.ceil((haut - bas) / 5 / 360) * 360;
+        return [Math.floor(bas / pas) * pas, Math.ceil(haut / pas) * pas];
+      }
+
+      // Courbe de la route des dix dernières minutes derrière la boussole
+      // (D-368) : routes déroulées (pas de saut au nord), axe ajusté à
+      // leur étendue ; barres « Route » (filtrée) et « GPS » (mesurée) à
+      // droite.
+      function dessinerRoute(r) {
+        if (!grapheRoute) { return; }
+        var maintenant = Date.now();
+        histoireRoute.push({ t: maintenant, r: r });
+        while (histoireRoute.length && maintenant - histoireRoute[0].t > ROUTE_MS) { histoireRoute.shift(); }
+        var avantR = null, points = [];
+        histoireRoute.forEach(function (h) {
+          if (h.r === null) { points.push(null); return; }
+          avantR = derouler(h.r, avantR);
+          points.push({ t: h.t, r: avantR });
+        });
+        var rs = points.filter(Boolean).map(function (p) { return p.r; });
+        var axe = echelleRoute(rs), etendue = axe[1] - axe[0];
+        function part(x) { return (x - axe[0]) / etendue; }
+        var d = "", leve = true;
+        points.forEach(function (p) {
+          if (!p) { leve = true; return; }
+          d += (leve ? "M" : "L") + ((1 - (maintenant - p.t) / ROUTE_MS) * largeurCourbe(grapheRoute)).toFixed(1) + "," + (1000 - part(p.r) * 1000).toFixed(1);
+          leve = false;
+        });
+        grapheRoute.querySelector("path").setAttribute("d", d);
+        var frais = f.heure !== null && maintenant - f.heure <= PEREMPTION_MS;
+        var dernier = rs.length ? rs[rs.length - 1] : null;
+        barre(grapheRoute, "barre-route", r === null ? null : part(derouler(r, dernier)), BARRE_PX);
+        barre(grapheRoute, "barre-route-gps", frais && brut.cap !== null && f.route ? part(derouler(brut.cap, dernier)) : null, BARRE_PX / 2);
       }
 
       // Boussole fixe, nord en haut, pointe rouge sur la route ; en
@@ -743,6 +832,7 @@
           afficherVent();
           histoire.push({ t: Date.now(), v: null });
           dessinerGraphe();
+          dessinerRoute(null);
           return;
         }
         ecrire(valeurVitesse, vus.map(texteVitesse));
@@ -751,6 +841,7 @@
         afficherVent();
         histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0])] });
         dessinerGraphe();
+        dessinerRoute(routeDe(filtres[0]));
       }
 
       function garderAllume() {
@@ -773,6 +864,7 @@
         filtres = [nouveauFiltre()];
         f = filtres[0];
         histoire = [];
+        histoireRoute = [];
         // Historiques refaits avec les positions de la navigation
         // (RG-NAV-67) : le graphe part de son début, deux heures au plus.
         var ms = journal ? journal.mesures(idNav) : [];
@@ -784,7 +876,9 @@
           };
           for (; t < Date.now(); t += 1000) {
             while (k < ms.length && ms[k][0] <= t) { tous(ms[k++]); }
-            histoire.push({ t: t, v: filtres[0].heure === null || t - filtres[0].heure > PEREMPTION_MS ? null : [vitesseDe(filtres[0])] });
+            var vieille = filtres[0].heure === null || t - filtres[0].heure > PEREMPTION_MS;
+            histoire.push({ t: t, v: vieille ? null : [vitesseDe(filtres[0])] });
+            if (Date.now() - t <= ROUTE_MS) { histoireRoute.push({ t: t, r: vieille ? null : routeDe(filtres[0]) }); }
           }
           while (k < ms.length) { tous(ms[k++]); }
           f = filtres[0];

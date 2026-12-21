@@ -252,6 +252,18 @@ details.choix-position summary, details.parametres summary { color: var(--action
 .nuit .vitesse-cap .boussole .cadran { fill: #000; stroke: #E00000; }
 .nuit .vitesse-cap .boussole .pointe { fill: #E00000; }
 .nuit .vitesse-cap .graphe path { stroke: #E00000; }
+/* Heures sous le graphe, barres « GPS » et « Vitesse » / « Route », courbe
+   du cap des 10 dernières minutes derrière la boussole (D-368, TODO-6.93). */
+.vitesse-cap .graphe .barre { stroke: var(--action); stroke-width: 6; vector-effect: non-scaling-stroke; }
+.vitesse-cap .graphe .barre.gps { stroke: var(--texte); stroke-width: 4; }
+.vitesse-cap .moitie > .heures { position: absolute; left: 8px; right: 8px; bottom: 2px; height: 1.2em; font-size: .8rem; opacity: .75; pointer-events: none; }
+.vitesse-cap .heures span { position: absolute; transform: translateX(-50%); }
+.vitesse-cap .legende-barres { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; }
+.vitesse-cap .legende-barres .aide-courbe { font-weight: 400; opacity: .8; }
+.vitesse-cap .echantillon { display: inline-block; width: 22px; height: 0; border-top: 6px solid var(--action); }
+.vitesse-cap .echantillon.gps { width: 11px; border-top: 4px solid currentColor; }
+.nuit .vitesse-cap .graphe .barre, .nuit .vitesse-cap .graphe .barre.gps { stroke: #E00000; }
+.nuit .vitesse-cap .echantillon { border-top-color: #E00000; }
 .vitesse-cap .etat { margin: 0 16px; text-align: center; font-size: .95rem; }
 .vitesse-cap .etat:empty { display: none; }
 /* Flèche du vent prévu sur la boussole et dans la légende (D-420). */

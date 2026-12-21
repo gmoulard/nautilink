@@ -13,6 +13,8 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// « Vitesse & cap » du Web (D-368, TODO-6.93)
+	{"Cap des 10 dernières minutes", "Rumbo de los últimos 10 minutos", "Rotta degli ultimi 10 minuti", "Kurs der letzten 10 Minuten"},
 	// Page d'attente du serveur chargé (TODO-6.98, D-456)
 	{"Serveur très chargé", "Servidor muy ocupado", "Server molto carico", "Server stark ausgelastet"},
 	{"Serveur très chargé, nouvel essai dans %d secondes.", "Servidor muy ocupado, nuevo intento en %d segundos.", "Server molto carico, nuovo tentativo tra %d secondi.", "Server stark ausgelastet, neuer Versuch in %d Sekunden."},

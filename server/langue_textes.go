@@ -10,6 +10,8 @@ package main
 
 // anglais : textes des pages et formats remplis par « t » ou traduire().
 var anglais = map[string]string{
+	// « Vitesse & cap » du Web (D-368, TODO-6.93)
+	"Cap des 10 dernières minutes": "Course over the last 10 minutes",
 	// Page d'attente du serveur chargé (TODO-6.98, D-456)
 	"Serveur très chargé": "Server very busy",
 	"Votre envoi n'est pas parti : revenez à la page et renvoyez-le dans quelques secondes.": "Your entry was not sent: go back to the page and send it again in a few seconds.",
