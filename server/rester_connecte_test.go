@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 // cookieRendu : cookie nom posé par la réponse, ou nil.
@@ -150,5 +151,38 @@ func TestResterConnecteAdmin(t *testing.T) {
 			rec.Header().Get("Location") != "/nautilink-admin/connexion" {
 			t.Fatalf("session admin %d après 61 minutes : %d", i, rec.Code)
 		}
+	}
+}
+
+// Session de l'Application web vieille de plus de 90 jours pendant une
+// navigation en cours : jamais coupée ; la navigation terminée, elle expire
+// (RG-CPT-08, DIF-12, TODO-6.83).
+func TestSessionWebPendantNavigation(t *testing.T) {
+	e := nouvelEssai(t)
+	jeton, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	debut := time.Now().Add(-time.Hour).UTC()
+	id, code, r := e.naviguer(jeton, bateau, tel, debut, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	web := e.webConnecte("nav@exemple.org")
+	vieillir := func() {
+		t.Helper()
+		if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE sessions SET derniere_utilisation = now() - interval '120 days' WHERE support <> 'mobile'"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	vieillir()
+	if rec := web.envoyer("GET", "/nautilink/compte", nil); rec.Code != http.StatusOK {
+		t.Fatalf("session Web de 120 jours pendant la navigation : %d", rec.Code)
+	}
+	if c, x := e.appel("PUT", "/navigations/"+id+"/fin", jeton, map[string]any{"id": uuid(t), "type": "fin",
+		"heureAcquisition": heure(time.Now().UTC())}); c != 200 {
+		t.Fatalf("fin : %d %v", c, x)
+	}
+	vieillir()
+	rec := web.envoyer("GET", "/nautilink/compte", nil)
+	if rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), "/nautilink/connexion") {
+		t.Fatalf("session Web de 120 jours après la navigation : %d", rec.Code)
 	}
 }
