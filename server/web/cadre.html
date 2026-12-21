@@ -43,7 +43,7 @@
 {{define "bas"}}
 </main>
 <footer>
-{{/* Pied de page commun aux trois supports (RG-WEB-24, D-413), nom du navigateur dessous (RG-CPT-26). */}}<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{.Version.Memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a> · {{t "Tous droits réservés"}} · <span class="construction">V<a href="{{.Version.Releases}}">{{.Version.Numero}}</a>-<a href="{{.Version.Workflow}}">{{.Version.Build}}</a>-{{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</span></p>
+{{/* Pied de page commun aux trois supports (RG-WEB-24, D-413), nom du navigateur dessous (RG-CPT-26). */}}<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a> · {{t "Tous droits réservés"}} · <span class="construction">V<a href="{{.Version.Releases}}">{{.Version.Numero}}</a>-<a href="{{.Version.Workflow}}">{{.Version.Build}}</a>-{{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</span></p>
 {{if and .Connecte .Nom}}<p class="utilisateur">{{t "Navigateur"}} : {{.Nom}}</p>{{end}}
 </footer>
 </body>

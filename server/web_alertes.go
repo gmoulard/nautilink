@@ -147,7 +147,7 @@ func (a *app) routesWebAlertes(mux *http.ServeMux, c string) {
 			return err
 		}
 		d.Titre = "Assistance"
-		d.D = donneesAssistance{Equipe: adresseEquipe, Memo: adresseMemo, Profil: p,
+		d.D = donneesAssistance{Equipe: adresseEquipe, Memo: adresseMemoDans(d.langue()), Profil: p,
 			AccepteLe: dateDans(d.langue(), p.AvertissementAccepteLe, nil)}
 		a.rendre(w, "assistance.html", d)
 		return nil

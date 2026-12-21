@@ -169,7 +169,7 @@ func (m messageNL) html() string {
 <tr><td style="padding:8px 20px 16px 20px">
 ` + c.String() + `</td></tr>
 <tr><td style="padding:12px 20px;border-top:1px solid #dde3e8;font-size:13px;color:#556677"><a href="https://nautilink.org" style="color:#556677">` + m.nomMarque() + `</a> · <a href="` + adresseAvertissement + `" style="color:#556677">` +
-		enLangue(l, "Version bêta", "Beta version") + `</a> · <a href="` + adresseMemo + `" style="color:#556677">` +
+		enLangue(l, "Version bêta", "Beta version") + `</a> · <a href="` + adresseMemoDans(l) + `" style="color:#556677">` +
 		enLangue(l, "Mémo sécurité en mer", "Safety at sea memo") + `</a></td></tr>
 </table>
 </td></tr></table>

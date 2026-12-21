@@ -4,6 +4,8 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"html/template"
+	"io/fs"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -152,5 +154,28 @@ func TestLanguesDesPages(t *testing.T) {
 	}
 	if lienDesabonnement("https://x", "de") != "https://x/desabonnement?langue=en" {
 		t.Error("lien de désabonnement")
+	}
+}
+
+// TestMemoDansLaLangue : le lien « Mémo sécurité en mer » des pages et des
+// e-mails mène au mémo de la langue (TODO-5.86, D-356).
+func TestMemoDansLaLangue(t *testing.T) {
+	for l, attendu := range map[string]string{"fr": "https://nautilink.org/memo.html", "pt": "https://nautilink.org/memo.html",
+		"en": "https://nautilink.org/en/memo.html", "es": "https://nautilink.org/es/memo.html",
+		"it": "https://nautilink.org/it/memo.html", "de": "https://nautilink.org/de/memo.html"} {
+		if a := adresseMemoDans(l); a != attendu {
+			t.Errorf("%s : %s", l, a)
+		}
+		var b strings.Builder
+		if err := template.Must(template.New("").Funcs(fonctionsLangue(l)).Parse("{{memo}}")).Execute(&b, nil); err != nil || b.String() != attendu {
+			t.Errorf("gabarit %s : %q %v", l, b.String(), err)
+		}
+		if h := (messageNL{langue: l, gras: []string{"x"}}).html(); !strings.Contains(h, `href="`+attendu+`"`) {
+			t.Errorf("e-mail %s sans %s", l, attendu)
+		}
+	}
+	gabarit, _ := fs.ReadFile(fichiersWeb, "web/cadre.html")
+	if !strings.Contains(string(gabarit), `href="{{memo}}"`) {
+		t.Error("pied de page sans {{memo}}")
 	}
 }

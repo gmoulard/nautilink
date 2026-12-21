@@ -196,12 +196,25 @@ func fonctionsLangue(l string) template.FuncMap {
 			return template.HTML(echapperTexte.Replace(traduire(l, texte, args...)))
 		},
 		"langue": func() string { return l },
+		// memo : page du mémo sécurité dans la langue (TODO-5.86).
+		"memo": func() string { return adresseMemoDans(l) },
 		// voiles : voiles du bateau ou voilure par défaut (RG-BAT-01).
 		"voiles": func(v []string) []string { return voilesOuDefaut(l, v) },
 		// dateCourte : « 25/12/2026 » (« 25 Dec 2026 »).
 		"dateCourte": func(t time.Time) string { return t.Format(traduire(l, "02/01/2006")) },
 		"nombre":     func(n *float64) string { return nombreDans(l, n) },
 	}
+}
+
+// adresseMemoDans : page du mémo sécurité en mer du site dans la langue
+// (`/en/memo.html`, `/es/memo.html`…), la page française sinon (D-356,
+// TODO-5.86).
+func adresseMemoDans(l string) string {
+	switch l {
+	case "en", "es", "it", "de":
+		return "https://nautilink.org/" + l + "/memo.html"
+	}
+	return adresseMemo
 }
 
 func parserPages(l string) *template.Template {
