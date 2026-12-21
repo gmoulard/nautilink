@@ -39,6 +39,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - À trancher : durée, taille et format d'une vidéo ; limite propre ou comptée avec les 20 photos ; conservation et abonnement ([RG-ECO-14](02-regles-metier.md#rg-eco-14)) ; ce qui part en SMS, e-mail et push pour une vidéo ; heure et position d'un média choisi dans la galerie (heure de prise ou heure de l'envoi) ; lecture sur l'Application web et la page publique.
 - Proposition (non validée) : vidéo MP4 (H.264, AAC) de 30 secondes au plus, compressée à 10 Mo environ, comptée avec les photos (20 médias par navigation) ; un média existant se choisit par le sélecteur du système, sans autorisation d'accès aux photos, et prend l'heure et la position de l'envoi ; SMS et e-mail donnent un lien vers la vidéo, lue dans le journal (Web, page publique, applications).
 
+### <a id="q-21dec26-09:24-922"></a>Q-21dec26-09:24-922 — Mignons : écrans, place par rapport aux boutons, réglage
+
+- Priorité : avant de développer [TODO-21dec26-09:24-959](todo/TODO.md#todo-21dec26-09:24-959) (et l'action correspondante de Roadlink).
+- Décidé ([D-21dec26-09:24-38](07-decisions.md#d-21dec26-09:24-38)) : un mignon de 2 × 3 mm se balade au hasard sur l'écran de la navigation en cours ; 10 mignons, un autre à chaque navigation.
+- À trancher : sur quels écrans il apparaît (navigation en cours seulement, ou aussi accueil, « Instruments », carte ; Application web aussi ou non) ; s'il passe au-dessus des boutons et du texte ou seulement dans les zones vides, et s'il évite « SOS - Mayday » ; s'il se désactive dans « Paramètres » ; ce que fait un toucher sur lui ; ordre des mignons (tour à tour ou au hasard) ; même mignon sur le téléphone et le Web pour une même navigation.
+- Proposition (non validée) : sur l'écran de la navigation en cours de l'application mobile et de l'Application web ; au-dessus de l'écran mais sans jamais gêner un toucher (les touches passent au travers) et sans passer sur « SOS - Mayday » ; case « Mignon » dans « Paramètres », cochée par défaut ; un toucher le fait sauter, sans autre effet ; mignon tiré du numéro de la navigation (le même partout, le suivant à la navigation suivante) ; immobile quand le téléphone demande moins d'animations.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
