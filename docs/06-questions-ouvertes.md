@@ -16,17 +16,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - À voir : par essai sur un iPhone réel, si la relance par changement de position important (500 mètres environ) a lieu assez tôt pour une navigation à la voile, après une fermeture par balayage, un redémarrage et une terminaison par le système ([étude](etudes/localisation-arriere-plan-iphone.md), § 4 et § 5) ; ce qu'en pense la relecture de l'App Store ([guide](etudes/app-store.md), § 9).
 - Proposition (non validée) : demander « Toujours » au premier « Démarrer navigation » réussi sur l'iPhone, après un écran qui explique en une phrase que c'est pour prévenir si l'application est fermée pendant la navigation ; en cas de refus, rien ne bloque : la navigation continue avec « Pendant l'utilisation », sans relance ni notification, et « Paramètres » porte une ligne qui renvoie vers les réglages du téléphone.
 
-### <a id="q-21dec26-08:57-47"></a>Q-21dec26-08:57-47 — Carte « Couverture réseau » par opérateurs : trous de réseau, style de Roadlink, couleurs
+### <a id="q-21dec26-08:57-47"></a>Q-21dec26-08:57-47 — Couverture du réseau pendant une navigation : même dessin par opérateurs ?
 
-- Priorité : avant de développer [TODO-21dec26-08:57-702](todo/TODO.md#todo-21dec26-08:57-702).
-- Demande du 2026-12-21 : sur la carte publique « Couverture réseau » ([RG-NAV-64](02-regles-metier.md#rg-nav-64)), ne choisir que l'opérateur, plusieurs à la fois, un calque hachuré par opérateur (`\` Internet, `/` appels et SMS, croisé pour les deux), choix par pastilles ; ouverte depuis Roadlink, la page suit le style de Roadlink.
-- À trancher :
-  1. la case « Trous de réseau vécus » ([RG-NAV-60](02-regles-metier.md#rg-nav-60)), cochée au départ aujourd'hui : gardée, retirée, ou devenue une pastille de plus ;
-  2. les opérateurs choisis à l'ouverture (aujourd'hui Orange, [D-391](07-decisions.md#d-391)) : Orange, l'opérateur du téléphone quand il est connu, ou aucun ;
-  3. les couleurs des calques : couleur de marque de chaque opérateur (Orange orange, SFR rouge, Bouygues Telecom bleu), et celle de Free, dont la couleur de marque, rouge, se confond avec SFR ; les réseaux d'outre-mer ;
-  4. comment la page sait qu'elle est ouverte depuis Roadlink (aujourd'hui les deux applications ouvrent la même adresse `/couverture`, `app/lib/screens/home.dart`), et où est décrit le style de Roadlink (dépôt `gmoulard/roadlink`) ;
-  5. si la page « couverture » d'une navigation (`/navigations/{id}/couverture`, [RG-NAV-58](02-regles-metier.md#rg-nav-58)) change de la même façon.
-- Proposition (non validée) : 1) une pastille « Trous de réseau » de plus, après les opérateurs, choisie au départ ; 2) l'opérateur du téléphone quand il est connu, sinon Orange ; 3) couleurs de marque, Free en violet `#5B2A86` comme dans la maquette ; 4) un paramètre d'adresse `?app=roadlink` ajouté par le menu de Roadlink, qui charge une feuille de style de Roadlink ; 5) oui, même choix et même dessin sur les deux pages.
+- Priorité : avant de développer [TODO-21dec26-08:57-702](todo/TODO.md#todo-21dec26-08:57-702) pour la page d'une navigation.
+- Contexte : la carte publique « Couverture réseau » est refaite par opérateurs, calques hachurés et pastilles ([D-21dec26-09:02-641](07-decisions.md#d-21dec26-09:02-641), [RG-NAV-64](02-regles-metier.md#rg-nav-64)). Pendant une navigation, la couverture se voit aujourd'hui par le bouton « Couverture » des cartes (page de la navigation de l'Application web, cartes plein écran de l'application mobile), désactivé par défaut, et par la page « couverture » d'une navigation ouverte par le lien des alertes ([RG-NAV-58](02-regles-metier.md#rg-nav-58)) ; ces cartes gardent le choix d'un seul opérateur et d'« Internet » ou « Appels et SMS ». La carte de l'écran de navigation (« Carte » de « Instruments », [RG-NAV-65](02-regles-metier.md#rg-nav-65)) n'a pas de bouton « Couverture ».
+- Question de l'utilisateur (2026-12-21) : « Pendant une nav, comment faire pour avoir la couverture réseau ? »
+- À trancher : si les cartes d'une navigation passent au même dessin (pastilles d'opérateurs, calques hachurés) ; si la carte « Carte » de « Instruments » reçoit un bouton « Couverture » ; quels opérateurs y sont choisis au départ.
+- Proposition (non validée) : même dessin partout ; bouton « Couverture » ajouté à « Carte » de « Instruments », qui affiche les pastilles par-dessus la carte (variante 6 de la maquette) ; au départ, l'opérateur du téléphone seul, sans réseau grâce à la couverture gardée dans un rayon de 30 km autour du départ ([RG-NAV-58](02-regles-metier.md#rg-nav-58)).
 
 ### <a id="q-20dec26-13:31-318"></a>Q-20dec26-13:31-318 — Quel écran demande le GPS toutes les 20 secondes ?
 
