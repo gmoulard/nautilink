@@ -13,6 +13,16 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// Carte publique « Couverture réseau » (RG-NAV-64, D-21dec26-09:02-641)
+	{"Trous de réseau", "Zonas sin cobertura", "Zone senza rete", "Funklöcher"},
+	{"Afficher sur la carte", "Mostrar en el mapa", "Mostra sulla mappa", "Auf der Karte zeigen"},
+	{"Toucher la carte pour la passer en plein écran.", "Toque el mapa para verlo a pantalla completa.", "Tocca la mappa per vederla a schermo intero.", "Karte antippen für Vollbild."},
+	{"Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux", "Rayado \\: Internet · rayado /: llamadas y SMS · cruzado: ambos", "Tratteggio \\: Internet · tratteggio /: chiamate e SMS · incrociato: entrambi", "Schraffur \\: Internet · Schraffur /: Anrufe und SMS · gekreuzt: beides"},
+	{"Légende de la carte", "Leyenda del mapa", "Legenda della mappa", "Kartenlegende"},
+	{"Couverture réseau", "Cobertura de red", "Copertura di rete", "Netzabdeckung"},
+	{"Couverture du réseau mobile", "Cobertura de la red móvil", "Copertura della rete mobile", "Mobilfunkabdeckung"},
+	{"Retour", "Volver", "Indietro", "Zurück"},
+	{"Ma position", "Mi posición", "La mia posizione", "Meine Position"},
 	// Écran « Instruments » (RG-NAV-73 à RG-NAV-75)
 	{"Instruments", "Instrumentos", "Strumenti", "Instrumente"},
 	{"Instrument précédent", "Instrumento anterior", "Strumento precedente", "Vorheriges Instrument"},

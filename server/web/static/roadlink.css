@@ -1,0 +1,22 @@
+/* Style de Roadlink pour la carte publique « Couverture réseau » ouverte avec
+   ?app=roadlink (RG-NAV-64, D-21dec26-09:02-641). Chargé après style.css,
+   ne fait que remplacer des variables et quelques règles.
+   TOUTES LES VALEURS SONT À CONFIRMER (TODO-21dec26-08:57-702) : le dépôt
+   de Roadlink n'était pas lisible ; remplacer ce fichier par les couleurs,
+   polices et boutons réels de Roadlink. */
+:root, :root body {
+  --fond: #F5F6F8;      /* à confirmer */
+  --surface: #FFFFFF;   /* à confirmer */
+  --texte: #1F2933;     /* à confirmer */
+  --texte2: #52606D;    /* à confirmer */
+  --filet: #D9DEE4;     /* à confirmer */
+  --lien: #2F6FDB;      /* à confirmer */
+  --action: #2F6FDB;    /* à confirmer */
+  --bouton: #2F6FDB;    /* à confirmer */
+  --sur-action: #FFFFFF;
+  --ciel: #F5F6F8;
+}
+body { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; } /* à confirmer */
+h1, h2 { font-family: Roboto, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
+button.bleu { background: var(--bouton); box-shadow: none; border-radius: 8px; } /* à confirmer */
+.carte-couverture { border-radius: 4px; }

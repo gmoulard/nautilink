@@ -3,31 +3,24 @@
    couverture de l'Arcep par opérateur et des trous de réseau vécus,
    déplaçable (static/couverture.js). */}}
 {{with .D}}
+{{if .Roadlink}}<link rel="stylesheet" href="{{$.Base}}/static/roadlink.css">{{end}}
 <h1>{{t "Couverture du réseau mobile"}}</h1>
 <p class="aide">{{t "Cartes de couverture de l'Arcep par opérateur, et trous de réseau vécus par les utilisateurs de NautiLink et de Roadlink."}}</p>
 <section class="carte" aria-labelledby="titre-couverture">
 <h2 id="titre-couverture">{{t "Carte de couverture"}}</h2>
-<form class="choix-couverture" id="choix-couverture">
-  <div><label for="operateur">{{t "Opérateur"}}</label>
-  <select id="operateur" name="operateur">
-    <option value="">{{t "Aucun opérateur"}}</option>
-    {{range .Choix.Operateurs}}<option value="{{.ID}}"{{if eq .ID $.D.Choix.Operateur}} selected{{end}}>{{.Nom}}</option>{{end}}
-  </select></div>
-  <div><label for="usage">{{t "Usage"}}</label>
-  <select id="usage" name="usage">
-    <option value="internet" selected>{{t "Internet"}}</option>
-    <option value="sms">{{t "Appels et SMS"}}</option>
-  </select></div>
-  <label class="case"><input type="checkbox" id="trous" name="trous" value="1" checked><span>{{t "Trous de réseau vécus"}}</span></label>
-  <button type="button" class="bleu" id="ma-position">{{t "Ma position"}}</button>
-</form>
+{{/* Pastilles à choix multiples (D-21dec26-09:02-641) : couleur posée par
+   le script (data-couleur), la politique de sécurité refusant le style écrit. */}}
+<div class="pastilles-couverture" id="choix-couverture" role="group" aria-label="{{t "Afficher sur la carte"}}">
+  {{range .Choix.Operateurs}}<button type="button" class="pastille-op" data-op="{{.ID}}" data-couleur="{{.Couleur}}" data-texte="{{.Texte}}" aria-pressed="{{if eq .ID $.D.Choix.Operateur}}true{{else}}false{{end}}">{{.Nom}}</button>
+  {{end}}<button type="button" class="pastille-op trous" data-op="trous" data-couleur="#D62828" data-texte="#FFFFFF" aria-pressed="true">{{t "Trous de réseau"}}</button>
+</div>
+<p><button type="button" class="bleu" id="ma-position">{{t "Ma position"}}</button></p>
 <div class="carte-couverture" id="carte-couverture" data-base="{{$.Base}}" data-latitude="46.6" data-longitude="2.4" data-zoom="6"
   data-zoomer="{{t "Zoomer"}}" data-dezoomer="{{t "Dézoomer"}}" data-sans-position="{{t "Position indisponible."}}"
-  data-aucune="{{t "aucune"}}" data-limitee="{{t "limitée"}}" data-bonne="{{t "bonne"}}" data-tres_bonne="{{t "très bonne"}}" data-pas_de_carte="{{t "pas de carte"}}" data-t-internet="{{t "Internet"}}" data-t-sms="{{t "Appels et SMS"}}" data-t-aucun="{{t "Aucune carte de couverture pour ce point."}}" data-t-coord="{{t "Point posé"}}" data-retour="{{t "Retour"}}" data-t-erreur="{{t "Couverture indisponible."}}"
+  data-aucune="{{t "aucune"}}" data-limitee="{{t "limitée"}}" data-bonne="{{t "bonne"}}" data-tres_bonne="{{t "très bonne"}}" data-pas_de_carte="{{t "pas de carte"}}" data-t-internet="{{t "Internet"}}" data-t-sms="{{t "Appels et SMS"}}" data-t-aucun="{{t "Aucune carte de couverture pour ce point."}}" data-t-coord="{{t "Point posé"}}" data-retour="{{t "Retour"}}" data-t-legende="{{t "Légende de la carte"}}" data-t-trous="{{t "Trous de réseau"}}" data-t-erreur="{{t "Couverture indisponible."}}"
   role="region" aria-label="{{t "Carte de couverture"}}"><noscript><p class="aide">{{t "La carte a besoin de JavaScript."}}</p></noscript></div>
-<div class="aide" id="point-info" aria-live="polite"></div>
-<p class="aide">{{t "Faites glisser la carte pour la déplacer ; + et − pour zoomer."}}</p>
-<p class="aide legende"><span id="legende-couverture"><span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : zone inconnue de l'Arcep"}}</span><span id="legende-trous"> · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}</span></p>
+<p class="aide">{{t "Faites glisser la carte pour la déplacer ; + et − pour zoomer."}} {{t "Toucher la carte pour la passer en plein écran."}}</p>
+<p class="aide legende" id="legende-couverture">{{t "Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux"}}<span id="legende-trous"> · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}</span></p>
 <p class="aide source">{{if .Choix.Trimestre}}{{t "Source : Arcep, Mon réseau mobile, %s" .Choix.Trimestre}}{{else}}{{t "Source : Arcep, Mon réseau mobile"}}{{end}} · <a href="https://monreseaumobile.arcep.fr">{{t "Mon réseau mobile"}}</a></p>
 <p class="aide">{{t "Carte théorique de l'Arcep, qui ne garantit rien."}}</p>
 <p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>

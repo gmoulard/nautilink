@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-21 | 0.2.191 | 0.2.61 | 0.6.71 | 0.0.46 | Carte publique « Couverture réseau » par opérateurs : pastilles à choix multiples, calques hachurés, plein écran au toucher, style de Roadlink avec `?app=roadlink` ([D-21dec26-09:02-641](07-decisions.md#d-21dec26-09:02-641)) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-20 | 0.2.190 | 0.2.61 | 0.6.71 | 0.0.46 | « Rose & courbes » sur une seule page, « Instruments » turquoise ([D-20dec26-20:07-940](07-decisions.md#d-20dec26-20:07-940)) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-20 | 0.2.189 | 0.2.61 | 0.6.70 | 0.0.46 | Écran « Instruments » sur l'application mobile et l'Application web ([D-20dec26-17:58-54](07-decisions.md#d-20dec26-17:58-54)) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-20 | 0.2.188 | 0.2.61 | 0.6.69 | 0.0.46 | Un seul lissage « Réactif » ; menu de tous les bateaux au démarrage avec « Ajouter un bateau » ; lien public au début de la navigation ; journal copiable (aucun changement d'API) |

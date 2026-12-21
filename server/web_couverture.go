@@ -8,7 +8,27 @@ import "net/http"
 // des autres opérateurs et d'« Internet » ou « Appels et SMS », trous de
 // réseau vécus (RG-NAV-60), légende, source et lien vers « Mon réseau mobile ».
 
-type choixOperateur struct{ ID, Nom string }
+type choixOperateur struct{ ID, Nom, Couleur, Texte string }
+
+// couleursReseaux : couleur du calque et de la pastille de chaque opérateur
+// sur la carte publique (RG-NAV-64, D-21dec26-09:02-641) ; texte de la
+// pastille choisie : bleu marine sur l'orange, blanc ailleurs. Réseaux
+// d'outre-mer : couleur de l'opérateur de métropole du même groupe, sinon
+// gris-vert (à confirmer, TODO-21dec26-08:57-702).
+var couleursReseaux = map[string]string{"orange": "#FF7900", "sfr": "#E2001A", "bouygues": "#0077C8", "free": "#5B2A86",
+	"orca": "#FF7900", "frca": "#5B2A86", "srr": "#E2001A"}
+
+func operateurCarte(id string) choixOperateur {
+	c, ok := couleursReseaux[id]
+	if !ok {
+		c = "#2E7D6B"
+	}
+	tx := "#FFFFFF"
+	if c == "#FF7900" {
+		tx = "#0E2A47"
+	}
+	return choixOperateur{ID: id, Nom: nomsReseaux[id], Couleur: c, Texte: tx}
+}
 
 type choixCouverture struct {
 	Operateur  string // réseau affiché ; vide : aucun
@@ -72,13 +92,21 @@ func init() {
 	anglais["Dézoomer"] = "Zoom out"
 	anglais["Ma position"] = "My position"
 	anglais["Position indisponible."] = "Position unavailable."
+	for fr, en := range map[string]string{"Trous de réseau": "Network gaps", "Afficher sur la carte": "Show on the map",
+		"Toucher la carte pour la passer en plein écran.":                           "Touch the map to make it full screen.",
+		"Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux": "Hatching \\: Internet · hatching /: calls and SMS · crossed: both",
+		"Légende de la carte": "Map legend"} {
+		anglais[fr] = en
+	}
 }
 
 // donneesCarteCouverture : page publique « Couverture réseau » (RG-NAV-64,
-// D-408), sans navigation : la carte se déplace, choix de l'opérateur, de
-// l'usage et des trous de réseau vécus.
+// D-21dec26-09:02-641), sans navigation : la carte se déplace, pastilles des
+// opérateurs (choix multiples) et des trous de réseau. Roadlink : ouverte
+// avec ?app=roadlink, la page prend le style de Roadlink (static/roadlink.css).
 type donneesCarteCouverture struct {
-	Choix choixCouverture
+	Choix    choixCouverture
+	Roadlink bool
 }
 
 func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
@@ -87,14 +115,17 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 	// compte. Opérateur : Orange au départ (D-391) ; dalles des routes
 	// publiques …/couverture/… (couverture.go, couverture_trous.go).
 	mux.HandleFunc("GET "+c+"/couverture", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		ch := choixCouverture{Operateur: reseauParDefaut(""), Usage: usageInternet, Trous: true}
+		// Opérateur du téléphone (RG-PRM-10) donné par l'application qui
+		// ouvre la page (?operateur=sfr ou MCC+MNC), sinon Orange.
+		q := r.URL.Query()
+		ch := choixCouverture{Operateur: reseauParDefaut(reseauDe(q.Get("operateur"))), Usage: usageInternet, Trous: true}
 		if a.couv != nil {
 			ch.Trimestre = a.couv.trimestre
 		}
 		for _, r := range reseauxCouverture {
-			ch.Operateurs = append(ch.Operateurs, choixOperateur{ID: r, Nom: nomsReseaux[r]})
+			ch.Operateurs = append(ch.Operateurs, operateurCarte(r))
 		}
-		d.Titre, d.D = "Couverture du réseau mobile", donneesCarteCouverture{ch}
+		d.Titre, d.D = "Couverture du réseau mobile", donneesCarteCouverture{ch, q.Get("app") == "roadlink"}
 		origineSeulement(w)
 		a.rendre(w, "couverture-carte.html", d)
 		return nil
