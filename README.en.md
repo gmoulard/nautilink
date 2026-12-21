@@ -141,7 +141,7 @@ All documents are in French.
 | [`docs/etudes/etudeLook2dec/`](docs/etudes/etudeLook2dec/README.md) | Study of the mobile app's look (2026-12-05): assessment of 0.5.23, proposed evolution, 10 look proposals, interactive workshop; choice of 2026-12-05: [D-232](docs/07-decisions.md#d-232), light theme cancelled the same day ([D-243](docs/07-decisions.md#d-243)). |
 | [`docs/textes/avertissement-beta.md`](docs/textes/avertissement-beta.md) | Text of the warning: beta version and liability. |
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Text of the "What to do now" screen: what to do after an SOS, in French and English (RG-SOS-24). |
-| [`docs/assets/`](docs/assets/) | Logo and images; logo files (vector, variants, icons) in [`docs/assets/logo/`](docs/assets/logo/); Google Play listing screenshots in [`docs/assets/play-store/`](docs/assets/play-store/). |
+| [`docs/assets/`](docs/assets/) | Logo and images; logo files (vector, variants, icons) in [`docs/assets/logo/`](docs/assets/logo/); Google Play listing screenshots in [`docs/assets/play-store/`](docs/assets/play-store/); screenshots of every screen, for the communication kit, in [`docs/assets/kit-communication/`](docs/assets/kit-communication/). |
 | [`app/`](app/) | Flutter mobile app (Android, iPhone), see its [README](app/README.md). |
 | [`server/`](server/) | Central Go server (API, Web App, administrator area), Docker image, `compose.oracle.yaml` for the Oracle Cloud machine (D-362; Pi configuration removed, D-427), see its [README](server/README.md). |
 | [`site/`](site/) | Presentation website published on GitHub Pages (home, safety at sea memo, warning), by the "vitrine" workflow (`.github/workflows/vitrine.yml`). |

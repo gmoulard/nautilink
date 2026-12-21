@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NautiLink : tous les écrans</title>
+<meta name="claude:search" content="Galerie navigable de tous les écrans de l'application mobile NautiLink, capturés sur la version 0.6.71. On parcourt les écrans parcours par parcours dans un cadre de téléphone, avec les flèches ou la liste, et on ouvre une vue d'ensemble en grille. Sert à choisir les captures du kit de communication et des fiches des stores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f7f8,#08192b);--ink:light-dark(#10294a,#e6eef6);--teal:#0e7f80;--navy:#10294a;--sos:#d9464a;--card:light-dark(#fff,#10263f);--line:light-dark(#d5e3e8,#21405f);--soft:light-dark(#5b6f86,#9fb3c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px 20px 18px}
+header .in,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;color:#cfe3ec;max-width:70ch}
+nav.parcours{display:flex;gap:8px;overflow-x:auto;padding:14px 20px;background:var(--teal);position:sticky;top:0;z-index:2}
+nav.parcours button{flex:none;border:0;border-radius:22px;padding:10px 16px;font:600 15px Inter,sans-serif;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;min-height:44px}
+nav.parcours button[aria-current=true]{background:#fff;color:var(--teal)}
+main{padding:20px 16px 40px}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+.side h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.side .count{color:var(--soft);font-size:14px;margin-bottom:12px}
+.side p{margin:0 0 12px}
+.note{font-size:14px;color:var(--soft)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.list button{width:100%;text-align:start;border:1px solid transparent;background:none;color:inherit;font:15px Inter,sans-serif;padding:9px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.list button:hover{background:var(--card)}
+.list button[aria-current=true]{background:var(--card);border-color:var(--teal);font-weight:600}
+.phone{position:relative;border-radius:44px;background:#0b1320;padding:12px;box-shadow:0 20px 50px rgba(16,41,74,.28)}
+.screen{border-radius:34px;overflow-y:auto;aspect-ratio:412/892;background:#fff;scrollbar-width:thin}
+.screen img{display:block;width:100%;height:auto}
+.long{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:13px;padding:4px 12px;border-radius:12px;pointer-events:none;opacity:.9}
+.ctrl{display:flex;gap:10px;margin-top:16px}
+.ctrl button,.tools button,.tools a{flex:1;border:0;border-radius:24px;min-height:48px;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:0 14px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tools button,.tools a{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+.grid{display:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.grid figure{margin:0;cursor:pointer}
+.grid .thumb{aspect-ratio:412/892;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:#fff}
+.grid img{width:100%;display:block}
+.grid figcaption{font-size:13px;margin-top:6px}
+.grid h3{grid-column:1/-1;margin:18px 0 0;font-size:20px}
+body.mode-grid .viewer{display:none}body.mode-grid .grid{display:grid}
+.limites{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--soft);max-width:80ch}
+.limites h2{font-size:17px;color:var(--ink);margin:0 0 6px}
+@media(max-width:900px){.viewer{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px;margin:0 auto;width:100%}.side.right{order:3}.side.left{order:1}.list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>NautiLink, écran par écran</h1>
+<p>Vraie application 0.6.71, capturée le 21 décembre 2026 avec un compte d'exemple (Marin Le Goff, voilier Albatros, amie Sophie Kerdel en mer). Choisissez un parcours, puis avancez avec les flèches ← →.</p>
+</div></header>
+<nav class="parcours" id="parcours" aria-label="Parcours"></nav>
+<main>
+<section class="viewer" id="viewer">
+  <div class="side left">
+    <h2 id="titre"></h2>
+    <div class="count" id="count"></div>
+    <p id="desc"></p>
+    <p class="note" id="file"></p>
+    <div class="ctrl"><button id="prev">← Précédent</button><button id="next">Suivant →</button></div>
+    <div class="tools"><button id="toGrid">Vue d'ensemble</button><a id="png" href="#" target="_blank" rel="noopener">Image seule</a></div>
+  </div>
+  <div><div class="phone"><div class="screen" id="screen"><img id="img" alt=""></div><div class="long" id="long" hidden>Faire défiler ↓</div></div></div>
+  <div class="side right"><ul class="list" id="list"></ul></div>
+</section>
+<section class="grid" id="grid"></section>
+<div class="limites">
+<h2>À savoir avant de choisir pour les stores</h2>
+<p>Captures faites sur la version Web de l'application, dans un format de téléphone (412 × 892, ×2), branchée sur un serveur local avec des données d'exemple. Les cartes apparaissent sans fond (tuiles OpenStreetMap non joignables depuis l'environnement de capture) et les lieux en coordonnées (pas de géocodage). Sur Android, l'écran de démarrage montre aussi la colonne « SMS » et les boutons « Photo » et « Vocal » sont actifs ; ici ils sont grisés. Le lien public affiche une adresse locale. Pour une fiche de store, refaire de préférence les écrans retenus sur un vrai téléphone.</p>
+</div>
+</main>
+<script>
+{
+const P=[
+ {id:'compte',nom:'Compte',e:[
+  ['00-avertissement-premier-lancement','Bienvenue','Premier lancement : avertissement bêta à accepter avant tout.'],
+  ['93-continuer-sans-compte','Continuer sans compte','Avertissement accepté, un compte par défaut est créé sur le téléphone, sans e-mail ni mot de passe.'],
+  ['01-connexion','Connexion','E-mail ou nom et mot de passe, Google, Apple, création de compte ou usage sans compte. Choix de la langue par les drapeaux.'],
+  ['91-creer-compte','Création du compte','Nom, e-mail, mot de passe et acceptation de l\'avertissement bêta.'],
+  ['92-mot-de-passe-oublie','Mot de passe oublié','Lien de réinitialisation envoyé par e-mail.'],
+  ['94-accueil-compte-par-defaut','Accueil, compte par défaut','Même accueil, sans compte protégé.'],
+  ['95-menu-compte-par-defaut','Menu, compte par défaut','« Se connecter » remplace « Se déconnecter ».'],
+  ['96-parametres-compte-par-defaut','Paramètres, compte par défaut','Bandeau « Protéger mon compte » en tête.'],
+  ['97-proteger-compte','Protéger mon compte','Ajouter un e-mail et un mot de passe, ou Google.']]},
+ {id:'accueil',nom:'Accueil',e:[
+  ['02-accueil','Accueil','Démarrer navigation, reprendre, Log de nav et SOS - Mayday, avec le rappel VHF 16 / 196.'],
+  ['03-menu','Menu','Mes amis, Paramètres, Offre et abonnement, Alertes SOS, Couverture réseau, Assistance.'],
+  ['02b-accueil-navigation-en-cours','Accueil, navigation en cours','« Reprendre la dernière navigation » devient actif.'],
+  ['30-offre-abonnement','Offre et abonnement','Navigation gratuite sans limite ; abonnement 15 € pour 10 ans.'],
+  ['33-assistance','Assistance','Écrire à l\'équipe, avertissement bêta, mémo, suppression du compte.'],
+  ['32-couverture-reseau','Couverture réseau','Carte publique de couverture mobile (page Web ouverte depuis le menu).'],
+  ['42-memo-securite','Mémo sécurité en mer','Mémo intégré, lisible hors connexion : canal 16, 196, 112, conduite à tenir.']]},
+ {id:'demarrer',nom:'Démarrer',e:[
+  ['60-demarrer-navigation','Démarrer navigation','Bateau, destination, personnes à bord, chef de bord, amis alertés.'],
+  ['61-parametres-navigation','Paramètres de cette navigation','SMS par type d\'événement pour cette navigation.'],
+  ['62-destination-carte','Destination sur la carte','Toucher la carte pour placer la destination.'],
+  ['63-ajouter-personne','Ajouter une personne','Nouvel ami alerté pendant cette navigation.'],
+  ['65-position-sur-carte-sans-gps','Position sur la carte','Sans GPS autorisé : choisir sa position sur la carte.'],
+  ['66-confirmation-envoi','Navigation démarrée','Résultat de chaque envoi dans une fenêtre « OK ».']]},
+ {id:'navigation',nom:'En navigation',e:[
+  ['67-navigation-en-cours','Navigation en cours','Chronomètre, distance, envois de position, Météo, Windy, Instruments, Position, Note, Photo, Vocal, PAN, SOS, fin ; journal de bord.'],
+  ['70-note','Note','Note écrite envoyée aux amis et au journal.'],
+  ['71-resultat-envoi','Note envoyée','Confirmation de l\'envoi au serveur.'],
+  ['72-position-envoyee','Position envoyée','Position manuelle à la demande.'],
+  ['77-parametres-navigation-en-cours','Paramètres navigation','Modifier destination, personnes, fréquence et amis alertés en route.']]},
+ {id:'instruments',nom:'Instruments',e:[
+  ['73-instruments-rose-courbes','Rose & courbes','Cap et vitesse GPS sur la rose, courbes des 3 dernières minutes.'],
+  ['74-instrument-vitesse-cap','Vitesse & cap','Grands chiffres lisibles en mer.'],
+  ['75-instrument-polaire-direct','Polaire en direct','Moteur, voilure, vent : la polaire se construit pendant la navigation.'],
+  ['76-instrument-carte','Carte','Trace et position du bateau.'],
+  ['79-instrument-mode-nuit','Mode nuit','Rouge sur noir pour garder la vision de nuit.']]},
+ {id:'securite',nom:'PAN et SOS',e:[
+  ['80-pan-incident','PAN - Incident','Avarie signalée aux amis, avec texte.'],
+  ['81-sos-confirmation','Envoyer un SOS - Mayday','Confirmation avec le problème rencontré.'],
+  ['82-sos-envoye','Alerte SOS envoyée','Position du SOS, e-mails envoyés aux amis, rappel d\'alerter les secours.'],
+  ['83-que-faire-maintenant','Que faire maintenant','Les 5 gestes : VHF 16, MAYDAY, balise, gilets, téléphone allumé.']]},
+ {id:'fin',nom:'Fin et log',e:[
+  ['84-terminer-confirmation','Terminer la navigation ?','Confirmation de la fin.'],
+  ['85-apres-fin','Navigation terminée','Fin envoyée au serveur.'],
+  ['86-recapitulatif','Récapitulatif','Informations, carte, alertes SOS de la navigation, SMS envoyés, journal.'],
+  ['50-log-de-nav','Log de nav','Navigations du bateau, exports CSV, PDF, GPX, YAML, polaire du bateau, et « Mes amis en mer ».'],
+  ['51-detail-navigation','Détail d\'une navigation','Fiche complète, carte, lien public, amis, journal de bord.'],
+  ['52-modification-navigation','Modification','Corriger nom, chef de bord, heures, ajouter au journal.'],
+  ['53-navigation-ami-en-cours','Navigation d\'une amie, en direct','Suivi en lecture seule de Sophie, en mer vers les Glénan.']]},
+ {id:'amis',nom:'Amis',e:[
+  ['10-mes-amis','Mes amis','Une seule liste d\'amis ; chacun peut suivre et recevoir les alertes.'],
+  ['11-fiche-ami','Fiche d\'un ami','Modifier, inviter par e-mail ou par téléphone, supprimer.'],
+  ['12-ajouter-ami','Ajouter un contact','Nom, téléphone, e-mail.'],
+  ['31-alertes-sos','Alertes SOS','Historique des alertes (vide ici, capturé avant le SOS d\'essai).']]},
+ {id:'parametres',nom:'Paramètres',e:[
+  ['20-parametres','Paramètres','Mon compte, données, bateaux, corbeille, SMS par type, météo, unité, notifications, fond d\'écran, langue.'],
+  ['21-fiche-bateau','Fiche du bateau','Type, dimensions, immatriculation, port, moteur, voiles.'],
+  ['22-corbeille','Corbeille','Navigations supprimées, gardées 30 jours.'],
+  ['23-meteo','Météo','Site ouvert par le bouton « Météo ».'],
+  ['24-supprimer-compte','Supprimer mon compte','Suppression immédiate et définitive.']]}
+];
+const all=[];P.forEach(p=>p.e.forEach((e,i)=>all.push({p,i,f:e[0],t:e[1],d:e[2]})));
+const $=s=>document.getElementById(s);
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cur=0;
+$('parcours').innerHTML=P.map(p=>`<button data-p="${p.id}">${esc(p.nom)}</button>`).join('');
+$('grid').innerHTML=P.map(p=>`<h3>${esc(p.nom)}</h3>`+p.e.map(e=>`<figure data-f="${e[0]}"><div class="thumb"><img loading="lazy" src="img/${e[0]}.jpg" alt="${esc(e[1])}"></div><figcaption>${esc(e[1])}</figcaption></figure>`).join('')).join('');
+function show(n,push=true){
+  cur=(n+all.length)%all.length;const a=all[cur];
+  document.body.classList.remove('mode-grid');
+  $('titre').textContent=a.t;$('desc').textContent=a.d;
+  $('count').textContent=`${a.p.nom} · ${a.i+1} sur ${a.p.e.length} · écran ${cur+1} sur ${all.length}`;
+  $('file').textContent='img/'+a.f+'.jpg';$('png').href='img/'+a.f+'.jpg';
+  const im=$('img');im.alt=a.t;im.src='img/'+a.f+'.jpg';
+  im.onload=()=>{$('long').hidden=im.naturalHeight/im.naturalWidth<2.3};
+  $('screen').scrollTop=0;
+  $('list').innerHTML=a.p.e.map((e,i)=>`<li><button data-f="${e[0]}" aria-current="${i===a.i}">${esc(e[1])}</button></li>`).join('');
+  document.querySelectorAll('#parcours button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===a.p.id));
+  if(push&&location.hash!=='#'+a.f)history.replaceState(null,'','#'+a.f);
+}
+const byF=f=>all.findIndex(a=>a.f===f);
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
+$('toGrid').onclick=()=>{document.body.classList.add('mode-grid');scrollTo(0,0)};
+$('parcours').onclick=e=>{const b=e.target.closest('button');if(b)show(all.findIndex(a=>a.p.id===b.dataset.p))};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)show(byF(b.dataset.f))};
+$('grid').onclick=e=>{const f=e.target.closest('figure');if(f){show(byF(f.dataset.f));scrollTo(0,0)}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+const h=()=>{const i=byF(location.hash.slice(1));show(i<0?0:i,false)};
+addEventListener('hashchange',h);h();
+addEventListener('claude:export',e=>e.detail.setRows('#grid',all.map(a=>({Parcours:a.p.nom,'Écran':a.t,Description:a.d,Fichier:'img/'+a.f+'.jpg'}))));
+}
+</script>
+</body>
+</html>
