@@ -9,10 +9,12 @@
 <section class="carte" aria-labelledby="titre-couverture">
 <h2 id="titre-couverture">{{t "Carte de couverture"}}</h2>
 {{/* Pastilles à choix multiples (D-21dec26-09:02-641) : couleur posée par
-   le script (data-couleur), la politique de sécurité refusant le style écrit. */}}
+   le script (data-couleur), la politique de sécurité refusant le style écrit ;
+   seules celles des réseaux de la zone affichée sont montrées (data-zone,
+   D-21dec26-09:32-534). */}}
 <div class="pastilles-couverture" id="choix-couverture" role="group" aria-label="{{t "Afficher sur la carte"}}">
-  {{range .Choix.Operateurs}}<button type="button" class="pastille-op" data-op="{{.ID}}" data-couleur="{{.Couleur}}" data-texte="{{.Texte}}" aria-pressed="{{if eq .ID $.D.Choix.Operateur}}true{{else}}false{{end}}">{{.Nom}}</button>
-  {{end}}<button type="button" class="pastille-op trous" data-op="trous" data-couleur="#D62828" data-texte="#FFFFFF" aria-pressed="true">{{t "Trous de réseau"}}</button>
+  {{range .Choix.Operateurs}}<button type="button" class="pastille-op" data-op="{{.ID}}" data-couleur="{{.Couleur}}" data-texte="{{.Texte}}" aria-pressed="{{if eq .ID $.D.Choix.Operateur}}true{{else}}false{{end}}" data-zone="{{.Zone}}">{{.Nom}}</button>
+  {{end}}<button type="button" class="pastille-op trous" data-op="trous" data-couleur="{{.CouleurTrous}}" data-texte="#FFFFFF" aria-pressed="true">{{t "Trous de réseau"}}</button>
 </div>
 <p><button type="button" class="bleu" id="ma-position">{{t "Ma position"}}</button></p>
 <div class="carte-couverture" id="carte-couverture" data-base="{{$.Base}}" data-latitude="46.6" data-longitude="2.4" data-zoom="6"

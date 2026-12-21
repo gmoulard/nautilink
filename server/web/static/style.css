@@ -610,6 +610,10 @@ body.carte-pleine { overflow: hidden; }
 /* Pastilles des opérateurs et calques hachurés (D-21dec26-09:02-641) : couleur posée par static/couverture.js. */
 .pastilles-couverture { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pastilles-couverture .pastille-op { width: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 6px 14px; border-radius: 999px; border: 2px solid; background: transparent; color: inherit; box-shadow: none; font-weight: 600; }
+/* « Trous de réseau » en gris foncé sur la carte publique (D-21dec26-09:32-534) : les dalles rouges partagées sont passées en gris. */
+.pastilles-couverture .pastille-op[hidden] { display: none; }
+.carte-couverture .dalles img.trous { filter: grayscale(1) brightness(.8); }
+#legende-trous .pastille.reseau-absent { background: #3C4043; opacity: .6; }
 .carte-couverture .dalles canvas.calque { position: absolute; left: 0; top: 0; pointer-events: none; }
 .carte-couverture .legende-plein { display: none; position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.88); color: #0E2A47; font-size: .8rem; }
 .carte-couverture.plein .legende-plein { display: flex; }

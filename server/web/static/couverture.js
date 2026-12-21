@@ -15,8 +15,35 @@
   var base = carte.dataset.base;
   var pastilles = [].slice.call(document.querySelectorAll('#choix-couverture .pastille-op'));
   var legendeTrous = document.getElementById('legende-trous');
+  // Pastilles choisies et montrées : une pastille d'un réseau hors de la
+  // zone affichée est cachée mais reste choisie (D-21dec26-09:32-534).
   function choisis() {
-    return pastilles.filter(function (p) { return p.getAttribute('aria-pressed') === 'true'; });
+    return pastilles.filter(function (p) { return !p.hidden && p.getAttribute('aria-pressed') === 'true'; });
+  }
+  // Zone d'un réseau (data-zone) : cadres « ouest,sud,est,nord » séparés
+  // par « ; ». Sans zone (« Trous de réseau ») : toujours montrée.
+  function zones(p) {
+    if (!p.dataset.zone) return null;
+    return p.dataset.zone.split(';').map(function (c) { return c.split(',').map(Number); });
+  }
+  // Degrés d'un point en pixels du monde au zoom z (inverse de projeter).
+  function degres(x, y, z) {
+    var monde = T * Math.pow(2, z);
+    var lon = x / monde * 360 - 180;
+    var lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / monde))) * 180 / Math.PI;
+    return [lat, lon];
+  }
+  // Ne montre que les pastilles des réseaux de la zone affichée.
+  function filtrerPastilles(x0, y0, largeur, hauteur) {
+    var no = degres(x0, y0, zoom), se = degres(x0 + largeur, y0 + hauteur, zoom);
+    var ouest = no[1], est = se[1], nord = no[0], sud = se[0];
+    pastilles.forEach(function (p) {
+      var z = zones(p);
+      if (!z) return;
+      p.hidden = !z.some(function (c) {
+        return c[0] <= est && c[2] >= ouest && c[1] <= nord && c[3] >= sud;
+      });
+    });
   }
   // Pastille choisie : remplie de la couleur de l'opérateur et marquée ✓.
   function peindre(p) {
@@ -88,6 +115,7 @@
       { modele: base + '/dalles/osm/{z}/{x}/{y}.png', max: 19 },
       { modele: base + '/dalles/seamark/{z}/{x}/{y}.png', max: 18 }
     ];
+    filtrerPastilles(x0, y0, largeur, hauteur);
     var ch = choisis(), trous = false;
     ch.forEach(function (p) { if (p.dataset.op === 'trous') trous = true; });
     if (trous) l.push({ modele: base + '/couverture/trous/{z}/{x}/{y}.png', max: 16, classe: 'trous' });

@@ -8,13 +8,55 @@ import "net/http"
 // des autres opérateurs et d'« Internet » ou « Appels et SMS », trous de
 // réseau vécus (RG-NAV-60), légende, source et lien vers « Mon réseau mobile ».
 
-type choixOperateur struct{ ID, Nom, Couleur, Texte string }
+type choixOperateur struct{ ID, Nom, Couleur, Texte, Zone string }
+
+// territoires : cadre (ouest, sud, est, nord, en degrés) de chaque territoire
+// où l'Arcep publie des cartes de couverture (docs/etudes/couverture-reseau.md
+// § « Outre-mer en last/ »).
+var territoires = map[string]string{
+	"metropole":   "-5.5,41.2,9.8,51.2",
+	"guadeloupe":  "-61.9,15.8,-60.9,16.6",
+	"martinique":  "-61.3,14.3,-60.8,14.95",
+	"guyane":      "-54.7,2.1,-51.5,5.8",
+	"saintbarth":  "-62.95,17.85,-62.75,17.97",
+	"saintmartin": "-63.2,18.0,-62.95,18.15",
+	"lareunion":   "55.2,-21.4,55.9,-20.85",
+	"mayotte":     "44.95,-13.05,45.35,-12.6",
+}
+
+// territoiresReseaux : territoires de chaque réseau. Les pastilles ne
+// montrent que les réseaux de la zone affichée (D-21dec26-09:32-534).
+var territoiresReseaux = map[string][]string{
+	"orange": {"metropole", "lareunion", "mayotte"}, "sfr": {"metropole"}, "bouygues": {"metropole"}, "free": {"metropole"},
+	"orca":  {"guadeloupe", "martinique", "guyane", "saintbarth", "saintmartin"},
+	"omt":   {"guadeloupe", "martinique", "guyane"},
+	"frca":  {"guadeloupe", "martinique", "guyane", "saintbarth", "saintmartin"},
+	"digic": {"guadeloupe", "martinique", "guyane", "saintbarth", "saintmartin"},
+	"dauph": {"saintbarth", "saintmartin"}, "uts": {"saintmartin"},
+	"srr": {"lareunion", "mayotte"}, "telc": {"lareunion", "mayotte"}, "zeop": {"lareunion"}, "maor": {"mayotte"},
+}
+
+// zoneReseau : cadres des territoires d'un réseau, « o,s,e,n;o,s,e,n ».
+func zoneReseau(id string) string {
+	z := ""
+	for i, t := range territoiresReseaux[id] {
+		if i > 0 {
+			z += ";"
+		}
+		z += territoires[t]
+	}
+	return z
+}
+
+// couleurTrous : « Trous de réseau » en gris foncé, pastille et cases
+// (D-21dec26-09:32-534).
+const couleurTrous = "#3C4043"
 
 // couleursReseaux : couleur du calque et de la pastille de chaque opérateur
 // sur la carte publique (RG-NAV-64, D-21dec26-09:02-641) ; texte de la
 // pastille choisie : bleu marine sur l'orange, blanc ailleurs. Réseaux
 // d'outre-mer : couleur de l'opérateur de métropole du même groupe, sinon
-// gris-vert (à confirmer, TODO-21dec26-08:57-702).
+// gris-vert (D-21dec26-09:32-534).
 var couleursReseaux = map[string]string{"orange": "#FF7900", "sfr": "#E2001A", "bouygues": "#0077C8", "free": "#5B2A86",
 	"orca": "#FF7900", "frca": "#5B2A86", "srr": "#E2001A"}
 
@@ -27,7 +69,7 @@ func operateurCarte(id string) choixOperateur {
 	if c == "#FF7900" {
 		tx = "#0E2A47"
 	}
-	return choixOperateur{ID: id, Nom: nomsReseaux[id], Couleur: c, Texte: tx}
+	return choixOperateur{ID: id, Nom: nomsReseaux[id], Couleur: c, Texte: tx, Zone: zoneReseau(id)}
 }
 
 type choixCouverture struct {
@@ -105,8 +147,9 @@ func init() {
 // opérateurs (choix multiples) et des trous de réseau. Roadlink : ouverte
 // avec ?app=roadlink, la page prend le style de Roadlink (static/roadlink.css).
 type donneesCarteCouverture struct {
-	Choix    choixCouverture
-	Roadlink bool
+	Choix        choixCouverture
+	Roadlink     bool
+	CouleurTrous string
 }
 
 func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
@@ -125,7 +168,7 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 		for _, r := range reseauxCouverture {
 			ch.Operateurs = append(ch.Operateurs, operateurCarte(r))
 		}
-		d.Titre, d.D = "Couverture du réseau mobile", donneesCarteCouverture{ch, q.Get("app") == "roadlink"}
+		d.Titre, d.D = "Couverture du réseau mobile", donneesCarteCouverture{ch, q.Get("app") == "roadlink", couleurTrous}
 		origineSeulement(w)
 		a.rendre(w, "couverture-carte.html", d)
 		return nil

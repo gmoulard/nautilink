@@ -1,22 +1,52 @@
 /* Style de Roadlink pour la carte publique « Couverture réseau » ouverte avec
-   ?app=roadlink (RG-NAV-64, D-21dec26-09:02-641). Chargé après style.css,
-   ne fait que remplacer des variables et quelques règles.
-   TOUTES LES VALEURS SONT À CONFIRMER (TODO-21dec26-08:57-702) : le dépôt
-   de Roadlink n'était pas lisible ; remplacer ce fichier par les couleurs,
-   polices et boutons réels de Roadlink. */
+   ?app=roadlink (RG-NAV-64, D-21dec26-09:32-534). Chargé après style.css,
+   ne fait que remplacer des variables et quelques règles. Valeurs reprises
+   du dépôt gmoulard/roadlink (app/lib/theme.dart, site/style.css, charte
+   docs/05-identite-marque.md §4 et §5 de Roadlink, lus le 2026-12-21) :
+   neige, lichen, encre, vert sapin, forêt, versant, ciel, fil jaune ;
+   textes en Figtree, titres en Bricolage Grotesque ExtraBold, boutons en
+   pilule. Les polices ne sont pas téléchargées (la politique de sécurité de
+   la page n'accepte que ses propres fichiers) : celles du système prennent
+   le relais quand elles manquent. */
 :root, :root body {
-  --fond: #F5F6F8;      /* à confirmer */
-  --surface: #FFFFFF;   /* à confirmer */
-  --texte: #1F2933;     /* à confirmer */
-  --texte2: #52606D;    /* à confirmer */
-  --filet: #D9DEE4;     /* à confirmer */
-  --lien: #2F6FDB;      /* à confirmer */
-  --action: #2F6FDB;    /* à confirmer */
-  --bouton: #2F6FDB;    /* à confirmer */
-  --sur-action: #FFFFFF;
-  --ciel: #F5F6F8;
+  --fond: #F1F5F2;        /* neige */
+  --bandeau: rgba(241,245,242,.9);
+  --surface: #FFFFFF;
+  --texte: #14231C;       /* encre */
+  --texte2: #4B5F55;      /* encre douce */
+  --filet: #DCE7E0;       /* lichen */
+  --lien: #2E6049;        /* forêt */
+  --action: #173B2D;      /* vert sapin */
+  --bouton: #173B2D;
+  --sur-action: #F1F5F2;
+  --ok: #2E6049;
+  --sos: #C22F2F;         /* alerte */
+  --ciel: #C5DDD6;        /* ciel */
+  --menu: #DCE7E0; --sur-menu: #14231C; --menu-actif: #2E6049; --sur-menu-actif: #F1F5F2;
+  --pied: #173B2D; --sur-pied: #F1F5F2;
+  --ombre: 0 6px 20px rgba(20,35,28,.08);
 }
-body { font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; } /* à confirmer */
-h1, h2 { font-family: Roboto, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
-button.bleu { background: var(--bouton); box-shadow: none; border-radius: 8px; } /* à confirmer */
-.carte-couverture { border-radius: 4px; }
+@media (prefers-color-scheme: dark) {
+  :root, :root body {
+    --fond: #0E1F18;      /* sapin nuit */
+    --bandeau: rgba(14,31,24,.9);
+    --surface: #173B2D;
+    --texte: #F1F5F2;
+    --texte2: #9DBFAE;    /* versant */
+    --filet: #2E6049;
+    --lien: #FFC61A;      /* fil jaune */
+    --action: #FFC61A;
+    --bouton: #FFC61A;
+    --sur-action: #14231C;
+    --ok: #9DBFAE;
+    --sos: #E35D5D;
+    --ciel: #10261D;
+    --menu: #1D4234; --sur-menu: #F1F5F2; --menu-actif: #FFC61A; --sur-menu-actif: #14231C;
+    --pied: #0E1F18; --sur-pied: #F1F5F2;
+  }
+}
+body { font-family: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2 { font-family: "Bricolage Grotesque", Figtree, system-ui, sans-serif; font-weight: 800; letter-spacing: -.01em; }
+button, .bouton { border-radius: 999px; font-weight: 700; }
+button.bleu { background: var(--bouton); color: var(--sur-action); box-shadow: none; }
+.carte-couverture { border-radius: 16px; }
