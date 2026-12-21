@@ -20,6 +20,7 @@
     {{if .Connecte}}
       <a href="{{.BaseAdmin}}/"{{if eq .Rubrique "tableau"}} aria-current="page"{{end}}>Tableau de bord</a>
       <a href="{{.BaseAdmin}}/utilisateurs"{{if eq .Rubrique "utilisateurs"}} aria-current="page"{{end}}>Utilisateurs</a>
+      <a href="{{.BaseAdmin}}/navigations"{{if eq .Rubrique "navigations"}} aria-current="page"{{end}}>Navigations</a>
       <a href="{{.BaseAdmin}}/bateaux"{{if eq .Rubrique "bateaux"}} aria-current="page"{{end}}>Bateaux</a>
       <a href="{{.BaseAdmin}}/annonces"{{if eq .Rubrique "annonces"}} aria-current="page"{{end}}>Annonces</a>
       <a href="{{.BaseAdmin}}/journal"{{if eq .Rubrique "journal"}} aria-current="page"{{end}}>Journal</a>

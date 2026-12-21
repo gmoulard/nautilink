@@ -9,7 +9,7 @@ Réalisé :
 - contacts, invitations et accès des amis (TODO-4.3) ;
 - paramètres généraux synchronisés (TODO-4.4) ;
 - Application web (pages servies par le serveur, en français et en anglais : langue du navigateur Internet, puis celle du compte, catalogue `langue_textes.go`, `langue.go`, D-231 ; sans JavaScript sauf la mise à jour en direct de la page d'une navigation) : inscription, connexion (case « Rester connecté », 1 heure sans usage, RG-CPT-08), déconnexion, « Log de nav » (TODO-6.1), « Mon compte », « Bateaux », « Mes amis », « Paramètres », « Offre et abonnement » avec paiement Stripe (TODO-6.7), « Alertes SOS », « Corbeille », « Forum », « Couverture réseau », « Assistance » (TODO-6.5), page d'invitation, espace administrateur à sa propre adresse (`/nautilink-admin/`), sans menu « Administration » (TODO-6.9, RG-WEB-03, D-404), conduite d'une navigation en cours (position, note, photo, note vocale, fin) et « SOS - Mayday » par Internet (TODO-6.8, RG-WEB-01, RG-WEB-02) ;
-- espace administrateur (TODO-7.1, en cours) : `<chemin>-admin/` (`/nautilink-admin/`, D-312), session distincte (1 heure sans usage, case « Rester connecté »), utilisateurs, contacts, bateaux et rattachement, annonces en bandeau, statistiques, supervision, journal de chaque action gardé une semaine ; administrateurs désignés par `NAUTILINK_ADMINS` (RG-ADM-07).
+- espace administrateur (TODO-7.1, en cours) : `<chemin>-admin/` (`/nautilink-admin/`, D-312), session distincte (1 heure sans usage, case « Rester connecté »), utilisateurs, contacts, bateaux et rattachement, navigations, journaux de bord, positions, alertes SOS et corbeille (RG-ADM-19), annonces en bandeau, statistiques, supervision, journal de chaque action gardé une semaine ; administrateurs désignés par `NAUTILINK_ADMINS` (RG-ADM-07).
 
 ## Lancer en local
 
@@ -133,7 +133,7 @@ Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 ubuntu@app.nautilink.org`, puis `psql
 | `<chemin>/navigations/<id>/csv`, `<chemin>/navigations/<id>/yaml` | Exports CSV (une ligne par événement) et YAML (fiche et journal), mêmes droits que le PDF (TODO-6.15) |
 | `<chemin>/corbeille` | Corbeille : navigations supprimées, « Restaurer » (TODO-4.8) |
 | `<chemin>/api/v1/…` | API ([`openapi.yaml`](../docs/api/openapi.yaml)) |
-| `<chemin>-admin/` | Espace administrateur (D-312 ; `<chemin>/admin/…` y renvoie ; API d'administration sous `<chemin>-admin/api/v1/admin/`) : `connexion`, `utilisateurs`, `bateaux`, `annonces`, `journal` (TODO-7.1) |
+| `<chemin>-admin/` | Espace administrateur (D-312 ; `<chemin>/admin/…` y renvoie ; API d'administration sous `<chemin>-admin/api/v1/admin/`) : `connexion`, `utilisateurs`, `navigations`, `bateaux`, `annonces`, `journal` (TODO-7.1) |
 | `<chemin>/api/sante` | État en JSON : `etat`, `version`, `build`, `commit`, `base` (`ok`, `absente`, `erreur`) ; lisible depuis une autre page (`Access-Control-Allow-Origin: *`), pour l'onglet « Versions » de la documentation technique |
 | `/` | Renvoi vers `<chemin>/` |
 

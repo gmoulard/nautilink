@@ -30,7 +30,7 @@
 {{define "admin-utilisateur.html"}}{{template "admin-haut" .}}
 {{with .D}}
 <h1>{{.Profil.Nom}}</h1>
-<p><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}/activite">Activité du compte</a> : hits, navigations et actions.</p>
+<p><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}/activite">Activité du compte</a> : hits, navigations et actions. <a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}/navigations">Navigations et alertes SOS</a> : journaux de bord, positions, corbeille.</p>
 <div class="carte">
 <h2>Compte</h2>
 <dl class="chiffres">

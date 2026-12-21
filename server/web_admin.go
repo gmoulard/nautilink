@@ -28,6 +28,8 @@ var messagesAdmin = map[string]string{
 	"enregistre": "Modifications enregistrées.",
 	"supprime":   "Suppression faite.",
 	"publiee":    "Annonce publiée.",
+	"corbeille":  "Navigation mise dans la corbeille.",
+	"restauree":  "Navigation restaurée.",
 	"deconnecte": "Vous êtes déconnecté de l'espace administrateur.",
 	// Réglages (web_reglages.go, RG-ADM-08).
 	"meteo-accepte":     "Code enregistré : Météo-France l'a accepté. La météo des navigations est relevée avec ce code.",
@@ -485,6 +487,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		return vers(w, r, "/annonces", "supprime")
 	}))
 
+	a.routesNavigationsAdmin(mux, ca, tracer, vers)
 	a.routesReglagesAdmin(mux, ca, tracer, vers)
 	a.routesSitesMeteoAdmin(mux, ca, tracer, vers)
 

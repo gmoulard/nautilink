@@ -1,0 +1,124 @@
+{{define "admin-navigations.html"}}{{template "admin-haut" .}}
+{{with .D}}
+{{if .Profil}}
+<h1>Navigations de {{.Profil.Nom}}</h1>
+<p><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.Profil.ID}}">Fiche du compte</a> · {{.Profil.Email}}</p>
+{{else}}
+<h1>Navigations</h1>
+<p class="aide">Toutes les navigations, corbeille comprise : en cours d'abord, puis les plus récentes ({{len .Navigations}} affichées, 200 au plus). Recherche sur le nom de la navigation, du bateau ou du compte, ou son adresse e-mail.</p>
+{{template "admin-recherche" $.Recherche}}
+{{end}}
+<div class="carte">
+{{if .Navigations}}
+<div class="defilement">
+<table class="empilable triable">
+  <thead><tr><th scope="col">Navigation</th><th scope="col">État</th><th scope="col">Bateau</th>{{if not .Profil}}<th scope="col">Compte</th>{{end}}<th scope="col">Début</th><th scope="col">Fin</th><th scope="col">Durée</th><th scope="col">Distance</th></tr></thead>
+  <tbody>
+  {{range .Navigations}}
+  <tr><td data-label="Navigation"><a class="lien" href="{{$.BaseAdmin}}/navigations/{{.ID}}">{{.Nom}}</a></td>
+      <td data-label="État">{{template "admin-etat-navigation" .}}</td>
+      <td data-label="Bateau"><a class="lien" href="{{$.BaseAdmin}}/bateaux/{{.Bateau.ID}}">{{.Bateau.Nom}}</a></td>
+      {{if not $.D.Profil}}<td data-label="Compte"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.NavigateurID}}/navigations">{{.Email}}</a></td>{{end}}
+      <td data-label="Début">{{.DebutParis}}</td><td data-label="Fin">{{.FinParis}}</td>
+      <td data-label="Durée">{{.DureeMinutes}} min</td><td data-label="Distance">{{.Distance}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<p>Aucune navigation.</p>
+{{end}}
+</div>
+{{if .Profil}}
+<div class="carte">
+<h2>Alertes SOS</h2>
+{{template "admin-alertes" .Alertes}}
+</div>
+{{end}}
+{{end}}
+<script src="{{.Base}}/static/tableau.js"></script>
+{{template "admin-bas" .}}{{end}}
+
+{{define "admin-etat-navigation"}}{{if eq .Etat "en_cours"}}En cours{{else if eq .Etat "corbeille"}}Dans la corbeille jusqu'au {{.CorbeilleJusquau}}{{else}}Terminée{{end}}{{end}}
+
+{{define "admin-alertes"}}
+{{if .}}
+<table class="empilable">
+  <thead><tr><th scope="col">Déclenchée le</th><th scope="col">Position</th><th scope="col">Problème</th><th scope="col">SMS</th><th scope="col">E-mails</th></tr></thead>
+  <tbody>
+  {{range .}}
+  <tr><td data-label="Déclenchée le">{{.HeureParis}}</td>
+      <td data-label="Position">{{if .Position}}{{.Position}}{{else}}sans position{{end}}</td>
+      <td data-label="Problème">{{deref .ProblemeRencontre}}</td>
+      <td data-label="SMS">{{range .Sms}}{{.Telephone}} : {{.Statut}}<br>{{else}}aucun{{end}}</td>
+      <td data-label="E-mails">{{range .EmailsEnvoyesA}}{{.}}<br>{{else}}aucun{{end}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Aucune alerte SOS.</p>
+{{end}}
+{{end}}
+
+{{define "admin-navigation.html"}}{{template "admin-haut" .}}
+{{with .D}}
+<h1>{{.N.Nom}}</h1>
+<p><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.N.NavigateurID}}/navigations">Navigations du compte</a> · <a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.N.NavigateurID}}">{{.N.Email}}</a></p>
+<div class="carte">
+<dl class="chiffres">
+  <dt>État</dt><dd>{{template "admin-etat-navigation" .N}}</dd>
+  <dt>Bateau</dt><dd><a class="lien" href="{{$.BaseAdmin}}/bateaux/{{.N.Bateau.ID}}">{{.N.Bateau.Nom}}</a></dd>
+  <dt>Début</dt><dd>{{.N.DebutParis}}</dd>
+  <dt>Fin</dt><dd>{{.N.FinParis}}</dd>
+  <dt>Durée</dt><dd>{{.N.DureeMinutes}} min</dd>
+  <dt>Distance</dt><dd>{{.N.Distance}}</dd>
+  <dt>Lignes du journal</dt><dd>{{len .Evenements}}, dont {{.Positions}} avec une position</dd>
+</dl>
+</div>
+<div class="carte">
+<h2>Alertes SOS</h2>
+{{template "admin-alertes" .Alertes}}
+</div>
+<div class="carte">
+<h2>Journal de bord</h2>
+{{if .Evenements}}
+<div class="defilement">
+<table class="empilable">
+  <thead><tr><th scope="col">Heure</th><th scope="col">Type</th><th scope="col">Position</th><th scope="col">Texte</th><th scope="col">Remarque</th></tr></thead>
+  <tbody>
+  {{range .Evenements}}
+  <tr><td data-label="Heure">{{.HeureParis}}</td><td data-label="Type">{{.Type}}</td>
+      <td data-label="Position">{{.Position}}</td><td data-label="Texte">{{.Texte}}</td>
+      <td data-label="Remarque">{{if .Masque}}masquée {{end}}{{if .EnRetard}}reçue en retard {{end}}{{if .Fichier}}fichier joint{{end}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<p>Journal vide.</p>
+{{end}}
+</div>
+<div class="carte">
+<h2>Corbeille et suppression</h2>
+{{if eq .N.Etat "corbeille"}}
+<form method="post" action="{{$.BaseAdmin}}/navigations/{{.N.ID}}/restauration">
+  <button type="submit">Restaurer la navigation</button>
+</form>
+{{else if eq .N.Etat "terminee"}}
+<p>Dans la corbeille, la navigation n'est plus visible des amis ; elle y reste 30 jours, puis elle est supprimée définitivement.</p>
+<form method="post" action="{{$.BaseAdmin}}/navigations/{{.N.ID}}/corbeille">
+  <button type="submit">Mettre dans la corbeille</button>
+</form>
+{{end}}
+{{if eq .N.Etat "en_cours"}}
+<p>Une navigation en cours ne peut être ni mise dans la corbeille ni supprimée.</p>
+{{else}}
+<p>Suppression définitive : la navigation, son journal de bord, ses positions et ses fichiers. Les alertes SOS restent dans l'historique du bateau.</p>
+<form method="post" action="{{$.BaseAdmin}}/navigations/{{.N.ID}}/suppression">
+  <label class="case"><input type="checkbox" name="confirmation" value="oui"> Je confirme la suppression définitive de cette navigation</label>
+  <button class="danger" type="submit">Supprimer définitivement</button>
+</form>
+{{end}}
+</div>
+{{end}}
+{{template "admin-bas" .}}{{end}}
