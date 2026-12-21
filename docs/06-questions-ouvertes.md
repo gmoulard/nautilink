@@ -8,14 +8,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-### <a id="q-124"></a>Q-124 — iPhone : autorisation « Toujours » et reprise après un redémarrage
-
-- Priorité : lancement.
-- Décidé le 2026-12-18 ([D-455](07-decisions.md#d-455)) : viser, comme sur Android ([RG-NAV-12](02-regles-metier.md#rg-nav-12)), la relance de l'application par le système après un redémarrage du téléphone ou une fermeture, avec une notification qui invite à la rouvrir ; l'application iPhone demande « Pendant l'utilisation », puis « Toujours » ([RG-IOS-08](02-regles-metier.md#rg-ios-08)).
-- Reste à trancher : quand et comment demander « Toujours » (iOS ne le propose qu'après « Pendant l'utilisation », dans une seconde fenêtre du système) ; ce que fait l'application s'il est refusé ou retiré ; le texte qui l'explique avant la demande ; le texte de la notification de reprise.
-- À voir : par essai sur un iPhone réel, si la relance par changement de position important (500 mètres environ) a lieu assez tôt pour une navigation à la voile, après une fermeture par balayage, un redémarrage et une terminaison par le système ([étude](etudes/localisation-arriere-plan-iphone.md), § 4 et § 5) ; ce qu'en pense la relecture de l'App Store ([guide](etudes/app-store.md), § 9).
-- Proposition (non validée) : demander « Toujours » au premier « Démarrer navigation » réussi sur l'iPhone, après un écran qui explique en une phrase que c'est pour prévenir si l'application est fermée pendant la navigation ; en cas de refus, rien ne bloque : la navigation continue avec « Pendant l'utilisation », sans relance ni notification, et « Paramètres » porte une ligne qui renvoie vers les réglages du téléphone.
-
 ### <a id="q-20dec26-13:31-318"></a>Q-20dec26-13:31-318 — Quel écran demande le GPS toutes les 20 secondes ?
 
 - Priorité : avant de développer [TODO-20dec26-13:31-317](todo/TODO.md#todo-20dec26-13:31-317).
