@@ -62,7 +62,7 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
 <body>
 <header class="band"><div class="in">
 <h1>Choisir les mignons de NautiLink et de Roadlink</h1>
-<p>Un mignon de 2 × 3 mm se balade au hasard sur l'écran pendant la sortie. Chaque application en a 10 et en change à chaque sortie. Voici 20 propositions par application (21 pour NautiLink) : cochez-en 10 de chaque côté, regardez-les marcher sur le téléphone, puis copiez votre choix en bas de page.</p>
+<p>Un mignon de 2 × 3 mm se balade au hasard sur l'écran pendant la sortie. Chaque application en a 10 ; pendant une sortie, le mignon change chaque minute. Voici 20 propositions par application (21 pour NautiLink) : cochez-en 10 de chaque côté, regardez-les marcher sur le téléphone, puis copiez votre choix en bas de page.</p>
 </div></header>
 
 <section class="band nl" id="nautilink"><div class="in">
@@ -73,7 +73,7 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
   <p>Vingt et une propositions de bord de mer (le sous-marin jaune ajouté à la demande), dessinées pour rester lisibles à 2 × 3 mm sur le fond bleu nuit de l'application.</p>
   <p class="now" id="now-nl"></p>
   <p><span class="count" id="count-nl"></span> choisis sur 10</p>
-  <div class="ctl"><button class="main" id="next-nl">Nouvelle sortie</button><button id="zoom-nl">Agrandir × 3</button></div>
+  <div class="ctl"><button class="main" id="next-nl">Mignon suivant</button><button id="zoom-nl">Agrandir × 3</button></div>
  </div>
 </div>
 <div class="grid" id="grid-nl"></div>
@@ -88,7 +88,7 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
   <p>Vingt petites bêtes des chemins, des bois et des jardins, pour le fond clair de l'application des sorties à terre.</p>
   <p class="now" id="now-rl"></p>
   <p><span class="count" id="count-rl"></span> choisis sur 10</p>
-  <div class="ctl"><button class="main" id="next-rl">Nouvelle sortie</button><button id="zoom-rl">Agrandir × 3</button></div>
+  <div class="ctl"><button class="main" id="next-rl">Mignon suivant</button><button id="zoom-rl">Agrandir × 3</button></div>
  </div>
 </div>
 <div class="grid" id="grid-rl"></div>
@@ -172,7 +172,7 @@ function place(k){
  if(!w){const el=document.createElement('div');el.className='walker';scr.appendChild(el);w=walkers[k]={el,x:60,y:340,a:Math.random()*6.28,v:.35,pause:0};}
  const z=st.zoom[k]?3:1;w.el.style.setProperty('--w',(2*MM*z)+'px');w.el.style.setProperty('--h',(3*MM*z)+'px');
  if(w.id!==a[0]){w.el.innerHTML=SV(a[3]);w.id=a[0];}
- document.getElementById('now-'+k).textContent=`Sortie ${st.turn[k]+1} : ${a[1]}`;
+ document.getElementById('now-'+k).textContent=`Minute ${st.turn[k]+1} : ${a[1]}`;
  document.getElementById('zoom-'+k).textContent=st.zoom[k]?'Taille réelle':'Agrandir × 3';
 }
 function out(){
@@ -213,6 +213,7 @@ function step(t){
  if(!still)requestAnimationFrame(step);
 }
 draw('nl');draw('rl');
+setInterval(()=>{for(const k of ['nl','rl']){st.turn[k]=(st.turn[k]+1)%pool(k).length;place(k)}},60000);
 if(still){for(const k in walkers){const w=walkers[k];w.el.style.transform=`translate(${w.x}px,${w.y}px)`}}else requestAnimationFrame(step);
 }
 </script>
