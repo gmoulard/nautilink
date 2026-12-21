@@ -1211,12 +1211,16 @@ class DepotReel extends Depot {
     try {
       await lireTrimestreCouverture(depart.latitude, depart.longitude);
       await tuilesCouverture.preparer();
-      await tuilesCouverture.garder(
-        operateur: reseau.code,
-        usage: usageInternet,
-        latitude: depart.latitude,
-        longitude: depart.longitude,
-      );
+      // Internet et appels et SMS : la carte de « Instruments » dessine
+      // les deux sans réseau (RG-NAV-65, D-21dec26-09:06-603).
+      for (final usage in const [usageInternet, usageSms]) {
+        await tuilesCouverture.garder(
+          operateur: reseau.code,
+          usage: usage,
+          latitude: depart.latitude,
+          longitude: depart.longitude,
+        );
+      }
     } catch (e) {
       debugPrint('Couverture autour du départ : $e');
     }

@@ -11,6 +11,7 @@ import '../reel/filtre_vitesse.dart';
 import '../reel/frequence_gps.dart';
 import '../reel/tuiles_prechargement.dart';
 import '../theme.dart';
+import 'couverture_calque.dart';
 import 'dashboard.dart' show SeaMap;
 import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
 
@@ -24,6 +25,7 @@ class CarteCapScreen extends StatefulWidget {
     required this.positions,
     this.journal,
     this.retour = true,
+    this.couverture,
   });
   final SourcePosition positions;
 
@@ -34,6 +36,10 @@ class CarteCapScreen extends StatefulWidget {
   /// Mesures du GPS de la navigation en cours : trajet déjà fait, tracé
   /// sur la carte (RG-NAV-68) ; vide sans navigation.
   final List<MesureVitesse> Function()? journal;
+
+  /// Couverture du réseau de l'opérateur du téléphone (RG-NAV-65) : petit
+  /// bouton vert au-dessus de « Recentrer » ; aucun bouton sans elle.
+  final CouvertureCarte? couverture;
 
   @override
   State<CarteCapScreen> createState() => _CarteCapScreenState();
@@ -46,6 +52,9 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
   LatLng? _point;
   double? _cap;
   bool _prete = false;
+
+  /// Couverture affichée ; masquée à l'ouverture (RG-NAV-65).
+  bool _couverture = false;
 
   @override
   void initState() {
@@ -133,6 +142,8 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                 ],
+                if (_couverture && widget.couverture != null)
+                  ...calquesCouverture(widget.couverture!),
                 if (_trajet() case final t when t.length > 1)
                   PolylineLayer(
                     polylines: [
@@ -174,6 +185,28 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     if (p != null) ...[
+                      // RG-NAV-65 : couverture du réseau du téléphone,
+                      // petit bouton vert de la même largeur.
+                      if (widget.couverture != null) ...[
+                        FloatingActionButton.small(
+                          key: const Key('carte-couverture'),
+                          heroTag: 'carte-couverture',
+                          tooltip: l.mapCoverage,
+                          backgroundColor: vertCouverture,
+                          foregroundColor: Colors.white,
+                          onPressed: () =>
+                              setState(() => _couverture = !_couverture),
+                          child: Semantics(
+                            label: l.mapCoverage,
+                            toggled: _couverture,
+                            child: const CustomPaint(
+                              size: Size(22, 22),
+                              painter: _Antenne(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                       // D-442 : recentrer à la demande sur la position.
                       FloatingActionButton.small(
                         key: const Key('carte-recentrer'),
@@ -199,14 +232,14 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                       const SizedBox(height: 16),
                     ],
                     if (widget.retour)
-                    FilledButton(
-                      key: const Key('carte-retour'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: NlColors.accent,
+                      FilledButton(
+                        key: const Key('carte-retour'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: NlColors.accent,
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(l.back),
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l.back),
-                    ),
                   ],
                 ),
               ),
@@ -263,4 +296,31 @@ class _Trait extends CustomPainter {
 
   @override
   bool shouldRepaint(_Trait old) => old.depart != depart || old.cap != cap;
+}
+
+/// Petite antenne en traits du bouton de la couverture : un mât et deux
+/// paires d'ondes.
+class _Antenne extends CustomPainter {
+  const _Antenne();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final p = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2 * k
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final c = Offset(12 * k, 9 * k);
+    canvas.drawLine(c, Offset(12 * k, 22 * k), p);
+    canvas.drawCircle(c, 1.5 * k, p);
+    for (final r in [5.0, 9.0]) {
+      final rect = Rect.fromCircle(center: c, radius: r * k);
+      canvas.drawArc(rect, pi * 0.75, pi * 0.5, false, p);
+      canvas.drawArc(rect, -pi * 0.25, pi * 0.5, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Antenne old) => false;
 }
