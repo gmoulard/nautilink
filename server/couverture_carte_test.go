@@ -12,8 +12,8 @@ import (
 // l'opérateur (Orange au départ), des trous de réseau et le lien du menu.
 func TestCarteCouverturePublique(t *testing.T) {
 	h := nouveauRouteur(config{Chemin: "/nautilink"}, &base{})
-	page := func(langue string) string {
-		r := httptest.NewRequest("GET", "/nautilink/couverture", nil)
+	page := func(langue string, q ...string) string {
+		r := httptest.NewRequest("GET", "/nautilink/couverture"+strings.Join(q, ""), nil)
 		r.Header.Set("Accept-Language", langue)
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, r)
@@ -23,15 +23,25 @@ func TestCarteCouverturePublique(t *testing.T) {
 		return rec.Body.String()
 	}
 	fr := page("fr-FR")
-	for _, attendu := range []string{`id="carte-couverture"`, `data-base="/nautilink"`, `<option value="orange" selected>Orange</option>`,
-		`<option value="sfr">SFR</option>`, `id="trous" name="trous" value="1" checked`, `/nautilink/static/couverture.js`,
+	for _, attendu := range []string{`id="carte-couverture"`, `data-base="/nautilink"`, `data-op="orange" data-couleur="#FF7900" data-texte="#0E2A47" aria-pressed="true"`,
+		`data-op="sfr" data-couleur="#E2001A" data-texte="#FFFFFF" aria-pressed="false"`, `data-op="trous" data-couleur="#D62828" data-texte="#FFFFFF" aria-pressed="true"`, `/nautilink/static/couverture.js`,
 		`href="/nautilink/couverture" aria-current="page">Couverture réseau</a>`, "Réseau souvent absent (positions des utilisateurs)"} {
 		if !strings.Contains(fr, attendu) {
 			t.Errorf("%q absent de la page", attendu)
 		}
 	}
 	if en := page("en"); !strings.Contains(en, "Mobile network coverage") || !strings.Contains(en, ">Network coverage</a>") ||
-		strings.Contains(en, "Trous de réseau vécus") {
+		!strings.Contains(en, ">Network gaps</button>") {
 		t.Errorf("page anglaise : %s", en)
+	}
+	if strings.Contains(fr, "roadlink.css") || strings.Contains(fr, `<select`) {
+		t.Error("page NautiLink : style Roadlink ou ancien choix")
+	}
+	// Opérateur du téléphone donné par l'application, style de Roadlink.
+	rl := page("fr", "?operateur=20810&app=roadlink")
+	if !strings.Contains(rl, `data-op="sfr" data-couleur="#E2001A" data-texte="#FFFFFF" aria-pressed="true"`) ||
+		!strings.Contains(rl, `data-op="orange" data-couleur="#FF7900" data-texte="#0E2A47" aria-pressed="false"`) ||
+		!strings.Contains(rl, `/nautilink/static/roadlink.css`) {
+		t.Errorf("page Roadlink : %s", rl)
 	}
 }

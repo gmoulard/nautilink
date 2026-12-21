@@ -347,3 +347,27 @@ func TestOrdreSectionsNavigation(t *testing.T) {
 		}
 	}
 }
+
+// TestBoutonCouvertureCarteNavigation : petit bouton vert de la couverture
+// du réseau du téléphone au-dessus de « Recentrer » sur la carte de
+// « Instruments », calque partagé avec la carte publique (RG-NAV-65).
+func TestBoutonCouvertureCarteNavigation(t *testing.T) {
+	d := donneesNavEssai(true, true)
+	n := d.D.(donneesNavigation)
+	n.CouvTelephone = operateurCarte(reseauParDefaut("sfr"))
+	d.D = n
+	page := rendu(t, "navigation.html", d)
+	i, j := strings.Index(page, `id="carte-cap-couverture"`), strings.Index(page, `id="carte-cap-recentrer"`)
+	if i < 0 || j < i {
+		t.Error("bouton de la couverture absent ou pas au-dessus de « Recentrer »")
+	}
+	for _, attendu := range []string{`class="vert" id="carte-cap-couverture" aria-pressed="false"`, `aria-label="Couverture du réseau"`,
+		`data-op="sfr"`, `data-couleur="#E2001A"`, "/nautilink/static/couverture-calque.js"} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("%q absent de la carte de navigation", attendu)
+		}
+	}
+	if operateurCarte(reseauParDefaut("")).ID != "orange" {
+		t.Error("opérateur inconnu : Orange attendu")
+	}
+}

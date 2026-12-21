@@ -4456,6 +4456,12 @@ abstract class AppLocalizations {
   /// **'Recentrer'**
   String get mapRecenter;
 
+  /// No description provided for @mapCoverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couverture du réseau'**
+  String get mapCoverage;
+
   /// No description provided for @allureHeadToWind.
   ///
   /// In fr, this message translates to:
@@ -4569,7 +4575,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rose & courbes'**
   String get instrumentRose;
-
 
   /// No description provided for @instrumentPrevious.
   ///

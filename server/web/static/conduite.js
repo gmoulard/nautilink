@@ -877,6 +877,23 @@
         var n = T * Math.pow(2, zz), s = Math.sin(la * Math.PI / 180);
         return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
       }
+      // Couverture du réseau du téléphone (RG-NAV-65) : calque hachuré de
+      // static/couverture-calque.js, masqué à l'ouverture.
+      var boutonCouv = document.getElementById("carte-cap-couverture");
+      var couvVue = false, couvPrevue = false;
+      function redessinerCouv() {
+        if (couvPrevue) { return; }
+        couvPrevue = true;
+        requestAnimationFrame(function () { couvPrevue = false; if (!ecranCarte.hidden) { dessiner(); } });
+      }
+      if (boutonCouv) {
+        if (!window.nlCalqueCouverture) { boutonCouv.hidden = true; }
+        boutonCouv.addEventListener("click", function () {
+          couvVue = !couvVue;
+          boutonCouv.setAttribute("aria-pressed", couvVue ? "true" : "false");
+          dessiner();
+        });
+      }
       function dessiner() {
         var w = ecranCarte.clientWidth, h = ecranCarte.clientHeight;
         attente.hidden = !!pos;
@@ -901,6 +918,12 @@
             }
           }
         });
+        if (couvVue && window.nlCalqueCouverture) {
+          var cv = window.nlCalqueCouverture(ecranCarte.dataset.base, ecranCarte.dataset.op, ecranCarte.dataset.couleur, ox, oy, w, h, z, redessinerCouv);
+          cv.style.position = "absolute";
+          cv.style.left = cv.style.top = "0";
+          fond.appendChild(cv);
+        }
         point.style.left = qx + "px";
         point.style.top = qy + "px";
         // Trajet déjà fait pendant la navigation (RG-NAV-68).

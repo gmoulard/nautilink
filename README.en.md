@@ -90,9 +90,9 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.2.190 (API 0.2.61) | Web App: "Compass & graphs" on a single page, turquoise "Instruments" button ([D-20dec26-20:07-940](docs/07-decisions.md#d-20dec26-20:07-940)) |
+| Server (API, Web App, administrator area) | 0.2.192 (API 0.2.61) | Web App: small green button showing the phone's network coverage on the "Instruments" map ([D-21dec26-09:06-603](docs/07-decisions.md#d-21dec26-09:06-603)) |
 | Server (previous) | 0.2.189 (API 0.2.61) | Web App: "Instruments" screen ([D-20dec26-17:58-54](docs/07-decisions.md#d-20dec26-17:58-54)) |
-| Mobile app (Android, iPhone) | 0.6.71 | "Compass & graphs" on a single page, "Instruments" button turquoise like "Weather" and "Windy" ([D-20dec26-20:07-940](docs/07-decisions.md#d-20dec26-20:07-940)) |
+| Mobile app (Android, iPhone) | 0.6.72 | Small green button showing the phone's network coverage on the "Instruments" map, offline within 30 km of the departure ([D-21dec26-09:06-603](docs/07-decisions.md#d-21dec26-09:06-603)) |
 | Presentation website | 0.0.46 | Link to the Roadlink website in the twin app section; before: Privacy policy: network gaps map (RG-DON-04); before: Features: speed polar, “Speed & heading”, mobile network coverage (coming soon); Roadlink, the twin app, new name of Fil de Route (D-386); before: Pricing: free, with no time limit (D-367); before: Copy of messages to the skipper (D-361); before: Privacy policy: JSON export and GPX tracks from “My account” (RG-DON-02); before: Privacy policy updated (Octopush, RG-DON-02 retention periods, forum, `contact@nautilink.org`), pre-filled iPhone text messages (D-303); before: Positions sent every 5 minutes (D-342); before: Google Play links not yet active point to the “Install” section (D-332) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 

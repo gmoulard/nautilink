@@ -746,6 +746,7 @@
   "accountResubscribe": "Ricevere di nuovo le e-mail di NautiLink",
   "distanceNmOne": "{distance} miglio nautico",
   "mapRecenter": "Ricentra",
+  "mapCoverage": "Copertura della rete",
   "allureHeadToWind": "Prua al vento",
   "allureCloseHauled": "Bolina",
   "allureCloseReach": "Bolina larga",

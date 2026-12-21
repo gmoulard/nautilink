@@ -746,6 +746,7 @@
   "accountResubscribe": "Receive NautiLink e-mails again",
   "distanceNmOne": "{distance} nautical mile",
   "mapRecenter": "Recenter",
+  "mapCoverage": "Network coverage",
   "allureHeadToWind": "Head to wind",
   "allureCloseHauled": "Close-hauled",
   "allureCloseReach": "Close reach",

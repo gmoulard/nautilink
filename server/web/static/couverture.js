@@ -1,7 +1,9 @@
 // Carte publique « Couverture réseau » (RG-NAV-64, D-408) : fond
 // OpenStreetMap et balisage OpenSeaMap, couverture de l'Arcep de l'opérateur
 // choisi (dalles du serveur, zooms 5 à 13, agrandies au-delà) et trous de
-// réseau vécus (RG-NAV-60). Se déplace en glissant, au doigt ou à la souris,
+// réseau vécus (RG-NAV-60). Pastilles à choix multiples (D-21dec26-09:02-641) :
+// chaque opérateur choisi est dessiné dans sa couleur par un calque (voir
+// calque()). Se déplace en glissant, au doigt ou à la souris,
 // se zoome avec + et −, la molette ou deux doigts. Sans bibliothèque : les
 // dalles sont des images placées par le script (la politique de sécurité de
 // la page n'accepte pas de style écrit dans le document).
@@ -11,11 +13,28 @@
   if (!carte) return;
   var T = 256, ZMIN = 3, ZMAX = 16;
   var base = carte.dataset.base;
-  var choixOperateur = document.getElementById('operateur');
-  var choixUsage = document.getElementById('usage');
-  var choixTrous = document.getElementById('trous');
-  var legendeCouv = document.getElementById('legende-couverture');
+  var pastilles = [].slice.call(document.querySelectorAll('#choix-couverture .pastille-op'));
   var legendeTrous = document.getElementById('legende-trous');
+  function choisis() {
+    return pastilles.filter(function (p) { return p.getAttribute('aria-pressed') === 'true'; });
+  }
+  // Pastille choisie : remplie de la couleur de l'opérateur et marquée ✓.
+  function peindre(p) {
+    var oui = p.getAttribute('aria-pressed') === 'true';
+    p.style.background = oui ? p.dataset.couleur : '';
+    p.style.borderColor = p.dataset.couleur;
+    p.style.color = oui ? p.dataset.texte : '';
+    p.dataset.nom = p.dataset.nom || p.textContent;
+    p.textContent = (oui ? '✓ ' : '') + p.dataset.nom;
+  }
+  pastilles.forEach(function (p) {
+    peindre(p);
+    p.addEventListener('click', function () {
+      p.setAttribute('aria-pressed', p.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      peindre(p);
+      dessiner();
+    });
+  });
 
   // Coordonnées en pixels du monde entier au zoom z (Mercator).
   function projeter(lat, lon, z) {
@@ -49,21 +68,15 @@
   bouton('−', carte.dataset.dezoomer, -1);
   carte.appendChild(boutons);
 
-  function couches() {
-    var l = [
-      { modele: base + '/dalles/osm/{z}/{x}/{y}.png', max: 19 },
-      { modele: base + '/dalles/seamark/{z}/{x}/{y}.png', max: 18 }
-    ];
-    var op = choixOperateur ? choixOperateur.value : '';
-    if (op) {
-      l.push({ modele: base + '/couverture/' + op + '/' + choixUsage.value + '/{z}/{x}/{y}.png', min: 5, max: 13, classe: 'couv' });
-    }
-    if (choixTrous && choixTrous.checked) {
-      l.push({ modele: base + '/couverture/trous/{z}/{x}/{y}.png', max: 16, classe: 'trous' });
-    }
-    if (legendeCouv) legendeCouv.hidden = !op;
-    if (legendeTrous) legendeTrous.hidden = !(choixTrous && choixTrous.checked);
-    return l;
+  // Calque de chaque opérateur : static/couverture-calque.js.
+  var prevu = false;
+  function planifier() {
+    if (prevu) return;
+    prevu = true;
+    requestAnimationFrame(function () { prevu = false; if (!depart) dessiner(); });
+  }
+  function calque(op, couleur, x0, y0, largeur, hauteur) {
+    return window.nlCalqueCouverture(base, op, couleur, x0, y0, largeur, hauteur, zoom, planifier);
   }
 
   function dessiner() {
@@ -71,8 +84,16 @@
     var x0 = centre[0] - largeur / 2, y0 = centre[1] - hauteur / 2;
     dalles.style.transform = '';
     dalles.textContent = '';
-    couches().forEach(function (c) {
-      if (c.min && zoom < c.min) return;
+    var l = [
+      { modele: base + '/dalles/osm/{z}/{x}/{y}.png', max: 19 },
+      { modele: base + '/dalles/seamark/{z}/{x}/{y}.png', max: 18 }
+    ];
+    var ch = choisis(), trous = false;
+    ch.forEach(function (p) { if (p.dataset.op === 'trous') trous = true; });
+    if (trous) l.push({ modele: base + '/couverture/trous/{z}/{x}/{y}.png', max: 16, classe: 'trous' });
+    if (legendeTrous) legendeTrous.hidden = !trous;
+    l.forEach(function (c, rang) {
+      if (rang === 2) ajouterCalques();
       var z = Math.min(zoom, c.max);
       var cote = T * Math.pow(2, zoom - z), n = Math.pow(2, z);
       for (var ty = Math.floor(y0 / cote); ty * cote < y0 + hauteur; ty++) {
@@ -92,6 +113,13 @@
         }
       }
     });
+    if (l.length === 2) ajouterCalques();
+    function ajouterCalques() {
+      ch.forEach(function (p) {
+        if (p.dataset.op !== 'trous') dalles.appendChild(calque(p.dataset.op, p.dataset.couleur, x0, y0, largeur, hauteur));
+      });
+    }
+    legendePlein(ch);
     if (ici) {
       var p = projeter(ici[0], ici[1], zoom);
       var point = document.createElement('div');
@@ -112,6 +140,26 @@
     }
   }
 
+  // Petite légende des choix, en bas de la carte en plein écran.
+  var legende = document.createElement('div');
+  legende.className = 'legende-plein';
+  legende.setAttribute('aria-label', carte.dataset.tLegende);
+  carte.appendChild(legende);
+  function legendePlein(ch) {
+    legende.textContent = '';
+    ch.forEach(function (p) {
+      var e = document.createElement('span');
+      var point = document.createElement('i');
+      point.style.background = p.dataset.couleur;
+      e.appendChild(point);
+      e.appendChild(document.createTextNode(p.dataset.nom || p.textContent));
+      legende.appendChild(e);
+    });
+    var h = document.createElement('span');
+    h.textContent = (document.getElementById('legende-couverture') || {}).firstChild ? document.getElementById('legende-couverture').firstChild.textContent : '';
+    legende.appendChild(h);
+  }
+
   function zoomer(dz) {
     var z = Math.max(ZMIN, Math.min(ZMAX, zoom + dz));
     if (z === zoom) return;
@@ -123,30 +171,6 @@
 
   // Glisser (souris, doigt) et pincer (deux doigts) : la carte suit le
   // geste, puis les dalles sont replacées à la fin.
-  var info = document.getElementById('point-info');
-  var demande = 0;
-  function decrire(lat, lon) {
-    if (!info) return;
-    var d = carte.dataset, n = ++demande;
-    info.textContent = d.tCoord + ' : ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
-    fetch(base + '/couverture/point?latitude=' + lat + '&longitude=' + lon)
-      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (j) {
-        if (n !== demande) return;
-        var ul = document.createElement('ul');
-        j.reseaux.forEach(function (o) {
-          var li = document.createElement('li');
-          li.textContent = o.nom + ' — ' + d.tInternet + ' : ' + d[o.internet] + ' · ' + d.tSms + ' : ' + d[o.appelsSms];
-          ul.appendChild(li);
-        });
-        if (!j.reseaux.length) {
-          var p = document.createElement('div');
-          p.textContent = d.tAucun;
-          info.appendChild(p);
-        } else info.appendChild(ul);
-      })
-      .catch(function () { if (n === demande) info.appendChild(document.createTextNode(' — ' + d.tErreur)); });
-  }
   var doigts = {}, depart = null;
   var bouge = false, origine = null;
   function liste() { return Object.keys(doigts).map(function (k) { return doigts[k]; }); }
@@ -190,17 +214,8 @@
     if (!doigts[e.pointerId]) return;
     var pose = e.type === 'pointerup' && !bouge && liste().length === 1;
     finir();
-    if (pose) {
-      var r = carte.getBoundingClientRect();
-      var wx = centre[0] - carte.clientWidth / 2 + (e.clientX - r.left);
-      var wy = centre[1] - carte.clientHeight / 2 + (e.clientY - r.top);
-      var monde = T * Math.pow(2, zoom);
-      var lon = wx / monde * 360 - 180;
-      var lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * wy / monde))) * 180 / Math.PI;
-      ici = [lat, lon];
-      dessiner();
-      decrire(lat, lon);
-    }
+    // Toucher la carte (sans glisser) : plein écran, et retour à la page.
+    if (pose) basculer();
     delete doigts[e.pointerId];
     if (!liste().length) carte.classList.remove('glisse');
     commencer();
@@ -216,34 +231,38 @@
     zoomer(e.deltaY < 0 ? 1 : -1);
   }, { passive: false });
 
-  [choixOperateur, choixUsage, choixTrous].forEach(function (c) {
-    if (c) c.addEventListener('change', dessiner);
-  });
+  // Plein écran (RG-NAV-64) : « ← Retour » en haut à gauche, + et − à
+  // droite, légende des choix en bas ; toucher la carte ou « Retour » ramène
+  // à la page. « Ma position » ouvre aussi le plein écran et suit le GPS.
+  var retour = document.createElement('button');
+  retour.type = 'button';
+  retour.className = 'secondaire retour';
+  retour.textContent = '← ' + carte.dataset.retour;
+  retour.hidden = true;
+  carte.appendChild(retour);
+  function ouvrir() {
+    carte.classList.add('plein');
+    document.body.classList.add('carte-pleine');
+    retour.hidden = false;
+    dessiner();
+  }
+  function fermer() {
+    carte.classList.remove('plein');
+    document.body.classList.remove('carte-pleine');
+    retour.hidden = true;
+    if (suivi !== null) navigator.geolocation.clearWatch(suivi);
+    suivi = null;
+    dessiner();
+  }
+  function basculer() { if (carte.classList.contains('plein')) fermer(); else ouvrir(); }
+  retour.addEventListener('click', fermer);
   var maPosition = document.getElementById('ma-position');
   if (maPosition) {
     if (!navigator.geolocation) {
       maPosition.hidden = true;
     } else {
-      var retour = document.createElement('button');
-      retour.type = 'button';
-      retour.className = 'secondaire retour';
-      retour.textContent = '← ' + carte.dataset.retour;
-      retour.hidden = true;
-      carte.appendChild(retour);
-      function fermer() {
-        carte.classList.remove('plein');
-        document.body.classList.remove('carte-pleine');
-        retour.hidden = true;
-        if (suivi !== null) navigator.geolocation.clearWatch(suivi);
-        suivi = null;
-        dessiner();
-      }
-      retour.addEventListener('click', fermer);
       maPosition.addEventListener('click', function () {
-        carte.classList.add('plein');
-        document.body.classList.add('carte-pleine');
-        retour.hidden = false;
-        dessiner();
+        ouvrir();
         if (suivi !== null) return;
         var premiere = true;
         suivi = navigator.geolocation.watchPosition(function (p) {

@@ -1,10 +1,12 @@
+import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_map/flutter_map.dart' show PolylineLayer;
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/screens/carte_cap.dart';
+import 'package:nautilink/screens/couverture_calque.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 
 import 'faux_serveur.dart';
@@ -110,4 +112,139 @@ void main() {
     final couche = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
     expect(couche.polylines.single.points, hasLength(4));
   });
+
+  testWidgets(
+    'RG-NAV-65 : bouton vert de la couverture au-dessus de « Recentrer »',
+    (tester) async {
+      final gps = FauxGps();
+      final dalles = _DallesVides();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CarteCapScreen(
+            positions: gps,
+            couverture: CouvertureCarte(
+              internet: dalles,
+              sms: dalles,
+              couleur: couleurOperateur('sfr'),
+            ),
+          ),
+        ),
+      );
+      gps.vitesses.add(
+        MesureVitesse(
+          heure: DateTime.now(),
+          metresParSeconde: 0,
+          degres: 0,
+          latitude: 47.38,
+          longitude: -2.95,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      final bouton = find.byKey(const Key('carte-couverture'));
+      expect(bouton, findsOneWidget);
+      expect(find.byTooltip('Couverture du réseau'), findsOneWidget);
+      expect(
+        tester.getSize(bouton).width,
+        tester.getSize(find.byKey(const Key('carte-recentrer'))).width,
+      );
+      expect(
+        tester.getCenter(bouton).dy,
+        lessThan(tester.getCenter(find.byKey(const Key('carte-recentrer'))).dy),
+      );
+      // Masquée à l'ouverture, puis affichée et masquée par le bouton.
+      expect(find.byKey(const Key('carte-couverture-internet')), findsNothing);
+      await tester.tap(bouton);
+      await tester.pump();
+      expect(
+        find.byKey(const Key('carte-couverture-internet')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('carte-couverture-sms')), findsOneWidget);
+      await tester.tap(bouton);
+      await tester.pump();
+      expect(find.byKey(const Key('carte-couverture-internet')), findsNothing);
+      expect(couleurOperateur('inconnu'), isNot(couleurOperateur('orange')));
+    },
+  );
 }
+
+/// Dalles vides : pas de réseau pendant les essais.
+class _DallesVides extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
+      MemoryImage(_png);
+}
+
+final _png = Uint8List.fromList(const [
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+]);

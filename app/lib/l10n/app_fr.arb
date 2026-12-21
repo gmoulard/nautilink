@@ -857,6 +857,7 @@
   "distanceNmOne": "{distance} mille",
   "@distanceNmOne": {"placeholders": {"distance": {"type": "String"}}},
   "mapRecenter": "Recentrer",
+  "mapCoverage": "Couverture du réseau",
   "allureHeadToWind": "Bout au vent",
   "allureCloseHauled": "Près",
   "allureCloseReach": "Bon plein",

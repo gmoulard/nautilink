@@ -2570,6 +2570,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapRecenter => 'Recentrer';
 
   @override
+  String get mapCoverage => 'Couverture du réseau';
+
+  @override
   String get allureHeadToWind => 'Bout au vent';
 
   @override
@@ -2626,7 +2629,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get instrumentRose => 'Rose & courbes';
-
 
   @override
   String get instrumentPrevious => 'Instrument précédent';

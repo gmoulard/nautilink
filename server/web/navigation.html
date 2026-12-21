@@ -59,7 +59,7 @@
 <p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite"></p>
 {{/* « Carte » plein écran avec le cap (RG-NAV-65, D-421) et « Vitesse & cap » (RG-NAV-44, D-334) :
    instruments de « Instruments » (RG-NAV-73), ouverts par static/conduite.js. */}}
-<div class="carte-cap" id="carte-cap" role="dialog" aria-modal="true" aria-label="{{t "Carte"}}" hidden>
+<div class="carte-cap" id="carte-cap" data-base="{{$.Base}}" data-op="{{.CouvTelephone.ID}}" data-couleur="{{.CouvTelephone.Couleur}}" role="dialog" aria-modal="true" aria-label="{{t "Carte"}}" hidden>
   <div class="fond" id="carte-cap-fond"></div>
   <svg class="trait" id="carte-cap-trajet" aria-hidden="true"><polyline fill="none" stroke="#0E2A47" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
   <svg class="trait" id="carte-cap-trait" aria-hidden="true"><line stroke="red" stroke-width="6" stroke-linecap="round"/></svg>
@@ -67,6 +67,7 @@
   <p class="attente" id="carte-cap-attente">{{t "En attente de la position…"}}</p>
   <p class="mention">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a></p>
   <div class="boutons">
+    {{/* RG-NAV-65 : couverture du réseau du téléphone, masquée à l'ouverture. */}}<button type="button" class="vert" id="carte-cap-couverture" aria-pressed="false" aria-label="{{t "Couverture du réseau"}}" title="{{t "Couverture du réseau"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="1.5"/><path d="M12 9v13M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.6a9 9 0 0 0 0 12.8M18.4 2.6a9 9 0 0 1 0 12.8"/></svg></button>
     <button type="button" id="carte-cap-recentrer" aria-label="{{t "Recentrer"}}" title="{{t "Recentrer"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button type="button" id="carte-cap-plus" aria-label="+">+</button>
     <button type="button" id="carte-cap-moins" aria-label="−">−</button>
@@ -280,7 +281,7 @@
 {{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
 {{if not (or .Public .Edition .EnNav)}}<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>{{end}}
 {{if .PolaireAnimee}}<script src="{{$.Base}}/static/polaire-direct.js"></script>{{end}}
-{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/journal-gps.js"></script><script src="{{$.Base}}/static/conduite.js"></script><script src="{{$.Base}}/static/instruments.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}{{if .Parametres}}{{template "choix-destination"}}{{end}}<script src="{{$.Base}}/static/journal-gps.js"></script><script src="{{$.Base}}/static/couverture-calque.js"></script><script src="{{$.Base}}/static/conduite.js"></script><script src="{{$.Base}}/static/instruments.js"></script>{{if .Parametres}}<script src="{{$.Base}}/static/destination.js"></script>{{end}}{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 

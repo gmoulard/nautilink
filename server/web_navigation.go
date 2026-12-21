@@ -62,8 +62,9 @@ type donneesNavigation struct {
 	Destination        string
 	Frequence          string
 	Carte              *carte
-	Operateur          string // réseau du téléphone de la navigation (RG-PRM-10), « orange »… ; vide : inconnu
-	Couverture         bool   // couche « Couverture » affichée sur la carte (RG-NAV-58)
+	Operateur          string         // réseau du téléphone de la navigation (RG-PRM-10), « orange »… ; vide : inconnu
+	Couverture         bool           // couche « Couverture » affichée sur la carte (RG-NAV-58)
+	CouvTelephone      choixOperateur // opérateur du téléphone sur la carte de « Instruments », Orange s'il est inconnu (RG-NAV-65)
 	Journal            []ligneJournal
 	Alertes            []ligneAlerte
 	Curseur            int64
@@ -384,6 +385,7 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 			n.PolaireAnimee = polaireAnimeeDe(d.Base, nl, pts, fin, optionsDe(r))
 			n.PolaireAnimee.SVG = template.HTML(svgPolaireDirecte(pts, fin, optionsDe(r), textesPolaireDe(d.langue()), zoneDe(nl.decalage), a.alluresNavigation(r.Context(), nl, pts)))
 		}
+		n.CouvTelephone = operateurCarte(reseauParDefaut(n.Operateur))
 		n.Couverture = r.URL.Query().Get("couverture") == "1"
 		if n.Couverture { // RG-NAV-58 : désactivée par défaut
 			n.Carte.couvrir(d.Base, reseauParDefaut(n.Operateur), usageInternet, true)

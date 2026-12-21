@@ -21,6 +21,10 @@ const rayonGardeKm = 30.0;
 /// montre que celui-là, comme les cartes du Web.
 const usageInternet = 'internet';
 
+/// Usage « appels et SMS » des dalles, dessiné seulement sur la carte de
+/// « Instruments » (RG-NAV-65).
+const usageSms = 'sms';
+
 /// Modèle d'adresse des dalles des trous de réseau vécus (RG-NAV-60, D-382),
 /// cases de 100 m, à partir du zoom 8 ; recomptées chaque heure, jamais
 /// gardées sur le téléphone.

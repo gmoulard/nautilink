@@ -25,6 +25,8 @@ import 'pied.dart';
 import 'recapitulatif_reel.dart';
 import 'bateaux.dart' show FicheBateauScreen;
 import 'compte_par_defaut.dart';
+import 'couverture_calque.dart';
+import '../reel/couverture_tuiles.dart' show usageInternet, usageSms;
 import 'connexion.dart';
 import 'dashboard.dart' show SeaMap;
 import 'detail_reel.dart' show DetailNavigationScreen;
@@ -421,9 +423,9 @@ class _StartReelScreenState extends State<StartReelScreen> {
     final depot = _depot(context);
     final avant = {for (final b in bateaux) b.id};
     final choisi = bateaux[bateau].id;
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => FicheBateauScreen(depot: depot)),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => FicheBateauScreen(depot: depot)));
     final liste = await depot.bateauxPourDemarrer();
     if (!mounted) return;
     setState(() {
@@ -1342,6 +1344,17 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   /// Instruments de « Instruments », dans l'ordre (RG-NAV-73,
   /// D-20dec26-17:58-54, D-20dec26-20:07-940) : « Rose & courbes »,
   /// « Vitesse & cap », « Polaire en direct », « Carte ».
+  /// Couverture de l'opérateur du téléphone, Orange s'il est inconnu, lue
+  /// sur le téléphone dans les 30 km du départ (RG-NAV-65, RG-NAV-58).
+  CouvertureCarte _couvertureTelephone(DepotReel depot) {
+    final op = depot.reseauCouverture.code;
+    return CouvertureCarte(
+      internet: depot.tuilesCouverture.fournisseur(op, usageInternet),
+      sms: depot.tuilesCouverture.fournisseur(op, usageSms),
+      couleur: couleurOperateur(op),
+    );
+  }
+
   List<Instrument> _instruments(DepotReel depot, String navigationId) {
     final c = depot.conduite;
     Map<String, Object?>? vent() => c.enCours?.dernierVent;
@@ -1394,6 +1407,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           positions: depot.positions,
           journal: journal,
           retour: false,
+          couverture: _couvertureTelephone(depot),
         ),
       ),
     ];
@@ -3320,9 +3334,8 @@ class _LienPublicEnCours extends StatelessWidget {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: lien));
             if (!context.mounted) return;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(l.linkCopied)));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l.linkCopied)));
           },
         ),
       ],
