@@ -8,13 +8,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-### <a id="q-20dec26-13:31-318"></a>Q-20dec26-13:31-318 — Quel écran demande le GPS toutes les 20 secondes ?
-
-- Priorité : avant de développer [TODO-20dec26-13:31-317](todo/TODO.md#todo-20dec26-13:31-317).
-- Demande du 2026-12-20 : une alarme de batterie (30, 20, 10, 5 %) sur « l'écran qui demande la position GPS toutes les 20 secondes ». Aucun écran décrit dans `docs/` n'a cet intervalle : « Vitesse & cap » lit le GPS chaque seconde, « Polaire en direct » prend un point toutes les 5 secondes ([RG-NAV-63](02-regles-metier.md#rg-nav-63)).
-- À trancher : quel est cet écran (nouveau, ou l'un des deux existants), s'il existe aussi sur l'Application web, et si l'alarme revient à chaque seuil ou une seule fois par navigation.
-- Proposition (non validée) : l'alarme vaut pour tout écran dont le GPS est lu plus souvent que la navigation, une fois par seuil franchi en descendant.
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie

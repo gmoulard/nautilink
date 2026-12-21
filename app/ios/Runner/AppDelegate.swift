@@ -21,6 +21,18 @@ import UserNotifications
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     sms.brancher(engineBridge.applicationRegistrar.messenger())
     reprise.brancher(engineBridge.applicationRegistrar.messenger())
+    // Alarme de batterie (RG-NAV-76) : charge en pour cent, -1 inconnue.
+    FlutterMethodChannel(
+      name: "fr.nautilink/batterie", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { appel, resultat in
+      guard appel.method == "niveau" else {
+        resultat(FlutterMethodNotImplemented)
+        return
+      }
+      UIDevice.current.isBatteryMonitoringEnabled = true
+      let n = UIDevice.current.batteryLevel
+      resultat(n < 0 ? -1 : Int((n * 100).rounded()))
+    }
   }
 }
 

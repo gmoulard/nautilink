@@ -114,6 +114,16 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        // Alarme de batterie (RG-NAV-76) : charge en pour cent, -1 inconnue.
+        MethodChannel(messager, "fr.nautilink/batterie").setMethodCallHandler { appel, resultat ->
+            if (appel.method == "niveau") {
+                val b = getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
+                resultat.success(b.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))
+            } else {
+                resultat.notImplemented()
+            }
+        }
+
         MethodChannel(messager, "fr.nautilink/telephone").setMethodCallHandler { appel, resultat ->
             when (appel.method) {
                 "batterieExclue" -> resultat.success(batterieExclue())

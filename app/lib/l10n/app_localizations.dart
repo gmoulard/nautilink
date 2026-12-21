@@ -1070,6 +1070,30 @@ abstract class AppLocalizations {
   /// **'Ouvrir les réglages'**
   String get openPhoneSettings;
 
+  /// No description provided for @batteryAlarmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Batterie à {n} %'**
+  String batteryAlarmTitle(int n);
+
+  /// No description provided for @batteryAlarmText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mode lit le GPS très souvent et consomme beaucoup de batterie. Quittez-le et restez sur l\'écran de navigation.'**
+  String get batteryAlarmText;
+
+  /// No description provided for @batteryAlarmLeave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter cet écran'**
+  String get batteryAlarmLeave;
+
+  /// No description provided for @batteryAlarmStay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester'**
+  String get batteryAlarmStay;
+
   /// No description provided for @endVoyageQuestion.
   ///
   /// In fr, this message translates to:

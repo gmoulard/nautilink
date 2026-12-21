@@ -554,6 +554,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openPhoneSettings => 'Ouvrir les réglages';
 
   @override
+  String batteryAlarmTitle(int n) {
+    return 'Batterie à $n %';
+  }
+
+  @override
+  String get batteryAlarmText =>
+      'Ce mode lit le GPS très souvent et consomme beaucoup de batterie. Quittez-le et restez sur l\'écran de navigation.';
+
+  @override
+  String get batteryAlarmLeave => 'Quitter cet écran';
+
+  @override
+  String get batteryAlarmStay => 'Rester';
+
+  @override
   String get endVoyageQuestion => 'Terminer la navigation ?';
 
   @override

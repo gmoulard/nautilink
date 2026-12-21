@@ -8,6 +8,7 @@ import 'data.dart';
 import 'depot/depot.dart';
 import 'depot/depot_demo.dart';
 import 'l10n/app_localizations.dart';
+import 'reel/alarme_batterie.dart';
 import 'reel/depot_reel.dart';
 import 'screens/compte_par_defaut.dart';
 import 'screens/connexion.dart';
@@ -88,7 +89,12 @@ class _NautiLinkAppState extends State<NautiLinkApp>
     depot.ouvrir();
     if (widget.langueDuTelephone) depot.addListener(_langueChangee);
     _ecouterNotifications();
+    if (depot is DepotReel) _batterie.demarrer();
   }
+
+  /// Alarme de batterie sur les écrans qui lisent le GPS souvent
+  /// (RG-NAV-76, D-21dec26-13:41-932).
+  late final _batterie = SurveillanceBatterie(alerter: alerterBatterie);
 
   StreamSubscription<String>? _touchees;
 
@@ -129,6 +135,7 @@ class _NautiLinkAppState extends State<NautiLinkApp>
     WidgetsBinding.instance.removeObserver(this);
     depot.removeListener(_langueChangee);
     _touchees?.cancel();
+    _batterie.arreter();
     super.dispose();
   }
 
@@ -323,4 +330,37 @@ class PhoneFrame extends StatelessWidget {
       },
     );
   }
+}
+
+/// Alarme de batterie (RG-NAV-76) : « Quitter cet écran » ferme l'écran
+/// ouvert par-dessus celui de la navigation, « Rester » ne fait rien.
+Future<void> alerterBatterie(int niveau) async {
+  final nav = navigateurApp.currentState;
+  final ctx = nav?.overlay?.context;
+  if (nav == null || ctx == null) return;
+  final quitter = await showDialog<bool>(
+    context: ctx,
+    builder: (c) {
+      final l = AppLocalizations.of(c);
+      return AlertDialog(
+        key: const Key('alarme-batterie'),
+        icon: const Icon(Icons.battery_alert, color: Colors.red, size: 36),
+        title: Text(l.batteryAlarmTitle(niveau)),
+        content: Text(l.batteryAlarmText),
+        actions: [
+          TextButton(
+            key: const Key('alarme-batterie-rester'),
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(l.batteryAlarmStay),
+          ),
+          FilledButton(
+            key: const Key('alarme-batterie-quitter'),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.batteryAlarmLeave),
+          ),
+        ],
+      );
+    },
+  );
+  if (quitter == true && nav.canPop()) nav.pop();
 }
