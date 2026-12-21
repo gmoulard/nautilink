@@ -81,7 +81,7 @@ Sans objet : la navigation est sans limite de temps (RG-ECO-13, [D-367](07-decis
 
 ### 3.6 Reprendre une navigation
 
-Accueil → « Reprendre la dernière navigation » → écran de la navigation en cours (RG-NAV-12). Après fermeture forcée ou redémarrage du téléphone : [D-51](07-decisions.md#d-51) ; sur iPhone, la même reprise est visée ([D-455](07-decisions.md#d-455), [Q-124](06-questions-ouvertes.md#q-124)).
+Accueil → « Reprendre la dernière navigation » → écran de la navigation en cours (RG-NAV-12). Après fermeture forcée ou redémarrage du téléphone : [D-51](07-decisions.md#d-51) ; sur iPhone, la même reprise est visée ([D-455](07-decisions.md#d-455), [D-21dec26-12:33-725](07-decisions.md#d-21dec26-12:33-725)).
 
 ### 3.7 Consulter ses navigations
 

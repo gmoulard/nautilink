@@ -26,6 +26,7 @@ import 'sms_navigation.dart';
 import 'stockage_session.dart';
 import 'polaire_calcul.dart';
 import 'unite_vitesse.dart';
+import 'reprise_iphone.dart';
 import 'telephone.dart';
 import 'tuiles_prechargement.dart';
 import 'couverture_tuiles.dart';
@@ -50,6 +51,7 @@ class DepotReel extends Depot {
     this.medias,
     CanalSms? canalSms,
     this.telephone,
+    this.reprise,
     this.achats,
     this.notifications,
     this.pageNavigation = _pageParDefaut,
@@ -93,7 +95,20 @@ class DepotReel extends Depot {
     )..declarerSms = this.file.smsNavigation;
     // Navigation en cours retenue pour la notification après un redémarrage
     // (RG-NAV-12).
-    conduite.surEnCours = (v) => unawaited(session.marquerNavigationEnCours(v));
+    conduite.surEnCours = (v) {
+      unawaited(session.marquerNavigationEnCours(v));
+      // iPhone : suivi des changements de position importants pendant la
+      // navigation (RG-IOS-08, D-21dec26-12:33-725).
+      final r = reprise;
+      if (r != null) {
+        final (titre, texte) = textesReprise;
+        unawaited(
+          r
+              .suivre(v, titre: titre, texte: texte)
+              .catchError((Object e) => debugPrint('Reprise : $e')),
+        );
+      }
+    };
     // Vent relevé par le serveur après le début et chaque position
     // automatique : navigation relue sans attendre (RG-NAV-55, D-420).
     conduite.surVentAttendu = _attendreVent;
@@ -156,6 +171,7 @@ class DepotReel extends Depot {
       telephone: plateformeDuTelephone() == 'android'
           ? const TelephoneAndroid()
           : null,
+      reprise: plateformeDuTelephone() == 'ios' ? const RepriseIPhone() : null,
       notifications: push,
       tuilesCouverture: TuilesCouverture.telephone(
         kApiUrl.replaceFirst(RegExp(r'/api$'), ''),
@@ -243,6 +259,14 @@ class DepotReel extends Depot {
 
   /// Réglages du téléphone Android (batterie, notifications) ; vide ailleurs.
   final TelephoneAndroid? telephone;
+
+  /// iPhone : « Toujours » et relance après une fermeture ou un redémarrage
+  /// (RG-IOS-08) ; nul ailleurs.
+  final RepriseIPhone? reprise;
+
+  /// Textes de la notification après une relance par iOS, dans la langue de
+  /// l'application, donnés à `reprise.suivre` au début d'une navigation.
+  (String, String) textesReprise = ('', '');
 
   /// Dalles de la couverture du réseau mobile gardées sur le téléphone
   /// (RG-NAV-58).
@@ -877,8 +901,9 @@ class DepotReel extends Depot {
   }
 
   /// « Terminer la navigation » (RG-NAV-13, RG-NAV-14), puis relecture.
-  Future<(String, EtatEnvoi)?> terminer() async {
-    final r = await conduite.terminer();
+  /// [finReelle] : heure réelle de la fin après la proposition (D-454).
+  Future<(String, EtatEnvoi)?> terminer({DateTime? finReelle}) async {
+    final r = await conduite.terminer(finReelle: finReelle);
     unawaited(actualiser());
     return r;
   }

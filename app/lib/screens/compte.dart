@@ -1074,6 +1074,9 @@ class SettingsScreen extends StatelessWidget {
             // du réseau mobile.
             if (reel.plateforme != null)
               bloc([ReglageReseauTelephone(depot: reel)]),
+            // RG-IOS-08, D-21dec26-12:33-725 : « Toujours » refusée ou
+            // retirée, une ligne qui ouvre les réglages de l'iPhone.
+            if (reel.reprise != null) ReglageToujours(depot: reel),
             // « Quand je suis une navigation » : e-mail du début et
             // notifications push (D-241, RG-IOS-06, RG-AND-08).
             if (reel.profil != null)
@@ -1534,6 +1537,74 @@ class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
           ],
           const PiedDePage(),
         ],
+      ),
+    );
+  }
+}
+
+/// iPhone (RG-IOS-08, D-21dec26-12:33-725) : sans l'autorisation de
+/// localisation « Toujours », une ligne le dit et ouvre les réglages du
+/// téléphone ; rien ne s'affiche quand « Toujours » est donnée ou pas encore
+/// demandée. Relue au retour dans l'application.
+class ReglageToujours extends StatefulWidget {
+  const ReglageToujours({super.key, required this.depot});
+
+  final DepotReel depot;
+
+  @override
+  State<ReglageToujours> createState() => _ReglageToujoursState();
+}
+
+class _ReglageToujoursState extends State<ReglageToujours>
+    with WidgetsBindingObserver {
+  String? autorisation;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _lire();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState etat) {
+    if (etat == AppLifecycleState.resumed) _lire();
+  }
+
+  Future<void> _lire() async {
+    try {
+      final a = await widget.depot.reprise!.autorisation();
+      if (mounted) setState(() => autorisation = a);
+    } catch (e) {
+      debugPrint('Toujours : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = autorisation;
+    // Demandée au premier démarrage : rien avant, rien si elle est donnée.
+    if (a == null ||
+        a == 'toujours' ||
+        (a == 'inconnue' && !widget.depot.session.toujoursPropose)) {
+      return const SizedBox.shrink();
+    }
+    final l = AppLocalizations.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: ListTile(
+        key: const Key('settings-always'),
+        leading: const Icon(Icons.location_off_outlined),
+        title: Text(l.alwaysRefused),
+        trailing: const Icon(Icons.open_in_new),
+        subtitle: Text(l.openPhoneSettings),
+        onTap: () => widget.depot.reprise!.ouvrirReglages(),
       ),
     );
   }

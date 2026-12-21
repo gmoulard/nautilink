@@ -146,10 +146,13 @@ button.ouvre-log { display: inline-flex; align-items: center; gap: 8px; min-heig
   font-size: 1.05rem; text-align: left; }
 button.ouvre-log::after { content: "▾"; font-size: .9em; color: var(--sur-action); transition: transform .15s; }
 button.ouvre-log[aria-expanded="false"]::after { transform: rotate(-90deg); }
-.exports-log { display: flex; align-items: center; gap: 6px; white-space: nowrap; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
-.exports-log .bouton { flex: 0 0 66px; min-width: 66px; white-space: nowrap; text-align: center; min-height: 40px; margin: 0; padding: 6px 0; } /* largeur égale (RG-WEB-22) */
-.exports { display: flex; gap: 8px; }
-.exports .bouton { flex: 1 1 0; text-align: center; }
+/* Boutons d'export : largeur égale (RG-WEB-22) ; libellé toujours sur une ligne, jamais coupé au milieu
+   d'un mot : un bouton s'élargit à son libellé et la rangée passe à la ligne faute de place ; en grands
+   caractères sur un écran étroit, le texte est réduit à la largeur de la rangée (TODO-20dec26-15:55-529). */
+.exports-log { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; white-space: nowrap; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
+.exports-log .bouton { flex: 0 0 66px; min-width: max-content; white-space: nowrap; text-align: center; min-height: 40px; margin: 0; padding: 6px 8px; font-size: min(1rem, 9cqi); }
+.exports { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 8px; }
+.exports .bouton { flex: 1 1 0; min-width: max-content; white-space: nowrap; text-align: center; font-size: min(1rem, 5.6cqi); }
 ul.log[hidden] { display: none; }
 ul.log { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--filet); border-radius: 16px; box-shadow: var(--ombre); }
 ul.log li.navigation { position: relative; padding: 10px 16px; border-top: 1px solid var(--filet); white-space: nowrap; overflow: visible; }
@@ -610,6 +613,10 @@ body.carte-pleine { overflow: hidden; }
 /* Pastilles des opérateurs et calques hachurés (D-21dec26-09:02-641) : couleur posée par static/couverture.js. */
 .pastilles-couverture { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pastilles-couverture .pastille-op { width: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 6px 14px; border-radius: 999px; border: 2px solid; background: transparent; color: inherit; box-shadow: none; font-weight: 600; }
+/* « Trous de réseau » en gris foncé sur la carte publique (D-21dec26-09:32-534) : les dalles rouges partagées sont passées en gris. */
+.pastilles-couverture .pastille-op[hidden] { display: none; }
+.carte-couverture .dalles img.trous { filter: grayscale(1) brightness(.8); }
+#legende-trous .pastille.reseau-absent { background: #3C4043; opacity: .6; }
 .carte-couverture .dalles canvas.calque { position: absolute; left: 0; top: 0; pointer-events: none; }
 .carte-couverture .legende-plein { display: none; position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.88); color: #0E2A47; font-size: .8rem; }
 .carte-couverture.plein .legende-plein { display: flex; }

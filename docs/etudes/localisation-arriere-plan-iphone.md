@@ -58,6 +58,6 @@ Source : [App Review Guidelines](https://developer.apple.com/app-store/review/gu
 
 ## 6. Questions pour l'utilisateur (non tranchées)
 
-- Autorisation demandée sur iPhone : tranché le 2026-12-18 ([D-455](../07-decisions.md#d-455)) : « Pendant l'utilisation », puis « Toujours » pour la reprise comme sur Android ; reste à décider quand et comment la demander, ce qui se passe en cas de refus et les textes ([Q-124](../06-questions-ouvertes.md#q-124)).
+- Autorisation demandée sur iPhone : tranché le 2026-12-18 ([D-455](../07-decisions.md#d-455)) : « Pendant l'utilisation », puis « Toujours » pour la reprise comme sur Android ; reste à décider quand et comment la demander, ce qui se passe en cas de refus et les textes ([D-21dec26-12:33-725](../07-decisions.md#d-21dec26-12:33-725)).
 - Présentation du SOS sur iPhone face à la règle 5.1.5 de l'App Store.
 - Version minimale d'iOS : celle par défaut de Flutter 3.47.9 ([D-89](../07-decisions.md#d-89), RG-IOS-09) ; `CLBackgroundActivitySession` demanderait iOS 17, à comparer avec elle.

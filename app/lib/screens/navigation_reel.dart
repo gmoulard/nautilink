@@ -16,6 +16,7 @@ import '../reel/conduite.dart';
 import '../reel/depot_reel.dart';
 import '../reel/file_attente.dart';
 import '../reel/gps.dart';
+import '../reel/historique_vitesse.dart' show heureMinute;
 import '../reel/medias.dart';
 import '../reel/sms.dart';
 import '../reel/sms_navigation.dart';
@@ -149,6 +150,43 @@ Future<void> proposerBatterie(BuildContext context, DepotReel depot) async {
     if (ok == true) await tel.demanderExclusionBatterie();
   } catch (e) {
     debugPrint('Batterie : $e');
+  }
+}
+
+/// iPhone, au premier « Démarrer navigation » réussi (RG-IOS-08,
+/// D-21dec26-12:33-725) : une phrase explique pourquoi, puis iOS demande
+/// « Toujours ». Refusée, rien ne bloque : la navigation continue avec
+/// « Pendant l'utilisation », sans relance ni notification.
+Future<void> proposerToujours(BuildContext context, DepotReel depot) async {
+  final r = depot.reprise;
+  if (r == null || depot.session.toujoursPropose) return;
+  try {
+    if (await r.autorisation() == 'toujours') {
+      await depot.session.proposerToujours();
+      return;
+    }
+    if (!context.mounted) return;
+    final l = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        key: const Key('proposer-toujours'),
+        icon: const Icon(Icons.location_on, color: NlColors.teal, size: 36),
+        title: Text(l.alwaysTitle),
+        content: Text(l.alwaysExplain),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.continueLabel),
+          ),
+        ],
+      ),
+    );
+    await depot.session.proposerToujours();
+    await r.demanderToujours();
+  } catch (e) {
+    debugPrint('Toujours : $e');
   }
 }
 
@@ -452,6 +490,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
       if (!mounted) return;
       await proposerBatterie(context, depot);
       await depot.autoriserAvisDeCloture();
+      // Notification après une relance par iOS (D-21dec26-12:33-725).
+      depot.textesReprise = (l.resumeNotifTitle, l.resumeNotifText);
       final n = await depot.demarrer(
         bateau: bateaux[bateau],
         personnesABord: personnes!,
@@ -470,6 +510,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
         surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
       );
+      if (!mounted) return;
+      await proposerToujours(context, depot);
       if (!mounted) return;
       await _enregistrerNouvelles(depot, n.id);
       final etat = await depot.file.etat('demarrage:${n.id}');
@@ -893,13 +935,79 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       );
       if (!mounted) return;
       if (fin == true) {
+        // D-454 : heure réelle de la fin, demandée après la proposition.
+        final finReelle = await _demanderFinReelle(depot);
         propositionOuverte = false;
-        await _terminer(depot, confirme: true);
+        if (finReelle == null || !mounted) return;
+        await _terminer(depot, confirme: true, finReelle: finReelle);
       } else {
         await depot.conduite.continuer();
         propositionOuverte = false;
       }
     });
+  }
+
+  /// D-454 : « À quelle heure la navigation s'est-elle réellement
+  /// terminée ? », heure proposée : le début de l'immobilité du bateau,
+  /// modifiable (« Modifier l'heure »), ramenée entre le début de la
+  /// navigation et maintenant. Rend nul sur « Annuler ».
+  Future<DateTime?> _demanderFinReelle(DepotReel depot) async {
+    final l = AppLocalizations.of(context);
+    final c = depot.conduite;
+    var heure = c.bornerFin(c.debutImmobilite ?? c.maintenant);
+    return showDialog<DateTime>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, majEtat) => AlertDialog(
+          title: Text(l.realEndQuestion),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                heureMinute(heure),
+                key: const Key('fin-reelle-heure'),
+                style: Theme.of(ctx).textTheme.headlineMedium,
+              ),
+              TextButton(
+                key: const Key('fin-reelle-modifier'),
+                onPressed: () async {
+                  final h = await showTimePicker(
+                    context: ctx,
+                    initialTime: TimeOfDay.fromDateTime(heure),
+                  );
+                  if (h == null) return;
+                  var choisie = DateTime(
+                    heure.year,
+                    heure.month,
+                    heure.day,
+                    h.hour,
+                    h.minute,
+                  );
+                  // Une heure à venir désigne la veille (navigation de nuit).
+                  if (choisie.isAfter(c.maintenant)) {
+                    choisie = choisie.subtract(const Duration(days: 1));
+                  }
+                  majEtat(() => heure = c.bornerFin(choisie));
+                },
+                child: Text(l.changeTime),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              key: const Key('fin-reelle-terminer'),
+              onPressed: () => Navigator.pop(ctx, heure),
+              child: Text(l.endVoyage),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Envoi par le navigateur, puis SMS prérempli de ce [type] (RG-SMS-03),
@@ -961,7 +1069,11 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   /// Internet, RG-NAV-14), résultat, puis récapitulatif de la navigation
   /// dans l'application, sans ouvrir l'Application web (RG-NAV-13, D-190) ;
   /// hors connexion, fait avec les données du téléphone.
-  Future<void> _terminer(DepotReel depot, {bool confirme = false}) async {
+  Future<void> _terminer(
+    DepotReel depot, {
+    bool confirme = false,
+    DateTime? finReelle,
+  }) async {
     final l = AppLocalizations.of(context);
     final ok = confirme
         ? true
@@ -987,7 +1099,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       finEnCours = true;
     });
     final avant = depot.conduite.enCours;
-    final r = await depot.terminer();
+    final r = await depot.terminer(finReelle: finReelle);
     if (!mounted) return;
     if (r == null) {
       setState(() {
@@ -997,7 +1109,9 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       return;
     }
     final (_, etat) = r;
-    final fin = depot.conduite.maintenant;
+    final fin = finReelle == null
+        ? depot.conduite.maintenant
+        : depot.conduite.bornerFin(finReelle);
     // SMS de fin (RG-NAV-13, RG-SMS-03), avec la position de fin ; laissé au
     // serveur sans la permission quand il a reçu la fin (D-350).
     final sms = avant != null && depot.canalSms.disponible && !etat.refuse

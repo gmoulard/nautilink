@@ -1022,6 +1022,54 @@ abstract class AppLocalizations {
   /// **'Terminer la navigation'**
   String get endVoyage;
 
+  /// No description provided for @realEndQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quelle heure la navigation s\'est-elle réellement terminée ?'**
+  String get realEndQuestion;
+
+  /// No description provided for @changeTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'heure'**
+  String get changeTime;
+
+  /// No description provided for @alwaysTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir si l\'application est fermée'**
+  String get alwaysTitle;
+
+  /// No description provided for @alwaysExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour vous prévenir si NautiLink est fermée pendant une navigation, l\'iPhone va vous demander d\'autoriser la localisation « Toujours ».'**
+  String get alwaysExplain;
+
+  /// No description provided for @resumeNotifTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'NautiLink'**
+  String get resumeNotifTitle;
+
+  /// No description provided for @resumeNotifText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation en cours : rouvrez NautiLink pour continuer à envoyer vos positions.'**
+  String get resumeNotifText;
+
+  /// No description provided for @alwaysRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation « Toujours » non autorisée : NautiLink ne pourra pas vous prévenir si elle est fermée pendant une navigation.'**
+  String get alwaysRefused;
+
+  /// No description provided for @openPhoneSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages'**
+  String get openPhoneSettings;
+
   /// No description provided for @endVoyageQuestion.
   ///
   /// In fr, this message translates to:

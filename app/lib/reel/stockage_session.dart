@@ -296,6 +296,12 @@ class StockageSession {
   bool get batterieProposee => _p.getBool(_batterie) ?? false;
   Future<void> proposerBatterie() => _p.setBool(_batterie, true);
 
+  /// iPhone : autorisation « Toujours » déjà demandée, au premier
+  /// « Démarrer navigation » réussi (RG-IOS-08, D-21dec26-12:33-725).
+  static const _toujours = 'nautilink.toujoursPropose';
+  bool get toujoursPropose => _p.getBool(_toujours) ?? false;
+  Future<void> proposerToujours() => _p.setBool(_toujours, true);
+
   /// Langue choisie dans les paramètres ; vide : langue du téléphone (RG-PRM-03).
   static const _langue = 'nautilink.langue';
   String? get langue => _p.getString(_langue);

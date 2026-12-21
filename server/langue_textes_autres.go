@@ -13,6 +13,8 @@ package main
 type traduction struct{ fr, es, it, de string }
 
 var textesAutres = []traduction{
+	// Heure réelle de la fin après la proposition de terminer (D-454)
+	{"À quelle heure la navigation s'est-elle réellement terminée ?", "¿A qué hora terminó realmente la navegación?", "A che ora è finita davvero la navigazione?", "Wann endete der Törn wirklich?"},
 	// Carte publique « Couverture réseau » (RG-NAV-64, D-21dec26-09:02-641)
 	{"Trous de réseau", "Zonas sin cobertura", "Zone senza rete", "Funklöcher"},
 	{"Afficher sur la carte", "Mostrar en el mapa", "Mostra sulla mappa", "Auf der Karte zeigen"},

@@ -254,12 +254,41 @@ func TestPositionChoisieSurCarte(t *testing.T) {
 // navigation en cours, ouverte par conduite.js (RG-NAV-24, D-414).
 func TestRenduProposerFin(t *testing.T) {
 	s := rendu(t, "navigation.html", donneesNavEssai(true, true))
-	for _, attendu := range []string{`<dialog id="proposer-fin"`, "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.", "data-terminer>Terminer la navigation</button>", "data-continuer>Continuer</button>"} {
+	for _, attendu := range []string{`<dialog id="proposer-fin"`, "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.", "data-terminer>Terminer la navigation</button>", "data-continuer>Continuer</button>",
+		// D-454 : heure réelle de la fin, cachée et non envoyée tant que la proposition n'a pas été acceptée.
+		`<p class="fin-reelle" hidden><label>À quelle heure la navigation s'est-elle réellement terminée ? <input type="time" name="finReelle" required disabled></label></p>`} {
 		if !strings.Contains(s, attendu) {
 			t.Errorf("proposition de terminer : %q absent", attendu)
 		}
 	}
 	if s := rendu(t, "navigation.html", donneesNavEssai(false, true)); strings.Contains(s, "proposer-fin") {
 		t.Error("ami : proposition de terminer")
+	}
+}
+
+// TestFinReelleWeb : heure réelle de la fin donnée après la proposition de
+// terminer (D-454) : heure du jour, veille si elle est à venir, jamais avant
+// le début ; vide ou illisible : maintenant.
+func TestFinReelleWeb(t *testing.T) {
+	paris := time.FixedZone("", 3600)
+	maintenant := time.Date(2026, 12, 21, 18, 30, 0, 0, paris)
+	debut := time.Date(2026, 12, 20, 9, 0, 0, 0, paris)
+	for _, c := range []struct {
+		texte  string
+		attend time.Time
+	}{
+		{"16:05", time.Date(2026, 12, 21, 16, 5, 0, 0, paris)},
+		{"23:10", time.Date(2026, 12, 20, 23, 10, 0, 0, paris)}, // à venir : la veille
+		{"08:00", time.Date(2026, 12, 21, 8, 0, 0, 0, paris)},
+		{"", maintenant},
+		{"midi", maintenant},
+	} {
+		if g := finReelleWeb(c.texte, maintenant, debut); !g.Equal(c.attend) {
+			t.Errorf("%q : %v, attendu %v", c.texte, g, c.attend)
+		}
+	}
+	// Jamais avant le début.
+	if g := finReelleWeb("08:00", maintenant, time.Date(2026, 12, 21, 12, 0, 0, 0, paris)); !g.Equal(time.Date(2026, 12, 21, 12, 0, 0, 0, paris)) {
+		t.Errorf("avant le début : %v", g)
 	}
 }

@@ -24,10 +24,24 @@ func TestCarteCouverturePublique(t *testing.T) {
 	}
 	fr := page("fr-FR")
 	for _, attendu := range []string{`id="carte-couverture"`, `data-base="/nautilink"`, `data-op="orange" data-couleur="#FF7900" data-texte="#0E2A47" aria-pressed="true"`,
-		`data-op="sfr" data-couleur="#E2001A" data-texte="#FFFFFF" aria-pressed="false"`, `data-op="trous" data-couleur="#D62828" data-texte="#FFFFFF" aria-pressed="true"`, `/nautilink/static/couverture.js`,
+		`data-op="sfr" data-couleur="#E2001A" data-texte="#FFFFFF" aria-pressed="false"`, `data-op="trous" data-couleur="#3C4043" data-texte="#FFFFFF" aria-pressed="true"`, `/nautilink/static/couverture.js`,
 		`href="/nautilink/couverture" aria-current="page">Couverture réseau</a>`, "Réseau souvent absent (positions des utilisateurs)"} {
 		if !strings.Contains(fr, attendu) {
 			t.Errorf("%q absent de la page", attendu)
+		}
+	}
+	// Pastilles des seuls réseaux de la zone affichée (D-21dec26-09:32-534) :
+	// cadre de chaque territoire donné au script ; Orange aussi à La Réunion
+	// et à Mayotte, Orange Caraïbe aux Antilles et en Guyane.
+	for _, attendu := range []string{`data-op="orange" data-couleur="#FF7900" data-texte="#0E2A47" aria-pressed="true" data-zone="-5.5,41.2,9.8,51.2;55.2,-21.4,55.9,-20.85;44.95,-13.05,45.35,-12.6"`,
+		`data-op="orca" data-couleur="#FF7900" data-texte="#0E2A47" aria-pressed="false" data-zone="-61.9,15.8,-60.9,16.6;`, `data-op="zeop" data-couleur="#2E7D6B" data-texte="#FFFFFF" aria-pressed="false" data-zone="55.2,-21.4,55.9,-20.85"`} {
+		if !strings.Contains(fr, attendu) {
+			t.Errorf("%q absent de la page", attendu)
+		}
+	}
+	for _, r := range reseauxCouverture {
+		if zoneReseau(r) == "" {
+			t.Errorf("réseau %s sans territoire", r)
 		}
 	}
 	if en := page("en"); !strings.Contains(en, "Mobile network coverage") || !strings.Contains(en, ">Network coverage</a>") ||

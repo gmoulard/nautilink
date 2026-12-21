@@ -329,9 +329,24 @@
   // pose la même question sur une page.
   var terminer = document.getElementById("terminer");
   var fenetre = document.getElementById("confirmer-fin");
+  // Heure réelle de la fin (D-454) : demandée seulement après la proposition
+  // de terminer, proposée au début de l'immobilité (ms), modifiable ; nulle :
+  // champ caché et non envoyé (fin à l'heure de l'envoi).
+  function finReelle(ms) {
+    var bloc = fenetre && fenetre.querySelector(".fin-reelle");
+    if (!bloc) { return; }
+    var champ = bloc.querySelector("input");
+    bloc.hidden = ms === null;
+    champ.disabled = ms === null;
+    if (ms !== null) {
+      var d = new Date(ms);
+      champ.value = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    }
+  }
   if (terminer && fenetre && typeof fenetre.showModal === "function") {
     terminer.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      finReelle(null);
       fenetre.showModal();
     });
     Array.prototype.forEach.call(fenetre.querySelectorAll("[data-fermer]"), function (a) {
@@ -1055,7 +1070,10 @@
     });
     proposer.querySelector("[data-terminer]").addEventListener("click", function () {
       proposer.close();
-      if (fenetre && typeof fenetre.showModal === "function") { fenetre.showModal(); } else if (terminer) { terminer.submit(); }
+      if (fenetre && typeof fenetre.showModal === "function") {
+        finReelle(ancre ? ancre.depuis : Date.now());
+        fenetre.showModal();
+      } else if (terminer) { terminer.submit(); }
     });
   }
 

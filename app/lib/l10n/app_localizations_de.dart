@@ -525,6 +525,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get endVoyage => 'Törn beenden';
 
   @override
+  String get realEndQuestion => 'Wann endete der Törn wirklich?';
+
+  @override
+  String get changeTime => 'Uhrzeit ändern';
+
+  @override
+  String get alwaysTitle => 'Warnen, wenn die App geschlossen wird';
+
+  @override
+  String get alwaysExplain =>
+      'Damit NautiLink Sie warnen kann, wenn die App während eines Törns geschlossen wird, fragt das iPhone nach dem Standortzugriff „Immer“.';
+
+  @override
+  String get resumeNotifTitle => 'NautiLink';
+
+  @override
+  String get resumeNotifText =>
+      'Törn läuft: Öffnen Sie NautiLink wieder, um weiter Ihre Positionen zu senden.';
+
+  @override
+  String get alwaysRefused =>
+      'Standortzugriff „Immer“ nicht erlaubt: NautiLink kann Sie nicht warnen, wenn die App während eines Törns geschlossen wird.';
+
+  @override
+  String get openPhoneSettings => 'Einstellungen öffnen';
+
+  @override
   String get endVoyageQuestion => 'Den Törn beenden?';
 
   @override

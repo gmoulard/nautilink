@@ -75,10 +75,12 @@
 	     l'utilisation » seulement (RG-IOS-08, D-54). -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>NautiLink enregistre la position du bateau pendant la navigation, même écran éteint, et l'envoie avec le SOS.</string>
-	<!-- Exigée par l'App Store (ITMS-90683, TODO-10.11) parce qu'un paquet
-	     cite l'API « Toujours » ; l'application ne la demande jamais. -->
+	<!-- « Toujours » (RG-IOS-08, D-21dec26-12:33-725) : demandée au premier
+	     « Démarrer navigation » réussi, pour qu'iOS relance l'application
+	     fermée pendant une navigation (changements de position importants)
+	     et qu'une notification invite à la rouvrir ; refusée, rien ne bloque. -->
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>NautiLink enregistre la position du bateau pendant la navigation, même écran éteint, et l'envoie avec le SOS.</string>
+	<string>NautiLink enregistre la position du bateau pendant la navigation, même écran éteint, et l'envoie avec le SOS. Avec « Toujours », NautiLink vous prévient si elle est fermée pendant une navigation.</string>
 	<!-- Photo du journal de bord (image_picker, appareil photo). -->
 	<key>NSCameraUsageDescription</key>
 	<string>NautiLink ajoute vos photos au journal de bord de la navigation.</string>

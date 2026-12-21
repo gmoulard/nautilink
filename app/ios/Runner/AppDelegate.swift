@@ -1,21 +1,26 @@
+import CoreLocation
 import Flutter
 import MessageUI
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let sms = SmsPrerempli()
+  private let reprise = RepriseNavigation()
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    reprise.auLancement(launchOptions)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     sms.brancher(engineBridge.applicationRegistrar.messenger())
+    reprise.brancher(engineBridge.applicationRegistrar.messenger())
   }
 }
 
@@ -80,4 +85,160 @@ final class SmsPrerempli: NSObject, MFMessageComposeViewControllerDelegate {
     // parti (RG-SMS-12, D-313).
     canal?.invokeMethod("fin", arguments: ["envoye": result == .sent])
   }
+}
+
+/// Reprise d'une navigation après une fermeture ou un redémarrage de l'iPhone
+/// (RG-IOS-08, RG-NAV-12, D-455, D-21dec26-12:33-725), canal
+/// `fr.nautilink/reprise` (`lib/reel/reprise_iphone.dart`). Pendant une
+/// navigation, avec l'autorisation « Toujours », l'application suit les
+/// changements de position importants (environ 500 mètres) : iOS la relance
+/// alors en arrière-plan même fermée, et une notification invite le
+/// navigateur à la rouvrir. Sans « Toujours », rien ne bloque : pas de suivi,
+/// pas de notification. La navigation en cours est celle que l'application
+/// marque dans ses préférences (`flutter.navigation_en_cours`), comme pour
+/// `RedemarrageRecepteur.kt` sur Android.
+final class RepriseNavigation: NSObject, CLLocationManagerDelegate {
+  private let gestionnaire = CLLocationManager()
+  private var enAttente: [FlutterResult] = []
+  private var retour: NSObjectProtocol?
+
+  private static let cleNavigation = "flutter.navigation_en_cours"
+  private static let cleTitre = "nautilink.reprise.titre"
+  private static let cleTexte = "nautilink.reprise.texte"
+  private static let identifiant = "nautilink.reprise"
+
+  override init() {
+    super.init()
+    gestionnaire.delegate = self
+  }
+
+  private var navigationEnCours: Bool {
+    UserDefaults.standard.bool(forKey: Self.cleNavigation)
+  }
+
+  private var statut: CLAuthorizationStatus { gestionnaire.authorizationStatus }
+
+  private var nomAutorisation: String {
+    switch statut {
+    case .authorizedAlways: return "toujours"
+    case .authorizedWhenInUse: return "utilisation"
+    case .denied, .restricted: return "refusee"
+    default: return "inconnue"
+    }
+  }
+
+  /// Au lancement : navigation en cours et « Toujours » donnée, le suivi
+  /// reprend ; lancement par iOS pour un changement de position important
+  /// (application fermée ou téléphone redémarré), la notification part.
+  func auLancement(_ options: [UIApplication.LaunchOptionsKey: Any]?) {
+    guard navigationEnCours else {
+      gestionnaire.stopMonitoringSignificantLocationChanges()
+      return
+    }
+    guard statut == .authorizedAlways else { return }
+    gestionnaire.startMonitoringSignificantLocationChanges()
+    if options?[.location] != nil {
+      notifier()
+    }
+  }
+
+  func brancher(_ messager: FlutterBinaryMessenger) {
+    let canal = FlutterMethodChannel(name: "fr.nautilink/reprise", binaryMessenger: messager)
+    canal.setMethodCallHandler { [weak self] appel, resultat in
+      guard let self = self else { return }
+      switch appel.method {
+      case "autorisation":
+        resultat(self.nomAutorisation)
+      case "demanderToujours":
+        self.demanderToujours(resultat)
+      case "suivre":
+        let a = appel.arguments as? [String: Any]
+        self.suivre(
+          a?["actif"] as? Bool ?? false,
+          titre: a?["titre"] as? String ?? "",
+          texte: a?["texte"] as? String ?? "")
+        resultat(nil)
+      case "ouvrirReglages":
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+          UIApplication.shared.open(url)
+        }
+        resultat(nil)
+      default:
+        resultat(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Notifications, puis « Toujours » : iOS ne propose « Toujours » qu'une
+  /// fois, après « Pendant l'utilisation ». La réponse arrive par le
+  /// changement d'autorisation, ou au retour dans l'application quand le
+  /// navigateur garde « Pendant l'utilisation » (pas de changement).
+  private func demanderToujours(_ resultat: @escaping FlutterResult) {
+    if statut == .authorizedAlways || statut == .denied || statut == .restricted {
+      resultat(nomAutorisation)
+      return
+    }
+    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+      DispatchQueue.main.async {
+        self.enAttente.append(resultat)
+        self.retour = NotificationCenter.default.addObserver(
+          forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+          self?.rendre()
+        }
+        self.gestionnaire.requestAlwaysAuthorization()
+      }
+    }
+  }
+
+  private func rendre() {
+    if let r = retour {
+      NotificationCenter.default.removeObserver(r)
+      retour = nil
+    }
+    let nom = nomAutorisation
+    let attente = enAttente
+    enAttente = []
+    attente.forEach { $0(nom) }
+  }
+
+  /// Début ou fin d'une navigation sur ce téléphone ; textes vides : ceux
+  /// déjà gardés.
+  private func suivre(_ actif: Bool, titre: String, texte: String) {
+    let d = UserDefaults.standard
+    if !titre.isEmpty { d.set(titre, forKey: Self.cleTitre) }
+    if !texte.isEmpty { d.set(texte, forKey: Self.cleTexte) }
+    if actif && statut == .authorizedAlways {
+      gestionnaire.startMonitoringSignificantLocationChanges()
+    } else if !actif {
+      gestionnaire.stopMonitoringSignificantLocationChanges()
+      UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.identifiant])
+    }
+  }
+
+  /// « Navigation en cours : rouvrez NautiLink pour continuer à envoyer vos
+  /// positions. » dans la langue de l'application ; une seule à la fois.
+  private func notifier() {
+    let d = UserDefaults.standard
+    let contenu = UNMutableNotificationContent()
+    contenu.title = d.string(forKey: Self.cleTitre) ?? "NautiLink"
+    contenu.body = d.string(forKey: Self.cleTexte)
+      ?? "Navigation en cours : rouvrez NautiLink pour continuer à envoyer vos positions."
+    contenu.sound = .default
+    UNUserNotificationCenter.current().add(
+      UNNotificationRequest(identifier: Self.identifiant, content: contenu, trigger: nil))
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    if navigationEnCours && statut == .authorizedAlways {
+      gestionnaire.startMonitoringSignificantLocationChanges()
+    }
+    if !enAttente.isEmpty && statut != .notDetermined {
+      rendre()
+    }
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {}
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/exports.dart';
@@ -185,6 +187,53 @@ void main() {
       await tapText(tester, 'Alizé — Houat');
       expect(find.byKey(const Key('detail')), findsOneWidget);
       expect(find.byKey(const Key('detail-exports')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'boutons d\'export sur une ligne, même étroits et en grands caractères '
+    '(TODO-20dec26-15:55-529)',
+    (tester) async {
+      for (final langue in ['fr', 'de', 'es', 'it', 'en']) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: Locale(langue),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(280, 600),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: Scaffold(
+                body: SizedBox(
+                  width: 280,
+                  child: BarreExports(prefixe: 'essai', exporterAu: (_, _) {}),
+                ),
+              ),
+            ),
+          ),
+        );
+        for (final f in formatsExport) {
+          final texte = find.descendant(
+            of: find.byKey(Key('essai-$f')),
+            matching: find.byType(RichText),
+          );
+          final p = tester.renderObject<RenderParagraph>(texte);
+          final ligne = p.getFullHeightForCaret(const TextPosition(offset: 0));
+          expect(
+            p.text.toPlainText().contains('\n'),
+            isFalse,
+            reason: '$langue $f',
+          );
+          expect(
+            p.size.height,
+            lessThanOrEqualTo(ligne + 0.5),
+            reason: '$langue $f : libellé sur plusieurs lignes',
+          );
+        }
+        expect(tester.takeException(), isNull);
+      }
     },
   );
 }
