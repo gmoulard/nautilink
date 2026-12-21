@@ -62,7 +62,7 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
 <body>
 <header class="band"><div class="in">
 <h1>Choisir les mignons de NautiLink et de Roadlink</h1>
-<p>Un mignon de 2 × 3 mm se balade au hasard sur l'écran pendant la sortie. Chaque application en a 10 ; pendant une sortie, le mignon change chaque minute. Voici 20 propositions par application (21 pour NautiLink) : cochez-en 10 de chaque côté, regardez-les marcher sur le téléphone, puis copiez votre choix en bas de page.</p>
+<p>Un mignon de 2 × 3 mm se balade au hasard sur l'écran pendant la sortie. NautiLink en a 14, Roadlink 10 ; pendant une sortie, le mignon change chaque minute. Voici 20 propositions par application (25 pour NautiLink) : cochez-en 14 pour NautiLink et 10 pour Roadlink, regardez-les marcher sur le téléphone, puis copiez votre choix en bas de page.</p>
 </div></header>
 
 <section class="band nl" id="nautilink"><div class="in">
@@ -70,9 +70,9 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
  <div class="phone"><div class="scr" id="scr-nl"><div class="ui"><small>Navigation en cours</small><b>1:23:45</b><small>4,2 milles · 5,1 nœuds</small><i>Envoyer position</i><i>NOTE</i><i class="sos">SOS - Mayday</i></div></div></div>
  <div>
   <h2>NautiLink : la mer</h2>
-  <p>Vingt et une propositions de bord de mer (le sous-marin jaune ajouté à la demande), dessinées pour rester lisibles à 2 × 3 mm sur le fond bleu nuit de l'application.</p>
+  <p>Vingt-cinq propositions de bord de mer (sous-marin jaune, kitesurfeur, véliplanchiste, voilier et plongeur ajoutés à la demande), dessinées pour rester lisibles à 2 × 3 mm sur le fond bleu nuit de l'application.</p>
   <p class="now" id="now-nl"></p>
-  <p><span class="count" id="count-nl"></span> choisis sur 10</p>
+  <p><span class="count" id="count-nl"></span> choisis sur 14</p>
   <div class="ctl"><button class="main" id="next-nl">Mignon suivant</button><button id="zoom-nl">Agrandir × 3</button></div>
  </div>
 </div>
@@ -98,7 +98,7 @@ footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height
 <h2>Ma sélection</h2>
 <textarea id="sel" readonly aria-label="Sélection à copier"></textarea>
 <div class="ctl"><button class="main" id="copy">Copier ma sélection</button><button id="reset">Tout décocher</button></div>
-<p class="note" id="msg">Collez ce texte dans la conversation pour que les 10 mignons choisis soient ajoutés aux deux applications.</p>
+<p class="note" id="msg">Collez ce texte dans la conversation pour que les mignons choisis soient ajoutés aux deux applications.</p>
 </div></footer>
 
 <script>
@@ -120,6 +120,10 @@ const SEA=[
 ['tortue','Tortue de mer','Lente mais sûre',`<ellipse cx="3" cy="11" rx="2.5" ry="1.5" fill="#94d82d" ${K}/><ellipse cx="17" cy="11" rx="2.5" ry="1.5" fill="#94d82d" ${K}/><ellipse cx="4" cy="25" rx="2" ry="1.4" fill="#94d82d" ${K}/><ellipse cx="16" cy="25" rx="2" ry="1.4" fill="#94d82d" ${K}/><circle cx="10" cy="5.5" r="4" fill="#94d82d" ${K}/><ellipse cx="10" cy="18" rx="7" ry="8.5" fill="#2f9e44" ${K}/><path d="M10 11v14M5 15l5 3 5-3M5 21l5-3 5 3" stroke="#69db7c" stroke-width=".8" fill="none"/>${EY(8.3,11.7,5,1.1)}`],
 ['etoile','Étoile de mer','Fait la roue sur le sable',`<path d="M10 2l2.6 8.5 7.4-.3-6 5.2 2.8 8.6-6.8-5-6.8 5 2.8-8.6-6-5.2 7.4.3z" fill="#ff8787" ${K} transform="translate(0 3)"/><circle cx="6" cy="14" r=".5" fill="#fff"/><circle cx="14" cy="15" r=".5" fill="#fff"/>${EY(8.2,11.8,13,1.2)}${SM(10,16,1)}`],
 ['sousmarin','Sous-marin jaune','Petit submersible à hublots',`<path d="M12 9V3h4" stroke="#495057" stroke-width="1.2" fill="none"/><rect x="7" y="9" width="7" height="6" rx="2" fill="#fcc419" ${K}/><ellipse cx="10" cy="20" rx="9.5" ry="6.5" fill="#ffd43b" ${K}/><path d="M0 20l-1-3v6z" fill="#f59f00"/><circle cx="5" cy="20" r="2" fill="#a5d8ff" ${K}/><circle cx="15" cy="20" r="2" fill="#a5d8ff" ${K}/>${EY(8.6,11.4,19.6,1.2)}${SM(10,22.6,1)}`],
+['kitesurf','Kitesurfeur','Tiré par son aile dans le vent',`<path d="M1 6Q10-2 19 6l-3 2Q10 3 4 8z" fill="#f03e3e" ${K}/><path d="M4 8L9 18M16 8l-5 10" stroke="#495057" stroke-width=".5"/><rect x="2" y="27" width="16" height="2.2" rx="1.1" fill="#13A6AD" ${K}/><path d="M8 27l1-5M12 27l-1-5" stroke="#1c3d5a" stroke-width="1.8"/><rect x="7" y="17" width="6" height="6" rx="2" fill="#212529" ${K}/><circle cx="10" cy="14" r="3.2" fill="#ffd8a8" ${K}/><path d="M7 18l2 0M13 18h-2" stroke="#ffd8a8" stroke-width="1.2"/>${EY(9,11,14,.8)}`],
+['planche','Véliplanchiste','Voile colorée sur sa planche',`<rect x="1" y="27" width="18" height="2.2" rx="1.1" fill="#fff" ${K}/><path d="M12 27V2" stroke="#495057" stroke-width=".8"/><path d="M12 2q8 10 1 22z" fill="#fab005" ${K}/><path d="M12 9q5 4 2 9" stroke="#f03e3e" stroke-width="1.6" fill="none"/><path d="M5 27l1-5M8 27l-.5-5" stroke="#1c3d5a" stroke-width="1.6"/><rect x="4" y="16" width="5" height="6" rx="2" fill="#339af0" ${K}/><path d="M9 18h3" stroke="#ffd8a8" stroke-width="1.1"/><circle cx="6.5" cy="13" r="3" fill="#ffd8a8" ${K}/>${EY(5.6,7.6,13,.8)}`],
+['voilier','Voilier','Petit bateau à grand-voile et foc',`<path d="M10 2v20" stroke="#495057" stroke-width=".9"/><path d="M10 3q9 9 7 18h-7z" fill="#fff" ${K}/><path d="M9 5q-7 8-6 16h6z" fill="#7EDDE4" ${K}/><path d="M10 2l4 1.4-4 1.4z" fill="#e03131"/><path d="M1 23h18l-3 5H4z" fill="#082B46" ${K}/><path d="M0 29q2.5-1.5 5 0t5 0 5 0 5 0" stroke="#13A6AD" stroke-width="1" fill="none"/>${E(7,25.5,1.1)}${E(11,25.5,1.1)}`],
+['plongeur','Plongeur','Masque, bouteille et palmes',`<circle cx="15" cy="3" r="1.2" fill="none" stroke="#a5d8ff" stroke-width=".6"/><circle cx="17" cy="6.5" r=".8" fill="none" stroke="#a5d8ff" stroke-width=".6"/><rect x="13.5" y="12" width="4" height="10" rx="2" fill="#fab005" ${K}/><path d="M7 25l-3 4h5zM12 25l1 4h4z" fill="#fcc419" ${K}/><rect x="5" y="13" width="9" height="13" rx="3.5" fill="#212529" ${K}/><path d="M6 17h7" stroke="#13A6AD" stroke-width="1"/><circle cx="9.5" cy="9" r="5" fill="#212529" ${K}/><rect x="5.5" y="6.5" width="8" height="5" rx="2" fill="#a5d8ff" ${K}/>${EY(8,11,9,1.1)}<path d="M14 10q3 0 3-4" stroke="#495057" stroke-width=".8" fill="none"/>`],
 ['phoque','Phoque','Fait le beau sur le ponton',`<path d="M10 24q-6 2-6 5h12q0-3-6-5" fill="#868e96" ${K}/><path d="M3 22q-2-12 7-13 9 1 7 13-7 4-14 0" fill="#adb5bd" ${K}/><circle cx="10" cy="8" r="5.5" fill="#adb5bd" ${K}/><ellipse cx="10" cy="10.5" rx="2.4" ry="1.6" fill="#dee2e6"/><circle cx="10" cy="9.6" r=".8" fill="#10202a"/>${EY(7.6,12.4,7,1.3)}`],
 ['macareux','Macareux','Bec orange, air sérieux',`<path d="M7.5 27l-1 2.5M12.5 27l1 2.5" stroke="#fd7e14" stroke-width="1.4"/><ellipse cx="10" cy="19" rx="7" ry="8.5" fill="#212529" ${K}/><ellipse cx="10" cy="21" rx="4.5" ry="6" fill="#fff"/><circle cx="10" cy="8" r="5.5" fill="#212529" ${K}/><path d="M5.5 7q4.5-3 9 0v3h-9z" fill="#f1f3f5"/><path d="M8.5 10l4.5 1-4.5 3z" fill="#fd7e14" ${K}/>${EY(8,12,8,1.1)}`],
 ['bernard','Bernard-l\'ermite','Habite un coquillage',`<path d="M2 28q-2-12 8-18 10 4 8 18z" fill="#ffd8a8" ${K}/><path d="M5 26q2-9 8-12M9 27q1-6 5-9" stroke="#e8590c" stroke-width=".8" fill="none"/><circle cx="4" cy="14" r="2.2" fill="#ff6b6b" ${K}/><circle cx="9" cy="7" r="3.2" fill="#ff6b6b" ${K}/><path d="M8 4V1M10.5 4V1" stroke="#c92a2a" stroke-width=".9"/>${E(8,1.6,1.1)}${E(10.6,1.6,1.1)}`],
@@ -153,7 +157,7 @@ const LAND=[
 ['cycliste','Petit cycliste','Casque et grandes roues',`<circle cx="4.5" cy="25" r="4" fill="none" stroke="#343a40" stroke-width="1.3"/><circle cx="15.5" cy="25" r="4" fill="none" stroke="#343a40" stroke-width="1.3"/><path d="M4.5 25l5-6 6 6M9.5 19h5" stroke="#e03131" stroke-width="1.2" fill="none"/><rect x="6.5" y="12" width="7" height="8" rx="2.5" fill="#339af0" ${K}/><circle cx="10" cy="7.5" r="4.5" fill="#ffd8a8" ${K}/><path d="M5 7q5-7 10 0z" fill="#e03131" ${K}/>${EY(8.3,11.7,8,1)}`]];
 const SV=(c,cls='')=>`<svg viewBox="-1 -1 22 32" class="${cls}" aria-hidden="true">${c}</svg>`;
 const ESC=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const APPS={nl:{list:SEA,name:'NautiLink'},rl:{list:LAND,name:'Roadlink'}};
+const APPS={nl:{list:SEA,name:'NautiLink',max:14},rl:{list:LAND,name:'Roadlink',max:10}};
 let st={nl:[],rl:[],zoom:{nl:false,rl:false},turn:{nl:0,rl:0}};
 try{const s=JSON.parse(localStorage.getItem('mignons-choix')||'null');if(s&&Array.isArray(s.nl))st={...st,nl:s.nl,rl:s.rl}}catch(e){}
 const save=()=>{try{localStorage.setItem('mignons-choix',JSON.stringify({nl:st.nl,rl:st.rl}))}catch(e){}};
@@ -161,7 +165,7 @@ const MM=96/25.4;
 const walkers={};
 function pool(k){const L=APPS[k].list;return st[k].length?L.filter(a=>st[k].includes(a[0])):L.slice(0,10)}
 function draw(k){
- const L=APPS[k].list,g=document.getElementById('grid-'+k),full=st[k].length>=10;
+ const L=APPS[k].list,g=document.getElementById('grid-'+k),full=st[k].length>=APPS[k].max;
  g.innerHTML=L.map(a=>{const on=st[k].includes(a[0]);return `<div><input type="checkbox" id="${k}-${a[0]}" data-k="${k}" data-id="${a[0]}" ${on?'checked':''} ${!on&&full?'disabled':''}><label for="${k}-${a[0]}">${SV(a[3])}<div><strong>${ESC(a[1])}</strong><span>${ESC(a[2])}</span></div></label></div>`}).join('');
  document.getElementById('count-'+k).textContent=st[k].length;
  place(k);out();
@@ -176,7 +180,7 @@ function place(k){
  document.getElementById('zoom-'+k).textContent=st.zoom[k]?'Taille réelle':'Agrandir × 3';
 }
 function out(){
- const t=k=>{const n=st[k].map(id=>APPS[k].list.find(a=>a[0]===id)[1]);return `${APPS[k].name} (${n.length}/10) : ${n.join(', ')||'aucun choisi'}`};
+ const t=k=>{const n=st[k].map(id=>APPS[k].list.find(a=>a[0]===id)[1]);return `${APPS[k].name} (${n.length}/${APPS[k].max}) : ${n.join(', ')||'aucun choisi'}`};
  document.getElementById('sel').value=t('nl')+'\n'+t('rl');
 }
 document.addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;const k=i.dataset.k,id=i.dataset.id;

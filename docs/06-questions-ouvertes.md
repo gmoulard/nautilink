@@ -42,9 +42,9 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 ### <a id="q-21dec26-09:24-922"></a>Q-21dec26-09:24-922 — Mignons : écrans, réglage, toucher, ordre
 
 - Priorité : avant de développer [TODO-21dec26-09:24-959](todo/TODO.md#todo-21dec26-09:24-959) (et l'action correspondante de Roadlink).
-- Décidé ([D-21dec26-09:24-38](07-decisions.md#d-21dec26-09:24-38)) : un mignon de 2 × 3 mm se balade au hasard sur l'écran de la navigation en cours ; 10 mignons, un autre chaque minute ([D-21dec26-09:29-901](07-decisions.md#d-21dec26-09:29-901)) ; il contourne les boutons ([D-21dec26-09:28-240](07-decisions.md#d-21dec26-09:28-240)).
+- Décidé ([D-21dec26-09:24-38](07-decisions.md#d-21dec26-09:24-38)) : un mignon de 2 × 3 mm se balade au hasard sur l'écran de la navigation en cours ; 10 mignons (14 pour NautiLink, [D-21dec26-09:40-312](07-decisions.md#d-21dec26-09:40-312)), un autre chaque minute ([D-21dec26-09:29-901](07-decisions.md#d-21dec26-09:29-901)) ; il contourne les boutons ([D-21dec26-09:28-240](07-decisions.md#d-21dec26-09:28-240)).
 - À trancher : sur quels écrans il apparaît (navigation en cours seulement, ou aussi accueil, « Instruments », carte ; Application web aussi ou non) ; s'il se désactive dans « Paramètres » ; ce que fait un toucher sur lui ; ordre des mignons d'une minute à l'autre (tour à tour ou au hasard) ; même mignon au même moment sur le téléphone et le Web.
-- Proposition (non validée) : sur l'écran de la navigation en cours de l'application mobile et de l'Application web ; case « Mignon » dans « Paramètres », cochée par défaut ; un toucher le fait sauter, sans autre effet ; les 10 à tour de rôle, un par minute, d'après l'heure (le même au même moment sur le téléphone et le Web) ; immobile quand le téléphone demande moins d'animations.
+- Proposition (non validée) : sur l'écran de la navigation en cours de l'application mobile et de l'Application web ; case « Mignon » dans « Paramètres », cochée par défaut ; un toucher le fait sauter, sans autre effet ; les mignons à tour de rôle, un par minute, d'après l'heure (le même au même moment sur le téléphone et le Web) ; immobile quand le téléphone demande moins d'animations.
 
 ## 2. Études techniques
 
