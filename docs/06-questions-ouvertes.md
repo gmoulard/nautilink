@@ -23,6 +23,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - À trancher : quel est cet écran (nouveau, ou l'un des deux existants), s'il existe aussi sur l'Application web, et si l'alarme revient à chaque seuil ou une seule fois par navigation.
 - Proposition (non validée) : l'alarme vaut pour tout écran dont le GPS est lu plus souvent que la navigation, une fois par seuil franchi en descendant.
 
+### <a id="q-21dec26-08:47-370"></a>Q-21dec26-08:47-370 — Vidéos et médias existants dans le journal de bord
+
+- Priorité : avant de développer [TODO-21dec26-08:47-47](todo/TODO.md#todo-21dec26-08:47-47) (et l'action correspondante de Roadlink).
+- Demande du 2026-12-21 : « Photo » doit aussi permettre de mettre une vidéo ou un média déjà sur le téléphone, avec un outil qui garde les fonctions de la photo. Aujourd'hui le journal ne connaît que la photo JPEG d'environ 1 Mo, 20 au plus par navigation ([RG-JRN-08](02-regles-metier.md#rg-jrn-08)), et « Photo » ouvre l'appareil photo sans autorisation ([RG-AND-06](02-regles-metier.md#rg-and-06), [D-89](07-decisions.md#d-89)).
+- À trancher : durée, taille et format d'une vidéo ; limite propre ou comptée avec les 20 photos ; conservation et abonnement ([RG-ECO-14](02-regles-metier.md#rg-eco-14)) ; ce qui part en SMS, e-mail et push pour une vidéo ; heure et position d'un média choisi dans la galerie (heure de prise ou heure de l'envoi) ; lecture sur l'Application web et la page publique.
+- Proposition (non validée) : vidéo MP4 (H.264, AAC) de 30 secondes au plus, compressée à 10 Mo environ, comptée avec les photos (20 médias par navigation) ; un média existant se choisit par le sélecteur du système, sans autorisation d'accès aux photos, et prend l'heure et la position de l'envoi ; SMS et e-mail donnent un lien vers la vidéo, lue dans le journal (Web, page publique, applications).
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
