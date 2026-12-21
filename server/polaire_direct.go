@@ -79,10 +79,13 @@ func svgPolaireDirecte(pts []pointPolaire, a time.Time, o optionsPolaire, t text
 	p := calculerPolaire(vus, o)
 	svg := svgPolaire(p, o, t)
 	// Échelle du dessin pour les points gardés par le navigateur Internet
-	// (static/polaire-direct.js, TODO-6.94) ; 0 : cercle vide.
+	// (static/polaire-direct.js, TODO-6.94) ; 0 : cercle vide, la page
+	// prend alors l'échelle de ses propres points.
 	if m := math.Max(p.maximum(), o.Echelle); m > 0 {
 		svg = strings.Replace(svg, `<svg class="polaire"`, fmt.Sprintf(`<svg class="polaire" data-echelle="%g" data-cx="%g" data-cy="%g" data-rayon="%g"`, echelleDessin(m, o.Pourcentage), cxPolaire, cyPolaire, rayonPolaire), 1)
 		svg = strings.Replace(svg, "</svg>", svgAllures(al, echelleDessin(m, o.Pourcentage), o.Pourcentage)+"</svg>", 1)
+	} else {
+		svg = strings.Replace(svg, `<svg class="polaire"`, fmt.Sprintf(`<svg class="polaire" data-echelle="0" data-cx="%g" data-cy="%g" data-rayon="%g"`, cxPolaire, cyPolaire, rayonPolaire), 1)
 	}
 	if len(trainee) == 0 {
 		return strings.Replace(svg, "</svg>", horlogePolaire(a, zone)+"</svg>", 1)

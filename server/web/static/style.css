@@ -738,3 +738,8 @@ html.nuit .instruments .courbes .barre-gps { fill: #000; stroke: #E00000; }
 /* « Polaire en direct » dans « Instruments » : sans haut ni pied ni titre. */
 body.instrument > header, body.instrument > footer, body.instrument main > h1 { display: none; }
 body.instrument main { margin: 0; padding: 8px; max-width: none; }
+
+/* « Polaire en direct » en mode nuit (TODO-6.94) : rouge sur noir, comme
+   les autres instruments ; mode passé par static/instruments.js. */
+html.nuit .polaire-direct, html.nuit .polaire-direct .aide { background: #000; color: #E00000; }
+html.nuit .polaire-direct svg.polaire { filter: grayscale(1) invert(1) sepia(1) saturate(12) hue-rotate(-50deg) brightness(.85); }

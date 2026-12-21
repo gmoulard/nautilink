@@ -39,9 +39,10 @@
     }).catch(function () { return null; });
   }
 
-  function montrer(svg) {
+  // [moment] : image du rejeu, avec les points locaux jusqu'à ce moment.
+  function montrer(svg, moment) {
     if (svg) { cadre.innerHTML = svg; }
-    if (!rejeu) { dessinerLocaux(); }
+    if (!rejeu) { dessinerLocaux(); } else if (moment) { dessinerLocaux(moment.getTime()); }
   }
 
   // Points de la géolocalisation du navigateur Internet (RG-NAV-63,
@@ -57,22 +58,40 @@
   var avecLocaux = enCours && zone.getAttribute("data-locaux") === "true" && zone.getAttribute("data-moteur") !== "true" &&
     vent > 0 && navigator.geolocation && window.isSecureContext !== false;
   var NS = "http://www.w3.org/2000/svg";
+  // Navigation terminée : les points gardés par le navigateur Internet
+  // sont effacés (jamais envoyés, RG-NAV-63).
+  if (!enCours) {
+    try { window.localStorage.removeItem(cle); } catch (e) { /* rien à effacer */ }
+  }
 
-  function dessinerLocaux() {
+  function valeur(q) { return unite === "pourcentage" ? q.v / q.w * 100 : q.v; }
+
+  // Échelle ronde au-dessus de la plus grande valeur, quand l'image du
+  // serveur n'en a pas encore (cercle vide, aucun point reçu).
+  function echelleLocale(vus) {
+    var max = Math.max.apply(null, vus.map(valeur));
+    var pas = unite === "pourcentage" ? 20 : max <= 4 ? 1 : max <= 10 ? 2 : 5;
+    return Math.max(pas, Math.ceil(max * 1.1 / pas) * pas);
+  }
+
+  // [jusqua] : rejeu, points locaux jusqu'à ce moment seulement.
+  function dessinerLocaux(jusqua) {
     var svg = cadre.querySelector("svg");
-    var echelle = svg && parseFloat(svg.getAttribute("data-echelle"));
-    if (!svg || !(echelle > 0) || !locaux.length) { return; }
+    var vus = jusqua ? locaux.filter(function (q) { return q.h <= jusqua; }) : locaux;
+    if (!svg || !vus.length || !svg.hasAttribute("data-rayon")) { return; }
+    var echelle = parseFloat(svg.getAttribute("data-echelle"));
+    if (!(echelle > 0)) { echelle = echelleLocale(vus); }
     var cx = parseFloat(svg.getAttribute("data-cx")), cy = parseFloat(svg.getAttribute("data-cy")), rayon = parseFloat(svg.getAttribute("data-rayon"));
     var g = document.createElementNS(NS, "g");
     g.setAttribute("class", "locaux");
-    var maintenant = Date.now();
-    locaux.forEach(function (q, i) {
-      var v = unite === "pourcentage" ? q.v / q.w * 100 : q.v;
+    var maintenant = jusqua || Date.now();
+    vus.forEach(function (q, i) {
+      var v = valeur(q);
       var r = Math.min(v, echelle) / echelle * rayon, a = q.a * Math.PI / 180;
       var c = document.createElementNS(NS, "circle");
       c.setAttribute("cx", (cx + (q.t ? 1 : -1) * r * Math.sin(a)).toFixed(1));
       c.setAttribute("cy", (cy - r * Math.cos(a)).toFixed(1));
-      var dernier = i === locaux.length - 1;
+      var dernier = i === vus.length - 1;
       c.setAttribute("r", dernier ? "7" : "4");
       c.setAttribute("fill", dernier ? "#ec4647" : "#0E2A47");
       c.setAttribute("fill-opacity", dernier ? "1" : Math.max(0.1, 0.85 - (maintenant - q.h) / 600000 * 0.75).toFixed(2));
@@ -162,7 +181,7 @@
       Promise.all(moments.map(image)).then(function (images) {
         var k = 0;
         var pas = window.setInterval(function () {
-          montrer(images[k]);
+          montrer(images[k], moments[k]);
           k++;
           if (k >= images.length) {
             window.clearInterval(pas);

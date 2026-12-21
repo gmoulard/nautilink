@@ -34,6 +34,11 @@ func TestSvgPolaireDirecte(t *testing.T) {
 	if !regexp.MustCompile(`<svg class="polaire" data-echelle="[0-9.]+" data-cx="380" data-cy="300" data-rayon="230"`).MatchString(svg) {
 		t.Error("échelle du dessin absente")
 	}
+	// Sans point : cercle vide, centre et rayon quand même, échelle 0 (la
+	// page prend celle de ses propres points).
+	if vide := svgPolaireDirecte(nil, a, o, tx, time.UTC, nil); !strings.Contains(vide, `<svg class="polaire" data-echelle="0" data-cx="380" data-cy="300" data-rayon="230"`) {
+		t.Errorf("cercle vide sans centre ni rayon : %.300s", vide)
+	}
 	trainee := regexp.MustCompile(`<g class="trainee">(.*?)</g>`).FindStringSubmatch(svg)
 	if trainee == nil {
 		t.Fatal("pas de traînée")
