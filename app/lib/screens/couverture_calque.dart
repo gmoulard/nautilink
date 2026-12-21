@@ -34,27 +34,60 @@ class CouvertureCarte {
   final Color couleur;
 }
 
+/// Opacité du voile de la couverture, la même que sur le Web (RG-NAV-64).
+const double opaciteVoile = 0.065;
+
 /// Calques de la couverture, dessinés comme sur la carte publique
-/// (RG-NAV-64) : les dalles de l'Arcep servent de masque ; un voile de la
-/// couleur de l'opérateur (≈ 6,5 % où il y a du réseau, la moitié par usage)
-/// et des hachures fines (trait de 1,3 px environ tous les 16 px, opacité
-/// 0,33) : `\` pour Internet, `/` pour appels et SMS, croisées pour les deux.
-List<Widget> calquesCouverture(CouvertureCarte c) => [
-  for (final (usage, fournisseur) in [
-    (usageInternet, c.internet),
-    (usageSms, c.sms),
-  ])
-    TileLayer(
-      key: Key('carte-couverture-$usage'),
-      urlTemplate: '{z}/{x}/{y}',
-      tileProvider: fournisseur,
-      minNativeZoom: zoomMin,
-      maxNativeZoom: zoomMax,
-      minZoom: zoomMin.toDouble(),
-      tileBuilder: (context, tuile, _) =>
-          _hachurer(tuile, c.couleur, usage == usageInternet),
+/// (RG-NAV-64) : les dalles de l'Arcep servent de masque. Un voile de la
+/// couleur de l'opérateur (6,5 %) couvre l'union des zones Internet et
+/// appels et SMS, sans être plus foncé là où elles se recouvrent
+/// (D-21dec26-09:32-534) : les deux usages y sont peints en couleur pleine
+/// puis l'ensemble est rendu à 6,5 % d'un seul tenant. Par-dessus, des
+/// hachures fines (trait de 1,3 px environ tous les 16 px, opacité 0,33) :
+/// `\` pour Internet, `/` pour appels et SMS, croisées pour les deux.
+List<Widget> calquesCouverture(CouvertureCarte c) {
+  final usages = [(usageInternet, c.internet), (usageSms, c.sms)];
+  TileLayer couche(TileProvider fournisseur, Key cle, TileBuilder dessin) =>
+      TileLayer(
+        key: cle,
+        urlTemplate: '{z}/{x}/{y}',
+        tileProvider: fournisseur,
+        minNativeZoom: zoomMin,
+        maxNativeZoom: zoomMax,
+        minZoom: zoomMin.toDouble(),
+        tileBuilder: dessin,
+      );
+  return [
+    Opacity(
+      key: const Key('carte-couverture-voile'),
+      opacity: opaciteVoile,
+      child: Stack(
+        children: [
+          for (final (usage, fournisseur) in usages)
+            couche(
+              fournisseur,
+              Key('carte-couverture-voile-$usage'),
+              (context, tuile, _) => _remplir(tuile, c.couleur),
+            ),
+        ],
+      ),
     ),
-];
+    for (final (usage, fournisseur) in usages)
+      couche(
+        fournisseur,
+        Key('carte-couverture-$usage'),
+        (context, tuile, _) =>
+            _hachurer(tuile, c.couleur, usage == usageInternet),
+      ),
+  ];
+}
+
+/// Zone couverte de la dalle peinte en couleur pleine : le voile est
+/// appliqué une seule fois à l'union des deux usages.
+Widget _remplir(Widget tuile, Color couleur) => ColorFiltered(
+  colorFilter: ColorFilter.mode(couleur, BlendMode.srcIn),
+  child: tuile,
+);
 
 /// Écart horizontal entre deux traits : 256 / 11 px, pour un motif continu
 /// d'une dalle à l'autre (≈ 16,5 px entre deux traits).
@@ -62,7 +95,8 @@ const double _pas = 256 / 11;
 
 Widget _hachurer(Widget tuile, Color couleur, bool internet) {
   final trait = couleur.withValues(alpha: 0.33);
-  final voile = couleur.withValues(alpha: 0.0325);
+  // Entre les traits, rien : le voile est un calque à part (union).
+  final vide = couleur.withValues(alpha: 0);
   // Fraction de la période occupée par le trait (1,3 px sur ≈ 16,5 px).
   final f = 1.3 / (_pas / math.sqrt2);
   return ShaderMask(
@@ -73,7 +107,7 @@ Widget _hachurer(Widget tuile, Color couleur, bool internet) {
       internet
           ? const Offset(_pas / 2, -_pas / 2)
           : const Offset(_pas / 2, _pas / 2),
-      [trait, trait, voile, voile],
+      [trait, trait, vide, vide],
       [0, f, f, 1],
       TileMode.repeated,
     ),
