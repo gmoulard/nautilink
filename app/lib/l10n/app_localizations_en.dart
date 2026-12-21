@@ -524,6 +524,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endVoyage => 'End voyage';
 
   @override
+  String get realEndQuestion => 'When did the voyage really end?';
+
+  @override
+  String get changeTime => 'Change the time';
+
+  @override
   String get endVoyageQuestion => 'End the voyage?';
 
   @override

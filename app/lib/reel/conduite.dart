@@ -836,6 +836,29 @@ class ConduiteNavigation extends ChangeNotifier {
         );
   }
 
+  /// Début de l'immobilité du bateau (D-454) : heure de la plus ancienne des
+  /// dernières positions restées à 10 mètres au plus de la dernière, sans
+  /// interruption. Heure proposée comme fin réelle après la proposition de
+  /// terminer. Nulle sans position.
+  DateTime? get debutImmobilite {
+    final n = _nav;
+    if (n == null) return null;
+    final pts = [
+      for (final e in n.journal)
+        if (e.position != null && !e.heure.isBefore(n.debut)) e,
+    ];
+    if (pts.isEmpty) return null;
+    final derniere = pts.last;
+    var debut = derniere.heure;
+    for (final e in pts.reversed) {
+      if (distanceMetres(e.position!, derniere.position!) > rayonImmobile) {
+        break;
+      }
+      debut = e.heure;
+    }
+    return debut;
+  }
+
   /// « Continuer » : la proposition revient après 2 nouvelles heures (RG-NAV-24).
   Future<void> continuer() async {
     final n = _nav;
@@ -1179,11 +1202,15 @@ class ConduiteNavigation extends ChangeNotifier {
   /// automatiques arrêtées, fin envoyée par la file d'attente (transmise plus
   /// tard sans Internet). Rend l'identifiant de la navigation et l'état de
   /// l'envoi de la fin.
-  Future<(String, EtatEnvoi)?> terminer() async {
+  ///
+  /// [finReelle] : heure réelle de la fin donnée par le navigateur après la
+  /// proposition de terminer (D-454), ramenée entre le début et maintenant ;
+  /// les positions d'après sont gardées mais masquées du tracé (RG-NAV-22).
+  Future<(String, EtatEnvoi)?> terminer({DateTime? finReelle}) async {
     final n = _nav;
     // La fin reste au téléphone qui a démarré la navigation (RG-NAV-39).
     if (n == null || n.rejointe) return null;
-    final heure = maintenant;
+    final heure = finReelle == null ? maintenant : bornerFin(finReelle);
     _arreterAutomatiques();
     final p = await positions.positionActuelle(demander: true);
     derniereFin = p;
@@ -1197,6 +1224,16 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
     _notifier();
     return (n.id, await file.etatApresPasse('fin:${n.id}', attenteEnvoi));
+  }
+
+  /// Heure de fin réelle ramenée entre le début de la navigation en cours et
+  /// maintenant (D-454).
+  DateTime bornerFin(DateTime heure) {
+    final n = _nav;
+    final m = maintenant;
+    if (heure.isAfter(m)) return m;
+    if (n != null && heure.isBefore(n.debut)) return n.debut;
+    return heure;
   }
 
   /// Reprend sur ce téléphone une navigation en cours qu'il ne connaît pas

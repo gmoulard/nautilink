@@ -526,6 +526,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get endVoyage => 'Terminer la navigation';
 
   @override
+  String get realEndQuestion =>
+      'À quelle heure la navigation s\'est-elle réellement terminée ?';
+
+  @override
+  String get changeTime => 'Modifier l\'heure';
+
+  @override
   String get endVoyageQuestion => 'Terminer la navigation ?';
 
   @override

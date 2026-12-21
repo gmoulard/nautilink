@@ -525,6 +525,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get endVoyage => 'Törn beenden';
 
   @override
+  String get realEndQuestion => 'Wann endete der Törn wirklich?';
+
+  @override
+  String get changeTime => 'Uhrzeit ändern';
+
+  @override
   String get endVoyageQuestion => 'Den Törn beenden?';
 
   @override

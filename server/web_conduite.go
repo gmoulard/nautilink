@@ -51,6 +51,25 @@ func fuseauWeb(r *http.Request, n navLigne) *int {
 	return n.decalage
 }
 
+// finReelleWeb : heure réelle de la fin donnée après la proposition de
+// terminer (D-454), « hh:mm » dans le fuseau de maintenant ; une heure à
+// venir désigne la veille ; ramenée entre le début et maintenant. Vide ou
+// illisible : maintenant.
+func finReelleWeb(texte string, maintenant, debut time.Time) time.Time {
+	hm, err := time.Parse("15:04", texte)
+	if err != nil {
+		return maintenant
+	}
+	f := time.Date(maintenant.Year(), maintenant.Month(), maintenant.Day(), hm.Hour(), hm.Minute(), 0, 0, maintenant.Location())
+	if f.After(maintenant) {
+		f = f.AddDate(0, 0, -1)
+	}
+	if f.Before(debut) {
+		f = debut.In(maintenant.Location())
+	}
+	return f
+}
+
 // navigationConduite : navigation en cours de ce navigateur.
 func (a *app) navigationConduite(ctx context.Context, utilisateur, id string) (navLigne, error) {
 	n, err := a.navigationDuNavigateur(ctx, utilisateur, id)
@@ -216,7 +235,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			return nil
 		}
 		h := a.heureWebMaintenant(fuseauWeb(r, n))
-		fin := evenementJSON{ID: nouvelUUID(), Type: "fin", Origine: "web", HeureAcquisition: h, Position: positionWeb(r, h)}
+		fin := evenementJSON{ID: nouvelUUID(), Type: "fin", Origine: "web", HeureAcquisition: finReelleWeb(r.FormValue("finReelle"), h, n.debut), Position: positionWeb(r, h)}
 		if _, err := a.terminer(r.Context(), s.utilisateur, id, fin); err != nil {
 			return echec(w, r, s, d, err)
 		}

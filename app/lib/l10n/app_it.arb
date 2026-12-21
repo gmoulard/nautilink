@@ -164,6 +164,8 @@
   "voyageEnded": "Navigazione finita?",
   "stationaryText": "Non si è spostato di più di 10 metri in 2 ore.",
   "endVoyage": "Termina la navigazione",
+  "realEndQuestion": "A che ora è finita davvero la navigazione?",
+  "changeTime": "Modifica l'ora",
   "endVoyageQuestion": "Terminare la navigazione?",
   "end": "Termina",
   "validateSend": "Invia",

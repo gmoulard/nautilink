@@ -927,6 +927,37 @@ void main() {
       expect((c as Map)['heureAcquisition'], fin);
     });
 
+    test('fin après la proposition : heure réelle proposée au début de l\'immobilité, envoyée telle quelle, bornée au début et à maintenant (D-454)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      final c = d.conduite;
+      final debut = heure;
+      Future<void> position(double dLat) async {
+        heure = heure.add(const Duration(hours: 1));
+        gps.position = PositionGps(
+          latitude: 47.38 + dLat,
+          longitude: -2.95,
+          heureAcquisition: heure,
+        );
+        await c.verifierPositionAutomatique();
+      }
+
+      await position(0.001); // 110 m : le bateau avance encore
+      final arret = heure;
+      await position(0.00102); // 2 m
+      await position(0.00101);
+      expect(c.propositionFin, isTrue);
+      expect(c.debutImmobilite, arret);
+      // Bornes : jamais après maintenant, jamais avant le début.
+      expect(c.bornerFin(heure.add(const Duration(hours: 1))), heure);
+      expect(c.bornerFin(debut.subtract(const Duration(days: 1))), debut);
+      final r = await d.terminer(finReelle: arret);
+      expect(r?.$1, n.id);
+      final (op, id, contenu) = serveur.elements.last;
+      expect((op, id), ('fin', n.id));
+      expect((contenu as Map)['heureAcquisition'], heureRfc3339(arret));
+    });
+
     test('reprise d\'une navigation en cours inconnue du téléphone, relue sur le serveur (RG-NAV-12, D-140)', () async {
       serveur.navigationEnCours = true;
       final d = await connecte();

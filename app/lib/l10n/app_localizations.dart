@@ -1022,6 +1022,18 @@ abstract class AppLocalizations {
   /// **'Terminer la navigation'**
   String get endVoyage;
 
+  /// No description provided for @realEndQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'À quelle heure la navigation s\'est-elle réellement terminée ?'**
+  String get realEndQuestion;
+
+  /// No description provided for @changeTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'heure'**
+  String get changeTime;
+
   /// No description provided for @endVoyageQuestion.
   ///
   /// In fr, this message translates to:

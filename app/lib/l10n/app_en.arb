@@ -164,6 +164,8 @@
   "voyageEnded": "Voyage over?",
   "stationaryText": "You have not moved more than 10 metres in 2 hours.",
   "endVoyage": "End voyage",
+  "realEndQuestion": "When did the voyage really end?",
+  "changeTime": "Change the time",
   "endVoyageQuestion": "End the voyage?",
   "end": "End",
   "validateSend": "Send",

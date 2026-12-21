@@ -428,6 +428,9 @@
 <form class="avec-position" method="post" action="{{.Base}}/navigations/{{.D.N.ID}}/fin">
   {{template "champs-position"}}
   <input type="hidden" name="confirmation" value="oui">
+  {{/* Heure réelle de la fin (D-454) : montrée et remplie par
+     static/conduite.js seulement après la proposition de terminer. */}}
+  <p class="fin-reelle" hidden><label>{{t "À quelle heure la navigation s'est-elle réellement terminée ?"}} <input type="time" name="finReelle" required disabled></label></p>
   <div class="choix">
   <button type="submit">{{t "Terminer la navigation"}}</button>
   <a class="bouton secondaire" href="{{.Base}}/navigations/{{.D.N.ID}}" data-fermer>{{t "Annuler"}}</a>
