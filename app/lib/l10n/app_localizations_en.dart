@@ -530,6 +530,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeTime => 'Change the time';
 
   @override
+  String get alwaysTitle => 'Warn you if the app is closed';
+
+  @override
+  String get alwaysExplain =>
+      'To warn you if NautiLink is closed during a voyage, the iPhone will ask you to allow location \"Always\".';
+
+  @override
+  String get resumeNotifTitle => 'NautiLink';
+
+  @override
+  String get resumeNotifText =>
+      'Voyage in progress: reopen NautiLink to keep sending your positions.';
+
+  @override
+  String get alwaysRefused =>
+      'Location \"Always\" not allowed: NautiLink cannot warn you if it is closed during a voyage.';
+
+  @override
+  String get openPhoneSettings => 'Open settings';
+
+  @override
   String get endVoyageQuestion => 'End the voyage?';
 
   @override

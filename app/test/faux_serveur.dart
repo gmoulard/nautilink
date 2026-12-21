@@ -14,6 +14,7 @@ import 'package:nautilink/reel/file_attente.dart';
 import 'package:nautilink/reel/medias.dart';
 import 'package:nautilink/reel/sms.dart';
 import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/reel/reprise_iphone.dart';
 import 'package:nautilink/reel/telephone.dart';
 
 http.Response reponse(int statut, [Object? corps]) => http.Response.bytes(
@@ -1057,6 +1058,7 @@ class FauxServeurNautiLink {
     AchatsAbonnement? achats,
     Future<(Uint8List, String)?> Function()? choisirImage,
     TelephoneAndroid? telephone,
+    RepriseIPhone? reprise,
     Duration? pasRelectureVent,
   }) {
     final api = ClientApi(
@@ -1070,6 +1072,7 @@ class FauxServeurNautiLink {
       base: base,
       plateforme: plateforme,
       telephone: telephone,
+      reprise: reprise,
       nomAppareil: 'Essai',
       positions: positions,
       horloge: horloge,

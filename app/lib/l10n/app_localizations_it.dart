@@ -531,6 +531,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get changeTime => 'Modifica l\'ora';
 
   @override
+  String get alwaysTitle => 'Avvisare se l\'app viene chiusa';
+
+  @override
+  String get alwaysExplain =>
+      'Per avvisarti se NautiLink viene chiusa durante una navigazione, l\'iPhone ti chiederà di consentire la posizione «Sempre».';
+
+  @override
+  String get resumeNotifTitle => 'NautiLink';
+
+  @override
+  String get resumeNotifText =>
+      'Navigazione in corso: riapri NautiLink per continuare a inviare le tue posizioni.';
+
+  @override
+  String get alwaysRefused =>
+      'Posizione «Sempre» non consentita: NautiLink non potrà avvisarti se viene chiusa durante una navigazione.';
+
+  @override
+  String get openPhoneSettings => 'Apri le impostazioni';
+
+  @override
   String get endVoyageQuestion => 'Terminare la navigazione?';
 
   @override

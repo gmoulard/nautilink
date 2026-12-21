@@ -153,6 +153,43 @@ Future<void> proposerBatterie(BuildContext context, DepotReel depot) async {
   }
 }
 
+/// iPhone, au premier « Démarrer navigation » réussi (RG-IOS-08,
+/// D-21dec26-12:33-725) : une phrase explique pourquoi, puis iOS demande
+/// « Toujours ». Refusée, rien ne bloque : la navigation continue avec
+/// « Pendant l'utilisation », sans relance ni notification.
+Future<void> proposerToujours(BuildContext context, DepotReel depot) async {
+  final r = depot.reprise;
+  if (r == null || depot.session.toujoursPropose) return;
+  try {
+    if (await r.autorisation() == 'toujours') {
+      await depot.session.proposerToujours();
+      return;
+    }
+    if (!context.mounted) return;
+    final l = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        key: const Key('proposer-toujours'),
+        icon: const Icon(Icons.location_on, color: NlColors.teal, size: 36),
+        title: Text(l.alwaysTitle),
+        content: Text(l.alwaysExplain),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.continueLabel),
+          ),
+        ],
+      ),
+    );
+    await depot.session.proposerToujours();
+    await r.demanderToujours();
+  } catch (e) {
+    debugPrint('Toujours : $e');
+  }
+}
+
 // ---------------------------------------------------------------- démarrage
 
 /// « Démarrer navigation » de la vraie application : écran de démarrage,
@@ -453,6 +490,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
       if (!mounted) return;
       await proposerBatterie(context, depot);
       await depot.autoriserAvisDeCloture();
+      // Notification après une relance par iOS (D-21dec26-12:33-725).
+      depot.textesReprise = (l.resumeNotifTitle, l.resumeNotifText);
       final n = await depot.demarrer(
         bateau: bateaux[bateau],
         personnesABord: personnes!,
@@ -471,6 +510,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
         surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
       );
+      if (!mounted) return;
+      await proposerToujours(context, depot);
       if (!mounted) return;
       await _enregistrerNouvelles(depot, n.id);
       final etat = await depot.file.etat('demarrage:${n.id}');
