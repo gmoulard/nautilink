@@ -5,6 +5,9 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/hex"
+	"image"
+	"image/draw"
+	"image/jpeg"
 	"io"
 	"net/http"
 	"strings"
@@ -95,31 +98,78 @@ func dureeM4A(b []byte) (secondes float64, ok bool) {
 	return 0, false
 }
 
-// fichierAjout : photo JPEG ou note vocale AAC d'un ajout, reconnue à son
-// contenu ; vide : ajout sans fichier.
-func fichierAjout(donnees []byte) (*fichierJSON, error) {
+// fichierAjout : photo JPEG ou note vocale AAC envoyée depuis le Web,
+// reconnue à son contenu ; rend le fichier à déposer, la photo compressée à
+// environ 1 Mo (RG-JRN-08) ; vide : ajout sans fichier.
+func fichierAjout(donnees []byte) ([]byte, *fichierJSON, error) {
 	if len(donnees) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if len(donnees) > tailleFichierMax {
-		return nil, errInvalide("Fichier trop gros (5 Mo au plus).")
+		return nil, nil, errInvalide("Fichier trop gros (5 Mo au plus).")
+	}
+	if bytes.HasPrefix(donnees, []byte{0xFF, 0xD8, 0xFF}) {
+		p, err := compresserPhoto(donnees)
+		if err != nil {
+			return nil, nil, err
+		}
+		taille := len(p)
+		return p, &fichierJSON{TypeMedia: "image/jpeg", TailleOctets: &taille}, nil
 	}
 	taille := len(donnees)
-	if bytes.HasPrefix(donnees, []byte{0xFF, 0xD8, 0xFF}) {
-		return &fichierJSON{TypeMedia: "image/jpeg", TailleOctets: &taille}, nil
-	}
 	if len(donnees) >= 12 && string(donnees[4:8]) == "ftyp" {
 		s, ok := dureeM4A(donnees)
 		if !ok {
-			return nil, errInvalide("Note vocale illisible : fichier AAC (.m4a) attendu.")
+			return nil, nil, errInvalide("Note vocale illisible : fichier AAC (.m4a) attendu.")
 		}
 		if s > dureeVocaleMax+0.5 {
-			return nil, errInvalide("Une note vocale dure 1 minute au plus.")
+			return nil, nil, errInvalide("Une note vocale dure 1 minute au plus.")
 		}
 		d := int(s + 0.5)
-		return &fichierJSON{TypeMedia: "audio/mp4", TailleOctets: &taille, DureeSecondes: &d}, nil
+		return donnees, &fichierJSON{TypeMedia: "audio/mp4", TailleOctets: &taille, DureeSecondes: &d}, nil
 	}
-	return nil, errInvalide("Choisissez une photo JPEG ou une note vocale AAC (.m4a).")
+	return nil, nil, errInvalide("Choisissez une photo JPEG ou une note vocale AAC (.m4a).")
+}
+
+// Photo du journal envoyée depuis le Web (RG-JRN-08, D-40) : au-delà de
+// photoTailleCible, redressée selon l'EXIF, réduite à photoCote pixels de
+// côté (comme l'application, `medias.dart`) et réenregistrée en JPEG, avec
+// une qualité puis une taille plus faibles tant qu'elle dépasse la cible.
+const (
+	photoTailleCible = 1 << 20
+	photoCote        = 2048
+)
+
+func compresserPhoto(donnees []byte) ([]byte, error) {
+	if len(donnees) <= photoTailleCible {
+		return donnees, nil
+	}
+	illisible := errInvalide("Photo illisible : fichier JPEG attendu.")
+	c, format, err := image.DecodeConfig(bytes.NewReader(donnees))
+	if err != nil || format != "jpeg" || c.Width < 1 || c.Height < 1 {
+		return nil, illisible
+	}
+	if float64(c.Width)*float64(c.Height) > forumPhotoPixelsMax {
+		return nil, errInvalide("Photo trop grande (60 millions de pixels au plus).")
+	}
+	src, _, err := image.Decode(bytes.NewReader(donnees))
+	if err != nil {
+		return nil, illisible
+	}
+	img := image.NewRGBA(image.Rect(0, 0, src.Bounds().Dx(), src.Bounds().Dy()))
+	draw.Draw(img, img.Bounds(), src, src.Bounds().Min, draw.Src)
+	img = orienter(img, orientationExif(donnees))
+	var b bytes.Buffer
+	for _, essai := range []struct{ cote, qualite int }{{photoCote, 80}, {photoCote, 65}, {1600, 65}, {1200, 60}} {
+		b.Reset()
+		if err := jpeg.Encode(&b, reduire(img, essai.cote), &jpeg.Options{Quality: essai.qualite}); err != nil {
+			return nil, err
+		}
+		if b.Len() <= photoTailleCible {
+			break
+		}
+	}
+	return b.Bytes(), nil
 }
 
 // modificationNav : formulaires du navigateur sur la page de la navigation.
@@ -282,7 +332,7 @@ func (a *app) routesWebJournal(mux *http.ServeMux, c string) {
 			}
 		}
 		e := evenementJSON{ID: nouvelUUID(), Type: "ajout", Origine: "web", Texte: texteOuNul(ptr(r.FormValue("texte")))}
-		if e.Fichier, err = fichierAjout(donnees); err != nil {
+		if donnees, e.Fichier, err = fichierAjout(donnees); err != nil {
 			return echec(w, r, s, d, err)
 		}
 		if e.Texte == nil && e.Fichier == nil {

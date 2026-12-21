@@ -177,7 +177,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		h := a.heureWebMaintenant(fuseauWeb(r, n))
 		e := evenementJSON{ID: nouvelUUID(), Type: "note", Origine: "web", Texte: texteOuNul(ptr(r.FormValue("texte"))),
 			HeureAcquisition: h, Position: positionWeb(r, h)}
-		if e.Fichier, err = fichierAjout(donnees); err != nil {
+		if donnees, e.Fichier, err = fichierAjout(donnees); err != nil {
 			return echec(w, r, s, d, err)
 		}
 		switch {

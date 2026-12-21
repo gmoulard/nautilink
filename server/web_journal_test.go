@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"image"
+	"image/jpeg"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -39,22 +41,22 @@ func TestDureeM4A(t *testing.T) {
 // TestFichierAjout : photo JPEG ou note vocale d'une minute au plus
 // (RG-JRN-04, RG-JRN-08), reconnues à leur contenu.
 func TestFichierAjout(t *testing.T) {
-	if f, err := fichierAjout(nil); f != nil || err != nil {
+	if _, f, err := fichierAjout(nil); f != nil || err != nil {
 		t.Fatal("sans fichier")
 	}
-	if f, err := fichierAjout(jpegEssai); err != nil || f.TypeMedia != "image/jpeg" {
+	if _, f, err := fichierAjout(jpegEssai); err != nil || f.TypeMedia != "image/jpeg" {
 		t.Fatalf("photo : %v %v", f, err)
 	}
-	if f, err := fichierAjout(m4aEssai(60)); err != nil || f.TypeMedia != "audio/mp4" || *f.DureeSecondes != 60 {
+	if _, f, err := fichierAjout(m4aEssai(60)); err != nil || f.TypeMedia != "audio/mp4" || *f.DureeSecondes != 60 {
 		t.Fatalf("note vocale : %v %v", f, err)
 	}
-	if _, err := fichierAjout(m4aEssai(75)); err == nil || !strings.Contains(err.Error(), "1 minute") {
+	if _, _, err := fichierAjout(m4aEssai(75)); err == nil || !strings.Contains(err.Error(), "1 minute") {
 		t.Fatalf("note vocale trop longue : %v", err)
 	}
-	if _, err := fichierAjout([]byte("GIF89a……")); err == nil {
+	if _, _, err := fichierAjout([]byte("GIF89a……")); err == nil {
 		t.Fatal("autre format accepté")
 	}
-	if _, err := fichierAjout(append(append([]byte{}, jpegEssai...), make([]byte, tailleFichierMax)...)); err == nil {
+	if _, _, err := fichierAjout(append(append([]byte{}, jpegEssai...), make([]byte, tailleFichierMax)...)); err == nil {
 		t.Fatal("fichier trop gros accepté")
 	}
 }
@@ -358,5 +360,38 @@ func TestJournalWeb(t *testing.T) {
 	}
 	if rec := webLea.envoyerFichier(base+"/ajouts", map[string]string{"texte": "x"}, nil); rec.Code != 403 {
 		t.Fatalf("ajout par un ami : %d", rec.Code)
+	}
+}
+
+// Photo de plus de 1 Mo envoyée depuis le Web : compressée à 1 Mo au plus,
+// 2048 pixels de côté au plus, toujours lisible (RG-JRN-08, D-40).
+func TestPhotoWebCompressee(t *testing.T) {
+	img := image.NewRGBA(image.Rect(0, 0, 3000, 2000))
+	graine := uint32(7)
+	for i := range img.Pix {
+		graine = graine*1664525 + 1013904223
+		img.Pix[i] = byte(i/4%3000/12) + byte(graine>>24)/4
+	}
+	var b bytes.Buffer
+	if err := jpeg.Encode(&b, img, &jpeg.Options{Quality: 95}); err != nil {
+		t.Fatal(err)
+	}
+	if b.Len() <= photoTailleCible || b.Len() > tailleFichierMax {
+		t.Fatalf("photo d'essai de %d octets : hors de l'intervalle voulu", b.Len())
+	}
+	p, f, err := fichierAjout(b.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p) > photoTailleCible || *f.TailleOctets != len(p) || f.TypeMedia != "image/jpeg" {
+		t.Fatalf("photo de %d octets (taille annoncée %d)", len(p), *f.TailleOctets)
+	}
+	c, err := jpeg.DecodeConfig(bytes.NewReader(p))
+	if err != nil || c.Width > photoCote || c.Height > photoCote {
+		t.Fatalf("photo compressée : %v %dx%d", err, c.Width, c.Height)
+	}
+	// Petite photo : gardée telle quelle.
+	if q, _, err := fichierAjout(jpegEssai); err != nil || !bytes.Equal(q, jpegEssai) {
+		t.Fatal("petite photo modifiée")
 	}
 }
