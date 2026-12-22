@@ -40,7 +40,7 @@ L'écran affiche le temps depuis le début, puis l'heure de la dernière positio
 
 **Envoyer une position** : « Position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
-**Instruments** : « Instruments » → dernier instrument regardé (« Rose & courbes » la première fois) → flèches de la ligne du haut, glissement ou toucher pour passer à « Vitesse & cap », « Polaire en direct », « Carte », « Tangage & roulis », puis de nouveau « Rose & courbes » → sur les courbes et sur « Carte », glissement depuis le bord seulement ; sur les courbes, glisser et pincer pour régler la durée et l'échelle, double toucher pour la vue de départ, « Direct » → flèche retour (RG-NAV-73 à RG-NAV-75).
+**Instruments** : « Instruments » → dernier instrument regardé (« Rose & courbes » la première fois) → flèches de la ligne du haut, glissement ou toucher (sur « Rose & courbes », toucher la rose ou les courbes les met en pleine page) pour passer à « Vitesse & cap », « Polaire en direct », « Carte », « Tangage & roulis », puis de nouveau « Rose & courbes » → sur les courbes et sur « Carte », glissement depuis le bord seulement ; sur les courbes, glisser et pincer pour régler la durée et l'échelle, double toucher pour la vue de départ, « Direct » → flèche retour (RG-NAV-73 à RG-NAV-75).
 
 **Tangage et roulis** : « Instruments », jusqu'à « Tangage & roulis » → horizon artificiel qui suit les mouvements du téléphone à plat, roulis (gîte) et tangage en degrés avec leur sens, courbe des 2 dernières minutes et gîte maximale récente ; sans capteur, « Capteur de mouvement indisponible sur cet appareil. » → bouton du mode nuit si besoin → flèche retour (RG-NAV-80).
 

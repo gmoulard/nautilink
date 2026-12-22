@@ -105,7 +105,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-93 | Mignons sur les écrans de l'application mobile et de l'Application web | TODO-21dec26-09:24-959 | aucun (D-21dec26-12:51-484) | [?] |
 | LOT-93 | Miniature plus grande : ×2 sur mobile, ×4 sur le Web (demande du 2026-12-22) | TODO-22dec26-10:45-383 | aucun | [ ] |
 | LOT-94 | Page d'une navigation : polaire seulement dans les instruments (demande du 2026-12-22) | TODO-22dec26-10:45-337 | aucun | [?] |
-| LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [~] |
+| LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [?] |
 | LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
 | LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [?] |
 | LOT-98 | « Log de nav » mobile sans nom de navigation ; lien public de la navigation en cours au-dessus de « Paramètres navigation » (demandes du 2026-12-22) | TODO-22dec26-12:20-1, TODO-22dec26-12:20-2 | aucun | [?] |
@@ -158,7 +158,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 ## 6. Étape 3 — Application web
 
-- [~] **[TODO-22dec26-10:55-360](item/TODO-22dec26-10h55-360.md)**: « Rose & courbes » : un toucher sur la rose, ou sur les courbes, la met en pleine page (nouveau toucher : retour). Pleine page faite sur mobile (non compilée) ; maquette validée du 2026-12-22 à réaliser : cercle plus grand, repère rentré, N E S O dans le cercle, degrés tournants, allures fixes, graphique agrandi ; reste la spécification et le Web.
 - [ ] **[TODO-22dec26-10:45-383](item/TODO-22dec26-10h45-383.md)**: Miniature (« mignion ») plus grande : ×2 sur mobile, ×4 sur le Web. Quelle miniature : à confirmer.
 - [ ] **[TODO-22dec26-12:27-718](item/TODO-22dec26-12h27-718.md)**: Instrument « Météo » dans « Instruments » : température de l'air et de l'eau (si la météo la donne), baromètre avec tendance sur 3 heures. Questions à poser avant de coder.
 - [ ] **[TODO-22dec26-12:27-518](item/TODO-22dec26-12h27-518.md)**: « Carte » : poser un point, trait bleu avec le cap et la distance, point gardé en quittant l'instrument, mis à jour avec le GPS et modifiable sur la carte.

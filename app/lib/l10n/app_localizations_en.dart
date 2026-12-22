@@ -2705,7 +2705,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tangageMax => 'Recent maximum heel';
 
   @override
-  String get tangageLegend => 'roll (blue) and pitch (turquoise) · last 2 minutes';
+  String get tangageLegend =>
+      'roll (blue) and pitch (turquoise) · last 2 minutes';
 
   @override
   String get curvesHeading => 'Heading';

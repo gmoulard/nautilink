@@ -2712,13 +2712,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tangageLevel => 'à plat';
 
   @override
-  String get tangageUnavailable => 'Capteur de mouvement indisponible sur cet appareil.';
+  String get tangageUnavailable =>
+      'Capteur de mouvement indisponible sur cet appareil.';
 
   @override
   String get tangageMax => 'Gîte maximale récente';
 
   @override
-  String get tangageLegend => 'roulis (bleu) et tangage (turquoise) · 2 dernières minutes';
+  String get tangageLegend =>
+      'roulis (bleu) et tangage (turquoise) · 2 dernières minutes';
 
   @override
   String get curvesHeading => 'Cap';

@@ -37,7 +37,7 @@ class VueCourbe {
 /// navigation, sans perte (la plus haute et la plus basse des mesures de
 /// chaque point de l'écran) ; un doigt déplace la vue, deux doigts changent
 /// la durée (à l'horizontale) ou l'écartement de l'échelle (à la verticale),
-/// double toucher : vue de départ, toucher simple : instrument suivant ;
+/// double toucher : vue de départ, toucher simple : pleine page ;
 /// « Direct » ramène au moment présent.
 class InstrumentCourbes extends StatefulWidget {
   const InstrumentCourbes({
@@ -60,7 +60,8 @@ class InstrumentCourbes extends StatefulWidget {
   /// partent de son début ; vide : de l'ouverture de l'écran.
   final List<MesureVitesse> Function()? journal;
 
-  /// Toucher simple : passer à l'instrument suivant (RG-NAV-73).
+  /// Toucher simple : mettre le graphe en pleine page, ou la quitter
+  /// (RG-NAV-75).
   final VoidCallback? onToucher;
 
   @override

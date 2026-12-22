@@ -2713,13 +2713,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tangageLevel => 'nivelado';
 
   @override
-  String get tangageUnavailable => 'Sensor de movimiento no disponible en este dispositivo.';
+  String get tangageUnavailable =>
+      'Sensor de movimiento no disponible en este dispositivo.';
 
   @override
   String get tangageMax => 'Escora máxima reciente';
 
   @override
-  String get tangageLegend => 'balance (azul) y cabeceo (turquesa) · últimos 2 minutos';
+  String get tangageLegend =>
+      'balance (azul) y cabeceo (turquesa) · últimos 2 minutos';
 
   @override
   String get curvesHeading => 'Rumbo';

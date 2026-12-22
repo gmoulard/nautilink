@@ -330,6 +330,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-21dec26-09:24-959"></a>[TODO-21dec26-09:24-959](item/TODO-21dec26-09h24-959.md)**: Mignons : un petit personnage de 2 × 3 mm qui se balade sur tous les écrans de l'application mobile (Android, iPhone) et de l'Application web en contournant les boutons ; 14 mignons, un par minute, toucher pour le suivant, case « Mignon » dans « Paramètres » ([RG-NAV-77](../02-regles-metier.md#rg-nav-77)). Dépend de : aucune.
 - [?] **<a id="todo-22dec26-11:32-214"></a>[TODO-22dec26-11:32-214](item/TODO-22dec26-11h32-214.md)**: Instrument « Tangage & roulis » dans « Instruments » (mobile et Web) : horizon artificiel avec silhouette d'avion, roulis et tangage en degrés, courbe des 2 dernières minutes, thème clair ([RG-NAV-80](../02-regles-metier.md#rg-nav-80), [D-22dec26-12:00-214](../07-decisions.md#d-22dec26-12:00-214), [Q-140](../06-questions-ouvertes.md#q-140)). Dépend de : aucune.
 - [?] **<a id="todo-22dec26-10:45-337"></a>[TODO-22dec26-10:45-337](item/TODO-22dec26-10h45-337.md)**: Page d'une navigation en cours : la polaire n'apparaît que dans les instruments (demande du 2026-12-22). Dépend de : aucune.
+- [?] **<a id="todo-22dec26-10:55-360"></a>[TODO-22dec26-10:55-360](item/TODO-22dec26-10h55-360.md)**: « Rose & courbes » : rose agrandie, rose ou courbes en pleine page au toucher, application mobile et Application web. Dépend de : aucune.
 
 ## 7. Étape 4 — Administration
 

@@ -2711,13 +2711,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tangageLevel => 'eben';
 
   @override
-  String get tangageUnavailable => 'Bewegungssensor auf diesem Gerät nicht verfügbar.';
+  String get tangageUnavailable =>
+      'Bewegungssensor auf diesem Gerät nicht verfügbar.';
 
   @override
   String get tangageMax => 'Letzte maximale Krängung';
 
   @override
-  String get tangageLegend => 'Rollen (blau) und Stampfen (türkis) · letzte 2 Minuten';
+  String get tangageLegend =>
+      'Rollen (blau) und Stampfen (türkis) · letzte 2 Minuten';
 
   @override
   String get curvesHeading => 'Kurs';

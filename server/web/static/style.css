@@ -695,9 +695,20 @@ html.nuit main .instruments-haut button.icone { background: transparent; border:
 .instruments .rose { flex: 1; min-height: 0; width: 100%; user-select: none; }
 /* « Rose & courbes » : la rose en haut, les courbes dessous, à parts égales ;
    côte à côte en paysage (D-20dec26-20:07-940). */
-.instruments .rose-courbes .rose, .instruments .rose-courbes .partie-courbes { flex: 1 1 0; min-height: 0; min-width: 0; }
-.instruments .rose-courbes .partie-courbes { display: flex; flex-direction: column; }
-@media (orientation: landscape) { .instruments .rose-courbes { flex-direction: row; gap: 12px; } }
+.instruments .instrument.rose-courbes { padding: 0 2px 12px; }
+.instruments .instrument.rose-courbes[hidden] { display: none; }
+/* En portrait, la rose à sa hauteur de carré, les courbes sur tout le reste. */
+.instruments .rose-courbes .rose { flex: none; width: 100%; height: auto; aspect-ratio: 1; max-height: max(45%, calc(100% - 240px)); cursor: pointer; }
+.instruments .rose-courbes .partie-courbes { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 0 10px; }
+@media (orientation: landscape) {
+  .instruments .instrument.rose-courbes { flex-direction: row; gap: 12px; }
+  .instruments .rose-courbes .rose { flex: 1 1 0; height: 100%; min-width: 0; aspect-ratio: auto; max-height: none; }
+}
+/* Pleine page au toucher (RG-NAV-74, RG-NAV-75). */
+.instruments[data-pleine=rose] .rose, .instruments[data-pleine=courbes] .partie-courbes {
+  position: fixed; inset: 0; z-index: 103; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; box-sizing: border-box; background: var(--surface); }
+.instruments[data-pleine=courbes] .partie-courbes { padding: 12px; }
+html.nuit .instruments[data-pleine] .rose, html.nuit .instruments[data-pleine] .partie-courbes { background: #000; }
 /* « Tangage & roulis » (RG-NAV-80) : l'horizon, puis les angles et la courbe ;
    côte à côte en paysage. */
 .instruments .tangage { gap: 10px; }
@@ -744,6 +755,7 @@ html.nuit .instruments .tangage-courbe line, html.nuit .instruments .tangage-cou
 .instruments .rose .coque { fill: rgba(23, 162, 176, .18); stroke: #0B7F86; stroke-width: 3.5; stroke-linejoin: round; }
 .instruments .rose .mat { fill: #0B7F86; }
 .instruments .rose .gras { font-weight: 600; }
+.instruments .rose .lettre { font-weight: 700; }
 html.nuit .instruments .rose text { fill: #E00000; font-weight: 300; }
 html.nuit .instruments .rose .bord, html.nuit .instruments .rose .graduation { stroke: #E00000; }
 html.nuit .instruments .rose .jour-seulement { display: none; }

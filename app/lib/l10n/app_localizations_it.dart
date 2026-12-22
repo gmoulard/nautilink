@@ -2712,13 +2712,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tangageLevel => 'in piano';
 
   @override
-  String get tangageUnavailable => 'Sensore di movimento non disponibile su questo dispositivo.';
+  String get tangageUnavailable =>
+      'Sensore di movimento non disponibile su questo dispositivo.';
 
   @override
   String get tangageMax => 'Sbandamento massimo recente';
 
   @override
-  String get tangageLegend => 'rollio (blu) e beccheggio (turchese) · ultimi 2 minuti';
+  String get tangageLegend =>
+      'rollio (blu) e beccheggio (turchese) · ultimi 2 minuti';
 
   @override
   String get curvesHeading => 'Rotta';

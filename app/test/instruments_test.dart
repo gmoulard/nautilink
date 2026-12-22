@@ -139,6 +139,9 @@ void main() {
     expect(peintre().orientation, 0, reason: 'nord en haut au départ');
     expect(peintre().allure, isNull);
     expect(peintre().ventDegres, 95);
+    expect(peintre().lettres, ['N', 'E', 'S', 'O']);
+    expect(PeintreRose.sousLeCap(-10), isTrue);
+    expect(PeintreRose.sousLeCap(45), isFalse);
 
     // 3,19 m/s ≈ 6,2 nœuds, route au 045.
     final t0 = DateTime.now();
@@ -291,9 +294,9 @@ void main() {
   });
 
   testWidgets('« Rose & courbes » : la rose en haut, les courbes dessous, '
-      'mêmes mesures ; toucher ou glisser la rose change d\'instrument '
-      '(RG-NAV-73, D-20dec26-20:07-940)', (tester) async {
-    tester.view.physicalSize = const Size(1200, 2400);
+      'mêmes mesures ; toucher la rose ou le graphe : pleine page, glisser la '
+      'rose change d\'instrument (RG-NAV-73 à 75)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     courbeCapChoisie = false;
@@ -313,19 +316,31 @@ void main() {
     final rose = tester.getRect(find.byKey(const Key('partie-rose')));
     final courbes = tester.getRect(find.byKey(const Key('partie-courbes')));
     expect(rose.bottom, lessThanOrEqualTo(courbes.top + 0.5));
-    expect(rose.height, closeTo(courbes.height, 1));
+    expect(rose.height, closeTo(rose.width, 0.5), reason: 'rose carrée');
+    expect(courbes.height, greaterThan(rose.height));
     expect(gps.vitesses.hasListener, isTrue);
 
-    await tester.tap(find.byKey(const Key('partie-rose')));
-    await tester.pump();
-    expect(pas, [1]);
+    for (final (partie, pleine) in [
+      ('partie-rose', 'rose-pleine-page'),
+      ('courbes-graphe', 'courbes-graphe'),
+    ]) {
+      await tester.tap(find.byKey(Key(partie)));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pleine-page')), findsOneWidget);
+      await tester.tap(find.byKey(Key(pleine)).last);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pleine-page')), findsNothing);
+    }
+    expect(pas, isEmpty);
     await tester.fling(
       find.byKey(const Key('partie-rose')),
       const Offset(300, 0),
       1500,
     );
     await tester.pumpAndSettle();
-    expect(pas, [1, -1]);
+    expect(pas, [-1]);
 
     // Une mesure du GPS arrive aux deux parties.
     gps.vitesses.add(

@@ -38,6 +38,7 @@ var textesAutres = []traduction{
 	{"Instrument précédent", "Instrumento anterior", "Strumento precedente", "Vorheriges Instrument"},
 	{"Instrument suivant", "Instrumento siguiente", "Strumento successivo", "Nächstes Instrument"},
 	{"Rose", "Rosa", "Rosa", "Kompass"},
+	{"N,E,S,O", "N,E,S,O", "N,E,S,O", "N,O,S,W"},
 	{"Rose & courbes", "Rosa y curvas", "Rosa e curve", "Kompass & Kurven"},
 	{"Tangage & roulis", "Cabeceo y balance", "Beccheggio e rollio", "Stampfen & Rollen"},
 	{"Roulis (gîte)", "Balance (escora)", "Rollio (sbandamento)", "Rollen (Krängung)"},

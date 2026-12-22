@@ -551,6 +551,7 @@ var anglais = map[string]string{
 	"Instrument précédent": "Previous instrument",
 	"Instrument suivant":   "Next instrument",
 	"Rose":                 "Compass",
+	"N,E,S,O":              "N,E,S,W",
 	"Rose & courbes":       "Compass & graphs",
 	"Tangage & roulis":     "Pitch & roll",
 	"Roulis (gîte)":        "Roll (heel)",
