@@ -1071,7 +1071,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPassword => 'Forgot your password?';
 
   @override
-  String get forgotGoogleReminder => 'Account created with Google or Apple? It has no password until you choose one with “Forgot your password?”.';
+  String get forgotGoogleReminder =>
+      'Account created with Google or Apple? It has no password until you choose one with “Forgot your password?”.';
 
   @override
   String get createAccount => 'Create an account';
@@ -2429,7 +2430,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coverageNone => 'transparent: area unknown to Arcep';
 
   @override
-  String get coverageHatching => 'Hatching \\: Internet · hatching /: calls and SMS · crossed: both';
+  String get coverageHatching =>
+      'Hatching \\: Internet · hatching /: calls and SMS · crossed: both';
 
   @override
   String coverageSource(String quarter) {
@@ -2690,4 +2692,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String curvesShownBefore(String duree, String heure) {
     return '$duree shown, before $heure';
   }
+
+  @override
+  String get mignonSetting => 'Mascot';
+
+  @override
+  String get mignonHint =>
+      'A tiny character wanders across the screens; tap it to see the next one.';
 }

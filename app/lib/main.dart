@@ -15,6 +15,7 @@ import 'screens/connexion.dart';
 import 'screens/dashboard.dart';
 import 'screens/home.dart';
 import 'screens/langue.dart';
+import 'screens/mignon.dart';
 import 'screens/navigation_reel.dart';
 import 'screens/pied.dart';
 import 'screens/suivi_reel.dart';
@@ -177,7 +178,9 @@ class _NautiLinkAppState extends State<NautiLinkApp>
           theme: nlTheme(Brightness.light, reel: !depot.demonstration),
           darkTheme: nlTheme(Brightness.dark, reel: !depot.demonstration),
           // Pied de page de tous les écrans : licence, dépôt, version (D-128).
-          builder: (context, child) => AppFrame(child: child!),
+          // Mignon par-dessus tous les écrans (RG-NAV-77).
+          builder: (context, child) =>
+              MignonCalque(child: AppFrame(child: child!)),
           home: const _Root(),
         ),
       ),

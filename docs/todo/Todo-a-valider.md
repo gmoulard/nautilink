@@ -326,7 +326,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-20dec26-17:58-701"></a>[TODO-20dec26-17:58-701](item/TODO-20dec26-17h58-701.md)**: Écran « Instruments » de l'Application web (demande du 2026-12-20, conversation, [D-20dec26-17:58-54](../07-decisions.md#d-20dec26-17:58-54)) … Dépend de : aucune. Critères : TS-NAV-79 à TS-NAV-81 constatés dans un navigateur Internet ; `go test ./...` sans erreur.
 - [?] **<a id="todo-20dec26-14:49-453"></a>[TODO-20dec26-14:49-453](item/TODO-20dec26-14h49-453.md)**: Polaire sur la page de la navigation de l'Application web : en direct pendant la navigation, « Rejouer la polaire » sur place une fois terminée … Dépend de : aucune.
 - [?] **<a id="todo-22dec26-05:58-238"></a>[TODO-22dec26-05:58-238](item/TODO-22dec26-05h58-238.md)**: Application web : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
-
+- [?] **<a id="todo-21dec26-09:24-959"></a>[TODO-21dec26-09:24-959](item/TODO-21dec26-09h24-959.md)**: Mignons : un petit personnage de 2 × 3 mm qui se balade sur tous les écrans de l'application mobile (Android, iPhone) et de l'Application web en contournant les boutons ; 14 mignons, un par minute, toucher pour le suivant, case « Mignon » dans « Paramètres » ([RG-NAV-77](../02-regles-metier.md#rg-nav-77)). Dépend de : aucune.
 
 ## 7. Étape 4 — Administration
 

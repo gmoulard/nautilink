@@ -786,5 +786,7 @@
   "curvesLive": "Live",
   "curvesDegrees": "Grad",
   "curvesShown": "{duree} angezeigt",
-  "curvesShownBefore": "{duree} angezeigt, vor {heure}"
+  "curvesShownBefore": "{duree} angezeigt, vor {heure}",
+  "mignonSetting": "Maskottchen",
+  "mignonHint": "Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen."
 }

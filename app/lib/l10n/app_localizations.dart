@@ -1924,7 +1924,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotGoogleReminder.
   ///
   /// In fr, this message translates to:
-  /// **'Compte créé avec Google ou Apple ? Il n'a pas de mot de passe tant que vous n'en avez pas choisi un avec « Mot de passe oublié ? ».'**
+  /// **'Compte créé avec Google ou Apple ? Il n\'a pas de mot de passe tant que vous n\'en avez pas choisi un avec « Mot de passe oublié ? ».'**
   String get forgotGoogleReminder;
 
   /// No description provided for @createAccount.
@@ -4701,6 +4701,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{duree} affichées, avant {heure}'**
   String curvesShownBefore(String duree, String heure);
+
+  /// No description provided for @mignonSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mignon'**
+  String get mignonSetting;
+
+  /// No description provided for @mignonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.'**
+  String get mignonHint;
 }
 
 class _AppLocalizationsDelegate

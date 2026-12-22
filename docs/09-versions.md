@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-22 | 0.3.0 | 0.2.62 | 0.7.0 | 0.0.48 | Mignons sur les écrans de l'application mobile et de l'Application web, case « Mignon » gardée pour le compte ([RG-NAV-77](02-regles-metier.md#rg-nav-77)) ; champ `mignon` ajouté à `/v1/parametres`, combinaisons compatibles (une application plus ancienne l'ignore ; un serveur plus ancien ne garde pas la case) |
 | 2026-12-21 | 0.2.192 | 0.2.61 | 0.6.72 | 0.0.46 | Carte de « Instruments » : petit bouton vert de la couverture du réseau du téléphone, dessinée comme la carte publique ([D-21dec26-09:06-603](07-decisions.md#d-21dec26-09:06-603)) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-21 | 0.2.192 | 0.2.61 | 0.6.73 | 0.0.46 | Carte de « Instruments » : voile de la couverture uniforme sur toute la zone couverte, plus foncé nulle part, comme sur le Web ([D-21dec26-09:32-534](07-decisions.md#d-21dec26-09:32-534)) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-21 | 0.2.193 | 0.2.61 | 0.6.73 | 0.0.46 | Carte publique « Couverture réseau » : pastilles des seuls réseaux de la zone affichée, « Trous de réseau » en gris foncé, style de Roadlink repris de son dépôt ([D-21dec26-09:32-534](07-decisions.md#d-21dec26-09:32-534)) ; API inchangée, toutes combinaisons compatibles |

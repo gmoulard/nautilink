@@ -452,6 +452,8 @@ var textesAutres = []traduction{
 	{"Continuer avec %s", "Continuar con %s", "Continua con %s", "Weiter mit %s"},
 	{"Continuer sans compte", "Continuar sin cuenta", "Continua senza account", "Ohne Konto fortfahren"},
 	{"Continuer sans mot de passe", "Continuar sin contraseña", "Continua senza password", "Ohne Passwort fortfahren"},
+	{"Mignon", "Mascota", "Mascotte", "Maskottchen"},
+	{"Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.", "Un pequeño personaje se pasea por las pantallas; tóquelo para ver el siguiente.", "Un piccolo personaggio passeggia sulle schermate; toccalo per vedere il successivo.", "Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen."},
 	{"Contribuer à la carte des trous de réseau", "Contribuir al mapa de zonas sin cobertura", "Contribuisci alla mappa delle zone senza rete", "Zur Karte der Funklöcher beitragen"},
 	{"Corbeille", "Papelera", "Cestino", "Papierkorb"},
 	{"Corps de la requête illisible.", "Cuerpo de la solicitud ilegible.", "Corpo della richiesta illeggibile.", "Anfragetext unlesbar."},

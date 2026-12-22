@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.6.80+1
+version: 0.7.0+1
 
 environment:
   sdk: ^3.13.7
@@ -96,6 +96,8 @@ flutter:
     # Fond de tous les écrans de la vraie application et bandeau de l'accueil et de la connexion
     # (copie réduite de docs/assets/canetteMer.png, 2026-11-30).
     - assets/canette-mer.jpg
+    # Mignons (RG-NAV-77), tirés de docs/etudes/mignons.html.
+    - assets/mignons/
     # Logos officiels de Google et d'Apple, boutons de connexion (RG-CPT-02, RG-CPT-11).
     - assets/identites/google.png
     - assets/identites/apple.png

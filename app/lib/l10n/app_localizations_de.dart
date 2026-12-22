@@ -1073,7 +1073,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get forgotPassword => 'Passwort vergessen?';
 
   @override
-  String get forgotGoogleReminder => 'Konto mit Google oder Apple erstellt? Es hat kein Passwort, bis Sie eines mit „Passwort vergessen?“ wählen.';
+  String get forgotGoogleReminder =>
+      'Konto mit Google oder Apple erstellt? Es hat kein Passwort, bis Sie eines mit „Passwort vergessen?“ wählen.';
 
   @override
   String get createAccount => 'Konto erstellen';
@@ -2438,7 +2439,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coverageNone => 'transparent: der Arcep unbekanntes Gebiet';
 
   @override
-  String get coverageHatching => 'Schraffur \\: Internet · Schraffur /: Anrufe und SMS · gekreuzt: beides';
+  String get coverageHatching =>
+      'Schraffur \\: Internet · Schraffur /: Anrufe und SMS · gekreuzt: beides';
 
   @override
   String coverageSource(String quarter) {
@@ -2702,4 +2704,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String curvesShownBefore(String duree, String heure) {
     return '$duree angezeigt, vor $heure';
   }
+
+  @override
+  String get mignonSetting => 'Maskottchen';
+
+  @override
+  String get mignonHint =>
+      'Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen.';
 }

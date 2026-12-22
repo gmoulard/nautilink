@@ -786,5 +786,7 @@
   "curvesLive": "In diretta",
   "curvesDegrees": "gradi",
   "curvesShown": "{duree} visibili",
-  "curvesShownBefore": "{duree} visibili, prima delle {heure}"
+  "curvesShownBefore": "{duree} visibili, prima delle {heure}",
+  "mignonSetting": "Mascotte",
+  "mignonHint": "Un piccolo personaggio passeggia sulle schermate; toccalo per vedere il successivo."
 }

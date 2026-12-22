@@ -747,3 +747,10 @@ body.instrument main { margin: 0; padding: 8px; max-width: none; }
    les autres instruments ; mode passé par static/instruments.js. */
 html.nuit .polaire-direct, html.nuit .polaire-direct .aide { background: #000; color: #E00000; }
 html.nuit .polaire-direct svg.polaire { filter: grayscale(1) invert(1) sepia(1) saturate(12) hue-rotate(-50deg) brightness(.85); }
+
+/* Mignon (RG-NAV-77) : par-dessus tout, rouge en mode nuit (RG-NAV-46). */
+.mignon { position: fixed; left: 0; top: 0; z-index: 1000; box-sizing: border-box; padding: 6px; cursor: pointer; will-change: transform; }
+.mignon[hidden] { display: none; }
+.mignon img { display: block; width: 100%; height: 100%; }
+.nuit .mignon img { filter: grayscale(1) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.8); }
+@media print { .mignon { display: none; } }
