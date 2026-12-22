@@ -17,7 +17,8 @@
 #   GRILLES      dossier lu par le serveur          (défaut : ~/couverture-grilles)
 #   JOURNAL      fichier journal                    (défaut : ~/couverture-mensuel.log)
 #   ALERTE_EMAIL adresse d'alerte (facultatif)
-# cron : 0 4 1 * *  ~/outils/couverture-mensuel.sh
+#   SERVEUR_CONTENEUR  conteneur du serveur à redémarrer (défaut : nautilink-nautilink-1)
+# cron (machine Oracle, UTC) : 0 4 1 * *  /home/ubuntu/outils/couverture-mensuel.sh
 set -u
 CALCUL_SSH="${CALCUL_SSH:-tm@cyprin.eu}"
 CALCUL_CLE="${CALCUL_CLE:-$HOME/.ssh/gmoulardSep2025.id-rsa}"
@@ -48,6 +49,32 @@ rm -rf "$GRILLES.nouveau"; mkdir -p "$GRILLES.nouveau"
 scp -q -i "$CALCUL_CLE" -o BatchMode=yes "$CALCUL_SSH:$CALCUL_DOSSIER/grilles/*" "$GRILLES.nouveau/" >>"$JOURNAL" 2>&1 \
   || echec "copie des grilles"
 ls "$GRILLES.nouveau"/*.grille >/dev/null 2>&1 || echec "aucune grille copiée"
+# Contrôle avant mise en service : un fichier abîmé empêcherait le serveur de démarrer.
+for f in "$GRILLES.nouveau"/*.grille; do
+  gzip -t "$f" 2>>"$JOURNAL" || echec "grille abîmée : $(basename "$f")"
+done
+[ -s "$GRILLES.nouveau/trimestre.txt" ] || echec "trimestre.txt absent des grilles copiées"
 [ -d "$GRILLES" ] && mv "$GRILLES" "$GRILLES.ancien"
-mv "$GRILLES.nouveau" "$GRILLES" && rm -rf "$GRILLES.ancien"
-log "trimestre $distant en service dans $GRILLES (le serveur les relit à son redémarrage)"
+mv "$GRILLES.nouveau" "$GRILLES"
+
+# Le serveur lit les grilles au démarrage (et son dossier monté est remplacé par renommage) :
+# redémarrage, puis attente de « healthy ». Sans succès, retour aux anciennes grilles.
+SERVEUR="${SERVEUR_CONTENEUR:-nautilink-nautilink-1}"
+attendre_serveur() {
+  local i
+  for i in $(seq 1 30); do
+    [ "$(docker inspect -f '{{.State.Health.Status}}' "$SERVEUR" 2>/dev/null)" = healthy ] && return 0
+    sleep 3
+  done
+  return 1
+}
+if docker restart "$SERVEUR" >>"$JOURNAL" 2>&1 && attendre_serveur; then
+  rm -rf "$GRILLES.ancien"
+  log "trimestre $distant en service dans $GRILLES (serveur $SERVEUR redémarré)"
+else
+  if [ -d "$GRILLES.ancien" ]; then
+    rm -rf "$GRILLES.refusee"; mv "$GRILLES" "$GRILLES.refusee"; mv "$GRILLES.ancien" "$GRILLES"
+    docker restart "$SERVEUR" >>"$JOURNAL" 2>&1 && attendre_serveur
+  fi
+  echec "le serveur ne démarre pas avec les grilles du trimestre $distant : anciennes grilles remises (nouvelles dans $GRILLES.refusee)"
+fi
