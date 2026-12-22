@@ -1,0 +1,21 @@
+# TODO-8.6 — Demande du 2026-11-25 (boîte de réception) : lien vers le dépôt <https://github.com/gmoulard/NautiLink> sur le site de présentation
+
+- **Section du TODO** : 8. Lancement
+- **Lot** : LOT-15
+- **Dépend de** : TODO-8.5
+
+## Objectif
+
+Demande du 2026-11-25 (boîte de réception) : lien vers le dépôt <https://github.com/gmoulard/NautiLink> sur le site de présentation.
+
+## Critères d'acceptation
+
+lien présent en pied de chaque page de `site/` et vérifié sur le site en ligne.
+
+## Notes de l'ancien format
+
+- Fait (2026-11-25) : lien « Code source sur GitHub » en pied de page de `index.html`, `telecharger.html`, `abonnement.html`, `securite.html` et `avertissement.html`. Reste : vérification sur le site en ligne.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

@@ -1,0 +1,25 @@
+# TODO-5.60 — Demande du 2026-12-08 (conversation, D-284, RG-CPT-26) : identifiant du compte dans le pied de page
+
+- **Section du TODO** : 5. Étape 2 — Android
+- **Lot** : aucun
+- **Dépend de** : aucune
+
+## Références
+
+Citées dans le texte de l'action : D-284, RG-CPT-26.
+
+## Objectif
+
+Demande du 2026-12-08 (conversation, [D-284](../../07-decisions.md#d-284), [RG-CPT-26](../../02-regles-metier.md#rg-cpt-26)) : identifiant du compte dans le pied de page.
+
+## Critères d'acceptation
+
+« Compte : <identifiant> » sélectionnable en bas du pied de page de l'application mobile, en français et en anglais ; `flutter analyze` et `flutter test` sans erreur.
+
+## Notes de l'ancien format
+
+- Fait (2026-12-08) : application 0.5.57, `app/lib/screens/pied.dart`, texte `footerAccountId` ; essai dans `app/test/compte_par_defaut_test.dart`.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

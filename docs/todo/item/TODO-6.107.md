@@ -1,0 +1,25 @@
+# TODO-6.107 — État de la mer et son modèle à la place de « Météo-France Arome » sous le dernier vent reçu, application mobile et Application web, 5 langues (demande de l'utilisateur du 2026-12-18) …
+
+- **Section du TODO** : 6. Étape 3 — Application web
+- **Lot** : aucun
+- **Dépend de** : aucune
+
+## Références
+
+Citées dans le texte de l'action : D-449, RG-NAV-56.
+
+## Objectif
+
+État de la mer et son modèle à la place de « Météo-France Arome » sous le dernier vent reçu, application mobile et Application web, 5 langues (demande de l'utilisateur du 2026-12-18, [D-449](../../07-decisions.md#d-449), [RG-NAV-56](../../02-regles-metier.md#rg-nav-56)). Fait (2026-12-18) : `vent_positions.go`, `web_navigation.go`, `suivi_reel.dart`, clé `seaStateLine` ; essais Go (`dernier_vent_web_test.go`) et `flutter test` (`dernier_vent_test.dart`). À constater sur une vraie navigation.
+
+## Critères d'acceptation
+
+À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+
+## Notes de l'ancien format
+
+- Reste : constater sur un vrai téléphone et sur le Web.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

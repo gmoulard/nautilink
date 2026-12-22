@@ -20,6 +20,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | API du serveur (OpenAPI), formats de données, synchronisation | `docs/api/openapi.yaml`, `docs/08-architecture.md` §4 |
 | Scénarios de tests fonctionnels | `docs/tests/scenarios-fonctionnels.md` (`TS-<DOMAINE>-<nn>`) |
 | Ce qu'il reste à faire, dans quel ordre | `docs/todo/TODO.md` (`TODO-x.y`), `docs/todo/Todo-done.md` |
+| Fiche d'une action (objectif, périmètre, critères d'acceptation, compte rendu) | `docs/todo/item/<identifiant>.md` (`h` à la place de `:`) |
 | Demandes en vrac de l'utilisateur | `docs/todo/Todo-ithem-for-todo.md` |
 | Textes affichés aux utilisateurs (avertissement bêta, conduite à tenir après un SOS) | `docs/textes/` |
 | Application mobile (Flutter : Android, iPhone ; vraie application avec `--dart-define=NAUTILINK_MODE=reel`) | `app/` (`lib/`, `test/`), voir `app/README.md` ; Flutter 3.47.9 |
@@ -76,7 +77,7 @@ Un écart entre documents est un défaut : le signaler et le corriger, ne pas ch
 
 ## Feuille de route
 
-Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Mettre le TODO à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
+Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Une action tient sur une ligne du TODO ; son détail et ses critères d'acceptation sont dans sa fiche `docs/todo/item/<identifiant>.md` (`h` à la place de `:` dans le nom ; une nouvelle action = une ligne et une fiche, modèle `todo/template/item.md` du dépôt `claude_skills`, note technique `docs/note-technique-gestion.md` §5). Mettre le TODO et la fiche à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
 
 ## Trancher une question
 
@@ -117,7 +118,7 @@ comm -23 /tmp/cites /tmp/definis
   - avancement : `docs/todo/TODO.md` ;
   - historique : `docs/07-decisions.md`.
 - **`todo`** :
-  - TODO : `docs/todo/TODO.md` ; actions réalisées : `docs/todo/Todo-done.md` ; boîte de réception : `docs/todo/Todo-ithem-for-todo.md` ;
+  - TODO : `docs/todo/TODO.md` ; fiches d'action : `docs/todo/item/` ; actions réalisées : `docs/todo/Todo-done.md` ; boîte de réception : `docs/todo/Todo-ithem-for-todo.md` ;
   - spécification : `docs/02-regles-metier.md` et `docs/01-cahier-des-charges.md` ;
   - filtres : non (pas de site publié) ;
   - lots : tableau « Lots » en tête de `docs/todo/TODO.md`.

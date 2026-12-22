@@ -1,0 +1,21 @@
+# TODO-6.108 — Secours direct de l'application mobile quand le relais de dalles refuse (503) ou ne répond pas : dalle prise chez OpenStreetMap ou OpenSeaMap, gardée dans le cache du téléphone …
+
+- **Section du TODO** : 6. Étape 3 — Application web
+- **Lot** : aucun
+- **Dépend de** : aucune
+
+## Références
+
+Citées dans le texte de l'action : D-450, RG-NAV-69.
+
+## Objectif
+
+Secours direct de l'application mobile quand le relais de dalles refuse (503) ou ne répond pas : dalle prise chez OpenStreetMap ou OpenSeaMap, gardée dans le cache du téléphone, jamais envoyée au serveur ; préchargement par le serveur seul ; Application web non concernée (décision de l'utilisateur du 2026-12-18, [D-450](../../07-decisions.md#d-450), [RG-NAV-69](../../02-regles-metier.md#rg-nav-69)). Fait (2026-12-18) : `ClientDallesSecours` (`tuiles_prechargement.dart`), `suivi_reel.dart` ; `flutter test` (`dalles_secours_test.dart`) passé. À constater sur un téléphone quand le plafond est atteint.
+
+## Critères d'acceptation
+
+À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

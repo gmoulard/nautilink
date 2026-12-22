@@ -1,0 +1,25 @@
+# TODO-6.102 — Trajet déjà fait pendant la navigation tracé sur la carte « Carte », application mobile et Application web (demande de l'utilisateur du 2026-12-18, D-444) …
+
+- **Section du TODO** : 6. Étape 3 — Application web
+- **Lot** : aucun
+- **Dépend de** : aucune
+
+## Références
+
+Citées dans le texte de l'action : D-444, RG-NAV-68.
+
+## Objectif
+
+Trajet déjà fait pendant la navigation tracé sur la carte « Carte », application mobile et Application web (demande de l'utilisateur du 2026-12-18, [D-444](../../07-decisions.md#d-444), [RG-NAV-68](../../02-regles-metier.md#rg-nav-68)). Fait (2026-12-18) : `carte_cap.dart`, `navigation.html`, `conduite.js` ; `flutter test` (`carte_cap_test.dart`) et essais Go passés.
+
+## Critères d'acceptation
+
+À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+
+## Notes de l'ancien format
+
+- Reste : constater sur un vrai téléphone et dans un navigateur.
+
+## Compte rendu
+
+Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».
