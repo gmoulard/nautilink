@@ -264,3 +264,28 @@ func TestMillesChrono(t *testing.T) {
 		}
 	}
 }
+
+// TestEnteteLog : en-tête de la carte d'une navigation du log de nav
+// (RG-NAV-78) : numéro, début et distance, sans heure de fin ni destination ;
+// la page porte l'en-tête et l'aperçu hors de la bulle.
+func TestEnteteLog(t *testing.T) {
+	dec := 60
+	debut := time.Date(2026, 12, 16, 17, 10, 0, 0, time.UTC)
+	fin := debut.Add(2 * time.Hour)
+	n := navigationJSON{Numero: 16, Debut: debut, Fin: &fin, DistanceMetres: 0, decalage: &dec, destinationTexte: "Groix"}
+	if got := enteteLogDans("fr", n); got != "n° 16 · 16-déc-26 18:10 0,0 mille" {
+		t.Errorf("en-tête : %q", got)
+	}
+	if got := enteteLogDans("en", navigationJSON{Numero: 2, Debut: debut, DistanceMetres: 7 * 1852}); got != "No. 2 · 16-Dec-26 17:10 UTC 7 miles" {
+		t.Errorf("en-tête anglais : %q", got)
+	}
+	l := ligneNav{Titre: "titre", Entete: "n° 16 · 16-déc-26 18:10 0,0 mille", N: navEssai("Alizé — Houat", "terminee", "navigateur")}
+	l.Apercu = cadrer([]pointCarte{{Latitude: 47.7, Longitude: -4}, {Latitude: 47.6, Longitude: -3.9}}, nil, 320, 200, true)
+	d := &donneesPage{Base: "/nautilink", Connecte: true, EmailVerifie: true, D: donneesTableau{
+		Historique: []ligneNav{l}, Bateaux: parBateau(nil, []ligneNav{l})}}
+	page := rendu(t, "tableau.html", d)
+	i, j := strings.Index(page, "n° 16 · 16-déc-26 18:10 0,0 mille"), strings.Index(page, `class="apercu-log"`)
+	if i < 0 || j < i || strings.Index(page, "<polyline") < j {
+		t.Errorf("carte du log de nav : en-tête %d, aperçu %d", i, j)
+	}
+}

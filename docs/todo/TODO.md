@@ -106,7 +106,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-93 | Miniature plus grande : ×2 sur mobile, ×4 sur le Web (demande du 2026-12-22) | TODO-22dec26-10:45-383 | aucun | [ ] |
 | LOT-94 | Page d'une navigation : polaire seulement dans les instruments (demande du 2026-12-22) | TODO-22dec26-10:45-337 | aucun | [~] |
 | LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [~] |
-| LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [ ] |
+| LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
 | LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
@@ -153,7 +153,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
 
-- [ ] **[TODO-22dec26-11:26-4](item/TODO-22dec26-11h26-4.md)**: « Log de nav » de l'application mobile : chaque navigation devient une carte arrondie (« n° 16 · 16-déc-26 18:10 0,0 mille ») avec l'aperçu de la carte et de la trace, comme la capture du 2026-12-22 ; en-tête « n° · date heure de début · distance », aperçu en cache hors connexion, aperçu aussi pour la navigation en cours, même présentation sur le Web.
 
 ## 6. Étape 3 — Application web
 

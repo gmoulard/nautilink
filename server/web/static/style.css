@@ -176,6 +176,9 @@ dl.resume.infos dd { font-weight: 700; }
 @media (hover: hover) { ul.log li.navigation:hover .bulle { display: block; } }
 ul.log li.navigation:focus-within .bulle { display: block; }
 .bulle svg.carte { max-width: 332px; margin-top: 8px; }
+/* Carte d'une navigation du log de nav : aperçu de la trace sur toute la largeur (RG-NAV-78). */
+ul.log li.navigation .apercu-log svg.carte { display: block; width: 100%; max-width: none; height: auto; margin-top: 8px; border-radius: 12px; }
+ul.log li.navigation .apercu-log p { margin: 4px 0 0; }
 
 /* Carte (RG-NAV-29) : dalles OpenStreetMap et OpenSeaMap, tracé, points. */
 svg.carte { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--filet); padding: 0; margin: 0; box-shadow: none; } /* pas le cadre des cartes .carte */

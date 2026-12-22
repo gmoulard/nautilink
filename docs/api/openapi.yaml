@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.62
+  version: 0.2.63
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1347,6 +1347,10 @@ paths:
         - name: role
           in: query
           schema: {type: string, enum: [navigateur, ami]}
+        - name: etat
+          in: query
+          description: 'Par défaut, les sorties terminées ; « toutes » ajoute la navigation en cours (aperçus du « Log de nav », RG-NAV-78). Ajouté par l''API 0.2.63.'
+          schema: {type: string, enum: [terminee, toutes]}
         - {$ref: '#/components/parameters/Application'}
         - {$ref: '#/components/parameters/Curseur'}
       responses:

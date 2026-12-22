@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/modeles.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
+import 'package:nautilink/screens/apercu_trace.dart';
 import 'package:nautilink/screens/home.dart';
 
 /// Log de nav de l'application mobile au format de l'Application web
@@ -123,5 +124,54 @@ void main() {
       (relu.numero, relu.destination, relu.lieuArrivee),
       (4, 'Groix', '47,6000 N, 3,4500 O'),
     );
+  });
+
+  test('carte du log de nav : en-tête sans heure de fin ni destination '
+      '(RG-NAV-78)', () {
+    final debut = DateTime(2026, 12, 16, 18, 10);
+    expect(
+      enteteLog(
+        fr,
+        nav('a', debut: debut, distance: 0, numero: 16, destination: 'Groix'),
+      ),
+      'n° 16 · 16-déc-26 18:10 0,0 mille',
+    );
+    expect(
+      enteteLog(
+        fr,
+        nav(
+          'a',
+          debut: debut,
+          fin: DateTime(2026, 12, 16, 20),
+          distance: 7 * 1852,
+        ),
+      ),
+      '16-déc-26 18:10 7 milles',
+    );
+    expect(
+      enteteLog(en, nav('a', debut: debut, distance: 1852, numero: 2)),
+      'No. 2 · 16-Dec-26 18:10 1 mile',
+    );
+  });
+
+  test('aperçus : lus de la réponse des tracés, relus de la copie locale', () {
+    final lus = apercusDeTraces([
+      {
+        'id': 'n1',
+        'points': [
+          {'latitude': 47.6, 'longitude': -3.5},
+          {'latitude': 47.7, 'longitude': -3.4},
+        ],
+      },
+      {'id': 'n2', 'points': []},
+    ]);
+    expect(lus.keys, ['n1']);
+    expect(lus['n1']!.length, 2);
+    final copie = apercusDepuisJson(apercusEnJson(lus));
+    expect(copie['n1']!.last.latitude, 47.7);
+    expect(copie['n1']!.last.longitude, -3.4);
+    // Départ vers le nord-est : cap entre 0 et 90°.
+    expect(capFinTrace(lus['n1']!), inExclusiveRange(0, 1.5708));
+    expect(capFinTrace(lus['n1']!.sublist(0, 1)), 0);
   });
 }
