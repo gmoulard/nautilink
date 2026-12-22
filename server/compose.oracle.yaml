@@ -26,9 +26,9 @@ services:
     restart: unless-stopped
     environment:
       NAUTILINK_ADRESSE: ":8080"
-      # Environ 80 % de mem_limit (256m) : le ramasse-miettes travaille plus
+      # Environ 80 % de mem_limit (1792m) : le ramasse-miettes travaille plus
       # avant la limite du conteneur au lieu de la dépasser (D-460).
-      GOMEMLIMIT: "200MiB"
+      GOMEMLIMIT: "1400MiB"
       NAUTILINK_CHEMIN: "/nautilink"
       NAUTILINK_ADRESSE_PUBLIQUE: "https://${NAUTILINK_DOMAINE:-app.nautilink.org}/nautilink"
       NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:?NAUTILINK_BASE_MOT_DE_PASSE manque}@base:5432/nautilink?sslmode=disable&pool_max_conns=10"
@@ -50,6 +50,7 @@ services:
       NAUTILINK_APPLE_CLE_ID: "${NAUTILINK_APPLE_CLE_ID:-}"
       NAUTILINK_APPLE_CLE: "${NAUTILINK_APPLE_CLE:-}"
       NAUTILINK_NOMINATIM: "https://nominatim.openstreetmap.org"
+      NAUTILINK_COUVERTURE: "/couverture"
       NAUTILINK_ADMINS: "${NAUTILINK_ADMINS:-gmoulard@gmail.com,tomtomone247@gmail.com}"
       NAUTILINK_STRIPE_CLE: "${NAUTILINK_STRIPE_CLE:-}"
       NAUTILINK_STRIPE_SECRET_RAPPEL: "${NAUTILINK_STRIPE_SECRET_RAPPEL:-}"
@@ -101,7 +102,11 @@ services:
     # variable reste vide, la fonction est désactivée.
     volumes:
       - ./secrets:/run/secrets:ro
-    mem_limit: 256m
+      # Grilles de couverture de l'Arcep (D-22dec26-07:10-1), lues au démarrage ;
+      # remplacées chaque mois par outils/couverture-mensuel.sh (dossier ~/couverture-grilles).
+      - /home/ubuntu/couverture-grilles:/couverture:ro
+    # 8 grilles de métropole de 136 Mo en mémoire (4 réseaux, Internet et SMS) : environ 1,1 Go.
+    mem_limit: 1792m
     read_only: true
     security_opt:
       - no-new-privileges:true
