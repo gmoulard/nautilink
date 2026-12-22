@@ -2755,4 +2755,66 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapPointRemove => 'Punkt entfernen';
+
+  @override
+  String get instrumentMeteo => 'Wetter';
+
+  @override
+  String get meteoAir => 'Luft';
+
+  @override
+  String get meteoWater => 'Wasser';
+
+  @override
+  String get meteoUnavailable => 'nicht verfügbar';
+
+  @override
+  String get meteoStorm => 'Sturm';
+
+  @override
+  String get meteoFair => 'Schön';
+
+  @override
+  String get meteoStable => 'Gleichbleibend';
+
+  @override
+  String get meteoRiseSlow => 'Langsam steigend';
+
+  @override
+  String get meteoRiseFast => 'Schnell steigend';
+
+  @override
+  String get meteoFallSlow => 'Langsam fallend';
+
+  @override
+  String get meteoFallFast => 'Schnell fallend — Sturm möglich';
+
+  @override
+  String get meteoPressureUnavailable => 'Luftdruck nicht verfügbar';
+
+  @override
+  String get meteoTrendUnavailable => 'Tendenz nicht verfügbar';
+
+  @override
+  String get meteoCurve => 'Luftdruck der letzten 3 Stunden';
+
+  @override
+  String get meteoSourceSensor => 'Sensor des Telefons';
+
+  @override
+  String get meteoSourceWeather => 'Wetterdienst';
+
+  @override
+  String get meteoPer3h => 'hPa / 3 h';
+
+  @override
+  String meteoAirSource(int minutes) {
+    return 'Luft: Wetterdienst, vor $minutes Min. an Ihrer Position abgerufen.';
+  }
+
+  @override
+  String get meteoWaterNone => 'Wasser: Keine Quelle liefert sie.';
+
+  @override
+  String get meteoOffline => 'Das Wetter konnte nicht abgerufen werden.';
 }

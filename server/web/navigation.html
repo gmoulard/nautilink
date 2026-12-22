@@ -134,6 +134,31 @@
       <p class="legende" id="tangage-max"></p>
     </div>
   </div>
+  {{/* « Météo » (RG-NAV-83) : baromètre et températures, static/instruments.js. */}}
+  <div class="instrument meteo" data-instrument="meteo" data-nom="{{t "Météo"}}" data-adresse="{{$.Base}}/api/v1/navigations/{{.N.ID}}/meteo-instant"
+    data-indisponible="{{t "indisponible"}}" data-pression="{{t "Pression indisponible"}}" data-tendance="{{t "Tendance indisponible"}}"
+    data-stable="{{t "Stable"}}" data-hausse="{{t "Hausse lente"}}" data-hausse-rapide="{{t "Hausse rapide"}}" data-baisse="{{t "Baisse lente"}}" data-baisse-rapide="{{t "Baisse rapide — coup de vent possible"}}"
+    data-courbe="{{t "Pression sur les 3 dernières heures"}}" data-source="{{t "météo"}}"
+    data-air="{{t "Air : météo, relevée il y a %s min, à votre position."}}" data-eau="{{t "Eau : aucune source ne la donne."}}" data-echec="{{t "La météo n'a pas pu être relevée."}}" hidden>
+    <svg class="barometre" viewBox="-150 -140 300 210" role="img" aria-label="{{t "Pression"}}">
+      <defs><linearGradient id="barometre-arc" x1="0" x2="1"><stop offset="0" stop-color="#D94343"/><stop offset=".3" stop-color="#17A2B0"/><stop offset="1" stop-color="#0B7F86"/></linearGradient></defs>
+      <path class="arc" d="M-104 60 A120 120 0 1 1 104 60" fill="none" stroke="url(#barometre-arc)" stroke-width="16" stroke-linecap="round"/>
+      <g class="chiffres"><text x="-83" y="52">960</text><text x="-83" y="-44">980</text><text x="0" y="-92">1000</text><text x="83" y="-44">1020</text><text x="83" y="52">1040</text></g>
+      <text class="tempete" x="-104" y="-112">{{t "Tempête"}}</text><text class="beau" x="104" y="-112">{{t "Beau"}}</text>
+      <line id="barometre-aiguille" x1="0" y1="0" x2="0" y2="-78"/><circle r="8"/>
+      <text class="hpa" id="barometre-valeur" x="0" y="44">—</text><text class="unite" x="0" y="66">hPa</text>
+    </svg>
+    <div class="meteo-details">
+      <p class="tendance" id="meteo-tendance" aria-live="polite"></p>
+      <svg class="meteo-courbe" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><polyline id="meteo-courbe" fill="none"/></svg>
+      <p class="legende" id="meteo-source"></p>
+      <div class="tangage-valeurs">
+        <div><small>{{t "Air"}}</small><strong id="meteo-air">—</strong></div>
+        <div><small>{{t "Eau"}}</small><strong id="meteo-eau">—</strong></div>
+      </div>
+      <p class="legende" id="meteo-note"></p>
+    </div>
+  </div>
 </div>
 <details class="choix-position" id="choix-position">
 <summary>{{t "Choisir la position sur la carte"}}</summary>

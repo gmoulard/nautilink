@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.63
+  version: 0.2.64
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -714,6 +714,25 @@ paths:
           content:
             application/json: {schema: {$ref: '#/components/schemas/PointsPolaire'}}
         '404': {$ref: '#/components/responses/Introuvable'}
+  /v1/navigations/{navigationId}/meteo-instant:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Météo à une position, pour l''instrument « Météo ».'
+      description: 'Réservé au navigateur d''une navigation en cours (RG-NAV-83). Température de l''air et pression réduite au niveau de la mer des 3 dernières heures, du modèle AROME sinon ARPEGE de Météo-France ; ce qui manque est absent ; la température de l''eau n''est jamais donnée. Ajouté par l''API 0.2.64.'
+      x-regles: [RG-NAV-83]
+      parameters:
+        - {name: latitude, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: longitude, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+      responses:
+        '200':
+          description: Relevé.
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/MeteoInstant'}}
+        '400': {description: 'Position invalide (position_invalide).'}
+        '404': {$ref: '#/components/responses/Introuvable'}
+        '409': {description: 'Navigation terminée (navigation_terminee).'}
   /v1/navigations/{navigationId}/polaire.pol:
     parameters:
       - {$ref: '#/components/parameters/NavigationId'}
@@ -2617,6 +2636,21 @@ components:
         vitesseNoeuds: {type: number, minimum: 0, maximum: 100}
         directionDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'D''où vient le vent.'}
 
+    MeteoInstant:
+      type: object
+      required: [releveeLe, source, pressions]
+      properties:
+        releveeLe: {type: string, format: date-time}
+        source: {type: string}
+        temperatureAirCelsius: {type: number}
+        pressions:
+          type: array
+          items:
+            type: object
+            required: [heure, pressionHpa]
+            properties:
+              heure: {type: string, format: date-time}
+              pressionHpa: {type: number}
     PointsPolaire:
       type: object
       description: 'Points de la polaire d''une navigation (RG-NAV-63). Ajouté par l''API 0.2.43.'

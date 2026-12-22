@@ -2757,4 +2757,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapPointRemove => 'Quitar el punto';
+
+  @override
+  String get instrumentMeteo => 'Meteo';
+
+  @override
+  String get meteoAir => 'Aire';
+
+  @override
+  String get meteoWater => 'Agua';
+
+  @override
+  String get meteoUnavailable => 'no disponible';
+
+  @override
+  String get meteoStorm => 'Tormenta';
+
+  @override
+  String get meteoFair => 'Buen tiempo';
+
+  @override
+  String get meteoStable => 'Estable';
+
+  @override
+  String get meteoRiseSlow => 'Subida lenta';
+
+  @override
+  String get meteoRiseFast => 'Subida rápida';
+
+  @override
+  String get meteoFallSlow => 'Bajada lenta';
+
+  @override
+  String get meteoFallFast => 'Bajada rápida — posible temporal';
+
+  @override
+  String get meteoPressureUnavailable => 'Presión no disponible';
+
+  @override
+  String get meteoTrendUnavailable => 'Tendencia no disponible';
+
+  @override
+  String get meteoCurve => 'Presión en las 3 últimas horas';
+
+  @override
+  String get meteoSourceSensor => 'sensor del teléfono';
+
+  @override
+  String get meteoSourceWeather => 'meteorología';
+
+  @override
+  String get meteoPer3h => 'hPa / 3 h';
+
+  @override
+  String meteoAirSource(int minutes) {
+    return 'Aire: meteorología, leída hace $minutes min, en su posición.';
+  }
+
+  @override
+  String get meteoWaterNone => 'Agua: ninguna fuente la proporciona.';
+
+  @override
+  String get meteoOffline => 'No se pudo leer la meteorología.';
 }

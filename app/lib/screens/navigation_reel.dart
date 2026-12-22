@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/conduite.dart';
 import '../reel/depot_reel.dart';
+import '../reel/meteo_instant.dart';
 import '../reel/file_attente.dart';
 import '../reel/gps.dart';
 import '../reel/historique_vitesse.dart' show heureMinute;
@@ -37,6 +38,7 @@ import 'suivi_reel.dart';
 import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
 import 'carte_cap.dart';
+import 'instrument_meteo.dart';
 import 'instrument_tangage.dart';
 import 'instrument_rose_courbes.dart';
 import 'instruments.dart';
@@ -1495,6 +1497,24 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
   /// Instruments de « Instruments », dans l'ordre (RG-NAV-73,
   /// D-20dec26-17:58-54, D-20dec26-20:07-940) : « Rose & courbes »,
   /// « Vitesse & cap », « Polaire en direct », « Carte », « Tangage & roulis ».
+  /// Météo à la dernière position connue du GPS (RG-NAV-83) ; nul sans
+  /// position ou sans réponse du serveur.
+  Future<MeteoInstant?> _meteoInstant(DepotReel depot, String id) async {
+    final p =
+        depot.positions.derniereConnue ??
+        await depot.positions.positionActuelle();
+    if (p == null) return null;
+    final r = await depot.api.appelObjet(
+      'GET',
+      '/v1/navigations/$id/meteo-instant',
+      parametres: {
+        'latitude': '${p.latitude}',
+        'longitude': '${p.longitude}',
+      },
+    );
+    return MeteoInstant.depuisJson(r);
+  }
+
   List<Instrument> _instruments(DepotReel depot, String navigationId) {
     final c = depot.conduite;
     Map<String, Object?>? vent() => c.enCours?.dernierVent;
@@ -1556,6 +1576,14 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
         cle: 'tangage',
         nom: (l) => l.instrumentTangage,
         construire: (_, _) => const InstrumentTangage(),
+      ),
+      // Baromètre et températures (RG-NAV-83).
+      Instrument(
+        cle: 'meteo',
+        nom: (l) => l.instrumentMeteo,
+        construire: (_, _) => InstrumentMeteo(
+          relever: () => _meteoInstant(depot, navigationId),
+        ),
       ),
     ];
   }

@@ -63,6 +63,24 @@ var textesAutres = []traduction{
 	{"Recentrer", "Recentrar", "Ricentra", "Zentrieren"},
 	{"Poser un point au centre de la carte", "Poner un punto en el centro del mapa", "Metti un punto al centro della mappa", "Punkt in der Kartenmitte setzen"},
 	{"Retirer le point", "Quitar el punto", "Rimuovi il punto", "Punkt entfernen"},
+	{"indisponible", "no disponible", "non disponibile", "nicht verfügbar"},
+	{"Pression indisponible", "Presión no disponible", "Pressione non disponibile", "Luftdruck nicht verfügbar"},
+	{"Tendance indisponible", "Tendencia no disponible", "Tendenza non disponibile", "Tendenz nicht verfügbar"},
+	{"Stable", "Estable", "Stabile", "Gleichbleibend"},
+	{"Hausse lente", "Subida lenta", "In lento aumento", "Langsam steigend"},
+	{"Hausse rapide", "Subida rápida", "In rapido aumento", "Schnell steigend"},
+	{"Baisse lente", "Bajada lenta", "In lento calo", "Langsam fallend"},
+	{"Baisse rapide — coup de vent possible", "Bajada rápida — posible temporal", "Calo rapido — possibile burrasca", "Schnell fallend — Sturm möglich"},
+	{"Pression sur les 3 dernières heures", "Presión en las 3 últimas horas", "Pressione nelle ultime 3 ore", "Luftdruck der letzten 3 Stunden"},
+	{"météo", "meteorología", "meteo", "Wetterdienst"},
+	{"Air : météo, relevée il y a %s min, à votre position.", "Aire: meteorología, leída hace %s min, en su posición.", "Aria: meteo, rilevata %s min fa, nella vostra posizione.", "Luft: Wetterdienst, vor %s Min. an Ihrer Position abgerufen."},
+	{"Eau : aucune source ne la donne.", "Agua: ninguna fuente la proporciona.", "Acqua: nessuna fonte la fornisce.", "Wasser: Keine Quelle liefert sie."},
+	{"La météo n'a pas pu être relevée.", "No se pudo leer la meteorología.", "Non è stato possibile rilevare il meteo.", "Das Wetter konnte nicht abgerufen werden."},
+	{"Pression", "Presión", "Pressione", "Luftdruck"},
+	{"Tempête", "Tormenta", "Tempesta", "Sturm"},
+	{"Beau", "Buen tiempo", "Bello", "Schön"},
+	{"Air", "Aire", "Aria", "Luft"},
+	{"Eau", "Agua", "Acqua", "Wasser"},
 	{"Couverture du réseau", "Cobertura de la red", "Copertura della rete", "Netzabdeckung"},
 	// Désabonnement (RG-NOT-12)
 	{"Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.",
@@ -1072,6 +1090,24 @@ func init() {
 	anglais["Recentrer"] = "Recenter"
 	anglais["Poser un point au centre de la carte"] = "Set a point at the map centre"
 	anglais["Retirer le point"] = "Remove the point"
+	anglais["indisponible"] = "unavailable"
+	anglais["Pression indisponible"] = "Pressure unavailable"
+	anglais["Tendance indisponible"] = "Trend unavailable"
+	anglais["Stable"] = "Steady"
+	anglais["Hausse lente"] = "Rising slowly"
+	anglais["Hausse rapide"] = "Rising fast"
+	anglais["Baisse lente"] = "Falling slowly"
+	anglais["Baisse rapide — coup de vent possible"] = "Falling fast — gale possible"
+	anglais["Pression sur les 3 dernières heures"] = "Pressure over the last 3 hours"
+	anglais["météo"] = "weather service"
+	anglais["Air : météo, relevée il y a %s min, à votre position."] = "Air: weather service, read %s min ago, at your position."
+	anglais["Eau : aucune source ne la donne."] = "Water: no source provides it."
+	anglais["La météo n'a pas pu être relevée."] = "The weather could not be read."
+	anglais["Pression"] = "Pressure"
+	anglais["Tempête"] = "Storm"
+	anglais["Beau"] = "Fair"
+	anglais["Air"] = "Air"
+	anglais["Eau"] = "Water"
 	anglais["Couverture du réseau"] = "Network coverage"
 	anglais["Info"] = "Info"
 	anglais["Allure"] = "Point of sail"

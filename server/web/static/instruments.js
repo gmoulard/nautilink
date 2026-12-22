@@ -2,7 +2,7 @@
 // navigateur (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : un instrument à la
 // fois, en boucle (« Rose & courbes », la rose et les courbes sur une seule
 // page, D-20dec26-20:07-940 ; « Vitesse & cap » ; « Polaire en direct » ;
-// « Carte », « Tangage & roulis ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
+// « Carte », « Tangage & roulis », « Météo ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
 // flèches gauche et droite du clavier ; glisser change d'instrument (depuis
 // le bord seulement sur les courbes et sur « Carte ») ; toucher la rose ou
 // les courbes les met en pleine page (nouveau toucher : retour). « Vitesse & cap » et
@@ -451,7 +451,7 @@
     window.clearTimeout(tAttente);
     tAttente = window.setTimeout(indisponible, 3000);
   }
-  function orientation(ev) {
+  function mouvement(ev) {
     if (typeof ev.beta !== "number" || typeof ev.gamma !== "number") { return; }
     var g = Math.max(-90, Math.min(90, ev.gamma)), b = Math.max(-90, Math.min(90, ev.beta));
     tLisse = tLisse ? [tLisse[0] + 0.2 * (g - tLisse[0]), tLisse[1] + 0.2 * (b - tLisse[1])] : [g, b];
@@ -467,7 +467,7 @@
     tIndispo = false;
     if (!window.DeviceOrientationEvent) { indisponible(); return; }
     var demande = window.DeviceOrientationEvent.requestPermission;
-    var brancher = function () { window.addEventListener("deviceorientation", orientation); armerTangage(); };
+    var brancher = function () { window.addEventListener("deviceorientation", mouvement); armerTangage(); };
     if (typeof demande === "function") {
       demande.call(window.DeviceOrientationEvent).then(function (r) { if (r === "granted") { brancher(); } else { indisponible(); } }).catch(indisponible);
     } else {
@@ -476,8 +476,68 @@
   }
   function cesserTangage() {
     tEcoute = false;
-    window.removeEventListener("deviceorientation", orientation);
+    window.removeEventListener("deviceorientation", mouvement);
     window.clearTimeout(tAttente);
+  }
+
+  // « Météo » (RG-NAV-83) : pression (celle de la météo, le navigateur
+  // Internet n'a pas de baromètre) avec sa tendance sur 3 heures, température
+  // de l'air ; rien d'inventé. Relevé à l'ouverture, puis toutes les 10 min.
+  var meteo = ecran.querySelector("[data-instrument=meteo]");
+  var mReleve = null, mEchec = false, mDemande = 0, mHorloge = null, mEnCours = false;
+  function virgule(v) { return anglais ? v.toFixed(1) : v.toFixed(1).replace(".", ","); }
+  function dessinerMeteo() {
+    var serie = (mReleve && mReleve.pressions) || [];
+    var fin = serie.length ? serie[serie.length - 1] : null;
+    var debut3h = fin && serie.filter(function (p) { return Math.abs(Date.parse(fin.heure) - Date.parse(p.heure) - 3 * 3600000) <= 600000; })[0];
+    var tendance = document.getElementById("meteo-tendance"), texte = meteo.getAttribute("data-pression"), alerte = false;
+    if (fin) {
+      texte = meteo.getAttribute("data-tendance");
+      if (debut3h) {
+        var e = fin.pressionHpa - debut3h.pressionHpa, a = Math.abs(e);
+        var nom = a < 1 ? "stable" : (e > 0 ? "hausse" : "baisse") + (a >= 4 ? "-rapide" : "");
+        var fleche = a < 1 ? "→" : e > 0 ? (a >= 4 ? "↗↗" : "↗") : (a >= 4 ? "↘↘" : "↘");
+        texte = fleche + " " + meteo.getAttribute("data-" + nom) + " · " + (e >= 0 ? "+" : "−") + virgule(a) + " hPa / 3 h";
+        alerte = nom === "baisse-rapide";
+      }
+    }
+    tendance.textContent = texte;
+    tendance.classList.toggle("alerte", alerte);
+    var p = fin ? fin.pressionHpa : null;
+    document.getElementById("barometre-valeur").textContent = p === null ? "—" : virgule(p);
+    var aiguille = document.getElementById("barometre-aiguille");
+    aiguille.style.display = p === null ? "none" : "";
+    if (p !== null) { aiguille.setAttribute("transform", "rotate(" + Math.max(-120, Math.min(120, (p - 1000) * 3)) + ")"); }
+    var valeurs = serie.map(function (x) { return x.pressionHpa; });
+    var bas = Math.min.apply(null, valeurs) - 0.5, haut = Math.max.apply(null, valeurs) + 0.5;
+    document.getElementById("meteo-courbe").setAttribute("points", serie.map(function (x) {
+      var px = 300 * Math.max(0, 1 - (Date.parse(fin.heure) - Date.parse(x.heure)) / (3 * 3600000));
+      return px.toFixed(1) + "," + (72 - (x.pressionHpa - bas) / (haut - bas) * 64).toFixed(1);
+    }).join(" "));
+    document.getElementById("meteo-source").textContent = serie.length ? meteo.getAttribute("data-courbe") + " · " + meteo.getAttribute("data-source") : "";
+    var air = mReleve && typeof mReleve.temperatureAirCelsius === "number" ? mReleve.temperatureAirCelsius : null;
+    var sans = meteo.getAttribute("data-indisponible");
+    document.getElementById("meteo-air").textContent = air === null ? sans : virgule(air) + "°";
+    document.getElementById("meteo-eau").textContent = sans;
+    document.getElementById("meteo-eau").className = "sans";
+    document.getElementById("meteo-air").className = air === null ? "sans" : "";
+    var note = [];
+    if (!mReleve || mEchec) { note.push(meteo.getAttribute("data-echec")); }
+    if (mReleve && air !== null) { note.push(meteo.getAttribute("data-air").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
+    note.push(meteo.getAttribute("data-eau"));
+    document.getElementById("meteo-note").textContent = note.join(" ");
+  }
+  function releverMeteo() {
+    if (mEnCours || (!mEchec && mDemande && Date.now() - mDemande < 600000)) { dessinerMeteo(); return; }
+    function echec() { mEnCours = false; mEchec = true; dessinerMeteo(); }
+    if (!navigator.geolocation || !window.fetch) { echec(); return; }
+    mEnCours = true;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      window.fetch(meteo.getAttribute("data-adresse") + "?latitude=" + p.coords.latitude + "&longitude=" + p.coords.longitude, { credentials: "same-origin" })
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+        .then(function (r) { mReleve = r; mEchec = false; mEnCours = false; mDemande = Date.now(); dessinerMeteo(); })
+        .catch(echec);
+    }, echec, { enableHighAccuracy: true, maximumAge: 60000, timeout: 30000 });
   }
 
   // Instruments : entrer, quitter, passer de l'un à l'autre.
@@ -492,6 +552,7 @@
     var p = panneaux[index].getAttribute("data-instrument");
     if (p === "rose-courbes") { dessinerRose(); dessinerCourbes(); }
     if (p === "tangage") { dessinerTangage(); }
+    if (p === "meteo") { dessinerMeteo(); }
   }
   function entrer() {
     var panneau = panneaux[index], quoi = panneau.getAttribute("data-instrument");
@@ -503,6 +564,7 @@
       e.ouvrir();
     }
     if (quoi === "tangage") { ecouterTangage(); }
+    if (quoi === "meteo") { releverMeteo(); mHorloge = window.setInterval(releverMeteo, 30000); }
     if (quoi === "polaire" && !cadre.getAttribute("src")) { cadre.setAttribute("src", ecran.getAttribute("data-polaire")); }
     document.documentElement.style.overflow = "hidden";
     dessiner();
@@ -520,6 +582,7 @@
     var panneau = panneaux[index], e = ecrans[panneau.getAttribute("data-instrument")];
     panneau.hidden = true;
     if (panneau === tangage) { cesserTangage(); }
+    window.clearInterval(mHorloge);
     if (e) {
       e.fermer();
       e.ecran.classList.remove("dans-instruments");
@@ -567,6 +630,9 @@
   // Toucher la rose : pleine page, ou retour (pas juste après un glissement).
   rose.addEventListener("click", function () {
     if (Date.now() - dernierGlisse > 400) { pleine("rose"); }
+  });
+  meteo.addEventListener("click", function () {
+    if (Date.now() - dernierGlisse > 400) { aller(1); }
   });
   // Toucher « Tangage & roulis » : le suivant, comme sur l'application mobile.
   tangage.addEventListener("click", function () {

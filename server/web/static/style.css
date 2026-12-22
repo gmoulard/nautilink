@@ -720,6 +720,29 @@ html.nuit main .instruments-haut button.icone { background: transparent; border:
 html.nuit .instruments[data-pleine] .rose, html.nuit .instruments[data-pleine] .partie-courbes { background: #000; }
 /* « Tangage & roulis » (RG-NAV-80) : l'horizon, puis les angles et la courbe ;
    côte à côte en paysage. */
+/* « Météo » (RG-NAV-83) : baromètre, puis tendance, courbe et températures. */
+.instruments .meteo { gap: 8px; align-items: center; }
+.instruments .meteo .barometre { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
+.instruments .meteo .meteo-details { flex: none; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+@media (orientation: landscape) { .instruments .meteo { flex-direction: row; } .instruments .meteo .meteo-details { flex: 1 1 0; } }
+.instruments .meteo .barometre text { text-anchor: middle; font-size: 11px; fill: currentColor; }
+.instruments .meteo .barometre .hpa { font-size: 34px; font-weight: 700; }
+.instruments .meteo .barometre .unite { font-size: 12px; }
+.instruments .meteo .barometre .tempete { fill: #D94343; }
+.instruments .meteo .barometre .beau { fill: #0B7F86; }
+.instruments .meteo .barometre line { stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+.instruments .meteo .barometre circle { fill: currentColor; }
+.instruments .meteo .tendance { margin: 0; text-align: center; font-weight: 600; }
+.instruments .meteo .tendance.alerte { color: #D94343; }
+.instruments .meteo .legende { margin: 0; text-align: center; font-size: .85rem; }
+.instruments .meteo .tangage-valeurs strong.sans { font-size: 1rem; line-height: 2.4rem; }
+html.nuit .instruments .meteo-courbe, html.nuit .instruments .meteo .tangage-valeurs div { border-color: #600000; }
+.instruments .meteo-courbe { width: 100%; height: 76px; border: 1px solid #D6E6F2; border-radius: 10px; }
+.instruments .meteo-courbe polyline { stroke: #1565C0; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+html.nuit .instruments .meteo .barometre .arc { stroke: #E00000; }
+html.nuit .instruments .meteo .barometre .tempete, html.nuit .instruments .meteo .barometre .beau { fill: #E00000; }
+html.nuit .instruments .meteo .tendance.alerte { color: #E00000; }
+html.nuit .instruments .meteo-courbe polyline { stroke: #E00000; }
 .instruments .tangage { gap: 10px; }
 .instruments .tangage .horizon { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
 .instruments .tangage .tangage-details { flex: none; display: flex; flex-direction: column; gap: 8px; }

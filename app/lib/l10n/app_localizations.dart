@@ -4797,6 +4797,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retirer le point'**
   String get mapPointRemove;
+
+  /// No description provided for @instrumentMeteo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo'**
+  String get instrumentMeteo;
+
+  /// No description provided for @meteoAir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Air'**
+  String get meteoAir;
+
+  /// No description provided for @meteoWater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eau'**
+  String get meteoWater;
+
+  /// No description provided for @meteoUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'indisponible'**
+  String get meteoUnavailable;
+
+  /// No description provided for @meteoStorm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tempête'**
+  String get meteoStorm;
+
+  /// No description provided for @meteoFair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Beau'**
+  String get meteoFair;
+
+  /// No description provided for @meteoStable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stable'**
+  String get meteoStable;
+
+  /// No description provided for @meteoRiseSlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hausse lente'**
+  String get meteoRiseSlow;
+
+  /// No description provided for @meteoRiseFast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hausse rapide'**
+  String get meteoRiseFast;
+
+  /// No description provided for @meteoFallSlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Baisse lente'**
+  String get meteoFallSlow;
+
+  /// No description provided for @meteoFallFast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Baisse rapide — coup de vent possible'**
+  String get meteoFallFast;
+
+  /// No description provided for @meteoPressureUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pression indisponible'**
+  String get meteoPressureUnavailable;
+
+  /// No description provided for @meteoTrendUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tendance indisponible'**
+  String get meteoTrendUnavailable;
+
+  /// No description provided for @meteoCurve.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pression sur les 3 dernières heures'**
+  String get meteoCurve;
+
+  /// No description provided for @meteoSourceSensor.
+  ///
+  /// In fr, this message translates to:
+  /// **'capteur du téléphone'**
+  String get meteoSourceSensor;
+
+  /// No description provided for @meteoSourceWeather.
+  ///
+  /// In fr, this message translates to:
+  /// **'météo'**
+  String get meteoSourceWeather;
+
+  /// No description provided for @meteoPer3h.
+  ///
+  /// In fr, this message translates to:
+  /// **'hPa / 3 h'**
+  String get meteoPer3h;
+
+  /// No description provided for @meteoAirSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Air : météo, relevée il y a {minutes} min, à votre position.'**
+  String meteoAirSource(int minutes);
+
+  /// No description provided for @meteoWaterNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eau : aucune source ne la donne.'**
+  String get meteoWaterNone;
+
+  /// No description provided for @meteoOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'La météo n\'a pas pu être relevée.'**
+  String get meteoOffline;
 }
 
 class _AppLocalizationsDelegate

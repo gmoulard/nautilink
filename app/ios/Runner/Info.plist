@@ -89,6 +89,8 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>NautiLink ajoute vos photos au journal de bord de la navigation.</string>
 	<!-- Notes vocales du journal de bord (record). -->
+	<key>NSMotionUsageDescription</key>
+	<string>NautiLink lit le baromètre du téléphone pour l’instrument « Météo ».</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>NautiLink enregistre vos notes vocales pour le journal de bord de la navigation.</string>
 	<key>UIBackgroundModes</key>

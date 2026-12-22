@@ -1,0 +1,440 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
+import '../reel/meteo_instant.dart';
+import '../theme.dart';
+import 'mode_nuit.dart';
+
+/// Instrument « Météo » de « Instruments » (RG-NAV-73, RG-NAV-83) : baromètre
+/// (cadran, tendance sur 3 heures, courbe) et températures de l'air et de
+/// l'eau. La pression vient du capteur du téléphone quand il existe, sinon de
+/// la météo ; une donnée absente est dite « indisponible ».
+class InstrumentMeteo extends StatefulWidget {
+  const InstrumentMeteo({
+    super.key,
+    required this.relever,
+    this.capteur = pressionsReelles,
+    this.maintenant = DateTime.now,
+  });
+
+  /// Météo à la position du moment ; nul sans position ou sans réseau.
+  final Future<MeteoInstant?> Function() relever;
+  final Stream<double> Function() capteur;
+  final DateTime Function() maintenant;
+
+  @override
+  State<InstrumentMeteo> createState() => _InstrumentMeteoState();
+}
+
+class _InstrumentMeteoState extends State<InstrumentMeteo> {
+  static const _actualisation = Duration(minutes: 10);
+
+  StreamSubscription<double>? _abonnement;
+  Timer? _horloge;
+  double? _capteur;
+  MeteoInstant? _meteo = derniereMeteoInstant;
+  DateTime? _demande;
+  bool _echec = false, _enCours = false;
+
+  void _changerNuit() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    modeNuit.addListener(_changerNuit);
+    try {
+      _abonnement = widget.capteur().listen(
+        _mesurer,
+        onError: (Object e) {
+          if (mounted) setState(() => _capteur = null);
+        },
+      );
+    } catch (_) {
+      // Aucun baromètre : pression de la météo.
+    }
+    _horloge = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _actualiser(),
+    );
+    unawaited(_actualiser());
+  }
+
+  void _mesurer(double hpa) {
+    if (!mounted || hpa <= 0) return;
+    final t = widget.maintenant();
+    historiquePression.removeWhere(
+      (p) => t.difference(p.heure) > const Duration(hours: 3, minutes: 10),
+    );
+    if (historiquePression.isEmpty ||
+        t.difference(historiquePression.last.heure) >= _actualisation) {
+      historiquePression.add((heure: t, hpa: hpa));
+    }
+    if (_capteur == null || (hpa - _capteur!).abs() >= 0.05) {
+      setState(() => _capteur = hpa);
+    }
+  }
+
+  Future<void> _actualiser() async {
+    final t = widget.maintenant();
+    if (_enCours) return;
+    if (!_echec &&
+        _demande != null &&
+        t.difference(_demande!) < _actualisation) {
+      setState(() {}); // « il y a … min »
+      return;
+    }
+    _enCours = true;
+    MeteoInstant? r;
+    try {
+      r = await widget.relever();
+    } catch (_) {
+      r = null;
+    }
+    _enCours = false;
+    if (!mounted) return;
+    setState(() {
+      _demande = t;
+      _echec = r == null;
+      if (r != null) _meteo = derniereMeteoInstant = r;
+    });
+  }
+
+  @override
+  void dispose() {
+    modeNuit.removeListener(_changerNuit);
+    _horloge?.cancel();
+    _abonnement?.cancel();
+    super.dispose();
+  }
+
+  String _nombre(double v, [int decimales = 1]) {
+    final t = v.toStringAsFixed(decimales);
+    return Localizations.localeOf(context).languageCode == 'en'
+        ? t
+        : t.replaceAll('.', ',');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final nuit = modeNuit.value;
+    final texte = nuit ? rougeNuit : NlColors.ink;
+    final discret = nuit ? rougeNuit : NlColors.ink2;
+    final cadre = nuit ? rougeNuit : NlColors.line;
+    final m = _meteo;
+
+    // Pression affichée, série de la courbe et sa source.
+    final telephone = _capteur != null;
+    final serieMeteo = m?.pressions ?? const <Pression>[];
+    final pression = _capteur ?? serieMeteo.lastOrNull?.hpa;
+    var serie = serieMeteo;
+    var source = l.meteoSourceWeather;
+    if (telephone) {
+      final s = [
+        ...historiquePression,
+        (heure: widget.maintenant(), hpa: _capteur!),
+      ];
+      // La courbe du capteur dès qu'elle remonte à 3 heures ; avant, celle
+      // de la météo.
+      if (ecartSur3Heures(s) != null || serieMeteo.isEmpty) {
+        serie = s;
+        source = l.meteoSourceSensor;
+      }
+    }
+    final ecart = ecartSur3Heures(serie);
+    final tendance = ecart == null ? null : tendanceDe(ecart);
+    final libelle = pression == null
+        ? l.meteoPressureUnavailable
+        : tendance == null
+        ? l.meteoTrendUnavailable
+        : '${switch (tendance) {
+            Tendance.stable => '→ ${l.meteoStable}',
+            Tendance.hausseLente => '↗ ${l.meteoRiseSlow}',
+            Tendance.hausseRapide => '↗↗ ${l.meteoRiseFast}',
+            Tendance.baisseLente => '↘ ${l.meteoFallSlow}',
+            Tendance.baisseRapide => '↘↘ ${l.meteoFallFast}',
+          }} · ${ecart! >= 0 ? '+' : '−'}${_nombre(ecart.abs())} ${l.meteoPer3h}';
+
+    final air = m?.temperatureAir;
+    Widget carte(String cle, String titre, String? valeur, Color couleur) =>
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              border: Border.all(color: cadre),
+              borderRadius: BorderRadius.circular(12),
+              color: nuit ? Colors.black : Colors.white,
+            ),
+            child: Column(
+              children: [
+                Text(titre, style: TextStyle(color: discret, fontSize: 12)),
+                SizedBox(
+                  height: 40,
+                  child: Center(
+                    child: Text(
+                      valeur ?? l.meteoUnavailable,
+                      key: Key(cle),
+                      style: TextStyle(
+                        color: nuit ? rougeNuit : couleur,
+                        fontSize: valeur == null ? 15 : 30,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    final note = [
+      if (m == null || _echec) l.meteoOffline,
+      if (m != null && air != null)
+        l.meteoAirSource(
+          max(0, widget.maintenant().difference(m.releveeLe).inMinutes),
+        ),
+      l.meteoWaterNone,
+    ].join(' ');
+
+    final cadran = AspectRatio(
+      aspectRatio: 300 / 210,
+      child: CustomPaint(
+        key: const Key('meteo-cadran'),
+        painter: _Cadran(
+          pression: pression,
+          valeur: pression == null ? '—' : _nombre(pression),
+          tempete: l.meteoStorm,
+          beau: l.meteoFair,
+          nuit: nuit,
+        ),
+      ),
+    );
+    final details = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          libelle,
+          key: const Key('meteo-tendance'),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: tendance == Tendance.baisseRapide && !nuit
+                ? const Color(0xFFD94343)
+                : texte,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: 76,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            border: Border.all(color: cadre),
+            borderRadius: BorderRadius.circular(12),
+            color: nuit ? Colors.black : Colors.white,
+          ),
+          child: CustomPaint(
+            key: const Key('meteo-courbe'),
+            painter: _Courbe(serie, nuit),
+          ),
+        ),
+        if (serie.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            [
+              '${l.meteoCurve} · $source',
+              // Aiguille du capteur, courbe encore de la météo.
+              if (telephone && source != l.meteoSourceSensor)
+                'hPa : ${l.meteoSourceSensor}',
+            ].join(' · '),
+            key: const Key('meteo-source'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: discret, fontSize: 12),
+          ),
+        ],
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            carte(
+              'meteo-air',
+              l.meteoAir,
+              air == null ? null : '${_nombre(air)}°',
+              NlColors.button,
+            ),
+            const SizedBox(width: 8),
+            carte('meteo-eau', l.meteoWater, null, NlColors.accent),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          note,
+          key: const Key('meteo-note'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: discret, fontSize: 12),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, c) {
+        final paysage = c.maxWidth > c.maxHeight;
+        return Padding(
+          padding: const EdgeInsets.all(14),
+          child: paysage
+              ? Row(
+                  children: [
+                    Expanded(child: Center(child: cadran)),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Center(
+                        child: SingleChildScrollView(child: details),
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  children: [
+                    Expanded(child: Center(child: cadran)),
+                    const SizedBox(height: 6),
+                    details,
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+/// Cadran du baromètre, de 960 à 1040 hPa sur 240°.
+class _Cadran extends CustomPainter {
+  _Cadran({
+    required this.pression,
+    required this.valeur,
+    required this.tempete,
+    required this.beau,
+    required this.nuit,
+  });
+
+  final double? pression;
+  final String valeur, tempete, beau;
+  final bool nuit;
+
+  static double _angle(double hpa) =>
+      ((hpa - 1000) / 40 * 120).clamp(-120, 120) * pi / 180;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = min(size.width / 300, size.height / 210);
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(k);
+    canvas.translate(0, 35);
+    final encre = nuit ? rougeNuit : NlColors.ink;
+    final discret = nuit ? rougeNuit : NlColors.ink2;
+    final rect = Rect.fromCircle(center: Offset.zero, radius: 120);
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 16
+      ..strokeCap = StrokeCap.round;
+    if (nuit) {
+      arc.color = rougeNuit;
+    } else {
+      arc.shader = const LinearGradient(
+        colors: [Color(0xFFD94343), NlColors.turquoise, NlColors.button],
+        stops: [0, .3, 1],
+      ).createShader(rect);
+    }
+    canvas.drawArc(rect, -210 * pi / 180, 240 * pi / 180, false, arc);
+    void ecrire(
+      String t,
+      Offset o,
+      double taille,
+      Color c, [
+      bool gras = false,
+    ]) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: t,
+          style: TextStyle(
+            color: c,
+            fontSize: taille,
+            fontWeight: gras ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      p.paint(canvas, o - Offset(p.width / 2, p.height / 2));
+    }
+
+    for (final v in const [960, 980, 1000, 1020, 1040]) {
+      final a = _angle(v.toDouble());
+      ecrire('$v', Offset(sin(a) * 96, -cos(a) * 96), 11, discret);
+    }
+    ecrire(
+      tempete,
+      const Offset(-104, -112),
+      11,
+      nuit ? rougeNuit : const Color(0xFFD94343),
+    );
+    ecrire(
+      beau,
+      const Offset(104, -112),
+      11,
+      nuit ? rougeNuit : NlColors.button,
+    );
+    final p = pression;
+    if (p != null) {
+      final a = _angle(p);
+      canvas.drawLine(
+        Offset.zero,
+        Offset(sin(a) * 78, -cos(a) * 78),
+        Paint()
+          ..color = encre
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    canvas.drawCircle(Offset.zero, 8, Paint()..color = encre);
+    ecrire(valeur, const Offset(0, 40), 34, encre, true);
+    ecrire('hPa', const Offset(0, 66), 12, discret);
+  }
+
+  @override
+  bool shouldRepaint(_Cadran old) =>
+      old.pression != pression || old.nuit != nuit || old.beau != beau;
+}
+
+/// Courbe de la pression sur 3 heures.
+class _Courbe extends CustomPainter {
+  _Courbe(this.serie, this.nuit);
+  final List<Pression> serie;
+  final bool nuit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (serie.length < 2) return;
+    final fin = serie.last.heure;
+    final valeurs = serie.map((p) => p.hpa);
+    final bas = valeurs.reduce(min) - 0.5, haut = valeurs.reduce(max) + 0.5;
+    final chemin = Path();
+    for (final (i, p) in serie.indexed) {
+      final x =
+          size.width *
+          (1 - fin.difference(p.heure).inSeconds / (3 * 3600)).clamp(0, 1);
+      final y =
+          size.height - 8 - (p.hpa - bas) / (haut - bas) * (size.height - 16);
+      i == 0 ? chemin.moveTo(x, y) : chemin.lineTo(x, y);
+    }
+    canvas.drawPath(
+      chemin,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = nuit ? rougeNuit : NlColors.accent,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Courbe old) => true;
+}
