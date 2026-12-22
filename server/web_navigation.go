@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"math"
 	"net/http"
 	"strconv"
@@ -376,14 +375,6 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 				n.Polaire = donneesPolaireDe(pts, optionsDe(r), d.langue(), base+"#polaire", base+"/polaire.pol")
 				n.PolaireAnimee = polaireAnimeeDe(d.Base, nl, pts, a.momentPolaire(r, nl), optionsDe(r))
 			}
-		} else if !n.Edition { // polaire en direct sur la page (RG-NAV-63)
-			pts, nl, err := a.pointsPolaireDirecte(r, s.utilisateur, n.N.ID)
-			if err != nil {
-				return err
-			}
-			fin := a.momentPolaire(r, nl)
-			n.PolaireAnimee = polaireAnimeeDe(d.Base, nl, pts, fin, optionsDe(r))
-			n.PolaireAnimee.SVG = template.HTML(svgPolaireDirecte(pts, fin, optionsDe(r), textesPolaireDe(d.langue()), zoneDe(nl.decalage), a.alluresNavigation(r.Context(), nl, pts)))
 		}
 		n.CouvTelephone = operateurCarte(reseauParDefaut(n.Operateur))
 		n.Couverture = r.URL.Query().Get("couverture") == "1"
