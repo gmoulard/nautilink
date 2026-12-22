@@ -42,6 +42,13 @@ func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, em
 		return nil
 	}
 	a.limEnvoi.noter(cle)
+	return a.envoyerLienMotDePasse(ctx, r, id, nom, l, email)
+}
+
+// envoyerLienMotDePasse : crée le lien à usage unique et l'envoie à l'adresse du
+// compte ; sert à « Mot de passe oublié ? » et à l'espace administrateur
+// (RG-ADM-20), qui n'a pas les limites d'envoi.
+func (a *app) envoyerLienMotDePasse(ctx context.Context, r *http.Request, id, nom, l, email string) error {
 	jeton := nouveauJeton()
 	if _, err := a.b.pool.Exec(ctx, `INSERT INTO jetons_email (jeton, utilisateur_id, objet, email, expire_le)
 		VALUES ($1, $2, 'mot_de_passe', $3, $4)`, empreinte(jeton), id, email, time.Now().Add(dureeLienMotDePasse)); err != nil {

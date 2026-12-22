@@ -321,6 +321,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		return vers(w, r, "/utilisateurs", "supprime")
 	}))
 	a.routesAbonnementsAdmin(mux, ca, tracer, vers, ficheUtilisateur)
+	a.routesMotDePasseAdmin(mux, ca, tracer, vers, ficheUtilisateur)
 	// Modification d'un ami du compte (RG-ADM-15, D-337) : nom, téléphone,
 	// adresse e-mail ; une nouvelle adresse rattache l'ami à son compte.
 	mux.HandleFunc("POST "+ca+"/contacts/{id}", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {

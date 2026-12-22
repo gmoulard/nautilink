@@ -163,8 +163,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 ## 7. Étape 4 — Administration
-- [ ] **[TODO-22dec26-05:58-871](item/TODO-22dec26-05h58-871.md)**: Espace administrateur : bouton qui envoie à l'utilisateur le lien « Mot de passe oublié ? » comme s'il l'avait demandé (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
-- [ ] **[TODO-22dec26-05:58-126](item/TODO-22dec26-05h58-126.md)**: Espace administrateur : l'administrateur met un nouveau mot de passe à l'utilisateur (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : aucune.
 
 
 

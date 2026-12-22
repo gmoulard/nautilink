@@ -342,6 +342,8 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-7.12](item/TODO-7.12.md)**: Demande du 2026-12-17 (conversation, [D-375](../07-decisions.md#d-375), [RG-ADM-07](../02-regles-metier.md#rg-adm-07)) … Dépend de : TODO-6.22.
 - [?] **[TODO-7.13](item/TODO-7.13.md)**: Demande du 2026-12-17 (conversation, [D-376](../07-decisions.md#d-376), [RG-ADM-18](../02-regles-metier.md#rg-adm-18)) : liste blanche des administrateurs modifiable dans l'espace administrateur … Dépend de : TODO-7.12.
 
+- [?] **<a id="todo-22dec26-05:58-871"></a>[TODO-22dec26-05:58-871](item/TODO-22dec26-05h58-871.md)**: Espace administrateur : bouton qui envoie à l'utilisateur le lien « Mot de passe oublié ? » comme s'il l'avait demandé (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
+- [?] **<a id="todo-22dec26-05:58-126"></a>[TODO-22dec26-05:58-126](item/TODO-22dec26-05h58-126.md)**: Espace administrateur : l'administrateur met un nouveau mot de passe à l'utilisateur (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : aucune.
 
 ## 8. Lancement
 
