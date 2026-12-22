@@ -108,7 +108,7 @@ void main() {
     expect(find.byKey(const Key('mignon')), findsOneWidget);
   });
 
-  testWidgets('2 × 3 mm, dans l’écran, jamais sur un bouton', (tester) async {
+  testWidgets('4 × 6 mm, dans l’écran, jamais sur un bouton', (tester) async {
     await ouvrir(tester);
     final boutons = [
       for (var i = 0; i < 4; i++)

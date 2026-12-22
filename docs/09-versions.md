@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-22 | 0.4.1 | 0.2.63 | 0.8.1 | 0.0.48 | Mignons plus grands : ×2 sur mobile, ×4 sur le Web ([D-22dec26-14:57-246](07-decisions.md#d-22dec26-14:57-246)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-22 | 0.4.0 | 0.2.63 | 0.8.0 | 0.0.48 | « Rose & courbes » (Web et mobile) : rose agrandie, rose ou courbes en pleine page au toucher ([D-22dec26-14:56-484](07-decisions.md#d-22dec26-14:56-484)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-22 | 0.3.5 | 0.2.63 | 0.7.5 | 0.0.48 | Navigation en cours : le lien public juste au-dessus de « Paramètres navigation » (Web et mobile, D-22dec26-12:20-2) ; « Log de nav » mobile : la carte ne montre que numéro, date et heures (D-22dec26-12:20-1). |
 | 2026-12-22 | 0.3.3 | 0.2.63 | 0.7.3 | 0.0.48 | Instrument « Tangage & roulis » dans « Instruments » (mobile : capteur `sensors_plus` ; Web : capteurs d'orientation du navigateur Internet), horizon artificiel, roulis et tangage, courbe des 2 dernières minutes ([RG-NAV-80](02-regles-metier.md#rg-nav-80), [D-22dec26-12:00-214](07-decisions.md#d-22dec26-12:00-214)) ; aucun changement d'API, combinaisons compatibles |

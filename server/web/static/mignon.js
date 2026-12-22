@@ -1,4 +1,4 @@
-// Mignon (RG-NAV-77) : un petit personnage de 2 × 3 mm se balade sur la page
+// Mignon (RG-NAV-77) : un petit personnage de 8 × 12 mm se balade sur la page
 // en contournant les boutons ; un toucher passe au suivant. Un par minute,
 // d'après l'heure, le même au même moment que sur le téléphone.
 (function () {
@@ -15,7 +15,7 @@
   var calme = window.matchMedia("(prefers-reduced-motion: reduce)");
   // Sur un écran tactile, le pixel CSS est plus petit qu'un 96e de pouce.
   var tactile = window.matchMedia("(pointer: coarse)").matches;
-  var largeur = tactile ? 12.6 : 2 * 96 / 25.4;
+  var largeur = 4 * (tactile ? 12.6 : 2 * 96 / 25.4);
   var hauteur = largeur * 1.5;
 
   var zone = document.createElement("div");

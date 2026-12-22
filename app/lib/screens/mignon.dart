@@ -36,8 +36,8 @@ String mignonDe(DateTime heure, [int decalage = 0]) =>
 /// l'écran sans cesse, et `pumpAndSettle` ne finirait jamais.
 bool mignonActif = true;
 
-/// 2 × 3 mm en points logiques (160 par pouce).
-const tailleMignon = Size(2 * 160 / 25.4, 3 * 160 / 25.4);
+/// 4 × 6 mm en points logiques (160 par pouce).
+const tailleMignon = Size(4 * 160 / 25.4, 6 * 160 / 25.4);
 
 /// Zone de toucher autour du mignon, jamais sur un bouton.
 const margeMignon = 6.0;
