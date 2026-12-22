@@ -371,3 +371,33 @@ func TestBoutonCouvertureCarteNavigation(t *testing.T) {
 		t.Error("opérateur inconnu : Orange attendu")
 	}
 }
+
+// TestNavigationBoutonCouverture : petit bouton vert de la couverture sur la
+// carte de la navigation, décoché à l'ouverture, sans choix d'opérateur ni
+// d'usage (RG-NAV-58, D-21dec26-12:06-873).
+func TestNavigationBoutonCouverture(t *testing.T) {
+	d := donneesNavEssai(true, false)
+	n := d.D.(donneesNavigation)
+	n.CouvTelephone = operateurCarte(reseauParDefaut("sfr"))
+	d.D = n
+	page := rendu(t, "navigation.html", d)
+	for _, attendu := range []string{`class="bouton vert petit" role="button" aria-pressed="false"`, `?couverture=1"`, `aria-label="Couverture du réseau"`, "/static/couverture-carte.js"} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("%q absent de la page décochée", attendu)
+		}
+	}
+	for _, interdit := range []string{"data-couv-op", ">Couverture</a>", "Masquer la couverture"} {
+		if strings.Contains(page, interdit) {
+			t.Errorf("%q présent alors que la couverture est masquée", interdit)
+		}
+	}
+	n.Couverture = true
+	n.Carte.couvrir("/nautilink", n.CouvTelephone, true)
+	d.D = n
+	page = rendu(t, "navigation.html", d)
+	for _, attendu := range []string{`aria-pressed="true"`, `data-couv-op="sfr"`, `data-couv-couleur="#E2001A"`, `data-couv-zoom="`, `class="trous"`, "Hachures \\ : Internet"} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("%q absent de la page cochée", attendu)
+		}
+	}
+}

@@ -34,24 +34,29 @@ type dalleCarte struct {
 	X, Y         float64 // coin haut gauche, en pixels de la carte
 	Fond, Balise string  // adresses des images
 	Chemin       string  // « /zoom/x/y.png », pour le fond du PDF (dalles.go)
-	Couv, Trous  string  // couches « Couverture » : dalles de l'opérateur et des trous de réseau (RG-NAV-58, RG-NAV-60) ; vides : couche absente
+	Trous        string  // couche « Réseau souvent absent » (RG-NAV-60) ; vide : couche absente
 }
 
-// couvrir : ajoute à la carte la couche « Couverture » de [reseau] pour
-// [usage] (vide : pas de réseau) et, avec [trous], celle des trous de réseau
-// vécus. [base] : début des adresses du serveur.
-func (c *carte) couvrir(base, reseau, usage string, trous bool) {
+// calqueCouverture : couverture de l'opérateur du téléphone à dessiner sur
+// la carte (RG-NAV-58, RG-NAV-64), par static/couverture-carte.js avec le
+// calque de la carte publique (static/couverture-calque.js).
+type calqueCouverture struct{ Base, Operateur, Couleur string }
+
+// couvrir : ajoute à la carte la couverture de l'opérateur [op], dessinée
+// dans le navigateur comme sur la carte publique (RG-NAV-64), et, avec
+// [trous], la couche des trous de réseau vécus (dalles du serveur).
+// [base] : début des adresses du serveur.
+func (c *carte) couvrir(base string, op choixOperateur, trous bool) {
 	if c == nil {
+		return
+	}
+	c.Couv = &calqueCouverture{Base: base, Operateur: op.ID, Couleur: op.Couleur}
+	if !trous {
 		return
 	}
 	for i := range c.Dalles {
 		d := &c.Dalles[i]
-		if reseau != "" {
-			d.Couv = base + "/couverture/" + reseau + "/" + usage + d.Chemin
-		}
-		if trous {
-			d.Trous = base + "/couverture/trous" + d.Chemin
-		}
+		d.Trous = base + "/couverture/trous" + d.Chemin
 	}
 }
 
@@ -59,6 +64,8 @@ func (c *carte) couvrir(base, reseau, usage string, trous bool) {
 type carte struct {
 	Largeur, Hauteur float64
 	Zoom             int
+	X0, Y0           float64 // coin haut gauche de la carte, en pixels du monde entier au zoom [Zoom]
+	Couv             *calqueCouverture // couverture à dessiner ; nil : aucune
 	Dalles           []dalleCarte
 	Trace            string // points du tracé, « x,y x,y … »
 	Points           []pointCarte
@@ -99,7 +106,7 @@ func cadrer(trace, marques []pointCarte, largeur, hauteur float64, avecDalles bo
 			break
 		}
 	}
-	c := &carte{Largeur: largeur, Hauteur: hauteur, Zoom: zoom}
+	c := &carte{Largeur: largeur, Hauteur: hauteur, Zoom: zoom, X0: x0, Y0: y0}
 	placer := func(p pointCarte) pointCarte {
 		x, y := mercator(p.Latitude, p.Longitude, zoom)
 		p.X, p.Y = arrondi(x-x0), arrondi(y-y0)

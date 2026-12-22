@@ -707,6 +707,7 @@
   "coverageGood": "buona copertura",
   "coverageLimited": "copertura limitata",
   "coverageNone": "trasparente: zona sconosciuta all'Arcep",
+  "coverageHatching": "Tratteggio \\: Internet · tratteggio /: chiamate e SMS · incrociato: entrambi",
   "coverageSource": "Fonte: Arcep, Mon réseau mobile, {quarter}",
   "coverageSourceNoQuarter": "Fonte: Arcep, Mon réseau mobile",
   "coverageDisclaimer": "Mappa teorica dell'Arcep, che non garantisce nulla.",

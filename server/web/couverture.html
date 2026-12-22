@@ -4,29 +4,17 @@
 <p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 <section class="carte" aria-labelledby="titre-couverture">
 <h2 id="titre-couverture">{{t "Carte de couverture"}}</h2>
-<form method="get" action="{{$.Base}}/navigations/{{.N.ID}}/couverture" class="choix-couverture">
-  <input type="hidden" name="vue" value="1">
-  <div><label for="operateur">{{t "Opérateur"}}</label>
-  <select id="operateur" name="operateur">
-    <option value="aucun"{{if not .Choix.Operateur}} selected{{end}}>{{t "Aucun opérateur"}}</option>
-    {{range .Choix.Operateurs}}<option value="{{.ID}}"{{if eq .ID $.D.Choix.Operateur}} selected{{end}}>{{.Nom}}</option>{{end}}
-  </select></div>
-  <div><label for="usage">{{t "Usage"}}</label>
-  <select id="usage" name="usage">
-    <option value="internet"{{if eq .Choix.Usage "internet"}} selected{{end}}>{{t "Internet"}}</option>
-    <option value="sms"{{if eq .Choix.Usage "sms"}} selected{{end}}>{{t "Appels et SMS"}}</option>
-  </select></div>
-  <label class="case"><input type="checkbox" name="trous" value="1" {{if .Choix.Trous}}checked{{end}}><span>{{t "Trous de réseau vécus"}}</span></label>
-  <button type="submit">{{t "Afficher"}}</button>
-</form>
-{{if .Choix.Inconnu}}<p class="aide">{{t "L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée, choisissez-en un autre si besoin."}}</p>{{end}}
+{{/* RG-NAV-58 : petit bouton vert, décoché à l'ouverture ; plus de choix d'un opérateur ni d'un usage. */}}
+<p class="exports"><a class="bouton vert petit" role="button" aria-pressed="{{if .Choix.Operateur}}true{{else}}false{{end}}" href="{{$.Base}}/navigations/{{.N.ID}}/couverture{{if not .Choix.Operateur}}?couverture=1{{end}}" aria-label="{{t "Couverture du réseau"}}" title="{{t "Couverture du réseau"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="1.5"/><path d="M12 9v13M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.6a9 9 0 0 0 0 12.8M18.4 2.6a9 9 0 0 1 0 12.8"/></svg></a></p>
+{{if and .Choix.Operateur .Choix.Inconnu}}<p class="aide">{{t "L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée."}}</p>{{end}}
 {{if .Carte}}
 {{template "carte" .Carte}}
-<p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille derniere"></span> {{t "dernière position"}}{{if .Choix.Operateur}} · <span class="pastille tres-bonne"></span> {{t "très bonne couverture"}} · <span class="pastille bonne"></span> {{t "bonne couverture"}} · <span class="pastille limitee"></span> {{t "couverture limitée"}} · {{t "transparent : zone inconnue de l'Arcep"}}{{end}}{{if .Choix.Trous}} · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}{{end}}</p>
+<p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille derniere"></span> {{t "dernière position"}}{{if .Choix.Operateur}} · {{t "Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux"}} · {{t "transparent : zone inconnue de l'Arcep"}}{{end}}{{if .Choix.Trous}} · <span class="pastille reseau-absent"></span> {{t "Réseau souvent absent (positions des utilisateurs)"}}{{end}}</p>
 {{else}}<p class="aide">{{t "Aucune position reçue pour l'instant."}}</p>{{end}}
 <p class="aide source">{{if .Choix.Trimestre}}{{t "Source : Arcep, Mon réseau mobile, %s" .Choix.Trimestre}}{{else}}{{t "Source : Arcep, Mon réseau mobile"}}{{end}} · <a href="https://monreseaumobile.arcep.fr">{{t "Mon réseau mobile"}}</a></p>
 <p class="aide">{{t "Carte théorique de l'Arcep, qui ne garantit rien."}}</p>
 <p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
 </section>
 {{end}}
+<script src="{{$.Base}}/static/couverture-calque.js"></script><script src="{{$.Base}}/static/couverture-carte.js"></script>
 {{template "bas" .}}

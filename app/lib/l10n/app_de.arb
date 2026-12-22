@@ -707,6 +707,7 @@
   "coverageGood": "gute Abdeckung",
   "coverageLimited": "eingeschränkte Abdeckung",
   "coverageNone": "transparent: der Arcep unbekanntes Gebiet",
+  "coverageHatching": "Schraffur \\: Internet · Schraffur /: Anrufe und SMS · gekreuzt: beides",
   "coverageSource": "Quelle: Arcep, Mon réseau mobile, {quarter}",
   "coverageSourceNoQuarter": "Quelle: Arcep, Mon réseau mobile",
   "coverageDisclaimer": "Theoretische Karte der Arcep, die nichts garantiert.",

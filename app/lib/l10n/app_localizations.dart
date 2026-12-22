@@ -4222,6 +4222,12 @@ abstract class AppLocalizations {
   /// **'transparent : zone inconnue de l\'Arcep'**
   String get coverageNone;
 
+  /// No description provided for @coverageHatching.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux'**
+  String get coverageHatching;
+
   /// No description provided for @coverageSource.
   ///
   /// In fr, this message translates to:

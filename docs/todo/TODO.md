@@ -78,11 +78,11 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-66 | Applications mobiles : SMS météo d'Android, lien vers la navigation dans les SMS, SOS de l'iPhone (sans Internet, copie au navigateur), deux cartes SIM | TODO-5.111, TODO-5.113, TODO-10.13, TODO-10.14, TODO-10.15 | LOT-58 | [~] `[~]` : 5.111, 5.113, 10.13, 10.14 (constat sur téléphone), 10.15 (étude faite, RG-IOS-12 écrite ; essai sur un iPhone à deux lignes) ; application 0.6.44 |
 | LOT-67 | Sécurité, priorité haute (note de sécurité du 2026-12-18, privée) : lecture des fichiers GRIB2, rattachement d'une identité Google ou Apple, fusion de comptes, reprise d'un téléphone | TODO-4.71, TODO-4.72, TODO-4.73, TODO-4.74, TODO-5.119 | aucun ; TODO-4.71 avant tout le reste | [?] |
 | LOT-68 | Sécurité, suite (même note) : décisions, fichiers météo, e-mails, connexion, push du Web, achats, secrets, déploiement, application Android, durcissements | TODO-1.42, TODO-3.37, TODO-3.38, TODO-4.75, TODO-4.76, TODO-4.77, TODO-4.78, TODO-4.79, TODO-4.80, TODO-4.81, TODO-4.82, TODO-4.83, TODO-4.89, TODO-5.120 | LOT-67 ; TODO-1.42 pour TODO-4.75, TODO-4.76, TODO-4.80, TODO-4.82 et TODO-5.120 | [?] |
-| LOT-69 | Montée en charge : le serveur fait attendre au lieu de planter, les applications attendent et réessaient (bancs d'essai du 2026-12-18) | TODO-4.84, TODO-4.85, TODO-4.86, TODO-4.87, TODO-4.88, TODO-5.121, TODO-6.98 | aucun ; TODO-4.84 pour TODO-4.85, TODO-4.88, TODO-5.121 et TODO-6.98 | [ ] |
-| LOT-70 | Fin d'une navigation (heure réelle) et reprise de l'iPhone après un redémarrage (réponses de l'utilisateur du 2026-12-18 à l'étude des différences, D-454, D-455) | TODO-5.122, TODO-6.112, TODO-10.16 | aucun ; TODO-10.16 après D-21dec26-12:33-725 | [ ] |
+| LOT-69 | Montée en charge : le serveur fait attendre au lieu de planter, les applications attendent et réessaient (bancs d'essai du 2026-12-18) | TODO-4.84, TODO-4.85, TODO-4.86, TODO-4.87, TODO-4.88, TODO-5.121, TODO-6.98 | aucun ; TODO-4.84 pour TODO-4.85, TODO-4.88, TODO-5.121 et TODO-6.98 | [?] |
+| LOT-70 | Fin d'une navigation (heure réelle) et reprise de l'iPhone après un redémarrage (réponses de l'utilisateur du 2026-12-18 à l'étude des différences, D-454, D-455) | TODO-5.122, TODO-6.112, TODO-10.16 | aucun ; TODO-10.16 après D-21dec26-12:33-725 | [?] |
 | LOT-71 | Carte publique « Couverture réseau » par opérateurs | TODO-21dec26-08:57-702 | aucun (D-21dec26-09:02-641) | [?] |
 | LOT-72 | Couverture du téléphone sur la carte de navigation | TODO-21dec26-09:06-573 | LOT-71 | [?] |
-| LOT-73 | Relecture des écarts Web, iPhone et Android | TODO-3.36 | aucun | [ ] |
+| LOT-73 | Relecture des écarts Web, iPhone et Android | TODO-3.36 | aucun | [?] |
 | LOT-74 | Serveur : météo, comptes, bateaux et dalles de carte | TODO-4.10, TODO-4.11, TODO-4.33, TODO-4.34, TODO-4.35, TODO-4.36, TODO-4.51, TODO-4.70 | LOT-9 | [ ] |
 | LOT-75 | Android : e-mails de fin, heures, menus et liens de navigation | TODO-4.50, TODO-5.9, TODO-5.12, TODO-5.13, TODO-5.40, TODO-5.46, TODO-5.47, TODO-5.48 | LOT-10, LOT-11, LOT-18 | [ ] |
 | LOT-76 | Android : boutons de la navigation, filtres, drapeaux et logs | TODO-5.49, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53, TODO-5.54, TODO-5.55, TODO-5.57 | aucun | [ ] |
@@ -95,11 +95,13 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-83 | Application mobile : amis alertés, SMS déclarés, « Vitesse & cap » | TODO-5.66, TODO-5.67, TODO-5.68, TODO-5.69, TODO-5.70, TODO-5.71, TODO-5.72, TODO-5.73 | LOT-78 | [ ] |
 | LOT-84 | Application web : connexion sans compte, amis, téléphones, forum | TODO-6.43, TODO-6.44, TODO-6.45, TODO-6.46, TODO-6.47, TODO-6.48, TODO-6.49, TODO-6.50 | aucun | [ ] |
 | LOT-85 | Boutons identiques Web et mobile, journal de bord, polaire | TODO-6.51, TODO-6.52, TODO-6.69, TODO-6.70, TODO-6.71, TODO-6.72, TODO-6.73, TODO-6.74 | LOT-79 | [ ] |
-| LOT-86 | Couverture réseau, polaire et fréquence | TODO-6.76, TODO-6.77, TODO-6.78, TODO-21dec26-09:32-686, TODO-21dec26-09:32-965, TODO-21dec26-12:06-814, TODO-6.79, TODO-6.99 | aucun | [ ] |
+| LOT-86 | Couverture réseau, polaire et fréquence | TODO-6.76, TODO-6.77, TODO-6.78, TODO-21dec26-09:32-686, TODO-21dec26-09:32-965, TODO-21dec26-12:06-814, TODO-6.79, TODO-6.99 | aucun | [?] |
 | LOT-87 | Cartes, dalles, GPS et journal de bord | TODO-6.100, TODO-6.101, TODO-6.102, TODO-6.103, TODO-6.104, TODO-6.105, TODO-6.106, TODO-6.108 | aucun | [ ] |
 | LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [ ] |
 | LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [ ] |
 | LOT-90 | Site vitrine, application sur app.nautilink.org et sauvegarde | TODO-8.9, TODO-8.10, TODO-8.11, TODO-8.12, TODO-8.13, TODO-8.17, TODO-8.18 | LOT-6 | [ ] |
+| LOT-91 | Mot de passe pour tous les comptes (même créés par Google ou Apple) et dépannage par l'administrateur (compte de JC, 2026-12-22) | TODO-22dec26-05:58-417, TODO-22dec26-05:58-652, TODO-22dec26-05:58-238, TODO-22dec26-05:58-871, TODO-22dec26-05:58-126 | aucun ; TODO-22dec26-05:58-417 pour TODO-22dec26-05:58-652, TODO-22dec26-05:58-238 et TODO-22dec26-05:58-871 | [ ] |
+| LOT-92 | Cartes de couverture des opérateurs : grilles de l'Arcep préparées puis mises à jour chaque trimestre, dalles dessinées à la demande | TODO-22dec26-06:25-67, TODO-22dec26-06:25-132, TODO-22dec26-06:25-86, TODO-22dec26-06:25-808 | aucun ; TODO-22dec26-06:25-67 et TODO-22dec26-06:25-132 pour TODO-22dec26-06:25-86 | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -118,6 +120,11 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 ## 4. Étape 1 — Serveur
+- [ ] **[TODO-22dec26-06:25-67](item/TODO-22dec26-06h25-67.md)**: Préparer le premier jeu de grilles de couverture de l'Arcep sur une autre machine, avec un script unique `outils/couverture-preparer.sh` (télécharge, calcule, écrit le dossier). Dépend de : aucune.
+- [ ] **[TODO-22dec26-06:25-132](item/TODO-22dec26-06h25-132.md)**: Accélérer le calcul des grilles de couverture (`outils/couverture-grille.py`) : polygones simplifiés à 20 m, un seul passage de dessin, un processus par fichier, métropole en blocs. Dépend de : aucune.
+- [ ] **[TODO-22dec26-06:25-86](item/TODO-22dec26-06h25-86.md)**: Préparation trimestrielle automatique des grilles de couverture sur la machine Oracle (service `couverture` de `server/compose.oracle.yaml`, D-381) avec alerte en cas d'échec. Dépend de : TODO-22dec26-06:25-67, TODO-22dec26-06:25-132.
+- [ ] **[TODO-22dec26-06:25-808](item/TODO-22dec26-06h25-808.md)**: Dalles de couverture : petit cache en mémoire, `ETag` lié au trimestre et zoom minimal (suite de D-22dec26-06:14-106). Dépend de : aucune (dalles à la demande faites, serveur 0.2.204).
+- [ ] **[TODO-22dec26-05:58-417](item/TODO-22dec26-05h58-417.md)**: Mot de passe pour tous les comptes, même créés par Google ou Apple, et « Mot de passe oublié ? » ouvert à tous (RG-CPT-10, RG-CPT-11 ; demande du 2026-12-22, cas du compte de JC). Dépend de : aucune.
 
 
 
@@ -140,8 +147,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [x] **TODO-5.103**: Proposition de terminer après 2 heures sans s'éloigner de plus de 10 mètres, au lieu de 20 ([DIF-36](../etudes/differences-web-iphone-android.md#dif-36), [RG-NAV-24](../02-regles-metier.md#rg-nav-24)). Dépend de : TODO-1.41.
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
+- [ ] **[TODO-22dec26-05:58-652](item/TODO-22dec26-05h58-652.md)**: Application mobile (Android et iPhone) : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 ## 6. Étape 3 — Application web
+- [ ] **[TODO-22dec26-05:58-238](item/TODO-22dec26-05h58-238.md)**: Application web : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 
 
@@ -151,11 +160,12 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 
-- [ ] **<a id="todo-21dec26-12:06-814"></a>[TODO-21dec26-12:06-814](item/TODO-21dec26-12h06-814.md)**: Petit bouton vert de la couverture sur les autres cartes d'une navigation ([D-21dec26-12:06-873](../07-decisions.md#d-21dec26-12:06-873), [RG-NAV-58](../02-regles-metier.md#rg-nav-58)) … Dépend de : LOT-72 (bouton et dessin déjà faits pour « Instruments »).
 
 
 
 ## 7. Étape 4 — Administration
+- [ ] **[TODO-22dec26-05:58-871](item/TODO-22dec26-05h58-871.md)**: Espace administrateur : bouton qui envoie à l'utilisateur le lien « Mot de passe oublié ? » comme s'il l'avait demandé (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
+- [ ] **[TODO-22dec26-05:58-126](item/TODO-22dec26-05h58-126.md)**: Espace administrateur : l'administrateur met un nouveau mot de passe à l'utilisateur (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : aucune.
 
 
 

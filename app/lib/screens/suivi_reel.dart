@@ -20,6 +20,7 @@ import '../reel/reseau_telephone.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
 import 'photo_plein_ecran.dart';
+import 'couverture_calque.dart';
 import 'pied.dart';
 import 'dashboard.dart' show SeaMap;
 import 'navigation.dart' show fmtSeconds;
@@ -485,9 +486,10 @@ const couleurLimitee = Color(0xFFF2C14E);
 const couleurTrou = Color(0x99D62828);
 
 /// Carte de la navigation : tracé, dernière position (cahier des charges §6.2),
-/// fonds OpenStreetMap et OpenSeaMap. Le bouton « Couverture » ajoute la
+/// fonds OpenStreetMap et OpenSeaMap. Le petit bouton vert ajoute la
 /// couverture du réseau mobile de l'opérateur du téléphone, d'après les
-/// cartes théoriques de l'Arcep (RG-NAV-58) ; masquée à chaque ouverture.
+/// cartes théoriques de l'Arcep, dessinée comme sur la carte publique
+/// (RG-NAV-58, RG-NAV-64) ; masquée à chaque ouverture.
 /// Le tronçon qui mène à une position arrivée en retard est en pointillé,
 /// avec sa légende (RG-NAV-59).
 class CarteSuivi extends StatefulWidget {
@@ -515,8 +517,8 @@ class CarteSuivi extends StatefulWidget {
 
 class _CarteSuiviState extends State<CarteSuivi> {
   bool couche = false;
-  TileProvider? _fournisseur;
-  String? _operateurDuFournisseur;
+  CouvertureCarte? _couvertureCarte;
+  String? _operateurCarte;
 
   /// Dépôt de la vraie application ; vide dans la démonstration. [ecoute] :
   /// la carte est redessinée quand le dépôt change (opérateur choisi,
@@ -554,6 +556,17 @@ class _CarteSuiviState extends State<CarteSuivi> {
     }
   }
 
+  /// Couverture du téléphone, gardée tant que l'opérateur ne change pas (de
+  /// nouveaux fournisseurs rechargeraient toutes les dalles).
+  CouvertureCarte _dalles(DepotReel depot) {
+    final op = depot.reseauCouverture.code;
+    if (_couvertureCarte == null || _operateurCarte != op) {
+      _couvertureCarte = couvertureDuTelephone(depot);
+      _operateurCarte = op;
+    }
+    return _couvertureCarte!;
+  }
+
   String _niveau(AppLocalizations l, String n) => switch (n) {
     'tres_bonne' => l.coverageVeryGood,
     'bonne' => l.coverageGood,
@@ -571,19 +584,6 @@ class _CarteSuiviState extends State<CarteSuivi> {
     if (couche && p != null) {
       unawaited(_depot()?.lireTrimestreCouverture(p.latitude, p.longitude));
     }
-  }
-
-  /// Fournisseur de dalles de la couche, gardé tant que l'opérateur ne
-  /// change pas (un nouveau fournisseur rechargerait toutes les dalles).
-  TileProvider _dalles(DepotReel depot, String operateur) {
-    if (_fournisseur == null || _operateurDuFournisseur != operateur) {
-      _fournisseur = depot.tuilesCouverture.fournisseur(
-        operateur,
-        usageInternet,
-      );
-      _operateurDuFournisseur = operateur;
-    }
-    return _fournisseur!;
   }
 
   /// Plein écran de la petite carte (D-422) : même carte, boutons et
@@ -682,21 +682,7 @@ class _CarteSuiviState extends State<CarteSuivi> {
               tileProvider: fondsEnCache(),
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
-            if (couche && depot != null)
-              Opacity(
-                key: const Key('coverage-layer'),
-                opacity: .7,
-                child: TileLayer(
-                  urlTemplate: depot.tuilesCouverture.modele(
-                    operateur.code,
-                    usageInternet,
-                  ),
-                  tileProvider: _dalles(depot, operateur.code),
-                  userAgentPackageName: 'fr.nautilink.nautilink',
-                  minNativeZoom: zoomMin,
-                  maxNativeZoom: zoomMax,
-                ),
-              ),
+            if (couche && depot != null) ...calquesCouverture(_dalles(depot)),
             // RG-NAV-60 : cases « Réseau souvent absent », avec la couche.
             if (couche && depot != null)
               TileLayer(
@@ -822,13 +808,16 @@ class _CarteSuiviState extends State<CarteSuivi> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (depot != null)
-                      FilledButton.tonalIcon(
+                    if (depot != null) ...[
+                      BoutonCouverture(
                         key: const Key('coverage-toggle'),
+                        heroTag: 'coverage-toggle',
+                        actif: couche,
+                        libelle: l.mapCoverage,
                         onPressed: _basculer,
-                        icon: const Icon(Icons.signal_cellular_alt, size: 18),
-                        label: Text(couche ? l.coverageHide : l.coverageButton),
                       ),
+                      const SizedBox(height: 8),
+                    ],
                     FilledButton.icon(
                       key: const Key('my-position'),
                       style: FilledButton.styleFrom(
@@ -875,14 +864,6 @@ class _LegendeCarte extends StatelessWidget {
       height: 10,
       decoration: BoxDecoration(color: c, shape: BoxShape.circle),
     );
-    Widget niveau(Color c, String texte) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        pastille(c),
-        const SizedBox(width: 3),
-        Text(texte, style: style),
-      ],
-    );
     return DecoratedBox(
       key: const Key('map-legend'),
       decoration: BoxDecoration(
@@ -895,16 +876,13 @@ class _LegendeCarte extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (couche && operateur != null) ...[
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                children: [
-                  niveau(couleurTresBonne, l.coverageVeryGood),
-                  niveau(couleurBonne, l.coverageGood),
-                  niveau(couleurLimitee, l.coverageLimited),
-                  Text(l.coverageNone, style: style),
-                ],
+              Text(
+                l.coverageHatching,
+                key: const Key('coverage-hatching'),
+                textAlign: TextAlign.center,
+                style: style,
               ),
+              Text(l.coverageNone, textAlign: TextAlign.center, style: style),
               Text(
                 trimestre == null || trimestre!.isEmpty
                     ? l.coverageSourceNoQuarter

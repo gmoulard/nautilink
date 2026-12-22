@@ -1,9 +1,8 @@
-{{define "carte"}}<svg class="carte" viewBox="0 0 {{.Largeur}} {{.Hauteur}}" role="img" aria-label="{{t "Carte du tracé de la navigation"}}" xmlns="http://www.w3.org/2000/svg">
+{{define "carte"}}<svg class="carte" viewBox="0 0 {{.Largeur}} {{.Hauteur}}"{{with .Couv}} data-couv-base="{{.Base}}" data-couv-op="{{.Operateur}}" data-couv-couleur="{{.Couleur}}" data-couv-x0="{{$.X0}}" data-couv-y0="{{$.Y0}}" data-couv-zoom="{{$.Zoom}}"{{end}} role="img" aria-label="{{t "Carte du tracé de la navigation"}}" xmlns="http://www.w3.org/2000/svg">
 <rect class="mer" x="0" y="0" width="{{.Largeur}}" height="{{.Hauteur}}"/>
 {{range .Dalles}}<image href="{{.Fond}}" x="{{.X}}" y="{{.Y}}" width="256" height="256"/>
 {{end}}{{range .Dalles}}<image href="{{.Balise}}" x="{{.X}}" y="{{.Y}}" width="256" height="256"/>
-{{end}}{{range .Dalles}}{{if .Couv}}<image href="{{.Couv}}" x="{{.X}}" y="{{.Y}}" width="256" height="256" opacity="0.7"/>
-{{end}}{{if .Trous}}<image href="{{.Trous}}" x="{{.X}}" y="{{.Y}}" width="256" height="256"/>
+{{end}}{{range .Dalles}}{{if .Trous}}<image class="trous" href="{{.Trous}}" x="{{.X}}" y="{{.Y}}" width="256" height="256"/>
 {{end}}{{end}}{{if .Trace}}<polyline class="trace" points="{{.Trace}}"/>{{end}}
 {{range .Points}}<circle class="point {{.Sorte}}" cx="{{.X}}" cy="{{.Y}}" r="{{if eq .Sorte "position"}}4{{else}}8{{end}}"><title>{{.Titre}}</title></circle>
 {{end}}</svg>{{end}}
