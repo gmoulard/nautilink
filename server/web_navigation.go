@@ -121,13 +121,7 @@ func journalPresente(evts []evenementJSON, decalage *int, modifiable bool) []lig
 // le traduit).
 func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure, lng string) []ligneJournal {
 	l := []ligneJournal{}
-	var precedente *evenementJSON
-	for i := range evts {
-		e := evts[i]
-		if positionRepetee(precedente, e) { // RG-JRN-13, D-448
-			continue
-		}
-		precedente = &evts[i]
+	for _, e := range evts {
 		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
 			j.Lieu = lieuDans(lng, &lieuJSON{Nom: e.Lieu, Position: e.Position})
@@ -158,22 +152,30 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 	return l
 }
 
-// positionRepetee : position automatique cachée du journal affiché quand
-// l'entrée affichée juste avant est aussi une position automatique avec le
-// même nom de lieu le plus proche : seuls l'heure et la position changent
-// (D-448). Les exports gardent toutes les positions.
-func positionRepetee(precedente *evenementJSON, e evenementJSON) bool {
-	if precedente == nil || e.Type != "position_automatique" || precedente.Type != "position_automatique" {
-		return false
-	}
-	nom := func(l *string) string {
-		if l == nil {
-			return ""
+// sansRepetitions : journal affiché (RG-JRN-13, D-448, D-22dec26-16:44-337) : une position
+// automatique n'est montrée que quand le nom du lieu change ; sans nom, elle
+// est cachée. Les exports, faits sur le journal entier, la gardent.
+func sansRepetitions(journal []ligneJournal) []ligneJournal {
+	r := []ligneJournal{}
+	dernier := ""
+	for _, j := range journal {
+		nom := ""
+		if j.E.Lieu != nil {
+			nom = *j.E.Lieu
 		}
-		return *l
+		repetee := j.E.Type == "position_automatique" && (nom == "" || nom == dernier)
+		if nom != "" {
+			dernier = nom
+		}
+		if !repetee {
+			r = append(r, j)
+		}
 	}
-	return nom(precedente.Lieu) == nom(e.Lieu)
+	return r
 }
+
+// JournalAffiche : journal montré sur la page (RG-JRN-13).
+func (d donneesNavigation) JournalAffiche() []ligneJournal { return sansRepetitions(d.Journal) }
 
 // carteDe : tracé des positions non masquées (RG-NAV-22) ; départ, arrivée
 // ou dernière position ; notes, photos et notes vocales situées ; alertes

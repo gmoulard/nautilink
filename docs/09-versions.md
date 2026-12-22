@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-22 | 0.7.1 | 0.2.64 | 0.11.1 | 0.0.48 | Journal de bord : position automatique montrée seulement quand le nom du lieu change ([RG-JRN-13](02-regles-metier.md#rg-jrn-13)) |
 | 2026-12-22 | 0.7.0 | 0.2.64 | 0.11.0 | 0.0.48 | Instrument « Météo » : baromètre et températures ([RG-NAV-83](02-regles-metier.md#rg-nav-83)) ; l'API gagne `GET /v1/navigations/{id}/meteo-instant` : avec un serveur antérieur, l'instrument dit la météo indisponible ; le reste est compatible. |
 | 2026-12-22 | 0.6.0 | 0.2.63 | 0.10.0 | 0.0.48 | Point de destination sur « Carte » : trait bleu avec le cap et la distance ([RG-NAV-82](02-regles-metier.md#rg-nav-82)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-22 | 0.5.0 | 0.2.63 | 0.9.0 | 0.0.48 | « Reprendre » une navigation terminée de la liste ([RG-NAV-81](02-regles-metier.md#rg-nav-81)) ; aucun changement d'API, combinaisons compatibles. |

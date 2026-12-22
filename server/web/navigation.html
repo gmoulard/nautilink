@@ -438,9 +438,9 @@
 {{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{template "vent-lignes" .DernierVent}}</p>{{end}}{{end}}
 <section class="carte" aria-labelledby="titre-journal">
 <h2 id="titre-journal">{{t "Journal de bord"}}</h2>
-{{if .Journal}}
+{{if .JournalAffiche}}
 <ol class="journal">
-{{range .Journal}}
+{{range .JournalAffiche}}
 <li class="evenement {{.E.Type}}" id="evenement-{{.E.ID}}">
   {{if .Auto}}<p class="entete">{{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}} · {{.Coordonnees}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>{{else}}<p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>{{end}}
   {{if .Meteo}}<p class="texte">{{.Meteo}}</p>{{end}}

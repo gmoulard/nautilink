@@ -395,3 +395,5 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-10.14](item/TODO-10.14.md)**: Copie du SMS SOS au navigateur sur l'iPhone ([DIF-41](../etudes/differences-web-iphone-android.md#dif-41), [RG-SMS-08](../02-regles-metier.md#rg-sms-08), [D-303](../07-decisions.md#d-303)) … Dépend de : TODO-1.38.
 - [?] **[TODO-10.15](item/TODO-10.15.md)**: Téléphone à deux cartes SIM sur l'iPhone, comme sur Android ([DIF-45](../etudes/differences-web-iphone-android.md#dif-45), [RG-AND-07](../02-regles-metier.md#rg-and-07)) … Dépend de : TODO-1.38.
 - [?] **[TODO-10.16](item/TODO-10.16.md)**: iPhone : viser l'autorisation « Toujours » et la relance par le système après un redémarrage du téléphone ou une fermeture, avec la notification qui invite à rouvrir l'application … Dépend de : TODO-10.2.
+
+- [?] **<a id="todo-22dec26-16:44-337"></a>[TODO-22dec26-16:44-337](item/TODO-22dec26-16h44-337.md)**: Journal de bord : position automatique montrée seulement quand le nom du lieu change.
