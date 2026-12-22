@@ -236,4 +236,42 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'log de nav : « Reprendre » prérempli, nouvelle navigation (RG-NAV-81)',
+    (tester) async {
+      serveur.n0['frequenceSecondes'] = 60;
+      await ouvrirLog(tester);
+      // Jamais sur la navigation en cours.
+      expect(find.byKey(const Key('relancer-n1')), findsNothing);
+      await toucher(tester, find.byKey(const Key('relancer-n0')));
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const Key('start-destination')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        'Belle-Île',
+      );
+      await toucher(tester, find.byKey(const Key('start-send')));
+      // Sans GPS, le choix sur la carte : retour, départ sans position.
+      Navigator.of(tester.element(find.text('Valider'))).pop();
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+      final envoye = serveur.elements.lastWhere((e) => e.$1 == 'demarrage');
+      final c = envoye.$3 as Map;
+      expect(envoye.$2, isNot('n0'));
+      expect(c['bateauId'], 'b1');
+      expect((c['destination'] as Map)['texte'], 'Belle-Île');
+      expect(c['chefDeBord'], 'Marin');
+      expect(c['frequenceSecondes'], 60);
+    },
+  );
 }

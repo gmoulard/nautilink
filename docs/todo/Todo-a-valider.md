@@ -211,6 +211,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-22dec26-05:58-652"></a>[TODO-22dec26-05:58-652](item/TODO-22dec26-05h58-652.md)**: Application mobile (Android et iPhone) : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 - [?] **<a id="todo-22dec26-11:26-4"></a>[TODO-22dec26-11:26-4](item/TODO-22dec26-11h26-4.md)**: « Log de nav » de l'application mobile et de l'Application web : chaque navigation est une carte arrondie, en-tête « n° 16 · 16-déc-26 18:10 0,0 mille » et aperçu de la trace sur toute la largeur, aperçu aussi pour la navigation en cours, gardé sur le téléphone pour l'affichage hors connexion ([RG-NAV-78](../02-regles-metier.md#rg-nav-78), [D-22dec26-11:26-4](../07-decisions.md#d-22dec26-11:26-4)). `flutter analyze` et `flutter test` n'ont pas tourné (Flutter absent de la machine) ; reste le constat sur téléphone et sur le Web. Dépend de : aucune.
 
+- [?] **<a id="todo-22dec26-05:59-529"></a>[TODO-22dec26-05:59-529](item/TODO-22dec26-05h59-529.md)**: Pouvoir reprendre une navigation de la liste des navigations et la redémarrer (demande du 2026-12-22), sur les applications mobiles et l'Application web (mêmes boutons, mêmes endroits). Dépend de : aucune ; règle RG-NAV-81 ([D-22dec26-07:05-412](../07-decisions.md#d-22dec26-07:05-412)).
 
 ## 6. Étape 3 — Application web
 

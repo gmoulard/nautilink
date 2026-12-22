@@ -57,6 +57,7 @@
   "startVoyage": "Démarrer navigation",
   "resumeVoyage": "Reprendre la dernière navigation",
   "savedVoyages": "Navigations enregistrées",
+  "relaunchVoyage": "Reprendre",
   "logNav": "Log de nav",
   "@logNav": {"description": "Bouton de l'accueil et titre de l'écran des navigations enregistrées de la vraie application (D-253)."},
   "homeDistressHint": "En cas de détresse, alertez d'abord par le canal 16 de la VHF ou le 196.",

@@ -174,6 +174,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get savedVoyages => 'Gespeicherte Törns';
 
   @override
+  String get relaunchVoyage => 'Fortsetzen';
+
+  @override
   String get logNav => 'Log';
 
   @override

@@ -173,6 +173,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get savedVoyages => 'Navigations enregistrées';
 
   @override
+  String get relaunchVoyage => 'Reprendre';
+
+  @override
   String get logNav => 'Log de nav';
 
   @override

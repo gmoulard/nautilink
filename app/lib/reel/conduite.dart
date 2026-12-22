@@ -997,6 +997,7 @@ class ConduiteNavigation extends ChangeNotifier {
     EtatQuota? quota,
     String? chefDeBord,
     Future<PositionGps?> Function()? surCarte,
+    int? frequenceSecondes,
   }) async {
     if (quota != null && quota.epuise && !quota.abonnementActif) {
       throw RefusDemarrage(
@@ -1017,7 +1018,10 @@ class ConduiteNavigation extends ChangeNotifier {
     // « Paramètres » (RG-PRM-12, D-409) ; elle se change ensuite dans
     // « Paramètres navigation ». `frequenceMinutes` reste pour un serveur
     // d'avant.
-    const frequenceS = frequenceParDefautSecondes;
+    // Navigation reprise (RG-NAV-81) : sa fréquence.
+    final frequenceS = frequencesSecondes.contains(frequenceSecondes)
+        ? frequenceSecondes!
+        : frequenceParDefautSecondes;
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),

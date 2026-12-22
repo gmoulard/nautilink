@@ -833,6 +833,7 @@ var textesAutres = []traduction{
 	{"Remplacer l'image", "Sustituir la imagen", "Sostituisci l'immagine", "Bild ersetzen"},
 	{"Remplacer la photo", "Sustituir la foto", "Sostituisci la foto", "Foto ersetzen"},
 	{"Renvoyer l'invitation", "Reenviar la invitación", "Invia di nuovo l'invito", "Einladung erneut senden"},
+	{"Reprendre", "Reanudar", "Riprendi", "Fortsetzen"},
 	{"Reprendre la dernière navigation", "Retomar la última navegación", "Riprendi l'ultima navigazione", "Letzten Törn fortsetzen"},
 	{"Requête refusée.", "Solicitud rechazada.", "Richiesta rifiutata.", "Anfrage abgelehnt."},
 	{"Restaurer", "Restaurar", "Ripristina", "Wiederherstellen"},

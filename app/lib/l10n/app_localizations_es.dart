@@ -173,6 +173,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get savedVoyages => 'Navegaciones guardadas';
 
   @override
+  String get relaunchVoyage => 'Reanudar';
+
+  @override
   String get logNav => 'Registro';
 
   @override

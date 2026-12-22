@@ -398,6 +398,12 @@ abstract class AppLocalizations {
   /// **'Navigations enregistrées'**
   String get savedVoyages;
 
+  /// No description provided for @relaunchVoyage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get relaunchVoyage;
+
   /// Bouton de l'accueil et titre de l'écran des navigations enregistrées de la vraie application (D-253).
   ///
   /// In fr, this message translates to:

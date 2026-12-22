@@ -171,6 +171,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedVoyages => 'Saved voyages';
 
   @override
+  String get relaunchVoyage => 'Resume';
+
+  @override
   String get logNav => 'Log';
 
   @override

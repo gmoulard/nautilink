@@ -367,6 +367,7 @@ var anglais = map[string]string{
 	"Navigation terminée ?":             "Trip over?",
 	"À quelle heure la navigation s'est-elle réellement terminée ?":       "When did the voyage really end?",
 	"Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.": "You have not moved more than 10 metres in 2 hours.",
+	"Reprendre": "Resume",
 	"Reprendre la dernière navigation":                                    "Resume last trip",
 	"Supprimer ce bateau ?":                                               "Delete this boat?",
 	"Supprimer aussi ses navigations ?":                                   "Also delete its trips?",

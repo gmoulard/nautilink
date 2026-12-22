@@ -110,7 +110,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [?] |
 | LOT-98 | « Log de nav » mobile sans nom de navigation ; lien public de la navigation en cours au-dessus de « Paramètres navigation » (demandes du 2026-12-22) | TODO-22dec26-12:20-1, TODO-22dec26-12:20-2 | aucun | [?] |
 | LOT-99 | Instruments : météo (températures air et eau, baromètre) et point de destination sur « Carte » (demandes du 2026-12-22) | TODO-22dec26-12:27-718, TODO-22dec26-12:27-518 | aucun | [ ] |
-| LOT-100 | Demande du 2026-12-22 : reprendre une navigation de la liste et la redémarrer | TODO-22dec26-05:59-529 | aucun (D-22dec26-07:05-412) | [ ] |
+| LOT-100 | Demande du 2026-12-22 : reprendre une navigation de la liste et la redémarrer | TODO-22dec26-05:59-529 | aucun (D-22dec26-07:05-412) | [?] |
 
 ## 0. Ménage du dépôt
 
@@ -144,7 +144,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 ## 5. Étape 2 — Android
 
-- [ ] **<a id="todo-22dec26-05:59-529"></a>[TODO-22dec26-05:59-529](item/TODO-22dec26-05h59-529.md)**: Pouvoir reprendre une navigation de la liste des navigations et la redémarrer (demande du 2026-12-22), sur les applications mobiles et l'Application web (mêmes boutons, mêmes endroits). Dépend de : aucune ; règle RG-NAV-81 ([D-22dec26-07:05-412](../07-decisions.md#d-22dec26-07:05-412)).
 
 
 

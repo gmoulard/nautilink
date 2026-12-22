@@ -56,6 +56,7 @@
   "startVoyage": "Start voyage",
   "resumeVoyage": "Resume last voyage",
   "savedVoyages": "Saved voyages",
+  "relaunchVoyage": "Resume",
   "logNav": "Log",
   "homeDistressHint": "In distress, first call on VHF channel 16 or 196.",
   "homeSecurityMemo": "Safety at sea memo",

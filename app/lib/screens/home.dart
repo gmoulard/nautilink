@@ -607,6 +607,25 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
     }
   }
 
+  /// « Reprendre » (RG-NAV-81) : réglages de la navigation relus du
+  /// serveur, puis écran de démarrage prérempli ; connexion nécessaire.
+  Future<void> _relancer(String id) async {
+    final d = DepotScope.of(context) as DepotReel;
+    final l = AppLocalizations.of(context);
+    final messages = ScaffoldMessenger.of(context);
+    if (d.horsConnexion) {
+      messages.showSnackBar(SnackBar(content: Text(l.pageOffline)));
+      return;
+    }
+    try {
+      final detail = await d.api.appelObjet('GET', '/v1/navigations/$id');
+      if (!mounted) return;
+      await openStartReel(context, reprise: detail);
+    } catch (e) {
+      messages.showSnackBar(SnackBar(content: Text(messageErreur(l, e))));
+    }
+  }
+
   Future<void> _actualiser() async {
     await DepotScope.of(context).actualiser();
     await _chargerAmis();
@@ -643,6 +662,19 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
               ApercuTrace(
                 key: Key('apercu-${n.id}'),
                 points: points,
+              ),
+            // « Reprendre » (RG-NAV-81) : navigation terminée du navigateur ;
+            // grisé quand ce téléphone en mène déjà une (RG-NAV-39).
+            if (reel && !n.enCours && !n.commeAmi)
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: FilledButton(
+                  key: Key('relancer-${n.id}'),
+                  onPressed: depot.conduite.enCours != null
+                      ? null
+                      : () => _relancer(n.id),
+                  child: Text(l.relaunchVoyage),
+                ),
               ),
           ],
         ),

@@ -194,7 +194,12 @@ Future<void> proposerToujours(BuildContext context, DepotReel depot) async {
 
 /// « Démarrer navigation » de la vraie application : écran de démarrage,
 /// sans rappel avant la première navigation (RG-NAV-23 abandonnée, D-280).
-Future<void> openStartReel(BuildContext context) async {
+/// [reprise] : détail de la navigation reprise par « Reprendre »
+/// (RG-NAV-81), dont les réglages préremplissent l'écran.
+Future<void> openStartReel(
+  BuildContext context, {
+  Map<String, Object?>? reprise,
+}) async {
   final depot = _depot(context);
   var bateaux = await depot.bateauxPourDemarrer();
   if (!context.mounted) return;
@@ -227,11 +232,16 @@ Future<void> openStartReel(BuildContext context) async {
       dernier = n.bateauId;
     }
   }
+  final fiche = reprise?['fiche'] ?? reprise?['bateau'];
+  if (fiche is Map && fiche['id'] is String) dernier = fiche['id'] as String;
   if (!context.mounted) return;
   await Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) =>
-          StartReelScreen(bateaux: bateaux, bateauInitialId: dernier),
+      builder: (_) => StartReelScreen(
+        bateaux: bateaux,
+        bateauInitialId: dernier,
+        reprise: reprise,
+      ),
     ),
   );
 }
@@ -251,8 +261,12 @@ class StartReelScreen extends StatefulWidget {
     super.key,
     required this.bateaux,
     this.bateauInitialId,
+    this.reprise,
   });
   final List<BateauNl> bateaux;
+
+  /// Navigation reprise (RG-NAV-81), lue du serveur.
+  final Map<String, Object?>? reprise;
 
   /// Bateau de la dernière navigation du compte : choisi d'office ; sans
   /// lui, le premier de la liste.
@@ -280,7 +294,23 @@ class _StartReelScreenState extends State<StartReelScreen> {
   Map<String, bool>? smsParType;
   bool? smsActifs;
   bool envoi = false;
-  final destination = TextEditingController();
+  late final destination = TextEditingController(
+    text: switch (widget.reprise?['destination']) {
+      {'texte': final String t} => t,
+      _ => '',
+    },
+  );
+
+  /// Amis décochés « E-mail » et « SMS » dans la navigation reprise ; un ami
+  /// absent de ses cases reste coché (RG-NAV-25, RG-NAV-81).
+  late final Set<String> _sansEmail = _decoches('email');
+  late final Set<String> _sansSms = _decoches('sms');
+
+  Set<String> _decoches(String canal) => {
+    for (final c in (widget.reprise?['casesAmis'] as List?) ?? const [])
+      if (c is Map && c['contactId'] is String && c[canal] == false)
+        c['contactId'] as String,
+  };
 
   /// Chef de bord (RG-NAV-35) : prérempli avec le nom du navigateur.
   TextEditingController? chef;
@@ -509,6 +539,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
         parametres: _parametres(depot),
         surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
+        frequenceSecondes: (widget.reprise?['frequenceSecondes'] as num?)
+            ?.toInt(),
       );
       if (!mounted) return;
       await proposerToujours(context, depot);
@@ -599,15 +631,20 @@ class _StartReelScreenState extends State<StartReelScreen> {
     personnes ??= depot.session.dernierNombrePersonnes
         .clamp(1, maxPersonnesABord)
         .toInt();
-    chef ??= TextEditingController(text: depot.profil?.nom.trim() ?? '');
+    chef ??= TextEditingController(
+      text:
+          (widget.reprise?['chefDeBord'] as String?) ??
+          depot.profil?.nom.trim() ??
+          '',
+    );
     final smsCircuit = depot.canalSms.disponible;
     alertees ??= {
       for (final c in alertables)
-        if (_emailPossible(c)) c.id,
+        if (_emailPossible(c) && !_sansEmail.contains(c.id)) c.id,
     };
     alerteesSms ??= {
       for (final c in alertables)
-        if (_smsPossible(c)) c.id,
+        if (_smsPossible(c) && !_sansSms.contains(c.id)) c.id,
     };
     // TODO-5.14, D-298 : amis dans un tableau sans bordure, colonnes nom,
     // « E-mail » et « SMS » (RG-IOS-02).

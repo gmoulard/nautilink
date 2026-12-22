@@ -256,6 +256,37 @@ func TestDemarrageWeb(t *testing.T) {
 	if rec := web.envoyer("POST", base+"/position", map[string]string{"type": "position_automatique", "latitude": "47.7", "longitude": "-3.3"}); rec.Code != 409 {
 		t.Fatalf("position après la fin : %d", rec.Code)
 	}
+
+	// « Reprendre » (RG-NAV-81, TS-NAV-85) : réglages repris, nouvelle
+	// navigation, l'ancienne inchangée.
+	if page := web.envoyer("GET", "/nautilink/", nil).Body.String(); !strings.Contains(page, "demarrer?reprise="+id) {
+		t.Fatal("log de nav : « Reprendre » absent")
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET frequence_secondes = 60 WHERE id = $1", id); err != nil {
+		t.Fatal(err)
+	}
+	page = web.envoyer("GET", "/nautilink/demarrer?reprise="+id, nil).Body.String()
+	for _, attendu := range []string{`name="reprise" value="` + id + `"`, `value="Glénan"`, `name="email" value="` + marc + `" checked`} {
+		if !strings.Contains(page, attendu) {
+			t.Fatalf("reprise : %q absent : %s", attendu, page)
+		}
+	}
+	rec = web.envoyer("POST", "/nautilink/demarrer", map[string]string{"reprise": id, "bateauId": bateau, "personnesABord": "3",
+		"destination": "Glénan", "email": marc})
+	if rec.Code != 303 {
+		t.Fatalf("redémarrage : %d %s", rec.Code, rec.Body.String())
+	}
+	if e.compter("SELECT count(*) FROM navigations WHERE id <> $1 AND frequence_secondes = 60 AND fin_enregistree IS NULL", id) != 1 ||
+		e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND fin_enregistree IS NOT NULL", id) != 1 {
+		t.Fatal("nouvelle navigation à la fréquence reprise attendue, l'ancienne inchangée")
+	}
+	// Corbeille : pas de reprise.
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET supprimee_le = now() WHERE id = $1", id); err != nil {
+		t.Fatal(err)
+	}
+	if page := web.envoyer("GET", "/nautilink/demarrer?reprise="+id, nil).Body.String(); strings.Contains(page, `name="reprise"`) {
+		t.Fatal("corbeille : reprise proposée")
+	}
 }
 
 // TestLiensRelectureWeb : D-166 : « Mémo sécurité en mer » dans le pied de
