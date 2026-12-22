@@ -57,6 +57,7 @@ type donneesNavigation struct {
 	N                  navigationJSON
 	L                  ligneNav
 	Navigateur         bool // la page est vue par son navigateur
+	Reprendre          bool // « Reprendre » : dernière navigation terminée du bateau (RG-NAV-81)
 	EnCours, Corbeille bool
 	Destination        string
 	Frequence          string
@@ -248,6 +249,14 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 		return d, err
 	}
 	d.Liens, d.Fichiers = "/navigations/"+n.id, "/api/v1/fichiers/"
+	if role == "navigateur" && d.N.Etat == "terminee" { // RG-NAV-81
+		if err = a.b.pool.QueryRow(ctx, `SELECT NOT EXISTS (SELECT 1 FROM navigations x, navigations n
+			WHERE n.id = $1 AND x.bateau_id = n.bateau_id AND x.navigateur_id = n.navigateur_id
+			AND x.id <> n.id AND x.fin IS NOT NULL AND x.supprimee_le IS NULL AND x.debut > n.debut)`,
+			n.id).Scan(&d.Reprendre); err != nil {
+			return d, err
+		}
+	}
 	if role == "public" {
 		d.Public = true
 		d.N.Amis = nil

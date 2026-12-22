@@ -7,7 +7,7 @@ import 'package:latlong2/latlong.dart' show LatLng;
 import '../reel/tuiles_prechargement.dart';
 import '../theme.dart';
 import 'dashboard.dart' show SeaMap;
-import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
+import 'suivi_reel.dart' show fondsEnCache;
 
 /// Clé de la copie locale des aperçus du log de nav (RG-NAV-78) : lue hors
 /// connexion, réécrite à chaque lecture réussie.
@@ -84,7 +84,8 @@ double capFinTrace(List<LatLng> points) {
 
 /// Aperçu de la carte d'une navigation du log de nav (RG-NAV-78) : fond
 /// OpenStreetMap et balisage OpenSeaMap (RG-NAV-29), trace en bleu foncé,
-/// départ en point bleu, arrivée en flèche. Ne réagit pas aux gestes : le
+/// départ en point bleu, arrivée en flèche. Sans mention des fonds : elle est
+/// sur la carte du détail. Ne réagit pas aux gestes : le
 /// toucher revient à la carte qui l'entoure.
 class ApercuTrace extends StatelessWidget {
   const ApercuTrace({super.key, required this.points});
@@ -163,7 +164,6 @@ class ApercuTrace extends StatelessWidget {
                   ),
               ],
             ),
-            const MentionCarte(),
           ],
         ),
       ),

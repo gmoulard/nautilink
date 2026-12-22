@@ -397,3 +397,5 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-10.16](item/TODO-10.16.md)**: iPhone : viser l'autorisation « Toujours » et la relance par le système après un redémarrage du téléphone ou une fermeture, avec la notification qui invite à rouvrir l'application … Dépend de : TODO-10.2.
 
 - [?] **<a id="todo-22dec26-16:44-337"></a>[TODO-22dec26-16:44-337](item/TODO-22dec26-16h44-337.md)**: Journal de bord : position automatique montrée seulement quand le nom du lieu change.
+
+- [?] **<a id="todo-22dec26-16:58-605"></a>[TODO-22dec26-16:58-605](item/TODO-22dec26-16h58-605.md)**: Aperçus de « Log de nav » sans mention des fonds, « Reprendre » dans le détail de la dernière navigation.

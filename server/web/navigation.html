@@ -11,6 +11,7 @@
 {{if .Public}}<p class="aide suivi">{{t "Navigation de %s, en lecture seule. Cette page publique s'ouvre sans compte avec son lien." .N.Navigateur.Nom}}</p>
 {{else if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
 {{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/gpx" download>{{t "Exporter en GPX"}}</a>{{if not .Public}} <a class="bouton" href="{{$.Base}}{{.Liens}}/polaire.pol" download>{{t "Exporter la polaire"}}</a>{{end}}</p>{{end}}{{end}}
+{{if and .Reprendre (not .Edition)}}<p class="relancer"><a class="bouton" href="{{$.Base}}/demarrer?reprise={{.N.ID}}">{{t "Reprendre"}}</a></p>{{end}}
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
