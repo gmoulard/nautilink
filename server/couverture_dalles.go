@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -9,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Dalles de couverture dessinées à la demande (D-22dec26-06:14-106) : une dalle
@@ -36,10 +38,55 @@ func (c *couvertures) niveauMax(grilles []*grilleCouverture, lat, lon float64) i
 	return res
 }
 
-// dalleCouverture : dalle PNG transparente (256 × 256) du réseau et de
+// Cache mémoire borné des dalles dessinées (TODO-22dec26-06:25-808). Il est
+// attaché à la structure des grilles : un nouveau trimestre recharge les
+// grilles, donc un cache neuf. Éviction dans l'ordre d'arrivée.
+const dallesEnCacheMax = 400
+
+type cacheDallesCouv struct {
+	mu      sync.Mutex
+	dalles  map[string][]byte
+	ordre   []string
+	dessins int // dalles réellement dessinées (essais)
+}
+
+// dalleCouverture : dalle PNG, dessinée une seule fois tant qu'elle reste en cache.
+func (c *couvertures) dalleCouverture(reseau, usage string, z, x, y int) ([]byte, error) {
+	if c == nil {
+		return dessinerDalle(nil, reseau, usage, z, x, y)
+	}
+	cle := fmt.Sprintf("%s/%s/%d/%d/%d", reseau, usage, z, x, y)
+	c.cache.mu.Lock()
+	b, ok := c.cache.dalles[cle]
+	c.cache.mu.Unlock()
+	if ok {
+		return b, nil
+	}
+	b, err := dessinerDalle(c, reseau, usage, z, x, y)
+	if err != nil {
+		return nil, err
+	}
+	c.cache.mu.Lock()
+	defer c.cache.mu.Unlock()
+	c.cache.dessins++
+	if c.cache.dalles == nil {
+		c.cache.dalles = map[string][]byte{}
+	}
+	if _, deja := c.cache.dalles[cle]; !deja {
+		if len(c.cache.ordre) >= dallesEnCacheMax {
+			delete(c.cache.dalles, c.cache.ordre[0])
+			c.cache.ordre = c.cache.ordre[1:]
+		}
+		c.cache.ordre = append(c.cache.ordre, cle)
+	}
+	c.cache.dalles[cle] = b
+	return b, nil
+}
+
+// dessinerDalle : dalle PNG transparente (256 × 256) du réseau et de
 // l'usage ; transparente aussi sans grille pour cette zone (RG-NAV-64 :
 // « transparent : zone inconnue de l'Arcep »).
-func (c *couvertures) dalleCouverture(reseau, usage string, z, x, y int) ([]byte, error) {
+func dessinerDalle(c *couvertures, reseau, usage string, z, x, y int) ([]byte, error) {
 	img := image.NewNRGBA(image.Rect(0, 0, 256, 256))
 	if c != nil {
 		if grilles := c.grilles[cleCouverture(reseau, usage)]; len(grilles) > 0 {
@@ -105,12 +152,19 @@ func (a *app) routeDallesCouverture(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	// ETag lié au trimestre : une dalle ne change que si les grilles changent.
+	etag := fmt.Sprintf("\"%s-%s-%s\"", strings.ReplaceAll(a.couv.trimestre, " ", ""), op+"-"+us, strings.Join([]string{r.PathValue("z"), r.PathValue("x"), strings.TrimSuffix(r.PathValue("y"), ".png")}, "-"))
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", "public, max-age=2592000") // changent au plus chaque trimestre
+	if r.Header.Get("If-None-Match") == etag {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
 	b, err := a.couv.dalleCouverture(op, us, n[0], n[1], n[2])
 	if err != nil {
 		http.Error(w, "erreur", http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "image/png")
-	w.Header().Set("Cache-Control", "public, max-age=2592000") // changent au plus chaque trimestre
 	w.Write(b)
 }

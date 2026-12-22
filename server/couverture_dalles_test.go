@@ -96,3 +96,38 @@ func TestRouteDallesCouverture(t *testing.T) {
 		t.Errorf("sans carte : %d", w.Code)
 	}
 }
+
+// TODO-22dec26-06:25-808 : une dalle n'est dessinée qu'une fois ; ETag et 304.
+func TestDalleCouvertureCacheEtEtag(t *testing.T) {
+	c := &couvertures{trimestre: "2026 T3", grilles: map[string][]*grilleCouverture{cleCouverture("orange", usageInternet): {grandeGrille()}}}
+	a := &app{couv: c}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /couverture/{operateur}/{usage}/{z}/{x}/{y}", a.routeDallesCouverture)
+	url := "/couverture/orange/internet/10/528/373.png"
+	var etag string
+	for i := 0; i < 2; i++ {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("GET", url, nil))
+		if w.Code != http.StatusOK {
+			t.Fatalf("demande %d : %d", i, w.Code)
+		}
+		etag = w.Header().Get("ETag")
+	}
+	if c.cache.dessins != 1 {
+		t.Errorf("%d dessins pour deux demandes de la même dalle", c.cache.dessins)
+	}
+	r := httptest.NewRequest("GET", url, nil)
+	r.Header.Set("If-None-Match", etag)
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, r)
+	if etag == "" || w.Code != http.StatusNotModified || w.Body.Len() != 0 {
+		t.Errorf("demande conditionnelle : %d, ETag %q", w.Code, etag)
+	}
+	// Cache borné.
+	for i := 0; i < dallesEnCacheMax+10; i++ {
+		c.dalleCouverture("orange", usageInternet, 22, i, 0)
+	}
+	if len(c.cache.dalles) > dallesEnCacheMax {
+		t.Errorf("cache non borné : %d", len(c.cache.dalles))
+	}
+}

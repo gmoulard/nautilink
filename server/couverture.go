@@ -150,6 +150,7 @@ func (g *grilleCouverture) niveau(lat, lon float64) int {
 type couvertures struct {
 	trimestre string // « 2026 T2 »
 	grilles   map[string][]*grilleCouverture
+	cache     cacheDallesCouv // dalles dessinées (couverture_dalles.go)
 }
 
 func cleCouverture(reseau, usage string) string { return reseau + "/" + usage }

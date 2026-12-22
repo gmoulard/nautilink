@@ -123,7 +123,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **[TODO-22dec26-06:25-67](item/TODO-22dec26-06h25-67.md)**: Préparer le premier jeu de grilles de couverture de l'Arcep sur une autre machine, avec un script unique `outils/couverture-preparer.sh` (télécharge, calcule, écrit le dossier). Dépend de : aucune.
 - [ ] **[TODO-22dec26-06:25-132](item/TODO-22dec26-06h25-132.md)**: Accélérer le calcul des grilles de couverture (`outils/couverture-grille.py`) : polygones simplifiés à 20 m, un seul passage de dessin, un processus par fichier, métropole en blocs. Dépend de : aucune.
 - [ ] **[TODO-22dec26-06:25-86](item/TODO-22dec26-06h25-86.md)**: Préparation trimestrielle automatique des grilles de couverture sur la machine Oracle (service `couverture` de `server/compose.oracle.yaml`, D-381) avec alerte en cas d'échec. Dépend de : TODO-22dec26-06:25-67, TODO-22dec26-06:25-132.
-- [ ] **[TODO-22dec26-06:25-808](item/TODO-22dec26-06h25-808.md)**: Dalles de couverture : petit cache en mémoire, `ETag` lié au trimestre et zoom minimal (suite de D-22dec26-06:14-106). Dépend de : aucune (dalles à la demande faites, serveur 0.2.204).
+- [~] **[TODO-22dec26-06:25-808](item/TODO-22dec26-06h25-808.md)**: Dalles de couverture : petit cache en mémoire, `ETag` lié au trimestre et zoom minimal (suite de D-22dec26-06:14-106). Dépend de : aucune (dalles à la demande faites, serveur 0.2.204).
 - [ ] **[TODO-22dec26-05:58-417](item/TODO-22dec26-05h58-417.md)**: Mot de passe pour tous les comptes, même créés par Google ou Apple, et « Mot de passe oublié ? » ouvert à tous (RG-CPT-10, RG-CPT-11 ; demande du 2026-12-22, cas du compte de JC). Dépend de : aucune.
 
 
