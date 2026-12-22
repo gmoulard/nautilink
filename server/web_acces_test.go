@@ -8,7 +8,7 @@ import (
 // TestRenduAcces : écrans d'accès au style de l'étude (D-157) : décor,
 // logo, nom et signature, champs nommés pour les lecteurs d'écran, bouton
 // « œil » caché sans JavaScript, libellés des règles (RG-CPT-02, RG-CPT-10,
-// RG-PRM-05) ; pas de connexion Google ou Apple tant que le Web ne l'a pas.
+// RG-PRM-05) ; pas de bouton Google ou Apple tant qu'ils ne sont pas configurés (le rappel de RG-CPT-10 cite pourtant les deux).
 func TestRenduAcces(t *testing.T) {
 	d := &donneesPage{Base: "/nautilink", F: map[string]string{"email": "lea@exemple.org"}}
 	page := rendu(t, "connexion.html", d)
@@ -23,7 +23,7 @@ func TestRenduAcces(t *testing.T) {
 			t.Errorf("connexion : %q absent", attendu)
 		}
 	}
-	for _, interdit := range []string{"Google", "Apple", "style="} {
+	for _, interdit := range []string{"/connexion/google", "/connexion/apple", "style="} {
 		if strings.Contains(page, interdit) {
 			t.Errorf("connexion : %q présent", interdit)
 		}
