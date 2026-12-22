@@ -17,8 +17,9 @@ import (
 var errLienMotDePasse = &erreurAPI{http.StatusNotFound, "introuvable",
 	"Ce lien n'est plus valable : demandez-en un nouveau avec « Mot de passe oublié ? ».", 0}
 
-// demanderNouveauMotDePasse : envoie le lien à un compte inscrit par e-mail
-// (avec un mot de passe). La réponse est la même que l'adresse ait un compte
+// demanderNouveauMotDePasse : envoie le lien à tout compte qui a cette adresse,
+// même créé par Google ou Apple, sans mot de passe (D-22dec26-07:20-318). La
+// réponse est la même que l'adresse ait un compte
 // ou non, pour ne pas dire quelles adresses sont inscrites.
 func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, email string) error {
 	email = strings.ToLower(strings.TrimSpace(email))
@@ -28,7 +29,7 @@ func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, em
 	}
 	a.limInscription.noter(cleIP)
 	var id, nom, l string
-	err := a.b.pool.QueryRow(ctx, "SELECT id, nom, langue FROM utilisateurs WHERE email = $1 AND mot_de_passe <> ''",
+	err := a.b.pool.QueryRow(ctx, "SELECT id, nom, langue FROM utilisateurs WHERE email = $1",
 		email).Scan(&id, &nom, &l)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil

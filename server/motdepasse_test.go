@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Mot de passe oublié (RG-CPT-10).
@@ -85,5 +86,49 @@ func TestMotDePasseOublie(t *testing.T) {
 	rec = n.envoyer("POST", "/nautilink/mot-de-passe-oublie", map[string]string{"email": "oubli@exemple.org"})
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "un e-mail vient de lui être envoyé") {
 		t.Fatalf("page « Mot de passe oublié » : %d", rec.Code)
+	}
+}
+
+// Compte créé par Google, sans mot de passe : « Mot de passe oublié ? » lui
+// envoie le lien, le mot de passe choisi ouvre la session par e-mail, et
+// Google marche encore (RG-CPT-10, D-22dec26-07:20-318).
+func TestMotDePasseOublieCompteGoogle(t *testing.T) {
+	e := nouvelEssai(t)
+	f := nouveauFournisseurEssai(t)
+	e.a.verificateurs["google"] = &verificateurIdentite{nom: "google", emetteurs: []string{"https://accounts.google.com"},
+		adresseCles: f.srv.URL, clients: []string{"client-nautilink"}}
+	rev := map[string]any{"iss": "https://accounts.google.com", "aud": "client-nautilink", "sub": "g-jc",
+		"email": "jc@exemple.org", "email_verified": true, "name": "JC", "exp": time.Now().Add(time.Hour).Unix()}
+	corps := map[string]string{"fournisseur": "google", "jetonIdentite": f.jeton(rev), "avertissementVersion": versionAvertissement}
+	code, s := e.appel("POST", "/sessions", "", corps)
+	if code != 200 {
+		t.Fatalf("connexion Google : %d %v", code, s)
+	}
+	id := e.id(s["jetonAcces"].(string))
+	if code, _ := e.appel("POST", "/sessions", "", map[string]string{"email": "jc@exemple.org", "motDePasse": "essai-nautilink"}); code != 401 {
+		t.Fatalf("connexion par e-mail sans mot de passe : %d", code)
+	}
+	if code, _ := e.appel("POST", "/compte/mot-de-passe/oubli", "", map[string]string{"email": "jc@exemple.org"}); code != 204 {
+		t.Fatalf("demande : %d", code)
+	}
+	texte := e.courrier.dernier(t, "jc@exemple.org")
+	if !strings.Contains(texte, "1 heure") {
+		t.Fatalf("e-mail : %q", texte)
+	}
+	jeton := jetonDuTexte(t, texte)
+	if code, r := e.appel("POST", "/compte/mot-de-passe", "", map[string]string{"jeton": jeton, "motDePasse": "choisi-par-jc-1"}); code != 204 {
+		t.Fatalf("choix du mot de passe : %d %v", code, r)
+	}
+	code, s2 := e.appel("POST", "/sessions", "", map[string]string{"email": "jc@exemple.org", "motDePasse": "choisi-par-jc-1"})
+	if code != 200 || e.id(s2["jetonAcces"].(string)) != id {
+		t.Fatalf("connexion par e-mail et mot de passe : %d", code)
+	}
+	delete(corps, "avertissementVersion")
+	if code, s3 := e.appel("POST", "/sessions", "", corps); code != 200 || e.id(s3["jetonAcces"].(string)) != id {
+		t.Fatalf("Google encore valable : %d", code)
+	}
+	// Le lien ne sert qu'une fois.
+	if code, _ := e.appel("POST", "/compte/mot-de-passe", "", map[string]string{"jeton": jeton, "motDePasse": "encore-autre-2"}); code != 404 {
+		t.Fatalf("lien réutilisé : %d", code)
 	}
 }
