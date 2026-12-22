@@ -132,3 +132,16 @@ func TestMotDePasseOublieCompteGoogle(t *testing.T) {
 		t.Fatalf("lien réutilisé : %d", code)
 	}
 }
+
+// Écran de connexion et page « Mot de passe oublié » de l'Application web :
+// rappel pour un compte créé avec Google ou Apple (RG-CPT-10).
+func TestRappelGoogleConnexionWeb(t *testing.T) {
+	e := nouvelEssai(t)
+	n := e.navigateur()
+	if rec := n.envoyer("GET", "/nautilink/connexion", nil); !strings.Contains(rec.Body.String(), "Compte créé avec Google ou Apple ?") {
+		t.Fatal("rappel absent de la connexion")
+	}
+	if rec := n.envoyer("GET", "/nautilink/mot-de-passe-oublie", nil); !strings.Contains(rec.Body.String(), "créé avec Google ou Apple peut aussi recevoir ce lien") {
+		t.Fatal("rappel absent de la page « Mot de passe oublié »")
+	}
+}

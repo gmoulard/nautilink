@@ -324,6 +324,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-6.112](item/TODO-6.112.md)**: Application web : la même demande « À quelle heure la navigation s'est-elle réellement terminée ? » après « Terminer la navigation » répondu à la proposition de la page de la navigation en cours … Dépend de : TODO-6.95.
 - [?] **<a id="todo-20dec26-17:58-701"></a>[TODO-20dec26-17:58-701](item/TODO-20dec26-17h58-701.md)**: Écran « Instruments » de l'Application web (demande du 2026-12-20, conversation, [D-20dec26-17:58-54](../07-decisions.md#d-20dec26-17:58-54)) … Dépend de : aucune. Critères : TS-NAV-79 à TS-NAV-81 constatés dans un navigateur Internet ; `go test ./...` sans erreur.
 - [?] **<a id="todo-20dec26-14:49-453"></a>[TODO-20dec26-14:49-453](item/TODO-20dec26-14h49-453.md)**: Polaire sur la page de la navigation de l'Application web : en direct pendant la navigation, « Rejouer la polaire » sur place une fois terminée … Dépend de : aucune.
+- [?] **<a id="todo-22dec26-05:58-238"></a>[TODO-22dec26-05:58-238](item/TODO-22dec26-05h58-238.md)**: Application web : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 
 ## 7. Étape 4 — Administration

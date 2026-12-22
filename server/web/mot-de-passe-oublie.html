@@ -2,6 +2,7 @@
 {{template "acces-haut" .}}
 <h1 id="titre-acces">{{t "Mot de passe oublié"}}</h1>
 <p class="acces-sous-titre">{{t "Indiquez l'adresse e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe."}}</p>
+<p class="aide">{{t "Un compte créé avec Google ou Apple peut aussi recevoir ce lien : le mot de passe choisi s'ajoute à « Continuer avec Google » ou « Continuer avec Apple », qui marchent toujours."}}</p>
 <form method="post" action="{{.Base}}/mot-de-passe-oublie">
   {{template "champ-email" .}}
   <button class="pleine" type="submit">{{t "Recevoir le lien"}}</button>

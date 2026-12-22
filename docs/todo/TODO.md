@@ -149,7 +149,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **[TODO-22dec26-05:58-652](item/TODO-22dec26-05h58-652.md)**: Application mobile (Android et iPhone) : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 ## 6. Étape 3 — Application web
-- [ ] **[TODO-22dec26-05:58-238](item/TODO-22dec26-05h58-238.md)**: Application web : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 
 

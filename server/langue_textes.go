@@ -131,6 +131,8 @@ var anglais = map[string]string{
 	"avertissement":                "warning",
 	"Rester connecté":              "Stay signed in",
 	"Mot de passe oublié ?":        "Forgot your password?",
+	"Compte créé avec Google ou Apple ? Il n'a pas de mot de passe tant que vous n'en avez pas choisi un avec « Mot de passe oublié ? ».": "Account created with Google or Apple? It has no password until you choose one with “Forgot your password?”.",
+	"Un compte créé avec Google ou Apple peut aussi recevoir ce lien : le mot de passe choisi s'ajoute à « Continuer avec Google » ou « Continuer avec Apple », qui marchent toujours.": "An account created with Google or Apple can also receive this link: the password you choose is added to “Continue with Google” or “Continue with Apple”, which still work.",
 	"Pas encore de compte ?":       "No account yet?",
 	"Créez votre compte NautiLink": "Create your NautiLink account",
 	"vous invite à suivre ses navigations : créez votre compte NautiLink pour accepter.": "invites you to follow their trips: create your NautiLink account to accept.",
