@@ -16,6 +16,10 @@ Demande du 2026-12-17 (conversation) : log de nav de l'Application web : exports
 
 sur la ligne de titre de chaque bateau, « Export : » suivi de « CSV », « PDF », « GPX » et « YAML » ; fichiers identiques à ceux de l'API (TODO-4.52), mêmes droits ; TS-WEB-15 mis à jour ; essais Go ; boutons regardés en largeur ordinateur et téléphone (titres jusqu'à 2 mm de « Export : »).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Tranché le 2026-12-17 ([D-369](../../07-decisions.md#d-369)) : « YAML » gardé à côté des trois autres ; RG-WEB-14 réécrite.

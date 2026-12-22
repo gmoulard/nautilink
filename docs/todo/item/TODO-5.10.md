@@ -16,6 +16,10 @@ Demande du 2026-11-26 (boîte de réception) : chef de bord dans les application
 
 chef de bord prérempli avec le navigateur au démarrage, modifiable selon la décision, visible là où la décision le dit ; essais de l'application et du serveur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : serveur et Application web : migration 12 (colonne `chef_de_bord`), champ `chefDeBord` au démarrage (`PUT /v1/navigations/{id}`, texte de 200 caractères au plus, vide : le navigateur ; empreinte de renvoi inchangée sans le champ), dans la navigation rendue et modifiable à tout moment par `PATCH` (`server/navigations.go`) ; page de la navigation : « Chef de bord » dans les informations et champ « Chef de bord » de « Modifier la navigation » (`server/web/navigation.html`, `server/web_journal.go`) ; export PDF (`server/web_pdf.go`) ; ligne « Chef de bord » de l'e-mail SOS pendant une navigation (`server/sos.go`) ; `docs/api/openapi.yaml` ; TS-NAV-35 ; essais `server/chef_de_bord_test.go` sans base (texte, champs modifiés, rendu, e-mail SOS) et avec PostgreSQL (`TestChefDeBordAPI`, CI). Reste : applications mobiles (champ de l'écran de démarrage, envoi de `chefDeBord`, modification, ligne « Chef de bord » du SMS SOS préparé par le téléphone) ; essai dans un vrai navigateur Internet.

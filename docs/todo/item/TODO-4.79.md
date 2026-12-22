@@ -12,6 +12,10 @@ Un achat n'ouvre qu'un abonnement (`ouvrirAbonnement`, `server/achats.go`, note 
 
 index unique sur la référence d'achat non vide (nouvelle migration), conflit rendu comme « achat déjà utilisé » ; essai Go de deux demandes simultanées.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : migration 64 (doublons éventuels marqués `#doublon-`, puis index unique `abonnements_reference` sur la référence non vide), violation d'unicité rendue comme `achat_deja_utilise` ; essai Go `TestAchatSimultane` passé avec PostgreSQL. Reste : migration passée sur la base de production.

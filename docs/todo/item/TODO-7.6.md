@@ -16,6 +16,10 @@ Demande du 2026-12-01 : envoyer les e-mails par une boîte OVH de `nautilink.org
 
 carte « Envoi des e-mails » de l'écran « Réglages » ; serveur vérifié avant l'enregistrement ; mot de passe jamais réaffiché ni tracé ; e-mail d'essai reçu depuis `nautilink@nautilink.org`, hors des indésirables ; essais Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-01, serveur 0.2.33) : envoi en TLS (465) ou STARTTLS avec identification (`server/mail.go`), réglage dans la table `reglages` qui l'emporte sur les variables (`server/web_reglages_mail.go`), carte de l'écran « Réglages », variables `NAUTILINK_SMTP_UTILISATEUR` et `NAUTILINK_SMTP_MOT_DE_PASSE`, scénario TS-ADM-10, essais Go (avec PostgreSQL). Reste (utilisateur) : boîte `nautilink@nautilink.org` et DKIM chez OVH, réglage dans l'espace administrateur, e-mail d'essai reçu ([domaine-nautilink.md](../../etudes/domaine-nautilink.md) § 6).

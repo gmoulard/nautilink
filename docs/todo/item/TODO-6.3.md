@@ -16,6 +16,10 @@ Compléter et corriger le journal, renommer (RG-JRN-05, RG-JRN-06, RG-NAV-17).
 
 ajouts, modifications et suppressions autorisés ; positions et SOS non modifiables.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : formulaires du navigateur sur la page de la navigation, hors corbeille (`server/web_journal.go`, `server/web/navigation.html`) : « Modifier la navigation » (nom à tout moment, RG-NAV-17 ; destination, bateau parmi les siens et heures de début et de fin une fois terminée, RG-NAV-22 ; seuls les champs changés partent, une heure laissée telle quelle garde ses secondes) ; dans le journal, « Modifier ou supprimer » sur les notes, photos, notes vocales et ajouts, quelle que soit leur origine (RG-JRN-06), jamais sur le début, la fin, les positions ni les SOS (RG-JRN-07, refus 403) ; « Ajouter au journal » d'une navigation terminée : texte, photo JPEG ou note vocale AAC d'une minute au plus (durée lue dans le fichier), 20 photos au plus (RG-JRN-05, RG-JRN-08, RG-JRN-04), heure choisie entre le début et la fin, préremplie avec la fin (remplacée par l'heure de l'ajout, D-152) ; heures saisies dans le fuseau du téléphone au début (RG-PRM-07, D-151) ; API et Web passent par les mêmes fonctions (`modifierTexteEvenement`, `supprimerEvenement`) ; essais Go sans base (durée AAC, fichiers, heures, champs changés, rendu) et avec PostgreSQL (réussis le 2026-11-26 avec PostgreSQL 16). Reste : pas de compression des photos ajoutées depuis le Web (RG-JRN-08 : « environ 1 Mo », 5 Mo acceptés) ; essai avec PostgreSQL et dans un vrai navigateur Internet.

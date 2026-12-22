@@ -16,6 +16,10 @@ Menu de l'Application web organisé comme celui des applications ([DIF-18](../..
 
 mêmes entrées, même ordre et mêmes regroupements que l'application mobile (TODO-5.107, TODO-5.108) ; anciennes adresses des pages toujours valables (liens des e-mails) ; essais de rendu Go ; pages regardées sur un téléphone et sur un ordinateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : `server/web/cadre.html` : « Bateaux », « Corbeille », « Mon compte » et « Forum » retirés du menu ; `server/web/parametres.html` : rubriques en tête, « Mon compte », « Bateaux », « Corbeille », « Forum », « Notez NautiLink » (`/forum#note`) ([D-416](../../07-decisions.md#d-416)) ; ces pages marquent « Paramètres » comme page ouverte (`rubriqueDe`, `server/web.go`) ; adresses des pages inchangées ; essais `TestRubriqueDe`, `TestRenduMenu`, `TestRubriquesParametres`, `TestRenduForum`. Reste : pages regardées sur un téléphone et sur un ordinateur, comparées à l'application mobile (TODO-5.107, TODO-5.108).

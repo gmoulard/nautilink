@@ -16,6 +16,10 @@ Lien « Météo marine » vers la recherche de Météo-France sur la commune la 
 
 `https://meteofrance.com/recherche/<commune>`, la commune étant celle du journal (RG-JRN-10), encodée dans l'adresse ; le serveur donne ce lien (page de la navigation de l'Application web, et à l'application mobile par l'API) ; sans position, la page générale ; essais. Partie application mobile : à faire après la reprise des applications mobiles.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-27) : serveur : champ `meteoMarine` des navigations dans l'API (`server/navigations.go`, `lienMeteoMarine` dans `server/web_alertes.go`), lien de la page de la navigation en cours de l'Application web (`server/web/navigation.html`) ; essais `TestLienMeteoMarine` et `TestLiensRelectureWeb`. Reste : partie application mobile ; constat sur une vraie navigation.

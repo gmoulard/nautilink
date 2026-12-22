@@ -16,6 +16,10 @@ Domaine `nautilink.org` acheté le 2026-12-01 ([D-203](../../07-decisions.md#d-2
 
 `https://nautilink.org/` et `https://www.nautilink.org/` montrent le site en HTTPS ; `https://app.nautilink.org/` ouvre l'Application web ; liens du site, de l'application et des pages du serveur vers `nautilink.org` vérifiés.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - À faire par l'utilisateur, avant de pousser sur `main` : chez le registraire, `@` en A `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` et en AAAA `2606:50c0:8000::153` à `2606:50c0:8003::153` ; `www` en CNAME `gmoulard.github.io.` ; `app` en CNAME `vdl.moulard.org.` ; `@` en TXT `v=spf1 -all` et `_dmarc` en TXT `v=DMARC1; p=reject` tant qu'aucun e-mail ne part de `nautilink.org` ; facultatif : `@` en CAA `0 issue "letsencrypt.org"`. Dans GitHub : Settings → Pages → Custom domain `nautilink.org`, puis « Enforce HTTPS » ; vérification du domaine (enregistrement TXT `_github-pages-challenge-gmoulard`). Dans la console pi-appliance : `app.nautilink.org` dans « Domaines renvoyés vers le service ».

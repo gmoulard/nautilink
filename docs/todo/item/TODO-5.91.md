@@ -16,6 +16,10 @@ Polaire des vitesses et fréquence réglable dans l'application mobile, Android 
 
 vitesse et route du GPS envoyées avec chaque position automatique, aussi quand elles partent plus tard (file d'attente) ; polaire sous chaque log de nav, lue dans l'API, dessinée comme l'exemple de RG-NAV-52 (cercle entier depuis D-372, vent réel en haut, cercles en nœuds, rayons des allures nommés, une courbe par force de vent avec légende), mention des limites ; noms des allures dans les cinq langues ; `flutter analyze` et `flutter test` ; constaté sur un téléphone Android et sur un iPhone, en thème de jour et de nuit.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Ajouts de D-372 : fréquence dans « Paramètres » et « Paramètres navigation », GPS allumé en continu sous 2 min (RG-NAV-05, RG-GPS-06, RG-GPS-07, RG-PRM-12), batterie mesurée à 30 s sur 2 heures ; vitesse et route aussi avec les positions manuelles ; boutons « Moteur », « Voilure » et « Vent » sur l'écran de navigation, en mode jour et nuit (RG-NAV-53) ; voiles dans la fiche bateau ; polaire en cercle entier, bascules « Nœuds » / « % du vent », « Forces classiques » / « Forces de la navigation », voilure (RG-NAV-52) ; « Polaire de la navigation » sur l'écran de détail ; « Polaire » dans « Export : » (RG-NAV-54).

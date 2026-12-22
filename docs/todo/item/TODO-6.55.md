@@ -16,6 +16,10 @@ Application web, e-mails, notifications et SMS du serveur en espagnol, italien e
 
 `server/langue_textes.go` et les textes écrits avec `enLangue` acceptent cinq langues ; aucun texte manquant (essai Go) ; textes du SOS, de l'alerte de retard et de l'incident relus ; espace administrateur inchangé, en français.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16) : serveur 0.2.112, API 0.2.37 : langues `es`, `it`, `de` acceptées (profil, Accept-Language, choix « Langue » de l'Application web) ; e-mails, notifications et SMS du serveur traduits (`server/langue_textes_autres.go` et trois arguments de plus à `enLangue` pour les textes composés), essai Go `langue_autres_test.go` (aucun texte d'`enLangue` sans traduction) ; procédure SOS avec canal 16 de la VHF et les secours du pays (Salvamento Marítimo 900 202 202, Guardia Costiera 1530, MRCC Bremen de la DGzRS) en plus du 112 et du 196 (CROSS). Reste : relecture par une personne de chaque langue (textes du SOS, de l'alerte de retard et de l'incident en premier) ; traduction des quelque 700 textes des pages de l'Application web (`langue_textes.go`), affichés en anglais en attendant, de la météo du début (en anglais) et de la page « Comment se désabonner » (renvoyée en anglais) ; constat en production.

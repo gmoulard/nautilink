@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : [scénarios](../../tests/scenarios-fonctionnels.md) p�
 
 scénarios ci-dessous corrigés ; un scénario par règle, ou la raison de son absence.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Contraires aux règles : TS-SMS-02, TS-SMS-03, TS-SMS-07, TS-SMS-08 (SMS de position automatique, D-342) ; TS-WEB-01, TS-WEB-02 (« aucun SMS ne part », D-313) ; TS-NAV-27 (SMS de l'alerte de retard oublié) ; TS-NOT-02 (mention « de vous décocher », retirée par D-227) ; TS-JRN-02 (types « incident » et « paramètres » oubliés) ; TS-SOS-21 (ancienne adresse du mémo).

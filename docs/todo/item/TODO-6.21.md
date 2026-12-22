@@ -12,6 +12,10 @@ Demande du 2026-11-30 (note sur l'Application web, serveur 0.0.1, captures du 20
 
 images de bateaux et de radar trouvées dans le dépôt (sinon demandées à l'utilisateur) ; identité ([05-identite-marque.md](../../05-identite-marque.md)) mise à jour si les couleurs changent ; politique de sécurité du contenu respectée ; rendu regardé à 375 px et en largeur d'ordinateur, thèmes clair et sombre ; essais de rendu Go ; relecture par l'utilisateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-30) : photo `site/assets/mer-voilier.jpg` (choisie par l'utilisateur) copiée dans `server/web/static/` ; `server/web/static/style.css` : en-tête à la largeur de la page sur la photo (menu en pilules blanches, page ouverte en bleu foncé), fond d'eau sur toute la page (`docs/etudes/fondEau.png`, choisi par l'utilisateur le 2026-11-30 à la place du radar, copie réduite `server/web/static/fond-eau.jpg` de 114 Ko) sous un panneau blanc qui porte le contenu, boutons bleus `#1565C0` au lieu de turquoise ; écrans d'accès (`server/web/acces.html`) : photo à la place du dessin, sur ordinateur sous un en-tête blanc et à la largeur de la page, carte du formulaire centrée ; log de nav : fenêtre d'aperçu à droite de la ligne, au-dessus quand la place manque en bas de l'écran (`server/web/static/log.js`, recalculé au défilement) ; identité mise à jour ; serveur 0.2.7. Vérifié : `gofmt`, `go vet`, `go test` (Docker, Go 1.24) ; log de nav et connexion à 1280 px (avec le fond d'eau), log de nav et mot de passe oublié à 390 px dans Chromium sans interface (gabarits rendus avec des données d'essai, thème clair). Reste : thème sombre et survol de la fenêtre regardés dans un vrai navigateur Internet ; relecture par l'utilisateur ; déploiement sur le Pi.

@@ -16,6 +16,10 @@ Retirer le MMS de l'application mobile ([D-388](../../07-decisions.md#d-388), [R
 
 `flutter analyze` et `flutter test` sans erreur ; photo envoyée par SMS avec son lien, sans MMS, sur un téléphone Android.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17) côté serveur : MMS interdits ; `photoEnMms` toujours rendu à faux et ignoré à la réception, case retirée de la page « Paramètres » du Web, nouveaux comptes décochés, migration 57 qui décoche tous les comptes. Reste : l'application mobile.

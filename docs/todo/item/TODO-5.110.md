@@ -16,6 +16,10 @@ Citées dans le texte de l'action : DIF-17, RG-CPT-14.
 
 suppression d'un compte Google et d'un compte Apple sans reconnexion ; relancer l'application après la suppression ne crée pas de compte ; `flutter analyze` et `flutter test` sans erreur ; constaté sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : compte sans mot de passe (Google, Apple) supprimé par simple confirmation, sans nouvelle connexion au fournisseur ; mot de passe toujours demandé pour un compte qui en a un ; après la suppression, écran de connexion, aussi au lancement suivant (marque `supprime:` à la place de l'adresse du dernier compte), sans compte par défaut repris ni recréé d'office ; texte dans les cinq langues ; essais `test/depot_reel_test.dart`. Reste : constater sur un téléphone (compte Google et compte Apple).

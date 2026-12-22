@@ -16,6 +16,10 @@ Demande du 2026-12-03 (conversation) : sur l'écran de navigation de l'applicati
 
 `D-nn`, RG-JRN-11 et RG-SOS-01 modifiées ; bouton « PAN - Incident » rouge (`#D94343`, [05-identite-marque.md](../../05-identite-marque.md)) qui ouvre la saisie de l'incident (texte prérempli de RG-JRN-11, photo ou note vocale) ; libellés français et anglais ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Tranché le 2026-12-03 ([D-225](../../07-decisions.md#d-225)) : le choix « Incident - avarie » de la fenêtre « NOTE » est retiré (un seul chemin, le bouton rouge « PAN - Incident ») ; « PAN - Incident » seulement pendant une navigation, pas sur l'accueil ; « SOS - Mayday » remplace « Envoyer un SOS » sur tous les boutons (accueil, écran de navigation, Application web), boîte de confirmation « Envoyer un SOS - Mayday ? ». Règles écrites : RG-SOS-01, RG-SOS-02, RG-JRN-11, RG-WEB-12. Scénarios à revoir : TS-SOS-02, TS-SOS-23, TS-JRN-11, TS-WEB-02, TS-WEB-18.

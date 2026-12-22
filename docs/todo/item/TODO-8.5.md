@@ -16,6 +16,10 @@ Site de présentation sur GitHub Pages : accueil, mémo sécurité en mer, avert
 
 site en ligne à l'adresse GitHub Pages du dépôt ; contenu cohérent avec la spécification ; mémo sécurité relu par l'utilisateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait : trois pages, le workflow de déploiement, liens vers la démonstration Web et l'APK (2026-11-24). Reste : activer GitHub Pages (Settings → Pages → Source : GitHub Actions), vérifier le site en ligne, relecture.

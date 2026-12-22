@@ -16,6 +16,10 @@ Demande du 2026-12-07 (conversation, [D-252](../../07-decisions.md#d-252), [RG-C
 
 plus de « Mon compte » dans le menu ⋮ ; « Paramètres » montre chaque réglage une fois ; « Bateaux » liste les bateaux, ajoute, modifie, pose la photo, associe ce téléphone ; essais Flutter ; écrans constatés sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-07, application 0.5.46) : `RubriqueCompte` et `RubriqueSuivi` (`app/lib/screens/mon_compte.dart`, plus d'écran `MonCompteScreen`), `SettingsScreen` à rubriques (`compte.dart`), `RubriqueBateaux` et `FicheBateauScreen` (`app/lib/screens/bateaux.dart`), `enregistrerBateau`, `associerBateau`, `poserPhotoBateau`, `photoBateau` (`depot_reel.dart`), `BateauNl.aUnePhoto` ; essais `mon_compte_test.dart` (compte, bateaux), faux serveur (`POST`/`PATCH /v1/bateaux`, photo), scénario TS-BAT-06. `flutter analyze` et `flutter test` sans erreur (Docker). Reste : écrans constatés sur un téléphone ; la photo n'est essayée que sur le serveur (JPEG seulement : une image PNG de la galerie est refusée avec le message du serveur).

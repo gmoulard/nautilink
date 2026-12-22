@@ -16,6 +16,10 @@ Demande du 2026-12-13 (conversation, [D-324](../../07-decisions.md#d-324)) : dra
 
 sur le site en ligne, drapeau britannique sur la page française et drapeau français sur la page anglaise, qui changent de langue ; plus de bouton « English » ni « Français » dans le menu ; badge Google Play dans la carte « Android », vers la fiche Google Play.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-13, site 0.0.36) : `site/index.html`, `site/en/index.html`, `site/style.css`, RG-PRM-09 ; vérifié en local (1400, 1140 et 375 pixels de large, passage d'une langue à l'autre par le drapeau). Reste : vérification sur le site en ligne.

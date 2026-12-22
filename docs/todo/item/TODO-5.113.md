@@ -16,6 +16,10 @@ Lien vers la navigation dans les SMS de l'application, sur l'iPhone et Android (
 
 chaque SMS porte le lien ; SOS hors navigation : lien de la dernière navigation du bateau (TODO-1.38) ; démarrage hors connexion : lien de la page de la navigation ([RG-SMS-09](../../02-regles-metier.md#rg-sms-09)) ; `flutter analyze` et `flutter test` sans erreur ; constaté sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : lien vers la navigation (« Suivre la navigation : … », lien public quand le téléphone le connaît, sinon la page avec connexion) dans les SMS de début, position, note, fin, et lien de l'élément pour photo, note vocale et incident ; SOS : lien dans le second SMS, hors navigation celui de la dernière navigation du bateau (`lienSos`), et dans le SMS « Position du SOS » ; essais `test/navigation_reel_widget_test.dart`. Reste : constater sur un téléphone.

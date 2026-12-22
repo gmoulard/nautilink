@@ -16,6 +16,10 @@ Demande du 2026-12-08 (conversation, [D-284](../../07-decisions.md#d-284), [RG-C
 
 « Compte : <identifiant> » sélectionnable en bas du pied de page de l'application mobile, en français et en anglais ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-08) : application 0.5.57, `app/lib/screens/pied.dart`, texte `footerAccountId` ; essai dans `app/test/compte_par_defaut_test.dart`.

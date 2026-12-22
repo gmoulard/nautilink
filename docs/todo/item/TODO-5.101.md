@@ -16,6 +16,10 @@ Position refusée ou indisponible sur l'iPhone et Android, comme l'Application w
 
 chaque cause affichée avec son texte, dans les cinq langues ; refus constaté sur un iPhone et sur un téléphone Android ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : `CauseSansPosition` (`lib/depot/depot.dart`) : localisation refusée pour l'application (ou position approximative seulement), localisation du système coupée, délai dépassé, relevée par `GpsTelephone` ; l'envoi part sans position et le résultat dit la cause (« Position », note, photo, note vocale, incident, début ; écran du SOS quand la « Position du SOS » manque, le SOS partant avec la dernière position connue, TODO-5.112) ; textes dans les cinq langues ; essai `test/navigation_reel_widget_test.dart`. Reste : refus constaté sur un iPhone et un téléphone Android.

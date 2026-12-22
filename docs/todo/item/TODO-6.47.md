@@ -16,6 +16,10 @@ Demande du 2026-12-11 (conversation, [D-311](../../07-decisions.md#d-311)) : bou
 
 sur pi-appliance, la page de la navigation en cours montre les boutons sur toute la largeur de la carte.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté en local (2026-12-17) : boutons de conduite sur toute la largeur à 1280 et 390 px, mêmes largeurs par ligne (serveur local 0.2.141, Chromium) ; pas sur pi-appliance.

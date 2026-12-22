@@ -16,6 +16,10 @@ Demande du 2026-12-02 (boîte de réception, [D-215](../../07-decisions.md#d-215
 
 pied de page de toutes les pages de l'Application web et du PDF ; `docs/09-versions.md` § 2 et `docs/05-identite-marque.md` à jour ; essai Go ; rendu regardé dans un navigateur Internet.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02) : `server/web/cadre.html` (toutes les pages de l'Application web) et `piedPDF` de `server/web_pdf.go` : « NautiLink » lié à <https://nautilink.org> en tête de la première ligne, « Tous droits réservés · V… · build … · commit … » sans « NautiLink » ; lien « Confidentialité » gardé ; `docs/09-versions.md` § 2 et `docs/05-identite-marque.md` à jour ; essais `TestPiedDePage` et `TestExportPDF` ; serveur 0.2.43. Reste : rendu regardé dans un navigateur Internet ; l'espace administrateur garde son pied de page avec l'adresse du dépôt (D-128).

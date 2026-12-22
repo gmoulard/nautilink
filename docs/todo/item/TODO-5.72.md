@@ -16,6 +16,10 @@ Demande du 2026-12-14 (conversation, [D-327](../../07-decisions.md#d-327), [RG-J
 
 TS-JRN-12 sur un vrai téléphone Android et un iPhone, pour le navigateur et pour un ami (photo ouverte en plein écran, zoom à deux doigts, « Partager » puis enregistrement dans les photos du téléphone, sans demande d'autorisation).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-14) : application 0.6.3, `PhotoPleinEcran` de `app/lib/screens/photo_plein_ecran.dart` (`InteractiveViewer`, partage par `share_plus` d'une copie dans le dossier temporaire), ouverte au toucher de la photo par `EvenementSuiviTile` (`app/lib/screens/suivi_reel.dart`, journal suivi, récapitulatif et « Modification ») ; textes `photoOpen`, `photoClose`, `photoShare`, `photoShareFailed` ; essais `app/test/photo_plein_ecran_test.dart`. Reste à constater sur les téléphones.

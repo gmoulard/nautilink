@@ -16,6 +16,10 @@ Demande du 2026-11-26 (boîte de réception) : menu « Administration » dans l'
 
 lien présent pour un compte de `NAUTILINK_ADMINS`, absent pour les autres ; l'espace administrateur demande toujours sa propre connexion ; essai Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : lien « Administration » dans le menu de l'Application web pour un compte dont l'adresse confirmée figure dans `NAUTILINK_ADMINS`, relu à chaque page (RG-ADM-07, RG-WEB-03, D-150), vers `<chemin>/admin/`, qui garde sa connexion, son cookie et sa session (`server/web.go`, `server/web/cadre.html`) ; essais Go : rendu, et avec PostgreSQL (réussis le 2026-11-26 avec PostgreSQL 16) administrateur, adresse non confirmée, autre compte, espace administrateur sans sa connexion (`server/web_menu_admin_test.go`). Reste : essai dans un vrai navigateur Internet.

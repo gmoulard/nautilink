@@ -16,6 +16,10 @@ Demande du 2026-12-03 (conversation) : présentation et titres de tous les e-mai
 
 `D-nn` et règles écrites (RG-SOS-17, RG-NOT-02, RG-NOT-05 à RG-NOT-09 modifiées, nouvelle règle pour la présentation commune) ; texte brut toujours joint ; essais Go des titres (navigation, SOS depuis l'accueil, incident, retard, copie, sans bateau) et du HTML (fond, gras, tableau, liens) ; page de désabonnement ; scénarios `TS-NOT-…` ; e-mails regardés dans Gmail, Outlook et une application e-mail de téléphone, hors des indésirables.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Demande : tous les e-mails en HTML, avec en tête le logo NautiLink et en pied le pied de page de l'application (RG-CPT-07 : mention bêta, « Mémo sécurité en mer », lien NautiLink). Fond bleu pour les messages, fond rouge pour les SOS et les incidents. Corps : texte du message en gras, puis les informations sur le bateau dans un tableau sans bordures, puis le lien vers la navigation dans NautiLink, puis un lien vers une page qui explique comment se désabonner.

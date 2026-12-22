@@ -16,6 +16,10 @@ Citées dans le texte de l'action : D-379, D-395, RG-AND-07, RG-COM-04, RG-PRM-1
 
 opérateur détecté juste sur un Android à une SIM et à deux SIM ; aucune autorisation nouvelle sans décision ; choix gardé hors connexion et envoyé au retour ([RG-COM-04](../../02-regles-metier.md#rg-com-04)) ; scénario TS-PRM-13 ; textes dans les cinq langues ; `flutter analyze` et `flutter test`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17), application 0.6.31 : « Réseau de mon téléphone » dans « Paramètres » (`app/lib/screens/reseau_reglages.dart`, `app/lib/reel/reseau_telephone.dart`) : « Orange », « SFR », « Bouygues Telecom », « Free », « Je ne sais pas » ; Android : opérateur de la carte SIM des SMS (`operateurSim` du canal `fr.nautilink/telephone`, sans autorisation nouvelle ; deux SIM : celle des SMS, RG-AND-07) proposé d'office une seule fois ; iPhone : rien de choisi tant que le navigateur ne l'a pas fait ; choix gardé sur le téléphone (`StockageSession.reseauTelephone`) et envoyé avec l'appareil (`operateur` de `PUT /v1/appareils/{id}`), renvoyé au retour du réseau tant qu'il n'est pas parti (RG-COM-04) ; textes dans les cinq langues (fichiers de `lib/l10n` écrits à la main) ; essais `app/test/reseau_telephone_test.dart`. `flutter analyze` et `flutter test` non lancés (Flutter absent de l'environnement de l'agent). Reste : lancer les deux commandes, constater l'opérateur sur un Android à une et à deux SIM et le choix sur un iPhone.

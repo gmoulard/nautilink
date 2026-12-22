@@ -16,6 +16,10 @@ Signalement du 2026-12-16 ([D-361](../../07-decisions.md#d-361), [RG-SMS-08](../
 
 TS-SMS-20 sur un téléphone Android ; TS-NOT-18 ; essais Go et Flutter.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16) : copie au navigateur seulement si un ami reçoit le message : `SmsNavigation.destinataires` et `ordinaire` (`app/lib/reel/sms_navigation.dart`), `amisParEmail` (`server/trace.go`), `envoyerAuxAmisDuDebut` (`server/sos.go`) ; textes du profil, de « Comment se désabonner » et du site ; essais `TestAucunAmiCocheEmail` et « sans ami coché « SMS » : aucun SMS ». Serveur 0.2.110, application 0.6.19, site 0.0.42. Reste : essais Flutter lancés par GitHub à la publication ; constat sur le téléphone, en regardant quel numéro reçoit un SMS s'il en part encore un.

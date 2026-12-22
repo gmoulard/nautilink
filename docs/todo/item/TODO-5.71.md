@@ -16,6 +16,10 @@ Demande du 2026-12-14 (conversation, [D-326](../../07-decisions.md#d-326), [RG-N
 
 sur un vrai téléphone Android et un iPhone, en voilier, la vitesse affichée ne baisse pas quand la route oscille dans la houle et reste proche de celle d'un GPS de bord ; elle tombe vers 0 au mouillage ; la vitesse reste calme avec « Réactif ».
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-14) : application 0.6.2, `FiltreVitesseRoute` de `app/lib/reel/filtre_vitesse.dart` (vitesse lissée à part, cohérence de la route, rejets resserrés, pondération par la précision, `tauReactif`), texte `smoothingReactive` ; essais dans `app/test/vitesse_cap_test.dart`. Reste à constater en mer.

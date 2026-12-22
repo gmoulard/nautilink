@@ -12,6 +12,10 @@ Demande du 2026-11-26 (boîte de réception) : « Dans l'application android lor
 
 bouton « Début de navigation » placé avec la liste des personnes alertées (place exacte à confirmer avec l'utilisateur) ; essai de l'application.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-27) : place choisie par l'utilisateur le 2026-11-27 : bouton « Début de navigation » juste sous le titre « Personnes alertées », au-dessus de la liste (`app/lib/screens/navigation_reel.dart`) ; essai de position dans `app/test/navigation_reel_widget_test.dart`. Reste : essai sur un vrai téléphone.

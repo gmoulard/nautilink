@@ -16,6 +16,10 @@ Demande du 2026-12-09 (conversation, [D-287](../../07-decisions.md#d-287), [RG-C
 
 pied de page de l'application mobile avec « Navigateur : <nom> », sans « Compte : <identifiant> » ; rien pour un compte sans nom ; `flutter analyze`, `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-09) : application 0.5.59 (`app/lib/screens/pied.dart`, textes, essais dans `app/test/navigation_reel_widget_test.dart` et `app/test/compte_par_defaut_test.dart`).

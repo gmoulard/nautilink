@@ -16,6 +16,10 @@ Demande du 2026-12-05 (conversation) : « Quelqu'un qui a le liens doit pouvoir 
 
 page, mise à jour en direct, photos, notes vocales, photo du bateau et exports PDF, CSV et YAML ouverts sans compte par `/public/<jeton>`, sans amis ni menu, non indexés ; section « Lien public » pour le navigateur seul (copier, « Créer un nouveau lien », « Désactiver le lien public ») ; lien refusé après désactivation, renouvellement, trois mois après la fin ou dans la corbeille ; réglage dans « Mon compte » et l'API (`lienPublic`) ; lien public dans les e-mails aux amis ; essais Go (TS-PAR-19 à TS-PAR-23).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Tranché le 2026-12-05 ([D-233](../../07-decisions.md#d-233)) : lien secret propre à chaque navigation ; réglage du compte « Lien public pour mes nouvelles navigations », coché par défaut ; tout en lecture seule sans la liste des amis ; valable trois mois après la fin ; porté par les e-mails et SMS aux amis ([RG-PAR-15](../../02-regles-metier.md#rg-par-15), RG-PAR-01, RG-PAR-05, RG-SMS-09).

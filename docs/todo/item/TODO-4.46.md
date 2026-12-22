@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : **priorité haute** : le navigateur n'est pas prévenu
 
 à l'épuisement puis 1 heure avant la clôture : message à l'écran de navigation et notification du téléphone (Android, iPhone) ; essais Go et Flutter ; scénario.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté : `server/quota.go` note seulement l'action dans l'historique du compte, sans notification ; l'application mobile ne lit pas `clotureAutomatiqueLe`. Seule la page « Quota et abonnement » du Web l'affiche. TODO-4.6 est pourtant close.

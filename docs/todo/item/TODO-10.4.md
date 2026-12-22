@@ -16,6 +16,10 @@ SOS sur iPhone par Internet (RG-IOS-03).
 
 e-mails et notifications push reçus ; en mode avion, message clair puis envoi automatique au retour de la connexion.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : sans Internet, « l'alerte SOS ne peut pas partir de l'iPhone », envoi automatique au retour de la connexion par la file d'attente (RG-IOS-03).

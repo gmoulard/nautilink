@@ -16,6 +16,10 @@ Plusieurs versions de l'application Web ([D-355](../../07-decisions.md#d-355), R
 
 stratégie de déploiement et de compatibilité écrite.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-27) : [étude](../../etudes/versions-web.md) : stratégie de déploiement et de compatibilité, retenue le 2026-12-16 ([D-355](../../07-decisions.md#d-355)) : une seule version en service. Reste, au premier changement risqué : instance d'essai sur une adresse à part, sans tâches de fond, réservée aux administrateurs.

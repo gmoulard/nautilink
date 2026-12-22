@@ -16,6 +16,10 @@ Exigence de l'utilisateur du 2026-11-26 : Application web et espace administrate
 
 TS-WEB-04 constaté à 375 px dans un navigateur Internet sur la connexion, le tableau de bord, la page d'une navigation (carte, journal), la gestion du compte (bateaux, contacts, paramètres, quota, alertes SOS, corbeille, assistance), la vue du suiveur et l'espace administrateur ; essais de rendu.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : `server/web/static/style.css` (bloc « Application web sur l'écran d'un téléphone ») : en dessous de 720 px, menu replié derrière un bouton « Menu » (`server/web/static/menu.js`, `aria-expanded` ; sans JavaScript, menu affiché en entier), liens du menu et liens de page de 44 px, tableaux empilés avec l'intitulé de chaque colonne (`data-label` dans `bateaux.html`, `contacts.html`, `corbeille.html` et les tableaux de l'espace administrateur), listes de définitions sur une colonne, mots longs coupés, images et cartes à la largeur de l'écran ; même en-tête replié dans l'espace administrateur ; écrans d'accès faits pour le téléphone (TODO-6.12) ; essai `TestRenduTelephone`. Vérifié dans le navigateur intégré à 375 px (aucun défilement horizontal) : connexion et création du compte (servies par le serveur local), tableau de bord avec le menu ouvert, page d'une navigation en cours (informations, carte, alertes, journal), contacts, quota et abonnement (gabarits rendus avec des données d'essai) ; contacts aussi en largeur d'ordinateur. Reste : pages non regardées dans un navigateur (bateaux, fiche du bateau, paramètres, alertes SOS, corbeille, assistance, compte, SOS, vue du suiveur, espace administrateur) ; essai sur un vrai téléphone.

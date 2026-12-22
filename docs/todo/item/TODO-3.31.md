@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : contradictions et restes d'anciennes décisions dans l
 
 aucune règle n'en contredit une autre sur les points ci-dessous ; contrôle des identifiants de `CLAUDE.md` vide.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - SMS de position automatique, supprimés par [D-342](../../07-decisions.md#d-342), encore cités : [RG-SMS-07](../../02-regles-metier.md#rg-sms-07) (« positions, début… »), [RG-SMS-10](../../02-regles-metier.md#rg-sms-10) (« comme les positions automatiques »), [RG-SOS-16](../../02-regles-metier.md#rg-sos-16) (« comme les SMS de positions automatiques », demande de permission).

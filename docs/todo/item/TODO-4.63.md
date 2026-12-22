@@ -16,6 +16,10 @@ Polaire en direct, serveur et API ([D-384](../../07-decisions.md#d-384), [RG-NAV
 
 À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Critère d'acceptation : pendant une navigation, l'API rend ses points de polaire avec leur heure et leur vent ; un fichier météo de 57 Mo est accepté, un de plus de 80 Mo refusé.

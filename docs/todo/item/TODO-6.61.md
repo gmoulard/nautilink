@@ -16,6 +16,10 @@ Citées dans le texte de l'action : D-391, RG-NAV-29, RG-NAV-58, RG-NAV-59, RG-N
 
 scénarios TS-NAV-66 et TS-NAV-67 côté Web ; mêmes droits que la page de la navigation ; lisible sur un petit téléphone ; couleurs lisibles par les daltoniens ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté en local (2026-12-17) : page de couverture : Orange par défaut avec la mention « opérateur pas connu », carte et trous de réseau vécus à 1280 et 390 px ; pas de grille Arcep locale, « zone inconnue de l'Arcep » non vue (serveur local 0.2.141).

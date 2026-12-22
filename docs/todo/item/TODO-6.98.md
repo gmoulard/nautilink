@@ -16,6 +16,10 @@ Application web qui attend et réessaie quand le serveur est chargé ([étude, p
 
 essais Go de la page d'attente ; envois de la page rejoués après le délai, rien de perdu ; rendu regardé dans un navigateur Internet pendant l'essai à débit constant.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-19, [D-456](../../07-decisions.md#d-456)) : côté page seulement : `navigation.js` et `conduite.js` respectent `503`/`429` + `Retry-After` (borné à 5 min, hasard 0 à 25 %), position automatique renvoyée après le délai, message « Serveur très chargé, nouvel essai dans <durée> » (français, anglais). Reste : page d'attente avec le `503` (cinq langues, rechargement seul) et essais Go, après TODO-4.84 ; envois de notes et de fin (formulaires) ; constat pendant l'essai à débit constant.

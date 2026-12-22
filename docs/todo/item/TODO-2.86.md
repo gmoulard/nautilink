@@ -16,6 +16,10 @@ Couverture du réseau mobile : données de l'Arcep, opérateur du téléphone, u
 
 les huit points du [§ 9 de l'étude](../../etudes/couverture-reseau.md#9-à-vérifier-avant-de-coder-todo-286) constatés et notés dans l'étude, en particulier : taille des fichiers de la métropole, de la grille et des dalles, durée de la préparation ; couverture en mer près des côtes ; valeurs du champ `niveau` ; adresse de « Mon réseau mobile » centrée sur un point ; lecture de l'opérateur sur Android et sur iPhone ; réseau des opérateurs virtuels.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17) : étude écrite, sans code, à la demande de l'utilisateur (« je ne veux pas que tu fasses directement les modifications mais que tu détailles bien ce qu'il faut faire dans des notes explicatives et dans les to do ») ; anciennes questions 112 à 116 (tranchées : D-378 à D-382). Décisions prises le 2026-12-17 (D-378 à D-382, TODO-1.34).

@@ -16,6 +16,10 @@ Demande du 2026-12-08 (conversation, [D-281](../../07-decisions.md#d-281), [RG-C
 
 menu d'un compte par défaut sans « Se déconnecter », avec « Créer un compte » vers « Protéger mon compte » ; lien « Se connecter » sur cet écran ; compte protégé : « Se déconnecter » inchangé ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-08) : application 0.5.54, `app/lib/screens/home.dart`, `app/lib/screens/compte_par_defaut.dart` ; essai dans `app/test/compte_par_defaut_test.dart` (vérifié par la CI).

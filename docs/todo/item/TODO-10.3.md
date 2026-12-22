@@ -16,6 +16,10 @@ Navigateur sur iPhone, sans SMS : accueil, démarrage, positions, NOTE, Photo, V
 
 mêmes essais que l'application Android sur un vrai iPhone ; aucun SMS envoyé ; avertissement de démarrage avec la liste des amis sans e-mail.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : même code que l'application Android (D-58) ; positions en arrière-plan (`UIBackgroundModes` `location`, `AppleSettings` : pause automatique désactivée, indicateur bleu, RG-IOS-08) ; aucun SMS ni demande de permission SMS sur iPhone (RG-IOS-02) ; avertissement de l'écran de démarrage : SOS par Internet seulement, réglages SMS sans effet, amis sans e-mail (RG-IOS-04) ; essai `navigation_reel_widget_test.dart` (« iPhone »).

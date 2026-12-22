@@ -16,6 +16,10 @@ Demande du 2026-11-30 (boîte de réception, [D-202](../../07-decisions.md#d-202
 
 règle RG-PRM écrite (format, taille, retrait) ; image gardée par le serveur pour le compte, donnée par l'API ; « Paramètres » de l'Application web et de l'application mobile : poser, remplacer, retirer, explication du format ; essais Go et Flutter ; rendu regardé dans un navigateur Internet et sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-30, serveur 0.2.31, API 0.2.9 ; serveur et Application web) : [RG-PRM-08](../../02-regles-metier.md#rg-prm-08) écrite, « fond d'écran » ajouté au glossaire ; image gardée par le serveur pour le compte (migration 21, table `fonds_ecran`, `server/fond_ecran.go`) : JPEG ou PNG vérifié en le décodant, 5 Mo au plus, 600 pixels de large au moins ; API `GET`, `PUT` et `DELETE /v1/fond-ecran` (ETag, 304), `fondEcranVersion` dans les paramètres ; Application web : section « Fond d'écran » de « Paramètres » (explication du format, « Choisir une image » ou « Remplacer l'image », « Revenir à l'image par défaut », refus affiché sur la page), `body.fond-perso` sur toutes les pages du compte, image servie par `<chemin>/fond-ecran` (renvoi vers `canette-mer.jpg` sans image) à la largeur de la page sur fond bleu clair `#CFE8F8` ; scénario TS-PRM-11 ; essais Go `TestFormatFond`, `TestFondEcran` (PostgreSQL 16) ; page « Paramètres » regardée dans Edge sans interface à 1280 px avec une image d'essai. Reste : application mobile (commit suivant) ; rendu regardé dans un vrai navigateur Internet après déploiement.

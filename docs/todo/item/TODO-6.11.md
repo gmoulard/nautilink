@@ -16,6 +16,10 @@ Demande du 2026-11-26 : case à cocher « Rester connecté » sur la page de con
 
 case présente sur la page de connexion Web ; cochée, la session survit à la fermeture du navigateur Internet pendant la durée décidée ; décochée, elle se ferme après une heure sans usage ; essais du serveur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : décision [D-160](../../07-decisions.md#d-160) (RG-CPT-08, RG-ADM-07) ; serveur : case « Rester connecté », cochée par défaut, sur la page de connexion Web et sur celle de l'espace administrateur ; sessions Web et administrateur coupées après 1 heure sans usage, sessions mobiles inchangées (90 jours) ; cookie persistant (`Max-Age` d'une heure, prolongé à chaque page) si la case est cochée, cookie de session sinon ; migration 9 (colonne `persistante` de `sessions` et `sessions_admin`) ; essais avec PostgreSQL (`server/rester_connecte_test.go`).

@@ -16,6 +16,10 @@ Citées dans le texte de l'action : DIF-30, RG-NAV-12, RG-NAV-33.
 
 bouton affiché quand une navigation du compte est en cours ; il rouvre sa page de conduite ; essais de rendu Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : accueil (`server/web/tableau.html`) : bouton « Reprendre la dernière navigation » sous « Démarrer navigation » quand une navigation dont le compte est le navigateur est en cours (la plus récemment démarrée, `Reprendre` de `tableauDeBord`, `server/web_navigations.go`), vers sa page de conduite ; essai `TestRenduReprendre`. Reste : constat dans un navigateur avec une vraie navigation en cours.

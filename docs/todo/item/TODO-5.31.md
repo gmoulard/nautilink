@@ -16,6 +16,10 @@ Réponse du 2026-12-02 ([D-221](../../07-decisions.md#d-221), point 4, [D-215](.
 
 boutons aux couleurs du thème (D-207) ; choix de la navigation gardé pour une seule navigation ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02) : fenêtre « Ce que l'ami voit » de « Contacts » (`lib/screens/compte.dart`) : « Toutes mes navigations (présentes et futures, historique compris) » et « Une seule navigation » en deux boutons pleins, le menu de la navigation au-dessus du second, désactivé s'il n'y a aucune navigation à partager ; plus de boutons radio ni de « OK » ; essai Flutter (`compte_test.dart`) ; `flutter analyze` et `flutter test` sans erreur. Reste : écran regardé sur un téléphone.

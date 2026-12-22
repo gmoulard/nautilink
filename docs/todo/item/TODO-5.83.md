@@ -12,6 +12,10 @@ Relecture du 2026-12-16 : textes et réglages morts.
 
 clés et textes inutilisés retirés, ou branchés ; `flutter analyze`, `flutter test`, `go test`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - 18 clés jamais utilisées de `app/lib/l10n/` : `aromeLink`, `aromeNote`, `followNoVoyage`, `followUpdated`, `followWebPage`, `homeFreeLeft`, `iphoneNoSmsInvite`, `languagePhone`, `limitReached`, `noBoatYet`, `noFriendChecked`, `noSosContact`, `onlineOnly`, `phoneRequired`, `smsAutoOffNotice`, `smsNotYet`, `sosPositionCurrent`, `weatherLink` ; 3 textes de `server/langue_textes.go` : « Écrivez un message. », « À choisir », « Supprimer ce contact ? ».

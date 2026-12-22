@@ -16,6 +16,10 @@ Reprendre la construction de l'IPA iPhone (`nautilink-ios-non-signe.ipa`) par le
 
 IPA reconstruite à chaque changement de `app/` sur `main`, case « iphone » cochée par défaut ; version, build et commit à jour sur la page « Télécharger ».
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-28) : `.github/workflows/pages.yml` : IPA de la vraie application (`NAUTILINK_MODE=reel`, mêmes définitions que l'APK de production) reconstruite dans les mêmes cas que l'APK (push qui touche `app/`, `site/securite.html` ou le workflow), case « iphone » cochée par défaut, publiée dans `downloads/` avec sa ligne de `COMMITS.txt` ; plus d'IPA de démonstration (retirée du site). Page « Télécharger » (`#iphone`) : téléchargement, version, build et commit, installation avec Sideloadly ou AltStore et un identifiant Apple gratuit, « Faire confiance » dans Réglages, Général, VPN et gestion de l'appareil, renouvellement tous les 7 jours, App Store plus tard ; site 0.0.4. Reste : première construction réussie sur macOS (exécution du workflow à suivre) et installation sur un vrai iPhone.

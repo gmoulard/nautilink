@@ -16,6 +16,10 @@ Quota et abonnement Web (RG-ECO-07, RG-ECO-09).
 
 abonnement souscrit sur le Web reconnu sur Android.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : page « Quota et abonnement » (`<chemin>/quota`, menu) : temps consommé et disponible, prochaines minutes récupérables, quota épuisé, clôture automatique annoncée, abonnement actif avec son canal et sa fin (RG-ECO-07, RG-ECO-09), lien vers la page d'information du site (RG-ECO-10) ; résumé « Version gratuite : … disponibles » ou « Version abonné » sur le tableau de bord (RG-ECO-09) ; « Souscrire l'abonnement » par Stripe Checkout, 15 € pour 10 ans (RG-ECO-06, RG-ECO-11) : `POST /v1/abonnement/stripe` et le formulaire Web ouvrent la page de paiement, l'abonnement ne s'ouvre qu'une fois le paiement confirmé, au retour (session relue auprès de Stripe : payée, ce compte, 15 €) ou par l'avis signé `POST /v1/rappels/stripe` ; sans `NAUTILINK_STRIPE_CLE`, achat refusé (`achat_non_configure`) comme Google Play et l'App Store (`server/stripe.go`, `server/web_quota.go`, `server/web/quota.html`) ; aucune clé versionnée (`.env` du Pi) ; essais Go : signature, confirmation, et avec PostgreSQL un faux Stripe (réussis le 2026-11-26 avec PostgreSQL 16) : sans clé, non payé, payé au retour, avis signé et mal signé, abonnement lu par `GET /v1/quota` comme sur Android. Reste : compte Stripe et clés à créer, avis à déclarer dans le tableau de bord Stripe ; vrai paiement en mode test puis réel ; constat sur un vrai téléphone Android que l'abonnement Web est reconnu ; essai dans un vrai navigateur Internet.

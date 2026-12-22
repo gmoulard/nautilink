@@ -16,6 +16,10 @@ Application mobile, lien public des navigations (demande du 2026-12-05, [D-233](
 
 SMS de photo avec le lien public quand il existe, sinon le lien avec connexion ; case du compte enregistrée ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - À faire : relire `lienPublic` du détail de la navigation (`GET /v1/navigations/{id}`, navigateur) et l'utiliser comme lien des SMS de photo, de note vocale et d'incident quand le téléphone le connaît (RG-SMS-09) ; case « Lien public pour mes nouvelles navigations » dans « Mon compte » (champ `lienPublic` du profil) ; sur l'écran de détail d'une navigation du navigateur, le lien avec « Copier le lien ».

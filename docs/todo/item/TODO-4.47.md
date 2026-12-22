@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : exports décrits et jamais réalisés ([RG-DON-02](../
 
 export JSON du compte et traces GPX téléchargeables depuis « Mon compte » de l'Application web ; API et `docs/api/openapi.yaml` d'accord.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Dans `openapi.yaml` et pas dans le serveur : `GET /v1/compte/export.json`, `GET /v1/compte/traces.gpx`, `GET /v1/navigations/{id}/trace.gpx`, `GET /v1/navigations/{id}/pdf` (le PDF n'existe que comme page Web). Le site demande d'écrire à l'équipe pour obtenir ces fichiers.

@@ -16,6 +16,10 @@ Vent de Météo-France relevé à chaque position automatique, serveur et API ([
 
 à chaque position automatique reçue, vent (force, rafales, direction) au point de la position, interpolé entre les deux prévisions horaires, gardé avec elle (migration) et donné par l'API dans le journal et le dernier vent de la navigation ; données de Météo-France prises dans le cache de TODO-4.55, un seul appel pour la même valeur ; position arrivée en retard : vent relevé à son arrivée ; Météo-France sans réponse : position gardée sans vent, sans blocage ; positions des navigations enregistrées avant : vent relevé si Météo-France le donne encore (pour la polaire) ; vent dans le journal du PDF et des exports CSV et YAML ; SMS et e-mails inchangés ; `docs/api/openapi.yaml` à jour ; essais Go avec PostgreSQL (faux service Météo-France) ; scénarios de RG-NAV-55.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - À vérifier d'abord : limites du service de Météo-France (12 positions par heure et par navigation en cours, nombre d'appels mesuré avec le cache de TODO-4.55) ; jusqu'à quand une heure passée reste disponible.

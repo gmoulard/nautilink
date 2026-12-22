@@ -16,6 +16,10 @@ Citées dans le texte de l'action : D-143, D-176, D-186, D-187, D-191, D-84, RG-
 
 navigation suivie en direct avec la carte ; notification push d'un SOS reçue application fermée.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : vue suiveur dans l'application, sur iPhone et aussi sur Android (D-143, RG-AND-09) : menu « Navigations suivies » : tableau de bord (en cours en haut, historique, filtres « Toutes », « Comme navigateur », « Comme suiveur ») ; page de la navigation en lecture seule : informations, navigateur, lieux, durée, distance, personnes à bord, carte OpenStreetMap et OpenSeaMap avec le tracé et la dernière position, fiche du bateau, suiveurs et contacts SOS (RG-PAR-08), alertes SOS, journal avec les photos et l'écoute des notes vocales (paquet `audioplayers`), relu toutes les 30 secondes avec `depuis` pendant une navigation en cours (`app/lib/reel/suivi.dart`, `app/lib/screens/suivi_reel.dart`, essais `app/test/suivi_reel_test.dart`). Reste : notifications push (identifiants APNs et FCM) ; export PDF (route `GET /v1/navigations/{id}/pdf` absente du serveur, TODO-6.4) ; essai sur un vrai iPhone.

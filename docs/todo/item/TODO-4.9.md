@@ -16,6 +16,10 @@ Demande du 2026-11-26 (boîte de réception) : paramètres d'un nouveau compte :
 
 un compte créé sur le serveur a ces valeurs (`GET /v1/parametres`), l'application mobile les affiche tant que rien n'est reçu (`app/lib/screens/compte.dart`) ; comptes existants inchangés ; essai Go et essai de l'application (TS-PRM-06).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : serveur : paramètres de RG-PRM-06 enregistrés avec le compte, par e-mail comme par Google ou Apple, dans la même requête (`parametresNouveauCompte`, `server/parametres.go`, `server/comptes.go`) : SMS activés, tous les types cochés (« Incidents - avaries » compris, D-154), photo jointe en MMS, fréquence de 1 heure ; comptes existants inchangés ; essai `TestParametres` (avec PostgreSQL, non exécuté sur ce poste). Reste : application mobile (valeurs affichées tant que rien n'est reçu, `app/lib/screens/compte.dart`), non touchée sur consigne de l'utilisateur (pas de construction des applications mobiles).

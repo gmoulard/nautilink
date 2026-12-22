@@ -16,6 +16,10 @@ Téléphone associé à un bateau (note de sécurité du 2026-12-18, privée, co
 
 `appareilAssocieId` absent de la fiche du bateau envoyée à un ami (`detailler`, `server/navigations.go`) ; reprise d'un téléphone par un autre compte (`reprendreAppareil`, `server/bateaux.go`) seulement avec le secret tiré par ce téléphone à son premier enregistrement ; anciennes applications sans secret traitées comme décidé avec l'utilisateur ; `openapi.yaml` à jour ; essais Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait le 2026-12-18 : `appareilAssocieId` à null dans la fiche lue par un ami (`TestFicheBateauSansTelephonePourLesAmis`, `openapi.yaml`). Fait le 2026-12-18 ([D-429](../../07-decisions.md#d-429), serveur 0.2.160) : empreinte du secret gardée au premier enregistrement (migration 66), reprise refusée sans le même secret (403 `telephone_autre_compte`, message clair), `openapi.yaml`, essai Go `TestBateaux` avec PostgreSQL. Reste : serveur déployé et reprise constatée avec un vrai téléphone (TODO-5.119).

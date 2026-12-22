@@ -16,6 +16,10 @@ Polaire des vitesses et fréquence réglable : serveur et API ([D-371](../../07-
 
 vitesse et route du GPS acceptées avec les positions automatiques (`Position` de `docs/api/openapi.yaml`, migration) ; vitesse sur le fond calculée entre deux positions quand elles manquent ; vent de chaque position (TODO-4.54) ; polaire d'un bateau calculée (cases de 10°, forces 6, 8, 10, 12, 16, 20 et 25 nœuds, 90e centile, 3 points au moins, positions sans GPS, choisies sur la carte et événements masqués écartés) et donnée par l'API avec les droits du log de nav ; polaire dans le PDF du log de nav (TODO-4.52) ; essais Go avec PostgreSQL ; scénarios de RG-NAV-51 et RG-NAV-52.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Ajouts de D-372 : vitesse et route aussi avec les positions manuelles ; fréquence de 30 s, 1 min, 2 min ou 5 min au démarrage et dans « Paramètres navigation », fréquence par défaut dans les paramètres généraux (RG-NAV-05, RG-NAV-42, RG-PRM-12 ; champ en secondes, les anciennes versions gardant `frequenceMinutes`) ; événements « Moteur », « Voilure » et « Vent » (RG-NAV-53) ; voiles dans la fiche bateau (RG-BAT-01) ; vent saisi qui l'emporte, positions au moteur écartées, côté (tribord ou bâbord amures) de chaque point ; polaire d'une navigation en plus de celle du bateau, par voilure, forces classiques ou de la navigation (RG-NAV-52) ; export « Polaire » du log de nav et d'une navigation, aussi par l'API (RG-NAV-54) ; nombre d'appels à Météo-France mesuré à 30 s de fréquence ; scénarios de RG-NAV-53 et RG-NAV-54.

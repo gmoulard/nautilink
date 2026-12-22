@@ -16,6 +16,10 @@ Demande du 2026-12-11 (conversation, [D-312](../../07-decisions.md#d-312)) : esp
 
 sur pi-appliance, après le redéploiement de `server/compose.yaml`, `https://app.nautilink.org/nautilink-admin/` ouvre la connexion de l'administration ; `/nautilink/admin/` y renvoie ; le menu « Administration » de l'Application web y mène.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-11) : serveur 0.2.84 (`cheminAdmin` dans `server/config.go`, `server/routes.go`, `server/admin_api.go`, `server/web_admin.go`, cookie, pages `web/admin/`, routeurs Traefik de `server/compose.yaml`, essais).

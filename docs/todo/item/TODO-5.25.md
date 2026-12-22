@@ -16,6 +16,10 @@ Demande du 2026-12-02 ([D-209](../../07-decisions.md#d-209), [RG-NOT-08](../../0
 
 état lu de l'API, à jour à la relecture ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02) : champ `invitationNonEnvoyee` de l'API lu avec chaque ami (`ContactNl`, `lib/depot/modeles.dart`), gardé hors connexion (`lib/reel/compte.dart`) ; « Invitation non envoyée » au lieu de « Invitation envoyée, pas encore acceptée » dans la liste des amis et sur la fiche de l'ami (`lib/screens/compte.dart`), à jour à la relecture ; textes français et anglais ; TS-NOT-06 ; essai Flutter (`compte_test.dart`) ; `flutter analyze` et `flutter test` sans erreur. Reste : écran regardé sur un téléphone.

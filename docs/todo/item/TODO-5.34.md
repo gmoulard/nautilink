@@ -16,6 +16,10 @@ Demande du 2026-12-03 (conversation) : sur l'écran de navigation en cours de l'
 
 `D-nn` et règle de l'écran de navigation modifiée (01-cahier-des-charges, parcours) ; libellés français et anglais (`app_fr.arb`, `app_en.arb` : `sinceLastSend` retiré, `nextAutoPosition` remplacé) ; heures selon RG-PRM-07 ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Tranché le 2026-12-03 ([D-229](../../07-decisions.md#d-229)) : dernière position automatique ou manuelle ; avant la première, l'heure du début ; seulement une position reçue par le serveur (pas en file, pas les SMS). Règle modifiée : [RG-NAV-10](../../02-regles-metier.md#rg-nav-10) ; cahier des charges §5.4, parcours §3.2, architecture §5, TS-NAV-10 mis à jour.

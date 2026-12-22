@@ -16,6 +16,10 @@ Météo dans le journal de bord toutes les 5 minutes, écrite seulement si elle 
 
 tâche de fond qui relève le vent des navigations en cours toutes les 5 minutes à la dernière position connue (cache de TODO-4.55) ; élément `meteo` écrit seulement si force, rafales (au nœud) ou direction (à 10°) changent, premier relevé toujours écrit ; sans position, sans effet sur le tracé, la dernière position et l'alerte de retard ; élément dans le PDF, le CSV et le YAML ; vent plus écrit sur chaque position dans le journal du PDF ; `docs/api/openapi.yaml` à jour ; essais Go ; TS-NAV-65 constaté sur le serveur déployé.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait le 2026-12-17 (serveur 0.2.124, API 0.2.42) : `server/meteo_journal.go` (tâche `meteoDuJournal`, `meteoChange`), migration 50 (`navigations.meteo_journal_le`), essai `TestMeteoChange` ; élément exclu de l'e-mail récapitulatif. `gofmt`, `go vet` et `go test` réussis (2026-12-17) ; essais avec PostgreSQL non rejoués ici (pas de serveur PostgreSQL).

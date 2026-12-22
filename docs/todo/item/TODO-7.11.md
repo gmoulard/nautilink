@@ -16,6 +16,10 @@ Demande du 2026-12-14 (conversation, [D-337](../../07-decisions.md#d-337), [RG-A
 
 sur pi-appliance, TS-ADM-14 ; l'adresse de l'ami corrigée chez ce compte ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-14) : serveur 0.2.97 (route `POST /nautilink-admin/contacts/{id}` de `server/web_admin.go`, `modifierContactRattache` de `server/contacts.go`, formulaire dans `server/web/admin/admin-comptes.html`, essai `TestAdminModifieAmi`). Reste : déployer, corriger l'adresse depuis la fiche, constater TS-ADM-14.

@@ -16,6 +16,10 @@ Demande du 2026-12-03 (conversation) : après un SOS dans l'application mobile, 
 
 texte validé par l'utilisateur ; `D-nn` et règle écrite (RG-SOS-…) ; affiché après chaque SOS, même sans Internet ; français et anglais ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-03) : texte court rédigé en nos propres mots, validé par l'utilisateur et écrit dans [`docs/textes/conduite-apres-sos.md`](../../textes/conduite-apres-sos.md), avec sa traduction anglaise ; le mémo sécurité (RG-SOS-22) et la procédure de RG-SOS-07 restent la référence pour éviter deux textes qui se contredisent.

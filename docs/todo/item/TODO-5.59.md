@@ -16,6 +16,10 @@ Demande du 2026-12-08 (conversation, [D-283](../../07-decisions.md#d-283), [RG-C
 
 compte par défaut : ni bandeau « Compte sans mot de passe… » ni « Confirmez votre adresse e-mail () » sur l'accueil ; bandeau toujours dans « Paramètres » ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-08) : application 0.5.57, `app/lib/screens/home.dart` ; essai `premier lancement…` de `app/test/compte_par_defaut_test.dart`, faux serveur rendu fidèle (compte par défaut non confirmé).

@@ -16,6 +16,10 @@ Sites météo ajoutés par un navigateur relus par un administrateur ([D-435](..
 
 site ajouté listé et choisissable par son auteur, invisible aux autres avant l'acceptation ; page « Sites météo » de l'administration avec l'auteur et « Accepter » ; message de l'ajout sur le Web et l'application mobile ; essais Go et Flutter.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : migration 68 (`a_relire`), `sitesMeteo`, `choisirSiteMeteo`, route `…/sites-meteo/{id}/acceptation`, messages Web et mobile (5 langues) ; essais Go et `flutter test` passés ; serveur 0.2.163, API 0.2.53, application 0.6.51 ; correction D-439 (2026-12-18) : serveur 0.2.165, API 0.2.54, application 0.6.53. Reste : constater sur la production.

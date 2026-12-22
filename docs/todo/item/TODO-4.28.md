@@ -16,6 +16,10 @@ Demande du 2026-12-02 (boîte de réception, [D-210](../../07-decisions.md#d-210
 
 procédure dans l'e-mail SOS et sa copie au navigateur, en français et en anglais ; essai Go du texte ; e-mail SOS d'essai regardé dans une vraie boîte.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02, serveur 0.2.36) : `procedureSos` (`server/sos.go`), avec le nom et le téléphone du profil du navigateur, sans numéro s'il n'est pas connu, en tête de l'e-mail SOS (`texteSos`) ; la copie au navigateur garde la liste des adresses d'abord, puis le même texte ; anglais pour un navigateur de langue anglaise (« First call <navigateur> on <téléphone>, then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS). ») ; fonction reprise par l'alerte de retard (TODO-4.27). Essai `TestProcedureSos` ; [TS-SOS-22](../../tests/scenarios-fonctionnels.md). Reste : e-mail SOS d'essai regardé dans une vraie boîte. Le SMS SOS (RG-SOS-07) est fait par l'application Android (TODO-5.24).

@@ -16,6 +16,10 @@ Demande du 2026-11-30 (note sur l'Application web, [D-197](../../07-decisions.md
 
 RG-SMS-10 et RG-NOT-07 appliquées (texte du SMS météo, heure du relevé selon RG-PRM-07, aucun SMS ni e-mail sans météo, SMS rattaché au type « Début ») ; essais Go et Flutter ; SMS météo reçu sur un vrai téléphone Android et e-mail météo reçu pour une navigation démarrée sur iPhone ou sur l'Application web.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Débloqué (2026-11-30) : question tranchée par [D-198](../../07-decisions.md#d-198) (type « Début », texte proposé, aucune limite de temps, rien si « Météo indisponible », e-mail sur iPhone et sur l'Application web). Le relevé de la météo n'est pas encore constaté sur une vraie navigation (TODO-4.10).

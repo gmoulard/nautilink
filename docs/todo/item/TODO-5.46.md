@@ -16,6 +16,10 @@ Demande du 2026-12-06 (captures de la fiche Google Play, application 0.5.37 buil
 
 sur le téléphone, journal du démarrage avec les cases cochées, récapitulatif avec « Paramètres navigation » et l'icône des réglages, quota avec l'heure locale et deux durées au même format ; `flutter analyze` et `flutter test` sans erreur (essais `app/test/captures_play_test.dart`).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - 1. Journal, « Paramètres navigation » du démarrage : « personnes alertées : <ami> (aucune case) » alors que les trois cases étaient cochées ([RG-NAV-25](../../02-regles-metier.md#rg-nav-25), [RG-NAV-42](../../02-regles-metier.md#rg-nav-42)). Texte fabriqué par le serveur (`texteAlertees`, `server/parametres_navigation.go`) d'après les `casesAmis` du démarrage ; « aucune case » veut dire que les trois cases sont arrivées décochées. Le code de l'écran de démarrage (`NavigationLocale.cases`) et du serveur (`normaliserCases`) et leurs essais donnent pourtant les cases cochées : cause pas encore trouvée. Serveur déployé le 2026-12-06 : 0.2.49 (commit f58a59e), mais `cases_amis.go` et `parametres_navigation.go` n'ont pas changé depuis : redéployer ne corrige pas ce point. Reste à lire sur le pi `cases_amis` de la navigation en base, pour savoir si le téléphone a bien envoyé les cases décochées.

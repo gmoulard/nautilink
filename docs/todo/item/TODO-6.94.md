@@ -16,6 +16,10 @@ Citées dans le texte de l'action : D-417, D-418, DIF-29, RG-NAV-63.
 
 polaire qui bouge en direct pendant une navigation, sans attendre les positions automatiques ; regardée sur un téléphone, mode nuit compris.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : `server/web/static/polaire-direct.js` : pour le navigateur pendant la navigation, vitesse et route de la géolocalisation (`watchPosition`), lissées en « Réactif » comme « Vitesse & cap » ; toutes les 5 secondes, moteur arrêté, un point avec le vent du dernier point du serveur, dessiné sur la polaire (dernier en rouge, les autres pâlissant sur 10 minutes), gardé dans le navigateur Internet (`localStorage`, par navigation) et jamais envoyé ; écran gardé allumé (Screen Wake Lock) ; échelle et centre du dessin dans l'image (`data-echelle`, `server/polaire_direct.go`) ; essai `TestPolaireDirecte…` (attributs). Fait (2026-12-21, serveur 0.2.199) : points dessinés dès le cercle vide (centre et rayon toujours dans l'image, échelle ronde prise sur les points locaux), points locaux dans « Rejouer » jusqu'au moment de chaque image, effacés du navigateur Internet à l'ouverture d'une navigation terminée, mode nuit rouge sur noir de la polaire ; essai `TestSvgPolaireDirecte` (cercle vide) ; regardé dans Chrome sans écran (polaire de jour et de nuit). Reste : vent du moment pris au dernier point du serveur (pas de fichier météo GRIB lu par la page) ; polaire regardée bouger sur un téléphone pendant une vraie navigation.

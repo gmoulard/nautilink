@@ -16,6 +16,10 @@ Nombre de dalles demandées aux serveurs d'OpenStreetMap et d'OpenSeaMap limité
 
 essais Go (demande conditionnelle et 304, plafond, pause sur 429, téléchargement unique, fraîcheur, cache en mémoire borné) ; migration 63 passée sur la base de production ; PDF regardé deux fois de suite sur la machine Oracle, le second sans téléchargement (journal) ; aucun refus d'OpenStreetMap dans le journal après un banc d'essai NAV_TYPE1.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18), serveur 0.2.158 : `server/dalles.go` (`cacheDallesBase`, `cacheDallesMemoire`, `autoriser`, `suspendre`, `fraicheurDalle`), migration 63 `dalles_carte`, tâche horaire `purgerDalles`, `Referrer-Policy: strict-origin-when-cross-origin` ; essais Go passés sans PostgreSQL (`TestDalleConditionnelle`, `TestPlafondDalles`, `TestPauseDalles`, `TestUnSeulTelechargement`, `TestFraicheurDalle`, `TestCacheMemoireBorne`). Reste : essai avec PostgreSQL (`cacheDallesBase`), déploiement et constat sur la machine Oracle.

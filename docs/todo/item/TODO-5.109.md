@@ -16,6 +16,10 @@ Pied de page et logo de l'application ([DIF-06](../../etudes/differences-web-iph
 
 même ligne que le Web (TODO-6.88) ; mémo toujours lisible hors connexion ([RG-SOS-22](../../02-regles-metier.md#rg-sos-22)) ; `flutter analyze` et `flutter test` sans erreur ; regardé sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : `LignePied` (`lib/screens/pied.dart`) : « NautiLink · Version bêta · Mémo sécurité en mer · Confidentialité · Tous droits réservés · V<version>-<build>-<commit> », liens vers `https://nautilink.org`, l'avertissement, le mémo (lisible hors connexion), la confidentialité, les Releases, l'exécution du workflow (`NAUTILINK_EXECUTION` ajouté aux workflows « AppAndroidAPK » et « AppIphoneIPA ») et le commit ; nom du navigateur dessous ; logo et « NautiLink » vers `https://nautilink.org`, sans `index.html` ; essais `flutter test`. Reste : regarder sur un téléphone.

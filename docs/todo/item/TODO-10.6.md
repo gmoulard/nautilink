@@ -16,6 +16,10 @@ Abonnement par achat intégré de l'App Store (RG-IOS-07).
 
 abonnement souscrit sur l'iPhone reconnu sur Android et le Web.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : achat unique de l'App Store par StoreKit 2 (`in_app_purchase`), transaction signée vérifiée par le serveur auprès de l'App Store Server API (`POST /v1/abonnement/app-store`), reconnue sur tous les supports (RG-ECO-07). Reste : produit dans App Store Connect, clé de l'App Store Server API (`NAUTILINK_APP_STORE_*`), essai sur un vrai iPhone.

@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : feuille de route à remettre d'aplomb.
 
 états des lots en accord avec leurs actions ; plus de consigne contraire à une décision plus récente.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - 197 actions sont en `[~]` : passer en `[x]` celles que l'utilisateur a constatées. LOT-9 et LOT-18 sont en `[ ]` alors que leurs actions sont faites. La section 10 dit encore l'iPhone « Bloqué » ([D-155](../../07-decisions.md#d-155)), levé par [D-191](../../07-decisions.md#d-191).

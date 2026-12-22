@@ -16,6 +16,10 @@ Journal de bord d'une navigation (log de nav), positions automatiques sur une se
 
 une ligne par position automatique (« 14:13 · Port Marchand · 43°06,8′ N 5°55,9′ E », format des coordonnées déjà utilisé) ; autres événements inchangés ; règle mise à jour ; essais Go et Flutter ; écrans regardés.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17) : une ligne sur le Web et la page publique (`navigation.html`, `journalPresenteAvec`) et sur mobile (`EvenementSuiviTile`, `EvenementTile` : sans nom de lieu, connu du seul serveur) ; RG-JRN-09 complétée ; essais Go et Flutter passés. Reste : regarder les écrans.

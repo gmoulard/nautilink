@@ -16,6 +16,10 @@ Demande du 2026-12-07 (conversation, [D-257](../../07-decisions.md#d-257), [RG-W
 
 bateaux du navigateur avant ceux des amis ; boutons de titre de même largeur, à 2 mm de « Export : » ; « SOS - Mayday » absent du log de nav ; essai `TestRenduTableau` ; rendu regardé sur le serveur déployé, en largeur d'ordinateur et de téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-07) : `parBateau` (`server/web_navigations.go`, tri stable), `server/web/tableau.html`, `.tete-log` de `server/web/static/style.css` ; essai `TestRenduTableau`. Reste : rendu regardé dans un navigateur Internet.

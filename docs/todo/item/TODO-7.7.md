@@ -16,6 +16,10 @@ Demande du 2026-12-02 (boîte de réception, [D-213](../../07-decisions.md#d-213
 
 compteurs et historique remplis par toutes les requêtes et actions listées par RG-ADM-12, sans détail des requêtes gardé ; purge au-delà d'un an et de 30 jours ; essais Go (avec PostgreSQL) ; liste regardée dans un navigateur Internet.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02) : `server/activite.go` : hits comptés en mémoire par compte et par jour (heure de Paris), écrits chaque minute dans `hits_jour` (un ajout par compte actif, pas de ligne par requête, aucun détail) et à l'arrêt ; « Dernière connexion » à chaque ouverture de session, « Dernière activité » au dernier hit ; actions métier dans `actions_compte` (connexions et déconnexions, navigations démarrées et terminées, SOS, notes, photos, notes vocales, incidents-avaries et ajouts, journal modifié, amis, invitations et accès, paramètres, compte, fond d'écran, « Paramètres navigation », bateaux, abonnement), notées à la réussite, avec le support (Application web, Android, iPhone : plateforme du téléphone de la session) ; purge à un an et à 30 jours ; colonnes de la liste « Utilisateurs » ; essai Go `TestActiviteDesComptes` ; liste regardée (Edge sans interface). Reste : constater les supports Android et iPhone avec les vrais téléphones.

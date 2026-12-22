@@ -16,6 +16,10 @@ Vent affiché pendant la navigation sur l'Application web ([D-373](../../07-deci
 
 dernier vent reçu sur la page de la navigation en cours, pour le navigateur et ses amis, mis à jour en direct avec la page (toutes les 30 secondes) ; mêmes données que l'application ; vent dans le journal de bord par les éléments « Météo » de TODO-6.60 ([D-377](../../07-decisions.md#d-377)), plus sur chaque position ; « Vitesse & cap » du Web : angle du vent réel par rapport à la route, même présentation que l'application ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé en largeur ordinateur et téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté en local (2026-12-17) : « Dernier vent reçu : Vent 12 nœuds, 32° (NNE), prévision … — meteofrance » sous le chronomètre à 1280 et 390 px, vent de faux relevés (serveur local 0.2.141) ; pas de vrai Météo-France.

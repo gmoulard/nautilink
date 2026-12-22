@@ -16,6 +16,10 @@ Préparation des cartes de couverture de l'Arcep, service `couverture` à part s
 
 préparation lancée deux fois de suite, la seconde sans travail quand `last/` n'a pas changé ; grille et dalles des opérateurs de métropole et d'outre-mer produites, chaque zone dans sa projection ; durée et place disque notées ; niveau lu dans la grille identique à celui de « Mon réseau mobile » en dix points choisis (ville, campagne, montagne, côte, mer) ; mention de la source et du trimestre gardée avec les données ; aucune dépendance à GDAL dans l'image du serveur ; service ajouté à `server/compose.oracle.yaml`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Compte rendu
 
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

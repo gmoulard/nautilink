@@ -16,6 +16,10 @@ Décision du 2026-12-16 ([D-353](../../07-decisions.md#d-353), [RG-NAV-25](../..
 
 TS-NAV-28.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16) : `server/web/demarrer.html`, français et anglais, essai Go. Serveur 0.2.108. Reste : constat en production.

@@ -12,6 +12,10 @@ Demande du 2026-12-13 (conversation) : « rend le tableau plus lisible » (liste
 
 pages de l'espace administrateur sur toute la largeur de l'écran ; liste des utilisateurs sans mots coupés dans les intitulés ni les dates, compte par défaut nommé par son libellé `anonyme_…` ; affichage empilé du téléphone inchangé ; `gofmt`, `go vet`, `go test`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-13) : serveur 0.2.87 : `server/web/static/style.css` (règles `.admin main`, `.admin th`, `td.date`, `td.nombre`, `.defilement`), `server/web/admin/admin-comptes.html` ; `server/VERSION` rempli de nouveau (vide depuis la 0.2.85). Go absent du poste : essais laissés au workflow `webSite.yml`.

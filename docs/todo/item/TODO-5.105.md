@@ -16,6 +16,10 @@ Détail d'une navigation sur l'iPhone et Android aussi complet que la page du We
 
 mêmes rubriques, dans le même ordre, que la page du Web ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone, mode nuit compris.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : écran de détail dans l'ordre de la page du Web : exports, « Informations », « Carte », alertes SOS, polaire et « Rejouer la polaire », « Bateau » (fiche), « Lien public », « Amis », « Journal de bord », « Modification » ; rubriques partagées avec l'écran d'un ami (`FicheBateauSuivi`, `AmisSuivi`, `AlertesSosSuivi`) ; essai `test/detail_reel_test.dart`. Fait aussi : rubrique « SMS envoyés par NautiLink » après les alertes SOS, comme sur le Web (`SmsServeurDetail`, `GET /v1/navigations/{id}/sms-serveur`) : type, heure, ami et numéro, statut, libellés du serveur dans les cinq langues ; rien sans SMS ; essai `test/detail_reel_test.dart`. Reste : écran regardé sur un téléphone, mode nuit compris.

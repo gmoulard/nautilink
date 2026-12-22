@@ -16,6 +16,10 @@ Signalement de l'utilisateur du 2026-12-02 (capture de « Démarrer navigation �
 
 étiquettes lisibles sur l'écran de démarrage et sur les autres écrans à champs, en thème clair et sombre ; essai de widget.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Modifié (2026-12-02) : `floatingLabelStyle` de l'`inputDecorationTheme` : texte bleu marine `#0B2A55` (sombre `#E3EEF7`) en gras sur la couleur des champs (blanc, sombre `#15314D`), rouge foncé en cas d'erreur ; vaut pour tous les champs (la démonstration, figée, n'est pas reconstruite, [D-144](../../07-decisions.md#d-144)). Essai de widget ajouté dans `test/theme_test.dart` (« étiquette flottante sur fond de champ », thème clair et sombre), pas encore exécuté. Reste : `flutter analyze` et `flutter test` (pas de Flutter sur le poste de cette session ; lancés par le workflow « Site GitHub Pages »), puis capture de « Démarrer navigation » dans l'application construite, en thème clair et sombre, avec et sans fond personnel.

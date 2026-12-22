@@ -16,6 +16,10 @@ Demande du 2026-12-03 (conversation) : sur la page de conduite de l'Application 
 
 bouton « PAN - Incident » rouge qui ouvre le formulaire de l'incident (texte prérempli) ; fonctionne sans JavaScript ; libellés français et anglais (sans objet : l'Application web n'existe qu'en français, constat du 2026-12-03) ; essais Go ; rendu regardé dans un navigateur Internet d'ordinateur et de téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Tranché le 2026-12-03 ([D-225](../../07-decisions.md#d-225)) : mêmes choix que TODO-5.32 (choix « Incident - avarie » retiré du formulaire de note, « PAN - Incident » seulement pendant une navigation, « SOS - Mayday » sur tous les boutons, confirmation « Envoyer un SOS - Mayday ? ») ; la page de résultat du SOS donne aussi la conduite à tenir (RG-SOS-24, [D-226](../../07-decisions.md#d-226)). Scénarios à revoir : TS-WEB-02, TS-WEB-12, TS-WEB-18.

@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : **priorité haute** : politique de confidentialité et
 
 textes français et anglais d'accord avec les règles et le serveur ; date de la politique mise à jour ; site en ligne vérifié ; relecture juridique : TODO-8.3.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Confidentialité : **Octopush n'est pas cité**, alors qu'il reçoit les numéros des amis et le texte des SMS, position comprise ([D-313](../../07-decisions.md#d-313), [étude](../../etudes/sms-serveur.md)) ; journal d'administration annoncé « 3 ans » au lieu d'une semaine, compteurs d'activité (1 an) et historique des actions (30 jours) non cités ([RG-DON-02](../../02-regles-metier.md#rg-don-02)) ; messages, photos et note du forum non cités ([RG-WEB-17](../../02-regles-metier.md#rg-web-17) à [RG-WEB-21](../../02-regles-metier.md#rg-web-21)) ; contact « en attendant une adresse e-mail dédiée » alors que `contact@nautilink.org` existe ([D-230](../../07-decisions.md#d-230)).

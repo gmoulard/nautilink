@@ -16,6 +16,10 @@ Demande du 2026-12-07 (conversation, [D-255](../../07-decisions.md#d-255), [RG-P
 
 drapeaux aux deux endroits, langue affichée entourée ; téléphone en allemand : application en anglais ; essais Flutter ; écrans constatés sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-07, application 0.5.46) : `ChoixLangue` et `langueParDefaut` (`app/lib/screens/langue.dart`), `BandeauPhoto.basDroite` (`theme.dart`), `connexion.dart`, `main.dart` ; essais `langue_test.dart`, `mon_compte_test.dart`, scénario TS-PRM-03. Reste : rendu des drapeaux (émojis) constaté sur Android et iPhone.

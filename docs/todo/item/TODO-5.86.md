@@ -16,6 +16,10 @@ Application mobile en espagnol, italien et allemand ([D-356](../../07-decisions.
 
 trois fichiers `app_es.arb`, `app_it.arb`, `app_de.arb` complets ; choix de la langue dans « Paramètres » et à la connexion ; mémo sécurité ; SMS et e-mails SOS relus ; aucun texte coupé sur un petit téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16) : `app_es.arb`, `app_it.arb`, `app_de.arb` (toutes les clés de l'anglais, mêmes paramètres et pluriels) et fichiers Dart générés correspondants ; drapeaux espagnol, italien et allemand dans « Langue » (`app/lib/screens/langue.dart`), langue du téléphone par défaut si c'est l'une des cinq ; langue envoyée au compte à la création et au changement ; virgule décimale ; vent et état de la mer des SMS météo dans les trois langues (`directionVent`, `etatMerTraduit`) ; mémo sécurité : copie anglaise pour ces trois langues ; « Que faire maintenant » après un SOS cite aussi Salvamento Marítimo (900 202 202), la Guardia Costiera (1530) et la Seenotleitung Bremen (124 124) ; essais `langues_test.dart`, `langue_test.dart`, `amis_test.dart`, `sms_meteo_test.dart`. Application 0.6.21. Reste : flutter analyze et flutter test ; relecture par une personne de chaque langue ; constat sur téléphone ; mémo sécurité traduit.

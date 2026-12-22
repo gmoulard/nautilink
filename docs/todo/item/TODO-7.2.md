@@ -16,6 +16,10 @@ Demande du 2026-11-27 : écran « Réglages » de l'espace administrateur pour p
 
 TS-ADM-07 constaté sur le Pi avec le vrai code de Météo-France ; météo relevée sur une navigation d'essai avec le code posé sur l'écran ; code gardé après une réinstallation du service qui garde les données.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-27) : `server/web_reglages.go`, `server/web/admin/admin-reglages.html`, lien « Réglages » du menu de l'espace administrateur, migration 14 (table `reglages`) ; `server/meteo.go` : code de l'écran prioritaire sur la variable, relu à chaque passage de la tâche de relevé, jeton redemandé quand le code change, refus de Météo-France distingué d'une panne ; essais `TestNormaliserCodeMeteo`, `TestCodeMeteoPrioritaire`, `TestReglagesMeteoAdmin` (PostgreSQL 16, réussis). Fait aussi (2026-11-27, serveur 0.1.1, D-175) : clé d'API collée sans en-tête acceptée, en-tête `apikey` ou `Bearer` choisi à la vérification, date de fin affichée, jeton d'une heure refusé ; essai `TestCleAPIMeteo`. Reste : essai sur le Pi avec le vrai code (adresse du point `/token` à confirmer, étude § 6).

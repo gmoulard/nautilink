@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : identifiants en double ou introuvables.
 
 aucun identifiant en double ; tout identifiant cité par les documents ou le code est défini.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - [RG-ADM-14](../../02-regles-metier.md#rg-adm-14) désigne deux règles : listes triées et filtrées ([D-336](../../07-decisions.md#d-336)) et identifiants Octopush ([D-314](../../07-decisions.md#d-314)). Donner à la seconde le numéro suivant du domaine (17) et corriger `server/web_reglages.go`, `server/web_reglages_sms.go`, `server/sms_serveur_test.go`, TS-SMS-17, D-314 et `docs/etudes/sms-serveur.md`.

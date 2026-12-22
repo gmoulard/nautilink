@@ -16,6 +16,10 @@ Citées dans le texte de l'action : DIF-57, RG-COM-05, RG-JRN-05, RG-NAV-41.
 
 chaque ajout envoyé au serveur et visible sur le Web ; hors connexion, gardé et envoyé au retour ([RG-COM-05](../../02-regles-metier.md#rg-com-05)) ; textes dans les cinq langues ; `flutter analyze` et `flutter test` sans erreur ; constaté sur un téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : écran « Modification » d'une navigation terminée, « Texte ou information », « Ajouter une photo » ou « Ajouter une note vocale » (1 minute au plus, un fichier par ajout comme le Web) ; l'ajout passe par la file d'attente (`/v1/synchronisation`) : sans Internet, « Ajout gardé sur le téléphone, envoyé au retour de la connexion. » ; textes dans les cinq langues ; essai `test/detail_reel_test.dart`. Reste à constater sur un téléphone, ajout visible sur le Web compris.

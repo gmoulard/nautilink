@@ -16,6 +16,10 @@ iPhone : viser l'autorisation « Toujours » et la relance par le système aprè
 
 suivi des changements de position importants (500 mètres environ) qui relance l'application après une fermeture par balayage, un redémarrage et une terminaison par le système ; notification qui invite à rouvrir ; refus de « Toujours » sans blocage ; texte et commentaire de `NSLocationAlwaysAndWhenInUseUsageDescription` dans `app/ios/Runner/Info.plist` ; usage « Toujours » déclaré dans les notes de relecture de l'App Store ([guide](../../etudes/app-store.md)) ; essai TS-IOS-12 ; `flutter analyze` et `flutter test` sans erreur ; constaté sur un iPhone réel.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Question sur « Toujours » tranchée le 2026-12-21 ([D-21dec26-12:33-725](../../07-decisions.md#d-21dec26-12:33-725)) : demande au premier « Démarrer navigation » réussi, refus sans blocage, texte de la notification ; reste la faisabilité à constater sur un iPhone réel.

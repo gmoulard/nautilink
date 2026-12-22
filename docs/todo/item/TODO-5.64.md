@@ -16,6 +16,10 @@ Demande du 2026-12-09 (capture, [D-288](../../07-decisions.md#d-288), [RG-CPT-22
 
 menu ⋮ d'un compte par défaut avec « Se connecter », sans « Créer un compte » ni « Se déconnecter » ; l'entrée ouvre « Protéger mon compte » ; `flutter analyze`, `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-09) : application 0.5.60 (`app/lib/screens/home.dart`, essai dans `app/test/compte_par_defaut_test.dart`).

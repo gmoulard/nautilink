@@ -16,6 +16,10 @@ Copie du SMS SOS au navigateur sur l'iPhone ([DIF-41](../../etudes/differences-w
 
 SMS SOS prérempli adressé aux amis et au navigateur ; sans ami avec un numéro, la fenêtre s'ouvre quand même pour la copie ; `flutter analyze` et `flutter test` sans erreur ; constaté sur un iPhone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : le SMS SOS (prérempli sur l'iPhone, et automatique ou prérempli sur Android) part toujours aussi au numéro du profil du navigateur ; sans ami qui a un numéro, la fenêtre s'ouvre quand même pour la copie (`SmsNavigation.sos`) ; essai `test/navigation_reel_widget_test.dart`. Reste : constater sur un iPhone.

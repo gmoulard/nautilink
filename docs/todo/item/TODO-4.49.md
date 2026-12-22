@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : destinataires de la fin d'alerte de retard ([RG-NOT-09
 
 la fin d'alerte part aux adresses, numéros et téléphones qui ont reçu l'alerte, pas aux autres ; essai Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté à la lecture : `finAlerteDeRetard` et `smsRetard` recalculent la liste des amis ; un ami ajouté entre-temps reçoit une fin d'alerte sans alerte, un ami retiré ne reçoit pas la fin.

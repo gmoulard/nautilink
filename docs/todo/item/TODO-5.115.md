@@ -16,6 +16,10 @@ Vent de Météo-France affiché sans attendre après le lancement de la navigati
 
 vent affiché moins de 2 minutes après le lancement, sans quitter l'écran ; de même après chaque position automatique ; relectures arrêtées dès l'arrivée du vent, 5 au plus ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18, application 0.6.47) : `surVentAttendu` de `lib/reel/conduite.dart` (début lancé, début parti plus tard, position automatique reçue par le serveur) ; `lib/reel/depot_reel.dart` : relecture de la navigation en cours (`_relireNavigationEnCours`, dernier vent, paramètres, journal avec l'élément « Météo ») toutes les 30 s (`pasRelectureVent`), 5 fois au plus, arrêtée à l'arrivée du vent ; essais `test/navigation_reel_test.dart` (« vent de Météo-France »). Reste : constaté sur un téléphone pendant une navigation.

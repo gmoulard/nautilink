@@ -16,6 +16,10 @@ Demande du 2026-12-16 (conversation, [D-342](../../07-decisions.md#d-342), [D-34
 
 TS-NAV-05, TS-NAV-51, TS-NOT-07 et TS-NOT-13 constatés sur un téléphone et en production.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16) : serveur 0.2.100 (API 0.2.30), `server/retard.go`, migration 42, `server/web/static/nuit.js` ; application 0.6.9, `app/lib/screens/mode_nuit.dart`, `themeNuit` de `app/lib/theme.dart`, `app/lib/reel/historique_vitesse.dart`.

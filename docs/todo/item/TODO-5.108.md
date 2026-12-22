@@ -16,6 +16,10 @@ Citées dans le texte de l'action : D-416, DIF-76, RG-WEB-17.
 
 entrées visibles dans « Paramètres » sur l'iPhone et Android ; page du forum ouverte dans le navigateur Internet du téléphone ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (application) : « Forum » et « Notez NautiLink » dans « Paramètres », après « Corbeille » ([D-416](../../07-decisions.md#d-416)), ouvrent `/forum` (et `/forum#note`) de l'Application web dans le navigateur Internet du téléphone, comme « Couverture réseau » ; textes dans les cinq langues ; essai `test/mon_compte_test.dart`. Reste : constater sur l'iPhone et Android que la page du forum s'ouvre.

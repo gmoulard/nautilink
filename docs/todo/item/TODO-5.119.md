@@ -16,6 +16,10 @@ Secret du téléphone (note de sécurité du 2026-12-18, privée, constat NL-04)
 
 secret envoyé par l'iPhone et Android ; jamais affiché ni journalisé ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait le 2026-12-18 : `secretAppareil` (32 octets aléatoires, `CoffreTelephone` de `app/lib/reel/stockage_session.dart`) envoyé dans `PUT /v1/appareils/{id}` ; `flutter analyze` et `flutter test` sans erreur. Reste : constat sur un vrai téléphone Android et un iPhone ; exigé par le serveur pour la reprise par un autre compte ([D-429](../../07-decisions.md#d-429)).

@@ -16,6 +16,10 @@ Demande du 2026-11-30 (boîte de réception, [D-197](../../07-decisions.md#d-197
 
 règle RG-NAV écrite (numéro gardé quand une autre navigation va à la corbeille ou est supprimée, à préciser pendant l'action) ; numéro calculé ou stocké par le serveur, donné par l'API ; essais Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-30, serveur 0.2.15, API 0.2.4) : [RG-NAV-40](../../02-regles-metier.md#rg-nav-40) écrite ; numéro stocké par le serveur (migration 19 : colonne `numero` des navigations, numérotation des navigations existantes dans l'ordre de leur début enregistré, compteur `navigations_numerotees` du bateau, jamais redonné), champ `numero` de l'API ; « n° 3 · » en tête de la ligne du log de nav (`titreLog`) et « Numéro » dans les informations de la page ; changement de bateau : numéro suivant du nouveau bateau ; scénario TS-NAV-41 ; essais Go `TestNumeroNavigation` (avec PostgreSQL), `TestTitreLog`. Reste : log de nav regardé dans un navigateur Internet après déploiement.

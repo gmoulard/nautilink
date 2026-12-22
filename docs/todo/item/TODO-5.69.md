@@ -16,6 +16,10 @@ Demande du 2026-12-13 (conversation, [D-319](../../07-decisions.md#d-319), [RG-N
 
 sur un vrai téléphone Android et un iPhone en mouvement, vitesse et route suivent le GPS environ chaque seconde, sans sauts, la route sans saut au passage du nord ; « — » à l'arrêt pour la route ; mode nuit lisible dans le noir ; écran qui ne s'éteint pas tant que « Vitesse & cap » est ouvert, puis se met en veille comme d'habitude après « Retour aux messages » ; « Retour aux messages » ramène à l'écran de navigation.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-13) : application 0.5.70, filtre et écran gardé allumé en 0.5.71 (`app/lib/screens/vitesse_cap.dart`, `app/lib/screens/navigation_reel.dart`, `MesureVitesse`, `VitesseRoute` et `mesuresVitesse()` de `app/lib/depot/depot.dart`, `app/lib/reel/gps.dart`, filtre `app/lib/reel/filtre_vitesse.dart` ([D-320](../../07-decisions.md#d-320)), écran gardé allumé par `wakelock_plus` ([D-321](../../07-decisions.md#d-321)), essais `app/test/vitesse_cap_test.dart`). Libellés générés écrits à la main : `flutter analyze` et `flutter test` pas lancés (Flutter absent du poste).

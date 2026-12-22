@@ -16,6 +16,10 @@ Demandes du 2026-11-27 (atelier du look, [D-178](../../07-decisions.md#d-178)) s
 
 rendus vérifiés à 360 et 390 px de large ; `flutter analyze` et `flutter test` réussis ; essai sur le téléphone de l'utilisateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-27, vraie application) : accueil : « Démarrer navigation », « Reprendre la dernière navigation » et « Navigations enregistrées » en boutons pleins turquoise ; menu ⋮ arrondi (18 px) sur la couleur de fond des pages (thème, avec TODO-3.21) ; démarrage : « Début de navigation », puis « Paramètres de cette navigation », puis « Personnes alertées » en tableau sans bordure (nom, « E-mail », « SMS », cases à cocher) ; navigation en cours : « NOTE », « Photo » et « Vocal » en boutons à icône au-dessus du libellé, réduit au besoin sans jamais être coupé (`BoutonCompact`) ; cartes (destination, navigation suivie) avec la mention « Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap » (`MentionCarte`, RG-NAV-29). Essais du démarrage mis à jour (ordre des éléments, tableau). Constaté dans Chromium à 360 et 390 px. Reste : essai sur le téléphone de l'utilisateur.

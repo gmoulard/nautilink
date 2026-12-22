@@ -16,6 +16,10 @@ Demande du 2026-12-16 (conversation, capture d'écran, [RG-NAV-44](../../02-regl
 
 heures, nœuds et grille lisibles en mode jour sur le téléphone de l'utilisateur ; mode nuit inchangé.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16) : application 0.6.10, `CouleursVitesseCap.jour` de `app/lib/screens/vitesse_cap_dessins.dart` (blanc sur fond blanc, remplacé par la couleur des textes). `flutter analyze` et `flutter test` réussis dans les workflows du 2026-12-16 (build 669).

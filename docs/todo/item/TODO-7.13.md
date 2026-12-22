@@ -16,6 +16,10 @@ Demande du 2026-12-17 (conversation, [D-376](../../07-decisions.md#d-376), [RG-A
 
 sur `app.nautilink.org`, `tomtomone247@gmail.com` ajoutée dans « Réglages » se connecte par « Continuer avec Google » ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17) : serveur 0.2.120 (`server/web_reglages_admins.go`, `estAdmin` lit la base, carte dans `server/web/admin/admin-reglages.html`, essai `TestReglagesAdmins`). Reste : ajout de l'adresse en production par un administrateur.

@@ -16,6 +16,10 @@ Retours d'Apple sur la version 0.5.7 (build 83), note du 2026-11-30 (boîte de r
 
 build suivant reçu dans App Store Connect sans l'avertissement ITMS-90683 ; job « ios » de `.github/workflows/AppIphoneIPA.yml` sur Xcode 27 avant avril 2027.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-30) : clé `NSLocationAlwaysAndWhenInUseUsageDescription` ajoutée à `app/ios/Runner/Info.plist`, même texte que « Pendant l'utilisation » ; l'application ne demande toujours que « Pendant l'utilisation » (D-54). Reste : build suivant constaté sans l'avertissement ; passage à Xcode 27.

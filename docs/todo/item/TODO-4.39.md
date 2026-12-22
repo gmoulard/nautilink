@@ -16,6 +16,10 @@ Demande du 2026-12-09 (conversation, [D-301](../../07-decisions.md#d-301), [RG-N
 
 TS-NOT-07, TS-NAV-27 ; ami décoché « E-mail » au démarrage : il reçoit l'e-mail et la notification push de l'alerte de retard ; `gofmt`, `go vet`, `go test` (avec PostgreSQL) sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-09) : serveur 0.2.79 (`server/retard.go`, `server/push.go`, essai `TestAlerteDeRetard`).

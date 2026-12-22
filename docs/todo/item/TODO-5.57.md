@@ -16,6 +16,10 @@ Demande du 2026-12-08 (conversation, [D-280](../../07-decisions.md#d-280), [RG-N
 
 plus de fenêtre « Avant votre première navigation » ; avec un seul bateau, nom modifiable sur l'écran, le bateau renommé au démarrage ; plus d'encadrés « Sans autorisation d'envoi de SMS… », « Vous n'avez aucun ami… » ni « aucun ami coché » ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-08) : application 0.5.53, `app/lib/screens/navigation_reel.dart` ; essai `un seul bateau : nom modifiable…` dans `app/test/navigation_reel_widget_test.dart` (vérifié par la CI : Flutter absent du poste).

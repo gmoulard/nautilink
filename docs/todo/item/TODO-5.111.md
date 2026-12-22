@@ -16,6 +16,10 @@ Plus de SMS météo du début sur Android ([DIF-40](../../etudes/differences-web
 
 aucun SMS météo au début d'une navigation sur Android ; e-mail météo reçu par les amis ; `flutter analyze` et `flutter test` sans erreur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait : SMS météo du début retirés de l'application (`lib/reel/sms_meteo.dart`, `SmsNavigation.meteoDebut` et `texteMeteo`, textes « smsWeather… » des cinq langues, essai `test/sms_meteo_test.dart`) ; la météo du départ part par l'e-mail du serveur (TODO-4.66) ; essai `test/navigation_reel_widget_test.dart` : aucun SMS météo après le début ; `flutter analyze` et `flutter test` sans erreur. Reste : constater l'e-mail météo reçu par les amis d'une navigation démarrée sur Android.

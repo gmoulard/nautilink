@@ -16,6 +16,10 @@ Demande du 2026-12-17 (conversation, [D-370](../../07-decisions.md#d-370), [RG-W
 
 page d'une navigation terminée avec « Exporter en GPX » (navigateur et amis qui la suivent), page d'une navigation en cours sans ce bouton ; fichier identique à celui de l'API (TODO-4.52) ; TS-WEB-09 et TS-WEB-21 mis à jour ; essais Go ; page regardée sur le serveur déployé.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait le 2026-12-17 (serveur 0.2.117) : « Exporter en GPX » après « Exporter en YAML » (`web/navigation.html`, page publique comprise), route `navigations/{id}/gpx`, même fichier que l'API ; absent pendant la navigation ; TS-WEB-09 et TS-WEB-21 à jour ; essais Go `TestExportsWeb` et `TestLienPublic` passés. Reste : page regardée sur le serveur déployé.

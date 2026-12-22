@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : textes faux de l'application mobile sur les amis prév
 
 textes français et anglais d'accord avec les règles ; `flutter analyze`, `flutter test`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - `sosReelSmsNoContact` (« Aucun ami coché « SMS » avec un numéro ») : le SOS part à tous les amis qui ont un numéro ; `contactsFriends` (« vos alertes SOS par les canaux cochés au démarrage ») : le SOS ne dépend pas des cases.

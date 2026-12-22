@@ -16,6 +16,10 @@ Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09).
 
 chaque fonction de RG-ADM-02 disponible ; chaque action tracée.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (`server/admin*.go`, `server/web_admin.go`, `server/web/admin/`, migration 5) : espace `<chemin>/admin/` distinct (cookie `nautilink_admin`, session propre) ; administrateurs désignés par `NAUTILINK_ADMINS` (RG-ADM-07, D-113) ; utilisateurs (recherche, fiche, modification, suppression), leurs contacts (consultation, suppression), bateaux (fiche, rattachement à un autre compte, suppression), annonces en bandeau du tableau de bord Web avec fermeture (`GET /v1/annonces`, RG-ADM-06), statistiques générales, supervision (version, base, sessions), journal de chaque action (consultations comprises) gardé 3 ans ; API `/v1/admin/{ressource}` pour ces ressources ; essai avec PostgreSQL.

@@ -16,6 +16,10 @@ SMS de l'Application web ([DIF-33](../../etudes/differences-web-iphone-android.m
 
 lien `sms:` essayé sur un iPhone et sur un téléphone Android (destinataires et texte préremplis) ; sur un ordinateur, pas de lien `sms:`, le serveur envoie seul ; navigateur non abonné : SMS préremplis seulement ; textes dans les cinq langues ; essais Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : cases « E-mail » et « SMS » au démarrage (`demarrer.html`, `demarrageWeb`) ; `static/conduite.js` ajoute `declareSms` aux formulaires sur un téléphone ; page « Envoyer les SMS » (`server/web_sms.go`, `sms-telephone.html`, `static/sms.js`) après le début, la fin, la position envoyée à la main, la note, la photo, la note vocale, l'incident et le SOS (copie au navigateur), un lien `sms:` par ami, texte du serveur avec le lien vers la navigation (`smsOrdinairePrevu`, `texteSmsSos`), lien touché déclaré (`accepte_pour_envoi`) ; navigation démarrée sur un ordinateur : pas de page, le serveur envoie seul ; avertissement du démarrage mis à jour ; textes dans les cinq langues. Constaté : `TestSmsPreremplisWeb`, `TestCasesSmsDemarrageWeb`, `TestLienSms` réussis avec PostgreSQL jetable local. Reste : liens `sms:` essayés sur un vrai iPhone et un vrai téléphone Android ; SMS d'invitation (prérempli et du serveur, TODO-4.64).

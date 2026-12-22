@@ -16,6 +16,10 @@ Reprise d'une navigation en cours par la page de l'Application web, sans questio
 
 navigation démarrée sur un téléphone reprise par la page, positions automatiques parties de la page ; l'autre appareil continue aussi d'envoyer ses positions (TODO-1.41) ; essais Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-18) : la page de la navigation en cours (`server/web/navigation.html`) porte toujours `#positions-auto` : `conduite.js` envoie les positions automatiques d'office, sans question, même quand la navigation est rattachée au téléphone associé (qui continue d'envoyer les siennes ; le serveur accepte les deux) ; essai de rendu `TestRenduConduite`/démarrage mis à jour. Reste : navigation démarrée sur un téléphone, reprise par la page, positions des deux appareils constatées.

@@ -16,6 +16,10 @@ Demande du 2026-12-07 (conversation, [D-261](../../07-decisions.md#d-261), [RG-W
 
 [TS-WEB-22](../../tests/scenarios-fonctionnels.md) ; page d'une navigation terminée identique à la 0.2.65.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-07) : `server/web/navigation.html` (gabarit `navigation-carte` séparé de `navigation-haut`, carte sous le journal, partie « en direct » adaptée), méthode `EnNav` (`server/web_navigation.go`), retour sur « Modification » après un changement du lien public (`server/public.go`) ; essais Go. Reste : page regardée sur une vraie navigation en cours.

@@ -16,6 +16,10 @@ Demande du 2026-12-02 (boîte de réception, [D-215](../../07-decisions.md#d-215
 
 valeurs préremplies comme avant (RG-NAV-27, RG-NAV-05) ; boutons de portée aux couleurs de la palette unique (D-207) ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écrans regardés sur un téléphone, étiquettes lisibles (TODO-5.21).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02) : écran de démarrage (`lib/screens/navigation_reel.dart`) : « Personnes à bord » en menu déroulant de 1 à 100, prérempli avec la valeur de la navigation précédente (plafonnée à 100) ; « Fréquence d'envoi automatique » était déjà un menu déroulant des 11 valeurs, prérempli par les paramètres généraux ; « Ajouter une personne » : « Cette navigation seulement » et « Toutes mes navigations » en deux boutons pleins aux couleurs du thème ; TS-NAV-30 ; essai Flutter ; `flutter analyze` et `flutter test` sans erreur. Le choix de la portée de « Contacts » (« Toutes mes navigations » ou « Une seule navigation » avec le choix de la navigation, `lib/screens/compte.dart`) n'a pas changé. Reste : écrans regardés sur un téléphone, étiquettes lisibles (TODO-5.21).

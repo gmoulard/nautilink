@@ -16,6 +16,10 @@ Demandes du 2026-11-30 (note sur l'Application web) sur la page d'une navigation
 
 adresse publique de la prévision AROME vérifiée ; RG-NAV-37 et règles RG-WEB complétées ; essais Go ; page regardée dans un navigateur Internet.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Vérifié (2026-11-30) : le lien « Météo marine » vers Météo-France est déjà sur la page d'une navigation en cours (RG-NAV-37, RG-WEB-08) ; les SMS de la vraie application donnent l'heure locale puis UTC (`heureEnvoyee` de `app/lib/reel/sms_navigation.dart`, en-tête de chaque SMS et positions du SOS ; essai « heures envoyées » de `app/test/sms_test.dart`), conformes à RG-PRM-07.

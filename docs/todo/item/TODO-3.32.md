@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : autres documents en retard sur les règles.
 
 chaque point ci-dessous corrigé ; liens internes tous valables.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - [Glossaire](../../00-glossaire.md) : « SMS ordinaire » (prérempli sur Android, sauf la position automatique : contraire à [RG-SMS-03](../../02-regles-metier.md#rg-sms-03)), « Circuit SMS » (« sans prestataire externe »), « Alerte SOS » (SMS « Android seulement »), « Événement » (sans « paramètres de la navigation »).

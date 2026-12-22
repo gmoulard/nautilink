@@ -16,6 +16,10 @@ Demande du 2026-12-07 (conversation, [D-254](../../07-decisions.md#d-254), [RG-N
 
 tous les bateaux du compte proposés, ceux du téléphone en premier ; un seul bateau : pas de choix ; essais Flutter.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-07, application 0.5.46) : `bateauxPourDemarrer` (`depot_reel.dart`), clé `start-boat` (`navigation_reel.dart`) ; essai `navigation_reel_widget_test.dart`, scénario TS-NAV-02. Reste : constaté sur un téléphone.

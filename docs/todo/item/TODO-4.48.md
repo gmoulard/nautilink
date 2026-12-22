@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : `docs/api/openapi.yaml` en retard sur le serveur.
 
 codes d'erreur, champs et règles complets ; contrôle refait sans écart.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - 20 codes d'erreur rendus et absents de `Erreur.code` : `achat_deja_utilise`, `achat_non_configure`, `ami_avec_compte`, `choix_requis`, `compte_a_proteger`, `confirmation_requise`, `email_deja_utilise_lien_envoye`, `invitation_expiree`, `lien_public_invalide`, `limite_compte_par_defaut`, `limite_forum`, `navigation_corbeille`, `navigation_terminee`, `nom_requis`, `non_disponible`, `paiement_indisponible`, `paiement_non_confirme`, `position_actuelle`, `sans_invitation`, `trop_de_comptes` ; deux codes que le serveur ne rend plus : `contact_sos_sans_telephone`, `deja_abonne`.

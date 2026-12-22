@@ -16,6 +16,10 @@ Demande du 2026-11-26 (boîte de réception) : renommer la « plateforme Web » 
 
 plus aucun « plateforme Web » affiché dans l'Application web (pages et e-mails du serveur), sur le site et dans l'application mobile (textes `app/lib/l10n/`, dont le message de RG-NAV-34), hors démonstration V0 figée (D-144) ; essais du serveur et de l'application à jour.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-11-26) : documents renommés (glossaire, cahier des charges, règles, architecture, API, scénarios, README), décisions passées laissées telles quelles. Reste : textes du serveur, du site et de l'application.

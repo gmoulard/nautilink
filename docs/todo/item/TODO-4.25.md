@@ -16,6 +16,10 @@ Demande du 2026-11-30 (TODO-4.22) tranchée le 2026-12-02 ([D-209](../../07-deci
 
 file des e-mails à envoyer gardée par le serveur (redémarrage compris), essai chaque minute pendant 24 heures, sans doublon une fois accepté ; état de l'invitation dans l'API (`docs/api/openapi.yaml`) ; « Invitation non envoyée » puis « Invitation envoyée » sur l'Application web ; essais Go (refus du relais simulé, puis acceptation) ; scénarios `TS-NOT-…` à jour ; rendu regardé dans un navigateur Internet.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-02, serveur 0.2.34, API 0.2.10) : `server/file_emails.go` : tout e-mail passé par `courriel` (invitation, copie, nouvel accès, début, météo du début, vérification de l'adresse, mot de passe, trace au navigateur…) est inscrit dans la table `emails_a_envoyer` (migration 23), essayé aussitôt, puis par la tâche de chaque minute `relancerEmails` (remis depuis plus d'une minute, moins de 24 heures ; essai pris par un seul envoi à la fois) ; accepté : retiré de la file, jamais renvoyé ; 24 heures sans succès : abandonné et inscrit dans les journaux. Les e-mails SOS gardent leur relance (RG-SOS-18). L'e-mail d'invitation accepté pose `invitations.email_parti_le` (invitations passées réputées parties) ; API : `invitationNonEnvoyee` (ami), `nonEnvoyee` (invitation) ; Application web : « Invitation non envoyée » dans la liste des amis et sur la fiche. Essai `TestFileEmails` (refus du relais simulé, avant et après une minute, acceptation, pas de doublon, abandon après 24 heures), essais Go avec PostgreSQL passés en local ; [TS-NOT-06](../../tests/scenarios-fonctionnels.md). Reste : rendu regardé dans un navigateur Internet ; essai réel sur pi-appliance (relais coupé puis rétabli).

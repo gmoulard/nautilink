@@ -16,6 +16,10 @@ Polaire des vitesses et fréquence réglable dans l'Application web, et site de 
 
 polaire sous chaque « Log de nav de <navigateur> sur <bateau> », dessinée par le serveur en SVG sans bibliothèque, comme l'exemple de RG-NAV-52, mention des limites ; vitesse et route envoyées avec les positions automatiques de l'Application web quand le navigateur Internet les donne ; noms des allures dans les cinq langues ; essais Go ; page regardée sur le serveur déployé en largeur ordinateur et téléphone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Ajouts de D-372 : fréquence dans « Paramètres » et « Paramètres navigation » ; boutons « Moteur », « Voilure » et « Vent » sur la page d'une navigation en cours ; voiles dans la fiche bateau ; polaire en cercle entier avec ses bascules (RG-NAV-52) ; « Polaire de la navigation » sur la page d'une navigation terminée ; « Polaire » dans « Export : » (RG-NAV-54) ; site de présentation (`site/index.html` et `site/en/index.html`, « toutes les 5 minutes ») mis à jour à la sortie de la fonction, avec sa version.

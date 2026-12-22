@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : **priorité haute** : la déclaration du SMS SOS de l'
 
 « Envoyer » touché sur iPhone : statut enregistré par le serveur et aucun second SMS SOS ; essai Flutter qui vérifie `rang` ; TS-SMS-14 sur un vrai iPhone.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté par un essai : l'application envoie le statut sans `rang` (`app/lib/reel/sms_navigation.dart`, SOS prérempli) ; `PUT /v1/alertes-sos/{id}/sms` répond 422 (« rang 1 ou 2 »). Le serveur croit donc le SMS non parti et l'envoie une seconde fois aux mêmes amis après 2 minutes. Correction : `'rang': 1`, celui que lit `smsSos` de `server/sms_serveur.go`.

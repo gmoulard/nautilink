@@ -16,6 +16,10 @@ Demande du 2026-12-08 (conversation, [D-262](../../07-decisions.md#d-262), [RG-N
 
 [TS-NAV-48](../../tests/scenarios-fonctionnels.md).
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-08) : Application web : `GET /demarrer` sans bateau renvoie vers `/bateaux?suite=demarrer#ajouter-bateau`, l'ajout revient à `/demarrer` (`server/web_demarrage.go`, `server/web_bateaux.go`, `server/web/bateaux.html`, texte anglais) ; application : `openStartReel` ouvre `FicheBateauScreen(fermerApresCreation: true)` puis l'écran de démarrage (`app/lib/screens/navigation_reel.dart`, `app/lib/screens/bateaux.dart`) ; essai Go. Reste : `go test`, `flutter analyze`, `flutter test` (Go et Flutter absents du poste), essai sur téléphone.

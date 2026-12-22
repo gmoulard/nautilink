@@ -16,6 +16,10 @@ Demande du 2026-12-10 (conversation, [D-306](../../07-decisions.md#d-306)) : acc
 
 `<chemin>/` hors session montre la présentation, « Démarrer navigation », « SOS - Mayday », les boutons Google et Apple configurés et le formulaire de connexion ; la connexion Google du Web aboutit sur pi-appliance.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-10) : serveur 0.2.82 (`server/web.go`, `server/web/connexion.html`, `accueil.html` supprimé, essai `TestAccueilEstConnexion`) ; motif de l'échec Google ou Apple écrit dans le journal (`server/web_identites.go`). Serveur 0.2.83 : départ vers Google ou Apple par l'adresse publique (`NAUTILINK_ADRESSE_PUBLIQUE` vaut `https://app.nautilink.org/nautilink` sur le Pi, l'utilisateur passait par `nautilink.vdl.pi-appliance.com`), essai `TestDepartFournisseurAdressePublique`. Reste : constater la connexion Google sur le Pi ; si l'échange répond encore 401, recopier le secret du client OAuth Web dans `.env`.

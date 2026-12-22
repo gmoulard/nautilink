@@ -16,6 +16,10 @@ Log affiché à la fin d'une navigation : même format et mêmes informations qu
 
 écarts relevés entre l'écran de fin et la consultation d'une navigation terminée, puis supprimés (de préférence un seul gabarit ou widget partagé) ; règle mise à jour ; essais Go et Flutter ; écrans regardés.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17) : Web déjà identique (la fin renvoie sur la page de la navigation) ; mobile : avec la fin reçue, « Terminer la navigation » ouvre `DetailNavigationScreen` (écran de la liste) avec retour à l'accueil, au lieu de `RecapitulatifScreen`, gardé hors ligne (RG-NAV-14) ; RG-NAV-13 mise à jour ; essais Flutter passés. Reste : regarder les écrans.

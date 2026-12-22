@@ -16,6 +16,10 @@ Carte des trous de réseau dans l'application mobile : réglage « Contribuer à
 
 scénarios TS-NAV-68 et TS-PRM-14 ; textes dans les cinq langues ; `flutter analyze` et `flutter test`.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-17), application 0.6.33 : « Contribuer à la carte des trous de réseau » dans « Paramètres » (réglage du compte, coché par défaut, `contribuerTrousReseau` de `PATCH /v1/compte`, mêmes textes que le Web, RG-PRM-11) ; avec la couche « Couverture » de la carte de la navigation, dalles `<serveur>/couverture/trous/{z}/{x}/{y}.png` (cases de 100 m, RG-NAV-60) et légende « Réseau souvent absent (positions des utilisateurs) » ; textes dans les cinq langues ; essais `app/test/couverture_carte_test.dart`, `app/test/compte_test.dart`. Reste : `flutter analyze` et `flutter test` non lancés (Flutter absent de l'environnement de l'agent) ; constat sur un téléphone Android et un iPhone (TS-NAV-68, TS-PRM-14).

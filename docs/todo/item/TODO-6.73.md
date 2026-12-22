@@ -16,6 +16,10 @@ La polaire doit retracer ce que l'on voit dans le log de nav (demande de l'utili
 
 sur la navigation « Canettedetest », chaque position du log apparaît en point sur la polaire, sur le Web, le PDF et l'application mobile ; cases dessinées dès 1 point ; RG-NAV-52, RG-NAV-63 et D-371 mis à jour ; essais Go et Flutter ; polaire validée par l'utilisateur.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Ajout de l'utilisateur (2026-12-17) : **afficher tous les points captés par le GPS** sur la polaire (un point par position, en plus des courbes ; remplace le « ni nuage de points » de D-371), puis **faire valider la polaire** par l'utilisateur sur de vraies navigations.

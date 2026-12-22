@@ -16,6 +16,10 @@ Relecture du 2026-12-16 : **priorité haute** : textes faux de l'Application web
 
 pages « Démarrer navigation », « SOS », résultat du SOS, navigation et incident d'accord avec les règles, en français et en anglais ; essais Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - « Aucun ami coché : personne ne recevra votre alerte SOS. » (`server/web/demarrer.html`, `conduite.js`) : faux, le SOS part à tous les amis, cochés ou non ; l'avertissement devait disparaître (D-280). À garder seulement pour un navigateur sans aucun ami, si l'utilisateur le veut.

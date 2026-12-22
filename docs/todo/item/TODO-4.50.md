@@ -16,6 +16,10 @@ Demande du 2026-12-16 (conversation, [D-366](../../07-decisions.md#d-366)) : « 
 
 à la fin d'une navigation, e-mail de fin aux amis qui ont reçu l'e-mail de début (cochés « E-mail », non désinscrits, ami sans compte à l'adresse de sa fiche), copie au navigateur si un ami au moins le reçoit ; rien en double quand la fin est rejouée ; essai Go.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Fait (2026-12-16), serveur 0.2.111 : `emailsFin` (`server/sos.go`) appelée par `terminer`, avant le récapitulatif ; page « Comment se désabonner » complétée ; essai `server/emails_fin_test.go`. `gofmt`, `go vet` et `go test` réussis, avec PostgreSQL (2026-12-17). Reste : e-mail de fin constaté par l'utilisateur.

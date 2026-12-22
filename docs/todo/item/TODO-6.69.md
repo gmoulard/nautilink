@@ -16,6 +16,10 @@ Boutons identiques entre l'Application web et les applications mobiles : même o
 
 règle `RG-…` et `D-nn` écrites ; liste des écarts Web / mobile relevés et corrigés ; largeurs égales par ligne (CSS et Flutter) ; essais Go et Flutter ; pages et écrans regardés.
 
+## Validation humaine attendue
+
+Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. Les vérifications automatisables n'ont pas été relancées à cette date. Ce qu'une personne doit constater figure dans les critères d'acceptation ci-dessus et dans le texte de l'action (« Objectif », « Notes de l'ancien format ») : à préciser ici (quoi, sur quel appareil, par qui) à la prochaine revue.
+
 ## Notes de l'ancien format
 
 - Constaté en local (2026-12-17) : boutons de la page de navigation et de l'export du log : largeurs égales par ligne à 1280 et 390 px ; défaut corrigé : « YAML » sur deux lignes (serveur 0.2.141) ; comparaison avec l'application mobile non faite ici.
