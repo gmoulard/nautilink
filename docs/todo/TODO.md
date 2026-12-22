@@ -109,6 +109,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
 | LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [?] |
 | LOT-98 | « Log de nav » mobile sans nom de navigation ; lien public de la navigation en cours au-dessus de « Paramètres navigation » (demandes du 2026-12-22) | TODO-22dec26-12:20-1, TODO-22dec26-12:20-2 | aucun | [?] |
+| LOT-99 | Instruments : météo (températures air et eau, baromètre) et point de destination sur « Carte » (demandes du 2026-12-22) | TODO-22dec26-12:27-718, TODO-22dec26-12:27-518 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -160,6 +161,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **[TODO-22dec26-10:45-337](item/TODO-22dec26-10h45-337.md)**: Page d'une navigation : l'écran polaire n'apparaît que dans les instruments.
 - [~] **[TODO-22dec26-10:55-360](item/TODO-22dec26-10h55-360.md)**: « Rose & courbes » : un toucher sur la rose, ou sur les courbes, la met en pleine page (nouveau toucher : retour). Pleine page faite sur mobile (non compilée) ; maquette validée du 2026-12-22 à réaliser : cercle plus grand, repère rentré, N E S O dans le cercle, degrés tournants, allures fixes, graphique agrandi ; reste la spécification et le Web.
 - [ ] **[TODO-22dec26-10:45-383](item/TODO-22dec26-10h45-383.md)**: Miniature (« mignion ») plus grande : ×2 sur mobile, ×4 sur le Web. Quelle miniature : à confirmer.
+- [ ] **[TODO-22dec26-12:27-718](item/TODO-22dec26-12h27-718.md)**: Instrument « Météo » dans « Instruments » : température de l'air et de l'eau (si la météo la donne), baromètre avec tendance sur 3 heures. Questions à poser avant de coder.
+- [ ] **[TODO-22dec26-12:27-518](item/TODO-22dec26-12h27-518.md)**: « Carte » : poser un point, trait bleu avec le cap et la distance, point gardé en quittant l'instrument, mis à jour avec le GPS et modifiable sur la carte.
 
 
 
