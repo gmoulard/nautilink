@@ -8,17 +8,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-### <a id="q-22dec26-06:47-685"></a>Q-22dec26-06:47-685 — Reprendre une navigation de la liste et la redémarrer
-
-- Priorité : bloquant pour [TODO-22dec26-05:59-529](todo/item/TODO-22dec26-05h59-529.md) (et `TODO-5.22` de Roadlink, qui suit la même règle).
-- Demande de l'utilisateur du 2026-12-22 : pouvoir reprendre une navigation de la liste et la redémarrer.
-- Questions :
-  1. La reprise rouvre-t-elle la même navigation (journal et trace prolongés) ou en crée-t-elle une nouvelle qui reprend les réglages (bateau, amis, textes, fréquence) ?
-  2. Quelles navigations sont reprenables : la dernière seulement, ou toutes ? Une navigation à la corbeille ?
-  3. Effet sur le quota de l'offre gratuite, et sur l'heure de début, la durée et la distance affichées.
-  4. Effet sur les amis (nouveau message de début ?) et sur le lien public.
-- Proposition (**non validée**) : créer une nouvelle navigation qui reprend les réglages de celle choisie, sans toucher à l'ancienne ; toutes les navigations terminées sont reprenables, pas celles de la corbeille ; la nouvelle navigation compte dans le quota comme n'importe quelle autre.
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
