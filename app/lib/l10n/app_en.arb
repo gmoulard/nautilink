@@ -214,6 +214,8 @@
   "attachmentVoice": "Voice note",
   "incidentSent": "Incident or damage sent",
   "photoButton": "Photo",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose from my photos",
   "photoSent": "Photo sent",
   "voiceButton": "Voice",
   "voiceSent": "Voice note sent",

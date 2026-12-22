@@ -14,6 +14,7 @@ import '../theme.dart';
 import 'connexion.dart' show messageErreur;
 import 'navigation_reel.dart' show EnregistrementVocal, openStartReel;
 import 'pied.dart';
+import 'source_photo.dart';
 import 'recapitulatif_reel.dart' show texteMeteo;
 import 'suivi_reel.dart'
     show
@@ -691,8 +692,10 @@ class _ModificationNavigationScreenState
   Future<void> _prendrePhoto() async {
     final medias = depot.medias;
     if (medias == null) return;
+    final galerie = await choisirSourcePhoto(context);
+    if (galerie == null) return;
     final id = depot.file.nouvelId();
-    final f = await medias.photo(id);
+    final f = await medias.photo(id, galerie: galerie);
     if (f == null || !mounted) return;
     setState(() {
       photo = f;

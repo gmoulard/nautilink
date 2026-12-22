@@ -685,6 +685,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get photoButton => 'Foto';
 
   @override
+  String get photoTake => 'Scatta una foto';
+
+  @override
+  String get photoChoose => 'Scegli dalle mie foto';
+
+  @override
   String get photoSent => 'Foto inviata';
 
   @override

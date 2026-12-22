@@ -24,6 +24,7 @@ import '../reel/sms_navigation.dart';
 import '../reel/telephone.dart';
 import '../theme.dart';
 import 'pied.dart';
+import 'source_photo.dart';
 import 'recapitulatif_reel.dart';
 import 'bateaux.dart' show FicheBateauScreen;
 import 'compte_par_defaut.dart';
@@ -1402,7 +1403,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     if (s.piece == 'aucune' || medias == null) return c.incident(s.texte);
     final id = depot.file.nouvelId();
     if (s.piece == 'photo') {
-      final f = await medias.photo(id);
+      if (!mounted) return null;
+      final galerie = await choisirSourcePhoto(context);
+      if (galerie == null) return null;
+      final f = await medias.photo(id, galerie: galerie);
       if (f == null) return null;
       return c.incident(
         s.texte,
@@ -1636,10 +1640,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               label: l.photoButton,
               onPressed: envoi || medias == null
                   ? null
-                  : () {
+                  : () async {
+                      final galerie = await choisirSourcePhoto(context);
+                      if (galerie == null || !mounted) return;
                       _envoyer(l.photoSent, 'photo', () async {
                         final id = depot.file.nouvelId();
-                        final f = await medias.photo(id);
+                        final f = await medias.photo(id, galerie: galerie);
                         if (f == null) return null;
                         return c.photo(id, f.chemin, f.tailleOctets);
                       });

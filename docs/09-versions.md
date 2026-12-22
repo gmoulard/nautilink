@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-22 | 0.7.2 | 0.2.64 | 0.13.0 | 0.0.48 | Photo en pleine qualité dans la galerie, et ajout d'une photo existante au journal ([RG-JRN-15](02-regles-metier.md#rg-jrn-15)) |
 | 2026-12-22 | 0.7.2 | 0.2.64 | 0.12.0 | 0.0.48 | Une photo prise dans NautiLink est aussi enregistrée dans la galerie du téléphone ([RG-JRN-14](02-regles-metier.md#rg-jrn-14)) |
 | 2026-12-22 | 0.7.2 | 0.2.64 | 0.11.2 | 0.0.48 | Aperçus de « Log de nav » sans mention des fonds, « Reprendre » dans le détail de la dernière navigation ([RG-NAV-78](02-regles-metier.md#rg-nav-78), [RG-NAV-81](02-regles-metier.md#rg-nav-81)) |
 | 2026-12-22 | 0.7.1 | 0.2.64 | 0.11.1 | 0.0.48 | Journal de bord : position automatique montrée seulement quand le nom du lieu change ([RG-JRN-13](02-regles-metier.md#rg-jrn-13)) |

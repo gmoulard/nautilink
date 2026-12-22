@@ -214,6 +214,8 @@
   "attachmentVoice": "Nota vocale",
   "incidentSent": "Incidente o avaria inviato",
   "photoButton": "Foto",
+  "photoTake": "Scatta una foto",
+  "photoChoose": "Scegli dalle mie foto",
   "photoSent": "Foto inviata",
   "voiceButton": "Voce",
   "voiceSent": "Nota vocale inviata",

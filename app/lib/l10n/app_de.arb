@@ -214,6 +214,8 @@
   "attachmentVoice": "Sprachnotiz",
   "incidentSent": "Zwischenfall oder Schaden gesendet",
   "photoButton": "Foto",
+  "photoTake": "Foto aufnehmen",
+  "photoChoose": "Aus meinen Fotos wählen",
   "photoSent": "Foto gesendet",
   "voiceButton": "Sprache",
   "voiceSent": "Sprachnotiz gesendet",

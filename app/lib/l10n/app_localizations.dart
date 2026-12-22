@@ -1322,6 +1322,18 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get photoButton;
 
+  /// No description provided for @photoTake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans mes photos'**
+  String get photoChoose;
+
   /// No description provided for @photoSent.
   ///
   /// In fr, this message translates to:
