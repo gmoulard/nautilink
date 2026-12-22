@@ -2687,6 +2687,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get instrumentNext => 'Nächstes Instrument';
 
   @override
+  String get instrumentTangage => 'Stampfen & Rollen';
+
+  @override
+  String get tangageRoll => 'Rollen (Krängung)';
+
+  @override
+  String get tangagePitch => 'Stampfen';
+
+  @override
+  String get tangagePort => 'Backbord';
+
+  @override
+  String get tangageStarboard => 'Steuerbord';
+
+  @override
+  String get tangageBowUp => 'Bug oben';
+
+  @override
+  String get tangageBowDown => 'Bug unten';
+
+  @override
+  String get tangageLevel => 'eben';
+
+  @override
+  String get tangageUnavailable => 'Bewegungssensor auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get tangageMax => 'Letzte maximale Krängung';
+
+  @override
+  String get tangageLegend => 'Rollen (blau) und Stampfen (türkis) · letzte 2 Minuten';
+
+  @override
   String get curvesHeading => 'Kurs';
 
   @override

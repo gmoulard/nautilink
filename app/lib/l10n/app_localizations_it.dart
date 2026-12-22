@@ -2688,6 +2688,39 @@ class AppLocalizationsIt extends AppLocalizations {
   String get instrumentNext => 'Strumento successivo';
 
   @override
+  String get instrumentTangage => 'Beccheggio e rollio';
+
+  @override
+  String get tangageRoll => 'Rollio (sbandamento)';
+
+  @override
+  String get tangagePitch => 'Beccheggio';
+
+  @override
+  String get tangagePort => 'sinistra';
+
+  @override
+  String get tangageStarboard => 'dritta';
+
+  @override
+  String get tangageBowUp => 'prua alta';
+
+  @override
+  String get tangageBowDown => 'prua bassa';
+
+  @override
+  String get tangageLevel => 'in piano';
+
+  @override
+  String get tangageUnavailable => 'Sensore di movimento non disponibile su questo dispositivo.';
+
+  @override
+  String get tangageMax => 'Sbandamento massimo recente';
+
+  @override
+  String get tangageLegend => 'rollio (blu) e beccheggio (turchese) · ultimi 2 minuti';
+
+  @override
   String get curvesHeading => 'Rotta';
 
   @override

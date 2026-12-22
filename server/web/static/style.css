@@ -698,6 +698,37 @@ html.nuit main .instruments-haut button.icone { background: transparent; border:
 .instruments .rose-courbes .rose, .instruments .rose-courbes .partie-courbes { flex: 1 1 0; min-height: 0; min-width: 0; }
 .instruments .rose-courbes .partie-courbes { display: flex; flex-direction: column; }
 @media (orientation: landscape) { .instruments .rose-courbes { flex-direction: row; gap: 12px; } }
+/* « Tangage & roulis » (RG-NAV-80) : l'horizon, puis les angles et la courbe ;
+   côte à côte en paysage. */
+.instruments .tangage { gap: 10px; }
+.instruments .tangage .horizon { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
+.instruments .tangage .tangage-details { flex: none; display: flex; flex-direction: column; gap: 8px; }
+@media (orientation: landscape) { .instruments .tangage { flex-direction: row; align-items: center; } .instruments .tangage .tangage-details { flex: 1 1 0; } }
+.instruments .tangage-valeurs { display: flex; gap: 10px; }
+.instruments .tangage-valeurs div { flex: 1; text-align: center; border: 1px solid #D6E6F2; border-radius: 10px; padding: 8px; }
+.instruments .tangage-valeurs small { display: block; min-height: 1em; font-size: .8rem; }
+.instruments .tangage-valeurs strong { font-size: 1.9rem; }
+.instruments .tangage-courbe { width: 100%; height: 100px; border: 1px solid #D6E6F2; border-radius: 10px; }
+.instruments .tangage-courbe line { stroke: #D6E6F2; }
+.instruments .tangage-courbe polyline { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.instruments .tangage-courbe .roulis { stroke: #1565C0; }
+.instruments .tangage-courbe .tangage-pt { stroke: #17A2B0; }
+.instruments .tangage .legende { margin: 0; text-align: center; font-size: .85rem; }
+.instruments .horizon .ciel { fill: #17A2B0; }
+.instruments .horizon .mer { fill: #0B2A55; }
+.instruments .horizon .marque { stroke: #FFF; }
+.instruments .horizon .marque-texte { fill: #FFF; font-size: 11px; dominant-baseline: central; }
+.instruments .horizon .horizon-bord { fill: none; stroke: #D6E6F2; stroke-width: 4; }
+.instruments .horizon .horizon-grad { stroke: #0B2A55; }
+.instruments .horizon .horizon-repere { fill: #17A2B0; }
+.instruments .horizon .avion-contour { stroke: #082B46; }
+.instruments .horizon .avion { stroke: #FFF; }
+html.nuit .instruments .horizon .ciel, html.nuit .instruments .horizon .mer { fill: #000; }
+html.nuit .instruments .horizon .marque, html.nuit .instruments .horizon .horizon-bord, html.nuit .instruments .horizon .horizon-grad, html.nuit .instruments .horizon .avion { stroke: #E00000; }
+html.nuit .instruments .horizon .marque-texte, html.nuit .instruments .horizon .horizon-repere { fill: #E00000; }
+html.nuit .instruments .horizon .avion-contour { stroke: #000; }
+html.nuit .instruments .tangage-valeurs div, html.nuit .instruments .tangage-courbe { border-color: #600000; }
+html.nuit .instruments .tangage-courbe line, html.nuit .instruments .tangage-courbe .roulis, html.nuit .instruments .tangage-courbe .tangage-pt { stroke: #E00000; }
 .instruments .rose text { font-family: inherit; font-variant-numeric: tabular-nums; dominant-baseline: central; text-anchor: middle; fill: var(--texte); }
 .instruments .rose .bord { fill: none; stroke: #17A2B0; stroke-width: 2; }
 .instruments .rose .graduation { stroke: var(--texte); }

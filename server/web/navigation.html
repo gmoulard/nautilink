@@ -109,6 +109,26 @@
   <div class="instrument" data-instrument="vitesse-cap" data-nom="{{t "Vitesse & cap"}}" hidden></div>
   <div class="instrument" data-instrument="polaire" data-nom="{{t "Polaire en direct"}}" hidden><iframe title="{{t "Polaire en direct"}}"></iframe></div>
   <div class="instrument" data-instrument="carte" data-nom="{{t "Carte"}}" data-bord hidden></div>
+  {{/* « Tangage & roulis » (RG-NAV-80) : dessiné par static/instruments.js. */}}
+  <div class="instrument tangage" data-instrument="tangage" data-nom="{{t "Tangage & roulis"}}"
+    data-babord="{{t "bâbord"}}" data-tribord="{{t "tribord"}}" data-haut="{{t "avant haut"}}" data-bas="{{t "avant bas"}}" data-plat="{{t "à plat"}}"
+    data-indispo="{{t "Capteur de mouvement indisponible sur cet appareil."}}" data-max="{{t "Gîte maximale récente"}}"
+    data-legende="{{t "roulis (bleu) et tangage (turquoise) · 2 dernières minutes"}}" hidden>
+    <svg class="horizon" id="horizon" viewBox="-150 -150 300 300" role="img" aria-label="{{t "Tangage & roulis"}}"></svg>
+    <div class="tangage-details">
+      <div class="tangage-valeurs">
+        <div><small>{{t "Roulis (gîte)"}}</small><strong id="tangage-roulis">—</strong><small id="tangage-cote-roulis"></small></div>
+        <div><small>{{t "Tangage"}}</small><strong id="tangage-tangage">—</strong><small id="tangage-cote-tangage"></small></div>
+      </div>
+      <svg class="tangage-courbe" id="tangage-courbe" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" x2="300" y1="50" y2="50"/>
+        <polyline id="tangage-courbe-roulis" class="roulis" fill="none"/>
+        <polyline id="tangage-courbe-tangage" class="tangage-pt" fill="none"/>
+      </svg>
+      <p class="legende" id="tangage-etat" aria-live="polite"></p>
+      <p class="legende" id="tangage-max"></p>
+    </div>
+  </div>
 </div>
 <details class="choix-position" id="choix-position">
 <summary>{{t "Choisir la position sur la carte"}}</summary>

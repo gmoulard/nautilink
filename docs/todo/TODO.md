@@ -107,7 +107,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-94 | Page d'une navigation : polaire seulement dans les instruments (demande du 2026-12-22) | TODO-22dec26-10:45-337 | aucun | [~] |
 | LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [~] |
 | LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
-| LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [ ] |
+| LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [?] |
 
 ## 0. Ménage du dépôt
 
@@ -159,7 +159,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **[TODO-22dec26-10:45-337](item/TODO-22dec26-10h45-337.md)**: Page d'une navigation : l'écran polaire n'apparaît que dans les instruments.
 - [~] **[TODO-22dec26-10:55-360](item/TODO-22dec26-10h55-360.md)**: « Rose & courbes » : un toucher sur la rose, ou sur les courbes, la met en pleine page (nouveau toucher : retour). Pleine page faite sur mobile (non compilée) ; maquette validée du 2026-12-22 à réaliser : cercle plus grand, repère rentré, N E S O dans le cercle, degrés tournants, allures fixes, graphique agrandi ; reste la spécification et le Web.
 - [ ] **[TODO-22dec26-10:45-383](item/TODO-22dec26-10h45-383.md)**: Miniature (« mignion ») plus grande : ×2 sur mobile, ×4 sur le Web. Quelle miniature : à confirmer.
-- [ ] **[TODO-22dec26-11:32-214](item/TODO-22dec26-11h32-214.md)**: Instrument « Tangage & roulis » dans « Instruments » (mobile et Web) : horizon artificiel avec silhouette d'avion, roulis et tangage en degrés, courbe des 2 dernières minutes, thème clair. Maquette faite : [maquette-tangage.html](../etudes/maquette-tangage.html) ; règle à écrire.
 
 
 

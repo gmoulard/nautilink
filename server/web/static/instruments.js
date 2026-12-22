@@ -2,7 +2,7 @@
 // navigateur (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : un instrument à la
 // fois, en boucle (« Rose & courbes », la rose et les courbes sur une seule
 // page, D-20dec26-20:07-940 ; « Vitesse & cap » ; « Polaire en direct » ;
-// « Carte ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
+// « Carte », « Tangage & roulis ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
 // flèches gauche et droite du clavier ; glisser change d'instrument (depuis
 // le bord seulement sur les courbes et sur « Carte ») ; toucher la rose ou
 // les courbes passe au suivant. « Vitesse & cap » et
@@ -384,6 +384,93 @@
     dessinerCourbes();
   });
 
+  // « Tangage & roulis » (RG-NAV-80) : horizon artificiel, angles en degrés
+  // et courbe des 2 dernières minutes, d'après les capteurs de mouvement du
+  // navigateur Internet (téléphone à plat, haut vers l'avant : gamma est le
+  // roulis, positif sur tribord, beta le tangage, positif avant haut) ;
+  // « Capteur de mouvement indisponible » sans capteur (ordinateur).
+  var tangage = ecran.querySelector("[data-instrument=tangage]");
+  var horizon = document.getElementById("horizon");
+  var tHisto = [], tLisse = null, tAttente = null, tIndispo = false, tEcoute = false, tDernier = 0;
+  var tTextes = {};
+  function construireHorizon() {
+    ["babord", "tribord", "haut", "bas", "plat", "indispo", "max", "legende"].forEach(function (k) { tTextes[k] = tangage.getAttribute("data-" + k); });
+    var clip = el("clipPath", { id: "horizon-clip" }, el("defs", {}, horizon));
+    el("circle", { r: 140 }, clip);
+    var g = el("g", { "clip-path": "url(#horizon-clip)" }, horizon);
+    var mob = el("g", { id: "horizon-mobile" }, g);
+    el("rect", { "class": "ciel", x: -400, y: -400, width: 800, height: 400 }, mob);
+    el("rect", { "class": "mer", x: -400, y: 0, width: 800, height: 400 }, mob);
+    el("line", { "class": "marque", x1: -400, x2: 400, y1: 0, y2: 0, "stroke-width": 2 }, mob);
+    [-20, -10, 10, 20].forEach(function (a) {
+      var d = a % 20 ? 20 : 34;
+      el("line", { "class": "marque", x1: -d, x2: d, y1: a * 3, y2: a * 3, "stroke-width": 1.5 }, mob);
+      var t = el("text", { "class": "marque-texte", x: d + 8, y: a * 3 }, mob);
+      t.textContent = String(Math.abs(a));
+    });
+    el("circle", { "class": "horizon-bord", r: 140 }, horizon);
+    [-45, -30, -15, 0, 15, 30, 45].forEach(function (a) {
+      el("line", { "class": "horizon-grad", x1: 0, x2: 0, y1: -140, y2: a % 30 ? -128 : -124, "stroke-width": 3, transform: "rotate(" + a + ")" }, horizon);
+    });
+    el("path", { "class": "horizon-repere", id: "horizon-repere", d: "M0 -140 l-8 -14 h16 z" }, horizon);
+    el("path", { "class": "avion-contour", d: "M-60 0 h40 m80 0 h-40 M0 -4 v8", fill: "none", "stroke-width": 8 }, horizon);
+    el("path", { "class": "avion", d: "M-60 0 h40 m80 0 h-40 M0 -4 v8", fill: "none", "stroke-width": 4 }, horizon);
+  }
+  function cote(a, plus, moins) { return Math.abs(a) < 1 ? tTextes.plat : (a > 0 ? plus : moins); }
+  function dessinerTangage() {
+    var r = tLisse ? tLisse[0] : 0, p = tLisse ? tLisse[1] : 0;
+    if (tIndispo) { r = 0; p = 0; }
+    document.getElementById("horizon-mobile").setAttribute("transform", "rotate(" + (-r) + ") translate(0 " + (p * 3) + ")");
+    document.getElementById("horizon-repere").setAttribute("transform", "rotate(" + (-Math.max(-45, Math.min(45, r))) + ")");
+    document.getElementById("tangage-roulis").textContent = tIndispo ? "—" : Math.abs(Math.round(r)) + "°";
+    document.getElementById("tangage-cote-roulis").textContent = tIndispo ? "" : cote(r, tTextes.tribord, tTextes.babord);
+    document.getElementById("tangage-tangage").textContent = tIndispo ? "—" : Math.abs(Math.round(p)) + "°";
+    document.getElementById("tangage-cote-tangage").textContent = tIndispo ? "" : cote(p, tTextes.haut, tTextes.bas);
+    var maxi = 0, ampl = 10, maintenant = Date.now();
+    tHisto = tHisto.filter(function (h) { return maintenant - h[0] <= 120000; });
+    tHisto.forEach(function (h) { maxi = Math.max(maxi, Math.abs(h[1])); ampl = Math.max(ampl, Math.abs(h[1]), Math.abs(h[2])); });
+    function pts(i) {
+      return tHisto.map(function (h) { return (300 - (maintenant - h[0]) / 120000 * 300).toFixed(1) + "," + (50 - h[i] / ampl * 46).toFixed(1); }).join(" ");
+    }
+    document.getElementById("tangage-courbe-roulis").setAttribute("points", tIndispo ? "" : pts(1));
+    document.getElementById("tangage-courbe-tangage").setAttribute("points", tIndispo ? "" : pts(2));
+    document.getElementById("tangage-etat").textContent = tIndispo ? tTextes.indispo : tTextes.legende;
+    document.getElementById("tangage-max").textContent = tIndispo ? "" : tTextes.max + " : " + Math.round(maxi) + "°";
+  }
+  function indisponible() { tIndispo = true; dessinerTangage(); }
+  function armerTangage() {
+    window.clearTimeout(tAttente);
+    tAttente = window.setTimeout(indisponible, 3000);
+  }
+  function orientation(ev) {
+    if (typeof ev.beta !== "number" || typeof ev.gamma !== "number") { return; }
+    var g = Math.max(-90, Math.min(90, ev.gamma)), b = Math.max(-90, Math.min(90, ev.beta));
+    tLisse = tLisse ? [tLisse[0] + 0.2 * (g - tLisse[0]), tLisse[1] + 0.2 * (b - tLisse[1])] : [g, b];
+    var t = Date.now();
+    if (t - tDernier >= 200) { tHisto.push([t, tLisse[0], tLisse[1]]); tDernier = t; }
+    tIndispo = false;
+    armerTangage();
+    dessinerTangage();
+  }
+  function ecouterTangage() {
+    if (tEcoute) { return; }
+    tEcoute = true;
+    tIndispo = false;
+    if (!window.DeviceOrientationEvent) { indisponible(); return; }
+    var demande = window.DeviceOrientationEvent.requestPermission;
+    var brancher = function () { window.addEventListener("deviceorientation", orientation); armerTangage(); };
+    if (typeof demande === "function") {
+      demande.call(window.DeviceOrientationEvent).then(function (r) { if (r === "granted") { brancher(); } else { indisponible(); } }).catch(indisponible);
+    } else {
+      brancher();
+    }
+  }
+  function cesserTangage() {
+    tEcoute = false;
+    window.removeEventListener("deviceorientation", orientation);
+    window.clearTimeout(tAttente);
+  }
+
   // Instruments : entrer, quitter, passer de l'un à l'autre.
   var cadre = ecran.querySelector("[data-instrument=polaire] iframe");
   function nuitDansLeCadre() {
@@ -395,6 +482,7 @@
   function dessiner() {
     var p = panneaux[index].getAttribute("data-instrument");
     if (p === "rose-courbes") { dessinerRose(); dessinerCourbes(); }
+    if (p === "tangage") { dessinerTangage(); }
   }
   function entrer() {
     var panneau = panneaux[index], quoi = panneau.getAttribute("data-instrument");
@@ -405,6 +493,7 @@
       e.ecran.classList.add("dans-instruments");
       e.ouvrir();
     }
+    if (quoi === "tangage") { ecouterTangage(); }
     if (quoi === "polaire" && !cadre.getAttribute("src")) { cadre.setAttribute("src", ecran.getAttribute("data-polaire")); }
     document.documentElement.style.overflow = "hidden";
     dessiner();
@@ -412,6 +501,7 @@
   function quitter() {
     var panneau = panneaux[index], e = ecrans[panneau.getAttribute("data-instrument")];
     panneau.hidden = true;
+    if (panneau === tangage) { cesserTangage(); }
     if (e) {
       e.fermer();
       e.ecran.classList.remove("dans-instruments");
@@ -460,6 +550,10 @@
   rose.addEventListener("click", function () {
     if (Date.now() - dernierGlisse > 400) { aller(1); }
   });
+  // Toucher « Tangage & roulis » : le suivant, comme sur l'application mobile.
+  tangage.addEventListener("click", function () {
+    if (Date.now() - dernierGlisse > 400) { aller(1); }
+  });
   document.addEventListener("keydown", function (ev) {
     if (!ouvert || (ev.target.closest && ev.target.closest("input, select, textarea"))) { return; }
     if (ev.key === "Escape") { fermer(); } else if (ev.key === "ArrowLeft") { aller(-1); } else if (ev.key === "ArrowRight") { aller(1); }
@@ -485,4 +579,5 @@
     }, true);
   });
   construireRose();
+  construireHorizon();
 }());

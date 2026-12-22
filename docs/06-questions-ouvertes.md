@@ -42,6 +42,13 @@ Aucune question ouverte.
 
 ## 5. Évolutions futures
 
+### <a id="q-140"></a>Q-140 — « Tangage & roulis » : orientation du téléphone et réglage du zéro
+
+- Priorité : à constater lors du premier essai à bord ([RG-NAV-80](02-regles-metier.md#rg-nav-80), [D-22dec26-12:00-214](07-decisions.md#d-22dec26-12:00-214)).
+- Mis en œuvre avec une hypothèse non décidée : le téléphone est posé ou fixé à plat, écran vers le ciel, haut vers l'avant ; aucun réglage du zéro, donc un téléphone incliné par son support ou tenu à la main donne des angles faux.
+- À fixer : l'orientation du téléphone attendue (à plat, ou debout contre une cloison, écran vers l'arrière) ; un bouton « Zéro » pour prendre la position du moment comme horizontale (gardé sur l'appareil ?) ; la prise en compte de l'orientation de l'écran (portrait, paysage).
+- Proposition (non validée) : garder le téléphone à plat et ajouter un bouton « Zéro » qui retient l'inclinaison du moment pendant l'ouverture de l'instrument.
+
 ### <a id="q-137"></a>Q-137 — Valeurs de l'attente et du nouvel essai quand le serveur est chargé
 
 - Priorité : avant la montée en charge ([TODO-5.121](todo/TODO.md), [étude](etudes/banc-essai-charge.md#2-applications--attendre-et-réessayer)).

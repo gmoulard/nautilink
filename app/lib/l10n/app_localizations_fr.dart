@@ -2688,6 +2688,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get instrumentNext => 'Instrument suivant';
 
   @override
+  String get instrumentTangage => 'Tangage & roulis';
+
+  @override
+  String get tangageRoll => 'Roulis (gîte)';
+
+  @override
+  String get tangagePitch => 'Tangage';
+
+  @override
+  String get tangagePort => 'bâbord';
+
+  @override
+  String get tangageStarboard => 'tribord';
+
+  @override
+  String get tangageBowUp => 'avant haut';
+
+  @override
+  String get tangageBowDown => 'avant bas';
+
+  @override
+  String get tangageLevel => 'à plat';
+
+  @override
+  String get tangageUnavailable => 'Capteur de mouvement indisponible sur cet appareil.';
+
+  @override
+  String get tangageMax => 'Gîte maximale récente';
+
+  @override
+  String get tangageLegend => 'roulis (bleu) et tangage (turquoise) · 2 dernières minutes';
+
+  @override
   String get curvesHeading => 'Cap';
 
   @override

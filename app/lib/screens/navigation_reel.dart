@@ -37,6 +37,7 @@ import 'suivi_reel.dart';
 import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
 import 'carte_cap.dart';
+import 'instrument_tangage.dart';
 import 'instrument_rose_courbes.dart';
 import 'instruments.dart';
 
@@ -1456,7 +1457,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
 
   /// Instruments de « Instruments », dans l'ordre (RG-NAV-73,
   /// D-20dec26-17:58-54, D-20dec26-20:07-940) : « Rose & courbes »,
-  /// « Vitesse & cap », « Polaire en direct », « Carte ».
+  /// « Vitesse & cap », « Polaire en direct », « Carte », « Tangage & roulis ».
   List<Instrument> _instruments(DepotReel depot, String navigationId) {
     final c = depot.conduite;
     Map<String, Object?>? vent() => c.enCours?.dernierVent;
@@ -1511,6 +1512,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           retour: false,
           couverture: couvertureDuTelephone(depot),
         ),
+      ),
+      // Horizon artificiel : roulis et tangage (RG-NAV-80, D-22dec26-12:00-214).
+      Instrument(
+        cle: 'tangage',
+        nom: (l) => l.instrumentTangage,
+        construire: (_, _) => const InstrumentTangage(),
       ),
     ];
   }

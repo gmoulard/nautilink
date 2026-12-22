@@ -2689,6 +2689,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get instrumentNext => 'Instrumento siguiente';
 
   @override
+  String get instrumentTangage => 'Cabeceo y balance';
+
+  @override
+  String get tangageRoll => 'Balance (escora)';
+
+  @override
+  String get tangagePitch => 'Cabeceo';
+
+  @override
+  String get tangagePort => 'babor';
+
+  @override
+  String get tangageStarboard => 'estribor';
+
+  @override
+  String get tangageBowUp => 'proa arriba';
+
+  @override
+  String get tangageBowDown => 'proa abajo';
+
+  @override
+  String get tangageLevel => 'nivelado';
+
+  @override
+  String get tangageUnavailable => 'Sensor de movimiento no disponible en este dispositivo.';
+
+  @override
+  String get tangageMax => 'Escora máxima reciente';
+
+  @override
+  String get tangageLegend => 'balance (azul) y cabeceo (turquesa) · últimos 2 minutos';
+
+  @override
   String get curvesHeading => 'Rumbo';
 
   @override

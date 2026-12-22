@@ -2675,6 +2675,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instrumentNext => 'Next instrument';
 
   @override
+  String get instrumentTangage => 'Pitch & roll';
+
+  @override
+  String get tangageRoll => 'Roll (heel)';
+
+  @override
+  String get tangagePitch => 'Pitch';
+
+  @override
+  String get tangagePort => 'port';
+
+  @override
+  String get tangageStarboard => 'starboard';
+
+  @override
+  String get tangageBowUp => 'bow up';
+
+  @override
+  String get tangageBowDown => 'bow down';
+
+  @override
+  String get tangageLevel => 'level';
+
+  @override
+  String get tangageUnavailable => 'Motion sensor unavailable on this device.';
+
+  @override
+  String get tangageMax => 'Recent maximum heel';
+
+  @override
+  String get tangageLegend => 'roll (blue) and pitch (turquoise) · last 2 minutes';
+
+  @override
   String get curvesHeading => 'Heading';
 
   @override

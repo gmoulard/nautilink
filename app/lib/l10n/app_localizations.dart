@@ -4672,6 +4672,72 @@ abstract class AppLocalizations {
   /// **'Instrument suivant'**
   String get instrumentNext;
 
+  /// No description provided for @instrumentTangage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tangage & roulis'**
+  String get instrumentTangage;
+
+  /// No description provided for @tangageRoll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Roulis (gîte)'**
+  String get tangageRoll;
+
+  /// No description provided for @tangagePitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tangage'**
+  String get tangagePitch;
+
+  /// No description provided for @tangagePort.
+  ///
+  /// In fr, this message translates to:
+  /// **'bâbord'**
+  String get tangagePort;
+
+  /// No description provided for @tangageStarboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'tribord'**
+  String get tangageStarboard;
+
+  /// No description provided for @tangageBowUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'avant haut'**
+  String get tangageBowUp;
+
+  /// No description provided for @tangageBowDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'avant bas'**
+  String get tangageBowDown;
+
+  /// No description provided for @tangageLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'à plat'**
+  String get tangageLevel;
+
+  /// No description provided for @tangageUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capteur de mouvement indisponible sur cet appareil.'**
+  String get tangageUnavailable;
+
+  /// No description provided for @tangageMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gîte maximale récente'**
+  String get tangageMax;
+
+  /// No description provided for @tangageLegend.
+  ///
+  /// In fr, this message translates to:
+  /// **'roulis (bleu) et tangage (turquoise) · 2 dernières minutes'**
+  String get tangageLegend;
+
   /// No description provided for @curvesHeading.
   ///
   /// In fr, this message translates to:
