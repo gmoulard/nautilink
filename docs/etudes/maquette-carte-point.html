@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — « Carte » avec point de destination</title>
+<style>
+  /* Thème clair de l'application (NlColors) ; carte reprise de app/lib/screens/carte_cap.dart */
+  :root{--page:#FFFFFF;--fond:#F4FAFE;--surf:#FFFFFF;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2;--bouton:#0B7F86;--lien:#1565C0;--mer:#DCEFF8;--terre:#EDEFE6}
+  body{margin:0;background:var(--page);color:var(--txt);font-family:system-ui,sans-serif;padding:24px}
+  h1{font-size:20px;margin:0 0 4px} p.n{color:var(--sec);margin:0 0 12px;font-size:14px;max-width:640px}
+  .rangee{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+  .tel{width:340px;height:640px;background:var(--fond);border:2px solid var(--filet);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;color:var(--txt)}
+  .web{width:640px;height:480px;border-radius:10px}
+  .haut{display:flex;align-items:center;padding:8px 6px;gap:2px}
+  .haut b{flex:1;text-align:center;font-size:19px}
+  .haut span{font-size:26px;width:40px;text-align:center;cursor:pointer;user-select:none}
+  .contenu{flex:1;position:relative;min-height:0}
+  .contenu svg.c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .fab{position:absolute;right:12px;width:40px;height:40px;border-radius:12px;background:var(--bouton);box-shadow:0 1px 4px #0004;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none;color:#fff}
+  .autre{flex:1;display:flex;align-items:center;justify-content:center;color:var(--sec);text-align:center;padding:20px}
+  .pts{display:flex;gap:6px;justify-content:center;padding:4px 0 8px}
+  .pts i{width:8px;height:8px;border-radius:50%;background:var(--filet)} .pts i.on{background:var(--bouton)}
+  .ctl{max-width:900px;margin:0 0 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}
+  .ctl label{display:flex;align-items:center;gap:6px}
+  .ctl button{border:0;border-radius:8px;padding:6px 12px;background:#D9F2F3;color:var(--txt);cursor:pointer}
+  .nuit{--fond:#000;--surf:#000;--txt:#E00000;--sec:#A00000;--filet:#600000;--bouton:#E00000}
+  .nuit .fab{color:#000}
+</style>
+</head>
+<body>
+<h1>« Carte » — point de destination (maquette)</h1>
+<p class="n">Maquette interactive, non validée (aucune règle écrite), qui part de l'instrument « Carte » existant (<code>carte_cap.dart</code>) : carte plein écran, position en point bleu bordé de blanc, <b style="color:#d00">trait rouge du cap</b> qui sort de l'écran, trajet en trait sombre, boutons en bas à droite (couverture, recentrer, +, −). Ajouts : le <b style="color:#1565C0">trait bleu</b> vers le point, son étiquette de cap et de distance, et un petit bouton drapeau entre « Couverture » et « Recentrer » (pose le point au centre de la carte, ou le retire). Pas de cadre : cap et distance sont lus sur le trait. Fond de carte schématique ; l'application garde la vraie carte. Le bateau avance tout seul.</p>
+<div class="ctl">
+  <label>Vitesse <select id="vit"><option value="0.5">lente</option><option value="1.2" selected>normale</option><option value="2.5">rapide</option></select></label>
+  <label><input type="checkbox" id="nuit"> Mode nuit (en-tête)</label>
+  <label><input type="checkbox" id="indispo"> GPS indisponible</label>
+  <button id="reset">Remettre le bateau au départ</button>
+</div>
+<div class="rangee">
+  <div><p class="n">Application mobile — appui long sur la carte : poser le point ; glisser le point : le déplacer ; ‹ › : quitter l'instrument et revenir</p><div class="tel" id="m"></div></div>
+  <div><p class="n">Application web — clic maintenu ou double-clic : poser le point</p><div class="tel web" id="w"></div></div>
+</div>
+<script>
+const K=0.012;                                   // 1 unité de carte = 0,012 mille
+const etat={pt:null,bx:70,by:430,cap:40,trace:[]};
+const vues={};
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+const cardinal=b=>['N','NE','E','SE','S','SO','O','NO'][Math.round(b/45)%8];
+function calc(){
+  if(!etat.pt)return null;
+  const dx=etat.pt.x-etat.bx, dy=etat.pt.y-etat.by;
+  let b=Math.atan2(dx,-dy)*180/Math.PI; if(b<0)b+=360;
+  return {d:Math.hypot(dx,dy)*K,b};
+}
+function fondCarte(W,H){
+  let g='';
+  for(let x=-W;x<2*W;x+=60)g+=`<line x1="${x}" x2="${x}" y1="${-H}" y2="${2*H}" stroke="#BFD9E8" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  for(let y=-H;y<2*H;y+=60)g+=`<line y1="${y}" y2="${y}" x1="${-W}" x2="${2*W}" stroke="#BFD9E8" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  return `<rect x="${-W}" y="${-H}" width="${3*W}" height="${3*H}" fill="var(--mer)"/>${g}
+  <path d="M${-W} ${-H} H${2*W} V${H*0.1} Q${W*0.75} ${H*0.2} ${W*0.5} ${H*0.08} Q${W*0.25} ${-H*0.02} ${-W} ${H*0.14} Z" fill="var(--terre)" stroke="#A8B8A0" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  <path d="M${2*W} ${H*0.5} L${W*0.9} ${H*0.52} Q${W*0.84} ${H*0.7} ${W*0.93} ${H*0.82} Q${W*1.05} ${H*0.9} ${2*W} ${H*0.9} Z" fill="var(--terre)" stroke="#A8B8A0" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+function ecran(id){
+  const web=id==='w', W=web?640:330, H=web?400:540;
+  vues[id]={instr:0,W,H,z:1,cx:W/2,cy:H/2};
+  document.getElementById(id).innerHTML=`
+  <div class="haut"><span data-a="retour">←</span><span data-a="nav">‹</span><b class="nom">Carte</b><span data-a="nav">›</span><span>☾</span></div>
+  <div class="contenu" style="display:flex"></div>
+  ${web?'':'<div class="pts"><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>'}`;
+  document.getElementById(id).querySelector('.haut').onclick=e=>{if(e.target.dataset.a==='nav'){vues[id].instr=1-vues[id].instr;monter(id)}};
+  monter(id);
+}
+function monter(id){
+  const v=vues[id], el=document.getElementById(id), c=el.querySelector('.contenu');
+  el.querySelector('.nom').textContent=v.instr===0?'Carte':'Vitesse & cap';
+  if(v.instr===1){c.innerHTML=`<div class="autre">Autre instrument.<br>Le point de destination reste enregistré : revenez sur « Carte » avec ‹ ou ›.<br><br><b class="r2"></b></div>`;maj();return}
+  c.innerHTML=`<svg class="c" preserveAspectRatio="xMidYMid slice">
+     <g class="fond">${fondCarte(v.W,v.H)}</g>
+     <polyline class="trace" fill="none" stroke="#0B2A55" stroke-width="3.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+     <line class="cap" stroke="#F44336" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+     <line class="trait" stroke="#1565C0" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" visibility="hidden"/>
+     <g class="pt" visibility="hidden" style="cursor:grab"><circle r="22" fill="#1565C0" opacity=".2"/><line y2="-30" stroke="#1565C0" stroke-width="3"/><path d="M0 -30 l20 7 l-20 7 z" fill="#1565C0"/><circle r="7" fill="#1565C0" stroke="#fff" stroke-width="3"/></g>
+     <g class="bat"><circle r="11" fill="#2196F3" stroke="#fff" stroke-width="3"/></g>
+     <g class="etiq" visibility="hidden"><rect x="-50" y="-14" width="100" height="26" rx="13" fill="#1565C0"/><text class="te" text-anchor="middle" y="4" font-size="13" fill="#fff" font-weight="600"></text></g>
+   </svg>
+   <div class="fab" style="bottom:250px" title="Couverture">▮</div>
+   <div class="fab fpt" style="bottom:200px" data-a="pt" title="Point de destination">⚑</div>
+   <div class="fab" style="bottom:150px" data-a="rec" title="Recentrer">⌖</div>
+   <div class="fab" style="bottom:100px" data-a="plus">+</div>
+   <div class="fab" style="bottom:50px" data-a="moins">−</div>
+   `;
+  const svg=c.querySelector('svg');
+  const coord=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x,y:q.y}};
+  let timer=null,depart=null,glisse=false;
+  svg.addEventListener('pointerdown',e=>{
+    const p=coord(e);
+    if(e.target.closest('.pt')){glisse=true;svg.setPointerCapture(e.pointerId);return}
+    depart=p;timer=setTimeout(()=>{etat.pt={x:p.x,y:p.y};timer=null;maj()},450);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(glisse){const p=coord(e);etat.pt={x:p.x,y:p.y};maj();return}
+    if(timer&&depart){const p=coord(e);if(Math.hypot(p.x-depart.x,p.y-depart.y)>6/v.z){clearTimeout(timer);timer=null}}
+  });
+  const fin=()=>{clearTimeout(timer);timer=null;glisse=false};
+  svg.addEventListener('pointerup',fin);svg.addEventListener('pointerleave',fin);
+  svg.addEventListener('dblclick',e=>{if(e.target.closest('.pt'))return;const p=coord(e);etat.pt={x:p.x,y:p.y};maj()});
+  c.onclick=e=>{
+    const a=e.target.dataset&&e.target.dataset.a;
+    if(a==='plus')v.z=Math.min(4,v.z*1.5);
+    if(a==='moins')v.z=Math.max(0.5,v.z/1.5);
+    if(a==='rec'){v.cx=etat.bx;v.cy=etat.by}
+    if(a==='pt'){const vv=vues[id];etat.pt=etat.pt?null:{x:vv.cx+vv.W*0.12,y:vv.cy-vv.H*0.2/vv.z*vv.z}}
+    maj();
+  };
+  maj();
+}
+function maj(){
+  const dead=document.getElementById('indispo').checked, r=calc();
+  ['m','w'].forEach(id=>{
+    const v=vues[id], el=document.getElementById(id); if(!v)return;
+    if(v.instr===1){const b=el.querySelector('.r2');if(b)b.textContent=r?`Destination : cap ${fmt(r.b,0)}° · ${fmt(r.d)} M`:'Aucun point de destination.';return}
+    const q=s=>el.querySelector(s); if(!q('.bat'))return;
+    const svg=q('svg.c');
+    svg.setAttribute('viewBox',`${v.cx-v.W/2/v.z} ${v.cy-v.H/2/v.z} ${v.W/v.z} ${v.H/v.z}`);
+    const s=1/v.z;
+    q('.bat').setAttribute('transform',`translate(${etat.bx} ${etat.by}) scale(${s})`);
+    q('.trace').setAttribute('points',etat.trace.map(p=>p.join(',')).join(' ')+` ${etat.bx},${etat.by}`);
+    const a=(etat.cap+Math.sin(Date.now()/1800)*6)*Math.PI/180, L=(v.W+v.H)*2;
+    const cap=q('.cap'); cap.setAttribute('x1',etat.bx);cap.setAttribute('y1',etat.by);cap.setAttribute('x2',etat.bx+Math.sin(a)*L);cap.setAttribute('y2',etat.by-Math.cos(a)*L);
+    const trait=q('.trait'),pt=q('.pt'),et=q('.etiq'),fb=q('.fpt');fb.textContent=(r&&!dead)?'✕':'⚑';
+    if(r&&!dead){
+      trait.setAttribute('x1',etat.bx);trait.setAttribute('y1',etat.by);trait.setAttribute('x2',etat.pt.x);trait.setAttribute('y2',etat.pt.y);trait.setAttribute('visibility','visible');
+      pt.setAttribute('transform',`translate(${etat.pt.x} ${etat.pt.y}) scale(${s})`);pt.setAttribute('visibility','visible');
+      et.setAttribute('transform',`translate(${(etat.bx+etat.pt.x)/2} ${(etat.by+etat.pt.y)/2}) scale(${s})`);et.setAttribute('visibility','visible');
+      q('.te').textContent=`${fmt(r.b,0)}° · ${fmt(r.d)} M`;
+    }else{
+      trait.setAttribute('visibility','hidden');pt.setAttribute('visibility','hidden');et.setAttribute('visibility','hidden');
+    }
+  });
+}
+ecran('m');ecran('w');
+document.getElementById('reset').onclick=()=>{Object.assign(etat,{bx:70,by:430,cap:40,trace:[]});maj()};
+document.getElementById('nuit').onchange=document.getElementById('indispo').onchange=maj;
+setInterval(()=>{
+  document.querySelectorAll('.tel').forEach(e=>e.classList.toggle('nuit',document.getElementById('nuit').checked));
+  if(!document.getElementById('indispo').checked){
+    const r=calc(), vit=+document.getElementById('vit').value;
+    if(r){let d=r.b-etat.cap;d=((d+540)%360)-180;etat.cap+=Math.max(-1.5,Math.min(1.5,d))}
+    if(!r||r.d>0.04){const a=etat.cap*Math.PI/180;etat.bx+=Math.sin(a)*vit;etat.by-=Math.cos(a)*vit}
+    const W=vues.m.W,H=vues.m.H;
+    if(etat.bx<20||etat.bx>W-20||etat.by<70||etat.by>H-20){etat.cap=(etat.cap+170)%360;etat.bx=Math.max(21,Math.min(W-21,etat.bx));etat.by=Math.max(71,Math.min(H-21,etat.by))}
+    const t=etat.trace,l=t[t.length-1];if(!l||Math.hypot(l[0]-etat.bx,l[1]-etat.by)>4){t.push([+etat.bx.toFixed(1),+etat.by.toFixed(1)]);if(t.length>400)t.shift()}
+  }
+  maj();
+},100);
+</script>
+</body>
+</html>
