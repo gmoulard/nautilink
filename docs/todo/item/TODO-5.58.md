@@ -1,7 +1,7 @@
 # TODO-5.58 — Demande du 2026-12-08 (conversation, D-281, RG-CPT-22) : compte sans mot de passe, pas de déconnexion
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

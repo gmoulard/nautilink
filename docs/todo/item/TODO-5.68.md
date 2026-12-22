@@ -1,7 +1,7 @@
 # TODO-5.68 — Demande du 2026-12-11 (D-313, RG-SMS-12) : l'application mobile déclare au serveur les SMS qu'elle a envoyés …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : TODO-4.40
 
 ## Références

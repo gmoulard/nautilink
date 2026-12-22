@@ -1,7 +1,7 @@
 # TODO-6.108 — Secours direct de l'application mobile quand le relais de dalles refuse (503) ou ne répond pas : dalle prise chez OpenStreetMap ou OpenSeaMap, gardée dans le cache du téléphone …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

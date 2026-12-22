@@ -1,7 +1,7 @@
 # TODO-6.41 — Demande du 2026-12-09 (conversation, D-294, RG-NAV-34) : compte sans bateau : « Démarrer navigation » crée d'office « Mon bateau » …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : aucune
 
 ## Références

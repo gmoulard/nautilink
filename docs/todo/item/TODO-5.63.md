@@ -1,7 +1,7 @@
 # TODO-5.63 — Demande du 2026-12-09 (conversation, D-287, RG-CPT-26) : nom du navigateur à la place de l'identifiant du compte dans le pied de page
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

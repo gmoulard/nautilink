@@ -1,7 +1,7 @@
 # TODO-6.110 — Navigation terminée : pas de section polaire (ni « Rejouer la polaire ») quand il n'y a pas assez de points, application mobile et Application web …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-88
 - **Dépend de** : aucune
 
 ## Références

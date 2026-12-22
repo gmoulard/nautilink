@@ -1,7 +1,7 @@
 # TODO-4.10 — Relevé de la météo par le serveur au début et à la fin de chaque navigation, depuis Météo-France : AROME pour le vent et la pression, fichiers GRIB2 du modèle de vagues MFWAM pour l'état de la mer …
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : TODO-4.5 (conditions d'accès tranchées le 2026-11-27, D-172)
 
 ## Références

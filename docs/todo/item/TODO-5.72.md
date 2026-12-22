@@ -1,7 +1,7 @@
 # TODO-5.72 — Demande du 2026-12-14 (conversation, D-327, RG-JRN-12) : dans l'application mobile …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

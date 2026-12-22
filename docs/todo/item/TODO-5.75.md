@@ -1,7 +1,7 @@
 # TODO-5.75 — Demande du 2026-12-14 (conversation, capture d'écran, D-331, RG-NAV-04) : champ de la destination un peu raccourci …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

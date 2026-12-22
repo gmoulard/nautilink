@@ -1,7 +1,7 @@
 # TODO-5.49 — Demande du 2026-12-06 (conversation, D-248) : boutons « Météo-France » et « Windy » côte à côte comme « Note », logo sur « Terminer la navigation », logos dans le menu ⋮
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-76
 - **Dépend de** : aucune
 
 ## Références

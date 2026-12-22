@@ -1,7 +1,7 @@
 # TODO-6.52 — Demande du 2026-12-15 (conversation, D-341, RG-NAV-45) : 20 sites météo pour l'Europe et les Antilles dans la liste commune
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : TODO-5.77
 
 ## Références

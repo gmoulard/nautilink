@@ -1,7 +1,7 @@
 # TODO-5.69 — Demande du 2026-12-13 (conversation, D-319, RG-NAV-44) : bouton « Vitesse & cap » à côté de « Envoyer position » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

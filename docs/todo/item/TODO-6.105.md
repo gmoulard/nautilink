@@ -1,7 +1,7 @@
 # TODO-6.105 — Mesures du GPS de l'application mobile toutes les 5 secondes sur « Vitesse & cap », « Polaire en direct » et « Carte », toutes les 5 minutes ailleurs (demande de l'utilisateur du 2026-12-18) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

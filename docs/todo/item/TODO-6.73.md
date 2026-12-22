@@ -1,7 +1,7 @@
 # TODO-6.73 — La polaire doit retracer ce que l'on voit dans le log de nav (demande de l'utilisateur du 2026-12-17, après la navigation « Canettedetest » du 2026-12-17 : 37 positions) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune. Fait (2026-12-17) : décision validée, [D-393](../../07-decisions.md#d-393), RG-NAV-52 mise à jour ; seuil à 1 point dans `server/polaire.go` (`pointsMinParCase`) et `app/lib/reel/polaire_calcul.dart` (`_pointsMinParCase`), essais adaptés (Go passés ; Flutter non lancé, absent). Reste : regarder la polaire de la navigation « Canettedetest »
 
 ## Références

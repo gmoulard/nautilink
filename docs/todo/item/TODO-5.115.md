@@ -1,7 +1,7 @@
 # TODO-5.115 — Vent de Météo-France affiché sans attendre après le lancement de la navigation (demande du 2026-12-18, D-420, RG-NAV-55) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-80
 - **Dépend de** : aucune
 
 ## Références

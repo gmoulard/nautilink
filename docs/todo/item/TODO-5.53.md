@@ -1,7 +1,7 @@
 # TODO-5.53 — Demande du 2026-12-07 (conversation, D-253) : bouton « Navigations enregistrées » renommé « Log de nav » (anglais « Log »)
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-76
 - **Dépend de** : aucune
 
 ## Références

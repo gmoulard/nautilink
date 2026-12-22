@@ -1,7 +1,7 @@
 # TODO-4.35 — Demande du 2026-12-07 (conversation, D-256, RG-CTC-06) : Guillaume Moulard, compte supprimé puis recréé …
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

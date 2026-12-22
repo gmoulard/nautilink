@@ -1,7 +1,7 @@
 # TODO-6.50 — Demande du 2026-12-14 (conversation, D-334, RG-NAV-44) : bouton « Vitesse & cap » dans l'Application web
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

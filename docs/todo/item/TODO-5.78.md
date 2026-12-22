@@ -1,7 +1,7 @@
 # TODO-5.78 — Demande du 2026-12-15 (conversation, D-340, RG-NAV-44) : plus de vitesse maximale dans « Vitesse & cap »
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

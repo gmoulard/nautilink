@@ -1,7 +1,7 @@
 # TODO-6.42 — Demande du 2026-12-10 (conversation, D-306) : accueil hors session et « Se connecter » sur une seule page ; « Continuer avec Google » du Web en échec …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Références

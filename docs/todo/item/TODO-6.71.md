@@ -1,7 +1,7 @@
 # TODO-6.71 — Écran de navigation en cours, mobile et Web (« Boutons de l'interface » de `CLAUDE.md`) : dans le chronomètre, après « HH:mm:ss », ajouter la distance parcourue « x,x milles » (une décimale) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune ; à faire avec TODO-6.70
 
 ## Références

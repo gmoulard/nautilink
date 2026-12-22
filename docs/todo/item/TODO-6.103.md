@@ -1,7 +1,7 @@
 # TODO-6.103 — Cache des fonds de carte de l'application mobile sans limite de temps, taille maximale dans « Paramètres » (500 Mo par défaut, 5 langues) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

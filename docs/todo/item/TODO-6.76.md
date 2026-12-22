@@ -1,7 +1,7 @@
 # TODO-6.76 — Demande de l'utilisateur du 2026-12-17 (D-406, RG-NAV-44) : sur « Vitesse & cap » de l'application mobile …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-86
 - **Dépend de** : aucune
 
 ## Références

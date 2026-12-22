@@ -1,7 +1,7 @@
 # TODO-5.114 — « Vitesse & cap » : flèche « Vent prévu » sur la boussole, boutons sur une ligne (demande du 2026-12-18, D-420, RG-NAV-44) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-80
 - **Dépend de** : aucune
 
 ## Références

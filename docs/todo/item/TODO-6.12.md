@@ -1,7 +1,7 @@
 # TODO-6.12 — Demande du 2026-11-26 : écrans de connexion, de création du compte et de mot de passe oublié de l'Application web à l'image de l'écran de connexion du téléphone de l'étude …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : TODO-3.20
 
 ## Références

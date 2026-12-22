@@ -1,7 +1,7 @@
 # TODO-6.51 — Demande du 2026-12-14 (conversation, D-335, RG-WEB-09) : « dans tout les export en yaml il faut mettre les photos »
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune
 
 ## Références

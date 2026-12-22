@@ -1,7 +1,7 @@
 # TODO-6.10 — Demandes du 2026-11-26 (boîte de réception) : « Log de nav de <bateau> » sous le filtre, une ligne par navigation, fenêtre de détail au survol, logo devant « NautiLink » …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : TODO-6.1
 
 ## Références

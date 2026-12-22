@@ -1,7 +1,7 @@
 # TODO-4.40 — Demande du 2026-12-11 (conversation, D-313, RG-SMS-11 à RG-SMS-14) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Références

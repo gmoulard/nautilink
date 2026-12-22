@@ -1,7 +1,7 @@
 # TODO-5.118 — Petite carte d'une navigation sans boutons ni légende, plein écran au toucher avec boutons, légende et « Retour » (demande du 2026-12-18, D-422) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-80
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-5.67 — Demande du 2026-12-09 (conversation, D-298, RG-NAV-25) : « Amis alertés » au démarrage et dans « Paramètres navigation » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

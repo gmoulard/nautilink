@@ -1,7 +1,7 @@
 # TODO-6.47 — Demande du 2026-12-11 (conversation, D-311) : boutons de conduite de l'Application web à la largeur disponible
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

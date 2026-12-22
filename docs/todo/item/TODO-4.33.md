@@ -1,7 +1,7 @@
 # TODO-4.33 — Demande du 2026-12-06 (conversation) : « La longueur des bateaux est en pieds. Ajouter largeur du bateau » ; tranché le même jour (D-245) …
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-4.38 — Demande du 2026-12-09 (conversation, D-295, RG-CTC-02) : liste « Mes amis » de l'Application web : modifier, supprimer …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Références

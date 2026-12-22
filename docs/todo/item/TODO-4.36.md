@@ -1,7 +1,7 @@
 # TODO-4.36 — Demande du 2026-12-08 (conversation, D-264, RG-CPT-17) …
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

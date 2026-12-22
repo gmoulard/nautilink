@@ -1,7 +1,7 @@
 # TODO-5.52 — Demande du 2026-12-07 (conversation, D-252, RG-CPT-15, RG-BAT-06) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-76
 - **Dépend de** : aucune
 
 ## Références

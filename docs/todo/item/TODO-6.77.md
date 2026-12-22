@@ -1,7 +1,7 @@
 # TODO-6.77 — Demande de l'utilisateur du 2026-12-17 (D-407, RG-NAV-63) : « Polaire en direct » de l'application mobile …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-86
 - **Dépend de** : aucune
 
 ## Références

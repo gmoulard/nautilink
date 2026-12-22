@@ -1,7 +1,7 @@
 # TODO-5.77 — Demande du 2026-12-15 (conversation, capture d'écran, D-338, D-339, RG-NAV-45) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

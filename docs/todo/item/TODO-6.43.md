@@ -1,7 +1,7 @@
 # TODO-6.43 — Demande du 2026-12-11 (conversation, D-307) : se connecter sans compte depuis l'accueil de l'Application web
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

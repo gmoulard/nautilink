@@ -1,7 +1,7 @@
 # TODO-6.79 — Demande de l'utilisateur du 2026-12-17 (D-409, RG-PRM-12) : plus de choix de la fréquence par défaut dans « Paramètres » …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-86
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-8.18 — Sauvegarde de la nuit (D-352) depuis la base de la machine Oracle (D-362)
 
 - **Section du TODO** : 8. Lancement
-- **Lot** : aucun
+- **Lot** : LOT-90
 - **Dépend de** : TODO-8.16, TODO-3.11
 
 ## Références

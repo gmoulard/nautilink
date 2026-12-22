@@ -1,7 +1,7 @@
 # TODO-5.59 — Demande du 2026-12-08 (conversation, D-283, RG-CPT-22) : accueil sans avertissements de compte
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

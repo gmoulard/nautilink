@@ -1,7 +1,7 @@
 # TODO-6.38 — Demande du 2026-12-07 (conversation, D-261, RG-WEB-12) : page d'une navigation en cours de l'Application web …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : aucune
 
 ## Références

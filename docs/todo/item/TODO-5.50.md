@@ -1,7 +1,7 @@
 # TODO-5.50 — Demande du 2026-12-07 (capture, D-249) : enlever le filtre « Afficher : Toutes · Comme navigateur · Mes amis en mer » du Log de nav de l'Application web et de « » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-76
 - **Dépend de** : aucune
 
 ## Références

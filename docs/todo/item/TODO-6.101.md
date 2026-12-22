@@ -1,7 +1,7 @@
 # TODO-6.101 — Historiques de « Vitesse & cap » et de « Polaire en direct » faits avec toutes les positions GPS de la navigation, remis à zéro seulement entre deux navigations …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

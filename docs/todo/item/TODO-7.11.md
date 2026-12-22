@@ -1,7 +1,7 @@
 # TODO-7.11 — Demande du 2026-12-14 (conversation, D-337, RG-ADM-15) : sur la fiche d'un compte de l'espace administrateur, modifier un ami …
 
 - **Section du TODO** : 7. Étape 4 — Administration
-- **Lot** : aucun
+- **Lot** : LOT-89
 - **Dépend de** : aucune
 
 ## Références

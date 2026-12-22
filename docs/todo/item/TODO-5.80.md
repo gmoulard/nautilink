@@ -1,7 +1,7 @@
 # TODO-5.80 — Demande du 2026-12-16 (conversation, D-346, RG-NAV-45) : « Météo » ouvre directement le site choisi dans « Paramètres » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : TODO-5.77
 
 ## Références

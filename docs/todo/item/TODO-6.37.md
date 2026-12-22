@@ -1,7 +1,7 @@
 # TODO-6.37 — Demande du 2026-12-07 (conversation, D-260, RG-WEB-09) : retirer « Exporter en PDF » …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : aucune
 
 ## Références

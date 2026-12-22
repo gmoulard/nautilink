@@ -1,7 +1,7 @@
 # TODO-5.64 — Demande du 2026-12-09 (capture, D-288, RG-CPT-22) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

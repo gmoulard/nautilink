@@ -1,7 +1,7 @@
 # TODO-5.71 — Demande du 2026-12-14 (conversation, D-326, RG-NAV-44) : filtre de « Vitesse & cap » réglé pour un voilier de moins de 20 nœuds …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

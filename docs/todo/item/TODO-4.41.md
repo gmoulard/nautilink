@@ -1,7 +1,7 @@
 # TODO-4.41 — Demandes du 2026-12-11 et du 2026-12-12 (conversation, D-314, D-315) : « les identifiant OCTOPUSH doivent etre dans la console d'admin » …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : TODO-4.40
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-5.65 — Demande du 2026-12-09 (conversation, D-289, RG-CPT-23) : un seul compte par défaut par téléphone, repris à la déconnexion
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

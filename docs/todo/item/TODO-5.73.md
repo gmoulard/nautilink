@@ -1,7 +1,7 @@
 # TODO-5.73 — Demande du 2026-12-14 (conversation, capture d'écran, D-328, RG-NAV-44) : en mode nuit de « Vitesse & cap », aucun blanc
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

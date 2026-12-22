@@ -1,7 +1,7 @@
 # TODO-6.69 — Boutons identiques entre l'Application web et les applications mobiles : même organisation (mêmes boutons, ordre, regroupements, place) et, sur une même ligne, même largeur pour tous les boutons …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-6.13 — Exigence de l'utilisateur du 2026-11-26 : Application web et espace administrateur utilisables sur l'écran d'un téléphone, sans l'application mobile (RG-WEB-04, D-162)
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : aucune
 
 ## Références

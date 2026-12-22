@@ -1,7 +1,7 @@
 # TODO-7.13 — Demande du 2026-12-17 (conversation, D-376, RG-ADM-18) : liste blanche des administrateurs modifiable dans l'espace administrateur …
 
 - **Section du TODO** : 7. Étape 4 — Administration
-- **Lot** : aucun
+- **Lot** : LOT-89
 - **Dépend de** : TODO-7.12
 
 ## Références

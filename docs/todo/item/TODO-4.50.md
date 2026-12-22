@@ -1,7 +1,7 @@
 # TODO-4.50 — Demande du 2026-12-16 (conversation, D-366) : « les email de fin doivent partir avec les mêmes règles que les email de début »
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : aucune
 
 ## Références

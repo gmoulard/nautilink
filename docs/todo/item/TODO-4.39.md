@@ -1,7 +1,7 @@
 # TODO-4.39 — Demande du 2026-12-09 (conversation, D-301, RG-NOT-09) : l'alerte de retard part à tous les amis, cochés « E-mail » ou non
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Références

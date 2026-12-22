@@ -1,7 +1,7 @@
 # TODO-6.100 — Carte de la navigation en cours sans recentrage automatique, bouton « Recentrer » (5 langues) sur mobile et sur le Web, carte déplaçable sur le Web (demande de l'utilisateur du 2026-12-18) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

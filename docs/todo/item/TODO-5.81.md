@@ -1,7 +1,7 @@
 # TODO-5.81 — Demande du 2026-12-16 (conversation, capture d'écran, RG-NAV-44) : heures du graphe de « Vitesse & cap » invisibles en mode jour
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

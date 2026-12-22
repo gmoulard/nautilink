@@ -1,7 +1,7 @@
 # TODO-6.72 — Log affiché à la fin d'une navigation : même format et mêmes informations que la page d'une navigation ouverte depuis la liste des navigations (log de nav) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune
 
 ## Références

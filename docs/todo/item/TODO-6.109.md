@@ -1,7 +1,7 @@
 # TODO-6.109 — « Polaire en direct » : allures du bateau même sans point (vitesse optimale selon l'allure, droites du meilleur angle de remontée et de descente à bâbord et à tribord) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-88
 - **Dépend de** : aucune
 
 ## Références

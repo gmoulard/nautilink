@@ -1,7 +1,7 @@
 # TODO-5.40 — Demande du 2026-12-05 (capture du menu de l'accueil, D-234) : menu « Contacts » renommé « Mes amis » (application mobile et Application web, français et anglais) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-5.62 — Demande du 2026-12-09 (captures, D-286, RG-AND-02) : plus de « L'appli s'est vu refuser l'accès à SMS » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

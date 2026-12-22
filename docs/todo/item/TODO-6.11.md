@@ -1,7 +1,7 @@
 # TODO-6.11 — Demande du 2026-11-26 : case à cocher « Rester connecté » sur la page de connexion de l'Application web, pour garder la session active
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : aucune
 
 ## Références

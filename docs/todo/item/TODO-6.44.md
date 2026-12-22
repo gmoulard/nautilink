@@ -1,7 +1,7 @@
 # TODO-6.44 — Demande du 2026-12-11 (conversation, D-308) : « Mes amis » du Web, confirmation de « Supprimer » et « Retirer l'accès » sans case à cocher, bouton masqué
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

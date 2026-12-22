@@ -1,7 +1,7 @@
 # TODO-6.74 — Journal de bord d'une navigation (log de nav), positions automatiques sur une seule ligne : heure, lieu, position ; sans le texte « Position automatique » et sans les trois lignes actuelles
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune ; à faire avec TODO-6.72
 
 ## Références

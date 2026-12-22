@@ -1,7 +1,7 @@
 # TODO-4.70 — Nombre de dalles demandées aux serveurs d'OpenStreetMap et d'OpenSeaMap limité (D-424, RG-NAV-29) : cache en base …
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

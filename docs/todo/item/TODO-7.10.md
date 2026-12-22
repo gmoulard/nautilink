@@ -1,7 +1,7 @@
 # TODO-7.10 — Demande du 2026-12-14 (conversation, D-336, RG-ADM-12) …
 
 - **Section du TODO** : 7. Étape 4 — Administration
-- **Lot** : aucun
+- **Lot** : LOT-89
 - **Dépend de** : TODO-7.7
 
 ## Références

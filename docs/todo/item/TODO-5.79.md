@@ -1,7 +1,7 @@
 # TODO-5.79 — Demande du 2026-12-16 (conversation, D-342, D-343, D-344, D-345) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

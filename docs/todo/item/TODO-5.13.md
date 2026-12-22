@@ -1,7 +1,7 @@
 # TODO-5.13 — Demande du 2026-11-26 (boîte de réception) : « Dans l'application android lors du Démarrer Navigation, mettre le bouton début de navigation avec la liste des personnes alertées. »
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : TODO-5.12 ; nouvelle construction de l'application mobile seulement sur demande explicite de l'utilisateur (demande du 2026-11-26 : priorité à l'Application web, aucune construction des applications mobiles)
 
 ## Objectif

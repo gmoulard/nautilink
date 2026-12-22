@@ -1,7 +1,7 @@
 # TODO-5.88 — Demande du 2026-12-17 (conversation, D-368, RG-NAV-44, RG-NAV-47) : « Vitesse & cap » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

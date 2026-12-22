@@ -1,7 +1,7 @@
 # TODO-5.48 — Demande du 2026-12-06 (conversation, D-247) : par défaut, tout lien vers une navigation envoyé par e-mail ou par SMS est son lien public, qui s'ouvre sans connexion
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-8.12 — Demande du 2026-12-14 (conversation, D-330) : badges App Store et Google Play à droite du titre des cartes « iPhone » et « Android » …
 
 - **Section du TODO** : 8. Lancement
-- **Lot** : aucun
+- **Lot** : LOT-90
 - **Dépend de** : aucune
 
 ## Références

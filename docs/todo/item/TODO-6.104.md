@@ -1,7 +1,7 @@
 # TODO-6.104 — Dalles de carte prises au serveur NautiLink seulement (relais `/dalles/…` avec cache, application mobile et Application web), préchargement réduit au zoom 14 et à 5 milles …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

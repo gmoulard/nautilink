@@ -1,7 +1,7 @@
 # TODO-4.11 — Lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche de la dernière position connue (RG-NAV-37, D-169)
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

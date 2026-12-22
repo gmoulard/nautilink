@@ -1,7 +1,7 @@
 # TODO-5.61 — Demande du 2026-12-08 (conversation, D-285, RG-CPT-09) : adresse confirmée annoncée sur l'accueil de l'application mobile
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

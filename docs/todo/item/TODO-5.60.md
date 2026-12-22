@@ -1,7 +1,7 @@
 # TODO-5.60 — Demande du 2026-12-08 (conversation, D-284, RG-CPT-26) : identifiant du compte dans le pied de page
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-77
 - **Dépend de** : aucune
 
 ## Références

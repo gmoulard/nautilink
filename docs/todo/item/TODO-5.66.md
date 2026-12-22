@@ -1,7 +1,7 @@
 # TODO-5.66 — Demande du 2026-12-09 (conversation, D-293, RG-CPT-22) : « Se connecter » du menu d'un compte sans mot de passe mène à la connexion …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

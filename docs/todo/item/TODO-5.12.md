@@ -1,7 +1,7 @@
 # TODO-5.12 — Demande du 2026-11-26 (boîte de réception) : modifier l'application Android selon les remarques du document de relecture `docs/tmp/levite-guillaumeMoulard-26Oct2026.pdf` (supprimé) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : TODO-5.1 à TODO-5.6 ; [D-166](../../07-decisions.md#d-166) pour les remarques qui changent une règle ; TODO-3.19 pour le pied de page (D-149)
 
 ## Références

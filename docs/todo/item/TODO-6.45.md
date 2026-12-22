@@ -1,7 +1,7 @@
 # TODO-6.45 — Demande du 2026-12-11 (conversation, D-309) : téléphones affichés au format lisible sur le Web
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

@@ -1,7 +1,7 @@
 # TODO-4.43 — Demande du 2026-12-13 (conversation, D-316) : « dans l'admin quand j'offre un abonnement 10 ans envoie le mail suivant en français et anglais en me mettant en copie »
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Références

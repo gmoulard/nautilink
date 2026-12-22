@@ -1,7 +1,7 @@
 # TODO-8.11 — Demande du 2026-12-13 (conversation, D-324) : drapeau de l'autre langue à droite du menu à la place des boutons « English » et « Français » …
 
 - **Section du TODO** : 8. Lancement
-- **Lot** : aucun
+- **Lot** : LOT-90
 - **Dépend de** : aucune
 
 ## Références

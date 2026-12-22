@@ -1,7 +1,7 @@
 # TODO-5.117 — Bouton bleu « Carte » de l'écran de navigation, mobile et Web : carte plein écran, point bleu de la position, trait rouge du cap, zoom, « Retour » en bas à droite (demande du 2026-12-18) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-80
 - **Dépend de** : aucune
 
 ## Références

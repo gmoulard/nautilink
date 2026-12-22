@@ -1,7 +1,7 @@
 # TODO-6.111 — « Polaire en direct » : allures nommées d'après le tableau de l'utilisateur (bout au vent, près, bon plein, travers, largue, grand largue, vent arrière), tableau sous le texte « Info », 5 langues …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-88
 - **Dépend de** : aucune
 
 ## Références

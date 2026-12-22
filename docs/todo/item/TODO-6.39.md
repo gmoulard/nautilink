@@ -1,7 +1,7 @@
 # TODO-6.39 — Demande du 2026-12-08 (conversation, D-262, RG-NAV-34) : compte sans bateau …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Références

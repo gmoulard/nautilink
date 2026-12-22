@@ -1,7 +1,7 @@
 # TODO-8.13 — Demande du 2026-12-14 (conversation, D-332) : liens du site vers Google Play, pas encore actif, renvoyés vers `https://nautilink.org/#installer`
 
 - **Section du TODO** : 8. Lancement
-- **Lot** : aucun
+- **Lot** : LOT-90
 - **Dépend de** : aucune
 
 ## Références

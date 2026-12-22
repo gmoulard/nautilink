@@ -1,7 +1,7 @@
 # TODO-6.70 — Indication météo « dernier vent reçu » (RG-NAV-55) déplacée juste sous le chronomètre, dans la zone blanche de l'écran de navigation en cours …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-85
 - **Dépend de** : aucune
 
 ## Références

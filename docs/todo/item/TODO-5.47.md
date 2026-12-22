@@ -1,7 +1,7 @@
 # TODO-5.47 — Demande du 2026-12-06 (conversation, D-246, RG-NAV-43) : logs de nav repliables dans « Navigations enregistrées », premier log ouvert …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : aucune
 
 ## Références

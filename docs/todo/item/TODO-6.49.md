@@ -1,7 +1,7 @@
 # TODO-6.49 — Demandes du 2026-12-13 (conversation, D-317) : « a la webapp ajoute un mini forum », « limité le nombre de messages 10 par heures par utilisateur et par IP » …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

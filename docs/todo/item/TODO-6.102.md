@@ -1,7 +1,7 @@
 # TODO-6.102 — Trajet déjà fait pendant la navigation tracé sur la carte « Carte », application mobile et Application web (demande de l'utilisateur du 2026-12-18, D-444) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

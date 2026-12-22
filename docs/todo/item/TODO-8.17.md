@@ -1,7 +1,7 @@
 # TODO-8.17 — Application mobile sur `https://app.nautilink.org/nautilink/api` au lieu de `vdl.moulard.org` (`app/lib/config.dart`, D-362)
 
 - **Section du TODO** : 8. Lancement
-- **Lot** : aucun
+- **Lot** : LOT-90
 - **Dépend de** : TODO-8.16
 
 ## Références

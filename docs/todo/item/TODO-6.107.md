@@ -1,7 +1,7 @@
 # TODO-6.107 — État de la mer et son modèle à la place de « Météo-France Arome » sous le dernier vent reçu, application mobile et Application web, 5 langues (demande de l'utilisateur du 2026-12-18) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-88
 - **Dépend de** : aucune
 
 ## Références

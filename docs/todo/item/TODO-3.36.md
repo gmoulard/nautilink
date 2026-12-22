@@ -1,7 +1,7 @@
 # TODO-3.36 — Relecture du 2026-12-17 : écarts Web / iPhone / Android et incohérences relevées
 
 - **Section du TODO** : 3. Préparation du développement
-- **Lot** : aucun
+- **Lot** : LOT-73
 - **Dépend de** : aucune
 
 ## Références

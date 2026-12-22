@@ -1,7 +1,7 @@
 # TODO-6.106 — Journal de bord sans les positions automatiques où seuls l'heure et la position changent, affichées quand le nom du lieu le plus proche change, application mobile et Application web …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-87
 - **Dépend de** : aucune
 
 ## Références

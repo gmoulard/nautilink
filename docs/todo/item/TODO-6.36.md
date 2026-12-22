@@ -1,7 +1,7 @@
 # TODO-6.36 — Demande du 2026-12-07 (conversation, D-257, RG-WEB-15) : log de nav de l'Application web : logs du navigateur en premier …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-82
 - **Dépend de** : aucune
 
 ## Références

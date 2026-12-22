@@ -1,7 +1,7 @@
 # TODO-5.99 — Retirer le MMS de l'application mobile (D-388, RG-SMS-05) : case « Joindre la photo en MMS » des « Paramètres » …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-80
 - **Dépend de** : aucune
 
 ## Références

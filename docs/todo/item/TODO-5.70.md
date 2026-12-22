@@ -1,7 +1,7 @@
 # TODO-5.70 — Demande du 2026-12-14 (conversation, D-325) : dans l'application mobile, même taille de police pour tous les boutons
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-83
 - **Dépend de** : aucune
 
 ## Références

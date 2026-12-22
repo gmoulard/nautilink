@@ -1,7 +1,7 @@
 # TODO-6.99 — Chronomètre et distance de l'écran de navigation sans zéros non significatifs, application mobile et Application web (demande de l'utilisateur du 2026-12-18, D-441) …
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-86
 - **Dépend de** : aucune
 
 ## Références

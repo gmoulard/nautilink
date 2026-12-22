@@ -1,7 +1,7 @@
 # TODO-5.55 — Demande du 2026-12-07 (conversation, D-255, RG-PRM-03) : « Langue » en deux petits drapeaux (français, anglais) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-76
 - **Dépend de** : aucune
 
 ## Références

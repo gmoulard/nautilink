@@ -1,7 +1,7 @@
 # TODO-5.9 — Demande du 2026-11-26 : envoyer les heures en UTC et en heure locale dans ce qui part vers les amis (SMS, MMS, e-mails, notifications push ; aujourd'hui : heure locale du téléphone dans les SMS) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-75
 - **Dépend de** : décision sur le format, les messages concernés et le fuseau de l'heure locale (celui du téléphone du navigateur ?), à poser en question puis à écrire dans les règles métier
 
 ## Références

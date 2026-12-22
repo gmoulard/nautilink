@@ -1,7 +1,7 @@
 # TODO-4.51 — Demande du 2026-12-17 (conversation, D-367, RG-ECO-13 à RG-ECO-15) …
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

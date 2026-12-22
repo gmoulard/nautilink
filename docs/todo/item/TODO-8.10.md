@@ -1,7 +1,7 @@
 # TODO-8.10 — Demande du 2026-12-13 (conversation, D-323) : retirer du site les boutons « Version de développement (IPA non signée) » et « Version de développement (APK) »
 
 - **Section du TODO** : 8. Lancement
-- **Lot** : aucun
+- **Lot** : LOT-90
 - **Dépend de** : aucune
 
 ## Références

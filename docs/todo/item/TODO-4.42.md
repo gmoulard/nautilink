@@ -1,7 +1,7 @@
 # TODO-4.42 — Demande du 2026-12-13 (conversation) : « rend le tableau plus lisible » (liste des utilisateurs de l'espace administrateur), « prends toute la largeur de l'écran dans toute l'admin »
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-78
 - **Dépend de** : aucune
 
 ## Objectif

@@ -1,7 +1,7 @@
 # TODO-5.51 — Demande du 2026-12-07 (capture, D-250) : titres du log de nav en boutons « Log de nav de <navigateur> sur <bateau> » qui ouvrent ou ferment la liste …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-76
 - **Dépend de** : aucune
 
 ## Références

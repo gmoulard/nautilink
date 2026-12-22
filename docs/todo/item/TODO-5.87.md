@@ -1,7 +1,7 @@
 # TODO-5.87 — Signalement du 2026-12-16 (D-361, RG-SMS-08, RG-NOT-03) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-79
 - **Dépend de** : aucune
 
 ## Références

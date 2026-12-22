@@ -1,7 +1,7 @@
 # TODO-6.46 — Demande du 2026-12-11 (conversation, D-310) : retirer la fréquence de 1 minute
 
 - **Section du TODO** : 6. Étape 3 — Application web
-- **Lot** : aucun
+- **Lot** : LOT-84
 - **Dépend de** : aucune
 
 ## Références

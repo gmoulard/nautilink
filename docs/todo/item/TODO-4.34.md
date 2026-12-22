@@ -1,7 +1,7 @@
 # TODO-4.34 — Demande du 2026-12-07 (conversation, D-251, RG-CPT-16) : se connecter soit avec son e-mail, soit avec son nom
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : aucun
+- **Lot** : LOT-74
 - **Dépend de** : aucune
 
 ## Références

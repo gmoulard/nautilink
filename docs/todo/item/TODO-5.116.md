@@ -1,7 +1,7 @@
 # TODO-5.116 — Dernier vent reçu toujours sur deux lignes, abréviations plutôt qu'une police réduite (demande du 2026-12-18, D-420, RG-NAV-56) …
 
 - **Section du TODO** : 5. Étape 2 — Android
-- **Lot** : aucun
+- **Lot** : LOT-80
 - **Dépend de** : aucune
 
 ## Références
