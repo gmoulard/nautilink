@@ -1,0 +1,425 @@
+# À constater depuis l'ordinateur (2026-12-22)
+
+Tirée de [Todo-a-valider.md](Todo-a-valider.md) : actions `[?]` dont le constat se fait sur un ordinateur (navigateur, serveur déployé, e-mails reçus, documents). Les sections 5 (Android) et 10 (iPhone), qui demandent un téléphone, n'y sont pas. Cocher ici ce qui est constaté ; passer ensuite l'action en `[x]` dans le TODO. « À constater » reprend les critères d'acceptation de la fiche (à préciser, la rubrique « Validation humaine attendue » étant vide).
+
+
+## 2. Études (relecture)
+
+- [ ] [TODO-2.7](item/TODO-2.7.md) : File d'attente des envois et doublons (RG-GPS-04, RG-COM-05). Dépend de : TODO-3.2.
+  - À constater : mécanisme écrit (identifiant unique par événement, ordre, renvoi) et essayé avec une coupure de 2 heures.
+- [ ] [TODO-2.86](item/TODO-2.86.md) : Couverture du réseau mobile : données de l'Arcep, opérateur du téléphone, usages dans les alertes et sur les cartes (étude). Dépend de : aucune.
+  - À constater : les huit points du § 9 de l'étude constatés et notés dans l'étude, en particulier : taille des fichiers de la métropole, de la grille et des dalles, durée de la préparation ; couverture en mer près des côtes ; valeurs du champ `ni
+
+## 3. Préparation du développement
+
+- [ ] [TODO-3.11](item/TODO-3.11.md) : Priorité haute : sauvegarde de la base sur un autre Pi, non chiffrée, et restauration vérifiée (D-352, RG-DON-02). Dépend de : aucune.
+  - À constater : TS-DON-04 sur les deux vrais Pi ; nombres du journal d'accord avec l'espace administrateur.
+- [ ] [TODO-3.17](item/TODO-3.17.md) : Demande du 2026-11-26 (boîte de réception) : renommer la « plateforme Web » en « Application web » (D-147). Dépend de : aucune.
+  - À constater : plus aucun « plateforme Web » affiché dans l'Application web (pages et e-mails du serveur), sur le site et dans l'application mobile (textes `app/lib/l10n/`, dont le message de RG-NAV-34), hors démonstration V0 figée (D-144) ; ess
+- [ ] [TODO-3.30](item/TODO-3.30.md) : Demande du 2026-12-03 (conversation) : le site de présentation ne permet pas de changer la langue (D-231, RG-PRM-09). Dépend de : aucune.
+  - À constater : `site/en/index.html` et `site/en/memo.html` en anglais ; lien « English » / « Français » dans le menu de chaque page ; navigateur Internet en anglais renvoyé vers `/en/` à la première visite, choix gardé ensuite ; version, build e
+- [ ] [TODO-3.31](item/TODO-3.31.md) : Relecture du 2026-12-16 : contradictions et restes d'anciennes décisions dans les règles métier. Dépend de : TODO-1.29 pour la ligne sur les SMS refusés.
+  - À constater : aucune règle n'en contredit une autre sur les points ci-dessous ; contrôle des identifiants de `CLAUDE.md` vide.
+- [ ] [TODO-3.32](item/TODO-3.32.md) : Relecture du 2026-12-16 : autres documents en retard sur les règles. Dépend de : TODO-3.31.
+  - À constater : chaque point ci-dessous corrigé ; liens internes tous valables.
+- [ ] [TODO-3.33](item/TODO-3.33.md) : Relecture du 2026-12-16 : scénarios périmés ou manquants. Dépend de : TODO-3.31.
+  - À constater : scénarios ci-dessous corrigés ; un scénario par règle, ou la raison de son absence.
+- [ ] [TODO-3.34](item/TODO-3.34.md) : Relecture du 2026-12-16 : identifiants en double ou introuvables. Dépend de : aucune.
+  - À constater : aucun identifiant en double ; tout identifiant cité par les documents ou le code est défini.
+- [ ] [TODO-3.35](item/TODO-3.35.md) : Relecture du 2026-12-16 : feuille de route à remettre d'aplomb. Dépend de : aucune.
+  - À constater : états des lots en accord avec leurs actions ; plus de consigne contraire à une décision plus récente.
+- [ ] [TODO-3.36](item/TODO-3.36.md) : Relecture du 2026-12-17 : écarts Web / iPhone / Android et incohérences relevées. Dépend de : aucune.
+  - À constater : une étude donne les différences entre l'Application web, l'application iPhone et l'application Android, chacune sous un numéro `DIF-nn` ; les écarts entre documents trouvés en la préparant sont corrigés ; le code suit les règles c
+- [ ] [TODO-3.37](item/TODO-3.37.md) : Configuration du Pi retirée, le Pi n'étant plus utilisé (note de sécurité du 2026-12-18, privée, constat NL-08). Dépend de : aucune.
+  - À constater : `server/Caddyfile.oracle` sans le bloc du relais (`https://{$NAUTILINK_IP_RELAIS}`), sans `default_sni` et sans renvoi vers le Pi ; bloc de l'ancien nom gardé tant que d'anciennes applications et l'onglet « Versions » de NautiLink
+- [ ] [TODO-3.38](item/TODO-3.38.md) : Durcissement du déploiement et de l'intégration continue (note de sécurité du 2026-12-18, privée, constat NL-15). Dépend de : aucune.
+  - À constater : en-tête `Strict-Transport-Security` posé par Caddy ; plus de valeur par défaut pour le mot de passe de la base ni pour le jeton de la mise à jour automatique dans `server/compose.oracle.yaml` (démarrage refusé sans elles) ; action
+
+## 4. Étape 1 — Serveur
+
+- [ ] [TODO-4.1](item/TODO-4.1.md) : Comptes et connexion par e-mail, Google et Apple (RG-CPT-01 à RG-CPT-03, RG-CPT-09 à RG-CPT-11). Dépend de : TODO-3.2 (levée par l'utilisateur le 2026-11-25 pour lancer l
+  - À constater : création de compte et connexion par les trois moyens, sur le Web et Android.
+- [ ] [TODO-4.9](item/TODO-4.9.md) : Demande du 2026-11-26 (boîte de réception) : paramètres d'un nouveau compte : tous les envois activés, photo jointe en MMS comprise, et fréquence par défaut de 1 heure (R
+  - À constater : un compte créé sur le serveur a ces valeurs (`GET /v1/parametres`), l'application mobile les affiche tant que rien n'est reçu (`app/lib/screens/compte.dart`) ; comptes existants inchangés ; essai Go et essai de l'application (TS-P
+- [ ] [TODO-4.10](item/TODO-4.10.md) : Relevé de la météo par le serveur au début et à la fin de chaque navigation, depuis Météo-France : AROME pour le vent et la pression, fichiers GRIB2 du modèle de vagues M
+  - À constater : bibliothèque de décodage GRIB2 avec compression CCSDS (modèle 5.42) choisie (Go sans dépendance C de préférence ; licence compatible ; candidates : `dmarkham/grib2`, `knoweather/simple-grib`, `pspoerri/go-tiled-eccodes`, étude § 1
+- [ ] [TODO-4.11](item/TODO-4.11.md) : Lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche de la dernière position connue (RG-NAV-37, D-169). Dépend de : aucune.
+  - À constater : `https://meteofrance.com/recherche/<commune>`, la commune étant celle du journal (RG-JRN-10), encodée dans l'adresse ; le serveur donne ce lien (page de la navigation de l'Application web, et à l'application mobile par l'API) ; sa
+- [ ] [TODO-4.12](item/TODO-4.12.md) : Demande du 2026-11-27 : utiliser ARPEGE en secours d'AROME pour le vent et la pression, pour que la météo soit relevée partout dans le monde : AROME dans son domaine (37,
+  - À constater : vent et pression relevés pour un point en Méditerranée orientale (ARPEGE Europe) et pour un point aux Antilles (ARPEGE Globe), noms des couvertures et heures de calcul d'ARPEGE constatés et notés dans l'étude ; essais Go avec un f
+- [ ] [TODO-4.16](item/TODO-4.16.md) : Demandes du 2026-11-30 (boîte de réception, D-197, point 3) : une adresse e-mail désigne une seule personne dans la base … Dépend de : aucune.
+  - À constater : règle RG-CTC écrite ; doublons existants recherchés en base (requête, résultat noté) et contrainte d'unicité (adresse en minuscules) posée par une migration ; ajout d'un ami par l'API, l'Application web et l'application mobile rat
+- [ ] [TODO-4.17](item/TODO-4.17.md) : Demandes du 2026-11-30 (boîte de réception, D-197, point 2, RG-PAR-05 réécrite) : une invitation non acceptée expire au bout d'un mois ; dans la liste des amis … Dépend d
+  - À constater : date d'expiration en base (migration ; invitations déjà en attente : un mois à partir de la migration, à confirmer pendant l'action) ; lien expiré refusé avec un message qui invite à demander une nouvelle invitation ; renvoi par e
+- [ ] [TODO-4.18](item/TODO-4.18.md) : Demande du 2026-11-30 (boîte de réception, D-197, point 4) : à la création d'un compte (e-mail, Google ou Apple) … Dépend de : TODO-4.16, TODO-4.17.
+  - À constater : règle RG-PAR écrite ; seules les invitations non expirées et non annulées comptent ; adresse confirmée exigée avant d'accorder l'accès (RG-CPT-09, à vérifier pendant l'action) ; essais Go avec PostgreSQL.
+- [ ] [TODO-4.19](item/TODO-4.19.md) : Demande du 2026-11-30 (boîte de réception, D-197, point 1, RG-NAV-05 réécrite) : fréquence d'envoi automatique de 1 minute, au serveur et en SMS ; le défaut reste 1 heure
+  - À constater : valeur acceptée par le serveur (API, Application web, paramètres) et proposée par l'application mobile (démarrage, paramètres généraux) ; file d'attente et renvois corrects à cette cadence (`app/lib/reel/file_attente.dart`) ; quot
+- [ ] [TODO-4.20](item/TODO-4.20.md) : Demande du 2026-11-30 (note sur l'Application web, D-197, point 7 ; D-198) : au démarrage d'une navigation … Dépend de : TODO-4.10.
+  - À constater : RG-SMS-10 et RG-NOT-07 appliquées (texte du SMS météo, heure du relevé selon RG-PRM-07, aucun SMS ni e-mail sans météo, SMS rattaché au type « Début ») ; essais Go et Flutter ; SMS météo reçu sur un vrai téléphone Android et e-mai
+- [ ] [TODO-4.21](item/TODO-4.21.md) : Demande du 2026-11-30 (boîte de réception, D-202, point 2) : dans les paramètres, chacun peut poser sa propre image de fond d'écran … Dépend de : aucune.
+  - À constater : règle RG-PRM écrite (format, taille, retrait) ; image gardée par le serveur pour le compte, donnée par l'API ; « Paramètres » de l'Application web et de l'application mobile : poser, remplacer, retirer, explication du format ; ess
+- [ ] [TODO-4.22](item/TODO-4.22.md) : Demande du 2026-11-30 (boîte de réception) : les invitations par e-mail vers les amis ne partent pas. Dépend de : journaux du Pi, TODO-4.25 (ancienne question 104, tranch
+  - À constater : cause trouvée et corrigée ; e-mail d'invitation reçu (Mailpit de l'environnement d'essai, puis vraie boîte sur le Pi) depuis l'Application web et l'application mobile ; essai Go.
+- [ ] [TODO-4.24](item/TODO-4.24.md) : Demande du 2026-12-02 (boîte de réception, RG-PAR-14, D-207, point 2) : à toute acceptation d'une invitation (lien, RG-PAR-12) … Dépend de : TODO-4.23.
+  - À constater : essais du serveur pour les trois chemins d'acceptation, le cas « déjà ami » et le cas « accès retiré » ; l'invitant voit les navigations de l'invité dans « Navigations enregistrées » (sous « Mes amis en mer », D-234, D-249) ; API 
+- [ ] [TODO-4.25](item/TODO-4.25.md) : Demande du 2026-11-30 (TODO-4.22) tranchée le 2026-12-02 (D-209, RG-NOT-08) : tout e-mail refusé par le serveur d'envoi … Dépend de : aucune.
+  - À constater : file des e-mails à envoyer gardée par le serveur (redémarrage compris), essai chaque minute pendant 24 heures, sans doublon une fois accepté ; état de l'invitation dans l'API (`docs/api/openapi.yaml`) ; « Invitation non envoyée » 
+- [ ] [TODO-4.26](item/TODO-4.26.md) : Demande du 2026-12-02 (boîte de réception, D-210, point 1, RG-NAV-25) : case « Alerte seulement » par ami au démarrage … Dépend de : aucune.
+  - À constater : champ dans l'API (`docs/api/openapi.yaml`) et la base, coché par défaut, navigations déjà en cours comprises ; Application web : trois états visibles et enregistrés ; essais Go ; scénario TS-NAV-27 et suivants à jour ; rendu regar
+- [ ] [TODO-4.27](item/TODO-4.27.md) : Demande du 2026-12-02 (boîte de réception, D-210, point 2, RG-NOT-09) : alerte de retard des positions automatiques … Dépend de : TODO-4.28 (procédure), TODO-4.25 (relanc
+  - À constater : échéance calculée par le serveur à chaque position reçue et au début, arrêt à la fin et à la clôture automatique ; e-mail et push envoyés une seule fois, pas de nouvel envoi à l'échéance suivante sans position ; essais Go (horloge
+- [ ] [TODO-4.28](item/TODO-4.28.md) : Demande du 2026-12-02 (boîte de réception, D-210, point 3, RG-SOS-17) : procédure à suivre en tête de l'e-mail SOS … Dépend de : aucune.
+  - À constater : procédure dans l'e-mail SOS et sa copie au navigateur, en français et en anglais ; essai Go du texte ; e-mail SOS d'essai regardé dans une vraie boîte.
+- [ ] [TODO-4.29](item/TODO-4.29.md) : Demande du 2026-12-02 (boîte de réception, D-215, point 1) : logo NautiLink dans tous les e-mails du serveur, en image jointe au message (`cid`) … Dépend de : aucune.
+  - À constater : logo affiché sans téléchargement d'image externe dans Gmail, Outlook et une application e-mail de téléphone ; texte brut toujours joint ; essai Go (partie `multipart/related`, `Content-ID`) ; e-mail regardé dans une vraie boîte, h
+- [ ] [TODO-4.30](item/TODO-4.30.md) : Demande du 2026-12-02 (conversation, D-216, RG-NAV-42) : serveur de « Paramètres navigation » … Dépend de : TODO-4.26.
+  - À constater : API (`docs/api/openapi.yaml`) pour lire et changer ces paramètres, reprise par les autres téléphones à la relecture ; nouveau bateau accepté même s'il a déjà une navigation en cours (RG-NAV-03), numéro suivant du nouveau bateau (R
+- [ ] [TODO-4.31](item/TODO-4.31.md) : Demande du 2026-12-03 (conversation) : présentation et titres de tous les e-mails du serveur. Dépend de : TODO-4.29 (e-mails en HTML avec le logo).
+  - À constater : `D-nn` et règles écrites (RG-SOS-17, RG-NOT-02, RG-NOT-05 à RG-NOT-09 modifiées, nouvelle règle pour la présentation commune) ; texte brut toujours joint ; essais Go des titres (navigation, SOS depuis l'accueil, incident, retard, 
+- [ ] [TODO-4.32](item/TODO-4.32.md) : Demande du 2026-12-05 (conversation) : « Quelqu'un qui a le liens doit pouvoir voir la page de la navigation sans s'authentifier. » ; « Le liens public est par navigation
+  - À constater : page, mise à jour en direct, photos, notes vocales, photo du bateau et exports PDF, CSV et YAML ouverts sans compte par `/public/<jeton>`, sans amis ni menu, non indexés ; section « Lien public » pour le navigateur seul (copier, «
+- [ ] [TODO-4.33](item/TODO-4.33.md) : Demande du 2026-12-06 (conversation) : « La longueur des bateaux est en pieds. Ajouter largeur du bateau » ; tranché le même jour (D-245) … Dépend de : aucune.
+  - À constater : migration qui convertit les longueurs ; « Longueur (pieds) » et « Largeur (m) » sur la fiche de l'Application web ; API `longueurPieds` et `largeurMetres`, `longueurMetres` encore donné et accepté ; largeur dans l'export YAML, le 
+- [ ] [TODO-4.34](item/TODO-4.34.md) : Demande du 2026-12-07 (conversation, D-251, RG-CPT-16) : se connecter soit avec son e-mail, soit avec son nom. Dépend de : aucune.
+  - À constater : champ « E-mail ou nom » sur l'Application web et l'application mobile ; connexion par le nom sans majuscules ni accents ; deux comptes du même nom départagés par le mot de passe ; essais Go (avec PostgreSQL) et Flutter ; connexion
+- [ ] [TODO-4.35](item/TODO-4.35.md) : Demande du 2026-12-07 (conversation, D-256, RG-CTC-06) : Guillaume Moulard, compte supprimé puis recréé … Dépend de : aucune.
+  - À constater : à la confirmation de l'adresse d'un compte créé, les amis rattachés invités (ni invitation annulée ni accès retirés) donnent l'accès de leur fiche, e-mails « nouvel accès » ; pas d'accès en retour ; amis déjà rattachés réparés par
+- [ ] [TODO-4.37](item/TODO-4.37.md) : Demande du 2026-12-08 (conversation, D-265, RG-CPT-18 à RG-CPT-25) : serveur du compte par défaut. Dépend de : aucune.
+  - À constater : `utilisateurs.email` facultatif (unicité sur les adresses présentes), libellé `anonyme_<6 chiffres>` unique ; création par l'API (avertissement bêta, langue) avec 5 créations par IP et par jour et défi anti-robot pour le Web, bate
+- [ ] [TODO-4.36](item/TODO-4.36.md) : Demande du 2026-12-08 (conversation, D-264, RG-CPT-17) … Dépend de : aucune.
+  - À constater : 3 mots de passe faux pour un compte le bloquent 1 minute (429 `trop_d_essais`, « Trop d'essais. Réessayez dans 1 minute. », « Too many attempts. Try again in 1 minute. » en anglais) ; après la minute, les essais repartent de zéro 
+- [ ] [TODO-4.46](item/TODO-4.46.md) : Relecture du 2026-12-16 : priorité haute : le navigateur n'est pas prévenu de l'épuisement du quota ni de la clôture automatique (RG-ECO-05) … Dépend de : aucune.
+  - À constater : à l'épuisement puis 1 heure avant la clôture : message à l'écran de navigation et notification du téléphone (Android, iPhone) ; essais Go et Flutter ; scénario.
+- [ ] [TODO-4.47](item/TODO-4.47.md) : Relecture du 2026-12-16 : exports décrits et jamais réalisés (RG-DON-02). Dépend de : aucune.
+  - À constater : export JSON du compte et traces GPX téléchargeables depuis « Mon compte » de l'Application web ; API et `docs/api/openapi.yaml` d'accord.
+- [ ] [TODO-4.48](item/TODO-4.48.md) : Relecture du 2026-12-16 : `docs/api/openapi.yaml` en retard sur le serveur. Dépend de : TODO-4.47.
+  - À constater : codes d'erreur, champs et règles complets ; contrôle refait sans écart.
+- [ ] [TODO-4.49](item/TODO-4.49.md) : Relecture du 2026-12-16 : destinataires de la fin d'alerte de retard (RG-NOT-09, RG-SMS-11). Dépend de : TODO-1.30 (tranché, D-348).
+  - À constater : la fin d'alerte part aux adresses, numéros et téléphones qui ont reçu l'alerte, pas aux autres ; essai Go.
+- [ ] [TODO-4.51](item/TODO-4.51.md) : Demande du 2026-12-17 (conversation, D-367, RG-ECO-13 à RG-ECO-15) … Dépend de : aucune.
+  - À constater : TS-ECO-17 à TS-ECO-19 constatés ; « Offre et abonnement » juste sur le Web, Android et iPhone ; site à jour en français et en anglais.
+- [ ] [TODO-4.52](item/TODO-4.52.md) : Demande du 2026-12-17 (conversation) : exports du log de nav par l'API en CSV, PDF, GPX, YAML et, en plus, GeoJSON (D-369, RG-NAV-49) … Dépend de : aucune.
+  - À constater : log de nav d'un bateau (`GET /v1/bateaux/{id}/log.csv`, `.pdf`, `.gpx`, `.yaml`, `.geojson`) et navigation seule (`GET /v1/navigations/{id}/export.csv`, `/pdf`, `/trace.gpx`, `/export.yaml`, `/trace.geojson`) ; droits du log de na
+- [ ] [TODO-4.53](item/TODO-4.53.md) : Polaire des vitesses et fréquence réglable : serveur et API (D-371, D-372, RG-NAV-51 à RG-NAV-54). Dépend de : TODO-1.32 (tranché), TODO-4.54.
+  - À constater : vitesse et route du GPS acceptées avec les positions automatiques (`Position` de `docs/api/openapi.yaml`, migration) ; vitesse sur le fond calculée entre deux positions quand elles manquent ; vent de chaque position (TODO-4.54) ; 
+- [ ] [TODO-4.55](item/TODO-4.55.md) : Demande du 2026-12-17 (conversation, D-374, RG-NAV-38) : garder en cache les appels à Météo-France. Dépend de : aucune.
+  - À constater : réponses de Météo-France gardées en base (migration), clé modèle, donnée, calcul, heure de prévision et morceau de grille ; un relevé dont la donnée est en cache ne fait aucun appel ; donnée redemandée seulement pour un calcul plu
+- [ ] [TODO-4.54](item/TODO-4.54.md) : Vent de Météo-France relevé à chaque position automatique, serveur et API (D-373, RG-NAV-55) … Dépend de : TODO-1.33 (tranché), TODO-4.55.
+  - À constater : à chaque position automatique reçue, vent (force, rafales, direction) au point de la position, interpolé entre les deux prévisions horaires, gardé avec elle (migration) et donné par l'API dans le journal et le dernier vent de la n
+- [ ] [TODO-4.56](item/TODO-4.56.md) : Météo dans le journal de bord toutes les 5 minutes, écrite seulement si elle change, serveur et API (D-377, RG-NAV-57). Dépend de : TODO-4.54, TODO-4.55.
+  - À constater : tâche de fond qui relève le vent des navigations en cours toutes les 5 minutes à la dernière position connue (cache de TODO-4.55) ; élément `meteo` écrit seulement si force, rafales (au nœud) ou direction (à 10°) changent, premier
+- [ ] [TODO-4.57](item/TODO-4.57.md) : Préparation des cartes de couverture de l'Arcep, service `couverture` à part sur la machine Oracle (D-381), métropole et tout l'outre-mer … Dépend de : TODO-2.86 (tailles
+  - À constater : préparation lancée deux fois de suite, la seconde sans travail quand `last/` n'a pas changé ; grille et dalles des opérateurs de métropole et d'outre-mer produites, chaque zone dans sa projection ; durée et place disque notées ; n
+- [ ] [TODO-4.58](item/TODO-4.58.md) : (fait côté Go, serveur 0.2.129, API 0.2.45 : `server/couverture.go`, colonne `appareils.operateur`, `NAUTILINK_COUVERTURE` ; essais avec un faux jeu de grilles passés) … 
+  - À constater : essais Go avec un faux jeu de grilles (niveau au point, pourcentage dans un cercle, opérateur inconnu, point hors des cartes) ; `openapi.yaml` à jour ; une requête sans `operateur` répond comme avant ; Roadlink peut lire les mêmes
+- [ ] [TODO-4.59](item/TODO-4.59.md) : (fait côté Go, serveur 0.2.130, `server/couverture_alertes.go`, essais avec un faux jeu de grilles passés ; restent) … Dépend de : TODO-4.58.
+  - À constater : scénarios TS-NOT-19 à TS-NOT-22 passés en essais Go, dans les cinq langues ; procédure de RG-SOS-07 toujours en tête ; SMS du serveur inchangés ; alerte d'une sortie de Roadlink avec ses mots ; e-mail reçu et lu sur un téléphone.
+- [ ] [TODO-4.60](item/TODO-4.60.md) : Positions arrivées en retard : l'API marque (`enRetard`, API 0.2.44, serveur 0.2.128, `server/couverture_retard.go`) les positions reçues plus de 10 minutes après leur ac
+  - À constater : scénario TS-NAV-67 ; essai Go avec une position reçue 40 minutes après son acquisition (TS-NAV-61) ; champ facultatif, réponses inchangées pour une application qui ne le lit pas.
+- [ ] [TODO-4.61](item/TODO-4.61.md) : (fait côté Go, serveur 0.2.131, API 0.2.46 : `server/couverture_trous.go`, table `trous_reseau`, colonne `utilisateurs.trous_reseau`, essai avec PostgreSQL passé) … Dépen
+  - À constater : scénarios TS-NAV-68 et TS-PRM-14 en essais Go ; table de comptage sans colonne d'heure, de compte ni de navigation ; base légale et texte de la politique de confidentialité vérifiés avant la mise en service (RG-DON-03) ; `openapi.
+- [ ] [TODO-4.63](item/TODO-4.63.md) : Polaire en direct, serveur et API (D-384, RG-NAV-63) : points de la polaire d'une navigation, en cours comprise, avec leur heure … Dépend de : TODO-1.36 (tranché).
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-4.64](item/TODO-4.64.md) : SMS du serveur pour les navigations de l'Application web (DIF-38, DIF-39) … Dépend de : TODO-1.38.
+  - À constater : chaque type part par Octopush pour une navigation de l'Application web d'un navigateur abonné, aucun sans abonnement (RG-ECO-15) ; un SMS déclaré par la page n'est pas renvoyé par le serveur ; limite de SMS par navigation respecté
+- [ ] [TODO-4.70](item/TODO-4.70.md) : Nombre de dalles demandées aux serveurs d'OpenStreetMap et d'OpenSeaMap limité (D-424, RG-NAV-29) : cache en base … Dépend de : aucune.
+  - À constater : essais Go (demande conditionnelle et 304, plafond, pause sur 429, téléchargement unique, fraîcheur, cache en mémoire borné) ; migration 63 passée sur la base de production ; PDF regardé deux fois de suite sur la machine Oracle, le
+- [ ] [TODO-4.74](item/TODO-4.74.md) : Téléphone associé à un bateau (note de sécurité du 2026-12-18, privée, constat NL-04). Dépend de : TODO-5.119 pour la preuve de possession.
+  - À constater : `appareilAssocieId` absent de la fiche du bateau envoyée à un ami (`detailler`, `server/navigations.go`) ; reprise d'un téléphone par un autre compte (`reprendreAppareil`, `server/bateaux.go`) seulement avec le secret tiré par ce 
+- [ ] [TODO-4.89](item/TODO-4.89.md) : Sites météo ajoutés par un navigateur relus par un administrateur (D-435, précisée par D-439 : utilisable par son auteur) … Dépend de : TODO-1.42.
+  - À constater : site ajouté listé et choisissable par son auteur, invisible aux autres avant l'acceptation ; page « Sites météo » de l'administration avec l'auteur et « Accepter » ; message de l'ajout sur le Web et l'application mobile ; essais G
+- [ ] [TODO-4.79](item/TODO-4.79.md) : Un achat n'ouvre qu'un abonnement (`ouvrirAbonnement`, `server/achats.go`, note de sécurité du 2026-12-18, privée, constat NL-10). Dépend de : aucune.
+  - À constater : index unique sur la référence d'achat non vide (nouvelle migration), conflit rendu comme « achat déjà utilisé » ; essai Go de deux demandes simultanées.
+- [ ] [TODO-4.81](item/TODO-4.81.md) : Jetons et secrets gardés en base (note de sécurité du 2026-12-18, privée, constat NL-12). Dépend de : aucune.
+  - À constater : jetons d'invitation et de lien public gardés chiffrés (D-437 ; migration, liens existants toujours valables et toujours remontrés) ; mot de passe SMTP, clé Octopush et identifiant Météo-France des réglages chiffrés avec une clé fo
+- [ ] [TODO-4.84](item/TODO-4.84.md) : File d'attente à l'entrée du serveur (étude, pistes d'optimisation, § 1) … Dépend de : aucune.
+  - À constater : essais Go (requêtes au-delà de la limite mises en attente puis servies ; file pleine : `503` et `Retry-After` immédiats) ; essai à débit constant de l'étude rejoué en production (`DEBIT=100 PERIODE=2s DUREE=400s`) : aucun arrêt du
+- [ ] [TODO-4.85](item/TODO-4.85.md) : Priorités des requêtes (étude, pistes d'optimisation, § 1) : une file par classe … Dépend de : TODO-4.84.
+  - À constater : essais Go (file saturée par des PDF : un SOS et une position passent quand même) ; essai à débit constant rejoué avec des SOS et des positions mêlés : aucun refusé tant que des PDF sont refusés.
+- [ ] [TODO-4.86](item/TODO-4.86.md) : PDF et exports bornés (étude, pistes d'optimisation, § 1) … Dépend de : aucune.
+  - À constater : essais Go (PDF au-delà de la limite refusés ; second PDF d'une navigation terminée servi sans appel aux dalles ni aux photos ; navigation modifiée : PDF refait) ; mémoire du serveur pendant 20 PDF simultanés relevée et notée dans 
+- [ ] [TODO-4.87](item/TODO-4.87.md) : Mémoire et connexions du serveur HTTP (étude, pistes d'optimisation, § 1) … Dépend de : aucune.
+  - À constater : essais Go des délais (connexion lente coupée) ; essai à débit constant rejoué : mémoire du conteneur sous `mem_limit`, aucun arrêt faute de mémoire (`dmesg`) ; envoi d'une photo de 1 Mo par une liaison lente toujours accepté.
+- [ ] [TODO-4.88](item/TODO-4.88.md) : Connexions à la base (étude, pistes d'optimisation, § 1) … Dépend de : TODO-4.84 (charge de la file).
+  - À constater : essais Go (base saturée : `503` rapide ; navigation supprimée pendant la tâche : aucune erreur dans le journal) ; essai à débit constant rejoué : plus de démarrage ni de fin de navigation au-delà de 60 s.
+
+## 6. Étape 3 — Application web
+
+- [ ] [TODO-6.1](item/TODO-6.1.md) : Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.
+  - À constater : navigations en cours en haut, historique trié et filtrable, prévisualisation au survol et au toucher ; après la connexion, l'Application web ouvre directement ce tableau de bord, liste des navigations (journal de bord) comprise (d
+- [ ] [TODO-6.2](item/TODO-6.2.md) : Page d'une navigation : carte, journal, photos, notes vocales, mise à jour en direct (cahier des charges 6.2). Dépend de : TODO-6.1.
+  - À constater : une position envoyée par Android apparaît sans recharger la page.
+- [ ] [TODO-6.3](item/TODO-6.3.md) : Compléter et corriger le journal, renommer (RG-JRN-05, RG-JRN-06, RG-NAV-17). Dépend de : TODO-6.2, TODO-1.7.
+  - À constater : ajouts, modifications et suppressions autorisés ; positions et SOS non modifiables.
+- [ ] [TODO-6.4](item/TODO-6.4.md) : Export PDF (RG-NAV-19). Dépend de : TODO-6.2.
+  - À constater : PDF avec informations, carte et journal, téléchargeable par le navigateur et ses suiveurs.
+- [ ] [TODO-6.5](item/TODO-6.5.md) : Gestion du compte : bateaux, contacts, paramètres, corbeille, alertes SOS, assistance (cahier des charges 6.3). Dépend de : TODO-4.2, TODO-4.3, TODO-4.4, TODO-4.8.
+  - À constater : chaque écran conforme à sa maquette ; modifications vues sur Android.
+- [ ] [TODO-6.6](item/TODO-6.6.md) : Vue de l'ami (RG-PAR-07, RG-PAR-08). Dépend de : TODO-6.2, TODO-4.3.
+  - À constater : lecture seule ; fiche bateau, autres amis et export visibles ; plus rien après un retrait.
+- [ ] [TODO-6.7](item/TODO-6.7.md) : Quota et abonnement Web (RG-ECO-07, RG-ECO-09). Dépend de : TODO-4.6, TODO-1.13, TODO-1.14.
+  - À constater : abonnement souscrit sur le Web reconnu sur Android.
+- [ ] [TODO-6.8](item/TODO-6.8.md) : Demande du 2026-11-26 (boîte de réception) : l'Application web a les mêmes fonctions que l'application mobile, conduite d'une navigation et SOS par Internet compris (RG-W
+  - À constater : chaque fonction retenue par la décision disponible dans l'Application web, avec ses essais Go.
+- [ ] [TODO-6.9](item/TODO-6.9.md) : Demande du 2026-11-26 (boîte de réception) : menu « Administration » dans l'Application web, visible des seuls administrateurs (RG-ADM-01, RG-ADM-07), qui ouvre l'espace 
+  - À constater : lien présent pour un compte de `NAUTILINK_ADMINS`, absent pour les autres ; l'espace administrateur demande toujours sa propre connexion ; essai Go.
+- [ ] [TODO-6.10](item/TODO-6.10.md) : Demandes du 2026-11-26 (boîte de réception) : « Log de nav de <bateau> » sous le filtre, une ligne par navigation, fenêtre de détail au survol, logo devant « NautiLink » 
+  - À constater : page conforme à D-156 dans un vrai navigateur Internet ; essais Go.
+- [ ] [TODO-6.11](item/TODO-6.11.md) : Demande du 2026-11-26 : case à cocher « Rester connecté » sur la page de connexion de l'Application web, pour garder la session active. Dépend de : aucune.
+  - À constater : case présente sur la page de connexion Web ; cochée, la session survit à la fermeture du navigateur Internet pendant la durée décidée ; décochée, elle se ferme après une heure sans usage ; essais du serveur.
+- [ ] [TODO-6.12](item/TODO-6.12.md) : Demande du 2026-11-26 : écrans de connexion, de création du compte et de mot de passe oublié de l'Application web à l'image de l'écran de connexion du téléphone de l'étud
+  - À constater : haut de page ciel et mer avec voilier, logo, « NautiLink » et la signature, vague, titre et sous-titre, champs avec icônes et « œil » du mot de passe, bouton turquoise en pilule, liens « Mot de passe oublié ? » et de création du c
+- [ ] [TODO-6.13](item/TODO-6.13.md) : Exigence de l'utilisateur du 2026-11-26 : Application web et espace administrateur utilisables sur l'écran d'un téléphone, sans l'application mobile (RG-WEB-04, D-162). D
+  - À constater : TS-WEB-04 constaté à 375 px dans un navigateur Internet sur la connexion, le tableau de bord, la page d'une navigation (carte, journal), la gestion du compte (bateaux, contacts, paramètres, quota, alertes SOS, corbeille, assistanc
+- [ ] [TODO-6.18](item/TODO-6.18.md) : Demandes du 2026-11-27 (D-180) : toutes les cartes de l'Application web (log de nav, page de la navigation) et le PDF exporté sur fond OpenStreetMap et OpenSeaMap … Dépen
+  - À constater : PDF d'essai relu (logo, carte avec son fond, liens actifs) ; cartes Web constatées dans Chromium ; essais Go.
+- [ ] [TODO-6.19](item/TODO-6.19.md) : Demande du 2026-11-30 (boîte de réception, D-197, point 6) : numéro de navigation par bateau (1, 2) … Dépend de : aucune.
+  - À constater : règle RG-NAV écrite (numéro gardé quand une autre navigation va à la corbeille ou est supprimée, à préciser pendant l'action) ; numéro calculé ou stocké par le serveur, donné par l'API ; essais Go.
+- [ ] [TODO-6.20](item/TODO-6.20.md) : Demande du 2026-11-30 (boîte de réception, D-197, point 5) : page de la navigation de l'Application web en lecture seule … Dépend de : aucune.
+  - À constater : règle RG-WEB écrite ; aucune modification possible depuis la page en lecture ; conduite d'une navigation en cours (« Envoyer », « Terminer la navigation », SOS) gardée sur la page (D-200) ; vue de l'ami sans le lien ; essais Go ; 
+- [ ] [TODO-6.21](item/TODO-6.21.md) : Demande du 2026-11-30 (note sur l'Application web, serveur 0.0.1, captures du 2026-11-28) : modifier le look de l'Application web. Dépend de : aucune.
+  - À constater : images de bateaux et de radar trouvées dans le dépôt (sinon demandées à l'utilisateur) ; identité (05-identite-marque.md) mise à jour si les couleurs changent ; politique de sécurité du contenu respectée ; rendu regardé à 375 px e
+- [ ] [TODO-6.22](item/TODO-6.22.md) : Demande du 2026-11-30 (note sur l'Application web) : « Se connecter » avec Google et avec Apple sur l'Application web (RG-CPT-02 le prévoit déjà ; RG-CPT-11 pour le ratta
+  - À constater : boutons « Continuer avec Google » et « Continuer avec Apple » sur les écrans d'accès (TODO-6.12) ; OpenID Connect côté serveur (identifiants Google et « Services ID » d'Apple à créer par l'utilisateur, notés dans `server/README.md
+- [ ] [TODO-6.23](item/TODO-6.23.md) : Demandes du 2026-11-30 (note sur l'Application web) sur la page d'une navigation en cours : liens vers Météo-France (RG-NAV-37) et vers AROME ; heures affichées en heure 
+  - À constater : adresse publique de la prévision AROME vérifiée ; RG-NAV-37 et règles RG-WEB complétées ; essais Go ; page regardée dans un navigateur Internet.
+- [ ] [TODO-6.24](item/TODO-6.24.md) : Demande du 2026-11-30 (boîte de réception, D-202, point 1) : dans le log de nav de l'Application web … Dépend de : aucune.
+  - À constater : règle RG-WEB écrite ; une ligne par navigation du bateau visible par l'utilisateur (CSV pour les tableurs, comme RG-WEB-09) ; YAML avec les mêmes informations ; essais Go.
+- [ ] [TODO-6.25](item/TODO-6.25.md) : Demande du 2026-11-30 (boîte de réception, D-202, point 3) : sur la page d'une navigation de l'Application web … Dépend de : aucune.
+  - À constater : règle RG-WEB écrite ; navigations du même bateau visibles par l'utilisateur, dans l'ordre du log de nav ; boutons absents en bout de log ; essais Go.
+- [ ] [TODO-6.26](item/TODO-6.26.md) : Demande du 2026-11-30 (boîte de réception, D-202, point 4) : quand le chef de bord est le navigateur … Dépend de : aucune.
+  - À constater : RG-WEB-12 et RG-NAV-41 complétées ; essais Go et Flutter.
+- [ ] [TODO-6.27](item/TODO-6.27.md) : Demande du 2026-11-30 (boîte de réception) : l'Application web n'a pas le logo NautiLink dans son onglet du navigateur Internet. Dépend de : aucune.
+  - À constater : icône de l'onglet sur toutes les pages (Application web et espace administrateur) ; essai Go.
+- [ ] [TODO-6.28](item/TODO-6.28.md) : Demande du 2026-12-02 (boîte de réception, « tous les boutons appli et web doivent avoir les mêmes couleurs ») … Dépend de : aucune.
+  - À constater : aucun bouton hors de la palette dans `server/web/` (recherche de `#1565C0` et des variables de bouton) ; page ouverte en turquoise foncé dans les deux menus ; thème sombre et écran de téléphone vérifiés ; `go test ./...` sans erre
+- [ ] [TODO-6.29](item/TODO-6.29.md) : Demande du 2026-12-02 (boîte de réception, D-212, RG-WEB-05) : quand le navigateur Internet ne donne pas de position … Dépend de : aucune.
+  - À constater : chaque cause donne son message (essais avec la localisation refusée, coupée, en délai dépassé, en `http`) ; carte sur le fond de RG-NAV-29, utilisable au doigt (RG-WEB-04) ; marque gardée par le serveur et donnée par l'API, le PDF
+- [ ] [TODO-6.30](item/TODO-6.30.md) : Demande du 2026-12-02 (boîte de réception, D-211) : textes modèles de l'Application web : « Problème rencontré » de la page `/sos` prérempli avec « Détresse sur <bateau> 
+  - À constater : SOS envoyé sans « Problème rencontré » avec le modèle tel quel ; incident refusé avec le modèle seul ; essais Go ; pages regardées dans un navigateur Internet.
+- [ ] [TODO-6.31](item/TODO-6.31.md) : Demande du 2026-12-02 (boîte de réception, D-215, point 4, RG-WEB-12) : page de la navigation de l'Application web … Dépend de : aucune.
+  - À constater : ordre des sections constaté pour le navigateur et pour un ami (qui n'a pas « Modification »), navigation en cours et terminée ; boutons aux couleurs de la palette unique (D-207) ; essai Go ; rendu regardé dans un navigateur Intern
+- [ ] [TODO-6.32](item/TODO-6.32.md) : Demande du 2026-12-02 (boîte de réception, D-215, point 5, RG-WEB-11) : pied de page de l'Application web (et du PDF exporté) … Dépend de : aucune.
+  - À constater : pied de page de toutes les pages de l'Application web et du PDF ; `docs/09-versions.md` § 2 et `docs/05-identite-marque.md` à jour ; essai Go ; rendu regardé dans un navigateur Internet.
+- [ ] [TODO-6.33](item/TODO-6.33.md) : Demande du 2026-12-02 (conversation, D-216, RG-NAV-42) … Dépend de : TODO-4.30.
+  - À constater : changements enregistrés et inscrits dans le journal de la page ; refus du serveur affiché ; bateau déjà en navigation accepté (D-217) ; fonctionne sans JavaScript (formulaire) ; essais Go ; rendu regardé dans un navigateur Interne
+- [ ] [TODO-6.34](item/TODO-6.34.md) : Demande du 2026-12-03 (conversation) : sur la page de conduite de l'Application web, l'incident devient un bouton rouge « PAN - Incident » à côté du bouton SOS, renommé «
+  - À constater : bouton « PAN - Incident » rouge qui ouvre le formulaire de l'incident (texte prérempli) ; fonctionne sans JavaScript ; libellés français et anglais (sans objet : l'Application web n'existe qu'en français, constat du 2026-12-03) ; 
+- [ ] [TODO-6.35](item/TODO-6.35.md) : Demande du 2026-12-03 (conversation) : l'Application web ne change pas de langue (RG-PRM-03, D-93, D-231). Dépend de : aucune.
+  - À constater : toutes les pages de l'Application web (hors espace administrateur, RG-ADM-04) et les messages du serveur affichés en français et en anglais ; langue du navigateur Internet par défaut, puis celle du compte ; choix « Langue » aussi 
+- [ ] [TODO-6.36](item/TODO-6.36.md) : Demande du 2026-12-07 (conversation, D-257, RG-WEB-15) : log de nav de l'Application web : logs du navigateur en premier … Dépend de : aucune.
+  - À constater : bateaux du navigateur avant ceux des amis ; boutons de titre de même largeur, à 2 mm de « Export : » ; « SOS - Mayday » absent du log de nav ; essai `TestRenduTableau` ; rendu regardé sur le serveur déployé, en largeur d'ordinateu
+- [ ] [TODO-6.37](item/TODO-6.37.md) : Demande du 2026-12-07 (conversation, D-260, RG-WEB-09) : retirer « Exporter en PDF » … Dépend de : aucune.
+  - À constater : page d'une navigation en cours sans les trois boutons ; page d'une navigation terminée avec eux (TS-WEB-21).
+- [ ] [TODO-6.38](item/TODO-6.38.md) : Demande du 2026-12-07 (conversation, D-261, RG-WEB-12) : page d'une navigation en cours de l'Application web … Dépend de : aucune.
+  - À constater : TS-WEB-22 ; page d'une navigation terminée identique à la 0.2.65.
+- [ ] [TODO-6.41](item/TODO-6.41.md) : Demande du 2026-12-09 (conversation, D-294, RG-NAV-34) : compte sans bateau : « Démarrer navigation » crée d'office « Mon bateau » … Dépend de : aucune.
+  - À constater : TS-NAV-48 ; `flutter analyze`, `flutter test`, `gofmt`, `go vet`, `go test` (avec PostgreSQL) sans erreur.
+- [ ] [TODO-4.38](item/TODO-4.38.md) : Demande du 2026-12-09 (conversation, D-295, RG-CTC-02) : liste « Mes amis » de l'Application web : modifier, supprimer … Dépend de : aucune.
+  - À constater : TS-CTC-10 ; `gofmt`, `go vet`, `go test` sans erreur.
+- [ ] [TODO-4.39](item/TODO-4.39.md) : Demande du 2026-12-09 (conversation, D-301, RG-NOT-09) : l'alerte de retard part à tous les amis, cochés « E-mail » ou non. Dépend de : aucune.
+  - À constater : TS-NOT-07, TS-NAV-27 ; ami décoché « E-mail » au démarrage : il reçoit l'e-mail et la notification push de l'alerte de retard ; `gofmt`, `go vet`, `go test` (avec PostgreSQL) sans erreur.
+- [ ] [TODO-4.40](item/TODO-4.40.md) : Demande du 2026-12-11 (conversation, D-313, RG-SMS-11 à RG-SMS-14) … Dépend de : aucune.
+  - À constater : TS-SMS-13 à TS-SMS-16 ; `gofmt`, `go vet`, `go test` (avec PostgreSQL) ; compte Octopush ouvert, variables `NAUTILINK_OCTOPUSH_*` dans `.env` du Pi, expéditeur « NautiLink » accepté ; SMS SOS d'essai reçu sur un vrai téléphone dep
+- [ ] [TODO-4.41](item/TODO-4.41.md) : Demandes du 2026-12-11 et du 2026-12-12 (conversation, D-314, D-315) : « les identifiant OCTOPUSH doivent etre dans la console d'admin » … Dépend de : TODO-4.40.
+  - À constater : TS-SMS-17 ; identifiants posés sur l'écran « Réglages » du Pi, SMS d'essai reçu ; `gofmt`, `go vet`, `go test` (avec PostgreSQL).
+- [ ] [TODO-4.42](item/TODO-4.42.md) : Demande du 2026-12-13 (conversation) : « rend le tableau plus lisible » (liste des utilisateurs de l'espace administrateur), « prends toute la largeur de l'écran dans tou
+  - À constater : pages de l'espace administrateur sur toute la largeur de l'écran ; liste des utilisateurs sans mots coupés dans les intitulés ni les dates, compte par défaut nommé par son libellé `anonyme_…` ; affichage empilé du téléphone inchan
+- [ ] [TODO-4.43](item/TODO-4.43.md) : Demande du 2026-12-13 (conversation, D-316) : « dans l'admin quand j'offre un abonnement 10 ans envoie le mail suivant en français et anglais en me mettant en copie ». Dé
+  - À constater : TS-ADM-08 ; un abonnement offert sur le Pi, e-mail reçu par le compte et en copie par l'administrateur, réponse reçue par l'administrateur ; `gofmt`, `go vet`, `go test` (avec PostgreSQL).
+- [ ] [TODO-6.40](item/TODO-6.40.md) : Demande du 2026-12-08 (conversation, D-265, RG-CPT-18 à RG-CPT-25) … Dépend de : TODO-4.37.
+  - À constater : compte créé au premier « Démarrer navigation », « Ajouter un ami » ou SOS, avec défi anti-robot ; cookie persistant ; champ « Votre nom » sur `/sos` pour un compte sans nom ; bandeau sur toutes les pages ; « Protéger mon compte » 
+- [ ] [TODO-6.39](item/TODO-6.39.md) : Demande du 2026-12-08 (conversation, D-262, RG-NAV-34) : compte sans bateau … Dépend de : aucune.
+  - À constater : TS-NAV-48.
+- [ ] [TODO-6.42](item/TODO-6.42.md) : Demande du 2026-12-10 (conversation, D-306) : accueil hors session et « Se connecter » sur une seule page ; « Continuer avec Google » du Web en échec … Dépend de : aucune
+  - À constater : `<chemin>/` hors session montre la présentation, « Démarrer navigation », « SOS - Mayday », les boutons Google et Apple configurés et le formulaire de connexion ; la connexion Google du Web aboutit sur pi-appliance.
+- [ ] [TODO-6.43](item/TODO-6.43.md) : Demande du 2026-12-11 (conversation, D-307) : se connecter sans compte depuis l'accueil de l'Application web. Dépend de : aucune.
+  - À constater : hors session, « Démarrer navigation » ouvre « Avant de commencer » ; la case cochée, « Continuer sans compte » ouvre le démarrage avec un compte par défaut, sur pi-appliance.
+- [ ] [TODO-6.44](item/TODO-6.44.md) : Demande du 2026-12-11 (conversation, D-308) : « Mes amis » du Web, confirmation de « Supprimer » et « Retirer l'accès » sans case à cocher, bouton masqué. Dépend de : auc
+  - À constater : sur pi-appliance, « Supprimer » ouvre la confirmation sans case et disparaît ; « Supprimer le contact » supprime ; « Annuler » referme.
+- [ ] [TODO-6.45](item/TODO-6.45.md) : Demande du 2026-12-11 (conversation, D-309) : téléphones affichés au format lisible sur le Web. Dépend de : aucune.
+  - À constater : sur pi-appliance, la fiche et la liste « Mes amis » montrent « +33 6 10 99 23 56 » ; le numéro s'enregistre toujours.
+- [ ] [TODO-6.46](item/TODO-6.46.md) : Demande du 2026-12-11 (conversation, D-310) : retirer la fréquence de 1 minute. Dépend de : aucune.
+  - À constater : TS-NAV-40 sur l'application mobile et l'Application web.
+- [ ] [TODO-6.47](item/TODO-6.47.md) : Demande du 2026-12-11 (conversation, D-311) : boutons de conduite de l'Application web à la largeur disponible. Dépend de : aucune.
+  - À constater : sur pi-appliance, la page de la navigation en cours montre les boutons sur toute la largeur de la carte.
+- [ ] [TODO-6.48](item/TODO-6.48.md) : Demande du 2026-12-11 (conversation, D-312) : espace administrateur à l'adresse `/nautilink-admin/`, séparée de `/nautilink/`. Dépend de : aucune.
+  - À constater : sur pi-appliance, après le redéploiement de `server/compose.yaml`, `https://app.nautilink.org/nautilink-admin/` ouvre la connexion de l'administration ; `/nautilink/admin/` y renvoie ; le menu « Administration » de l'Application w
+- [ ] [TODO-6.49](item/TODO-6.49.md) : Demandes du 2026-12-13 (conversation, D-317) : « a la webapp ajoute un mini forum », « limité le nombre de messages 10 par heures par utilisateur et par IP » … Dépend de 
+  - À constater : sur pi-appliance, l'entrée « Forum » ouvre la liste ; un sujet « Retour d'expérience » et une réponse se publient sous le nom du compte, et leur copie arrive à `nautilink.admin@gmail.com` ; le 11e message de l'heure est refusé ; l
+- [ ] [TODO-6.50](item/TODO-6.50.md) : Demande du 2026-12-14 (conversation, D-334, RG-NAV-44) : bouton « Vitesse & cap » dans l'Application web. Dépend de : aucune.
+  - À constater : sur pi-appliance, la page d'une navigation en cours ouverte dans le navigateur Internet d'un téléphone en mouvement montre « Vitesse & cap » à côté de « Envoyer position » ; l'écran affiche vitesse et route qui suivent le GPS sans
+- [ ] [TODO-6.51](item/TODO-6.51.md) : Demande du 2026-12-14 (conversation, D-335, RG-WEB-09) : « dans tout les export en yaml il faut mettre les photos ». Dépend de : aucune.
+  - À constater : TS-WEB-09 sur pi-appliance, par la page de la navigation et par son lien public : le YAML téléchargé se relit avec un lecteur YAML et ses photos, sa note vocale et la photo du bateau, décodées, s'ouvrent ; `gofmt -l .`, `go vet ./
+- [ ] [TODO-6.52](item/TODO-6.52.md) : Demande du 2026-12-15 (conversation, D-341, RG-NAV-45) : 20 sites météo pour l'Europe et les Antilles dans la liste commune. Dépend de : TODO-5.77.
+  - À constater : sites acceptés visibles dans « Météo » en production ; sites refusés vus dans « Sites météo » de l'administration et remplacés ou abandonnés ; Windguru, Windfinder et Buoyweather bien centrés sur le bateau.
+- [ ] [TODO-6.53](item/TODO-6.53.md) : Relecture du 2026-12-16 : priorité haute : textes faux de l'Application web sur le SOS et les SMS (RG-SOS-05, RG-SMS-11) … Dépend de : aucune.
+  - À constater : pages « Démarrer navigation », « SOS », résultat du SOS, navigation et incident d'accord avec les règles, en français et en anglais ; essais Go.
+- [ ] [TODO-6.54](item/TODO-6.54.md) : Décision du 2026-12-16 (D-353, RG-NAV-25) : « Démarrer navigation » du Web avertit quand la liste d'amis est vide. Dépend de : aucune.
+  - À constater : TS-NAV-28.
+- [ ] [TODO-6.55](item/TODO-6.55.md) : Application web, e-mails, notifications et SMS du serveur en espagnol, italien et allemand (D-356). Dépend de : TODO-9.2.
+  - À constater : `server/langue_textes.go` et les textes écrits avec `enLangue` acceptent cinq langues ; aucun texte manquant (essai Go) ; textes du SOS, de l'alerte de retard et de l'incident relus ; espace administrateur inchangé, en français.
+- [ ] [TODO-6.56](item/TODO-6.56.md) : Demande du 2026-12-17 (conversation) : log de nav de l'Application web : exports CSV, PDF, GPX et YAML (D-369, RG-WEB-14) … Dépend de : TODO-4.52.
+  - À constater : sur la ligne de titre de chaque bateau, « Export : » suivi de « CSV », « PDF », « GPX » et « YAML » ; fichiers identiques à ceux de l'API (TODO-4.52), mêmes droits ; TS-WEB-15 mis à jour ; essais Go ; boutons regardés en largeur o
+- [ ] [TODO-6.57](item/TODO-6.57.md) : Demande du 2026-12-17 (conversation, D-370, RG-WEB-09) : « Exporter en GPX » sur la page d'une navigation de l'Application web … Dépend de : TODO-4.52.
+  - À constater : page d'une navigation terminée avec « Exporter en GPX » (navigateur et amis qui la suivent), page d'une navigation en cours sans ce bouton ; fichier identique à celui de l'API (TODO-4.52) ; TS-WEB-09 et TS-WEB-21 mis à jour ; essa
+- [ ] [TODO-6.58](item/TODO-6.58.md) : Polaire des vitesses et fréquence réglable dans l'Application web, et site de présentation (D-371, D-372, RG-NAV-51 à RG-NAV-54). Dépend de : TODO-1.32 (tranché), TODO-4.
+  - À constater : polaire sous chaque « Log de nav de <navigateur> sur <bateau> », dessinée par le serveur en SVG sans bibliothèque, comme l'exemple de RG-NAV-52, mention des limites ; vitesse et route envoyées avec les positions automatiques de l'
+- [ ] [TODO-6.59](item/TODO-6.59.md) : Vent affiché pendant la navigation sur l'Application web (D-373, RG-NAV-56). Dépend de : TODO-1.33 (tranché), TODO-4.54.
+  - À constater : dernier vent reçu sur la page de la navigation en cours, pour le navigateur et ses amis, mis à jour en direct avec la page (toutes les 30 secondes) ; mêmes données que l'application ; vent dans le journal de bord par les éléments 
+- [ ] [TODO-6.60](item/TODO-6.60.md) : Élément « Météo » du journal de bord sur l'Application web (D-377, RG-NAV-57). Dépend de : TODO-4.56. Remplace, pour le journal, le vent sur chaque position de TODO-6.59.
+  - À constater : élément « Météo » dans le journal de la page d'une navigation, pour le navigateur et ses amis, mis à jour en direct avec la page ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé.
+- [ ] [TODO-6.61](item/TODO-6.61.md) : (fait, serveur 0.2.133 : page `/navigations/{id}/couverture`, bouton « Couverture » de la carte de la page de la navigation, lien dans l'e-mail de l'alerte de retard) … D
+  - À constater : scénarios TS-NAV-66 et TS-NAV-67 côté Web ; mêmes droits que la page de la navigation ; lisible sur un petit téléphone ; couleurs lisibles par les daltoniens ; textes dans les cinq langues ; essais Go ; page regardée sur le serveu
+- [ ] [TODO-6.62](item/TODO-6.62.md) : (fait, serveur 0.2.134, site 0.0.45 : réglage dans « Paramètres » du Web, cases de la carte avec la couche « Couverture » (déjà faites en 6.61)) … Dépend de : TODO-4.61, 
+  - À constater : réglage identique sur le Web et sur le téléphone ; textes dans les cinq langues ; essais Go ; page regardée sur le serveur déployé.
+- [ ] [TODO-6.64](item/TODO-6.64.md) : « Polaire en direct » sur l'Application web (D-384, RG-NAV-63) : page de la polaire de la navigation en cours … Dépend de : TODO-4.63.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.69](item/TODO-6.69.md) : Boutons identiques entre l'Application web et les applications mobiles : même organisation (mêmes boutons, ordre, regroupements, place) et, sur une même ligne, même large
+  - À constater : règle `RG-…` et `D-nn` écrites ; liste des écarts Web / mobile relevés et corrigés ; largeurs égales par ligne (CSS et Flutter) ; essais Go et Flutter ; pages et écrans regardés.
+- [ ] [TODO-6.70](item/TODO-6.70.md) : Indication météo « dernier vent reçu » (RG-NAV-55) déplacée juste sous le chronomètre, dans la zone blanche de l'écran de navigation en cours … Dépend de : aucune.
+  - À constater : vent sous le chronomètre, dans la zone blanche, mobile et Web ; règle mise à jour ; essais Flutter et Go ; écrans regardés.
+- [ ] [TODO-6.71](item/TODO-6.71.md) : Écran de navigation en cours, mobile et Web (« Boutons de l'interface » de `CLAUDE.md`) : dans le chronomètre, après « HH:mm:ss », ajouter la distance parcourue « x,x mil
+  - À constater : « 01:23:45 12,3 milles » dans le chronomètre (format des nombres selon la langue) ; plus de texte au-dessus du bouton « Météo » ; règle mise à jour ; textes dans les cinq langues ; essais Flutter et Go ; écrans regardés.
+- [ ] [TODO-6.72](item/TODO-6.72.md) : Log affiché à la fin d'une navigation : même format et mêmes informations que la page d'une navigation ouverte depuis la liste des navigations (log de nav) … Dépend de : 
+  - À constater : écarts relevés entre l'écran de fin et la consultation d'une navigation terminée, puis supprimés (de préférence un seul gabarit ou widget partagé) ; règle mise à jour ; essais Go et Flutter ; écrans regardés.
+- [ ] [TODO-6.73](item/TODO-6.73.md) : La polaire doit retracer ce que l'on voit dans le log de nav (demande de l'utilisateur du 2026-12-17, après la navigation « Canettedetest » du 2026-12-17 : 37 positions) 
+  - À constater : sur la navigation « Canettedetest », chaque position du log apparaît en point sur la polaire, sur le Web, le PDF et l'application mobile ; cases dessinées dès 1 point ; RG-NAV-52, RG-NAV-63 et D-371 mis à jour ; essais Go et Flutt
+- [ ] [TODO-6.74](item/TODO-6.74.md) : Journal de bord d'une navigation (log de nav), positions automatiques sur une seule ligne : heure, lieu, position ; sans le texte « Position automatique » et sans les tro
+  - À constater : une ligne par position automatique (« 14:13 · Port Marchand · 43°06,8′ N 5°55,9′ E », format des coordonnées déjà utilisé) ; autres événements inchangés ; règle mise à jour ; essais Go et Flutter ; écrans regardés.
+- [ ] [TODO-6.76](item/TODO-6.76.md) : Demande de l'utilisateur du 2026-12-17 (D-406, RG-NAV-44) : sur « Vitesse & cap » de l'application mobile … Dépend de : aucune.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.77](item/TODO-6.77.md) : Demande de l'utilisateur du 2026-12-17 (D-407, RG-NAV-63) : « Polaire en direct » de l'application mobile … Dépend de : aucune.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.78](item/TODO-6.78.md) : Demande de l'utilisateur du 2026-12-17 (D-408, RG-NAV-64) : carte publique « Couverture réseau » (`server/web/couverture-carte.html`) … Dépend de : aucune.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.79](item/TODO-6.79.md) : Demande de l'utilisateur du 2026-12-17 (D-409, RG-PRM-12) : plus de choix de la fréquence par défaut dans « Paramètres » … Dépend de : aucune.
+  - À constater : source choisie et tracée en `D-nn` ; état de la mer visible sur l'écran de navigation mobile et le Web (mêmes boutons, mêmes endroits) ; règles et essais à jour.
+- [ ] [TODO-6.80](item/TODO-6.80.md) : SMS de l'Application web (DIF-33, DIF-38) … Dépend de : TODO-4.64, TODO-4.65.
+  - À constater : lien `sms:` essayé sur un iPhone et sur un téléphone Android (destinataires et texte préremplis) ; sur un ordinateur, pas de lien `sms:`, le serveur envoie seul ; navigateur non abonné : SMS préremplis seulement ; textes dans les 
+- [ ] [TODO-6.81](item/TODO-6.81.md) : Notifications push sur l'Application web (DIF-47, RG-IOS-06, RG-AND-08) … Dépend de : TODO-1.41.
+  - À constater : autorisation demandée au moment où elle sert ; notification reçue page fermée sur Chrome (ordinateur et Android) et sur un iPhone avec l'Application web ajoutée à l'écran d'accueil (limite d'iOS dite dans la règle) ; essais Go.
+- [ ] [TODO-6.82](item/TODO-6.82.md) : Compte par défaut de l'Application web comme sur l'iPhone (DIF-09, DIF-14) … Dépend de : TODO-1.39.
+  - À constater : règles du compte par défaut (RG-CPT-18, RG-CPT-22 à RG-CPT-24) vérifiées par des essais Go ; défi anti-robot gardé (TODO-1.39) ; pages regardées sur un téléphone et sur un ordinateur.
+- [ ] [TODO-6.83](item/TODO-6.83.md) : Session de l'Application web comme sur l'iPhone (DIF-12, RG-CPT-08) : 90 jours sans usage … Dépend de : TODO-1.39.
+  - À constater : cookie et session du serveur à 90 jours ; « Rester connecté » revu selon TODO-1.39 ; essai Go de l'expiration.
+- [ ] [TODO-6.85](item/TODO-6.85.md) : « Supprimer mon compte » de l'Application web (DIF-17, RG-CPT-14) … Dépend de : TODO-4.67, TODO-6.82.
+  - À constater : essai de rendu et essai Go (TS-CPT-26 mis à jour) ; écran de connexion affiché après la suppression (TODO-1.39).
+- [ ] [TODO-6.86](item/TODO-6.86.md) : Menu de l'Application web organisé comme celui des applications (DIF-18, DIF-62) … Dépend de : TODO-1.40.
+  - À constater : mêmes entrées, même ordre et mêmes regroupements que l'application mobile (TODO-5.107, TODO-5.108) ; anciennes adresses des pages toujours valables (liens des e-mails) ; essais de rendu Go ; pages regardées sur un téléphone et sur
+- [ ] [TODO-6.87](item/TODO-6.87.md) : Drapeaux des langues sur l'Application web, comme sur l'iPhone (DIF-05, RG-PRM-03) … Dépend de : TODO-1.40.
+  - À constater : cinq drapeaux ; un toucher change la langue des pages, et celle du compte une fois connecté ; utilisables au clavier et au lecteur d'écran (RG-PRM-05) ; essais de rendu Go.
+- [ ] [TODO-6.88](item/TODO-6.88.md) : Pied de page et logo de l'Application web (DIF-06, DIF-07) … Dépend de : TODO-1.40.
+  - À constater : même ligne que l'application mobile (TODO-5.109) ; version vers les Releases GitHub, build vers l'exécution du workflow (TODO-1.40) ; essais de rendu Go ; page regardée en français et en anglais.
+- [ ] [TODO-6.89](item/TODO-6.89.md) : Suppression d'un bateau sur l'Application web comme sur l'iPhone (DIF-70, RG-BAT-07) … Dépend de : TODO-1.40.
+  - À constater : deux boîtes avec JavaScript ; sans JavaScript, pages de confirmation équivalentes ; essais Go.
+- [ ] [TODO-6.90](item/TODO-6.90.md) : Navigation de l'Application web qui continue tant que la page est ouverte, même quand elle n'est pas au premier plan (DIF-22) … Dépend de : TODO-1.41.
+  - À constater : étude écrite (ce qui marche et ce qui ne marche pas, navigateur par navigateur) ; positions automatiques constatées avec l'onglet en arrière-plan sur un ordinateur, un téléphone Android et un iPhone ; limites restantes dites au dé
+- [ ] [TODO-6.91](item/TODO-6.91.md) : « Reprendre la dernière navigation » sur l'accueil de l'Application web, comme sur l'iPhone (DIF-30) … Dépend de : TODO-1.41.
+  - À constater : bouton affiché quand une navigation du compte est en cours ; il rouvre sa page de conduite ; essais de rendu Go.
+- [ ] [TODO-6.92](item/TODO-6.92.md) : Reprise d'une navigation en cours par la page de l'Application web, sans question (DIF-32, RG-NAV-33) … Dépend de : TODO-1.41.
+  - À constater : navigation démarrée sur un téléphone reprise par la page, positions automatiques parties de la page ; l'autre appareil continue aussi d'envoyer ses positions (TODO-1.41) ; essais Go.
+- [ ] [TODO-6.93](item/TODO-6.93.md) : « Vitesse & cap » de l'Application web comme sur l'iPhone (DIF-27, DIF-28) … Dépend de : TODO-1.41.
+  - À constater : écran comparé côte à côte avec celui de l'iPhone ; filtre de D-320 gardé ; regardé sur un téléphone, mode nuit compris.
+- [ ] [TODO-6.94](item/TODO-6.94.md) : « Polaire en direct » de l'Application web comme sur l'iPhone (DIF-29, RG-NAV-63) … Dépend de : TODO-1.41.
+  - À constater : polaire qui bouge en direct pendant une navigation, sans attendre les positions automatiques ; regardée sur un téléphone, mode nuit compris.
+- [ ] [TODO-6.95](item/TODO-6.95.md) : Proposition de terminer sur la page de la navigation de l'Application web (DIF-36, RG-NAV-24) … Dépend de : TODO-1.41.
+  - À constater : même règle que l'application mobile (TODO-5.103) ; jamais de fin d'office ; nouvelle proposition 2 heures après « Continuer » ; essais Go.
+- [ ] [TODO-6.98](item/TODO-6.98.md) : Application web qui attend et réessaie quand le serveur est chargé (étude, pistes d'optimisation) … Dépend de : TODO-4.84, TODO-5.121.
+  - À constater : essais Go de la page d'attente ; envois de la page rejoués après le délai, rien de perdu ; rendu regardé dans un navigateur Internet pendant l'essai à débit constant.
+- [ ] [TODO-6.99](item/TODO-6.99.md) : Chronomètre et distance de l'écran de navigation sans zéros non significatifs, application mobile et Application web (demande de l'utilisateur du 2026-12-18, D-441) … Dép
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.100](item/TODO-6.100.md) : Carte de la navigation en cours sans recentrage automatique, bouton « Recentrer » (5 langues) sur mobile et sur le Web, carte déplaçable sur le Web (demande de l'utilisat
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.101](item/TODO-6.101.md) : Historiques de « Vitesse & cap » et de « Polaire en direct » faits avec toutes les positions GPS de la navigation, remis à zéro seulement entre deux navigations … Dépend 
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.102](item/TODO-6.102.md) : Trajet déjà fait pendant la navigation tracé sur la carte « Carte », application mobile et Application web (demande de l'utilisateur du 2026-12-18, D-444) … Dépend de : a
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.103](item/TODO-6.103.md) : Cache des fonds de carte de l'application mobile sans limite de temps, taille maximale dans « Paramètres » (500 Mo par défaut, 5 langues) … Dépend de : aucune.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.104](item/TODO-6.104.md) : Dalles de carte prises au serveur NautiLink seulement (relais `/dalles/…` avec cache, application mobile et Application web), préchargement réduit au zoom 14 et à 5 mille
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.105](item/TODO-6.105.md) : Mesures du GPS de l'application mobile toutes les 5 secondes sur « Vitesse & cap », « Polaire en direct » et « Carte », toutes les 5 minutes ailleurs (demande de l'utilis
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.106](item/TODO-6.106.md) : Journal de bord sans les positions automatiques où seuls l'heure et la position changent, affichées quand le nom du lieu le plus proche change, application mobile et Appl
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.108](item/TODO-6.108.md) : Secours direct de l'application mobile quand le relais de dalles refuse (503) ou ne répond pas : dalle prise chez OpenStreetMap ou OpenSeaMap, gardée dans le cache du tél
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.109](item/TODO-6.109.md) : « Polaire en direct » : allures du bateau même sans point (vitesse optimale selon l'allure, droites du meilleur angle de remontée et de descente à bâbord et à tribord) … 
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.110](item/TODO-6.110.md) : Navigation terminée : pas de section polaire (ni « Rejouer la polaire ») quand il n'y a pas assez de points, application mobile et Application web … Dépend de : aucune.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.111](item/TODO-6.111.md) : « Polaire en direct » : allures nommées d'après le tableau de l'utilisateur (bout au vent, près, bon plein, travers, largue, grand largue, vent arrière), tableau sous le 
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.107](item/TODO-6.107.md) : État de la mer et son modèle à la place de « Météo-France Arome » sous le dernier vent reçu, application mobile et Application web, 5 langues (demande de l'utilisateur du
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-6.112](item/TODO-6.112.md) : Application web : la même demande « À quelle heure la navigation s'est-elle réellement terminée ? » après « Terminer la navigation » répondu à la proposition de la page d
+  - À constater : mêmes règles que l'application mobile (TODO-5.122), dans la fenêtre « Navigation terminée ? » (`server/web/navigation.html`, `server/web/static/conduite.js`) ; heure proposée modifiable, fin enregistrée à l'heure donnée, positions
+
+## 7. Étape 4 — Administration
+
+- [ ] [TODO-7.1](item/TODO-7.1.md) : Espace administrateur (RG-ADM-01 à RG-ADM-04, RG-ADM-06, RG-ADM-07, RG-ADM-09). Dépend de : TODO-4.1, TODO-1.15.
+  - À constater : chaque fonction de RG-ADM-02 disponible ; chaque action tracée.
+- [ ] [TODO-7.2](item/TODO-7.2.md) : Demande du 2026-11-27 : écran « Réglages » de l'espace administrateur pour poser, changer, retirer et vérifier le code d'accès à Météo-France (RG-ADM-08) … Dépend de : TO
+  - À constater : TS-ADM-07 constaté sur le Pi avec le vrai code de Météo-France ; météo relevée sur une navigation d'essai avec le code posé sur l'écran ; code gardé après une réinstallation du service qui garde les données.
+- [ ] [TODO-7.3](item/TODO-7.3.md) : Demande du 2026-11-30 (boîte de réception, D-202, point 5) : le journal des actions de l'espace administrateur ne garde qu'une semaine d'historique. Dépend de : aucune.
+  - À constater : RG-ADM-03 et RG-DON-02 réécrites ; purge quotidienne par le serveur, pas seulement à la connexion ; essai Go.
+- [ ] [TODO-7.4](item/TODO-7.4.md) : Demande du 2026-11-30 (boîte de réception, D-202, point 6) : dans l'espace administrateur, historique sur 30 jours de la consommation du système : processeur (%) … Dépend
+  - À constater : règle RG-ADM écrite ; mesures relevées par le serveur et gardées 30 jours ; graphiques sur le tableau de bord de l'espace administrateur ; essais Go ; rendu regardé dans un navigateur Internet.
+- [ ] [TODO-7.5](item/TODO-7.5.md) : Demande du 2026-11-30 (boîte de réception) : logo NautiLink dans l'en-tête de l'espace administrateur et bouton vers le log de nav de l'Application web. Dépend de : aucun
+  - À constater : en-tête de toutes les pages de l'espace administrateur ; essai Go.
+- [ ] [TODO-7.6](item/TODO-7.6.md) : Demande du 2026-12-01 : envoyer les e-mails par une boîte OVH de `nautilink.org`, réglée dans l'espace administrateur comme le code Météo-France (D-205) … Dépend de : TOD
+  - À constater : carte « Envoi des e-mails » de l'écran « Réglages » ; serveur vérifié avant l'enregistrement ; mot de passe jamais réaffiché ni tracé ; e-mail d'essai reçu depuis `nautilink@nautilink.org`, hors des indésirables ; essais Go.
+- [ ] [TODO-7.7](item/TODO-7.7.md) : Demande du 2026-12-02 (boîte de réception, D-213, RG-ADM-12) : dans « Utilisateurs » de l'espace administrateur … Dépend de : aucune.
+  - À constater : compteurs et historique remplis par toutes les requêtes et actions listées par RG-ADM-12, sans détail des requêtes gardé ; purge au-delà d'un an et de 30 jours ; essais Go (avec PostgreSQL) ; liste regardée dans un navigateur Inte
+- [ ] [TODO-7.8](item/TODO-7.8.md) : Demande du 2026-12-02 (boîte de réception, D-213, RG-ADM-12) : page de détail d'un utilisateur, ouverte depuis « Utilisateurs » … Dépend de : TODO-7.7.
+  - À constater : graphes lisibles (valeur au survol, comme RG-ADM-10), en thème clair et sombre, sur ordinateur et téléphone (RG-WEB-04) ; accès réservé aux administrateurs ; consultation tracée (RG-ADM-03) ; scénario `TS-ADM-…` ; essais Go ; page
+- [ ] [TODO-7.9](item/TODO-7.9.md) : Demande du 2026-12-08 (conversation, D-265, RG-ADM-02) : espace administrateur : comptes par défaut dans « Utilisateurs » … Dépend de : TODO-4.37.
+  - À constater : À préciser : l'ancien format de cette action ne donnait pas de critères d'acceptation.
+- [ ] [TODO-7.10](item/TODO-7.10.md) : Demande du 2026-12-14 (conversation, D-336, RG-ADM-12) … Dépend de : TODO-7.7.
+  - À constater : sur pi-appliance, la liste « Utilisateurs » TS-ADM-13 : colonne « Navigations » (corbeille comprise), tri et filtres de « Utilisateurs » et « Bateaux » ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
+- [ ] [TODO-7.11](item/TODO-7.11.md) : Demande du 2026-12-14 (conversation, D-337, RG-ADM-15) : sur la fiche d'un compte de l'espace administrateur, modifier un ami … Dépend de : aucune.
+  - À constater : sur pi-appliance, TS-ADM-14 ; l'adresse de l'ami corrigée chez ce compte ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
+- [ ] [TODO-7.12](item/TODO-7.12.md) : Demande du 2026-12-17 (conversation, D-375, RG-ADM-07) … Dépend de : TODO-6.22.
+  - À constater : sur `app.nautilink.org`, « Continuer avec Google » de `/nautilink-admin/connexion` ouvre l'espace administrateur avec `tomtomone247@gmail.com` ; une adresse hors de `NAUTILINK_ADMINS` est refusée ; `gofmt -l .`, `go vet ./...`, `g
+- [ ] [TODO-7.13](item/TODO-7.13.md) : Demande du 2026-12-17 (conversation, D-376, RG-ADM-18) : liste blanche des administrateurs modifiable dans l'espace administrateur … Dépend de : TODO-7.12.
+  - À constater : sur `app.nautilink.org`, `tomtomone247@gmail.com` ajoutée dans « Réglages » se connecte par « Continuer avec Google » ; `gofmt -l .`, `go vet ./...`, `go test ./...`.
+
+## 8. Lancement
+
+- [ ] [TODO-8.2](item/TODO-8.2.md) : Disponibilité du nom, domaines, réseaux sociaux (Q-26). Dépend de : aucune.
+  - À constater : recherche d'antériorité faite, domaines et comptes réservés.
+- [ ] [TODO-8.5](item/TODO-8.5.md) : Site de présentation sur GitHub Pages : accueil, mémo sécurité en mer, avertissement bêta (`site/`, D-56). Dépend de : aucune.
+  - À constater : site en ligne à l'adresse GitHub Pages du dépôt ; contenu cohérent avec la spécification ; mémo sécurité relu par l'utilisateur.
+- [ ] [TODO-8.6](item/TODO-8.6.md) : Demande du 2026-11-25 (boîte de réception) : lien vers le dépôt <https://github.com/gmoulard/NautiLink> sur le site de présentation. Dépend de : TODO-8.5.
+  - À constater : lien présent en pied de chaque page de `site/` et vérifié sur le site en ligne.
+- [ ] [TODO-8.7](item/TODO-8.7.md) : Domaine `nautilink.org` acheté le 2026-12-01 (D-203) : site à `https://nautilink.org`, Application web à `https://app.nautilink.org`. Dépend de : aucune.
+  - À constater : `https://nautilink.org/` et `https://www.nautilink.org/` montrent le site en HTTPS ; `https://app.nautilink.org/` ouvre l'Application web ; liens du site, de l'application et des pages du serveur vers `nautilink.org` vérifiés.
+- [ ] [TODO-8.8](item/TODO-8.8.md) : Demande du 2026-12-01 : offre bêta pour les 20 premiers navigateurs, annoncée par un message Internet et sur le site (D-206). Dépend de : boîte `contact@nautilink.org` qu
+  - À constater : section « Offre bêta » et ruban de l'accueil en ligne ; messages relus par l'utilisateur ; boîte `contact@nautilink.org` qui reçoit ; fermeture de l'offre à la 20e place.
+- [ ] [TODO-8.9](item/TODO-8.9.md) : Demande du 2026-12-13 (conversation, D-322) : badges officiels App Store et Google Play en haut à droite de l'accueil du site … Dépend de : aucune.
+  - À constater : sur le site en ligne (français et anglais), badges visibles en haut à droite de l'image d'accueil sur ordinateur, sous le texte sur téléphone ; le badge App Store ouvre la fiche de l'App Store, le badge Google Play un e-mail à `co
+- [ ] [TODO-8.10](item/TODO-8.10.md) : Demande du 2026-12-13 (conversation, D-323) : retirer du site les boutons « Version de développement (IPA non signée) » et « Version de développement (APK) ». Dépend de :
+  - À constater : sur le site en ligne (français et anglais), plus de bouton « Version de développement » dans les cartes « iPhone » et « Android ».
+- [ ] [TODO-8.11](item/TODO-8.11.md) : Demande du 2026-12-13 (conversation, D-324) : drapeau de l'autre langue à droite du menu à la place des boutons « English » et « Français » … Dépend de : aucune.
+  - À constater : sur le site en ligne, drapeau britannique sur la page française et drapeau français sur la page anglaise, qui changent de langue ; plus de bouton « English » ni « Français » dans le menu ; badge Google Play dans la carte « Android
+- [ ] [TODO-8.12](item/TODO-8.12.md) : Demande du 2026-12-14 (conversation, D-330) : badges App Store et Google Play à droite du titre des cartes « iPhone » et « Android » … Dépend de : aucune.
+  - À constater : sur le site en ligne (français et anglais), badge à droite du titre de chacune des trois cartes de « Installer » ; le badge Web ouvre l'Application web ; plus de bouton « Ouvrir l'Application web ».
+- [ ] [TODO-8.13](item/TODO-8.13.md) : Demande du 2026-12-14 (conversation, D-332) : liens du site vers Google Play, pas encore actif, renvoyés vers `https://nautilink.org/#installer`. Dépend de : aucune.
+  - À constater : sur le site en ligne (français et anglais), plus aucun lien vers `play.google.com` ; les liens et le badge de la carte « Android » ouvrent la section « Installer » dans la langue de la page.
+- [ ] [TODO-8.14](item/TODO-8.14.md) : Relecture du 2026-12-16 : priorité haute : politique de confidentialité et textes du site en retard (`site/index.html` et `site/en/index.html`). Dépend de : aucune.
+  - À constater : textes français et anglais d'accord avec les règles et le serveur ; date de la politique mise à jour ; site en ligne vérifié ; relecture juridique : TODO-8.3.
+- [ ] [TODO-8.15](item/TODO-8.15.md) : Site de présentation et mémo sécurité en espagnol, italien et allemand (D-356, RG-PRM-09). Dépend de : TODO-9.2.
+  - À constater : pages `/es/`, `/it/`, `/de/` avec les mêmes sections ; choix de la langue à cinq drapeaux ; mémo sécurité relu.
+- [ ] [TODO-8.17](item/TODO-8.17.md) : Application mobile sur `https://app.nautilink.org/nautilink/api` au lieu de `vdl.moulard.org` (`app/lib/config.dart`, D-362). Dépend de : TODO-8.16.
+  - À constater : nouvelle version Android et iPhone connectée au serveur d'Oracle ; anciennes versions toujours servies par `vdl.moulard.org`, qui mène aussi à Oracle (D-364).
+- [ ] [TODO-8.18](item/TODO-8.18.md) : Sauvegarde de la nuit (D-352) depuis la base de la machine Oracle (D-362). Dépend de : TODO-8.16, TODO-3.11.
+  - À constater : copie de la nuit et restauration d'essai constatées depuis Oracle, sans port 5432 ouvert sur internet (tunnel SSH ou VPN).
+
+## 9. Évolutions futures
+
+- [ ] [TODO-9.2](item/TODO-9.2.md) : Autres langues : espagnol, italien et allemand (D-356). Dépend de : aucune.
+  - À constater : textes des interfaces séparés du code dès le départ ; une deuxième langue essayée.
+- [ ] [TODO-9.3](item/TODO-9.3.md) : Plusieurs versions de l'application Web (D-355, RG-ADM-05). Dépend de : TODO-7.1.
+  - À constater : stratégie de déploiement et de compatibilité écrite.
