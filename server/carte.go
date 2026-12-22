@@ -64,7 +64,7 @@ func (c *carte) couvrir(base string, op choixOperateur, trous bool) {
 type carte struct {
 	Largeur, Hauteur float64
 	Zoom             int
-	X0, Y0           float64 // coin haut gauche de la carte, en pixels du monde entier au zoom [Zoom]
+	X0, Y0           float64           // coin haut gauche de la carte, en pixels du monde entier au zoom [Zoom]
 	Couv             *calqueCouverture // couverture à dessiner ; nil : aucune
 	Dalles           []dalleCarte
 	Trace            string // points du tracé, « x,y x,y … »
