@@ -259,10 +259,11 @@ void main() {
         await tester.pumpWidget(
           app(CarteSuivi(trace: trace, enCours: true), depot: d),
         );
-        // RG-NAV-58 : petit bouton vert décoché, sans texte ni choix.
+        // RG-NAV-58 : petit bouton vert décoché, sans texte ni choix. Les
+        // calques (voile, hachures) sont des tuiles, absentes ici
+        // (SeaMap.tilesEnabled = false) : voir couverture_calque_test.dart.
         expect(find.byKey(const Key('coverage-toggle')), findsOneWidget);
         expect(find.text('Couverture'), findsNothing);
-        expect(find.byKey(const Key('carte-couverture-voile')), findsNothing);
         expect(find.byKey(const Key('map-legend')), findsNothing);
 
         await tester.runAsync(() async {
@@ -270,7 +271,6 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 50));
         });
         await tester.pump();
-        expect(find.byKey(const Key('carte-couverture-voile')), findsOneWidget);
         expect(find.byKey(const Key('coverage-no-operator')), findsOneWidget);
         expect(find.byKey(const Key('coverage-hatching')), findsOneWidget);
 
@@ -301,7 +301,6 @@ void main() {
 
         await tester.tap(find.byKey(const Key('coverage-toggle')));
         await tester.pump();
-        expect(find.byKey(const Key('carte-couverture-voile')), findsNothing);
         expect(find.byKey(const Key('map-legend')), findsNothing);
       },
     );
