@@ -129,4 +129,5 @@ comm -23 /tmp/cites /tmp/definis
   - effort de raisonnement : faible (`effort: low` au lancement de l'agent), demandé par l'utilisateur le 2026-12-17 ;
   - vérification après chaque action : commandes de la section « Vérifications avant commit » ;
   - lancement depuis la session principale : « Réalise LOT-n avec l'agent todo » (un lot) ou « Réalise le TODO avec l'agent todo » (tous les lots réalisables, à la suite) ; les questions qu'il rend sont posées à l'utilisateur par la session principale.
+  - génération des applications (fin du TODO, si le composant a changé) : application web et serveur `webSite.yml` (`server/`), Android `AppAndroidAPK.yml` (`app/`), iPhone `AppIphoneIPA.yml` (`app/`) ; jamais `AppStoreSoumission.yml`, `GooglePlaySoumission.yml` ni `vitrine.yml` sans demande expresse ;
 - **`clarify-request`** : toute question fonctionnelle sans réponse dans `docs/` se pose à l'utilisateur, puis se trace en `D-nn`.
