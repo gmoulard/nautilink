@@ -82,7 +82,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-70 | Fin d'une navigation (heure réelle) et reprise de l'iPhone après un redémarrage (réponses de l'utilisateur du 2026-12-18 à l'étude des différences, D-454, D-455) | TODO-5.122, TODO-6.112, TODO-10.16 | aucun ; TODO-10.16 après D-21dec26-12:33-725 | [?] |
 | LOT-71 | Carte publique « Couverture réseau » par opérateurs | TODO-21dec26-08:57-702 | aucun (D-21dec26-09:02-641) | [?] |
 | LOT-72 | Couverture du téléphone sur la carte de navigation | TODO-21dec26-09:06-573 | LOT-71 | [?] |
-| LOT-73 | Relecture des écarts Web, iPhone et Android | TODO-3.36 | aucun | [ ] |
+| LOT-73 | Relecture des écarts Web, iPhone et Android | TODO-3.36 | aucun | [?] |
 | LOT-74 | Serveur : météo, comptes, bateaux et dalles de carte | TODO-4.10, TODO-4.11, TODO-4.33, TODO-4.34, TODO-4.35, TODO-4.36, TODO-4.51, TODO-4.70 | LOT-9 | [ ] |
 | LOT-75 | Android : e-mails de fin, heures, menus et liens de navigation | TODO-4.50, TODO-5.9, TODO-5.12, TODO-5.13, TODO-5.40, TODO-5.46, TODO-5.47, TODO-5.48 | LOT-10, LOT-11, LOT-18 | [ ] |
 | LOT-76 | Android : boutons de la navigation, filtres, drapeaux et logs | TODO-5.49, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53, TODO-5.54, TODO-5.55, TODO-5.57 | aucun | [ ] |
