@@ -100,6 +100,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [ ] |
 | LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [ ] |
 | LOT-90 | Site vitrine, application sur app.nautilink.org et sauvegarde | TODO-8.9, TODO-8.10, TODO-8.11, TODO-8.12, TODO-8.13, TODO-8.17, TODO-8.18 | LOT-6 | [ ] |
+| LOT-91 | Mot de passe pour tous les comptes (même créés par Google ou Apple) et dépannage par l'administrateur (compte de JC, 2026-12-22) | TODO-22dec26-05:58-417, TODO-22dec26-05:58-652, TODO-22dec26-05:58-238, TODO-22dec26-05:58-871, TODO-22dec26-05:58-126 | aucun ; TODO-22dec26-05:58-417 pour TODO-22dec26-05:58-652, TODO-22dec26-05:58-238 et TODO-22dec26-05:58-871 | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -118,6 +119,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 ## 4. Étape 1 — Serveur
+- [ ] **[TODO-22dec26-05:58-417](item/TODO-22dec26-05h58-417.md)**: Mot de passe pour tous les comptes, même créés par Google ou Apple, et « Mot de passe oublié ? » ouvert à tous (RG-CPT-10, RG-CPT-11 ; demande du 2026-12-22, cas du compte de JC). Dépend de : aucune.
 
 
 
@@ -140,8 +142,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [x] **TODO-5.103**: Proposition de terminer après 2 heures sans s'éloigner de plus de 10 mètres, au lieu de 20 ([DIF-36](../etudes/differences-web-iphone-android.md#dif-36), [RG-NAV-24](../02-regles-metier.md#rg-nav-24)). Dépend de : TODO-1.41.
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
+- [ ] **[TODO-22dec26-05:58-652](item/TODO-22dec26-05h58-652.md)**: Application mobile (Android et iPhone) : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 ## 6. Étape 3 — Application web
+- [ ] **[TODO-22dec26-05:58-238](item/TODO-22dec26-05h58-238.md)**: Application web : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 
 
@@ -155,6 +159,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 ## 7. Étape 4 — Administration
+- [ ] **[TODO-22dec26-05:58-871](item/TODO-22dec26-05h58-871.md)**: Espace administrateur : bouton qui envoie à l'utilisateur le lien « Mot de passe oublié ? » comme s'il l'avait demandé (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
+- [ ] **[TODO-22dec26-05:58-126](item/TODO-22dec26-05h58-126.md)**: Espace administrateur : l'administrateur met un nouveau mot de passe à l'utilisateur (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : aucune.
 
 
 
