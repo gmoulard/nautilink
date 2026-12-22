@@ -1,7 +1,7 @@
 # TODO-4.22 — Demande du 2026-11-30 (boîte de réception) : les invitations par e-mail vers les amis ne partent pas
 
 - **Section du TODO** : 4. Étape 1 — Serveur
-- **Lot** : LOT-29, LOT-32
+- **Lot** : LOT-32
 - **Dépend de** : journaux du Pi, TODO-4.25 (ancienne question 104, tranchée le 2026-12-02 : [D-209](../../07-decisions.md#d-209), option A, relance des e-mails refusés)
 
 ## Références

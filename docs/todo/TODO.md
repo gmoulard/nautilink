@@ -26,7 +26,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-14 | Administration | TODO-7.1, TODO-7.2 | LOT-3, LOT-8 | [~] |
 | LOT-15 | Marque et publication Android | TODO-3.15, TODO-8.1, TODO-8.2, TODO-8.3, TODO-8.4, TODO-8.5, TODO-8.6, TODO-8.7, TODO-8.8 | LOT-3, LOT-11 | [~] |
 | LOT-16 | Application iPhone | TODO-10.3, TODO-10.4, TODO-10.5, TODO-10.6, TODO-10.7, TODO-10.8, TODO-10.9, TODO-10.10, TODO-10.12 | LOT-11, LOT-13, LOT-15 ; repris le 2026-11-28 ([D-191](../07-decisions.md#d-191)) | [~] |
-| LOT-17 | Évolutions futures | TODO-9.2, TODO-9.3 | LOT-13, LOT-14 | [~] |
+| LOT-17 | Évolutions futures | TODO-9.3 | LOT-13, LOT-14 | [~] |
 | LOT-18 | Demandes du 2026-11-26 : nom, pied de page, paramètres, chef de bord, incidents | TODO-3.17, TODO-3.19, TODO-4.9, TODO-5.10, TODO-5.11 | LOT-11 | [~] |
 | LOT-19 | Demandes du 2026-11-27 : amis, plusieurs téléphones, météo dans le monde | TODO-4.13, TODO-4.14, TODO-4.12 | aucun | [~] |
 | LOT-20 | Demandes du 2026-11-27 : Application web | TODO-6.14, TODO-6.15, TODO-6.16, TODO-6.17, TODO-6.18 | aucun | [~] TODO-6.14 à TODO-6.17 faits ; reste TODO-6.18 : PDF relu avec les vraies dalles OpenStreetMap et OpenSeaMap sur le serveur déployé |
@@ -38,7 +38,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-26 | Demandes du 2026-11-30 : amis, invitations, fréquence de 1 minute, météo du début | TODO-4.16, TODO-4.17, TODO-4.18, TODO-4.19, TODO-4.20 | aucun | [~] |
 | LOT-27 | Demandes du 2026-11-30 : log de nav, détail des navigations, look et connexion de l'Application web, site vitrine | TODO-3.24, TODO-5.17, TODO-5.18, TODO-6.19, TODO-6.20, TODO-6.21, TODO-6.22, TODO-6.23 | aucun | [~] |
 | LOT-28 | Retours d'Apple sur la version 0.5.7 | TODO-10.11 | aucun | [~] |
-| LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-4.22, TODO-7.3, TODO-7.4, TODO-7.5, TODO-7.6 | aucun | [~] |
+| LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-7.3, TODO-7.4, TODO-7.5, TODO-7.6 | aucun | [~] |
 | LOT-30 | Demandes du 2026-12-02 : création du compte préremplie, invitant devenu ami | TODO-4.23, TODO-4.24 | aucun | [~] |
 | LOT-31 | Demandes du 2026-12-02 : mêmes boutons turquoise partout, étapes et version sur le site vitrine | TODO-3.25, TODO-3.26, TODO-6.28, TODO-5.20, TODO-5.21 | aucun | [~] |
 | LOT-32 | Demandes du 2026-12-02 (2) : serveur et e-mails (relance des e-mails refusés, invitations, « Alerte seulement », alerte de retard, procédure SOS, logo) | TODO-4.25, TODO-4.22, TODO-4.26, TODO-4.28, TODO-4.27, TODO-4.29, TODO-4.30 | aucun | [~] |

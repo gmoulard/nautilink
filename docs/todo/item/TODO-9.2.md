@@ -1,7 +1,7 @@
 # TODO-9.2 — Autres langues : espagnol, italien et allemand (D-356)
 
 - **Section du TODO** : 9. Évolutions futures
-- **Lot** : LOT-17, LOT-46
+- **Lot** : LOT-46
 - **Dépend de** : aucune
 
 ## Références
