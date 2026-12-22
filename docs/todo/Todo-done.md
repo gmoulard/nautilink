@@ -1,6 +1,6 @@
 # Actions réalisées
 
-Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), retirées du TODO pour le garder lisible. Mêmes numéros et mêmes sections que le TODO ; les identifiants renvoient aux [règles métier](../02-regles-metier.md) et au [journal des décisions](../07-decisions.md). Une action réalisée dont un point reste ouvert reste dans le TODO.
+Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`), ou faites avec seul un constat humain restant (`[?]`, voir « Validation humaine attendue » dans leur fiche ; elles passent en `[x]` ici une fois le constat fait, ou retournent dans le TODO en `[~]` si un défaut est trouvé), retirées du TODO pour le garder lisible. Mêmes numéros et mêmes sections que le TODO ; les identifiants renvoient aux [règles métier](../02-regles-metier.md) et au [journal des décisions](../07-decisions.md). Une action réalisée dont un point reste ouvert reste dans le TODO.
 
 ## 0. Ménage du dépôt
 
