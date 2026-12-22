@@ -2751,4 +2751,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mignonHint =>
       'Un pequeño personaje se pasea por las pantallas; tóquelo para ver el siguiente.';
+
+  @override
+  String get mapPointAdd => 'Poner un punto en el centro del mapa';
+
+  @override
+  String get mapPointRemove => 'Quitar el punto';
 }

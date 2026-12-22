@@ -800,5 +800,7 @@
   "curvesShown": "{duree} visibili",
   "curvesShownBefore": "{duree} visibili, prima delle {heure}",
   "mignonSetting": "Mascotte",
-  "mignonHint": "Un piccolo personaggio passeggia sulle schermate; toccalo per vedere il successivo."
+  "mignonHint": "Un piccolo personaggio passeggia sulle schermate; toccalo per vedere il successivo.",
+  "mapPointAdd": "Metti un punto al centro della mappa",
+  "mapPointRemove": "Rimuovi il punto"
 }

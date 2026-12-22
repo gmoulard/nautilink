@@ -914,5 +914,7 @@
   "curvesShownBefore": "{duree} affichées, avant {heure}",
   "@curvesShownBefore": {"placeholders": {"duree": {"type": "String"}, "heure": {"type": "String"}}},
   "mignonSetting": "Mignon",
-  "mignonHint": "Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant."
+  "mignonHint": "Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.",
+  "mapPointAdd": "Poser un point au centre de la carte",
+  "mapPointRemove": "Retirer le point"
 }

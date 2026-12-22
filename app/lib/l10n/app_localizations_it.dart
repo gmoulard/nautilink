@@ -2750,4 +2750,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get mignonHint =>
       'Un piccolo personaggio passeggia sulle schermate; toccalo per vedere il successivo.';
+
+  @override
+  String get mapPointAdd => 'Metti un punto al centro della mappa';
+
+  @override
+  String get mapPointRemove => 'Rimuovi il punto';
 }

@@ -4785,6 +4785,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.'**
   String get mignonHint;
+
+  /// No description provided for @mapPointAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser un point au centre de la carte'**
+  String get mapPointAdd;
+
+  /// No description provided for @mapPointRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le point'**
+  String get mapPointRemove;
 }
 
 class _AppLocalizationsDelegate

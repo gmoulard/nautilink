@@ -333,6 +333,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-22dec26-10:45-337"></a>[TODO-22dec26-10:45-337](item/TODO-22dec26-10h45-337.md)**: Page d'une navigation en cours : la polaire n'apparaît que dans les instruments (demande du 2026-12-22). Dépend de : aucune.
 - [?] **<a id="todo-22dec26-10:55-360"></a>[TODO-22dec26-10:55-360](item/TODO-22dec26-10h55-360.md)**: « Rose & courbes » : rose agrandie, rose ou courbes en pleine page au toucher, application mobile et Application web. Dépend de : aucune.
 - [?] **<a id="todo-22dec26-10:45-383"></a>[TODO-22dec26-10:45-383](item/TODO-22dec26-10h45-383.md)**: Mignons plus grands : ×2 sur mobile, ×4 sur le Web (hypothèse : la « miniature » demandée désigne les mignons). Dépend de : aucune.
+- [?] **<a id="todo-22dec26-12:27-518"></a>[TODO-22dec26-12:27-518](item/TODO-22dec26-12h27-518.md)**: « Carte » : poser un point, trait bleu avec le cap et la distance, point gardé en quittant l'instrument, mis à jour avec le GPS et modifiable sur la carte.
 
 ## 7. Étape 4 — Administration
 

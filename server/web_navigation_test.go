@@ -361,7 +361,7 @@ func TestBoutonCouvertureCarteNavigation(t *testing.T) {
 	if i < 0 || j < i {
 		t.Error("bouton de la couverture absent ou pas au-dessus de « Recentrer »")
 	}
-	for _, attendu := range []string{`class="vert" id="carte-cap-couverture" aria-pressed="false"`, `aria-label="Couverture du réseau"`,
+	for _, attendu := range []string{`id="carte-cap-couverture" aria-pressed="false"`, `id="carte-cap-point-destination"`, `id="carte-cap-drapeau"`, `aria-label="Couverture du réseau"`,
 		`data-op="sfr"`, `data-couleur="#E2001A"`, "/nautilink/static/couverture-calque.js"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent de la carte de navigation", attendu)

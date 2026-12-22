@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-22 | 0.6.0 | 0.2.63 | 0.10.0 | 0.0.48 | Point de destination sur « Carte » : trait bleu avec le cap et la distance ([RG-NAV-82](02-regles-metier.md#rg-nav-82)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-22 | 0.5.0 | 0.2.63 | 0.9.0 | 0.0.48 | « Reprendre » une navigation terminée de la liste ([RG-NAV-81](02-regles-metier.md#rg-nav-81)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-22 | 0.4.1 | 0.2.63 | 0.8.1 | 0.0.48 | Mignons plus grands : ×2 sur mobile, ×4 sur le Web ([D-22dec26-14:57-246](07-decisions.md#d-22dec26-14:57-246)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-22 | 0.4.0 | 0.2.63 | 0.8.0 | 0.0.48 | « Rose & courbes » (Web et mobile) : rose agrandie, rose ou courbes en pleine page au toucher ([D-22dec26-14:56-484](07-decisions.md#d-22dec26-14:56-484)) ; aucun changement d'API, combinaisons compatibles. |

@@ -58,11 +58,16 @@
   <div class="fond" id="carte-cap-fond"></div>
   <svg class="trait" id="carte-cap-trajet" aria-hidden="true"><polyline fill="none" stroke="#0E2A47" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
   <svg class="trait" id="carte-cap-trait" aria-hidden="true"><line stroke="red" stroke-width="6" stroke-linecap="round"/></svg>
+  {{/* RG-NAV-82 : point de destination, trait bleu, cap et distance. */}}
+  <svg class="trait" id="carte-cap-destination" aria-hidden="true" style="display:none"><line stroke="#1565C0" stroke-width="5" stroke-linecap="round"/></svg>
   <span class="point" id="carte-cap-point" hidden></span>
+  <span class="destination" id="carte-cap-drapeau" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="7" fill="#1565C0" stroke="#fff" stroke-width="3"/><path d="M24 24V3" stroke="#1565C0" stroke-width="3"/><path d="M24 3l19 7-19 7z" fill="#1565C0"/></svg></span>
+  <span class="etiquette-destination" id="carte-cap-etiquette" hidden></span>
   <p class="attente" id="carte-cap-attente">{{t "En attente de la position…"}}</p>
   <p class="mention">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a></p>
   <div class="boutons">
-    {{/* RG-NAV-65 : couverture du réseau du téléphone, masquée à l'ouverture. */}}<button type="button" class="vert" id="carte-cap-couverture" aria-pressed="false" aria-label="{{t "Couverture du réseau"}}" title="{{t "Couverture du réseau"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="1.5"/><path d="M12 9v13M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.6a9 9 0 0 0 0 12.8M18.4 2.6a9 9 0 0 1 0 12.8"/></svg></button>
+    {{/* RG-NAV-65 : couverture du réseau du téléphone, masquée à l'ouverture. */}}<button type="button" id="carte-cap-couverture" aria-pressed="false" aria-label="{{t "Couverture du réseau"}}" title="{{t "Couverture du réseau"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="1.5"/><path d="M12 9v13M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.6a9 9 0 0 0 0 12.8M18.4 2.6a9 9 0 0 1 0 12.8"/></svg></button>
+    <button type="button" id="carte-cap-point-destination" data-poser="{{t "Poser un point au centre de la carte"}}" data-retirer="{{t "Retirer le point"}}" aria-label="{{t "Poser un point au centre de la carte"}}" title="{{t "Poser un point au centre de la carte"}}">⚑</button>
     <button type="button" id="carte-cap-recentrer" aria-label="{{t "Recentrer"}}" title="{{t "Recentrer"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button type="button" id="carte-cap-plus" aria-label="+">+</button>
     <button type="button" id="carte-cap-moins" aria-label="−">−</button>

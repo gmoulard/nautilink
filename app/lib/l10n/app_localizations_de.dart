@@ -2749,4 +2749,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mignonHint =>
       'Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen.';
+
+  @override
+  String get mapPointAdd => 'Punkt in der Kartenmitte setzen';
+
+  @override
+  String get mapPointRemove => 'Punkt entfernen';
 }

@@ -800,5 +800,7 @@
   "curvesShown": "{duree} shown",
   "curvesShownBefore": "{duree} shown, before {heure}",
   "mignonSetting": "Mascot",
-  "mignonHint": "A tiny character wanders across the screens; tap it to see the next one."
+  "mignonHint": "A tiny character wanders across the screens; tap it to see the next one.",
+  "mapPointAdd": "Set a point at the map centre",
+  "mapPointRemove": "Remove the point"
 }

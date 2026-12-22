@@ -800,5 +800,7 @@
   "curvesShown": "{duree} angezeigt",
   "curvesShownBefore": "{duree} angezeigt, vor {heure}",
   "mignonSetting": "Maskottchen",
-  "mignonHint": "Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen."
+  "mignonHint": "Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen.",
+  "mapPointAdd": "Punkt in der Kartenmitte setzen",
+  "mapPointRemove": "Punkt entfernen"
 }

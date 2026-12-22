@@ -1548,6 +1548,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           journal: journal,
           retour: false,
           couverture: couvertureDuTelephone(depot),
+          unite: depot.uniteVitesse,
         ),
       ),
       // Horizon artificiel : roulis et tangage (RG-NAV-80, D-22dec26-12:00-214).
