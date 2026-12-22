@@ -100,6 +100,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [ ] |
 | LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [ ] |
 | LOT-90 | Site vitrine, application sur app.nautilink.org et sauvegarde | TODO-8.9, TODO-8.10, TODO-8.11, TODO-8.12, TODO-8.13, TODO-8.17, TODO-8.18 | LOT-6 | [ ] |
+| LOT-91 | Demande du 2026-12-22 : reprendre une navigation de la liste et la redémarrer | TODO-22dec26-05:59-529 | aucun (points à trancher, voir la fiche) | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -128,6 +129,8 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 ## 5. Étape 2 — Android
+
+- [ ] **<a id="todo-22dec26-05:59-529"></a>[TODO-22dec26-05:59-529](item/TODO-22dec26-05h59-529.md)**: Pouvoir reprendre une navigation de la liste des navigations et la redémarrer (demande du 2026-12-22), sur les applications mobiles et l'Application web (mêmes boutons, mêmes endroits). Dépend de : aucune ; points à trancher : voir la fiche.
 
 
 
