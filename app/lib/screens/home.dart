@@ -250,9 +250,6 @@ class HomeScreen extends StatelessWidget {
       // D-248 : un petit logo devant chaque entrée.
       itemBuilder: (_) => [
         entree('contacts', Icons.people_outline, l.menuContacts),
-        // « Couverture réseau », lien public, entre le début et « Paramètres ».
-        if (!demo)
-          entree('couverture', Icons.signal_cellular_alt, l.menuCoverage),
         entree('params', Icons.settings_outlined, l.menuSettings),
         entree('quota', Icons.data_usage, l.menuQuota),
         if (demo)
@@ -262,6 +259,7 @@ class HomeScreen extends StatelessWidget {
           // enregistrées » (RG-IOS-05, RG-AND-09, D-234).
           entree('sos', Icons.warning_amber_rounded, l.menuSosHistory),
           // « Mon compte » est une rubrique de « Paramètres » (D-252).
+          entree('couverture', Icons.signal_cellular_alt, l.menuCoverage),
           entree('assistance', Icons.help_outline, l.menuAssistance),
           // Compte sans mot de passe : pas de déconnexion, qui le perdrait ;
           // « Se connecter » ouvre la connexion (RG-CPT-22, D-281, D-293).

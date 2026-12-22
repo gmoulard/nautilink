@@ -1703,12 +1703,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
-                        // Lien public de la navigation, visible dès le
-                        // démarrage, à copier (RG-PAR-15).
-                        if ((n.lienPublic ?? '').isNotEmpty) ...[
-                          _LienPublicEnCours(lien: n.lienPublic!),
-                          const SizedBox(height: 8),
-                        ],
                         if (refus != null)
                           CarteErreur(
                             child: ListTile(
@@ -1901,6 +1895,15 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             ],
                           ),
                         ),
+                        // Lien public de la navigation, visible dès le
+                        // démarrage, à copier (RG-PAR-15), sous la conduite
+                        // et au-dessus de « Paramètres navigation »
+                        // (D-22dec26-12:20-2).
+                        if ((n.lienPublic ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          _LienPublicEnCours(lien: n.lienPublic!),
+                          const SizedBox(height: 8),
+                        ],
                         // RG-NAV-42 : « Paramètres navigation » sous le journal.
                         Align(
                           alignment: Alignment.centerLeft,

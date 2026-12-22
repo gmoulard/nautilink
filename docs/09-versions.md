@@ -52,7 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
-| 2026-12-22 | 0.3.4 | 0.2.63 | 0.7.4 | 0.0.48 | Menu : « Couverture réseau » avant « Paramètres » (Web et mobile, D-22dec26-12:20-2) ; « Log de nav » mobile : la carte ne montre que numéro, date et heures (D-22dec26-12:20-1). |
+| 2026-12-22 | 0.3.5 | 0.2.63 | 0.7.5 | 0.0.48 | Navigation en cours : le lien public juste au-dessus de « Paramètres navigation » (Web et mobile, D-22dec26-12:20-2) ; « Log de nav » mobile : la carte ne montre que numéro, date et heures (D-22dec26-12:20-1). |
 | 2026-12-22 | 0.3.3 | 0.2.63 | 0.7.3 | 0.0.48 | Instrument « Tangage & roulis » dans « Instruments » (mobile : capteur `sensors_plus` ; Web : capteurs d'orientation du navigateur Internet), horizon artificiel, roulis et tangage, courbe des 2 dernières minutes ([RG-NAV-80](02-regles-metier.md#rg-nav-80), [D-22dec26-12:00-214](07-decisions.md#d-22dec26-12:00-214)) ; aucun changement d'API, combinaisons compatibles |
 | 2026-12-22 | 0.3.2 | 0.2.63 | 0.7.2 | 0.0.48 | « Log de nav » : une carte par navigation avec l'aperçu de la trace, sur l'application mobile et l'Application web ([RG-NAV-78](02-regles-metier.md#rg-nav-78)) ; `GET /v1/navigations/traces` accepte `etat=toutes` |
 | 2026-12-22 | 0.3.0 | 0.2.62 | 0.7.0 | 0.0.48 | Mignons sur les écrans de l'application mobile et de l'Application web, case « Mignon » gardée pour le compte ([RG-NAV-77](02-regles-metier.md#rg-nav-77)) ; champ `mignon` ajouté à `/v1/parametres`, combinaisons compatibles (une application plus ancienne l'ignore ; un serveur plus ancien ne garde pas la case) |

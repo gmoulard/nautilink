@@ -108,7 +108,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [~] |
 | LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
 | LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [?] |
-| LOT-98 | « Log de nav » mobile sans nom de navigation ; menu : « Couverture réseau » avant « Paramètres » (demandes du 2026-12-22) | TODO-22dec26-12:20-1, TODO-22dec26-12:20-2 | aucun | [?] |
+| LOT-98 | « Log de nav » mobile sans nom de navigation ; lien public de la navigation en cours au-dessus de « Paramètres navigation » (demandes du 2026-12-22) | TODO-22dec26-12:20-1, TODO-22dec26-12:20-2 | aucun | [?] |
 
 ## 0. Ménage du dépôt
 

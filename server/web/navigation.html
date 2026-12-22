@@ -7,7 +7,7 @@
   {{if .N.SuivanteID}}<a class="bouton fleche" href="{{$.Base}}/navigations/{{.N.SuivanteID}}" rel="next" title="{{t "Navigation suivante"}}"><span aria-hidden="true">←</span> {{t "Suivante"}}</a>{{end}}
   {{if .N.PrecedenteID}}<a class="bouton fleche precedente" href="{{$.Base}}/navigations/{{.N.PrecedenteID}}" rel="prev" title="{{t "Navigation précédente"}}">{{t "Précédente"}} <span aria-hidden="true">→</span></a>{{end}}
 </nav>{{end}}{{end}}
-{{if and .LienPublic .EnCours (not .Edition)}}<p class="lien-public-debut"><label>{{t "Lien public"}} <input class="lien-public" type="text" readonly value="{{.LienPublic}}" onfocus="this.select()"></label></p>{{end}}
+{{if and .LienPublic .EnCours (not .Edition) (not .EnNav)}}<p class="lien-public-debut"><label>{{t "Lien public"}} <input class="lien-public" type="text" readonly value="{{.LienPublic}}" onfocus="this.select()"></label></p>{{end}}
 {{if .Public}}<p class="aide suivi">{{t "Navigation de %s, en lecture seule. Cette page publique s'ouvre sans compte avec son lien." .N.Navigateur.Nom}}</p>
 {{else if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
 {{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/gpx" download>{{t "Exporter en GPX"}}</a>{{if not .Public}} <a class="bouton" href="{{$.Base}}{{.Liens}}/polaire.pol" download>{{t "Exporter la polaire"}}</a>{{end}}</p>{{end}}{{end}}
@@ -277,6 +277,7 @@
 <div id="direct-journal">
 {{template "navigation-journal" $}}
 </div>
+{{/* Lien public de la navigation en cours, sous la conduite et au-dessus de « Paramètres navigation » (RG-NAV-10, D-22dec26-12:20-2). */}}{{if and .EnNav .LienPublic}}<p class="lien-public-debut"><label>{{t "Lien public"}} <input class="lien-public" type="text" readonly value="{{.LienPublic}}" onfocus="this.select()"></label></p>{{end}}
 {{if .EnNav}}<div id="direct-parametres">{{template "navigation-parametres" $}}</div>{{end}}
 {{if .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}"{{if .Couverture}} data-couverture="1"{{end}}>
 {{template "navigation-carte" $}}

@@ -286,12 +286,11 @@ void main() {
     // Autres écrans du cahier des charges §5.5 (TODO-5.7).
     for (final m in [
       'Mes amis',
-      // Carte publique de la couverture du réseau mobile (D-408), sous le
-      // début du menu et au-dessus de « Paramètres ».
-      'Couverture réseau',
       'Paramètres',
       'Offre et abonnement',
       'Alertes SOS',
+      // Carte publique de la couverture du réseau mobile (D-408).
+      'Couverture réseau',
       'Assistance',
     ]) {
       expect(find.text(m), findsOneWidget);
