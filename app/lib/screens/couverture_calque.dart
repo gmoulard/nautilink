@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../reel/couverture_tuiles.dart';
+import '../reel/depot_reel.dart';
 
 /// Couleur du calque de chaque opérateur, la même que sur la carte publique
 /// (RG-NAV-64, `couleursReseaux` du serveur) ; réseaux d'outre-mer : celle
@@ -113,4 +114,73 @@ Widget _hachurer(Widget tuile, Color couleur, bool internet) {
     ),
     child: tuile,
   );
+}
+
+/// Couverture de l'opérateur du téléphone, Orange s'il est inconnu, lue sur
+/// le téléphone dans les 30 km du départ (RG-NAV-58, RG-NAV-65).
+CouvertureCarte couvertureDuTelephone(DepotReel depot) {
+  final op = depot.reseauCouverture.code;
+  return CouvertureCarte(
+    internet: depot.tuilesCouverture.fournisseur(op, usageInternet),
+    sms: depot.tuilesCouverture.fournisseur(op, usageSms),
+    couleur: couleurOperateur(op),
+  );
+}
+
+/// Petit bouton vert de la couverture (RG-NAV-58, RG-NAV-65), de la même
+/// largeur que « Recentrer » : une antenne en traits ; [actif] : couverture
+/// affichée.
+class BoutonCouverture extends StatelessWidget {
+  const BoutonCouverture({
+    super.key,
+    required this.actif,
+    required this.onPressed,
+    required this.libelle,
+    this.heroTag,
+  });
+  final bool actif;
+  final VoidCallback onPressed;
+  final String libelle;
+  final Object? heroTag;
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton.small(
+    heroTag: heroTag,
+    tooltip: libelle,
+    backgroundColor: vertCouverture,
+    foregroundColor: Colors.white,
+    onPressed: onPressed,
+    child: Semantics(
+      label: libelle,
+      toggled: actif,
+      child: const CustomPaint(size: Size(22, 22), painter: AntenneCouverture()),
+    ),
+  );
+}
+
+/// Petite antenne en traits du bouton de la couverture : un mât et deux
+/// paires d'ondes.
+class AntenneCouverture extends CustomPainter {
+  const AntenneCouverture();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final p = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2 * k
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final c = Offset(12 * k, 9 * k);
+    canvas.drawLine(c, Offset(12 * k, 22 * k), p);
+    canvas.drawCircle(c, 1.5 * k, p);
+    for (final r in [5.0, 9.0]) {
+      final rect = Rect.fromCircle(center: c, radius: r * k);
+      canvas.drawArc(rect, math.pi * 0.75, math.pi * 0.5, false, p);
+      canvas.drawArc(rect, -math.pi * 0.25, math.pi * 0.5, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(AntenneCouverture old) => false;
 }

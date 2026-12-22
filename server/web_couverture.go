@@ -4,9 +4,10 @@ import "net/http"
 
 // Page « couverture » d'une navigation (TODO-6.61, RG-NAV-58, D-380) : lien
 // des alertes (RG-NOT-11), mêmes droits que la page de la navigation. Tracé,
-// dernier point, couche de l'opérateur du téléphone de la navigation, choix
-// des autres opérateurs et d'« Internet » ou « Appels et SMS », trous de
-// réseau vécus (RG-NAV-60), légende, source et lien vers « Mon réseau mobile ».
+// dernier point, petit bouton vert de la couverture de l'opérateur du
+// téléphone de la navigation (décoché à l'ouverture, D-21dec26-12:06-873),
+// trous de réseau vécus (RG-NAV-60), légende, source et lien vers « Mon
+// réseau mobile ».
 
 type choixOperateur struct{ ID, Nom, Couleur, Texte, Zone string }
 
@@ -98,7 +99,7 @@ func init() {
 		"Appels et SMS":                    "Calls and SMS",
 		"Trous de réseau vécus":            "Network gaps experienced",
 		"Afficher":                         "Show",
-		"L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée, choisissez-en un autre si besoin.": "The operator of this navigation's phone is not known: Orange coverage is shown, pick another if needed.",
+		"L'opérateur du téléphone de cette navigation n'est pas connu : la couverture d'Orange est affichée.": "The operator of this navigation's phone is not known: Orange coverage is shown.",
 		"très bonne couverture":                              "very good coverage",
 		"bonne couverture":                                   "good coverage",
 		"couverture limitée":                                 "limited coverage",
@@ -178,24 +179,18 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		q := r.URL.Query()
-		ch := choixCouverture{Usage: usageInternet, Trous: true}
-		if q.Get("vue") == "" { // ouverture : l'opérateur du téléphone, Orange s'il est inconnu (D-391)
-			ch.Operateur = reseauParDefaut(n.Operateur)
-		} else {
-			ch.Operateur, ch.Trous = reseauDe(q.Get("operateur")), q.Get("trous") != ""
+		// RG-NAV-58 : le petit bouton vert, décoché à l'ouverture, affiche la
+		// couverture de l'opérateur du téléphone (Orange s'il est inconnu,
+		// D-391) et les trous de réseau ; aucun autre choix.
+		n.CouvTelephone = operateurCarte(reseauParDefaut(n.Operateur))
+		ch := choixCouverture{Usage: usageInternet, Inconnu: n.Operateur == ""}
+		if r.URL.Query().Get("couverture") == "1" {
+			ch.Operateur, ch.Trous = n.CouvTelephone.ID, true
+			n.Carte.couvrir(d.Base, n.CouvTelephone, true)
 		}
-		if q.Get("usage") == usageSms {
-			ch.Usage = usageSms
-		}
-		ch.Inconnu = n.Operateur == ""
 		if a.couv != nil {
 			ch.Trimestre = a.couv.trimestre
 		}
-		for _, r := range reseauxCouverture {
-			ch.Operateurs = append(ch.Operateurs, choixOperateur{ID: r, Nom: nomsReseaux[r]})
-		}
-		n.Carte.couvrir(d.Base, ch.Operateur, ch.Usage, ch.Trous)
 		d.Titre, d.D = "Couverture du réseau mobile", donneesCouverture{n, ch}
 		origineSeulement(w)
 		a.rendre(w, "couverture.html", d)

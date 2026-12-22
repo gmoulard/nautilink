@@ -2426,6 +2426,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coverageNone => 'transparent: area unknown to Arcep';
 
   @override
+  String get coverageHatching => 'Hatching \\: Internet · hatching /: calls and SMS · crossed: both';
+
+  @override
   String coverageSource(String quarter) {
     return 'Source: Arcep, Mon réseau mobile, $quarter';
   }

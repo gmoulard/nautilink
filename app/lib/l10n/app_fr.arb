@@ -813,6 +813,7 @@
   "coverageGood": "bonne couverture",
   "coverageLimited": "couverture limitée",
   "coverageNone": "transparent : zone inconnue de l'Arcep",
+  "coverageHatching": "Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux",
   "coverageSource": "Source : Arcep, Mon réseau mobile, {quarter}",
   "@coverageSource": {"placeholders": {"quarter": {"type": "String"}}},
   "coverageSourceNoQuarter": "Source : Arcep, Mon réseau mobile",

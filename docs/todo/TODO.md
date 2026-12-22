@@ -95,7 +95,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-83 | Application mobile : amis alertés, SMS déclarés, « Vitesse & cap » | TODO-5.66, TODO-5.67, TODO-5.68, TODO-5.69, TODO-5.70, TODO-5.71, TODO-5.72, TODO-5.73 | LOT-78 | [ ] |
 | LOT-84 | Application web : connexion sans compte, amis, téléphones, forum | TODO-6.43, TODO-6.44, TODO-6.45, TODO-6.46, TODO-6.47, TODO-6.48, TODO-6.49, TODO-6.50 | aucun | [ ] |
 | LOT-85 | Boutons identiques Web et mobile, journal de bord, polaire | TODO-6.51, TODO-6.52, TODO-6.69, TODO-6.70, TODO-6.71, TODO-6.72, TODO-6.73, TODO-6.74 | LOT-79 | [ ] |
-| LOT-86 | Couverture réseau, polaire et fréquence | TODO-6.76, TODO-6.77, TODO-6.78, TODO-21dec26-09:32-686, TODO-21dec26-09:32-965, TODO-21dec26-12:06-814, TODO-6.79, TODO-6.99 | aucun | [ ] |
+| LOT-86 | Couverture réseau, polaire et fréquence | TODO-6.76, TODO-6.77, TODO-6.78, TODO-21dec26-09:32-686, TODO-21dec26-09:32-965, TODO-21dec26-12:06-814, TODO-6.79, TODO-6.99 | aucun | [?] |
 | LOT-87 | Cartes, dalles, GPS et journal de bord | TODO-6.100, TODO-6.101, TODO-6.102, TODO-6.103, TODO-6.104, TODO-6.105, TODO-6.106, TODO-6.108 | aucun | [ ] |
 | LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [ ] |
 | LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [ ] |
@@ -151,7 +151,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 
-- [ ] **<a id="todo-21dec26-12:06-814"></a>[TODO-21dec26-12:06-814](item/TODO-21dec26-12h06-814.md)**: Petit bouton vert de la couverture sur les autres cartes d'une navigation ([D-21dec26-12:06-873](../07-decisions.md#d-21dec26-12:06-873), [RG-NAV-58](../02-regles-metier.md#rg-nav-58)) … Dépend de : LOT-72 (bouton et dessin déjà faits pour « Instruments »).
 
 
 

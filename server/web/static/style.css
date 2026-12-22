@@ -152,6 +152,10 @@ button.ouvre-log[aria-expanded="false"]::after { transform: rotate(-90deg); }
 .exports-log { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; white-space: nowrap; margin: 0 0 0 auto; color: var(--texte2); font-weight: 600; }
 .exports-log .bouton { flex: 0 0 66px; min-width: max-content; white-space: nowrap; text-align: center; min-height: 40px; margin: 0; padding: 6px 8px; font-size: min(1rem, 9cqi); }
 .exports { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 8px; }
+.exports .bouton.vert.petit { flex: 0 0 auto; min-width: 48px; width: auto; padding: 6px 12px; background: #2E7D32; color: #FFFFFF; }
+.exports .bouton.vert.petit[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #FFFFFF; }
+.exports .bouton.vert.petit .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: middle; }
+svg.carte image.couverture-calque { pointer-events: none; }
 .exports .bouton { flex: 1 1 0; min-width: max-content; white-space: nowrap; text-align: center; font-size: min(1rem, 5.6cqi); }
 ul.log[hidden] { display: none; }
 ul.log { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--filet); border-radius: 16px; box-shadow: var(--ombre); }

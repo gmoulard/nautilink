@@ -388,7 +388,7 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		n.CouvTelephone = operateurCarte(reseauParDefaut(n.Operateur))
 		n.Couverture = r.URL.Query().Get("couverture") == "1"
 		if n.Couverture { // RG-NAV-58 : désactivée par défaut
-			n.Carte.couvrir(d.Base, reseauParDefaut(n.Operateur), usageInternet, true)
+			n.Carte.couvrir(d.Base, n.CouvTelephone, true)
 		}
 		d.Titre, d.D = n.N.Nom, n
 		origineSeulement(w)
@@ -436,7 +436,8 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 			return err
 		}
 		if nav.Couverture = q.Get("couverture") == "1"; nav.Couverture {
-			nav.Carte.couvrir(d.Base, reseauParDefaut(nav.Operateur), usageInternet, true)
+			nav.CouvTelephone = operateurCarte(reseauParDefaut(nav.Operateur))
+			nav.Carte.couvrir(d.Base, nav.CouvTelephone, true)
 		}
 		d.D = nav
 		w.Header().Set("X-Etat", nav.N.Etat)

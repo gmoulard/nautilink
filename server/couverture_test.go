@@ -98,20 +98,23 @@ func TestGrilleIllisible(t *testing.T) {
 	}
 }
 
-// TestCarteCouvrir : couches « Couverture » ajoutées aux dalles (RG-NAV-58, RG-NAV-60).
+// TestCarteCouvrir : couverture et trous ajoutés à la carte (RG-NAV-58, RG-NAV-60).
 func TestCarteCouvrir(t *testing.T) {
 	c := cadrer([]pointCarte{{Latitude: 47.7, Longitude: -3.4}}, nil, 800, 500, true)
-	c.couvrir("/nautilink", "orange", usageSms, true)
+	c.couvrir("/nautilink", operateurCarte("sfr"), true)
 	d := c.Dalles[0]
-	if d.Couv != "/nautilink/couverture/orange/sms"+d.Chemin || d.Trous != "/nautilink/couverture/trous"+d.Chemin {
-		t.Fatalf("%+v", d)
+	if d.Trous != "/nautilink/couverture/trous"+d.Chemin || c.Couv == nil || c.Couv.Operateur != "sfr" || c.Couv.Couleur != "#E2001A" || c.Couv.Base != "/nautilink" {
+		t.Fatalf("%+v %+v", d, c.Couv)
+	}
+	if x, y := mercator(47.7, -3.4, c.Zoom); x < c.X0 || x > c.X0+c.Largeur || y < c.Y0 || y > c.Y0+c.Hauteur {
+		t.Fatalf("le point est hors de la carte : %v,%v pour %v,%v", x, y, c.X0, c.Y0)
 	}
 	c2 := cadrer([]pointCarte{{Latitude: 47.7, Longitude: -3.4}}, nil, 800, 500, true)
-	c2.couvrir("", "", usageInternet, false)
-	if c2.Dalles[0].Couv != "" || c2.Dalles[0].Trous != "" {
-		t.Fatalf("couches posées sans demande : %+v", c2.Dalles[0])
+	c2.couvrir("", operateurCarte("orange"), false)
+	if c2.Dalles[0].Trous != "" {
+		t.Fatalf("trous posés sans demande : %+v", c2.Dalles[0])
 	}
-	(*carte)(nil).couvrir("", "orange", usageInternet, true)
+	(*carte)(nil).couvrir("", operateurCarte("orange"), true)
 }
 
 // TestReseauParDefaut : Orange quand l'opérateur est inconnu (RG-NAV-58, D-391).

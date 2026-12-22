@@ -259,7 +259,10 @@ void main() {
         await tester.pumpWidget(
           app(CarteSuivi(trace: trace, enCours: true), depot: d),
         );
-        expect(find.text('Couverture'), findsOneWidget);
+        // RG-NAV-58 : petit bouton vert décoché, sans texte ni choix.
+        expect(find.byKey(const Key('coverage-toggle')), findsOneWidget);
+        expect(find.text('Couverture'), findsNothing);
+        expect(find.byKey(const Key('carte-couverture-voile')), findsNothing);
         expect(find.byKey(const Key('map-legend')), findsNothing);
 
         await tester.runAsync(() async {
@@ -267,18 +270,20 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 50));
         });
         await tester.pump();
-        expect(find.text('Masquer la couverture'), findsOneWidget);
+        expect(find.byKey(const Key('carte-couverture-voile')), findsOneWidget);
         expect(find.byKey(const Key('coverage-no-operator')), findsOneWidget);
-        expect(find.text('très bonne couverture'), findsOneWidget);
+        expect(find.byKey(const Key('coverage-hatching')), findsOneWidget);
 
         await tester.runAsync(
           () => d.choisirReseauTelephone(ReseauTelephone.orange),
         );
         await tester.pump();
         expect(find.byKey(const Key('coverage-no-operator')), findsNothing);
-        expect(find.text('très bonne couverture'), findsOneWidget);
-        expect(find.text('bonne couverture'), findsOneWidget);
-        expect(find.text('couverture limitée'), findsOneWidget);
+        expect(find.byKey(const Key('coverage-hatching')), findsOneWidget);
+        expect(
+          find.text('transparent : zone inconnue de l\'Arcep'),
+          findsOneWidget,
+        );
         expect(
           find.textContaining('Source : Arcep, Mon réseau mobile'),
           findsOneWidget,
@@ -296,6 +301,7 @@ void main() {
 
         await tester.tap(find.byKey(const Key('coverage-toggle')));
         await tester.pump();
+        expect(find.byKey(const Key('carte-couverture-voile')), findsNothing);
         expect(find.byKey(const Key('map-legend')), findsNothing);
       },
     );

@@ -2435,6 +2435,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coverageNone => 'transparent: der Arcep unbekanntes Gebiet';
 
   @override
+  String get coverageHatching => 'Schraffur \\: Internet · Schraffur /: Anrufe und SMS · gekreuzt: beides';
+
+  @override
   String coverageSource(String quarter) {
     return 'Quelle: Arcep, Mon réseau mobile, $quarter';
   }

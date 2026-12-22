@@ -201,7 +201,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                             toggled: _couverture,
                             child: const CustomPaint(
                               size: Size(22, 22),
-                              painter: _Antenne(),
+                              painter: AntenneCouverture(),
                             ),
                           ),
                         ),
@@ -296,31 +296,4 @@ class _Trait extends CustomPainter {
 
   @override
   bool shouldRepaint(_Trait old) => old.depart != depart || old.cap != cap;
-}
-
-/// Petite antenne en traits du bouton de la couverture : un mât et deux
-/// paires d'ondes.
-class _Antenne extends CustomPainter {
-  const _Antenne();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.width / 24;
-    final p = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 2 * k
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final c = Offset(12 * k, 9 * k);
-    canvas.drawLine(c, Offset(12 * k, 22 * k), p);
-    canvas.drawCircle(c, 1.5 * k, p);
-    for (final r in [5.0, 9.0]) {
-      final rect = Rect.fromCircle(center: c, radius: r * k);
-      canvas.drawArc(rect, pi * 0.75, pi * 0.5, false, p);
-      canvas.drawArc(rect, -pi * 0.25, pi * 0.5, false, p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Antenne old) => false;
 }
