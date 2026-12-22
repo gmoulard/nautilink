@@ -45,6 +45,17 @@ Future<void> revealDetail(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Touche l'en-tête de la carte d'une navigation dans « Log de nav » : la
+/// carte du téléphone ne montre pas le nom (D-22dec26-12:20-1).
+Future<void> ouvrirCarte(WidgetTester tester, String id) async {
+  final carte = find.byKey(Key('carte-log-$id'));
+  if (carte.hitTestable().evaluate().isEmpty) await reveal(tester, carte);
+  await tester.tap(
+    find.descendant(of: carte, matching: find.byType(ListTile)),
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapText(WidgetTester tester, String text) async {
   final f = find.text(text).hitTestable();
   if (f.evaluate().isEmpty) await reveal(tester, find.text(text));
@@ -146,7 +157,7 @@ void main() {
       );
 
       await tapText(tester, 'Log de nav');
-      expect(find.text('Alizé — Belle-Île'), findsOneWidget);
+      expect(find.byKey(const Key('carte-log-n0')), findsOneWidget);
     },
   );
 
@@ -180,7 +191,7 @@ void main() {
         find.textContaining('Hors connexion : dernière liste reçue le'),
         findsOneWidget,
       );
-      await tapText(tester, 'Alizé — Belle-Île');
+      await ouvrirCarte(tester, 'n0');
       expect(
         find.text(
           'La page de la navigation sera disponible au retour de la connexion.',

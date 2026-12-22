@@ -11,7 +11,7 @@ import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show reveal, setPhone, tapText;
+import 'reel_widget_test.dart' show ouvrirCarte, reveal, setPhone, tapText;
 
 /// Exports du log de nav (RG-NAV-48, D-369) et de l'écran de détail d'une
 /// navigation (RG-NAV-50, D-370) : fichier demandé à l'API (RG-NAV-49) puis
@@ -162,7 +162,7 @@ void main() {
     'écran de détail : exports d\'une navigation terminée seulement',
     (tester) async {
       await ouvrirLog(tester);
-      await tapText(tester, 'Alizé — Belle-Île');
+      await ouvrirCarte(tester, 'n0');
       final barre = find.byKey(const Key('detail-exports'));
       expect(barre, findsOneWidget);
       for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
@@ -184,7 +184,7 @@ void main() {
       // L'écran de détail n'a pas de bouton retour d'AppBar : retour par le Navigator.
       Navigator.of(tester.element(find.byKey(const Key('detail')))).pop();
       await tester.pumpAndSettle();
-      await tapText(tester, 'Alizé — Houat');
+      await ouvrirCarte(tester, 'n1');
       expect(find.byKey(const Key('detail')), findsOneWidget);
       expect(find.byKey(const Key('detail-exports')), findsNothing);
     },

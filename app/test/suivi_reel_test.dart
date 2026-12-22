@@ -69,18 +69,23 @@ void main() {
         expect(find.text('Comme navigateur'), findsNothing);
         // Serveur sans nom du navigateur : titre « Log de nav de <bateau> ».
         expect(find.text('Log de nav de Alizé'), findsOneWidget);
-        expect(find.text('Mistral — Glénan'), findsNothing);
+        expect(find.byKey(const Key('carte-log-s1')), findsNothing);
         await tester.tap(find.text('Log de nav de Yann sur Mistral'));
         await attendre(tester);
-        expect(find.text('Mistral — Glénan'), findsOneWidget);
+        expect(find.byKey(const Key('carte-log-s1')), findsOneWidget);
         // Un deuxième appui sur le titre ferme le log, un troisième le rouvre.
         await tester.tap(find.text('Log de nav de Yann sur Mistral'));
         await attendre(tester);
-        expect(find.text('Mistral — Glénan'), findsNothing);
+        expect(find.byKey(const Key('carte-log-s1')), findsNothing);
         await tester.tap(find.text('Log de nav de Yann sur Mistral'));
         await attendre(tester);
 
-        await tester.tap(find.text('Mistral — Glénan'));
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('carte-log-s1')),
+            matching: find.byType(ListTile),
+          ),
+        );
         await attendre(tester);
         expect(find.byKey(const Key('follow-live')), findsOneWidget);
         expect(find.text('Navigateur : Yann'), findsOneWidget);
