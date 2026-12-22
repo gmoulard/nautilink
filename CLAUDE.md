@@ -77,7 +77,7 @@ Un écart entre documents est un défaut : le signaler et le corriger, ne pas ch
 
 ## Feuille de route
 
-Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Une action tient sur une ligne du TODO ; son détail et ses critères d'acceptation sont dans sa fiche `docs/todo/item/<identifiant>.md` (`h` à la place de `:` dans le nom ; une nouvelle action = une ligne et une fiche, modèle `todo/template/item.md` du dépôt `claude_skills`, note technique `docs/note-technique-gestion.md` §5). Mettre le TODO et la fiche à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
+Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Une action tient sur une ligne du TODO ; son détail et ses critères d'acceptation sont dans sa fiche `docs/todo/item/<identifiant>.md` (`h` à la place de `:` dans le nom ; une nouvelle action = une ligne et une fiche, modèle `todo/template/item.md` du dépôt `claude_skills`, note technique `docs/note-technique-gestion.md` §5). Mettre le TODO et la fiche à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
 
 ## Trancher une question
 
@@ -122,9 +122,9 @@ comm -23 /tmp/cites /tmp/definis
   - spécification : `docs/02-regles-metier.md` et `docs/01-cahier-des-charges.md` ;
   - filtres : non (pas de site publié) ;
   - lots : tableau « Lots » en tête de `docs/todo/TODO.md`.
-- **Agent `todo-lot`** :
+- **Agent `todo`** :
   - branche de push : `main`, une action = un commit poussé ;
   - effort de raisonnement : faible (`effort: low` au lancement de l'agent), demandé par l'utilisateur le 2026-12-17 ;
   - vérification après chaque action : commandes de la section « Vérifications avant commit » ;
-  - lancement depuis la session principale : « Réalise LOT-n avec l'agent todo-lot », un lot à la fois ; les questions qu'il rend sont posées à l'utilisateur par la session principale.
+  - lancement depuis la session principale : « Réalise LOT-n avec l'agent todo », un lot à la fois ; les questions qu'il rend sont posées à l'utilisateur par la session principale.
 - **`clarify-request`** : toute question fonctionnelle sans réponse dans `docs/` se pose à l'utilisateur, puis se trace en `D-nn`.

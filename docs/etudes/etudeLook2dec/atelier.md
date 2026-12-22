@@ -27,7 +27,7 @@ Les maquettes sont des dessins HTML, pas l'application : elles montrent les coul
 | 4. Annoter | Notes écran par écran, y compris les écrans absents des maquettes (« Paramètres », fenêtres). | Utilisateur | Notes dans la demande |
 | 5. Envoyer | « Copier ma demande », coller dans la conversation. | Utilisateur | Demande |
 | 6. Trancher | Les points qui reviennent sur une décision (D-185, D-207…) ou une règle (RG-NAV-29…) sont posés en questions (skill `clarify-request`). | Claude, avec l'utilisateur | Décision `D-nn` datée, §15 de [05-identite-marque.md](../../05-identite-marque.md) mis à jour |
-| 7. Construire | Action du TODO : `app/lib/theme.dart` et écrans ; captures à 360 et 390 px, thème clair et sombre ; `flutter analyze`, `flutter test`. | Claude (agent `todo-lot`) | Nouvelle version de l'application |
+| 7. Construire | Action du TODO : `app/lib/theme.dart` et écrans ; captures à 360 et 390 px, thème clair et sombre ; `flutter analyze`, `flutter test`. | Claude (agent `todo`) | Nouvelle version de l'application |
 | 8. Essayer à bord | APK sur le téléphone : plein soleil, nuit, doigts mouillés ou gants, une main. | Utilisateur | Retours, nouvel atelier si besoin |
 
 ## 3. Critères pour choisir

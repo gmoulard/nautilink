@@ -6,7 +6,7 @@ Feuille de route de NautiLink, dans l'ordre de construction : décisions, étude
 
 ## Lots
 
-Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (une action = un commit poussé). Un lot de décisions rend les questions à poser : le sous-agent ne tranche rien.
+Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une action = un commit poussé). Un lot de décisions rend les questions à poser : le sous-agent ne tranche rien.
 
 | Lot | Titre | Actions | Dépend de | État |
 |-----|-------|---------|-----------|------|
