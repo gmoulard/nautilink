@@ -1921,6 +1921,12 @@ abstract class AppLocalizations {
   /// **'Mot de passe oublié ?'**
   String get forgotPassword;
 
+  /// No description provided for @forgotGoogleReminder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte créé avec Google ou Apple ? Il n'a pas de mot de passe tant que vous n'en avez pas choisi un avec « Mot de passe oublié ? ».'**
+  String get forgotGoogleReminder;
+
   /// No description provided for @createAccount.
   ///
   /// In fr, this message translates to:

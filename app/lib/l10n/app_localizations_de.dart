@@ -1073,6 +1073,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get forgotPassword => 'Passwort vergessen?';
 
   @override
+  String get forgotGoogleReminder => 'Konto mit Google oder Apple erstellt? Es hat kein Passwort, bis Sie eines mit „Passwort vergessen?“ wählen.';
+
+  @override
   String get createAccount => 'Konto erstellen';
 
   @override

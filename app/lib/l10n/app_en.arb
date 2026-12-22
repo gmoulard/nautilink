@@ -319,6 +319,7 @@
   "password": "Password",
   "passwordMin": "At least 8 characters",
   "forgotPassword": "Forgot your password?",
+  "forgotGoogleReminder": "Account created with Google or Apple? It has no password until you choose one with “Forgot your password?”.",
   "createAccount": "Create an account",
   "createAccountTitle": "New account",
   "createAccountButton": "Create my account",

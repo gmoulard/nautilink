@@ -1074,6 +1074,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get forgotPassword => 'Password dimenticata?';
 
   @override
+  String get forgotGoogleReminder => 'Account creato con Google o Apple? Non ha una password finché non ne scegli una con «Password dimenticata?».';
+
+  @override
   String get createAccount => 'Crea un account';
 
   @override

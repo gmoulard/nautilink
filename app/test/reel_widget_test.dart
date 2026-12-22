@@ -232,7 +232,12 @@ void main() {
         find.byKey(const Key('login-email')),
         'marin@example.org',
       );
+      expect(find.byKey(const Key('login-google-reminder')), findsOneWidget);
       await tapText(tester, 'Mot de passe oublié ?');
+      expect(
+        find.byKey(const Key('forgot-google-reminder')),
+        findsOneWidget,
+      );
       await tapText(tester, 'Recevoir le lien');
       expect(find.byKey(const Key('forgot-sent')), findsOneWidget);
       expect(serveur.corps['POST /v1/compte/mot-de-passe/oubli'], {

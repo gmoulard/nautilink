@@ -356,6 +356,7 @@
   "password": "Mot de passe",
   "passwordMin": "8 caractères au moins",
   "forgotPassword": "Mot de passe oublié ?",
+  "forgotGoogleReminder": "Compte créé avec Google ou Apple ? Il n'a pas de mot de passe tant que vous n'en avez pas choisi un avec « Mot de passe oublié ? ».",
   "createAccount": "Créer un compte",
   "createAccountTitle": "Création du compte",
   "createAccountButton": "Créer mon compte",

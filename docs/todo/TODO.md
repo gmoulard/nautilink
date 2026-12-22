@@ -146,7 +146,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [x] **TODO-5.103**: Proposition de terminer après 2 heures sans s'éloigner de plus de 10 mètres, au lieu de 20 ([DIF-36](../etudes/differences-web-iphone-android.md#dif-36), [RG-NAV-24](../02-regles-metier.md#rg-nav-24)). Dépend de : TODO-1.41.
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
-- [ ] **[TODO-22dec26-05:58-652](item/TODO-22dec26-05h58-652.md)**: Application mobile (Android et iPhone) : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 
 ## 6. Étape 3 — Application web
 

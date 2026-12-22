@@ -314,6 +314,11 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                             child: Text(l.forgotPassword),
                           ),
                         ),
+                        Text(
+                          l.forgotGoogleReminder,
+                          key: const Key('login-google-reminder'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                         const Divider(height: 32),
                         // Connexion par Google et Apple (RG-CPT-02, RG-CPT-11) : active
                         // avec les identifiants clients donnés à la construction
@@ -645,6 +650,12 @@ class _MotDePasseOublieScreenState extends State<MotDePasseOublieScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           Text(l.forgotText),
+          const SizedBox(height: 8),
+          Text(
+            l.forgotGoogleReminder,
+            key: const Key('forgot-google-reminder'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 16),
           TextField(
             key: const Key('forgot-email'),
