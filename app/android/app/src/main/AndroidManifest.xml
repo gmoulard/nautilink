@@ -16,6 +16,10 @@
          ouvre l'appareil photo du téléphone, sans autorisation CAMERA
          (RG-AND-06). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Copie des photos dans la galerie (RG-JRN-14) : sur Android 10 et
+         moins seulement ; aucune autorisation au-delà. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
     <!-- SMS SOS et SMS de positions automatiques envoyés automatiquement
          (RG-SOS-16, RG-SMS-03, n° 5), demandée au démarrage d'une navigation
          après une explication ; soumise à l'exception « urgence » de Google
@@ -32,6 +36,7 @@
          sans carte SIM, les SMS sont simplement indisponibles. -->
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <application
+        android:requestLegacyExternalStorage="true"
         android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

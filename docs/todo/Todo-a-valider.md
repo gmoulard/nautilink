@@ -399,3 +399,5 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-22dec26-16:44-337"></a>[TODO-22dec26-16:44-337](item/TODO-22dec26-16h44-337.md)**: Journal de bord : position automatique montrée seulement quand le nom du lieu change.
 
 - [?] **<a id="todo-22dec26-16:58-605"></a>[TODO-22dec26-16:58-605](item/TODO-22dec26-16h58-605.md)**: Aperçus de « Log de nav » sans mention des fonds, « Reprendre » dans le détail de la dernière navigation.
+
+- [?] **<a id="todo-22dec26-17:07-42"></a>[TODO-22dec26-17:07-42](item/TODO-22dec26-17h07-42.md)**: Une photo prise dans NautiLink est aussi enregistrée dans la galerie du téléphone.

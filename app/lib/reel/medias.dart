@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
@@ -66,7 +67,20 @@ class MediasTelephone implements Medias {
     if (x == null) return null;
     final chemin = '${await fichiers.dossierEnvois()}/$evenementId.jpg';
     await x.saveTo(chemin);
+    await _copierDansGalerie(chemin);
     return FichierMedia(chemin, await fichiers.tailleFichier(chemin));
+  }
+
+  /// Copie de la photo dans la galerie du téléphone (RG-JRN-14) ; refusée ou
+  /// impossible, la photo reste au journal de bord.
+  Future<void> _copierDansGalerie(String chemin) async {
+    if (kIsWeb) return;
+    try {
+      if (!await Gal.hasPermission() && !await Gal.requestPermission()) return;
+      await Gal.putImage(chemin);
+    } catch (e) {
+      debugPrint('Photo non copiée dans la galerie : $e');
+    }
   }
 
   @override

@@ -110,3 +110,7 @@ Pages développeur Android :
 - [A6] Schedule exact alarms are denied by default (Android 14) : https://developer.android.com/about/versions/14/changes/schedule-exact-alarms
 - [A7] Request runtime permissions : https://developer.android.com/training/permissions/requesting
 - Location permissions : https://developer.android.com/training/location/permissions
+
+## Galerie (2026-12-22)
+
+La copie des photos dans la galerie ([RG-JRN-14](../02-regles-metier.md#rg-jrn-14)) ajoute `WRITE_EXTERNAL_STORAGE`, limitée à Android 10 et moins (`maxSdkVersion="29"`) ; aucune autorisation au-delà.
