@@ -22,4 +22,6 @@ Action reclassée de `[~]` en `[?]` le 2026-12-22 sur demande de l'utilisateur. 
 
 ## Compte rendu
 
+2026-12-22 : les dalles PNG ne sont plus préparées, le serveur 0.2.204 les dessine à la demande d'après les grilles ([D-22dec26-06:14-106](../../07-decisions.md#d-22dec26-06:14-106), `server/couverture_dalles.go`). Reste à préparer : les grilles. Le critère « dalles produites » ne s'applique plus.
+
 Fiche créée le 2026-12-22 par migration du TODO à l'ancien format (note technique de gestion, §5.2) : l'état de l'action est dans la ligne du [TODO](../TODO.md) ; le texte d'origine de l'action est repris tel quel dans « Objectif ».

@@ -177,7 +177,7 @@ flowchart LR
 1. Chaque mois, regarder si `last/` a changé (date des fichiers) ; si oui, télécharger les fichiers 4G `data` et 2G/2G3G `voix` des opérateurs de métropole et de tout l'outre-mer.
 2. Décompresser (7z), reprojeter en EPSG:4326 et EPSG:3857 (`ogr2ogr`).
 3. **Grille** : rasteriser chaque fichier (`gdal_rasterize`) en une grille, par exemple de 100 m, valeur 0 (rien), 1 (CL), 2 (BC), 3 (TBC). Lue par le serveur Go sans PostGIS : un point = une case. Format à choisir : GeoTIFF découpé (COG) ou fichier binaire propre par département.
-4. **Dalles** : à partir de la grille, dalles PNG transparentes Web Mercator (`gdal2tiles.py` ou un petit programme Go), par opérateur et par usage, zooms 5 à 13 ; au-delà, la carte agrandit la dalle du zoom 13 (`maxNativeZoom`).
+4. **Dalles** (dessinées à la demande par le serveur, [D-22dec26-06:14-106](../07-decisions.md#d-22dec26-06:14-106) ; plus préparées à l'avance) : à partir de la grille, dalles PNG transparentes Web Mercator (`gdal2tiles.py` ou un petit programme Go), par opérateur et par usage, zooms 5 à 13 ; au-delà, la carte agrandit la dalle du zoom 13 (`maxNativeZoom`).
 5. **Où** : un workflow GitHub (GDAL disponible dans Ubuntu) qui publie le résultat, ou un service à part sur la machine Oracle ([D-362](../07-decisions.md#d-362)). Pas dans le serveur lui-même : GDAL est lourd, l'image du serveur doit rester petite.
 6. **Mesuré** le 2026-12-17 (§ 9.1) ; outil : `outils/couverture-arcep.sh` (liste, tailles, téléchargement) puis `outils/couverture-grille.py` (reprojection, grille NLCV1, dalles PNG ; pyogrio, shapely, pyproj, Pillow, GDAL absent de la session d'essai).
 

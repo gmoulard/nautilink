@@ -343,25 +343,6 @@ func (a *app) routesCouverture(mux *http.ServeMux, v, racine string) {
 		return nil
 	}))
 	// Dalles PNG préparées (lecture publique : cartes, e-mails), cache long.
-	mux.HandleFunc("GET "+racine+"/couverture/{operateur}/{usage}/{z}/{x}/{y}", func(w http.ResponseWriter, r *http.Request) {
-		if a.cfg.Couverture == "" {
-			http.NotFound(w, r)
-			return
-		}
-		op, us := r.PathValue("operateur"), r.PathValue("usage")
-		z, x, y := r.PathValue("z"), r.PathValue("x"), strings.TrimSuffix(r.PathValue("y"), ".png")
-		for _, n := range []string{z, x, y} {
-			if _, err := strconv.Atoi(n); err != nil {
-				http.NotFound(w, r)
-				return
-			}
-		}
-		if (nomsReseaux[op] == "" && op != "trous") || (us != usageInternet && us != usageSms && us != "reseau") {
-			http.NotFound(w, r)
-			return
-		}
-		f := filepath.Join(a.cfg.Couverture, "dalles", op, us, z, x, y+".png")
-		w.Header().Set("Cache-Control", "public, max-age=2592000") // changent au plus chaque trimestre
-		http.ServeFile(w, r, f)
-	})
+	// Dessinées à la demande d'après les grilles (couverture_dalles.go).
+	mux.HandleFunc("GET "+racine+"/couverture/{operateur}/{usage}/{z}/{x}/{y}", a.routeDallesCouverture)
 }
