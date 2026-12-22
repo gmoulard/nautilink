@@ -100,7 +100,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [ ] |
 | LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [ ] |
 | LOT-90 | Site vitrine, application sur app.nautilink.org et sauvegarde | TODO-8.9, TODO-8.10, TODO-8.11, TODO-8.12, TODO-8.13, TODO-8.17, TODO-8.18 | LOT-6 | [ ] |
-| LOT-91 | Mot de passe pour tous les comptes (même créés par Google ou Apple) et dépannage par l'administrateur (compte de JC, 2026-12-22) | TODO-22dec26-05:58-417, TODO-22dec26-05:58-652, TODO-22dec26-05:58-238, TODO-22dec26-05:58-871, TODO-22dec26-05:58-126 | aucun ; TODO-22dec26-05:58-417 pour TODO-22dec26-05:58-652, TODO-22dec26-05:58-238 et TODO-22dec26-05:58-871 | [ ] |
+| LOT-91 | Mot de passe pour tous les comptes (même créés par Google ou Apple) et dépannage par l'administrateur (compte de JC, 2026-12-22) | TODO-22dec26-05:58-417, TODO-22dec26-05:58-652, TODO-22dec26-05:58-238, TODO-22dec26-05:58-871, TODO-22dec26-05:58-126 | aucun ; TODO-22dec26-05:58-417 pour TODO-22dec26-05:58-652, TODO-22dec26-05:58-238 et TODO-22dec26-05:58-871 | [?] |
 | LOT-92 | Cartes de couverture des opérateurs : grilles de l'Arcep préparées puis mises à jour chaque trimestre, dalles dessinées à la demande | TODO-22dec26-06:25-67, TODO-22dec26-06:25-132, TODO-22dec26-06:25-86, TODO-22dec26-06:25-808 | aucun ; TODO-22dec26-06:25-67 et TODO-22dec26-06:25-132 pour TODO-22dec26-06:25-86 | [~] |
 
 ## 0. Ménage du dépôt
