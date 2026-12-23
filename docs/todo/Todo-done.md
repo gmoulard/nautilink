@@ -310,6 +310,8 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`) ; les
 
 ## 8. Lancement
 
+- [x] **<a id="todo-23dec26-19:31-139"></a>[TODO-23dec26-19:31-139](item/TODO-23dec26-19h31-139.md)**: Gratuité, utilisation non bridée, absence de publicité et conservation des photos mises en avant sur le site ([RG-ECO-16](../02-regles-metier.md#rg-eco-16)), site 0.0.49 (2026-12-23).
+
 - [x] **TODO-8.1**: Fichiers du logo : redessin vectoriel validé, déclinaisons claire, sombre et monochrome, icônes Android, iPhone et Web ([`assets/logo/`](../assets/logo/), 2026-11-25, D-117).
 - [x] **TODO-8.16**: Demande du 2026-12-16 : bascule du serveur du Pi vers la machine Oracle Cloud ([D-362](../07-decisions.md#d-362)). Dépend de : aucune.
   - Critères d'acceptation : `https://app.nautilink.org/nautilink/` servi par Oracle avec un certificat valide ; base du Pi copiée juste après l'arrêt du serveur du Pi ; e-mail de vérification reçu (boîte OVH réglée dans l'espace administrateur) ; `vdl.moulard.org/nautilink/` relayé vers Oracle ([D-363](../07-decisions.md#d-363)).
