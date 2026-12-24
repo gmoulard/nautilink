@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
+import 'galerie.dart';
 import 'lecture_fichier.dart' as fichiers;
 
 /// Image de fond d'écran choisie dans la galerie du téléphone (RG-PRM-08),
@@ -66,6 +69,16 @@ class MediasTelephone implements Medias {
     if (x == null) return null;
     final chemin = '${await fichiers.dossierEnvois()}/$evenementId.jpg';
     await x.saveTo(chemin);
+    // Aussi dans la galerie (RG-JRN-14), sans faire attendre le journal ; les
+    // octets sont lus avant que le fichier d'envoi puisse être effacé.
+    if (!kIsWeb) {
+      unawaited(
+        enregistrerDansGalerie(
+          await x.readAsBytes(),
+          'nautilink-$evenementId',
+        ),
+      );
+    }
     return FichierMedia(chemin, await fichiers.tailleFichier(chemin));
   }
 

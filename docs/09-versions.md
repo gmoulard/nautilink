@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-24 | 0.7.0 | 0.2.64 | 0.12.0 | 0.0.49 | [D-24dec26-22:02-300](07-decisions.md#d-24dec26-22:02-300), TODO-24dec26-22:02-300 : une photo prise dans l'application est aussi enregistrée dans la galerie du téléphone ([RG-JRN-14](02-regles-metier.md#rg-jrn-14)) ; compatible avec le serveur inchangé. |
 | 2026-12-23 | 0.7.0 | 0.2.64 | 0.11.0 | 0.0.49 | [D-23dec26-19:31-917](07-decisions.md#d-23dec26-19:31-917), TODO-23dec26-19:31-139 : bloc « gratuit, sans publicité » sous l'accueil du site, en cinq langues ([RG-ECO-16](02-regles-metier.md#rg-eco-16)). |
 | 2026-12-22 | 0.7.0 | 0.2.64 | 0.11.0 | 0.0.48 | Instrument « Météo » : baromètre et températures ([RG-NAV-83](02-regles-metier.md#rg-nav-83)) ; l'API gagne `GET /v1/navigations/{id}/meteo-instant` : avec un serveur antérieur, l'instrument dit la météo indisponible ; le reste est compatible. |
 | 2026-12-22 | 0.6.0 | 0.2.63 | 0.10.0 | 0.0.48 | Point de destination sur « Carte » : trait bleu avec le cap et la distance ([RG-NAV-82](02-regles-metier.md#rg-nav-82)) ; aucun changement d'API, combinaisons compatibles. |
