@@ -81,6 +81,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-4.87](item/TODO-4.87.md)**: Mémoire et connexions du serveur HTTP ([étude, pistes d'optimisation](../etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge), § 1) … Dépend de : aucune.
 - [?] **[TODO-4.88](item/TODO-4.88.md)**: Connexions à la base ([étude, pistes d'optimisation](../etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge), § 1) … Dépend de : TODO-4.84 (charge de la file).
 - [?] **<a id="todo-22dec26-05:58-417"></a>[TODO-22dec26-05:58-417](item/TODO-22dec26-05h58-417.md)**: Mot de passe pour tous les comptes, même créés par Google ou Apple, et « Mot de passe oublié ? » ouvert à tous (RG-CPT-10, RG-CPT-11 ; demande du 2026-12-22, cas du compte de JC). Dépend de : aucune.
+- [?] **[TODO-22dec26-06:25-67](item/TODO-22dec26-06h25-67.md)**: Préparer le premier jeu de grilles de couverture de l'Arcep sur une autre machine, avec un script unique `outils/couverture-preparer.sh` (télécharge, calcule, écrit le dossier). Dépend de : aucune.
 
 ## 5. Étape 2 — Android
 
