@@ -16,8 +16,8 @@
          ouvre l'appareil photo du téléphone, sans autorisation CAMERA
          (RG-AND-06). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <!-- Copie des photos dans la galerie (RG-JRN-14) : sur Android 10 et
-         moins seulement ; aucune autorisation au-delà. -->
+    <!-- Photo copiée dans la galerie (RG-JRN-14) : autorisation nécessaire
+         seulement jusqu'à Android 10. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29"/>
     <!-- SMS SOS et SMS de positions automatiques envoyés automatiquement

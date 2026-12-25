@@ -263,6 +263,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`) ; les
 - [x] **TODO-4.76**: Limites d'envoi des e-mails pour tous les comptes (note de sécurité du 2026-12-18, privée, constat NL-06). Dépend de : TODO-1.42 (quotas).
   - Critères d'acceptation : 50 e-mails par jour et par compte, dont 10 invitations au plus, renvois compris ([RG-PAR-16](../02-regles-metier.md#rg-par-16), [D-434](../07-decisions.md#d-434)) (`renvoyerInvitation`, `server/contacts.go`) ; vrai désabonnement par lien signé, avec une liste d'adresses bloquées respectée par tous les envois sauf les SOS ; essais Go.
   - Fait (2026-12-18) : `reserverEmails` limite tout compte à 50 e-mails par jour (20 pour un compte par défaut), `reserverInvitation` à 10 invitations par e-mail par jour, renvois compris (migration 67, erreur `limite_envoi` 429) ; SOS non comptés ; essais Go passés avec PostgreSQL ; serveur 0.2.162, API 0.2.52. Reste : vrai désabonnement par lien signé et liste d'adresses bloquées (aujourd'hui, page « Comment se désabonner » seulement). ; désabonnement (2026-12-18, [D-440](../07-decisions.md#d-440), [RG-NOT-12](../02-regles-metier.md#rg-not-12)) : lien signé sans limite de durée et en-têtes `List-Unsubscribe`/`List-Unsubscribe-Post` sur tous les e-mails sauf SOS, confirmation d'adresse et mot de passe oublié, table `emails_desabonnes` (migration 70) respectée par la file des e-mails, réabonnement depuis « Mon compte » (Web et mobile, 5 langues) ; essais Go (`TestDesabonnement`, `TestJetonDesabonnement`) passés avec PostgreSQL, `flutter analyze` et `flutter test` passés ; serveur 0.2.167, API 0.2.55, application 0.6.54.
+- [x] **[TODO-22dec26-06:25-132](item/TODO-22dec26-06h25-132.md)**: Accélérer le calcul des grilles de couverture (`outils/couverture-grille.py`) : polygones simplifiés à 20 m, un seul passage de dessin, un processus par fichier, métropole en blocs (2026-12-24). Dépend de : aucune.
 
 ## 5. Étape 2 — Android
 
@@ -309,6 +310,8 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`) ; les
   - Marquée faite le 2026-12-21 sur décision de l'utilisateur (conversation) : identifiants Apple posés sur le serveur déployé.
 
 ## 8. Lancement
+
+- [x] **<a id="todo-23dec26-19:31-139"></a>[TODO-23dec26-19:31-139](item/TODO-23dec26-19h31-139.md)**: Gratuité, utilisation non bridée, absence de publicité et conservation des photos mises en avant sur le site ([RG-ECO-16](../02-regles-metier.md#rg-eco-16)), site 0.0.49 (2026-12-23).
 
 - [x] **TODO-8.1**: Fichiers du logo : redessin vectoriel validé, déclinaisons claire, sombre et monochrome, icônes Android, iPhone et Web ([`assets/logo/`](../assets/logo/), 2026-11-25, D-117).
 - [x] **TODO-8.16**: Demande du 2026-12-16 : bascule du serveur du Pi vers la machine Oracle Cloud ([D-362](../07-decisions.md#d-362)). Dépend de : aucune.

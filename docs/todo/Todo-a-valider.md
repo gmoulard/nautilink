@@ -81,6 +81,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-4.87](item/TODO-4.87.md)**: Mémoire et connexions du serveur HTTP ([étude, pistes d'optimisation](../etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge), § 1) … Dépend de : aucune.
 - [?] **[TODO-4.88](item/TODO-4.88.md)**: Connexions à la base ([étude, pistes d'optimisation](../etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge), § 1) … Dépend de : TODO-4.84 (charge de la file).
 - [?] **<a id="todo-22dec26-05:58-417"></a>[TODO-22dec26-05:58-417](item/TODO-22dec26-05h58-417.md)**: Mot de passe pour tous les comptes, même créés par Google ou Apple, et « Mot de passe oublié ? » ouvert à tous (RG-CPT-10, RG-CPT-11 ; demande du 2026-12-22, cas du compte de JC). Dépend de : aucune.
+- [?] **[TODO-22dec26-06:25-67](item/TODO-22dec26-06h25-67.md)**: Préparer le premier jeu de grilles de couverture de l'Arcep sur une autre machine, avec un script unique `outils/couverture-preparer.sh` (télécharge, calcule, écrit le dossier). Dépend de : aucune.
 
 ## 5. Étape 2 — Android
 
@@ -212,6 +213,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-22dec26-11:26-4"></a>[TODO-22dec26-11:26-4](item/TODO-22dec26-11h26-4.md)**: « Log de nav » de l'application mobile et de l'Application web : chaque navigation est une carte arrondie, en-tête « n° 16 · 16-déc-26 18:10 0,0 mille » et aperçu de la trace sur toute la largeur, aperçu aussi pour la navigation en cours, gardé sur le téléphone pour l'affichage hors connexion ([RG-NAV-78](../02-regles-metier.md#rg-nav-78), [D-22dec26-11:26-4](../07-decisions.md#d-22dec26-11:26-4)). `flutter analyze` et `flutter test` n'ont pas tourné (Flutter absent de la machine) ; reste le constat sur téléphone et sur le Web. Dépend de : aucune.
 
 - [?] **<a id="todo-22dec26-05:59-529"></a>[TODO-22dec26-05:59-529](item/TODO-22dec26-05h59-529.md)**: Pouvoir reprendre une navigation de la liste des navigations et la redémarrer (demande du 2026-12-22), sur les applications mobiles et l'Application web (mêmes boutons, mêmes endroits). Dépend de : aucune ; règle RG-NAV-81 ([D-22dec26-07:05-412](../07-decisions.md#d-22dec26-07:05-412)).
+- [?] **[TODO-24dec26-22:02-300](item/TODO-24dec26-22h02-300.md)**: Photos prises dans l'application enregistrées dans la galerie ([RG-JRN-14](../02-regles-metier.md#rg-jrn-14)). Dépend de : aucune.
 
 ## 6. Étape 3 — Application web
 
@@ -400,6 +402,5 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 
 - [?] **<a id="todo-22dec26-16:58-605"></a>[TODO-22dec26-16:58-605](item/TODO-22dec26-16h58-605.md)**: Aperçus de « Log de nav » sans mention des fonds, « Reprendre » dans le détail de la dernière navigation.
 
-- [?] **<a id="todo-22dec26-17:07-42"></a>[TODO-22dec26-17:07-42](item/TODO-22dec26-17h07-42.md)**: Une photo prise dans NautiLink est aussi enregistrée dans la galerie du téléphone.
 
 - [?] **<a id="todo-22dec26-17:20-720"></a>[TODO-22dec26-17:20-720](item/TODO-22dec26-17h20-720.md)**: Ajouter au journal de bord une photo existante (« Choisir dans mes photos »).

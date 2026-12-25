@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
+import 'galerie.dart';
 import 'lecture_fichier.dart' as fichiers;
 
 /// Image de fond d'écran choisie dans la galerie du téléphone (RG-PRM-08),
@@ -69,7 +71,15 @@ class MediasTelephone implements Medias {
     if (kIsWeb) {
       await x.saveTo(chemin);
     } else {
-      if (!galerie) await _copierDansGalerie(x.path);
+      // Lus avant que le fichier puisse être effacé ; le journal n'attend pas.
+      if (!galerie) {
+        unawaited(
+          enregistrerDansGalerie(
+            await x.readAsBytes(),
+            'nautilink-$evenementId',
+          ),
+        );
+      }
       // Copie réduite en JPEG pour le journal (RG-JRN-08).
       final reduite = await FlutterImageCompress.compressAndGetFile(
         x.path,
@@ -81,17 +91,6 @@ class MediasTelephone implements Medias {
       if (reduite == null) return null;
     }
     return FichierMedia(chemin, await fichiers.tailleFichier(chemin));
-  }
-
-  /// Copie de la photo dans la galerie du téléphone (RG-JRN-14) ; refusée ou
-  /// impossible, la photo reste au journal de bord.
-  Future<void> _copierDansGalerie(String chemin) async {
-    try {
-      if (!await Gal.hasPermission() && !await Gal.requestPermission()) return;
-      await Gal.putImage(chemin);
-    } catch (e) {
-      debugPrint('Photo non copiée dans la galerie : $e');
-    }
   }
 
   @override

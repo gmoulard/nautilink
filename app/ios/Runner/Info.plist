@@ -86,9 +86,8 @@
 	<string>NautiLink ajoute vos photos au journal de bord de la navigation.</string>
 	<!-- Exigée par image_picker pour la photothèque (l'application ne
 	     prend que l'appareil photo ; clé attendue par l'App Store). -->
-	<!-- Ajout seul : copie des photos prises dans la galerie (RG-JRN-14). -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>NautiLink enregistre aussi dans vos photos celles que vous prenez pour le journal de bord.</string>
+	<string>NautiLink enregistre dans vos photos les photos prises dans l’application.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>NautiLink ajoute vos photos au journal de bord de la navigation.</string>
 	<!-- Notes vocales du journal de bord (record). -->
