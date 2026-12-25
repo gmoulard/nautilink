@@ -773,6 +773,8 @@ html.nuit .instruments .horizon .avion-contour { stroke: #000; }
 html.nuit .instruments .tangage-valeurs div, html.nuit .instruments .tangage-courbe { border-color: #600000; }
 html.nuit .instruments .tangage-courbe line, html.nuit .instruments .tangage-courbe .roulis, html.nuit .instruments .tangage-courbe .tangage-pt { stroke: #E00000; }
 .instruments .rose text { font-family: inherit; font-variant-numeric: tabular-nums; dominant-baseline: central; text-anchor: middle; fill: var(--texte); }
+.instruments .rose text.coin-debut { text-anchor: start; }
+.instruments .rose text.coin-fin { text-anchor: end; }
 .instruments .rose .bord { fill: none; stroke: #17A2B0; stroke-width: 2; }
 .instruments .rose .graduation { stroke: var(--texte); }
 .instruments .rose .tribord { fill: none; stroke: #2E9E44; stroke-width: 10; }

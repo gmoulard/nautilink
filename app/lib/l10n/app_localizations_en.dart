@@ -684,6 +684,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoButton => 'Photo';
 
   @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose from my photos';
+
+  @override
   String get photoSent => 'Photo sent';
 
   @override
@@ -2202,6 +2208,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveSails => 'Save the sails';
+
+  @override
+  String get gust => 'Gust';
 
   @override
   String get wind => 'Wind';

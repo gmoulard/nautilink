@@ -184,12 +184,12 @@ func TestRenduTableau(t *testing.T) {
 		"20-nov-26 09:00-11:05 UTC 5 milles", "20-nov-26 09:00-en cours UTC", "En cours",
 		"2 h 05", "9,3 km (5,0 milles)", "2026-11-20 09:00 UTC", `class="bulle"`, "<polyline",
 		`href="/nautilink/navigations/11111111-0000-4000-8000-000000000001"`, "?curseur=50\"",
-		"/dalles/osm/", "/dalles/seamark/", "Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap"} {
+		"/dalles/osm/", "/dalles/seamark/"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent du log de nav", attendu)
 		}
 	}
-	for _, absent := range []string{"<h1>Tableau de bord</h1>", "Aperçu</summary>", "Afficher :", "?role=", "SOS - Mayday", "/sos\""} {
+	for _, absent := range []string{"<h1>Tableau de bord</h1>", "Aperçu</summary>", "Afficher :", "les contributeurs d'OpenStreetMap", "demarrer?reprise=", "?role=", "SOS - Mayday", "/sos\""} {
 		if strings.Contains(page, absent) {
 			t.Errorf("%q présent dans le log de nav", absent)
 		}

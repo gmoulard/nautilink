@@ -686,6 +686,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoButton => 'Foto';
 
   @override
+  String get photoTake => 'Foto aufnehmen';
+
+  @override
+  String get photoChoose => 'Aus meinen Fotos wählen';
+
+  @override
   String get photoSent => 'Foto gesendet';
 
   @override
@@ -2211,6 +2217,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveSails => 'Besegelung speichern';
+
+  @override
+  String get gust => 'Böe';
 
   @override
   String get wind => 'Wind';

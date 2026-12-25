@@ -197,7 +197,7 @@ class _RecapitulatifScreenState extends State<RecapitulatifScreen> {
             for (final e in journalAffiche(
               _journalLocal,
               (e) => e.type,
-              (e) => null,
+              (e) => e.lieu,
             ).reversed)
               EvenementTile(evenement: e),
           const SizedBox(height: 16),

@@ -139,6 +139,12 @@
     texte.allure = el("text", { x: 0, y: -40, "font-size": 16, "class": "gras" }, rose);
     texte.vitesse = el("text", { x: 0, y: 12, "font-size": 92, "class": "gras" }, rose);
     texte.unite = el("text", { x: 0, y: 64, "font-size": 15 }, rose);
+    // « Vent » à gauche et « Rafale » à droite, aux coins hauts, hors du cercle.
+    [["vent", -178, "debut"], ["rafale", 178, "fin"]].forEach(function (c) {
+      var titre = el("text", { x: c[1], y: -168, "font-size": 17, "class": "gras coin-" + c[2] }, rose);
+      titre.textContent = ecran.getAttribute("data-" + c[0]);
+      texte[c[0]] = el("text", { x: c[1], y: -148, "font-size": 17, "class": "gras coin-" + c[2] }, rose);
+    });
   }
   function nomAllure(angle) {
     var a = Math.abs(angle), bornes = [30, 45, 60, 110, 140, 160];
@@ -151,6 +157,11 @@
     var cap = perime ? null : F.route(filtre), noeuds = perime ? null : F.noeuds(filtre);
     if (cap !== null) { orientation = cap; }
     var d = ventPrevu();
+    var recu = document.querySelector("#vent-donnees [data-direction]");
+    [["vent", "data-force"], ["rafale", "data-rafales"]].forEach(function (c) {
+      var n = recu && recu.getAttribute(c[1]);
+      texte[c[0]].textContent = (n || "—") + " " + ecran.getAttribute("data-noeuds");
+    });
     tournantes.setAttribute("transform", "rotate(" + (-orientation) + ")");
     tours.forEach(function (x) {
       var rel = ((x[0] - orientation) % 360 + 360) % 360, p = point(rel, 134);

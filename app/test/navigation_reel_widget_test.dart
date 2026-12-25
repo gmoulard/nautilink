@@ -585,6 +585,7 @@ void main() {
       expect(sms.preremplis.last.$2, contains('Note : Cap au 270'));
 
       await toucher(tester, 'Photo');
+      await toucher(tester, 'Prendre une photo');
       expect(find.text('Photo envoyée'), findsOneWidget);
       await toucher(tester, 'OK');
 
@@ -655,6 +656,7 @@ void main() {
       await tester.tap(find.byKey(const Key('incident-piece-photo')));
       await tester.pump();
       await toucher(tester, 'Valider l\'envoi');
+      await toucher(tester, 'Choisir dans mes photos');
       expect(find.text('Incident - avarie envoyé'), findsOneWidget);
       await toucher(tester, 'OK');
 

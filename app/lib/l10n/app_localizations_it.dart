@@ -685,6 +685,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get photoButton => 'Foto';
 
   @override
+  String get photoTake => 'Scatta una foto';
+
+  @override
+  String get photoChoose => 'Scegli dalle mie foto';
+
+  @override
   String get photoSent => 'Foto inviata';
 
   @override
@@ -2210,6 +2216,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get saveSails => 'Salva la velatura';
+
+  @override
+  String get gust => 'Raffica';
 
   @override
   String get wind => 'Vento';

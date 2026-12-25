@@ -26,6 +26,7 @@ Légende : **normale** = accordée à l'installation, sans boîte de dialogue ; 
 | 4 | `FOREGROUND_SERVICE_LOCATION` | Même service | normale | 14 et plus ; exige aussi l'autorisation n° 1 accordée et la localisation activée | Même déclaration que n° 3 [P2] [A1] |
 | 5 | `SEND_SMS` | SMS SOS envoyés automatiquement (RG-SOS-16, D-48). Les SMS ordinaires et les invitations s'ouvrent préremplis (RG-SMS-03) et ne demandent **aucune** autorisation | à l'exécution | 6.0 et plus | Politique « Groupes d'autorisations SMS et Journal d'appels » : réservée à l'application SMS par défaut, sauf exception accordée au cas par cas (ligne « urgence ») après la déclaration des autorisations [P3] ; voir l'[étude SMS § 1](sms-mms-android.md#1-ce-que-dit-google-play) |
 | 6 | `CAMERA` | Bouton « Photo » | à l'exécution | 6.0 et plus. Si la photo est prise par l'application appareil photo du téléphone (`ACTION_IMAGE_CAPTURE`), l'autorisation n'est pas nécessaire ; mais si elle est déclarée et refusée, cet appel échoue | Pas de déclaration ; données « Photos » à déclarer dans « Sécurité des données » [P5]. Non déclarée : « Photo » ouvre l'appareil photo du téléphone (D-89, RG-AND-06) |
+| 6 bis | `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="29"`) | Photo copiée dans la galerie ([RG-JRN-14](../02-regles-metier.md#rg-jrn-14)) | à l'exécution, à la première photo | 10 et moins ; aucune autorisation à partir d'Android 11. |
 | 7 | Choix d'une photo existante (`READ_MEDIA_IMAGES` ou sélecteur de photos) | Ajout d'une photo de la galerie, si l'écran le prévoit | sélecteur : aucune ; `READ_MEDIA_IMAGES` : à l'exécution | Sélecteur natif : 11 et plus (et versions antérieures par Google Play) ; `READ_MEDIA_IMAGES` : 13 et plus | Politique « Autorisations d'accès aux photos et vidéos » : `READ_MEDIA_IMAGES` réservée aux applications dont c'est la fonction principale ; les autres utilisent le sélecteur [P4] [A2] |
 | 8 | `RECORD_AUDIO` | Bouton « Vocal », 1 minute au plus, application à l'écran (RG-JRN-04) | à l'exécution | 6.0 et plus ; depuis 12, indicateur de micro affiché par le système | Pas de déclaration ; « Enregistrements audio » à déclarer dans « Sécurité des données » [P5] |
 | 9 | `POST_NOTIFICATIONS` | Notification du service de navigation ; notification après redémarrage (RG-NAV-12, D-51) | à l'exécution | 13 et plus ; avant, accordée d'office. Refusée : le service tourne quand même, mais sa notification n'apparaît plus dans le volet, et la notification de reprise n'est pas affichée | Aucune règle propre [A3] |
@@ -110,3 +111,7 @@ Pages développeur Android :
 - [A6] Schedule exact alarms are denied by default (Android 14) : https://developer.android.com/about/versions/14/changes/schedule-exact-alarms
 - [A7] Request runtime permissions : https://developer.android.com/training/permissions/requesting
 - Location permissions : https://developer.android.com/training/location/permissions
+
+## Galerie (2026-12-22)
+
+La copie des photos dans la galerie ([RG-JRN-14](../02-regles-metier.md#rg-jrn-14)) ajoute `WRITE_EXTERNAL_STORAGE`, limitée à Android 10 et moins (`maxSdkVersion="29"`) ; aucune autorisation au-delà.

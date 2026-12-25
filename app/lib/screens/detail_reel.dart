@@ -12,8 +12,9 @@ import '../reel/medias.dart';
 import '../reel/suivi.dart';
 import '../theme.dart';
 import 'connexion.dart' show messageErreur;
-import 'navigation_reel.dart' show EnregistrementVocal;
+import 'navigation_reel.dart' show EnregistrementVocal, openStartReel;
 import 'pied.dart';
+import 'source_photo.dart';
 import 'recapitulatif_reel.dart' show texteMeteo;
 import 'suivi_reel.dart'
     show
@@ -125,6 +126,38 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
     );
   }
 
+  bool _derniere(DetailNavigation d) {
+    final r = d.resume;
+    if (d.brut['role'] != 'navigateur' || d.brut['etat'] != 'terminee') {
+      return false;
+    }
+    return !DepotScope.of(context).navigations.any(
+      (n) =>
+          !n.commeAmi &&
+          !n.enCours &&
+          n.id != r.id &&
+          n.bateauId == r.bateauId &&
+          n.debut.isAfter(r.debut),
+    );
+  }
+
+  /// Écran de démarrage prérempli avec les réglages de cette navigation
+  /// (RG-NAV-81) ; connexion nécessaire.
+  Future<void> _relancer(Map<String, Object?> detail) async {
+    final depot = DepotScope.of(context) as DepotReel;
+    final l = AppLocalizations.of(context);
+    final messages = ScaffoldMessenger.of(context);
+    if (depot.horsConnexion) {
+      messages.showSnackBar(SnackBar(content: Text(l.pageOffline)));
+      return;
+    }
+    try {
+      await openStartReel(context, reprise: detail);
+    } catch (e) {
+      messages.showSnackBar(SnackBar(content: Text(messageErreur(l, e))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -194,6 +227,23 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                       cheminExportNavigation(r.id, f),
                       f,
                     ),
+                  ),
+                ],
+                // « Reprendre » (RG-NAV-81) : dernière navigation terminée
+                // du bateau ; grisé quand ce téléphone en mène déjà une
+                // (RG-NAV-39).
+                if (_derniere(d)) ...[
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    key: const Key('detail-relancer'),
+                    onPressed:
+                        (DepotScope.of(
+                              context,
+                            ) as DepotReel).conduite.enCours !=
+                            null
+                        ? null
+                        : () => _relancer(d.brut),
+                    child: Text(l.relaunchVoyage),
                   ),
                 ],
                 // Rubriques dans l'ordre de la page du Web (RG-WEB-12, D-414) :
@@ -642,8 +692,10 @@ class _ModificationNavigationScreenState
   Future<void> _prendrePhoto() async {
     final medias = depot.medias;
     if (medias == null) return;
+    final galerie = await choisirSourcePhoto(context);
+    if (galerie == null) return;
     final id = depot.file.nouvelId();
-    final f = await medias.photo(id);
+    final f = await medias.photo(id, galerie: galerie);
     if (f == null || !mounted) return;
     setState(() {
       photo = f;

@@ -53,9 +53,7 @@
     </dl>
     {{if .Derniere}}<p>{{if eq .N.Etat "en_cours"}}{{t "Dernière position"}}{{else}}{{t "Dernière position reçue"}}{{end}}{{t " :"}} {{.Derniere}}, {{.HeureD}}</p>{{end}}
   </div>
-  <div class="apercu-log">{{if .Apercu}}{{template "carte" .Apercu}}
-<p class="aide source">{{t "Fond de carte"}} © {{t "les contributeurs d'OpenStreetMap"}} · {{t "balisage"}} © OpenSeaMap</p>{{else}}<p class="aide">{{t "Aucune position reçue."}}</p>{{end}}
+  <div class="apercu-log">{{if .Apercu}}{{template "carte" .Apercu}}{{else}}<p class="aide">{{t "Aucune position reçue."}}</p>{{end}}
 </div>
-  {{if and (eq .N.Etat "terminee") (eq .N.Role "navigateur")}}<p class="relancer"><a class="bouton" href="{{$.Base}}/demarrer?reprise={{.N.ID}}">{{t "Reprendre"}}</a></p>{{end}}
 </li>
 {{end}}{{end}}

@@ -259,8 +259,11 @@ func TestDemarrageWeb(t *testing.T) {
 
 	// « Reprendre » (RG-NAV-81, TS-NAV-85) : réglages repris, nouvelle
 	// navigation, l'ancienne inchangée.
-	if page := web.envoyer("GET", "/nautilink/", nil).Body.String(); !strings.Contains(page, "demarrer?reprise="+id) {
-		t.Fatal("log de nav : « Reprendre » absent")
+	if page := web.envoyer("GET", "/nautilink/", nil).Body.String(); strings.Contains(page, "demarrer?reprise=") {
+		t.Fatal("log de nav : « Reprendre » dans la liste")
+	}
+	if page := web.envoyer("GET", "/nautilink/navigations/"+id, nil).Body.String(); !strings.Contains(page, "demarrer?reprise="+id) {
+		t.Fatal("détail de la dernière navigation : « Reprendre » absent")
 	}
 	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET frequence_secondes = 60 WHERE id = $1", id); err != nil {
 		t.Fatal(err)

@@ -1147,7 +1147,7 @@ class FauxMedias implements Medias {
   final oublies = <String>[];
 
   @override
-  Future<FichierMedia?> photo(String evenementId) async =>
+  Future<FichierMedia?> photo(String evenementId, {bool galerie = false}) async =>
       annulee ? null : FichierMedia('/essai/$evenementId.jpg', 950000);
 
   @override
