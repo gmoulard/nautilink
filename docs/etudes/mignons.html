@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mignons NautiLink et Roadlink</title>
+<meta name="claude:search" content="Planche de choix de petits personnages qui se baladent sur l'écran de deux applications, une marine et une terrestre. On coche dix mignons sur vingt pour chacune, on les voit marcher au hasard sur un téléphone en contournant les boutons, en taille réelle ou agrandis, et on copie sa sélection. Catalogue de mascottes, sprites, petits compagnons animés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#10202a,#eef6f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:light-dark(#fff,#0c1418);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{max-width:68ch;margin:0}
+.nl{background:#082B46;color:#eef8f9;--acc:#13A6AD;--card:#0f3a5c;--line:#1d5278;--soft:#7EDDE4}
+.rl{background:light-dark(#F1F5F2,#14231C);color:light-dark(#14231C,#F1F5F2);--acc:#2E6049;--card:light-dark(#fff,#173B2D);--line:light-dark(#DCE7E0,#2E6049);--soft:light-dark(#4B5F55,#9DBFAE)}
+.rl{--acc:light-dark(#2E6049,#9DBFAE)}
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
+.phone{width:min(280px,100%);aspect-ratio:9/18.5;border-radius:34px;padding:10px;background:#0b0f12;box-shadow:0 18px 40px #0006,inset 0 0 0 2px #2b3338;margin:0 auto;position:relative}
+.scr{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden}
+.nl .scr{background:linear-gradient(#0d3a5e,#082B46)}
+.rl .scr{background:linear-gradient(#f6faf7,#e3ede6)}
+.ui{position:absolute;inset:0;padding:30px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.ui b{font-size:30px;line-height:1;font-weight:800}
+.nl .ui{color:#cfeef1}.rl .ui{color:#173B2D}
+.ui i{display:block;height:40px;border-radius:12px;font-style:normal;display:grid;place-items:center;font-weight:600}
+.nl .ui i{background:#13A6AD;color:#082B46}.nl .ui i+i{background:#0f4a72;color:#cfeef1}
+.rl .ui i{background:#2E6049;color:#fff}.rl .ui i+i{background:#DCE7E0;color:#173B2D}
+.ui .sos{background:#D94343!important;color:#fff!important;margin-top:auto}
+.walker{position:absolute;left:0;top:0;width:var(--w);height:var(--h);will-change:transform;pointer-events:none}
+.walker svg{width:100%;height:100%;display:block;transition:transform .2s}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:inherit;cursor:pointer}
+button.main{background:var(--acc);color:light-dark(#fff,#0c1418);border-color:var(--acc)}
+.nl button.main{color:#082B46}
+button:focus-visible,input:focus-visible+label{outline:3px solid var(--soft);outline-offset:2px}
+.now{font-size:20px;font-weight:800;margin:14px 0 2px}
+.count{font-weight:800;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:28px}
+.grid input{position:absolute;opacity:0}
+.grid label{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line);cursor:pointer;min-height:96px;position:relative}
+.grid label svg{width:48px;height:72px}
+.grid label strong{display:block;font-size:16px;line-height:1.2}
+.grid label span{font-size:13px;opacity:.85;line-height:1.3;display:block}
+.grid input:checked+label{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.grid input:checked+label::after{content:"✓";position:absolute;top:6px;right:10px;font-weight:800;color:var(--acc)}
+.grid input:disabled+label{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;opacity:.8;margin-top:14px}
+footer.band{padding-block:28px}
+footer textarea{width:100%;font:16px/1.4 Figtree,system-ui,sans-serif;min-height:84px;border-radius:12px;padding:10px;border:2px solid #9DBFAE;background:transparent;color:inherit}
+@media (prefers-reduced-motion:reduce){.walker{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Choisir les mignons de NautiLink et de Roadlink</h1>
+<p>Un mignon de 2 × 3 mm se balade au hasard sur l'écran pendant la sortie. NautiLink en a 14, Roadlink 10 ; pendant une sortie, le mignon change chaque minute. Voici 20 propositions par application (25 pour NautiLink) : cochez-en 14 pour NautiLink et 10 pour Roadlink, regardez-les marcher sur le téléphone, puis copiez votre choix en bas de page.</p>
+</div></header>
+
+<section class="band nl" id="nautilink"><div class="in">
+<div class="top">
+ <div class="phone"><div class="scr" id="scr-nl"><div class="ui"><small>Navigation en cours</small><b>1:23:45</b><small>4,2 milles · 5,1 nœuds</small><i>Envoyer position</i><i>NOTE</i><i class="sos">SOS - Mayday</i></div></div></div>
+ <div>
+  <h2>NautiLink : la mer</h2>
+  <p>Vingt-cinq propositions de bord de mer (sous-marin jaune, kitesurfeur, véliplanchiste, voilier et plongeur ajoutés à la demande), dessinées pour rester lisibles à 2 × 3 mm sur le fond bleu nuit de l'application.</p>
+  <p class="now" id="now-nl"></p>
+  <p><span class="count" id="count-nl"></span> choisis sur 14</p>
+  <div class="ctl"><button class="main" id="next-nl">Mignon suivant</button><button id="zoom-nl">Agrandir × 3</button></div>
+ </div>
+</div>
+<div class="grid" id="grid-nl"></div>
+<p class="note">Le mignon contourne les boutons. Sur le téléphone : taille réelle 2 × 3 mm au départ ; « Agrandir × 3 » sert seulement à mieux voir le dessin ici.</p>
+</div></section>
+
+<section class="band rl" id="roadlink"><div class="in">
+<div class="top">
+ <div class="phone"><div class="scr" id="scr-rl"><div class="ui"><small>Sortie en cours</small><b>0:47:12</b><small>6,8 km · 4,3 km/h</small><i>Tout va bien</i><i>Envoyer position</i><i class="sos">SOS</i></div></div></div>
+ <div>
+  <h2>Roadlink : la terre</h2>
+  <p>Vingt petites bêtes des chemins, des bois et des jardins, pour le fond clair de l'application des sorties à terre.</p>
+  <p class="now" id="now-rl"></p>
+  <p><span class="count" id="count-rl"></span> choisis sur 10</p>
+  <div class="ctl"><button class="main" id="next-rl">Mignon suivant</button><button id="zoom-rl">Agrandir × 3</button></div>
+ </div>
+</div>
+<div class="grid" id="grid-rl"></div>
+</div></section>
+
+<footer class="band rl"><div class="in">
+<h2>Ma sélection</h2>
+<textarea id="sel" readonly aria-label="Sélection à copier"></textarea>
+<div class="ctl"><button class="main" id="copy">Copier ma sélection</button><button id="reset">Tout décocher</button></div>
+<p class="note" id="msg">Collez ce texte dans la conversation pour que les mignons choisis soient ajoutés aux deux applications.</p>
+</div></footer>
+
+<script>
+{
+const E=(x,y,r=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+.2}" cy="${y+.2}" r="${r*.62}" fill="#10202a"/><circle cx="${x+.6}" cy="${y-.3}" r="${r*.25}" fill="#fff"/>`;
+const EY=(a,b,y,r)=>E(a,y,r)+E(b,y,r);
+const SM=(x,y,w=1.6)=>`<path d="M${x-w} ${y}q${w} ${w*.9} ${w*2} 0" fill="none" stroke="#10202a" stroke-width=".7" stroke-linecap="round"/>`;
+const CH=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.1" fill="#ff8fa3" opacity=".75"/>`;
+const K='stroke="#10202a" stroke-width=".8" stroke-linejoin="round"';
+const SEA=[
+['crabe','Crabe','Marche de côté, pinces en l\'air',`<path d="M4 15 2 9M16 15l2-6" stroke="#c92a2a" stroke-width="1.6"/><circle cx="2.5" cy="8" r="2.4" fill="#e03131" ${K}/><circle cx="17.5" cy="8" r="2.4" fill="#e03131" ${K}/><path d="M4 22l-3 3M5 24l-2 4M16 22l3 3M15 24l2 4" stroke="#c92a2a" stroke-width="1.2"/><ellipse cx="10" cy="20" rx="7.5" ry="5.5" fill="#f03e3e" ${K}/><path d="M8 15v-3M12 15v-3" stroke="#c92a2a" stroke-width="1"/>${EY(8,12,11,1.4)}${SM(10,21)}${CH(5.5,20)}${CH(14.5,20)}`],
+['poulpe','Poulpe','Huit bras, toujours occupé',`<path d="M4 17q-3 6 0 11M7.5 19q-2 5 1 9M12.5 19q2 5-1 9M16 17q3 6 0 11" fill="none" stroke="#e64980" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="10" cy="11" rx="7.5" ry="9" fill="#f06595" ${K}/><ellipse cx="7.5" cy="6" rx="2" ry="1.2" fill="#fff" opacity=".35"/>${EY(7.3,12.7,12,1.6)}${SM(10,15.5)}${CH(5,15)}${CH(15,15)}`],
+['mouette','Mouette','Rôde autour du pique-nique',`<path d="M8 26v3M12 26v3" stroke="#f08c00" stroke-width="1.2"/><ellipse cx="10" cy="19" rx="7" ry="7.5" fill="#fff" ${K}/><path d="M3.5 18q-3 5 3 8l3-6z" fill="#adb5bd" ${K}/><circle cx="10" cy="9" r="5.5" fill="#fff" ${K}/><path d="M14 9.5l5 1-5 1.3z" fill="#fab005" ${K}/>${EY(8.5,12,8.5,1.3)}`],
+['hippocampe','Hippocampe','Se tient bien droit',`<path d="M10 4q5-1 5 4 0 3-3 4 3 2 3 7 0 6-5 6-3 0-3-3 0-2 2-2" fill="none" stroke="#f59f00" stroke-width="4.2" stroke-linecap="round"/><path d="M10 4q5-1 5 4 0 3-3 4 3 2 3 7 0 6-5 6-3 0-3-3 0-2 2-2" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round"/><path d="M15 6h4" stroke="#f59f00" stroke-width="2" stroke-linecap="round"/><path d="M6 13q-3 2 0 5" fill="#ffa94d"/>${E(12,6.5,1.3)}`],
+['meduse','Méduse','Flotte sans se presser',`<path d="M5 14q-2 6 1 13M8.5 15q1 6-1 12M11.5 15q-1 6 1 12M15 14q2 6-1 13" fill="none" stroke="#b197fc" stroke-width="1.3" stroke-linecap="round"/><path d="M2 15q0-12 8-12t8 12q-2 1.5-4 0-2 1.5-4 0-2 1.5-4 0-2 1.5-4 0z" fill="#d0bfff" ${K}/><ellipse cx="7" cy="7" rx="2" ry="1.3" fill="#fff" opacity=".5"/>${EY(7.5,12.5,10,1.4)}${SM(10,12.6,1.2)}`],
+['poisson','Poisson rayé','Orange à rayures blanches',`<path d="M10 22l-5 7h10z" fill="#fd7e14" ${K}/><ellipse cx="10" cy="13" rx="7" ry="10" fill="#ff922b" ${K}/><path d="M3.4 10h13.2M3.6 17h12.8" stroke="#fff" stroke-width="2"/><path d="M3 13l-3 2 3 2" fill="#fd7e14"/>${EY(7.5,12.5,7,1.4)}${SM(10,10,1.2)}`],
+['baleine','Baleine','Souffle un petit jet d\'eau',`<path d="M10 4V1M10 3l-2-2M10 3l2-2" stroke="#74c0fc" stroke-width=".9" stroke-linecap="round"/><path d="M10 24l-4 5h8z" fill="#1971c2" ${K}/><ellipse cx="10" cy="15" rx="8.5" ry="10" fill="#339af0" ${K}/><path d="M3 19q7 6 14 0" fill="#d0ebff"/>${EY(7,13,13,1.5)}${SM(10,17)}${CH(4.5,16.5)}${CH(15.5,16.5)}`],
+['dauphin','Dauphin','Saute et sourit',`<path d="M10 2q3 3 3 7l-3-1z" fill="#748ffc" ${K}/><path d="M10 25l-5 4h10z" fill="#5c7cfa" ${K}/><ellipse cx="10" cy="15" rx="6.5" ry="11" fill="#748ffc" ${K}/><ellipse cx="10" cy="19" rx="4" ry="6" fill="#dbe4ff"/><path d="M8 7q2-3 4 0" fill="#91a7ff"/>${EY(7.5,12.5,12,1.3)}${SM(10,14.5)}`],
+['tortue','Tortue de mer','Lente mais sûre',`<ellipse cx="3" cy="11" rx="2.5" ry="1.5" fill="#94d82d" ${K}/><ellipse cx="17" cy="11" rx="2.5" ry="1.5" fill="#94d82d" ${K}/><ellipse cx="4" cy="25" rx="2" ry="1.4" fill="#94d82d" ${K}/><ellipse cx="16" cy="25" rx="2" ry="1.4" fill="#94d82d" ${K}/><circle cx="10" cy="5.5" r="4" fill="#94d82d" ${K}/><ellipse cx="10" cy="18" rx="7" ry="8.5" fill="#2f9e44" ${K}/><path d="M10 11v14M5 15l5 3 5-3M5 21l5-3 5 3" stroke="#69db7c" stroke-width=".8" fill="none"/>${EY(8.3,11.7,5,1.1)}`],
+['etoile','Étoile de mer','Fait la roue sur le sable',`<path d="M10 2l2.6 8.5 7.4-.3-6 5.2 2.8 8.6-6.8-5-6.8 5 2.8-8.6-6-5.2 7.4.3z" fill="#ff8787" ${K} transform="translate(0 3)"/><circle cx="6" cy="14" r=".5" fill="#fff"/><circle cx="14" cy="15" r=".5" fill="#fff"/>${EY(8.2,11.8,13,1.2)}${SM(10,16,1)}`],
+['sousmarin','Sous-marin jaune','Petit submersible à hublots',`<path d="M12 9V3h4" stroke="#495057" stroke-width="1.2" fill="none"/><rect x="7" y="9" width="7" height="6" rx="2" fill="#fcc419" ${K}/><ellipse cx="10" cy="20" rx="9.5" ry="6.5" fill="#ffd43b" ${K}/><path d="M0 20l-1-3v6z" fill="#f59f00"/><circle cx="5" cy="20" r="2" fill="#a5d8ff" ${K}/><circle cx="15" cy="20" r="2" fill="#a5d8ff" ${K}/>${EY(8.6,11.4,19.6,1.2)}${SM(10,22.6,1)}`],
+['kitesurf','Kitesurfeur','Tiré par son aile dans le vent',`<path d="M1 6Q10-2 19 6l-3 2Q10 3 4 8z" fill="#f03e3e" ${K}/><path d="M4 8L9 18M16 8l-5 10" stroke="#495057" stroke-width=".5"/><rect x="2" y="27" width="16" height="2.2" rx="1.1" fill="#13A6AD" ${K}/><path d="M8 27l1-5M12 27l-1-5" stroke="#1c3d5a" stroke-width="1.8"/><rect x="7" y="17" width="6" height="6" rx="2" fill="#212529" ${K}/><circle cx="10" cy="14" r="3.2" fill="#ffd8a8" ${K}/><path d="M7 18l2 0M13 18h-2" stroke="#ffd8a8" stroke-width="1.2"/>${EY(9,11,14,.8)}`],
+['planche','Véliplanchiste','Voile colorée sur sa planche',`<rect x="1" y="27" width="18" height="2.2" rx="1.1" fill="#fff" ${K}/><path d="M12 27V2" stroke="#495057" stroke-width=".8"/><path d="M12 2q8 10 1 22z" fill="#fab005" ${K}/><path d="M12 9q5 4 2 9" stroke="#f03e3e" stroke-width="1.6" fill="none"/><path d="M5 27l1-5M8 27l-.5-5" stroke="#1c3d5a" stroke-width="1.6"/><rect x="4" y="16" width="5" height="6" rx="2" fill="#339af0" ${K}/><path d="M9 18h3" stroke="#ffd8a8" stroke-width="1.1"/><circle cx="6.5" cy="13" r="3" fill="#ffd8a8" ${K}/>${EY(5.6,7.6,13,.8)}`],
+['voilier','Voilier','Petit bateau à grand-voile et foc',`<path d="M10 2v20" stroke="#495057" stroke-width=".9"/><path d="M10 3q9 9 7 18h-7z" fill="#fff" ${K}/><path d="M9 5q-7 8-6 16h6z" fill="#7EDDE4" ${K}/><path d="M10 2l4 1.4-4 1.4z" fill="#e03131"/><path d="M1 23h18l-3 5H4z" fill="#082B46" ${K}/><path d="M0 29q2.5-1.5 5 0t5 0 5 0 5 0" stroke="#13A6AD" stroke-width="1" fill="none"/>${E(7,25.5,1.1)}${E(11,25.5,1.1)}`],
+['plongeur','Plongeur','Masque, bouteille et palmes',`<circle cx="15" cy="3" r="1.2" fill="none" stroke="#a5d8ff" stroke-width=".6"/><circle cx="17" cy="6.5" r=".8" fill="none" stroke="#a5d8ff" stroke-width=".6"/><rect x="13.5" y="12" width="4" height="10" rx="2" fill="#fab005" ${K}/><path d="M7 25l-3 4h5zM12 25l1 4h4z" fill="#fcc419" ${K}/><rect x="5" y="13" width="9" height="13" rx="3.5" fill="#212529" ${K}/><path d="M6 17h7" stroke="#13A6AD" stroke-width="1"/><circle cx="9.5" cy="9" r="5" fill="#212529" ${K}/><rect x="5.5" y="6.5" width="8" height="5" rx="2" fill="#a5d8ff" ${K}/>${EY(8,11,9,1.1)}<path d="M14 10q3 0 3-4" stroke="#495057" stroke-width=".8" fill="none"/>`],
+['phoque','Phoque','Fait le beau sur le ponton',`<path d="M10 24q-6 2-6 5h12q0-3-6-5" fill="#868e96" ${K}/><path d="M3 22q-2-12 7-13 9 1 7 13-7 4-14 0" fill="#adb5bd" ${K}/><circle cx="10" cy="8" r="5.5" fill="#adb5bd" ${K}/><ellipse cx="10" cy="10.5" rx="2.4" ry="1.6" fill="#dee2e6"/><circle cx="10" cy="9.6" r=".8" fill="#10202a"/>${EY(7.6,12.4,7,1.3)}`],
+['macareux','Macareux','Bec orange, air sérieux',`<path d="M7.5 27l-1 2.5M12.5 27l1 2.5" stroke="#fd7e14" stroke-width="1.4"/><ellipse cx="10" cy="19" rx="7" ry="8.5" fill="#212529" ${K}/><ellipse cx="10" cy="21" rx="4.5" ry="6" fill="#fff"/><circle cx="10" cy="8" r="5.5" fill="#212529" ${K}/><path d="M5.5 7q4.5-3 9 0v3h-9z" fill="#f1f3f5"/><path d="M8.5 10l4.5 1-4.5 3z" fill="#fd7e14" ${K}/>${EY(8,12,8,1.1)}`],
+['bernard','Bernard-l\'ermite','Habite un coquillage',`<path d="M2 28q-2-12 8-18 10 4 8 18z" fill="#ffd8a8" ${K}/><path d="M5 26q2-9 8-12M9 27q1-6 5-9" stroke="#e8590c" stroke-width=".8" fill="none"/><circle cx="4" cy="14" r="2.2" fill="#ff6b6b" ${K}/><circle cx="9" cy="7" r="3.2" fill="#ff6b6b" ${K}/><path d="M8 4V1M10.5 4V1" stroke="#c92a2a" stroke-width=".9"/>${E(8,1.6,1.1)}${E(10.6,1.6,1.1)}`],
+['calamar','Calamar','File comme une flèche',`<path d="M10 1l7 8H3z" fill="#f783ac" ${K}/><rect x="4" y="7" width="12" height="12" rx="6" fill="#faa2c1" ${K}/><path d="M5.5 18v10M8.5 18v11M11.5 18v11M14.5 18v10" stroke="#f783ac" stroke-width="1.8" stroke-linecap="round"/>${EY(7.5,12.5,13,1.4)}`],
+['crevette','Crevette','Petite et rose',`<path d="M14 26q-9 0-9-9 0-8 7-11" fill="none" stroke="#ff8787" stroke-width="5" stroke-linecap="round"/><path d="M14 26q-9 0-9-9 0-8 7-11" fill="none" stroke="#ffc9c9" stroke-width="1.2" stroke-dasharray="1.5 2"/><path d="M15 26l3 3M15 26l3-2" stroke="#fa5252" stroke-width="1.2"/><path d="M12 6Q17 1 19 3M12 6q6-1 7 3" stroke="#fa5252" stroke-width=".7" fill="none"/>${E(11,8,1.4)}`],
+['raie','Raie','Glisse au ras du fond',`<path d="M10 22q1 4 0 8" stroke="#495057" stroke-width="1" fill="none"/><path d="M10 4Q2 8 0 15q6 1 10 8 4-7 10-8Q18 8 10 4" fill="#868e96" ${K}/><path d="M6 17q4 4 8 0" fill="#ced4da"/>${EY(7.8,12.2,11,1.3)}${SM(10,14,1)}`],
+['oursin','Oursin','Piquant mais gentil',`<g stroke="#5f3dc4" stroke-width="1" stroke-linecap="round">${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<path d="M${10+6*Math.cos(a)} ${17+6*Math.sin(a)}L${(10+10*Math.cos(a)).toFixed(1)} ${(17+10*Math.sin(a)).toFixed(1)}"/>`}).join('')}</g><circle cx="10" cy="17" r="7" fill="#7950f2" ${K}/>${EY(7.8,12.2,16,1.4)}${SM(10,19.5,1.1)}`],
+['narval','Narval','Une corne de licorne des mers',`<path d="M10 1v9" stroke="#e9ecef" stroke-width="1.6" stroke-linecap="round"/><path d="M9.3 2l1.4 1M9.3 5l1.4 1M9.3 8l1.4 1" stroke="#adb5bd" stroke-width=".5"/><path d="M10 25l-4 4h8z" fill="#4c6ef5" ${K}/><ellipse cx="10" cy="17" rx="7" ry="9" fill="#5c7cfa" ${K}/><ellipse cx="10" cy="20" rx="4.5" ry="5" fill="#bac8ff"/>${EY(7.6,12.4,14,1.3)}${SM(10,16.5)}`],
+['loutre','Loutre de mer','Fait la planche, un caillou sur le ventre',`<path d="M4 27q0 3 3 2M16 27q0 3-3 2" stroke="#7a4b24" stroke-width="2" stroke-linecap="round" fill="none"/><ellipse cx="10" cy="19" rx="6.5" ry="9" fill="#a26b3c" ${K}/><ellipse cx="10" cy="20" rx="4" ry="6" fill="#e3c39d"/><circle cx="10" cy="20" r="1.6" fill="#868e96"/><circle cx="10" cy="8" r="5.5" fill="#c08552" ${K}/><ellipse cx="10" cy="10" rx="3" ry="2" fill="#f1dcc0"/><circle cx="10" cy="9.4" r=".7" fill="#10202a"/>${EY(7.8,12.2,7.2,1.1)}`],
+['mousse','Petit mousse','Un matelot de poche au bonnet rouge',`<path d="M8 25v4M12 25v4" stroke="#1c3d5a" stroke-width="2"/><rect x="5" y="13" width="10" height="13" rx="3" fill="#fff" ${K}/><path d="M5.5 16h9M5.5 19h9M5.5 22h9" stroke="#1971c2" stroke-width="1.2"/><circle cx="10" cy="8.5" r="5" fill="#ffd8a8" ${K}/><path d="M4.8 7q5-6 10.4 0z" fill="#e03131" ${K}/><circle cx="10" cy="2" r="1.3" fill="#fff"/>${EY(8,12,9,1.1)}${SM(10,11,1)}`]];
+const LAND=[
+['herisson','Hérisson','Trottine en boule de piquants',`<path d="M2 24Q0 8 12 6q9 2 7 18z" fill="#7a5230" ${K}/><path d="M3 12l-2-2M5 8l-1-3M9 6l0-3M13 6l2-3M17 9l2-2M2 17l-2 0" stroke="#5c3b1e" stroke-width="1.3"/><ellipse cx="11" cy="19" rx="6" ry="7" fill="#e9c79c" ${K}/><circle cx="11" cy="20" r=".9" fill="#10202a"/>${EY(9,13,16.5,1.2)}${CH(8,19.5)}${CH(14,19.5)}<path d="M8 26v3M13 26v3" stroke="#5c3b1e" stroke-width="1.4"/>`],
+['escargot','Escargot','Prend son temps',`<path d="M1 28q8 0 17-2V20q-6 2-11 2" fill="#c0eb75" ${K}/><path d="M15 20V8M18 20V8" stroke="#94d82d" stroke-width="1.2"/>${E(15,7.5,1.3)}${E(18,7.5,1.3)}<circle cx="8" cy="18" r="7.5" fill="#f08c00" ${K}/><path d="M8 18m-1 0a1 1 0 1 1 2 0 3 3 0 1 1-6 0 5 5 0 1 1 10 0" fill="none" stroke="#a5590b" stroke-width="1"/>`],
+['coccinelle','Coccinelle','Porte bonheur, sept points',`<path d="M4 18l-3-1M4 23l-3 2M16 18l3-1M16 23l3 2" stroke="#212529" stroke-width="1"/><circle cx="10" cy="7" r="4.5" fill="#212529"/><ellipse cx="10" cy="19" rx="8" ry="9" fill="#e03131" ${K}/><path d="M10 10v18" stroke="#212529" stroke-width="1"/><circle cx="6" cy="16" r="1.6" fill="#212529"/><circle cx="14" cy="16" r="1.6" fill="#212529"/><circle cx="6" cy="22" r="1.3" fill="#212529"/><circle cx="14" cy="22" r="1.3" fill="#212529"/><circle cx="10" cy="13" r="1.2" fill="#212529"/>${EY(8.2,11.8,6.5,1.2)}`],
+['ecureuil','Écureuil','Grande queue en panache',`<path d="M13 28Q22 22 18 12q-2-6 1-9-7 0-6 9 1 8 0 16" fill="#e8590c" ${K}/><path d="M15 25Q19 20 17 13" stroke="#ffa94d" stroke-width="1.2" fill="none"/><ellipse cx="8" cy="21" rx="5" ry="7" fill="#f76707" ${K}/><ellipse cx="8" cy="22" rx="3" ry="4.5" fill="#ffe8cc"/><circle cx="8" cy="10" r="4.5" fill="#f76707" ${K}/><path d="M4.5 7l-.5-4 3 2.4M11.5 7l.5-4-3 2.4" fill="#f76707" ${K}/>${EY(6.4,9.6,9.6,1.1)}<circle cx="8" cy="12" r=".6" fill="#10202a"/>`],
+['lapin','Lapin','Oreilles en antenne',`<ellipse cx="7" cy="6" rx="1.8" ry="5.5" fill="#f1f3f5" ${K}/><ellipse cx="13" cy="6" rx="1.8" ry="5.5" fill="#f1f3f5" ${K}/><ellipse cx="7" cy="6" rx=".8" ry="4" fill="#ffc9c9"/><ellipse cx="13" cy="6" rx=".8" ry="4" fill="#ffc9c9"/><ellipse cx="10" cy="22" rx="6.5" ry="7" fill="#f8f9fa" ${K}/><circle cx="10" cy="14" r="5.5" fill="#f8f9fa" ${K}/>${EY(7.8,12.2,13.5,1.2)}<circle cx="10" cy="16" r=".7" fill="#f06595"/>${CH(6.5,16)}${CH(13.5,16)}`],
+['renard','Renard','Malin, queue blanche au bout',`<path d="M14 28q8-2 5-10-1 5-5 6" fill="#f76707" ${K}/><path d="M18 21q1 3-1 5" stroke="#fff" stroke-width="2"/><ellipse cx="9" cy="22" rx="5.5" ry="6.5" fill="#f76707" ${K}/><ellipse cx="9" cy="23" rx="3" ry="4.5" fill="#fff"/><path d="M2 8l2-6 4 5h2l4-5 2 6-3 7q-3 2-6 0z" fill="#f76707" ${K}/><path d="M5 13q4 3 8 0l-4 4z" fill="#fff"/><circle cx="9" cy="15.6" r=".7" fill="#10202a"/>${EY(6.8,11.2,10,1.1)}`],
+['fourmi','Fourmi','Travailleuse infatigable',`<path d="M7 5L4 1M13 5l3-4M5 14l-4-3M5 17l-4 2M5 20l-3 5M15 14l4-3M15 17l4 2M15 20l3 5" stroke="#212529" stroke-width=".9" fill="none"/><circle cx="10" cy="7" r="3.8" fill="#862e9c"/><ellipse cx="10" cy="15" rx="3" ry="3.5" fill="#862e9c"/><ellipse cx="10" cy="23.5" rx="4.5" ry="5.5" fill="#862e9c"/>${EY(8.5,11.5,6.6,1.1)}`],
+['abeille','Abeille','Butine d\'un coin à l\'autre',`<ellipse cx="5" cy="11" rx="4" ry="5" fill="#e7f5ff" opacity=".9" ${K}/><ellipse cx="15" cy="11" rx="4" ry="5" fill="#e7f5ff" opacity=".9" ${K}/><ellipse cx="10" cy="18" rx="6.5" ry="9" fill="#fcc419" ${K}/><path d="M3.8 15h12.4M3.6 20h12.8M5 25h10" stroke="#212529" stroke-width="2"/><path d="M10 27v3" stroke="#212529" stroke-width="1"/>${EY(8,12,11.5,1.3)}${SM(10,13.6,1)}`],
+['hibou','Hibou','Veille avec de grands yeux',`<path d="M3 5l3 4M17 5l-3 4" stroke="#7a5230" stroke-width="2"/><ellipse cx="10" cy="17" rx="8" ry="11" fill="#9c6b3c" ${K}/><ellipse cx="10" cy="21" rx="5" ry="6" fill="#e9c79c"/><path d="M8 19l2 1 2-1M8 22l2 1 2-1" stroke="#9c6b3c" stroke-width=".6" fill="none"/>${EY(6.5,13.5,11,2.6)}<path d="M9 13l1 2 1-2z" fill="#f59f00"/>`],
+['grenouille','Grenouille','Saute de flaque en flaque',`<ellipse cx="10" cy="20" rx="8" ry="8" fill="#51cf66" ${K}/><ellipse cx="10" cy="22" rx="5" ry="5" fill="#d3f9d8"/><circle cx="6" cy="10" r="3.6" fill="#51cf66" ${K}/><circle cx="14" cy="10" r="3.6" fill="#51cf66" ${K}/>${EY(6,14,10,1.8)}<path d="M5 16q5 4 10 0" stroke="#10202a" stroke-width=".7" fill="none"/><path d="M2 27h5M13 27h5" stroke="#2f9e44" stroke-width="2" stroke-linecap="round"/>`],
+['taupe','Taupe','Sort la tête des taupinières',`<path d="M0 29q10-9 20 0z" fill="#8d6e63"/><ellipse cx="10" cy="17" rx="6.5" ry="9" fill="#495057" ${K}/><ellipse cx="10" cy="12" rx="2.2" ry="1.6" fill="#f783ac"/><path d="M3 22l-2-2M3 22l-2 1M17 22l2-2M17 22l2 1" stroke="#f783ac" stroke-width="1"/><circle cx="7.6" cy="9" r=".7" fill="#10202a"/><circle cx="12.4" cy="9" r=".7" fill="#10202a"/>`],
+['souris','Souris','Grandes oreilles rondes',`<path d="M14 26q6 2 5-4" stroke="#f783ac" stroke-width=".9" fill="none"/><circle cx="4.5" cy="8" r="4" fill="#ced4da" ${K}/><circle cx="15.5" cy="8" r="4" fill="#ced4da" ${K}/><circle cx="4.5" cy="8" r="2.2" fill="#ffc9c9"/><circle cx="15.5" cy="8" r="2.2" fill="#ffc9c9"/><ellipse cx="10" cy="21" rx="5.5" ry="7" fill="#dee2e6" ${K}/><circle cx="10" cy="13" r="5" fill="#dee2e6" ${K}/>${EY(8,12,12.5,1.2)}<circle cx="10" cy="15.4" r=".8" fill="#f06595"/>`],
+['chat','Chat','Curieux de tout',`<path d="M15 26q6-1 4-8" stroke="#495057" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="22" rx="6" ry="7" fill="#868e96" ${K}/><path d="M4 6l1 6h10l1-6-4 3H8z" fill="#868e96" ${K}/><circle cx="10" cy="13" r="5.5" fill="#868e96" ${K}/>${EY(7.8,12.2,12.5,1.3)}<path d="M9.4 15h1.2L10 15.8z" fill="#f783ac"/><path d="M3 15h3M3 16.5l3-.6M17 15h-3M17 16.5l-3-.6" stroke="#f1f3f5" stroke-width=".4"/>`],
+['chien','Chien','Fidèle compagnon de sortie',`<path d="M15 21q5-3 4-7" stroke="#c08552" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="22" rx="6" ry="7" fill="#e9c79c" ${K}/><circle cx="10" cy="12" r="6" fill="#e9c79c" ${K}/><ellipse cx="4" cy="13" rx="2" ry="4.5" fill="#a26b3c" ${K}/><ellipse cx="16" cy="13" rx="2" ry="4.5" fill="#a26b3c" ${K}/><ellipse cx="10" cy="15.5" rx="2.6" ry="2" fill="#fff"/><circle cx="10" cy="14.6" r="1" fill="#10202a"/>${EY(7.8,12.2,10.8,1.2)}`],
+['marmotte','Marmotte','Siffle au bord du sentier',`<ellipse cx="10" cy="20" rx="7.5" ry="9" fill="#a9825a" ${K}/><ellipse cx="10" cy="21" rx="4.5" ry="6.5" fill="#e3c39d"/><circle cx="5" cy="6" r="1.6" fill="#a9825a" ${K}/><circle cx="15" cy="6" r="1.6" fill="#a9825a" ${K}/><circle cx="10" cy="10" r="5.5" fill="#a9825a" ${K}/><ellipse cx="10" cy="12.5" rx="2.6" ry="1.8" fill="#f1dcc0"/><rect x="9.2" y="13.6" width="1.6" height="1.6" fill="#fff"/>${EY(8,12,9.2,1.1)}`],
+['papillon','Papillon','Vole en zigzag',`<path d="M10 14Q3 0 1 8q-1 6 9 7M10 14q7-14 9-6 1 6-9 7" fill="#4dabf7" ${K}/><path d="M10 16q-8 2-7 9 3 3 7-6M10 16q8 2 7 9-3 3-7-6" fill="#f783ac" ${K}/><circle cx="5" cy="8" r="1.4" fill="#fff"/><circle cx="15" cy="8" r="1.4" fill="#fff"/><ellipse cx="10" cy="17" rx="1.4" ry="8" fill="#343a40"/><path d="M10 9q-1-5-3-6M10 9q1-5 3-6" stroke="#343a40" stroke-width=".6" fill="none"/>`],
+['chenille','Chenille','Ondule sur les feuilles',`${[[10,27],[11,22],[9,17.5],[10,13]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#94d82d" ${K}/>`).join('')}<circle cx="10" cy="7" r="4.6" fill="#82c91e" ${K}/><path d="M8 3L6 0M12 3l2-3" stroke="#10202a" stroke-width=".7"/>${EY(8.2,11.8,6.6,1.2)}${SM(10,9,1)}`],
+['faon','Faon','Taché de blanc, timide',`<path d="M7 25v4M13 25v4" stroke="#8c5a2b" stroke-width="1.6"/><ellipse cx="10" cy="20" rx="6" ry="6.5" fill="#c97b3b" ${K}/><circle cx="7.5" cy="19" r=".9" fill="#fff"/><circle cx="12" cy="18" r=".9" fill="#fff"/><circle cx="10" cy="22" r=".9" fill="#fff"/><ellipse cx="3.5" cy="7.5" rx="3" ry="1.5" fill="#c97b3b" ${K} transform="rotate(-25 3.5 7.5)"/><ellipse cx="16.5" cy="7.5" rx="3" ry="1.5" fill="#c97b3b" ${K} transform="rotate(25 16.5 7.5)"/><ellipse cx="10" cy="10" rx="5" ry="5.5" fill="#d9894a" ${K}/><ellipse cx="10" cy="13" rx="2.4" ry="1.8" fill="#f1dcc0"/><circle cx="10" cy="12.4" r=".7" fill="#10202a"/>${EY(7.8,12.2,9,1.2)}`],
+['randonneur','Petit randonneur','Sac au dos et bâton',`<path d="M17 12l1 17" stroke="#8c5a2b" stroke-width="1"/><rect x="2.5" y="13" width="4" height="9" rx="1.5" fill="#2E6049" ${K}/><path d="M8 25v4M12 25v4" stroke="#495057" stroke-width="2"/><rect x="5" y="13" width="10" height="13" rx="3" fill="#fab005" ${K}/><circle cx="10" cy="8.5" r="5" fill="#ffd8a8" ${K}/><path d="M4.5 7q5.5-6 11 0z" fill="#2E6049" ${K}/><path d="M3.5 7h13" stroke="#173B2D" stroke-width="1"/>${EY(8,12,9,1.1)}${SM(10,11,1)}`],
+['cycliste','Petit cycliste','Casque et grandes roues',`<circle cx="4.5" cy="25" r="4" fill="none" stroke="#343a40" stroke-width="1.3"/><circle cx="15.5" cy="25" r="4" fill="none" stroke="#343a40" stroke-width="1.3"/><path d="M4.5 25l5-6 6 6M9.5 19h5" stroke="#e03131" stroke-width="1.2" fill="none"/><rect x="6.5" y="12" width="7" height="8" rx="2.5" fill="#339af0" ${K}/><circle cx="10" cy="7.5" r="4.5" fill="#ffd8a8" ${K}/><path d="M5 7q5-7 10 0z" fill="#e03131" ${K}/>${EY(8.3,11.7,8,1)}`]];
+const SV=(c,cls='')=>`<svg viewBox="-1 -1 22 32" class="${cls}" aria-hidden="true">${c}</svg>`;
+const ESC=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const APPS={nl:{list:SEA,name:'NautiLink',max:14},rl:{list:LAND,name:'Roadlink',max:10}};
+let st={nl:[],rl:[],zoom:{nl:false,rl:false},turn:{nl:0,rl:0}};
+try{const s=JSON.parse(localStorage.getItem('mignons-choix')||'null');if(s&&Array.isArray(s.nl))st={...st,nl:s.nl,rl:s.rl}}catch(e){}
+const save=()=>{try{localStorage.setItem('mignons-choix',JSON.stringify({nl:st.nl,rl:st.rl}))}catch(e){}};
+const MM=96/25.4;
+const walkers={};
+function pool(k){const L=APPS[k].list;return st[k].length?L.filter(a=>st[k].includes(a[0])):L.slice(0,10)}
+function draw(k){
+ const L=APPS[k].list,g=document.getElementById('grid-'+k),full=st[k].length>=APPS[k].max;
+ g.innerHTML=L.map(a=>{const on=st[k].includes(a[0]);return `<div><input type="checkbox" id="${k}-${a[0]}" data-k="${k}" data-id="${a[0]}" ${on?'checked':''} ${!on&&full?'disabled':''}><label for="${k}-${a[0]}">${SV(a[3])}<div><strong>${ESC(a[1])}</strong><span>${ESC(a[2])}</span></div></label></div>`}).join('');
+ document.getElementById('count-'+k).textContent=st[k].length;
+ place(k);out();
+}
+function place(k){
+ const p=pool(k),a=p[st.turn[k]%p.length],scr=document.getElementById('scr-'+k);
+ let w=walkers[k];
+ if(!w){const el=document.createElement('div');el.className='walker';scr.appendChild(el);w=walkers[k]={el,x:60,y:340,a:Math.random()*6.28,v:.35,pause:0};}
+ const z=st.zoom[k]?3:1;w.el.style.setProperty('--w',(2*MM*z)+'px');w.el.style.setProperty('--h',(3*MM*z)+'px');
+ if(w.id!==a[0]){w.el.innerHTML=SV(a[3]);w.id=a[0];}
+ document.getElementById('now-'+k).textContent=`Minute ${st.turn[k]+1} : ${a[1]}`;
+ document.getElementById('zoom-'+k).textContent=st.zoom[k]?'Taille réelle':'Agrandir × 3';
+}
+function out(){
+ const t=k=>{const n=st[k].map(id=>APPS[k].list.find(a=>a[0]===id)[1]);return `${APPS[k].name} (${n.length}/${APPS[k].max}) : ${n.join(', ')||'aucun choisi'}`};
+ document.getElementById('sel').value=t('nl')+'\n'+t('rl');
+}
+document.addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;const k=i.dataset.k,id=i.dataset.id;
+ st[k]=i.checked?[...st[k],id]:st[k].filter(x=>x!==id);st.turn[k]=0;save();draw(k);document.getElementById(i.id)?.focus()});
+for(const k of ['nl','rl']){
+ document.getElementById('next-'+k).onclick=()=>{st.turn[k]=(st.turn[k]+1)%pool(k).length;place(k)};
+ document.getElementById('zoom-'+k).onclick=()=>{st.zoom[k]=!st.zoom[k];place(k)};
+}
+document.getElementById('copy').onclick=async()=>{const m=document.getElementById('msg');try{await navigator.clipboard.writeText(document.getElementById('sel').value);m.textContent='Sélection copiée : collez-la dans la conversation.'}catch(e){document.getElementById('sel').select();m.textContent='Copie refusée par le navigateur : le texte est sélectionné, copiez-le à la main.'}};
+document.getElementById('reset').onclick=()=>{st.nl=[];st.rl=[];save();draw('nl');draw('rl')};
+addEventListener('claude:export',e=>e.detail.setRows('.grid',[...SEA.map(a=>['NautiLink',a]),...LAND.map(a=>['Roadlink',a])].map(([app,a])=>({Application:app,Mignon:a[1],Description:a[2],Choisi:st[app==='NautiLink'?'nl':'rl'].includes(a[0])?'oui':'non'}))));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=0;
+function step(t){
+ const dt=Math.min(50,t-(last||t));last=t;
+ for(const k in walkers){const w=walkers[k],sc=w.el.parentElement,W=sc.clientWidth-w.el.offsetWidth,H=sc.clientHeight-w.el.offsetHeight;
+  if(w.pause>0){w.pause-=dt}else{
+   w.a+=(Math.random()-.5)*.25;const sp=w.v*(st.zoom[k]?2:1)*dt/16;
+   const ox=w.x,oy=w.y,ew=w.el.offsetWidth,eh=w.el.offsetHeight;
+   w.x+=Math.cos(w.a)*sp;w.y+=Math.sin(w.a)*sp;
+   const sr=sc.getBoundingClientRect();
+   for(const bt of sc.querySelectorAll('.ui i')){const r=bt.getBoundingClientRect(),l=r.left-sr.left-2,tp=r.top-sr.top-2;
+    const hit=(x,y)=>x+ew>l&&x<l+r.width+4&&y+eh>tp&&y<tp+r.height+4;
+    if(!hit(ox,oy)&&hit(w.x,w.y)){
+     const _h=(x,y)=>x+ew>l&&x<l+r.width+4&&y+eh>tp&&y<tp+r.height+4;
+     if(!hit(ox,w.y)){w.a=Math.PI-w.a}else if(!hit(w.x,oy)){w.a=-w.a}else{w.a+=Math.PI}
+     w.x=ox;w.y=oy;break}}
+   if(w.x<0||w.x>W){w.a=Math.PI-w.a;w.x=Math.max(0,Math.min(W,w.x))}
+   if(w.y<0||w.y>H){w.a=-w.a;w.y=Math.max(0,Math.min(H,w.y))}
+   if(Math.random()<.004)w.pause=600+Math.random()*1400;}
+  const f=Math.cos(w.a)<0?-1:1,b=w.pause>0?0:Math.sin(t/90)*1.2;
+  w.el.style.transform=`translate(${w.x}px,${w.y+b}px)`;w.el.firstChild&&(w.el.firstChild.style.transform=`scaleX(${f})`);
+ }
+ if(!still)requestAnimationFrame(step);
+}
+draw('nl');draw('rl');
+setInterval(()=>{for(const k of ['nl','rl']){st.turn[k]=(st.turn[k]+1)%pool(k).length;place(k)}},60000);
+if(still){for(const k in walkers){const w=walkers[k];w.el.style.transform=`translate(${w.x}px,${w.y}px)`}}else requestAnimationFrame(step);
+}
+</script>
+</body>
+</html>

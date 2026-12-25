@@ -89,8 +89,8 @@ func distancePointSegment(p, a, b pointTraceJSON) float64 {
 
 // tracesSorties : sorties terminées de l'application donnée, avec leur tracé
 // simplifié (positions dans la plage affichée, RG-NAV-22).
-func (a *app) tracesSorties(ctx context.Context, utilisateur, role, application string, decalage int) ([]traceSortieJSON, int, error) {
-	l, suivant, err := a.navigationsDe(ctx, utilisateur, role, "terminee", "", application, decalage)
+func (a *app) tracesSorties(ctx context.Context, utilisateur, role, etat, application string, decalage int) ([]traceSortieJSON, int, error) {
+	l, suivant, err := a.navigationsDe(ctx, utilisateur, role, etat, "", application, decalage)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -141,7 +141,13 @@ func (a *app) routesTraces(mux *http.ServeMux, v string) {
 		if err != nil {
 			return err
 		}
-		l, suivant, err := a.tracesSorties(r.Context(), s.utilisateur, q.Get("role"), enBase(app), max(0, decalage))
+		// Sorties terminées par défaut ; « toutes » ajoute la navigation en cours
+		// (aperçus du log de nav, RG-NAV-78).
+		etat := "terminee"
+		if q.Get("etat") == "toutes" {
+			etat = ""
+		}
+		l, suivant, err := a.tracesSorties(r.Context(), s.utilisateur, q.Get("role"), etat, enBase(app), max(0, decalage))
 		if err != nil {
 			return err
 		}

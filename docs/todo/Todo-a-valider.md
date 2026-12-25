@@ -81,6 +81,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-4.87](item/TODO-4.87.md)**: Mémoire et connexions du serveur HTTP ([étude, pistes d'optimisation](../etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge), § 1) … Dépend de : aucune.
 - [?] **[TODO-4.88](item/TODO-4.88.md)**: Connexions à la base ([étude, pistes d'optimisation](../etudes/banc-essai-charge.md#pistes-doptimisation-pour-résister-à-une-forte-montée-en-charge), § 1) … Dépend de : TODO-4.84 (charge de la file).
 - [?] **<a id="todo-22dec26-05:58-417"></a>[TODO-22dec26-05:58-417](item/TODO-22dec26-05h58-417.md)**: Mot de passe pour tous les comptes, même créés par Google ou Apple, et « Mot de passe oublié ? » ouvert à tous (RG-CPT-10, RG-CPT-11 ; demande du 2026-12-22, cas du compte de JC). Dépend de : aucune.
+- [?] **[TODO-22dec26-06:25-67](item/TODO-22dec26-06h25-67.md)**: Préparer le premier jeu de grilles de couverture de l'Arcep sur une autre machine, avec un script unique `outils/couverture-preparer.sh` (télécharge, calcule, écrit le dossier). Dépend de : aucune.
 - [?] **<a id="todo-22dec26-08:40-116"></a>[TODO-22dec26-08:40-116](item/TODO-22dec26-08h40-116.md)**: Redirection de la racine de `app.nautilink.org` vers l'Application web : page vide au lieu du renvoi (`server/Caddyfile.oracle`, `redir` sans `*`). Dépend de : aucune.
 
 ## 5. Étape 2 — Android
@@ -210,7 +211,10 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-20dec26-17:58-938"></a>[TODO-20dec26-17:58-938](item/TODO-20dec26-17h58-938.md)**: Écran « Instruments » de l'application mobile (Android, iPhone) (demande du 2026-12-20, conversation, [D-20dec26-17:58-54](../07-decisions.md#d-20dec26-17:58-54)) … Dépend de : aucune. Critères : [TS-NAV-79](../tests/scenarios-fonctionnels.md), [TS-NAV-80](../tests/scenarios-fonctionnels.md), [TS-NAV-81](../tests/scenarios-fonctionnels.md) constatés sur téléphone ; `flutter analyze` et `flutter test` sans erreur.
 - [?] **<a id="todo-20dec26-20:07-994"></a>[TODO-20dec26-20:07-994](item/TODO-20dec26-20h07-994.md)**: « Rose & courbes » sur une seule page, application mobile et Application web (demande du 2026-12-20, conversation, [D-20dec26-20:07-940](../07-decisions.md#d-20dec26-20:07-940)) … Dépend de : aucune. Critères : TS-NAV-79 à TS-NAV-81 constatés sur téléphone et dans un navigateur Internet.
 - [?] **<a id="todo-22dec26-05:58-652"></a>[TODO-22dec26-05:58-652](item/TODO-22dec26-05h58-652.md)**: Application mobile (Android et iPhone) : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
+- [?] **<a id="todo-22dec26-11:26-4"></a>[TODO-22dec26-11:26-4](item/TODO-22dec26-11h26-4.md)**: « Log de nav » de l'application mobile et de l'Application web : chaque navigation est une carte arrondie, en-tête « n° 16 · 16-déc-26 18:10 0,0 mille » et aperçu de la trace sur toute la largeur, aperçu aussi pour la navigation en cours, gardé sur le téléphone pour l'affichage hors connexion ([RG-NAV-78](../02-regles-metier.md#rg-nav-78), [D-22dec26-11:26-4](../07-decisions.md#d-22dec26-11:26-4)). `flutter analyze` et `flutter test` n'ont pas tourné (Flutter absent de la machine) ; reste le constat sur téléphone et sur le Web. Dépend de : aucune.
 
+- [?] **<a id="todo-22dec26-05:59-529"></a>[TODO-22dec26-05:59-529](item/TODO-22dec26-05h59-529.md)**: Pouvoir reprendre une navigation de la liste des navigations et la redémarrer (demande du 2026-12-22), sur les applications mobiles et l'Application web (mêmes boutons, mêmes endroits). Dépend de : aucune ; règle RG-NAV-81 ([D-22dec26-07:05-412](../07-decisions.md#d-22dec26-07:05-412)).
+- [?] **[TODO-24dec26-22:02-300](item/TODO-24dec26-22h02-300.md)**: Photos prises dans l'application enregistrées dans la galerie ([RG-JRN-14](../02-regles-metier.md#rg-jrn-14)). Dépend de : aucune.
 
 ## 6. Étape 3 — Application web
 
@@ -327,7 +331,13 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-20dec26-17:58-701"></a>[TODO-20dec26-17:58-701](item/TODO-20dec26-17h58-701.md)**: Écran « Instruments » de l'Application web (demande du 2026-12-20, conversation, [D-20dec26-17:58-54](../07-decisions.md#d-20dec26-17:58-54)) … Dépend de : aucune. Critères : TS-NAV-79 à TS-NAV-81 constatés dans un navigateur Internet ; `go test ./...` sans erreur.
 - [?] **<a id="todo-20dec26-14:49-453"></a>[TODO-20dec26-14:49-453](item/TODO-20dec26-14h49-453.md)**: Polaire sur la page de la navigation de l'Application web : en direct pendant la navigation, « Rejouer la polaire » sur place une fois terminée … Dépend de : aucune.
 - [?] **<a id="todo-22dec26-05:58-238"></a>[TODO-22dec26-05:58-238](item/TODO-22dec26-05h58-238.md)**: Application web : mot de passe pour un compte créé par Google ou Apple, « Mot de passe oublié ? », rappel Google sur l'écran de connexion (RG-CPT-10 ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
-
+- [?] **<a id="todo-21dec26-09:24-959"></a>[TODO-21dec26-09:24-959](item/TODO-21dec26-09h24-959.md)**: Mignons : un petit personnage de 2 × 3 mm qui se balade sur tous les écrans de l'application mobile (Android, iPhone) et de l'Application web en contournant les boutons ; 14 mignons, un par minute, toucher pour le suivant, case « Mignon » dans « Paramètres » ([RG-NAV-77](../02-regles-metier.md#rg-nav-77)). Dépend de : aucune.
+- [?] **<a id="todo-22dec26-11:32-214"></a>[TODO-22dec26-11:32-214](item/TODO-22dec26-11h32-214.md)**: Instrument « Tangage & roulis » dans « Instruments » (mobile et Web) : horizon artificiel avec silhouette d'avion, roulis et tangage en degrés, courbe des 2 dernières minutes, thème clair ([RG-NAV-80](../02-regles-metier.md#rg-nav-80), [D-22dec26-12:00-214](../07-decisions.md#d-22dec26-12:00-214), [Q-140](../06-questions-ouvertes.md#q-140)). Dépend de : aucune.
+- [?] **<a id="todo-22dec26-10:45-337"></a>[TODO-22dec26-10:45-337](item/TODO-22dec26-10h45-337.md)**: Page d'une navigation en cours : la polaire n'apparaît que dans les instruments (demande du 2026-12-22). Dépend de : aucune.
+- [?] **<a id="todo-22dec26-10:55-360"></a>[TODO-22dec26-10:55-360](item/TODO-22dec26-10h55-360.md)**: « Rose & courbes » : rose agrandie, rose ou courbes en pleine page au toucher, application mobile et Application web. Dépend de : aucune.
+- [?] **<a id="todo-22dec26-10:45-383"></a>[TODO-22dec26-10:45-383](item/TODO-22dec26-10h45-383.md)**: Mignons plus grands : ×2 sur mobile, ×4 sur le Web (hypothèse : la « miniature » demandée désigne les mignons). Dépend de : aucune.
+- [?] **<a id="todo-22dec26-12:27-518"></a>[TODO-22dec26-12:27-518](item/TODO-22dec26-12h27-518.md)**: « Carte » : poser un point, trait bleu avec le cap et la distance, point gardé en quittant l'instrument, mis à jour avec le GPS et modifiable sur la carte.
+- [?] **<a id="todo-22dec26-12:27-718"></a>[TODO-22dec26-12:27-718](item/TODO-22dec26-12h27-718.md)**: Instrument « Météo » dans « Instruments » : température de l'air et de l'eau (si la météo la donne), baromètre avec tendance sur 3 heures.
 
 ## 7. Étape 4 — Administration
 
@@ -388,3 +398,12 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **[TODO-10.14](item/TODO-10.14.md)**: Copie du SMS SOS au navigateur sur l'iPhone ([DIF-41](../etudes/differences-web-iphone-android.md#dif-41), [RG-SMS-08](../02-regles-metier.md#rg-sms-08), [D-303](../07-decisions.md#d-303)) … Dépend de : TODO-1.38.
 - [?] **[TODO-10.15](item/TODO-10.15.md)**: Téléphone à deux cartes SIM sur l'iPhone, comme sur Android ([DIF-45](../etudes/differences-web-iphone-android.md#dif-45), [RG-AND-07](../02-regles-metier.md#rg-and-07)) … Dépend de : TODO-1.38.
 - [?] **[TODO-10.16](item/TODO-10.16.md)**: iPhone : viser l'autorisation « Toujours » et la relance par le système après un redémarrage du téléphone ou une fermeture, avec la notification qui invite à rouvrir l'application … Dépend de : TODO-10.2.
+
+- [?] **<a id="todo-22dec26-16:44-337"></a>[TODO-22dec26-16:44-337](item/TODO-22dec26-16h44-337.md)**: Journal de bord : position automatique montrée seulement quand le nom du lieu change.
+
+- [?] **<a id="todo-22dec26-16:58-605"></a>[TODO-22dec26-16:58-605](item/TODO-22dec26-16h58-605.md)**: Aperçus de « Log de nav » sans mention des fonds, « Reprendre » dans le détail de la dernière navigation.
+
+
+- [?] **<a id="todo-22dec26-17:20-720"></a>[TODO-22dec26-17:20-720](item/TODO-22dec26-17h20-720.md)**: Ajouter au journal de bord une photo existante (« Choisir dans mes photos »).
+
+- [?] **<a id="todo-25dec26-10:13-62"></a>[TODO-25dec26-10:13-62](item/TODO-25dec26-10h13-62.md)**: « Rose » : force du vent et des rafales en haut de l'instrument.

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../depot/depot.dart';
@@ -41,12 +42,11 @@ double angleDuVent(double vent, double cap) {
   return d > 180 ? d - 360 : d;
 }
 
-/// Instrument « Rose » de « Instruments » (RG-NAV-74, D-20dec26-17:58-54) :
-/// rose des vents cap en haut, voilier au centre, cap en haut sous le repère
-/// rouge, vitesse en très gros dans la coque, allure du moment ; degrés,
-/// graduations et couronne des allures fixes par rapport au bateau ; N, E,
-/// S, W et flèche du vent prévu tournent avec le cap. Sans cap, la rose
-/// garde sa dernière orientation.
+/// Instrument « Rose » de « Instruments » (RG-NAV-74) : rose des vents cap en
+/// haut, voilier au centre, cap en haut sous le repère rouge, vitesse en très
+/// gros dans la coque, allure du moment ; couronne des allures fixe par
+/// rapport au bateau ; graduations, degrés, lettres et flèche du vent prévu
+/// tournent avec le cap. Sans cap, la rose garde sa dernière orientation.
 class InstrumentRose extends StatefulWidget {
   const InstrumentRose({
     super.key,
@@ -55,9 +55,14 @@ class InstrumentRose extends StatefulWidget {
     this.unite = UniteVitesse.noeuds,
     this.ventRecu,
     this.journal,
+    this.orientationGardee,
   });
 
   final SourcePosition positions;
+
+  /// Orientation gardée entre la rose et sa pleine page : lue à l'ouverture,
+  /// tenue à jour ensuite.
+  final ValueNotifier<double>? orientationGardee;
 
   /// Mesures du GPS partagées avec l'autre partie de « Rose & courbes »
   /// (un seul abonnement au GPS) ; vide : celles de [positions].
@@ -82,7 +87,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
 
   /// Dernier cap connu : orientation gardée à l'arrêt (nord en haut tant
   /// qu'aucun cap n'a été connu).
-  double _orientation = 0;
+  late double _orientation = widget.orientationGardee?.value ?? 0;
 
   void _changerNuit() => setState(() {});
 
@@ -121,10 +126,23 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     final nuit = modeNuit.value;
     final valeur = _filtre.valeurA(DateTime.now());
     final cap = valeur.routeDegres;
-    if (cap != null) _orientation = cap;
-    final vent = (widget.ventRecu?.call()?['directionDegres'] as num?)
-        ?.toDouble();
+    if (cap != null) {
+      _orientation = cap;
+      widget.orientationGardee?.value = cap;
+    }
+    final recu = widget.ventRecu?.call();
+    final vent = (recu?['directionDegres'] as num?)?.toDouble();
+    // Force et rafales en nœuds, aux coins hauts (RG-NAV-74).
+    String noeuds(String cle) {
+      final n = (recu?[cle] as num?)?.round();
+      return '${n ?? '—'} ${l.knotsUnit}';
+    }
+
+    final forceVent = noeuds('vitesseNoeuds');
+    final rafales = noeuds('rafalesNoeuds');
     final francais = !l.localeName.startsWith('en');
+    // Nord, est, sud, ouest dans la langue (parmi les 16 points).
+    final points = l.compassPoints.split(',');
     final v = valeur.vitesseNoeuds;
     var vitesse = '—';
     if (v != null) {
@@ -142,21 +160,25 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     return Semantics(
       label:
           '${l.curvesHeading} $texteCap, ${l.speedLabel} $vitesse $unite'
-          '${allure == null ? '' : ', $allure'}',
+          '${allure == null ? '' : ', $allure'}'
+          ', ${l.wind} $forceVent, ${l.gust} $rafales',
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(2),
           child: AspectRatio(
             aspectRatio: 1,
             child: CustomPaint(
               key: const Key('rose'),
               painter: PeintreRose(
                 orientation: _orientation,
+                lettres: [for (var i = 0; i < 16; i += 4) points[i]],
                 cap: texteCap,
                 vitesse: vitesse,
                 unite: unite,
                 allure: allure,
                 ventDegres: vent,
+                coinVent: '${l.wind}\n$forceVent',
+                coinRafale: '${l.gust}\n$rafales',
                 nuit: nuit,
                 texte: texte,
               ),
@@ -169,21 +191,27 @@ class _InstrumentRoseState extends State<InstrumentRose> {
 }
 
 /// Dessin de la rose (RG-NAV-74), d'après une maquette de 360 points de
-/// côté (cercle de 150 de rayon, lettres à 166).
+/// côté : cercle de 174 de rayon, lettres et degrés à 134, couronne à 98.
 class PeintreRose extends CustomPainter {
   PeintreRose({
     required this.orientation,
+    required this.lettres,
     required this.cap,
     required this.vitesse,
     required this.unite,
     required this.allure,
     required this.ventDegres,
+    required this.coinVent,
+    required this.coinRafale,
     required this.nuit,
     required this.texte,
   });
 
   /// Cap en degrés qui oriente la rose (le dernier connu).
   final double orientation;
+
+  /// Lettres du nord, de l'est, du sud et de l'ouest.
+  final List<String> lettres;
 
   /// Textes du cap (« 045 » ou « — »), de la vitesse et de son unité.
   final String cap;
@@ -196,6 +224,10 @@ class PeintreRose extends CustomPainter {
   /// Direction d'où vient le vent prévu, en degrés vrais ; vide : pas de
   /// flèche.
   final double? ventDegres;
+
+  /// « Vent » et « Rafale » avec leur force, sur deux lignes, en haut à
+  /// gauche et à droite, hors du cercle.
+  final String coinVent, coinRafale;
   final bool nuit;
 
   /// Couleur des écritures : celle du texte de l'écran, rouge la nuit.
@@ -217,7 +249,7 @@ class PeintreRose extends CustomPainter {
     // Bord turquoise, sans disque de fond.
     canvas.drawCircle(
       centre,
-      150 * k,
+      174 * k,
       Paint()
         ..color = nuit ? rougeNuit : NlColors.turquoise
         ..style = PaintingStyle.stroke
@@ -230,7 +262,7 @@ class PeintreRose extends CustomPainter {
       double a,
       Color couleur,
       double epaisseur, {
-      double rayon = 100,
+      double rayon = 98,
       bool pointille = false,
     }) {
       final r = Rect.fromCircle(center: centre, radius: rayon * k);
@@ -256,8 +288,13 @@ class PeintreRose extends CustomPainter {
     }
 
     if (nuit) {
-      arc(360 - debutArriere, 360 - debutCouronne, rougeNuit.withValues(alpha: 0.85), 10);
-      for (final r in [95.5, 104.5]) {
+      arc(
+        360 - debutArriere,
+        360 - debutCouronne,
+        rougeNuit.withValues(alpha: 0.85),
+        10,
+      );
+      for (final r in [93.5, 102.5]) {
         arc(debutCouronne, debutArriere, rougeNuit, 1.5, rayon: r);
       }
       arc(debutArriere, 360 - debutArriere, rougeNuit, 3, pointille: true);
@@ -270,17 +307,21 @@ class PeintreRose extends CustomPainter {
     final trait = Paint()..strokeWidth = 2 * k;
     for (final a in limitesAlluresRose) {
       trait.color = nuit ? rougeNuit : Colors.black;
-      canvas.drawLine(point(a, 93), point(a, 107), trait);
+      canvas.drawLine(point(a, 91), point(a, 105), trait);
       trait.color = Colors.black;
-      canvas.drawLine(point(-a, 93), point(-a, 107), trait);
+      canvas.drawLine(point(-a, 91), point(-a, 105), trait);
     }
 
-    // Graduations et degrés depuis l'étrave, fixes.
+    // Graduations, qui tournent avec le cap.
     final grad = Paint()..color = texte.withValues(alpha: nuit ? 0.8 : 1);
     for (var d = 0; d < 360; d += 10) {
       final long = d % 30 == 0;
       grad.strokeWidth = (long ? 2 : 1) * k;
-      canvas.drawLine(point(d * 1.0, 148), point(d * 1.0, long ? 130 : 140), grad);
+      canvas.drawLine(
+        point(d - orientation, 172),
+        point(d - orientation, long ? 154 : 164),
+        grad,
+      );
     }
     final poids = nuit ? FontWeight.w300 : FontWeight.w500;
     void ecrire(
@@ -291,24 +332,62 @@ class PeintreRose extends CustomPainter {
       Color? couleur,
       double? largeurMax,
     }) {
-      var tp = _texte(t, taille * k, graisse ?? FontWeight.w400, couleur ?? texte);
+      var tp = _texte(
+        t,
+        taille * k,
+        graisse ?? FontWeight.w400,
+        couleur ?? texte,
+      );
       final lm = largeurMax == null ? null : largeurMax * k;
       if (lm != null && tp.width > lm) {
-        tp = _texte(t, taille * k * lm / tp.width, graisse ?? FontWeight.w400, couleur ?? texte);
+        tp = _texte(
+          t,
+          taille * k * lm / tp.width,
+          graisse ?? FontWeight.w400,
+          couleur ?? texte,
+        );
       }
       tp.paint(canvas, centreTexte - Offset(tp.width / 2, tp.height / 2));
     }
 
-    for (var d = 30; d < 360; d += 30) {
-      ecrire('$d', point(d * 1.0, 116), 14);
+    // Lettres (à la place de 0, 90, 180 et 270) et degrés dans le cercle,
+    // qui tournent avec le cap ; rien sous le cap écrit en haut.
+    for (var d = 0; d < 360; d += 30) {
+      final rel = d - orientation;
+      if (sousLeCap(rel)) continue;
+      if (d % 90 == 0) {
+        ecrire(
+          lettres[d ~/ 90],
+          point(rel, 134),
+          24,
+          graisse: nuit ? FontWeight.w300 : FontWeight.w700,
+        );
+      } else {
+        ecrire('$d', point(rel, 134), 14);
+      }
     }
 
-    // Lettres et flèche du vent : tournent avec le cap.
-    const lettres = {'N': 0.0, 'E': 90.0, 'S': 180.0, 'W': 270.0};
-    lettres.forEach(
-      (lettre, a) =>
-          ecrire(lettre, point(a - orientation, 166), 20, graisse: poids),
-    );
+    for (final (bloc, droite) in [(coinVent, false), (coinRafale, true)]) {
+      final t = TextPainter(
+        text: TextSpan(
+          text: bloc,
+          style: TextStyle(
+            color: texte,
+            fontSize: 17 * k,
+            fontWeight: nuit ? FontWeight.w300 : FontWeight.w700,
+            height: 1.15,
+          ),
+        ),
+        textAlign: droite ? TextAlign.right : TextAlign.left,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final x = droite
+          ? size.width / 2 + 178 * k - t.width
+          : size.width / 2 - 178 * k;
+      t.paint(canvas, Offset(x, size.height / 2 - 178 * k));
+    }
+
+    // Flèche du vent sur la couronne, qui tourne avec le cap.
     final vent = ventDegres;
     if (vent != null) {
       final rel = vent - orientation;
@@ -317,24 +396,25 @@ class PeintreRose extends CustomPainter {
       final cote = Offset(cos(a), sin(a));
       final couleur = nuit ? rougeNuit : _bleuVent;
       canvas.drawLine(
-        point(rel, 148),
         point(rel, 128),
+        point(rel, 114),
         Paint()
           ..color = couleur
           ..strokeWidth = 7 * k,
       );
-      final pointe = centre + dir * 104 * k, base = centre + dir * 130 * k;
+      final pointe = centre + dir * 96 * k, base = centre + dir * 116 * k;
       canvas.drawPath(
         Path()
           ..moveTo(pointe.dx, pointe.dy)
-          ..lineTo((base + cote * 13 * k).dx, (base + cote * 13 * k).dy)
-          ..lineTo((base - cote * 13 * k).dx, (base - cote * 13 * k).dy)
+          ..lineTo((base + cote * 12 * k).dx, (base + cote * 12 * k).dy)
+          ..lineTo((base - cote * 12 * k).dx, (base - cote * 12 * k).dy)
           ..close(),
         Paint()..color = couleur,
       );
     }
 
-    // Repère rouge fixe et cap en haut, par-dessus les graduations.
+    // Repère rouge fixe, base sur le cercle et pointe vers le centre, et cap
+    // dessous, par-dessus le reste.
     canvas.drawPath(
       Path()
         ..moveTo(centre.dx, centre.dy - 156 * k)
@@ -350,11 +430,32 @@ class PeintreRose extends CustomPainter {
     final a0 = p(0, -92);
     final coque = Path()
       ..moveTo(a0.dx, a0.dy)
-      ..cubicTo(p(42, -66).dx, p(42, -66).dy, p(56, -30).dx, p(56, -30).dy, p(54, 6).dx, p(54, 6).dy)
+      ..cubicTo(
+        p(42, -66).dx,
+        p(42, -66).dy,
+        p(56, -30).dx,
+        p(56, -30).dy,
+        p(54, 6).dx,
+        p(54, 6).dy,
+      )
       ..lineTo(p(48, 70).dx, p(48, 70).dy)
-      ..cubicTo(p(38, 90).dx, p(38, 90).dy, p(-38, 90).dx, p(-38, 90).dy, p(-48, 70).dx, p(-48, 70).dy)
+      ..cubicTo(
+        p(38, 90).dx,
+        p(38, 90).dy,
+        p(-38, 90).dx,
+        p(-38, 90).dy,
+        p(-48, 70).dx,
+        p(-48, 70).dy,
+      )
       ..lineTo(p(-54, 6).dx, p(-54, 6).dy)
-      ..cubicTo(p(-56, -30).dx, p(-56, -30).dy, p(-42, -66).dx, p(-42, -66).dy, a0.dx, a0.dy)
+      ..cubicTo(
+        p(-56, -30).dx,
+        p(-56, -30).dy,
+        p(-42, -66).dx,
+        p(-42, -66).dy,
+        a0.dx,
+        a0.dy,
+      )
       ..close();
     canvas.drawPath(
       coque,
@@ -371,7 +472,11 @@ class PeintreRose extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..strokeWidth = (nuit ? 3 : 3.5) * k,
     );
-    canvas.drawCircle(p(0, -62), 5 * k, Paint()..color = nuit ? rougeNuit : NlColors.button);
+    canvas.drawCircle(
+      p(0, -62),
+      5 * k,
+      Paint()..color = nuit ? rougeNuit : NlColors.button,
+    );
     if (allure case final a?) {
       ecrire(a, p(0, -40), 16, graisse: poids, largeurMax: 96);
     }
@@ -379,29 +484,43 @@ class PeintreRose extends CustomPainter {
     ecrire(unite, p(0, 64), 15, largeurMax: 80);
   }
 
-  static TextPainter _texte(String t, double taille, FontWeight graisse, Color couleur) =>
-      TextPainter(
-        text: TextSpan(
-          text: t,
-          style: TextStyle(
-            color: couleur,
-            fontSize: taille,
-            fontWeight: graisse,
-            fontFeatures: const [FontFeature.tabularFigures()],
-            height: 1,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
+  /// Vrai quand un degré ou une lettre à l'angle [rel] du haut tomberait
+  /// sous le cap écrit en haut de la rose.
+  static bool sousLeCap(double rel) {
+    final a = (rel % 360 + 360) % 360;
+    return a < 22 || a > 338;
+  }
+
+  static TextPainter _texte(
+    String t,
+    double taille,
+    FontWeight graisse,
+    Color couleur,
+  ) => TextPainter(
+    text: TextSpan(
+      text: t,
+      style: TextStyle(
+        color: couleur,
+        fontSize: taille,
+        fontWeight: graisse,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        height: 1,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
 
   @override
   bool shouldRepaint(PeintreRose o) =>
       o.orientation != orientation ||
+      !listEquals(o.lettres, lettres) ||
       o.cap != cap ||
       o.vitesse != vitesse ||
       o.unite != unite ||
       o.allure != allure ||
       o.ventDegres != ventDegres ||
+      o.coinVent != coinVent ||
+      o.coinRafale != coinRafale ||
       o.nuit != nuit ||
       o.texte != texte;
 }

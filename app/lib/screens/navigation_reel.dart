@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/conduite.dart';
 import '../reel/depot_reel.dart';
+import '../reel/meteo_instant.dart';
 import '../reel/file_attente.dart';
 import '../reel/gps.dart';
 import '../reel/historique_vitesse.dart' show heureMinute;
@@ -23,6 +24,7 @@ import '../reel/sms_navigation.dart';
 import '../reel/telephone.dart';
 import '../theme.dart';
 import 'pied.dart';
+import 'source_photo.dart';
 import 'recapitulatif_reel.dart';
 import 'bateaux.dart' show FicheBateauScreen;
 import 'compte_par_defaut.dart';
@@ -37,6 +39,8 @@ import 'suivi_reel.dart';
 import 'polaire_directe.dart';
 import 'vitesse_cap.dart';
 import 'carte_cap.dart';
+import 'instrument_meteo.dart';
+import 'instrument_tangage.dart';
 import 'instrument_rose_courbes.dart';
 import 'instruments.dart';
 
@@ -193,7 +197,12 @@ Future<void> proposerToujours(BuildContext context, DepotReel depot) async {
 
 /// « Démarrer navigation » de la vraie application : écran de démarrage,
 /// sans rappel avant la première navigation (RG-NAV-23 abandonnée, D-280).
-Future<void> openStartReel(BuildContext context) async {
+/// [reprise] : détail de la navigation reprise par « Reprendre »
+/// (RG-NAV-81), dont les réglages préremplissent l'écran.
+Future<void> openStartReel(
+  BuildContext context, {
+  Map<String, Object?>? reprise,
+}) async {
   final depot = _depot(context);
   var bateaux = await depot.bateauxPourDemarrer();
   if (!context.mounted) return;
@@ -226,11 +235,16 @@ Future<void> openStartReel(BuildContext context) async {
       dernier = n.bateauId;
     }
   }
+  final fiche = reprise?['fiche'] ?? reprise?['bateau'];
+  if (fiche is Map && fiche['id'] is String) dernier = fiche['id'] as String;
   if (!context.mounted) return;
   await Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) =>
-          StartReelScreen(bateaux: bateaux, bateauInitialId: dernier),
+      builder: (_) => StartReelScreen(
+        bateaux: bateaux,
+        bateauInitialId: dernier,
+        reprise: reprise,
+      ),
     ),
   );
 }
@@ -250,8 +264,12 @@ class StartReelScreen extends StatefulWidget {
     super.key,
     required this.bateaux,
     this.bateauInitialId,
+    this.reprise,
   });
   final List<BateauNl> bateaux;
+
+  /// Navigation reprise (RG-NAV-81), lue du serveur.
+  final Map<String, Object?>? reprise;
 
   /// Bateau de la dernière navigation du compte : choisi d'office ; sans
   /// lui, le premier de la liste.
@@ -279,7 +297,23 @@ class _StartReelScreenState extends State<StartReelScreen> {
   Map<String, bool>? smsParType;
   bool? smsActifs;
   bool envoi = false;
-  final destination = TextEditingController();
+  late final destination = TextEditingController(
+    text: switch (widget.reprise?['destination']) {
+      {'texte': final String t} => t,
+      _ => '',
+    },
+  );
+
+  /// Amis décochés « E-mail » et « SMS » dans la navigation reprise ; un ami
+  /// absent de ses cases reste coché (RG-NAV-25, RG-NAV-81).
+  late final Set<String> _sansEmail = _decoches('email');
+  late final Set<String> _sansSms = _decoches('sms');
+
+  Set<String> _decoches(String canal) => {
+    for (final c in (widget.reprise?['casesAmis'] as List?) ?? const [])
+      if (c is Map && c['contactId'] is String && c[canal] == false)
+        c['contactId'] as String,
+  };
 
   /// Chef de bord (RG-NAV-35) : prérempli avec le nom du navigateur.
   TextEditingController? chef;
@@ -508,6 +542,8 @@ class _StartReelScreenState extends State<StartReelScreen> {
         parametres: _parametres(depot),
         surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
+        frequenceSecondes: (widget.reprise?['frequenceSecondes'] as num?)
+            ?.toInt(),
       );
       if (!mounted) return;
       await proposerToujours(context, depot);
@@ -598,15 +634,20 @@ class _StartReelScreenState extends State<StartReelScreen> {
     personnes ??= depot.session.dernierNombrePersonnes
         .clamp(1, maxPersonnesABord)
         .toInt();
-    chef ??= TextEditingController(text: depot.profil?.nom.trim() ?? '');
+    chef ??= TextEditingController(
+      text:
+          (widget.reprise?['chefDeBord'] as String?) ??
+          depot.profil?.nom.trim() ??
+          '',
+    );
     final smsCircuit = depot.canalSms.disponible;
     alertees ??= {
       for (final c in alertables)
-        if (_emailPossible(c)) c.id,
+        if (_emailPossible(c) && !_sansEmail.contains(c.id)) c.id,
     };
     alerteesSms ??= {
       for (final c in alertables)
-        if (_smsPossible(c)) c.id,
+        if (_smsPossible(c) && !_sansSms.contains(c.id)) c.id,
     };
     // TODO-5.14, D-298 : amis dans un tableau sans bordure, colonnes nom,
     // « E-mail » et « SMS » (RG-IOS-02).
@@ -1362,7 +1403,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     if (s.piece == 'aucune' || medias == null) return c.incident(s.texte);
     final id = depot.file.nouvelId();
     if (s.piece == 'photo') {
-      final f = await medias.photo(id);
+      if (!mounted) return null;
+      final galerie = await choisirSourcePhoto(context);
+      if (galerie == null) return null;
+      final f = await medias.photo(id, galerie: galerie);
       if (f == null) return null;
       return c.incident(
         s.texte,
@@ -1456,7 +1500,25 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
 
   /// Instruments de « Instruments », dans l'ordre (RG-NAV-73,
   /// D-20dec26-17:58-54, D-20dec26-20:07-940) : « Rose & courbes »,
-  /// « Vitesse & cap », « Polaire en direct », « Carte ».
+  /// « Vitesse & cap », « Polaire en direct », « Carte », « Tangage & roulis ».
+  /// Météo à la dernière position connue du GPS (RG-NAV-83) ; nul sans
+  /// position ou sans réponse du serveur.
+  Future<MeteoInstant?> _meteoInstant(DepotReel depot, String id) async {
+    final p =
+        depot.positions.derniereConnue ??
+        await depot.positions.positionActuelle();
+    if (p == null) return null;
+    final r = await depot.api.appelObjet(
+      'GET',
+      '/v1/navigations/$id/meteo-instant',
+      parametres: {
+        'latitude': '${p.latitude}',
+        'longitude': '${p.longitude}',
+      },
+    );
+    return MeteoInstant.depuisJson(r);
+  }
+
   List<Instrument> _instruments(DepotReel depot, String navigationId) {
     final c = depot.conduite;
     Map<String, Object?>? vent() => c.enCours?.dernierVent;
@@ -1510,6 +1572,21 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           journal: journal,
           retour: false,
           couverture: couvertureDuTelephone(depot),
+          unite: depot.uniteVitesse,
+        ),
+      ),
+      // Horizon artificiel : roulis et tangage (RG-NAV-80, D-22dec26-12:00-214).
+      Instrument(
+        cle: 'tangage',
+        nom: (l) => l.instrumentTangage,
+        construire: (_, _) => const InstrumentTangage(),
+      ),
+      // Baromètre et températures (RG-NAV-83).
+      Instrument(
+        cle: 'meteo',
+        nom: (l) => l.instrumentMeteo,
+        construire: (_, _) => InstrumentMeteo(
+          relever: () => _meteoInstant(depot, navigationId),
         ),
       ),
     ];
@@ -1563,10 +1640,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               label: l.photoButton,
               onPressed: envoi || medias == null
                   ? null
-                  : () {
+                  : () async {
+                      final galerie = await choisirSourcePhoto(context);
+                      if (galerie == null || !mounted) return;
                       _envoyer(l.photoSent, 'photo', () async {
                         final id = depot.file.nouvelId();
-                        final f = await medias.photo(id);
+                        final f = await medias.photo(id, galerie: galerie);
                         if (f == null) return null;
                         return c.photo(id, f.chemin, f.tailleOctets);
                       });
@@ -1696,12 +1775,6 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
-                        // Lien public de la navigation, visible dès le
-                        // démarrage, à copier (RG-PAR-15).
-                        if ((n.lienPublic ?? '').isNotEmpty) ...[
-                          _LienPublicEnCours(lien: n.lienPublic!),
-                          const SizedBox(height: 8),
-                        ],
                         if (refus != null)
                           CarteErreur(
                             child: ListTile(
@@ -1877,7 +1950,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                               for (final e in journalAffiche(
                                 n.journal,
                                 (e) => e.type,
-                                (e) => null,
+                                (e) => e.lieu,
                               ).reversed)
                                 EvenementTile(
                                   evenement: e,
@@ -1894,6 +1967,15 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                             ],
                           ),
                         ),
+                        // Lien public de la navigation, visible dès le
+                        // démarrage, à copier (RG-PAR-15), sous la conduite
+                        // et au-dessus de « Paramètres navigation »
+                        // (D-22dec26-12:20-2).
+                        if ((n.lienPublic ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          _LienPublicEnCours(lien: n.lienPublic!),
+                          const SizedBox(height: 8),
+                        ],
                         // RG-NAV-42 : « Paramètres navigation » sous le journal.
                         Align(
                           alignment: Alignment.centerLeft,
@@ -2798,7 +2880,7 @@ class _EnregistrementVocalState extends State<EnregistrementVocal> {
 }
 
 /// Ligne du journal tenu sur le téléphone ; les noms de lieux viennent du
-/// serveur (RG-JRN-10) et se lisent sur la page Web de la navigation.
+/// serveur (RG-JRN-10).
 class EvenementTile extends StatelessWidget {
   const EvenementTile({super.key, required this.evenement, this.onTap});
   final EvenementLocal evenement;
@@ -2821,8 +2903,8 @@ class EvenementTile extends StatelessWidget {
       'fin',
     }.contains(e.type);
     final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
-    // Position automatique sur une seule ligne : heure, position
-    // (TODO-6.74 ; le nom du lieu vient du serveur).
+    // Position automatique sur une seule ligne : heure, lieu, position
+    // (TODO-6.74).
     final auto = e.type == 'position_automatique' && p != null;
     final details = [
       ?meteo,
@@ -2847,7 +2929,7 @@ class EvenementTile extends StatelessWidget {
       ),
       title: Text(
         auto
-            ? '${fmtTime(e.heure)} · ${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
+            ? '${fmtTime(e.heure)} · ${e.lieu == null ? '' : '${e.lieu} · '}${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
             : '${fmtTime(e.heure)} · $titre',
         style: TextStyle(
           fontWeight: FontWeight.w600,

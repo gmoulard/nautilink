@@ -10,6 +10,8 @@ Les règles opposables sont RG-ECO-06 à RG-ECO-15 dans [02-regles-metier.md](02
 - **Suivre** les autres et **consulter son historique** sont gratuits (RG-ECO-08).
 - Seul ce qui a un **coût pour la plateforme** est limité sans abonnement : le stockage des photos et des notes vocales, et les SMS envoyés par le serveur.
 
+Les applications sont gratuites et sans publicité, et le site le met en avant (RG-ECO-16).
+
 ## 2. Offre gratuite et abonnement
 
 | Fonctionnalité | Offre gratuite | Abonnement |

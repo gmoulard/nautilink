@@ -55,7 +55,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-43 | Demande du 2026-12-08 : compte par défaut, sans mot de passe | TODO-4.37, TODO-5.56, TODO-6.40, TODO-7.9 | aucun (D-265, D-266) | [~] TODO-4.37, TODO-5.56, TODO-6.40 et TODO-7.9 faits, à valider |
 | LOT-44 | Relecture de la documentation et du code du 2026-12-16 : défauts, priorité haute | TODO-4.44 (fait), TODO-4.45, TODO-4.46, TODO-5.82, TODO-5.84, TODO-5.85, TODO-6.53, TODO-6.54, TODO-8.14 | aucun | [?] |
 | LOT-45 | Relecture de la documentation et du code du 2026-12-16 : mise en accord des documents et de l'API | TODO-1.28, TODO-1.29, TODO-1.30, TODO-3.31, TODO-3.32, TODO-3.33, TODO-3.34, TODO-3.35, TODO-4.47, TODO-4.48, TODO-4.49, TODO-5.83 | aucun | [?] |
-| LOT-46 | Décisions du 2026-12-16 : espagnol, italien et allemand | TODO-9.2, TODO-5.86, TODO-6.55, TODO-8.15 | relecture des textes de sécurité par une personne qui parle chaque langue | [ ] |
+| LOT-46 | Décisions du 2026-12-16 : espagnol, italien et allemand | TODO-9.2, TODO-5.86, TODO-6.55, TODO-8.15 | relecture des textes de sécurité par une personne qui parle chaque langue | [?] |
 | LOT-47 | Demande du 2026-12-17 : exports CSV, PDF, GPX et YAML du log de nav et du détail d'une navigation (Application web, applications mobiles), GeoJSON en plus par l'API | TODO-4.52, TODO-6.56, TODO-5.89, TODO-5.90, TODO-6.57 | aucun (points tranchés le 2026-12-17, D-369 et D-370) |  | [?] |
 | LOT-48 | Décisions du 2026-12-17 : polaire des vitesses dans le log de nav | TODO-1.32 | aucun | [x] |
 | LOT-49 | Cache de la météo, vent à chaque position, polaire des vitesses et fréquence réglable : serveur, Application web, application mobile, site | TODO-4.55, TODO-4.54, TODO-4.53, TODO-6.58, TODO-5.91 | LOT-48, LOT-50 (tranchés le 2026-12-17, D-371, D-372, D-373, D-374) | [~] Les cinq actions faites (serveur 0.2.126, API 0.2.43, application 0.6.28, polaire de la branche `polaire-d372`) ; reste : constats sur le serveur déployé avec le vrai Météo-France, sur un téléphone Android et un iPhone |
@@ -83,25 +83,38 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-71 | Carte publique « Couverture réseau » par opérateurs | TODO-21dec26-08:57-702 | aucun (D-21dec26-09:02-641) | [?] |
 | LOT-72 | Couverture du téléphone sur la carte de navigation | TODO-21dec26-09:06-573 | LOT-71 | [?] |
 | LOT-73 | Relecture des écarts Web, iPhone et Android | TODO-3.36 | aucun | [?] |
-| LOT-74 | Serveur : météo, comptes, bateaux et dalles de carte | TODO-4.10, TODO-4.11, TODO-4.33, TODO-4.34, TODO-4.35, TODO-4.36, TODO-4.51, TODO-4.70 | LOT-9 | [ ] |
-| LOT-75 | Android : e-mails de fin, heures, menus et liens de navigation | TODO-4.50, TODO-5.9, TODO-5.12, TODO-5.13, TODO-5.40, TODO-5.46, TODO-5.47, TODO-5.48 | LOT-10, LOT-11, LOT-18 | [ ] |
-| LOT-76 | Android : boutons de la navigation, filtres, drapeaux et logs | TODO-5.49, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53, TODO-5.54, TODO-5.55, TODO-5.57 | aucun | [ ] |
-| LOT-77 | Compte sans mot de passe : accueil, pied de page, compte par défaut | TODO-5.58, TODO-5.59, TODO-5.60, TODO-5.61, TODO-5.62, TODO-5.63, TODO-5.64, TODO-5.65 | aucun | [ ] |
-| LOT-78 | Amis, SMS, administration et compte sans bateau | TODO-4.38, TODO-4.39, TODO-4.40, TODO-4.41, TODO-4.42, TODO-4.43, TODO-6.39, TODO-6.42 | aucun | [ ] |
-| LOT-79 | « Vitesse & cap » et météo : destination, sites, graphe | TODO-5.75, TODO-5.77, TODO-5.78, TODO-5.79, TODO-5.80, TODO-5.81, TODO-5.87, TODO-5.88 | aucun | [ ] |
-| LOT-80 | Retrait du MMS, « Vitesse & cap », cartes et lissage | TODO-5.99, TODO-5.114, TODO-5.115, TODO-5.116, TODO-5.117, TODO-5.118, TODO-20dec26-13:31-316, TODO-20dec26-13:31-317 | aucun | [ ] |
-| LOT-81 | Application mobile : log de nav, bateaux, « Instruments », « Rose & courbes » | TODO-20dec26-13:45-402, TODO-20dec26-13:45-403, TODO-20dec26-14:05-417, TODO-20dec26-15:55-529, TODO-20dec26-17:58-938, TODO-20dec26-20:07-994 | aucun | [ ] |
-| LOT-82 | Application web : connexion, log de nav, compte sans bateau | TODO-6.10, TODO-6.11, TODO-6.12, TODO-6.13, TODO-6.36, TODO-6.37, TODO-6.38, TODO-6.41 | LOT-12 | [ ] |
-| LOT-83 | Application mobile : amis alertés, SMS déclarés, « Vitesse & cap » | TODO-5.66, TODO-5.67, TODO-5.68, TODO-5.69, TODO-5.70, TODO-5.71, TODO-5.72, TODO-5.73 | LOT-78 | [ ] |
-| LOT-84 | Application web : connexion sans compte, amis, téléphones, forum | TODO-6.43, TODO-6.44, TODO-6.45, TODO-6.46, TODO-6.47, TODO-6.48, TODO-6.49, TODO-6.50 | aucun | [ ] |
-| LOT-85 | Boutons identiques Web et mobile, journal de bord, polaire | TODO-6.51, TODO-6.52, TODO-6.69, TODO-6.70, TODO-6.71, TODO-6.72, TODO-6.73, TODO-6.74 | LOT-79 | [ ] |
+| LOT-74 | Serveur : météo, comptes, bateaux et dalles de carte | TODO-4.10, TODO-4.11, TODO-4.33, TODO-4.34, TODO-4.35, TODO-4.36, TODO-4.51, TODO-4.70 | LOT-9 | [?] |
+| LOT-75 | Android : e-mails de fin, heures, menus et liens de navigation | TODO-4.50, TODO-5.9, TODO-5.12, TODO-5.13, TODO-5.40, TODO-5.46, TODO-5.47, TODO-5.48 | LOT-10, LOT-11, LOT-18 | [?] |
+| LOT-76 | Android : boutons de la navigation, filtres, drapeaux et logs | TODO-5.49, TODO-5.50, TODO-5.51, TODO-5.52, TODO-5.53, TODO-5.54, TODO-5.55, TODO-5.57 | aucun | [?] |
+| LOT-77 | Compte sans mot de passe : accueil, pied de page, compte par défaut | TODO-5.58, TODO-5.59, TODO-5.60, TODO-5.61, TODO-5.62, TODO-5.63, TODO-5.64, TODO-5.65 | aucun | [?] |
+| LOT-78 | Amis, SMS, administration et compte sans bateau | TODO-4.38, TODO-4.39, TODO-4.40, TODO-4.41, TODO-4.42, TODO-4.43, TODO-6.39, TODO-6.42 | aucun | [?] |
+| LOT-79 | « Vitesse & cap » et météo : destination, sites, graphe | TODO-5.75, TODO-5.77, TODO-5.78, TODO-5.79, TODO-5.80, TODO-5.81, TODO-5.87, TODO-5.88 | aucun | [?] |
+| LOT-80 | Retrait du MMS, « Vitesse & cap », cartes et lissage | TODO-5.99, TODO-5.114, TODO-5.115, TODO-5.116, TODO-5.117, TODO-5.118, TODO-20dec26-13:31-316, TODO-20dec26-13:31-317 | aucun | [?] |
+| LOT-81 | Application mobile : log de nav, bateaux, « Instruments », « Rose & courbes » | TODO-20dec26-13:45-402, TODO-20dec26-13:45-403, TODO-20dec26-14:05-417, TODO-20dec26-15:55-529, TODO-20dec26-17:58-938, TODO-20dec26-20:07-994 | aucun | [?] |
+| LOT-82 | Application web : connexion, log de nav, compte sans bateau | TODO-6.10, TODO-6.11, TODO-6.12, TODO-6.13, TODO-6.36, TODO-6.37, TODO-6.38, TODO-6.41 | LOT-12 | [?] |
+| LOT-83 | Application mobile : amis alertés, SMS déclarés, « Vitesse & cap » | TODO-5.66, TODO-5.67, TODO-5.68, TODO-5.69, TODO-5.70, TODO-5.71, TODO-5.72, TODO-5.73 | LOT-78 | [?] |
+| LOT-84 | Application web : connexion sans compte, amis, téléphones, forum | TODO-6.43, TODO-6.44, TODO-6.45, TODO-6.46, TODO-6.47, TODO-6.48, TODO-6.49, TODO-6.50 | aucun | [?] |
+| LOT-85 | Boutons identiques Web et mobile, journal de bord, polaire | TODO-6.51, TODO-6.52, TODO-6.69, TODO-6.70, TODO-6.71, TODO-6.72, TODO-6.73, TODO-6.74 | LOT-79 | [?] |
 | LOT-86 | Couverture réseau, polaire et fréquence | TODO-6.76, TODO-6.77, TODO-6.78, TODO-21dec26-09:32-686, TODO-21dec26-09:32-965, TODO-21dec26-12:06-814, TODO-6.79, TODO-6.99 | aucun | [?] |
-| LOT-87 | Cartes, dalles, GPS et journal de bord | TODO-6.100, TODO-6.101, TODO-6.102, TODO-6.103, TODO-6.104, TODO-6.105, TODO-6.106, TODO-6.108 | aucun | [ ] |
-| LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [ ] |
-| LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [ ] |
-| LOT-90 | Site vitrine, application sur app.nautilink.org et sauvegarde | TODO-8.9, TODO-8.10, TODO-8.11, TODO-8.12, TODO-8.13, TODO-8.17, TODO-8.18 | LOT-6 | [ ] |
+| LOT-87 | Cartes, dalles, GPS et journal de bord | TODO-6.100, TODO-6.101, TODO-6.102, TODO-6.103, TODO-6.104, TODO-6.105, TODO-6.106, TODO-6.108 | aucun | [?] |
+| LOT-88 | « Polaire en direct » et « Instruments » du Web | TODO-6.109, TODO-6.110, TODO-6.111, TODO-6.107, TODO-20dec26-17:58-701, TODO-20dec26-14:49-453 | aucun | [?] |
+| LOT-89 | Espace administrateur : fiche d'un compte, liste blanche | TODO-7.10, TODO-7.11, TODO-7.12, TODO-7.13 | LOT-27, LOT-35 | [?] |
+| LOT-90 | Site vitrine, application sur app.nautilink.org et sauvegarde | TODO-8.9, TODO-8.10, TODO-8.11, TODO-8.12, TODO-8.13, TODO-8.17, TODO-8.18 | LOT-6 | [?] |
 | LOT-91 | Mot de passe pour tous les comptes (même créés par Google ou Apple) et dépannage par l'administrateur (compte de JC, 2026-12-22) | TODO-22dec26-05:58-417, TODO-22dec26-05:58-652, TODO-22dec26-05:58-238, TODO-22dec26-05:58-871, TODO-22dec26-05:58-126 | aucun ; TODO-22dec26-05:58-417 pour TODO-22dec26-05:58-652, TODO-22dec26-05:58-238 et TODO-22dec26-05:58-871 | [?] |
 | LOT-92 | Cartes de couverture des opérateurs : grilles de l'Arcep préparées puis mises à jour chaque trimestre, dalles dessinées à la demande | TODO-22dec26-06:25-67, TODO-22dec26-06:25-132, TODO-22dec26-06:25-86, TODO-22dec26-06:25-808 | aucun ; TODO-22dec26-06:25-67 et TODO-22dec26-06:25-132 pour TODO-22dec26-06:25-86 | [~] |
+| LOT-93 | Mignons sur les écrans de l'application mobile et de l'Application web | TODO-21dec26-09:24-959 | aucun (D-21dec26-12:51-484) | [?] |
+| LOT-93 | Miniature plus grande : ×2 sur mobile, ×4 sur le Web (demande du 2026-12-22) | TODO-22dec26-10:45-383 | aucun | [?] |
+| LOT-94 | Page d'une navigation : polaire seulement dans les instruments (demande du 2026-12-22) | TODO-22dec26-10:45-337 | aucun | [?] |
+| LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [?] |
+| LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
+| LOT-97 | Instrument « Tangage & roulis » dans « Instruments » (demande du 2026-12-22) | TODO-22dec26-11:32-214 | aucun | [?] |
+| LOT-98 | « Log de nav » mobile sans nom de navigation ; lien public de la navigation en cours au-dessus de « Paramètres navigation » (demandes du 2026-12-22) | TODO-22dec26-12:20-1, TODO-22dec26-12:20-2 | aucun | [?] |
+| LOT-99 | Instruments : météo (températures air et eau, baromètre) et point de destination sur « Carte » (demandes du 2026-12-22) | TODO-22dec26-12:27-718, TODO-22dec26-12:27-518 | aucun | [?] |
+| LOT-100 | Demande du 2026-12-22 : reprendre une navigation de la liste et la redémarrer | TODO-22dec26-05:59-529 | aucun (D-22dec26-07:05-412) | [?] |
+| LOT-101 | Demande du 2026-12-24 : photos enregistrées dans la galerie | TODO-24dec26-22:02-300 | aucun | [?] |
+| LOT-102 | Appareil, secret et connexion Google (signalements du 2026-12-21) | TODO-21dec26-11:25-380, TODO-21dec26-11:25-234, TODO-21dec26-11:25-297 | aucun | [ ] |
+| LOT-103 | Kit de communication : captures des écrans | TODO-21dec26-12:04-876, TODO-21dec26-12:04-49, TODO-21dec26-12:15-827, TODO-21dec26-12:15-274 | aucun | [~] |
+| LOT-104 | Navigation : rose, lien public, journal, positions, polaires | TODO-20dec26-23:50-611, TODO-20dec26-23:50-612, TODO-20dec26-23:58-704, TODO-21dec26-00:05-318, TODO-21dec26-00:12-742 | aucun | [~] |
 
 ## 0. Ménage du dépôt
 
@@ -120,8 +133,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 ## 4. Étape 1 — Serveur
-- [~] **[TODO-22dec26-06:25-67](item/TODO-22dec26-06h25-67.md)**: Préparer le premier jeu de grilles de couverture de l'Arcep sur une autre machine, avec un script unique `outils/couverture-preparer.sh` (télécharge, calcule, écrit le dossier). Dépend de : aucune.
-- [~] **[TODO-22dec26-06:25-132](item/TODO-22dec26-06h25-132.md)**: Accélérer le calcul des grilles de couverture (`outils/couverture-grille.py`) : polygones simplifiés à 20 m, un seul passage de dessin, un processus par fichier, métropole en blocs. Dépend de : aucune.
 - [~] **[TODO-22dec26-06:25-86](item/TODO-22dec26-06h25-86.md)**: Préparation trimestrielle automatique des grilles de couverture sur la machine Oracle (service `couverture` de `server/compose.oracle.yaml`, D-381) avec alerte en cas d'échec. Dépend de : TODO-22dec26-06:25-67, TODO-22dec26-06:25-132.
 - [~] **[TODO-22dec26-06:25-808](item/TODO-22dec26-06h25-808.md)**: Dalles de couverture : petit cache en mémoire, `ETag` lié au trimestre et zoom minimal (suite de D-22dec26-06:14-106). Dépend de : aucune (dalles à la demande faites, serveur 0.2.204).
 
@@ -143,11 +154,25 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 
 
+
 - [x] **TODO-5.103**: Proposition de terminer après 2 heures sans s'éloigner de plus de 10 mètres, au lieu de 20 ([DIF-36](../etudes/differences-web-iphone-android.md#dif-36), [RG-NAV-24](../02-regles-metier.md#rg-nav-24)). Dépend de : TODO-1.41.
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
 
+- [x] **<a id="todo-21dec26-11:26-612"></a>[TODO-21dec26-11:26-612](item/TODO-21dec26-11h26-612.md)**: ~~Photo envoyée gardée dans la galerie du téléphone (recoupe TODO-22dec26-17:07-42).~~ Retiré le 2026-12-25 : livré par TODO-22dec26-17:07-42 et TODO-24dec26-22:02-300 (RG-JRN-14).
+- [ ] **<a id="todo-21dec26-11:25-380"></a>[TODO-21dec26-11:25-380](item/TODO-21dec26-11h25-380.md)**: Téléphone bloqué sur un autre compte sans secret gardé. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-11:25-234"></a>[TODO-21dec26-11:25-234](item/TODO-21dec26-11h25-234.md)**: Roadlink : envoyer le secret du téléphone comme NautiLink. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-12:04-876"></a>[TODO-21dec26-12:04-876](item/TODO-21dec26-12h04-876.md)**: Application construite pour le Web : écran blanc au démarrage. Dépend de : aucune.
+- [~] **<a id="todo-20dec26-23:50-611"></a>[TODO-20dec26-23:50-611](item/TODO-20dec26-23h50-611.md)**: « Rose & courbes » : marges réduites, allure toujours indiquée (demande de tirage n° 6). Dépend de : aucune.
+- [ ] **<a id="todo-20dec26-23:50-612"></a>[TODO-20dec26-23:50-612](item/TODO-20dec26-23h50-612.md)**: Lien public sous « Paramètres initiaux de la navigation ». Dépend de : aucune.
+- [ ] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-00:05-318"></a>[TODO-21dec26-00:05-318](item/TODO-21dec26-00h05-318.md)**: Fréquence des positions automatiques fixée à 5 minutes. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-00:12-742"></a>[TODO-21dec26-00:12-742](item/TODO-21dec26-00h12-742.md)**: Images des polaires zoomables. Dépend de : aucune.
+
+
 ## 6. Étape 3 — Application web
+
 
 
 
@@ -173,6 +198,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 - [ ] **[TODO-8.3](item/TODO-8.3.md)**: Conditions d'utilisation, politique de confidentialité et [avertissement bêta](../textes/avertissement-beta.md) relus par un juriste (RG-DON-03, D-56). Dépend de : TODO-1.17.
 - [ ] **[TODO-8.4](item/TODO-8.4.md)**: Publication sur Google Play. Dépend de : TODO-2.1, TODO-5.1 à TODO-5.8, TODO-8.3.
+
+- [~] **<a id="todo-21dec26-12:04-49"></a>[TODO-21dec26-12:04-49](item/TODO-21dec26-12h04-49.md)**: Captures de tous les écrans de l’application pour les stores. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-12:15-827"></a>[TODO-21dec26-12:15-827](item/TODO-21dec26-12h15-827.md)**: Captures automatiques sur un émulateur Android. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-12:15-274"></a>[TODO-21dec26-12:15-274](item/TODO-21dec26-12h15-274.md)**: Captures automatiques sur le simulateur d’iPhone. Dépend de : aucune.
 
 ## 9. Évolutions futures
 

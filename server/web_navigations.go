@@ -154,9 +154,30 @@ func titreLogDans(l string, n navigationJSON) string {
 	return s
 }
 
+// enteteLogDans : en-tête de la carte d'une navigation du log de nav
+// (RG-NAV-78) : « n° 16 · 16-déc-26 18:10 0,0 mille », sans heure de fin ni
+// destination ; heures et langue comme [titreLogDans].
+func enteteLogDans(l string, n navigationJSON) string {
+	zone, utc := time.UTC, " UTC"
+	if n.decalage != nil {
+		zone, utc = time.FixedZone("", *n.decalage*60), ""
+	}
+	d := n.Debut.In(zone)
+	s := ""
+	if n.Numero > 0 {
+		s = enLangue(l, "n° ", "No. ") + strconv.Itoa(n.Numero) + " · "
+	}
+	mois := moisCourts[d.Month()-1]
+	if l != "fr" && langueConnue(l) {
+		mois = moisCourtsAnglais[d.Month()-1]
+	}
+	return s + deuxChiffres(d.Day()) + "-" + mois + "-" + d.Format("06") + " " + d.Format("15:04") + utc + " " + millesDans(l, n.DistanceMetres)
+}
+
 // ligneNav : une navigation du log de nav.
 type ligneNav struct {
 	Titre            string
+	Entete           string // en-tête de la carte (RG-NAV-78) ; Titre si vide
 	N                navigationJSON
 	Depart, Fin      string
 	LieuDepart       string
@@ -258,7 +279,7 @@ func (a *app) ligneDe(ctx context.Context, n navigationJSON, l string) (ligneNav
 // ligneDeAvec : comme ligneDe, heures présentées par [h] (heurePDF pour le
 // PDF), textes dans la langue [lng] (langue.go).
 func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure, lng string) (ligneNav, error) {
-	l := ligneNav{Titre: titreLogDans(lng, n), N: n, Depart: h(n.Debut, n.decalage), LieuDepart: lieuDans(lng, n.LieuDepart),
+	l := ligneNav{Titre: titreLogDans(lng, n), Entete: enteteLogDans(lng, n), N: n, Depart: h(n.Debut, n.decalage), LieuDepart: lieuDans(lng, n.LieuDepart),
 		LieuArrivee: lieuDans(lng, n.LieuArrivee), Duree: dureeDans(lng, n.DureeMinutes), Distance: distanceDans(lng, n.DistanceMetres)}
 	if n.Fin != nil {
 		l.Fin = h(*n.Fin, n.decalage)

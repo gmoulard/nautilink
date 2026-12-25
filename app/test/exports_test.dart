@@ -11,7 +11,7 @@ import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show reveal, setPhone, tapText;
+import 'reel_widget_test.dart' show ouvrirCarte, reveal, setPhone, tapText;
 
 /// Exports du log de nav (RG-NAV-48, D-369) et de l'écran de détail d'une
 /// navigation (RG-NAV-50, D-370) : fichier demandé à l'API (RG-NAV-49) puis
@@ -162,7 +162,7 @@ void main() {
     'écran de détail : exports d\'une navigation terminée seulement',
     (tester) async {
       await ouvrirLog(tester);
-      await tapText(tester, 'Alizé — Belle-Île');
+      await ouvrirCarte(tester, 'n0');
       final barre = find.byKey(const Key('detail-exports'));
       expect(barre, findsOneWidget);
       for (final f in ['CSV', 'PDF', 'GPX', 'YAML']) {
@@ -184,7 +184,7 @@ void main() {
       // L'écran de détail n'a pas de bouton retour d'AppBar : retour par le Navigator.
       Navigator.of(tester.element(find.byKey(const Key('detail')))).pop();
       await tester.pumpAndSettle();
-      await tapText(tester, 'Alizé — Houat');
+      await ouvrirCarte(tester, 'n1');
       expect(find.byKey(const Key('detail')), findsOneWidget);
       expect(find.byKey(const Key('detail-exports')), findsNothing);
     },
@@ -234,6 +234,45 @@ void main() {
         }
         expect(tester.takeException(), isNull);
       }
+    },
+  );
+
+  testWidgets(
+    'log de nav : « Reprendre » prérempli, nouvelle navigation (RG-NAV-81)',
+    (tester) async {
+      serveur.n0['frequenceSecondes'] = 60;
+      await ouvrirLog(tester);
+      // Jamais dans la liste : dans le détail de la dernière navigation.
+      expect(find.byKey(const Key('relancer-n0')), findsNothing);
+      await ouvrirCarte(tester, 'n0');
+      await toucher(tester, find.byKey(const Key('detail-relancer')));
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const Key('start-destination')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        'Belle-Île',
+      );
+      await toucher(tester, find.byKey(const Key('start-send')));
+      // Sans GPS, le choix sur la carte : retour, départ sans position.
+      Navigator.of(tester.element(find.text('Valider'))).pop();
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+      final envoye = serveur.elements.lastWhere((e) => e.$1 == 'demarrage');
+      final c = envoye.$3 as Map;
+      expect(envoye.$2, isNot('n0'));
+      expect(c['bateauId'], 'b1');
+      expect((c['destination'] as Map)['texte'], 'Belle-Île');
+      expect(c['chefDeBord'], 'Marin');
+      expect(c['frequenceSecondes'], 60);
     },
   );
 }

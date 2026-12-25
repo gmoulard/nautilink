@@ -17,8 +17,23 @@ void main() {
       '1',
       '3',
       '4',
-      '5',
-      '7',
+    ]);
+  });
+
+  test('RG-JRN-13 : la météo entre deux positions ne les fait pas voir', () {
+    const e = [
+      ('d', 'debut', 'A'),
+      ('m1', 'meteo', null),
+      ('p1', 'position_automatique', 'A'),
+      ('m2', 'meteo', null),
+      ('p2', 'position_automatique', null),
+      ('p3', 'position_automatique', 'B'),
+    ];
+    expect(journalAffiche(e, (x) => x.$2, (x) => x.$3).map((x) => x.$1), [
+      'd',
+      'm1',
+      'm2',
+      'p3',
     ]);
   });
 }

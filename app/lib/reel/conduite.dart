@@ -21,6 +21,7 @@ class EvenementLocal {
     this.texte,
     this.dureeSecondes,
     this.vent,
+    this.lieu,
   });
 
   final String id;
@@ -37,6 +38,20 @@ class EvenementLocal {
   /// Vent d'un élément « Météo » (schéma `Vent`, RG-NAV-57).
   final Map<String, Object?>? vent;
 
+  /// Nom du lieu le plus proche, donné par le serveur (RG-JRN-10).
+  final String? lieu;
+
+  EvenementLocal avecLieu(String nom) => EvenementLocal(
+    id: id,
+    type: type,
+    heure: heure,
+    position: position,
+    texte: texte,
+    dureeSecondes: dureeSecondes,
+    vent: vent,
+    lieu: nom,
+  );
+
   Map<String, Object?> versJson() => {
     'id': id,
     'type': type,
@@ -45,6 +60,7 @@ class EvenementLocal {
     'texte': texte,
     'dureeSecondes': dureeSecondes,
     'vent': ?vent,
+    'lieu': ?lieu,
   };
 
   static EvenementLocal? depuisJson(Object? j) {
@@ -61,6 +77,7 @@ class EvenementLocal {
       vent: j['vent'] is Map
           ? Map<String, Object?>.from(j['vent'] as Map)
           : null,
+      lieu: j['lieu'] as String?,
     );
   }
 }
@@ -734,6 +751,15 @@ class ConduiteNavigation extends ChangeNotifier {
       for (final id in (r['supprimes'] as List?) ?? const [])
         if (id is String) id,
     };
+    // Noms de lieux des événements de ce téléphone (RG-JRN-10, RG-JRN-13).
+    var nommes = false;
+    for (final e in (r['evenements'] as List?) ?? const []) {
+      if (e is! Map || e['lieu'] is! String) continue;
+      final i = n.journal.indexWhere((x) => x.id == e['id']);
+      if (i < 0 || n.journal[i].lieu == e['lieu']) continue;
+      n.journal[i] = n.journal[i].avecLieu(e['lieu'] as String);
+      nommes = true;
+    }
     final recus = <EvenementLocal>[];
     for (final e in (r['evenements'] as List?) ?? const []) {
       if (e is! Map ||
@@ -784,7 +810,7 @@ class ConduiteNavigation extends ChangeNotifier {
     }
     n.curseurJournal = r['curseur'] as String? ?? n.curseurJournal;
     await _garder();
-    if (recus.isNotEmpty || supprimes.isNotEmpty) _notifier();
+    if (nommes || recus.isNotEmpty || supprimes.isNotEmpty) _notifier();
   }
 
   /// Types d'événements écrits par le serveur seul.
@@ -997,6 +1023,7 @@ class ConduiteNavigation extends ChangeNotifier {
     EtatQuota? quota,
     String? chefDeBord,
     Future<PositionGps?> Function()? surCarte,
+    int? frequenceSecondes,
   }) async {
     if (quota != null && quota.epuise && !quota.abonnementActif) {
       throw RefusDemarrage(
@@ -1017,7 +1044,10 @@ class ConduiteNavigation extends ChangeNotifier {
     // « Paramètres » (RG-PRM-12, D-409) ; elle se change ensuite dans
     // « Paramètres navigation ». `frequenceMinutes` reste pour un serveur
     // d'avant.
-    const frequenceS = frequenceParDefautSecondes;
+    // Navigation reprise (RG-NAV-81) : sa fréquence.
+    final frequenceS = frequencesSecondes.contains(frequenceSecondes)
+        ? frequenceSecondes!
+        : frequenceParDefautSecondes;
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),

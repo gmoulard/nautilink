@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -28,6 +29,8 @@ func journalEssai() []evenementJSON {
 	vocal.Fichier = &fichierJSON{TypeMedia: "audio/mp4"}
 	masquee := evenementEssai("e8", "position_automatique", t0.Add(5*time.Hour), 48.5, -5.0)
 	masquee.Masque = true
+	lieu := "Port-Tudy"
+	masquee.Lieu = &lieu // montrée sur la page (RG-JRN-13)
 	sos := evenementEssai("e9", "sos", t0.Add(6*time.Hour), 47.50, -3.20)
 	return []evenementJSON{
 		evenementEssai("e1", "debut", t0, 47.70, -3.40),
@@ -166,7 +169,7 @@ func TestRenduNavigation(t *testing.T) {
 	conduite := rendu(t, "navigation.html", donneesNavEssai(true, true))
 	for _, attendu := range []string{"Position", `<a class="bouton compact" id="ouvrir-instruments"`, `id="instruments"`, `id="instrument-precedent"`,
 		`id="instrument-suivant"`, `id="instruments-retour"`, `data-instrument="rose-courbes"`, `id="rose"`, `id="courbes"`, `id="courbe-cap"`, `id="courbes-direct"`,
-		`data-instrument="polaire"`, "/polaire-direct?instrument=1", `id="vitesse-cap"`, `id="carte-cap"`,
+		`data-instrument="polaire"`, `data-instrument="meteo"`, "/meteo-instant", "/polaire-direct?instrument=1", `id="vitesse-cap"`, `id="carte-cap"`,
 		"Instruments", "Vitesse &amp; cap", "Retour", "Mode nuit", "nœuds", `id="vitesse-unite"`, `value="km/h"`,
 		"/nautilink/static/conduite.js", "/nautilink/static/instruments.js"} {
 		if !strings.Contains(conduite, attendu) {
@@ -255,6 +258,11 @@ func TestPageNavigationWeb(t *testing.T) {
 	}
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, position("", t0.Add(90*time.Minute), 5, 47.5, -3.1)); code != 201 {
 		t.Fatal("position")
+	}
+	// Montrée dans le journal seulement avec un nouveau nom de lieu (RG-JRN-13).
+	if _, err := e.a.b.pool.Exec(context.Background(), `UPDATE evenements SET lieu = 'Port-Tudy', lieu_cherche = true
+		WHERE latitude = 47.5`); err != nil {
+		t.Fatal(err)
 	}
 	rec = web.envoyer("GET", direct, nil)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "47,5000 N, 3,1000 O") || rec.Header().Get("X-Curseur") == curseur ||
@@ -361,7 +369,7 @@ func TestBoutonCouvertureCarteNavigation(t *testing.T) {
 	if i < 0 || j < i {
 		t.Error("bouton de la couverture absent ou pas au-dessus de « Recentrer »")
 	}
-	for _, attendu := range []string{`class="vert" id="carte-cap-couverture" aria-pressed="false"`, `aria-label="Couverture du réseau"`,
+	for _, attendu := range []string{`id="carte-cap-couverture" aria-pressed="false"`, `id="carte-cap-point-destination"`, `id="carte-cap-drapeau"`, `aria-label="Couverture du réseau"`,
 		`data-op="sfr"`, `data-couleur="#E2001A"`, "/nautilink/static/couverture-calque.js"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent de la carte de navigation", attendu)

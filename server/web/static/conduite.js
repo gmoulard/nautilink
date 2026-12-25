@@ -1003,12 +1003,68 @@
           dessiner();
         });
       }
+      // RG-NAV-82 : point de destination, un seul, gardé tant que l'onglet
+      // reste ouvert.
+      var CLE_POINT = "nautilink.pointDestination", destination = null;
+      try {
+        var lu = JSON.parse(window.sessionStorage.getItem(CLE_POINT));
+        if (lu && typeof lu[0] === "number" && typeof lu[1] === "number") { destination = lu; }
+      } catch (e) { /* aucun point */ }
+      var traitDest = document.getElementById("carte-cap-destination");
+      var drapeau = document.getElementById("carte-cap-drapeau");
+      var etiquette = document.getElementById("carte-cap-etiquette");
+      var boutonPoint = document.getElementById("carte-cap-point-destination");
+      var anglais = document.documentElement.lang === "en";
+      function poser(p) {
+        destination = p;
+        try {
+          if (p) { window.sessionStorage.setItem(CLE_POINT, JSON.stringify(p)); } else { window.sessionStorage.removeItem(CLE_POINT); }
+        } catch (e) { /* gardé le temps de la page */ }
+        dessiner();
+      }
+      // Coordonnées d'un point de l'écran, et cap et distance par le grand cercle.
+      function lieu(x, y) {
+        var c = px(centre[0], centre[1], z), n = T * Math.pow(2, z);
+        var gx = c[0] - ecranCarte.clientWidth / 2 + x, gy = c[1] - ecranCarte.clientHeight / 2 + y;
+        var m = Math.PI - 2 * Math.PI * gy / n;
+        return [180 / Math.PI * Math.atan(0.5 * (Math.exp(m) - Math.exp(-m))), gx / n * 360 - 180];
+      }
+      function etiquetteDe(a, b) {
+        var r = Math.PI / 180, p1 = a[0] * r, p2 = b[0] * r, dp = p2 - p1, dl = (b[1] - a[1]) * r;
+        var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+        var milles = 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h))) / 1852;
+        var cap = (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r + 360) % 360;
+        var unite = "kn";
+        try { unite = window.localStorage.getItem("nautilink.uniteVitesse") || "kn"; } catch (e) { /* milles */ }
+        var d = unite === "mph" ? [milles * 1852 / 1609.344, "mi"] : unite === "km/h" || unite === "m/s" ? [milles * 1.852, "km"] : [milles, "M"];
+        var t = d[0].toFixed(1);
+        return (Math.round(cap) % 360) + "° · " + (anglais ? t : t.replace(".", ",")) + " " + d[1];
+      }
+      function dessinerDestination(ox, oy) {
+        var libelle = destination ? boutonPoint.dataset.retirer : boutonPoint.dataset.poser;
+        boutonPoint.textContent = destination ? "✕" : "⚑";
+        boutonPoint.setAttribute("aria-label", libelle);
+        boutonPoint.title = libelle;
+        var montre = !!(destination && pos);
+        traitDest.style.display = montre ? "" : "none";
+        drapeau.hidden = etiquette.hidden = !montre;
+        if (!montre) { return; }
+        var a = px(pos[0], pos[1], z), b = px(destination[0], destination[1], z);
+        var x1 = a[0] - ox, y1 = a[1] - oy, x2 = b[0] - ox, y2 = b[1] - oy;
+        var l = traitDest.querySelector("line");
+        l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+        drapeau.style.left = x2 + "px";
+        drapeau.style.top = y2 + "px";
+        etiquette.style.left = (x1 + x2) / 2 + "px";
+        etiquette.style.top = (y1 + y2) / 2 + "px";
+        etiquette.textContent = etiquetteDe(pos, destination);
+      }
       function dessiner() {
         var w = ecranCarte.clientWidth, h = ecranCarte.clientHeight;
         attente.hidden = !!pos;
         point.hidden = !pos;
         fond.textContent = "";
-        if (!pos) { trait.style.display = "none"; return; }
+        if (!pos) { trait.style.display = "none"; dessinerDestination(0, 0); return; }
         // D-442 : la carte reste sur son centre ; « Recentrer » la ramène sur la position.
         if (!centre) { centre = pos.slice(); }
         var c = px(centre[0], centre[1], z), ox = c[0] - w / 2, oy = c[1] - h / 2;
@@ -1035,6 +1091,7 @@
         }
         point.style.left = qx + "px";
         point.style.top = qy + "px";
+        dessinerDestination(ox, oy);
         // Trajet déjà fait pendant la navigation (RG-NAV-68).
         var pts = (journal ? journal.mesures(idNav) : []).map(function (x) {
           var r = px(x[1], x[2], z);
@@ -1080,10 +1137,47 @@
       document.getElementById("carte-cap-retour").addEventListener("click", fermer);
       document.getElementById("carte-cap-recentrer").addEventListener("click", function () { if (pos) { centre = pos.slice(); dessiner(); } });
       document.getElementById("carte-cap-plus").addEventListener("click", function () { zoomer(1); });
+      // RG-NAV-82 : bouton drapeau (poser au centre ou retirer), double clic
+      // ou clic maintenu sur la carte, drapeau glissé.
+      boutonPoint.addEventListener("click", function () {
+        if (destination) { poser(null); } else if (centre) { poser(centre.slice()); }
+      });
+      var maintien = null, depart = null, deplace = false;
+      function ailleurs(e) { return !(e.target.closest && e.target.closest("button, a, .destination")); }
+      function poserSous(e) {
+        if (!centre) { return; }
+        var r = ecranCarte.getBoundingClientRect();
+        poser(lieu(e.clientX - r.left, e.clientY - r.top));
+      }
+      function lacherMaintien() { window.clearTimeout(maintien); maintien = null; }
+      ecranCarte.addEventListener("contextmenu", function (e) { if (ailleurs(e)) { e.preventDefault(); } });
+      ecranCarte.addEventListener("dblclick", function (e) { if (ailleurs(e)) { poserSous(e); } });
+      ecranCarte.addEventListener("pointerdown", function (e) {
+        lacherMaintien();
+        if (!e.isPrimary || !ailleurs(e)) { return; }
+        depart = { x: e.clientX, y: e.clientY };
+        maintien = window.setTimeout(function () { glisse = null; poserSous(e); }, 500);
+      });
+      drapeau.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        deplace = true;
+        drapeau.setPointerCapture(e.pointerId);
+      });
+      drapeau.addEventListener("pointermove", function (e) {
+        if (!deplace) { return; }
+        var r = ecranCarte.getBoundingClientRect();
+        poser(lieu(e.clientX - r.left, e.clientY - r.top));
+      });
+      ["pointerup", "pointercancel"].forEach(function (n) {
+        window.addEventListener(n, function () { deplace = false; lacherMaintien(); });
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (maintien && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 6) { lacherMaintien(); }
+      });
       // Déplacement de la carte au doigt ou à la souris (D-442).
       var glisse = null;
       fond.parentNode.addEventListener("pointerdown", function (e) {
-        if (e.target.closest && e.target.closest("button")) { return; }
+        if (!ailleurs(e)) { return; }
         if (centre) { glisse = { x: e.clientX, y: e.clientY, c: px(centre[0], centre[1], z) }; }
       });
       window.addEventListener("pointerup", function () { glisse = null; });

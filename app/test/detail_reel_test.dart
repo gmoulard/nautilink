@@ -12,7 +12,7 @@ import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show reveal, revealDetail, setPhone, tapText;
+import 'reel_widget_test.dart' show ouvrirCarte, reveal, revealDetail, setPhone, tapText;
 
 /// Écran de détail d'une navigation en lecture seule et son écran
 /// « Modification » (RG-NAV-41, D-200 ; bateau : D-199).
@@ -80,7 +80,7 @@ void main() {
     'navigation terminée : détail en lecture seule, informations en gras, « Modification »',
     (tester) async {
       await ouvrirListe(tester);
-      await tapText(tester, 'Alizé — Belle-Île');
+      await ouvrirCarte(tester, 'n0');
       // Écran de l'application, pas de page Web (RG-NAV-41).
       expect(find.byKey(const Key('detail')), findsOneWidget);
       expect(find.byKey(const Key('detail-title')), findsOneWidget);
@@ -168,7 +168,7 @@ void main() {
   testWidgets('ajout d\'une note vocale sans Internet : gardé sur le téléphone '
       '(RG-JRN-05, RG-COM-05, D-414)', (tester) async {
     await ouvrirListe(tester, medias: FauxMedias());
-    await tapText(tester, 'Alizé — Belle-Île');
+    await ouvrirCarte(tester, 'n0');
     await toucher(tester, const Key('detail-edit'));
     serveur.coupe = true;
     await reveal(tester, find.byKey(const Key('detail-add-voice')));
@@ -208,7 +208,7 @@ void main() {
     (tester) async {
       serveur.journaux['n1'] = [];
       await ouvrirListe(tester);
-      await tapText(tester, 'Alizé — Houat');
+      await ouvrirCarte(tester, 'n1');
       expect(find.byKey(const Key('detail')), findsOneWidget);
       expect(find.text('En direct'), findsOneWidget);
       await toucher(tester, const Key('detail-edit'));
@@ -232,7 +232,7 @@ void main() {
   ) async {
     serveur.n0['suivanteId'] = 'n1';
     await ouvrirListe(tester);
-    await tapText(tester, 'Alizé — Belle-Île');
+    await ouvrirCarte(tester, 'n0');
     expect(find.byKey(const Key('detail-previous')), findsNothing);
     final gauche = tester.getCenter(find.byKey(const Key('detail-next')));
     expect(gauche.dx, lessThan(200));
@@ -263,7 +263,7 @@ void main() {
     );
     serveur.n0['lienPublic'] = 'https://essai.example/public/jeton1';
     await ouvrirListe(tester);
-    await tapText(tester, 'Alizé — Belle-Île');
+    await ouvrirCarte(tester, 'n0');
     await revealDetail(tester, find.text('Lien public'));
     expect(find.text('Lien public'), findsOneWidget);
     expect(find.text('https://essai.example/public/jeton1'), findsOneWidget);
@@ -276,7 +276,7 @@ void main() {
     tester,
   ) async {
     await ouvrirListe(tester);
-    await tapText(tester, 'Alizé — Belle-Île');
+    await ouvrirCarte(tester, 'n0');
     expect(find.byKey(const Key('detail-public-link')), findsNothing);
   });
 }

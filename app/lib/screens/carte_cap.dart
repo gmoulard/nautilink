@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
@@ -9,16 +10,21 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/frequence_gps.dart';
+import '../reel/point_destination.dart';
 import '../reel/tuiles_prechargement.dart';
+import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'couverture_calque.dart';
 import 'dashboard.dart' show SeaMap;
+import 'mode_nuit.dart';
 import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
 
 /// Carte plein écran du bouton « Carte » (RG-NAV-65, D-421) : point bleu de
 /// la position actuelle, trait rouge vers le cap (route lissée « Réactif »)
 /// qui sort de l'écran, carte recentrée à la demande (« Recentrer », D-442), nord en haut, zoom par
 /// pincement, double toucher et boutons + et −, « Retour » en bas à droite.
+/// Point de destination (RG-NAV-82) : toucher prolongé ou bouton drapeau,
+/// trait bleu avec le cap et la distance, glissé pour le déplacer.
 class CarteCapScreen extends StatefulWidget {
   const CarteCapScreen({
     super.key,
@@ -26,8 +32,12 @@ class CarteCapScreen extends StatefulWidget {
     this.journal,
     this.retour = true,
     this.couverture,
+    this.unite = UniteVitesse.noeuds,
   });
   final SourcePosition positions;
+
+  /// Unité de vitesse choisie : celle de la distance au point (RG-NAV-82).
+  final UniteVitesse unite;
 
   /// Faux dans « Instruments » (RG-NAV-73) : pas de « Retour », c'est la
   /// flèche de la ligne du haut.
@@ -56,9 +66,23 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
   /// Couverture affichée ; masquée à l'ouverture (RG-NAV-65).
   bool _couverture = false;
 
+  void _actualiser() {
+    if (mounted) setState(() {});
+  }
+
+  /// Pose ou retire le point (bouton drapeau) : au centre de la carte.
+  void _drapeau() {
+    if (pointDestination.value != null) {
+      pointDestination.value = null;
+    } else if (_prete) {
+      pointDestination.value = _carte.camera.center;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    pointDestination.addListener(_actualiser);
     ecransGpsRapides.value++; // RG-NAV-70, D-447
     _abonnement = widget.positions.mesuresVitesse().listen((m) {
       _filtre.ajouter(m);
@@ -74,6 +98,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
 
   @override
   void dispose() {
+    pointDestination.removeListener(_actualiser);
     ecransGpsRapides.value--;
     unawaited(_abonnement?.cancel());
     super.dispose();
@@ -102,6 +127,12 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final p = _point;
+    final destination = pointDestination.value;
+    final nuit = modeNuit.value;
+    // Cinq boutons de la même couleur (RG-NAV-65).
+    final fond = nuit ? rougeNuit : NlColors.button;
+    final encre = nuit ? Colors.black : Colors.white;
+    final virgule = Localizations.localeOf(context).languageCode != 'en';
     return Scaffold(
       backgroundColor: const Color(0xFFDCEFF8),
       body: Stack(
@@ -125,6 +156,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                 maxZoom: 18,
                 backgroundColor: const Color(0xFFDCEFF8),
                 onMapReady: () => _prete = true,
+                onLongPress: (_, ou) => pointDestination.value = ou,
                 interactionOptions: const InteractionOptions(
                   flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                 ),
@@ -155,6 +187,8 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                     ],
                   ),
                 _TraitCap(point: p, cap: _cap),
+                if (destination != null)
+                  _TraitDestination(point: p, destination: destination),
                 MarkerLayer(
                   markers: [
                     Marker(
@@ -170,6 +204,33 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                         ),
                       ),
                     ),
+                    if (destination != null) ...[
+                      Marker(
+                        key: const Key('carte-destination-marque'),
+                        point: destination,
+                        width: 48,
+                        height: 48,
+                        child: const _Drapeau(),
+                      ),
+                      Marker(
+                        point: _milieu(p, destination),
+                        width: 140,
+                        height: 30,
+                        child: IgnorePointer(
+                          child: Center(
+                            child: _Etiquette(() {
+                              final c = capEtDistance(p, destination);
+                              return etiquetteCapDistance(
+                                c.cap,
+                                c.milles,
+                                widget.unite,
+                                virgule: virgule,
+                              );
+                            }()),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const MentionCarte(),
@@ -185,15 +246,21 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     if (p != null) ...[
-                      // RG-NAV-65 : couverture du réseau du téléphone,
-                      // petit bouton vert de la même largeur.
+                      // RG-NAV-65 : couverture du réseau du téléphone, de la
+                      // couleur des autres boutons ; liseré quand affichée.
                       if (widget.couverture != null) ...[
                         FloatingActionButton.small(
                           key: const Key('carte-couverture'),
                           heroTag: 'carte-couverture',
                           tooltip: l.mapCoverage,
-                          backgroundColor: vertCouverture,
-                          foregroundColor: Colors.white,
+                          backgroundColor: fond,
+                          foregroundColor: encre,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: _couverture
+                                ? BorderSide(color: encre, width: 3)
+                                : BorderSide.none,
+                          ),
                           onPressed: () =>
                               setState(() => _couverture = !_couverture),
                           child: Semantics(
@@ -207,10 +274,27 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                         ),
                         const SizedBox(height: 8),
                       ],
+                      // RG-NAV-82 : poser le point au centre, ou le retirer.
+                      FloatingActionButton.small(
+                        key: const Key('carte-drapeau'),
+                        heroTag: 'carte-drapeau',
+                        tooltip: destination == null
+                            ? l.mapPointAdd
+                            : l.mapPointRemove,
+                        backgroundColor: fond,
+                        foregroundColor: encre,
+                        onPressed: _drapeau,
+                        child: Icon(
+                          destination == null ? Icons.flag : Icons.close,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       // D-442 : recentrer à la demande sur la position.
                       FloatingActionButton.small(
                         key: const Key('carte-recentrer'),
                         heroTag: 'carte-recentrer',
+                        backgroundColor: fond,
+                        foregroundColor: encre,
                         tooltip: l.mapRecenter,
                         onPressed: _recentrer,
                         child: const Icon(Icons.my_location),
@@ -219,6 +303,8 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                       FloatingActionButton.small(
                         key: const Key('carte-plus'),
                         heroTag: 'carte-plus',
+                        backgroundColor: fond,
+                        foregroundColor: encre,
                         onPressed: () => _zoomer(1),
                         child: const Icon(Icons.add),
                       ),
@@ -226,6 +312,8 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                       FloatingActionButton.small(
                         key: const Key('carte-moins'),
                         heroTag: 'carte-moins',
+                        backgroundColor: fond,
+                        foregroundColor: encre,
                         onPressed: () => _zoomer(-1),
                         child: const Icon(Icons.remove),
                       ),
@@ -249,6 +337,101 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
       ),
     );
   }
+}
+
+/// Milieu du trait vers le point, pour son étiquette.
+LatLng _milieu(LatLng a, LatLng b) =>
+    LatLng((a.latitude + b.latitude) / 2, (a.longitude + b.longitude) / 2);
+
+/// Trait bleu du bateau au point de destination (RG-NAV-82).
+class _TraitDestination extends StatelessWidget {
+  const _TraitDestination({required this.point, required this.destination});
+  final LatLng point;
+  final LatLng destination;
+
+  @override
+  Widget build(BuildContext context) => PolylineLayer(
+    key: const Key('carte-destination-trait'),
+    polylines: [
+      Polyline(
+        points: [point, destination],
+        strokeWidth: 5,
+        color: bleuDestination,
+        strokeCap: StrokeCap.round,
+      ),
+    ],
+  );
+}
+
+/// Bleu du trait, du drapeau et de l'étiquette.
+const bleuDestination = Color(0xFF1565C0);
+
+/// Drapeau du point : glissé, il déplace le point.
+class _Drapeau extends StatelessWidget {
+  const _Drapeau();
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    // Le doigt posé sur le drapeau n'est pas pour la carte (sinon elle
+    // glisserait à sa place) : geste pris aussitôt, mouvements suivis.
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: {
+        EagerGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+              EagerGestureRecognizer.new,
+              (_) {},
+            ),
+      },
+      child: Listener(
+        key: const Key('carte-destination'),
+        behavior: HitTestBehavior.opaque,
+        onPointerMove: (e) {
+          final p = pointDestination.value;
+          if (p == null) return;
+          pointDestination.value = camera.screenOffsetToLatLng(
+            camera.latLngToScreenOffset(p) + e.delta,
+          );
+        },
+        child: const Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              left: 18,
+              top: 0,
+              child: Icon(Icons.flag, color: bleuDestination, size: 26),
+            ),
+            Icon(Icons.circle, color: bleuDestination, size: 14),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Etiquette extends StatelessWidget {
+  const _Etiquette(this.texte);
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: bleuDestination,
+      borderRadius: BorderRadius.circular(13),
+    ),
+    child: Text(
+      texte,
+      key: const Key('carte-destination-etiquette'),
+      maxLines: 1,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
 }
 
 /// Trait rouge du cap, calculé en coordonnées écran : depuis le point, assez

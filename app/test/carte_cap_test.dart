@@ -5,6 +5,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
+import 'package:nautilink/reel/point_destination.dart';
+import 'package:nautilink/reel/unite_vitesse.dart';
 import 'package:nautilink/screens/carte_cap.dart';
 import 'package:nautilink/screens/couverture_calque.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
@@ -13,7 +16,104 @@ import 'faux_serveur.dart';
 
 /// Carte plein écran du bouton « Carte » (RG-NAV-65, D-421).
 void main() {
-  setUp(() => SeaMap.tilesEnabled = false);
+  setUp(() {
+    SeaMap.tilesEnabled = false;
+    pointDestination.value = null;
+  });
+
+  test('RG-NAV-82 : cap et distance par le grand cercle', () {
+    final n = capEtDistance(const LatLng(47, -3), const LatLng(48, -3));
+    expect(n.cap, closeTo(0, 0.01));
+    expect(n.milles, closeTo(60.04, 0.05));
+    final e = capEtDistance(const LatLng(0, 0), const LatLng(0, 1));
+    expect(e.cap, closeTo(90, 0.01));
+    final o = capEtDistance(const LatLng(0, 0), const LatLng(0, -1));
+    expect(o.cap, closeTo(270, 0.01));
+    expect(etiquetteCapDistance(25.2, 3.3, UniteVitesse.noeuds), '25° · 3,3 M');
+    expect(etiquetteCapDistance(359.8, 10, UniteVitesse.kmh), '0° · 18,5 km');
+  });
+
+  testWidgets('RG-NAV-82 : point posé, déplacé, gardé et retiré', (
+    tester,
+  ) async {
+    final gps = FauxGps();
+    Widget appli() => const MaterialApp(
+      locale: Locale('fr'),
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SizedBox(),
+    );
+    var t = DateTime.now();
+    Future<void> position(double lat) async {
+      t = t.add(const Duration(seconds: 1));
+      gps.vitesses.add(
+        MesureVitesse(
+          heure: t,
+          metresParSeconde: 3,
+          degres: 0,
+          latitude: lat,
+          longitude: -2.95,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> ouvrir() async {
+      await tester.pumpWidget(appli());
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute(builder: (_) => CarteCapScreen(positions: gps)),
+          );
+      await tester.pumpAndSettle();
+      await position(47.38);
+    }
+
+    String etiquette() => tester
+        .widget<Text>(find.byKey(const Key('carte-destination-etiquette')))
+        .data!;
+
+    await ouvrir();
+    expect(find.byKey(const Key('carte-destination')), findsNothing);
+    final carte = tester.getCenter(find.byKey(const Key('carte-cap')));
+    // Toucher prolongé au-dessus du bateau : cap au nord.
+    await tester.longPressAt(carte - const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('carte-destination')), findsOneWidget);
+    expect(etiquette(), startsWith('0° · '));
+    final avant = etiquette();
+    // La position avance : la distance suit.
+    await position(47.40);
+    expect(etiquette(), isNot(avant));
+    // Glissé : le point change.
+    final ancien = pointDestination.value!;
+    await tester.drag(
+      find.byKey(const Key('carte-destination')),
+      const Offset(80, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(pointDestination.value!.longitude, greaterThan(ancien.longitude));
+    // Gardé après avoir quitté la carte.
+    final garde = pointDestination.value;
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await ouvrir();
+    expect(pointDestination.value, garde);
+    expect(find.byKey(const Key('carte-destination')), findsOneWidget);
+    // Retiré, puis reposé au centre par le bouton drapeau.
+    await tester.tap(find.byKey(const Key('carte-drapeau')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('carte-destination')), findsNothing);
+    await tester.tap(find.byKey(const Key('carte-drapeau')));
+    await tester.pumpAndSettle();
+    expect(pointDestination.value, isNotNull);
+  });
 
   testWidgets('attente, point bleu, trait du cap, zoom et « Retour »', (
     tester,
@@ -114,7 +214,7 @@ void main() {
   });
 
   testWidgets(
-    'RG-NAV-65 : bouton vert de la couverture au-dessus de « Recentrer »',
+    'RG-NAV-65 : bouton de la couverture au-dessus de « Recentrer »',
     (tester) async {
       final gps = FauxGps();
       final dalles = _DallesVides();

@@ -429,8 +429,12 @@ class ParametresGeneraux {
     required this.smsParType,
     required this.frequenceParDefaut,
     this.frequenceSecondes = 300,
+    this.mignon = true,
   });
   final bool smsActifs;
+
+  /// Case « Mignon » (RG-NAV-77).
+  final bool mignon;
 
   /// Clés de `smsParType` : debut, positionsAutomatiques, positionsManuelles,
   /// notes, photos, notesVocales, fin.
@@ -452,6 +456,7 @@ class ParametresGeneraux {
     }
     return ParametresGeneraux(
       smsActifs: j['smsActifs'] != false,
+      mignon: j['mignon'] != false,
       smsParType: types,
       frequenceParDefaut: (j['frequenceParDefaut'] as num?)?.toInt() ?? 5,
       frequenceSecondes: switch ((j['frequenceSecondes'] as num?)?.toInt()) {
@@ -466,6 +471,7 @@ class ParametresGeneraux {
     'smsParType': smsParType,
     'frequenceParDefaut': frequenceParDefaut,
     'frequenceSecondes': frequenceSecondes,
+    'mignon': mignon,
   };
 }
 

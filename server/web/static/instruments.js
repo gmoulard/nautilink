@@ -2,10 +2,10 @@
 // navigateur (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : un instrument à la
 // fois, en boucle (« Rose & courbes », la rose et les courbes sur une seule
 // page, D-20dec26-20:07-940 ; « Vitesse & cap » ; « Polaire en direct » ;
-// « Carte ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
+// « Carte », « Tangage & roulis », « Météo ») ; ligne du haut : retour, précédent, nom, suivant, mode nuit ;
 // flèches gauche et droite du clavier ; glisser change d'instrument (depuis
 // le bord seulement sur les courbes et sur « Carte ») ; toucher la rose ou
-// les courbes passe au suivant. « Vitesse & cap » et
+// les courbes les met en pleine page (nouveau toucher : retour). « Vitesse & cap » et
 // « Carte » sont les écrans de static/conduite.js, « Polaire en direct » la
 // page du même nom dans un cadre. Écran gardé allumé tant qu'il est ouvert.
 (function () {
@@ -90,41 +90,48 @@
   }
 
   // « Rose » (RG-NAV-74) : rose cap en haut, dessinée comme sur
-  // l'application mobile (cercle de 150, lettres à 166).
+  // l'application mobile (cercle de 174, lettres et degrés à 134, couronne à
+  // 98). Graduations, degrés, lettres et vent tournent avec le cap ; la
+  // couronne des allures est fixe.
   var rose = document.getElementById("rose");
-  var orientation = 0, lettres = {}, vent = null, texte = {};
+  var orientation = 0, tours = [], tournantes = null, vent = null, texte = {};
+  var POINTS = (ecran.getAttribute("data-points") || "N,E,S,W").split(",");
   function point(a, r) { var x = a * Math.PI / 180; return [r * Math.sin(x), -r * Math.cos(x)]; }
   function arc(r, a1, a2) {
     var p = point(a1, r), q = point(a2, r);
     return "M" + p[0].toFixed(2) + " " + p[1].toFixed(2) + " A" + r + " " + r + " 0 " + (a2 - a1 > 180 ? 1 : 0) + " 1 " + q[0].toFixed(2) + " " + q[1].toFixed(2);
   }
   function construireRose() {
-    el("circle", { "class": "bord", r: 150 }, rose);
-    el("path", { "class": "tribord jour-seulement", d: arc(100, 40, 160) }, rose);
-    el("path", { "class": "babord", d: arc(100, 200, 320) }, rose);
-    el("path", { "class": "arriere-bord jour-seulement", d: arc(100, 160, 200) }, rose);
-    el("path", { "class": "arriere jour-seulement", d: arc(100, 160.4, 199.6) }, rose);
-    el("path", { "class": "tribord-bord nuit-seulement", d: arc(95.5, 40, 160) }, rose);
-    el("path", { "class": "tribord-bord nuit-seulement", d: arc(104.5, 40, 160) }, rose);
-    el("path", { "class": "arriere-nuit nuit-seulement", d: arc(100, 160, 200) }, rose);
+    el("circle", { "class": "bord", r: 174 }, rose);
+    el("path", { "class": "tribord jour-seulement", d: arc(98, 40, 160) }, rose);
+    el("path", { "class": "babord", d: arc(98, 200, 320) }, rose);
+    el("path", { "class": "arriere-bord jour-seulement", d: arc(98, 160, 200) }, rose);
+    el("path", { "class": "arriere jour-seulement", d: arc(98, 160.4, 199.6) }, rose);
+    el("path", { "class": "tribord-bord nuit-seulement", d: arc(93.5, 40, 160) }, rose);
+    el("path", { "class": "tribord-bord nuit-seulement", d: arc(102.5, 40, 160) }, rose);
+    el("path", { "class": "arriere-nuit nuit-seulement", d: arc(98, 160, 200) }, rose);
     [45, 60, 90, 110, 140, 160].forEach(function (a) {
       [[a, "limite tribord-limite"], [-a, "limite"]].forEach(function (x) {
-        var p = point(x[0], 93), q = point(x[0], 107);
+        var p = point(x[0], 91), q = point(x[0], 105);
         el("line", { "class": x[1], x1: p[0], y1: p[1], x2: q[0], y2: q[1] }, rose);
       });
     });
+    tournantes = el("g", {}, rose);
     for (var d = 0; d < 360; d += 10) {
-      var p = point(d, 148), q = point(d, d % 30 === 0 ? 130 : 140);
-      el("line", { "class": "graduation", x1: p[0], y1: p[1], x2: q[0], y2: q[1], "stroke-width": d % 30 === 0 ? 2 : 1 }, rose);
+      var p = point(d, 172), q = point(d, d % 30 === 0 ? 154 : 164);
+      el("line", { "class": "graduation", x1: p[0], y1: p[1], x2: q[0], y2: q[1], "stroke-width": d % 30 === 0 ? 2 : 1 }, tournantes);
     }
-    for (d = 30; d < 360; d += 30) {
-      p = point(d, 116);
-      el("text", { x: p[0].toFixed(2), y: p[1].toFixed(2), "font-size": 14 }, rose).textContent = d;
+    // Lettres (à la place de 0, 90, 180 et 270) et degrés : placés à chaque
+    // dessin, droits ; rien sous le cap écrit en haut.
+    for (d = 0; d < 360; d += 30) {
+      var lettre = d % 90 === 0;
+      var t = el("text", { "font-size": lettre ? 24 : 14, "class": lettre ? "lettre" : "degre" }, rose);
+      t.textContent = lettre ? POINTS[d / 90] : d;
+      tours.push([d, t]);
     }
-    ["N", "E", "S", "W"].forEach(function (l) { lettres[l] = el("text", { "font-size": 20, "class": "gras" }, rose); lettres[l].textContent = l; });
     vent = el("g", { "class": "vent" }, rose);
-    el("line", { x1: 0, y1: -148, x2: 0, y2: -128 }, vent);
-    el("path", { d: "M0 -104 L13 -130 L-13 -130 Z" }, vent);
+    el("line", { x1: 0, y1: -128, x2: 0, y2: -114 }, vent);
+    el("path", { d: "M0 -96 L12 -116 L-12 -116 Z" }, vent);
     el("path", { "class": "repere", d: "M0 -156 L10 -174 L-10 -174 Z" }, rose);
     texte.cap = el("text", { x: 0, y: -124, "font-size": 46, "class": "gras" }, rose);
     el("path", { "class": "coque", d: "M0 -92 C42 -66 56 -30 54 6 L48 70 C38 90 -38 90 -48 70 L-54 6 C-56 -30 -42 -66 0 -92 Z" }, rose);
@@ -132,6 +139,12 @@
     texte.allure = el("text", { x: 0, y: -40, "font-size": 16, "class": "gras" }, rose);
     texte.vitesse = el("text", { x: 0, y: 12, "font-size": 92, "class": "gras" }, rose);
     texte.unite = el("text", { x: 0, y: 64, "font-size": 15 }, rose);
+    // « Vent » à gauche et « Rafale » à droite, aux coins hauts, hors du cercle.
+    [["vent", -178, "debut"], ["rafale", 178, "fin"]].forEach(function (c) {
+      var titre = el("text", { x: c[1], y: -168, "font-size": 17, "class": "gras coin-" + c[2] }, rose);
+      titre.textContent = ecran.getAttribute("data-" + c[0]);
+      texte[c[0]] = el("text", { x: c[1], y: -148, "font-size": 17, "class": "gras coin-" + c[2] }, rose);
+    });
   }
   function nomAllure(angle) {
     var a = Math.abs(angle), bornes = [30, 45, 60, 110, 140, 160];
@@ -144,10 +157,17 @@
     var cap = perime ? null : F.route(filtre), noeuds = perime ? null : F.noeuds(filtre);
     if (cap !== null) { orientation = cap; }
     var d = ventPrevu();
-    Object.keys(lettres).forEach(function (l) {
-      var p = point({ N: 0, E: 90, S: 180, W: 270 }[l] - orientation, 166);
-      lettres[l].setAttribute("x", p[0].toFixed(2));
-      lettres[l].setAttribute("y", p[1].toFixed(2));
+    var recu = document.querySelector("#vent-donnees [data-direction]");
+    [["vent", "data-force"], ["rafale", "data-rafales"]].forEach(function (c) {
+      var n = recu && recu.getAttribute(c[1]);
+      texte[c[0]].textContent = (n || "—") + " " + ecran.getAttribute("data-noeuds");
+    });
+    tournantes.setAttribute("transform", "rotate(" + (-orientation) + ")");
+    tours.forEach(function (x) {
+      var rel = ((x[0] - orientation) % 360 + 360) % 360, p = point(rel, 134);
+      x[1].setAttribute("x", p[0].toFixed(2));
+      x[1].setAttribute("y", p[1].toFixed(2));
+      x[1].style.display = rel < 22 || rel > 338 ? "none" : "";
     });
     vent.style.display = d === null ? "none" : "";
     if (d !== null) { vent.setAttribute("transform", "rotate(" + (d - orientation) + ")"); }
@@ -369,11 +389,11 @@
     dessinerCourbes();
   }, { passive: false });
   // Double clic : vue de départ ; clic simple, après le délai du double
-  // clic et sans glissement : instrument suivant.
+  // clic et sans glissement : pleine page, ou retour.
   courbes.addEventListener("click", function () {
     if (bouge > 8) { return; }
     window.clearTimeout(attenteClic);
-    attenteClic = window.setTimeout(function () { aller(1); }, 300);
+    attenteClic = window.setTimeout(function () { pleine("courbes"); }, 300);
   });
   courbes.addEventListener("dblclick", function () {
     window.clearTimeout(attenteClic);
@@ -383,6 +403,153 @@
     v.bas = v.haut = null;
     dessinerCourbes();
   });
+
+  // « Tangage & roulis » (RG-NAV-80) : horizon artificiel, angles en degrés
+  // et courbe des 2 dernières minutes, d'après les capteurs de mouvement du
+  // navigateur Internet (téléphone à plat, haut vers l'avant : gamma est le
+  // roulis, positif sur tribord, beta le tangage, positif avant haut) ;
+  // « Capteur de mouvement indisponible » sans capteur (ordinateur).
+  var tangage = ecran.querySelector("[data-instrument=tangage]");
+  var horizon = document.getElementById("horizon");
+  var tHisto = [], tLisse = null, tAttente = null, tIndispo = false, tEcoute = false, tDernier = 0;
+  var tTextes = {};
+  function construireHorizon() {
+    ["babord", "tribord", "haut", "bas", "plat", "indispo", "max", "legende"].forEach(function (k) { tTextes[k] = tangage.getAttribute("data-" + k); });
+    var clip = el("clipPath", { id: "horizon-clip" }, el("defs", {}, horizon));
+    el("circle", { r: 140 }, clip);
+    var g = el("g", { "clip-path": "url(#horizon-clip)" }, horizon);
+    var mob = el("g", { id: "horizon-mobile" }, g);
+    el("rect", { "class": "ciel", x: -400, y: -400, width: 800, height: 400 }, mob);
+    el("rect", { "class": "mer", x: -400, y: 0, width: 800, height: 400 }, mob);
+    el("line", { "class": "marque", x1: -400, x2: 400, y1: 0, y2: 0, "stroke-width": 2 }, mob);
+    [-20, -10, 10, 20].forEach(function (a) {
+      var d = a % 20 ? 20 : 34;
+      el("line", { "class": "marque", x1: -d, x2: d, y1: a * 3, y2: a * 3, "stroke-width": 1.5 }, mob);
+      var t = el("text", { "class": "marque-texte", x: d + 8, y: a * 3 }, mob);
+      t.textContent = String(Math.abs(a));
+    });
+    el("circle", { "class": "horizon-bord", r: 140 }, horizon);
+    [-45, -30, -15, 0, 15, 30, 45].forEach(function (a) {
+      el("line", { "class": "horizon-grad", x1: 0, x2: 0, y1: -140, y2: a % 30 ? -128 : -124, "stroke-width": 3, transform: "rotate(" + a + ")" }, horizon);
+    });
+    el("path", { "class": "horizon-repere", id: "horizon-repere", d: "M0 -140 l-8 -14 h16 z" }, horizon);
+    el("path", { "class": "avion-contour", d: "M-60 0 h40 m80 0 h-40 M0 -4 v8", fill: "none", "stroke-width": 8 }, horizon);
+    el("path", { "class": "avion", d: "M-60 0 h40 m80 0 h-40 M0 -4 v8", fill: "none", "stroke-width": 4 }, horizon);
+  }
+  function cote(a, plus, moins) { return Math.abs(a) < 1 ? tTextes.plat : (a > 0 ? plus : moins); }
+  function dessinerTangage() {
+    var r = tLisse ? tLisse[0] : 0, p = tLisse ? tLisse[1] : 0;
+    if (tIndispo) { r = 0; p = 0; }
+    document.getElementById("horizon-mobile").setAttribute("transform", "rotate(" + (-r) + ") translate(0 " + (p * 3) + ")");
+    document.getElementById("horizon-repere").setAttribute("transform", "rotate(" + (-Math.max(-45, Math.min(45, r))) + ")");
+    document.getElementById("tangage-roulis").textContent = tIndispo ? "—" : Math.abs(Math.round(r)) + "°";
+    document.getElementById("tangage-cote-roulis").textContent = tIndispo ? "" : cote(r, tTextes.tribord, tTextes.babord);
+    document.getElementById("tangage-tangage").textContent = tIndispo ? "—" : Math.abs(Math.round(p)) + "°";
+    document.getElementById("tangage-cote-tangage").textContent = tIndispo ? "" : cote(p, tTextes.haut, tTextes.bas);
+    var maxi = 0, ampl = 10, maintenant = Date.now();
+    tHisto = tHisto.filter(function (h) { return maintenant - h[0] <= 120000; });
+    tHisto.forEach(function (h) { maxi = Math.max(maxi, Math.abs(h[1])); ampl = Math.max(ampl, Math.abs(h[1]), Math.abs(h[2])); });
+    function pts(i) {
+      return tHisto.map(function (h) { return (300 - (maintenant - h[0]) / 120000 * 300).toFixed(1) + "," + (50 - h[i] / ampl * 46).toFixed(1); }).join(" ");
+    }
+    document.getElementById("tangage-courbe-roulis").setAttribute("points", tIndispo ? "" : pts(1));
+    document.getElementById("tangage-courbe-tangage").setAttribute("points", tIndispo ? "" : pts(2));
+    document.getElementById("tangage-etat").textContent = tIndispo ? tTextes.indispo : tTextes.legende;
+    document.getElementById("tangage-max").textContent = tIndispo ? "" : tTextes.max + " : " + Math.round(maxi) + "°";
+  }
+  function indisponible() { tIndispo = true; dessinerTangage(); }
+  function armerTangage() {
+    window.clearTimeout(tAttente);
+    tAttente = window.setTimeout(indisponible, 3000);
+  }
+  function mouvement(ev) {
+    if (typeof ev.beta !== "number" || typeof ev.gamma !== "number") { return; }
+    var g = Math.max(-90, Math.min(90, ev.gamma)), b = Math.max(-90, Math.min(90, ev.beta));
+    tLisse = tLisse ? [tLisse[0] + 0.2 * (g - tLisse[0]), tLisse[1] + 0.2 * (b - tLisse[1])] : [g, b];
+    var t = Date.now();
+    if (t - tDernier >= 200) { tHisto.push([t, tLisse[0], tLisse[1]]); tDernier = t; }
+    tIndispo = false;
+    armerTangage();
+    dessinerTangage();
+  }
+  function ecouterTangage() {
+    if (tEcoute) { return; }
+    tEcoute = true;
+    tIndispo = false;
+    if (!window.DeviceOrientationEvent) { indisponible(); return; }
+    var demande = window.DeviceOrientationEvent.requestPermission;
+    var brancher = function () { window.addEventListener("deviceorientation", mouvement); armerTangage(); };
+    if (typeof demande === "function") {
+      demande.call(window.DeviceOrientationEvent).then(function (r) { if (r === "granted") { brancher(); } else { indisponible(); } }).catch(indisponible);
+    } else {
+      brancher();
+    }
+  }
+  function cesserTangage() {
+    tEcoute = false;
+    window.removeEventListener("deviceorientation", mouvement);
+    window.clearTimeout(tAttente);
+  }
+
+  // « Météo » (RG-NAV-83) : pression (celle de la météo, le navigateur
+  // Internet n'a pas de baromètre) avec sa tendance sur 3 heures, température
+  // de l'air ; rien d'inventé. Relevé à l'ouverture, puis toutes les 10 min.
+  var meteo = ecran.querySelector("[data-instrument=meteo]");
+  var mReleve = null, mEchec = false, mDemande = 0, mHorloge = null, mEnCours = false;
+  function virgule(v) { return anglais ? v.toFixed(1) : v.toFixed(1).replace(".", ","); }
+  function dessinerMeteo() {
+    var serie = (mReleve && mReleve.pressions) || [];
+    var fin = serie.length ? serie[serie.length - 1] : null;
+    var debut3h = fin && serie.filter(function (p) { return Math.abs(Date.parse(fin.heure) - Date.parse(p.heure) - 3 * 3600000) <= 600000; })[0];
+    var tendance = document.getElementById("meteo-tendance"), texte = meteo.getAttribute("data-pression"), alerte = false;
+    if (fin) {
+      texte = meteo.getAttribute("data-tendance");
+      if (debut3h) {
+        var e = fin.pressionHpa - debut3h.pressionHpa, a = Math.abs(e);
+        var nom = a < 1 ? "stable" : (e > 0 ? "hausse" : "baisse") + (a >= 4 ? "-rapide" : "");
+        var fleche = a < 1 ? "→" : e > 0 ? (a >= 4 ? "↗↗" : "↗") : (a >= 4 ? "↘↘" : "↘");
+        texte = fleche + " " + meteo.getAttribute("data-" + nom) + " · " + (e >= 0 ? "+" : "−") + virgule(a) + " hPa / 3 h";
+        alerte = nom === "baisse-rapide";
+      }
+    }
+    tendance.textContent = texte;
+    tendance.classList.toggle("alerte", alerte);
+    var p = fin ? fin.pressionHpa : null;
+    document.getElementById("barometre-valeur").textContent = p === null ? "—" : virgule(p);
+    var aiguille = document.getElementById("barometre-aiguille");
+    aiguille.style.display = p === null ? "none" : "";
+    if (p !== null) { aiguille.setAttribute("transform", "rotate(" + Math.max(-120, Math.min(120, (p - 1000) * 3)) + ")"); }
+    var valeurs = serie.map(function (x) { return x.pressionHpa; });
+    var bas = Math.min.apply(null, valeurs) - 0.5, haut = Math.max.apply(null, valeurs) + 0.5;
+    document.getElementById("meteo-courbe").setAttribute("points", serie.map(function (x) {
+      var px = 300 * Math.max(0, 1 - (Date.parse(fin.heure) - Date.parse(x.heure)) / (3 * 3600000));
+      return px.toFixed(1) + "," + (72 - (x.pressionHpa - bas) / (haut - bas) * 64).toFixed(1);
+    }).join(" "));
+    document.getElementById("meteo-source").textContent = serie.length ? meteo.getAttribute("data-courbe") + " · " + meteo.getAttribute("data-source") : "";
+    var air = mReleve && typeof mReleve.temperatureAirCelsius === "number" ? mReleve.temperatureAirCelsius : null;
+    var sans = meteo.getAttribute("data-indisponible");
+    document.getElementById("meteo-air").textContent = air === null ? sans : virgule(air) + "°";
+    document.getElementById("meteo-eau").textContent = sans;
+    document.getElementById("meteo-eau").className = "sans";
+    document.getElementById("meteo-air").className = air === null ? "sans" : "";
+    var note = [];
+    if (!mReleve || mEchec) { note.push(meteo.getAttribute("data-echec")); }
+    if (mReleve && air !== null) { note.push(meteo.getAttribute("data-air").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
+    note.push(meteo.getAttribute("data-eau"));
+    document.getElementById("meteo-note").textContent = note.join(" ");
+  }
+  function releverMeteo() {
+    if (mEnCours || (!mEchec && mDemande && Date.now() - mDemande < 600000)) { dessinerMeteo(); return; }
+    function echec() { mEnCours = false; mEchec = true; dessinerMeteo(); }
+    if (!navigator.geolocation || !window.fetch) { echec(); return; }
+    mEnCours = true;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      window.fetch(meteo.getAttribute("data-adresse") + "?latitude=" + p.coords.latitude + "&longitude=" + p.coords.longitude, { credentials: "same-origin" })
+        .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+        .then(function (r) { mReleve = r; mEchec = false; mEnCours = false; mDemande = Date.now(); dessinerMeteo(); })
+        .catch(echec);
+    }, echec, { enableHighAccuracy: true, maximumAge: 60000, timeout: 30000 });
+  }
 
   // Instruments : entrer, quitter, passer de l'un à l'autre.
   var cadre = ecran.querySelector("[data-instrument=polaire] iframe");
@@ -395,6 +562,8 @@
   function dessiner() {
     var p = panneaux[index].getAttribute("data-instrument");
     if (p === "rose-courbes") { dessinerRose(); dessinerCourbes(); }
+    if (p === "tangage") { dessinerTangage(); }
+    if (p === "meteo") { dessinerMeteo(); }
   }
   function entrer() {
     var panneau = panneaux[index], quoi = panneau.getAttribute("data-instrument");
@@ -405,13 +574,26 @@
       e.ecran.classList.add("dans-instruments");
       e.ouvrir();
     }
+    if (quoi === "tangage") { ecouterTangage(); }
+    if (quoi === "meteo") { releverMeteo(); mHorloge = window.setInterval(releverMeteo, 30000); }
     if (quoi === "polaire" && !cadre.getAttribute("src")) { cadre.setAttribute("src", ecran.getAttribute("data-polaire")); }
     document.documentElement.style.overflow = "hidden";
     dessiner();
   }
+  // Pleine page de la rose ou des courbes (RG-NAV-74, RG-NAV-75) : un
+  // toucher l'ouvre, un autre la ferme.
+  function pleine(quoi) {
+    var avant = ecran.getAttribute("data-pleine");
+    if (avant || !quoi) { ecran.removeAttribute("data-pleine"); } else { ecran.setAttribute("data-pleine", quoi); }
+    dessiner();
+  }
   function quitter() {
+    window.clearTimeout(attenteClic);
+    ecran.removeAttribute("data-pleine");
     var panneau = panneaux[index], e = ecrans[panneau.getAttribute("data-instrument")];
     panneau.hidden = true;
+    if (panneau === tangage) { cesserTangage(); }
+    window.clearInterval(mHorloge);
     if (e) {
       e.fermer();
       e.ecran.classList.remove("dans-instruments");
@@ -456,13 +638,20 @@
   document.getElementById("instruments-retour").addEventListener("click", fermer);
   document.getElementById("instrument-precedent").addEventListener("click", function () { aller(-1); });
   document.getElementById("instrument-suivant").addEventListener("click", function () { aller(1); });
-  // Toucher la rose : le suivant (pas juste après un glissement).
+  // Toucher la rose : pleine page, ou retour (pas juste après un glissement).
   rose.addEventListener("click", function () {
+    if (Date.now() - dernierGlisse > 400) { pleine("rose"); }
+  });
+  meteo.addEventListener("click", function () {
+    if (Date.now() - dernierGlisse > 400) { aller(1); }
+  });
+  // Toucher « Tangage & roulis » : le suivant, comme sur l'application mobile.
+  tangage.addEventListener("click", function () {
     if (Date.now() - dernierGlisse > 400) { aller(1); }
   });
   document.addEventListener("keydown", function (ev) {
     if (!ouvert || (ev.target.closest && ev.target.closest("input, select, textarea"))) { return; }
-    if (ev.key === "Escape") { fermer(); } else if (ev.key === "ArrowLeft") { aller(-1); } else if (ev.key === "ArrowRight") { aller(1); }
+    if (ev.key === "Escape") { if (ecran.hasAttribute("data-pleine")) { pleine(); } else { fermer(); } } else if (ev.key === "ArrowLeft") { aller(-1); } else if (ev.key === "ArrowRight") { aller(1); }
   }, true);
   // Glisser : vers la gauche le suivant, vers la droite le précédent ; sur
   // les courbes et sur « Carte », seulement depuis le bord de l'écran.
@@ -475,7 +664,7 @@
   ["pointerup", "pointercancel"].forEach(function (n) {
     document.addEventListener(n, function (ev) {
       posees = Math.max(0, posees - 1);
-      if (!ouvert || !glisse || n === "pointercancel") { glisse = null; return; }
+      if (!ouvert || !glisse || n === "pointercancel" || ecran.hasAttribute("data-pleine")) { glisse = null; return; }
       var dx = ev.clientX - glisse.x, dy = ev.clientY - glisse.y, depart = glisse.x, bordSeul = glisse.courbes || panneaux[index].hasAttribute("data-bord");
       glisse = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) { return; }
@@ -485,4 +674,5 @@
     }, true);
   });
   construireRose();
+  construireHorizon();
 }());

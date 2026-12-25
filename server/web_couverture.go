@@ -170,6 +170,7 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 			ch.Operateurs = append(ch.Operateurs, operateurCarte(r))
 		}
 		d.Titre, d.D = "Couverture du réseau mobile", donneesCarteCouverture{ch, q.Get("app") == "roadlink", couleurTrous}
+		d.Mignon = d.Mignon && q.Get("app") != "roadlink" // Roadlink a les siens
 		origineSeulement(w)
 		a.rendre(w, "couverture-carte.html", d)
 		return nil

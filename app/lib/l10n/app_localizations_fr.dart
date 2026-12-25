@@ -173,6 +173,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get savedVoyages => 'Navigations enregistrées';
 
   @override
+  String get relaunchVoyage => 'Reprendre';
+
+  @override
   String get logNav => 'Log de nav';
 
   @override
@@ -684,6 +687,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get photoButton => 'Photo';
 
   @override
+  String get photoTake => 'Prendre une photo';
+
+  @override
+  String get photoChoose => 'Choisir dans mes photos';
+
+  @override
   String get photoSent => 'Photo envoyée';
 
   @override
@@ -1075,7 +1084,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotPassword => 'Mot de passe oublié ?';
 
   @override
-  String get forgotGoogleReminder => 'Compte créé avec Google ou Apple ? Il n\'a pas de mot de passe tant que vous n\'en avez pas choisi un avec « Mot de passe oublié ? ».';
+  String get forgotGoogleReminder =>
+      'Compte créé avec Google ou Apple ? Il n\'a pas de mot de passe tant que vous n\'en avez pas choisi un avec « Mot de passe oublié ? ».';
 
   @override
   String get createAccount => 'Créer un compte';
@@ -2208,6 +2218,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveSails => 'Enregistrer la voilure';
 
   @override
+  String get gust => 'Rafale';
+
+  @override
   String get wind => 'Vent';
 
   @override
@@ -2439,7 +2452,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get coverageNone => 'transparent : zone inconnue de l\'Arcep';
 
   @override
-  String get coverageHatching => 'Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux';
+  String get coverageHatching =>
+      'Hachures \\ : Internet · hachures / : appels et SMS · croisées : les deux';
 
   @override
   String coverageSource(String quarter) {
@@ -2686,6 +2700,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get instrumentNext => 'Instrument suivant';
 
   @override
+  String get instrumentTangage => 'Tangage & roulis';
+
+  @override
+  String get tangageRoll => 'Roulis (gîte)';
+
+  @override
+  String get tangagePitch => 'Tangage';
+
+  @override
+  String get tangagePort => 'bâbord';
+
+  @override
+  String get tangageStarboard => 'tribord';
+
+  @override
+  String get tangageBowUp => 'avant haut';
+
+  @override
+  String get tangageBowDown => 'avant bas';
+
+  @override
+  String get tangageLevel => 'à plat';
+
+  @override
+  String get tangageUnavailable =>
+      'Capteur de mouvement indisponible sur cet appareil.';
+
+  @override
+  String get tangageMax => 'Gîte maximale récente';
+
+  @override
+  String get tangageLegend =>
+      'roulis (bleu) et tangage (turquoise) · 2 dernières minutes';
+
+  @override
   String get curvesHeading => 'Cap';
 
   @override
@@ -2703,4 +2752,79 @@ class AppLocalizationsFr extends AppLocalizations {
   String curvesShownBefore(String duree, String heure) {
     return '$duree affichées, avant $heure';
   }
+
+  @override
+  String get mignonSetting => 'Mignon';
+
+  @override
+  String get mignonHint =>
+      'Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.';
+
+  @override
+  String get mapPointAdd => 'Poser un point au centre de la carte';
+
+  @override
+  String get mapPointRemove => 'Retirer le point';
+
+  @override
+  String get instrumentMeteo => 'Météo';
+
+  @override
+  String get meteoAir => 'Air';
+
+  @override
+  String get meteoWater => 'Eau';
+
+  @override
+  String get meteoUnavailable => 'indisponible';
+
+  @override
+  String get meteoStorm => 'Tempête';
+
+  @override
+  String get meteoFair => 'Beau';
+
+  @override
+  String get meteoStable => 'Stable';
+
+  @override
+  String get meteoRiseSlow => 'Hausse lente';
+
+  @override
+  String get meteoRiseFast => 'Hausse rapide';
+
+  @override
+  String get meteoFallSlow => 'Baisse lente';
+
+  @override
+  String get meteoFallFast => 'Baisse rapide — coup de vent possible';
+
+  @override
+  String get meteoPressureUnavailable => 'Pression indisponible';
+
+  @override
+  String get meteoTrendUnavailable => 'Tendance indisponible';
+
+  @override
+  String get meteoCurve => 'Pression sur les 3 dernières heures';
+
+  @override
+  String get meteoSourceSensor => 'capteur du téléphone';
+
+  @override
+  String get meteoSourceWeather => 'météo';
+
+  @override
+  String get meteoPer3h => 'hPa / 3 h';
+
+  @override
+  String meteoAirSource(int minutes) {
+    return 'Air : météo, relevée il y a $minutes min, à votre position.';
+  }
+
+  @override
+  String get meteoWaterNone => 'Eau : aucune source ne la donne.';
+
+  @override
+  String get meteoOffline => 'La météo n\'a pas pu être relevée.';
 }

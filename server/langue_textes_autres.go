@@ -38,7 +38,17 @@ var textesAutres = []traduction{
 	{"Instrument précédent", "Instrumento anterior", "Strumento precedente", "Vorheriges Instrument"},
 	{"Instrument suivant", "Instrumento siguiente", "Strumento successivo", "Nächstes Instrument"},
 	{"Rose", "Rosa", "Rosa", "Kompass"},
+	{"N,E,S,O", "N,E,S,O", "N,E,S,O", "N,O,S,W"},
 	{"Rose & courbes", "Rosa y curvas", "Rosa e curve", "Kompass & Kurven"},
+	{"Tangage & roulis", "Cabeceo y balance", "Beccheggio e rollio", "Stampfen & Rollen"},
+	{"Roulis (gîte)", "Balance (escora)", "Rollio (sbandamento)", "Rollen (Krängung)"},
+	{"Tangage", "Cabeceo", "Beccheggio", "Stampfen"},
+	{"avant haut", "proa arriba", "prua alta", "Bug oben"},
+	{"avant bas", "proa abajo", "prua bassa", "Bug unten"},
+	{"à plat", "nivelado", "in piano", "eben"},
+	{"Capteur de mouvement indisponible sur cet appareil.", "Sensor de movimiento no disponible en este dispositivo.", "Sensore di movimento non disponibile su questo dispositivo.", "Bewegungssensor auf diesem Gerät nicht verfügbar."},
+	{"Gîte maximale récente", "Escora máxima reciente", "Sbandamento massimo recente", "Letzte maximale Krängung"},
+	{"roulis (bleu) et tangage (turquoise) · 2 dernières minutes", "balance (azul) y cabeceo (turquesa) · últimos 2 minutos", "rollio (blu) e beccheggio (turchese) · ultimi 2 minuti", "Rollen (blau) und Stampfen (türkis) · letzte 2 Minuten"},
 	{"Cap", "Rumbo", "Rotta", "Kurs"},
 	{"Direct", "En directo", "In diretta", "Live"},
 	{"degrés", "grados", "gradi", "Grad"},
@@ -51,6 +61,26 @@ var textesAutres = []traduction{
 	{"Info", "Info", "Info", "Info"},
 	{"Allures du bateau, d'après sa polaire : la courbe en pointillé donne la vitesse optimale selon l'allure, pour la force du vent du moment ; les droites vertes, le meilleur angle de remontée au vent, à bâbord et à tribord ; les droites orange, le meilleur angle de descente : vers la destination quand elle est connue (meilleur VMG vers elle, à bâbord et à tribord), sinon au vent arrière. Ces angles donnent le meilleur VMG (Velocity Made Good), c'est-à-dire la vitesse de progression réelle vers le vent ou vers la destination. Les performances attendues dépendent de la force du vent : chaque courbe de la polaire correspond à une force. Évitez les angles où la courbe est proche du centre, surtout face au vent : le bateau y avance peu.", "Rumbos del barco, según su polar: la curva de puntos da la velocidad óptima según el rumbo, para la fuerza del viento del momento; las rectas verdes, el mejor ángulo de ceñida, a babor y a estribor; las rectas naranjas, el mejor ángulo de descenso: hacia el destino cuando se conoce (mejor VMG hacia él, a babor y a estribor), si no, en empopada. Estos ángulos dan el mejor VMG (Velocity Made Good), es decir, la velocidad real de avance hacia el viento o hacia el destino. El rendimiento esperado depende de la fuerza del viento: cada curva de la polar corresponde a una fuerza. Evite los ángulos donde la curva está cerca del centro, sobre todo proa al viento: el barco avanza poco.", "Andature della barca, secondo la sua polare: la curva tratteggiata dà la velocità ottimale per ogni andatura, per la forza del vento del momento; le rette verdi, il miglior angolo di bolina, a sinistra e a dritta; le rette arancioni, il miglior angolo di discesa: verso la destinazione quando è nota (miglior VMG verso di essa, a sinistra e a dritta), altrimenti in poppa. Questi angoli danno il miglior VMG (Velocity Made Good), cioè la velocità reale di avanzamento verso il vento o verso la destinazione. Le prestazioni attese dipendono dalla forza del vento: ogni curva della polare corrisponde a una forza. Evitate gli angoli in cui la curva è vicina al centro, soprattutto controvento: la barca avanza poco.", "Kurse des Bootes nach seiner Polare: Die gepunktete Kurve zeigt die optimale Geschwindigkeit je Kurs bei der aktuellen Windstärke; die grünen Linien den besten Am-Wind-Winkel, an Backbord und Steuerbord; die orangen Linien den besten Raumwind-Winkel: zum Ziel, wenn es bekannt ist (beste VMG zum Ziel, an Backbord und Steuerbord), sonst vor dem Wind. Diese Winkel ergeben die beste VMG (Velocity Made Good), also die tatsächliche Geschwindigkeit in Richtung Wind oder Ziel. Die erwartete Leistung hängt von der Windstärke ab: Jede Kurve der Polare entspricht einer Windstärke. Meiden Sie die Winkel, bei denen die Kurve nahe am Mittelpunkt liegt, vor allem gegen den Wind: Dort kommt das Boot kaum voran."},
 	{"Recentrer", "Recentrar", "Ricentra", "Zentrieren"},
+	{"Poser un point au centre de la carte", "Poner un punto en el centro del mapa", "Metti un punto al centro della mappa", "Punkt in der Kartenmitte setzen"},
+	{"Retirer le point", "Quitar el punto", "Rimuovi il punto", "Punkt entfernen"},
+	{"indisponible", "no disponible", "non disponibile", "nicht verfügbar"},
+	{"Pression indisponible", "Presión no disponible", "Pressione non disponibile", "Luftdruck nicht verfügbar"},
+	{"Tendance indisponible", "Tendencia no disponible", "Tendenza non disponibile", "Tendenz nicht verfügbar"},
+	{"Stable", "Estable", "Stabile", "Gleichbleibend"},
+	{"Hausse lente", "Subida lenta", "In lento aumento", "Langsam steigend"},
+	{"Hausse rapide", "Subida rápida", "In rapido aumento", "Schnell steigend"},
+	{"Baisse lente", "Bajada lenta", "In lento calo", "Langsam fallend"},
+	{"Baisse rapide — coup de vent possible", "Bajada rápida — posible temporal", "Calo rapido — possibile burrasca", "Schnell fallend — Sturm möglich"},
+	{"Pression sur les 3 dernières heures", "Presión en las 3 últimas horas", "Pressione nelle ultime 3 ore", "Luftdruck der letzten 3 Stunden"},
+	{"météo", "meteorología", "meteo", "Wetterdienst"},
+	{"Air : météo, relevée il y a %s min, à votre position.", "Aire: meteorología, leída hace %s min, en su posición.", "Aria: meteo, rilevata %s min fa, nella vostra posizione.", "Luft: Wetterdienst, vor %s Min. an Ihrer Position abgerufen."},
+	{"Eau : aucune source ne la donne.", "Agua: ninguna fuente la proporciona.", "Acqua: nessuna fonte la fornisce.", "Wasser: Keine Quelle liefert sie."},
+	{"La météo n'a pas pu être relevée.", "No se pudo leer la meteorología.", "Non è stato possibile rilevare il meteo.", "Das Wetter konnte nicht abgerufen werden."},
+	{"Pression", "Presión", "Pressione", "Luftdruck"},
+	{"Tempête", "Tormenta", "Tempesta", "Sturm"},
+	{"Beau", "Buen tiempo", "Bello", "Schön"},
+	{"Air", "Aire", "Aria", "Luft"},
+	{"Eau", "Agua", "Acqua", "Wasser"},
 	{"Couverture du réseau", "Cobertura de la red", "Copertura della rete", "Netzabdeckung"},
 	// Désabonnement (RG-NOT-12)
 	{"Vous vous êtes désabonné : NautiLink n'envoie plus d'e-mails à cette adresse, sauf les alertes SOS, la confirmation d'adresse et le mot de passe oublié.",
@@ -452,6 +482,8 @@ var textesAutres = []traduction{
 	{"Continuer avec %s", "Continuar con %s", "Continua con %s", "Weiter mit %s"},
 	{"Continuer sans compte", "Continuar sin cuenta", "Continua senza account", "Ohne Konto fortfahren"},
 	{"Continuer sans mot de passe", "Continuar sin contraseña", "Continua senza password", "Ohne Passwort fortfahren"},
+	{"Mignon", "Mascota", "Mascotte", "Maskottchen"},
+	{"Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.", "Un pequeño personaje se pasea por las pantallas; tóquelo para ver el siguiente.", "Un piccolo personaggio passeggia sulle schermate; toccalo per vedere il successivo.", "Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen."},
 	{"Contribuer à la carte des trous de réseau", "Contribuir al mapa de zonas sin cobertura", "Contribuisci alla mappa delle zone senza rete", "Zur Karte der Funklöcher beitragen"},
 	{"Corbeille", "Papelera", "Cestino", "Papierkorb"},
 	{"Corps de la requête illisible.", "Cuerpo de la solicitud ilegible.", "Corpo della richiesta illeggibile.", "Anfragetext unlesbar."},
@@ -821,6 +853,7 @@ var textesAutres = []traduction{
 	{"Remplacer l'image", "Sustituir la imagen", "Sostituisci l'immagine", "Bild ersetzen"},
 	{"Remplacer la photo", "Sustituir la foto", "Sostituisci la foto", "Foto ersetzen"},
 	{"Renvoyer l'invitation", "Reenviar la invitación", "Invia di nuovo l'invito", "Einladung erneut senden"},
+	{"Reprendre", "Reanudar", "Riprendi", "Fortsetzen"},
 	{"Reprendre la dernière navigation", "Retomar la última navegación", "Riprendi l'ultima navigazione", "Letzten Törn fortsetzen"},
 	{"Requête refusée.", "Solicitud rechazada.", "Richiesta rifiutata.", "Anfrage abgelehnt."},
 	{"Restaurer", "Restaurar", "Ripristina", "Wiederherstellen"},
@@ -930,6 +963,7 @@ var textesAutres = []traduction{
 	{"Usage", "Uso", "Uso", "Nutzung"},
 	{"Valider", "Validar", "Conferma", "Bestätigen"},
 	{"Vent", "Viento", "Vento", "Wind"},
+	{"Rafale", "Racha", "Raffica", "Böe"},
 	{"Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure.", "Viento real observado a bordo. Sustituye al de Météo-France para la polar durante una hora.", "Vento reale osservato a bordo. Sostituisce quello di Météo-France per la polare per un'ora.", "An Bord beobachteter wahrer Wind. Er ersetzt den von Météo-France für das Polardiagramm eine Stunde lang."},
 	{"Version abonné", "Versión de suscriptor", "Versione abbonato", "Abonnentenversion"},
 	{"Version du %s, acceptée le %s.", "Versión del %s, aceptada el %s.", "Versione del %s, accettata il %s.", "Fassung vom %s, akzeptiert am %s."},
@@ -1055,6 +1089,26 @@ func init() {
 	anglais["Vous recevez de nouveau les e-mails de NautiLink."] = "You receive NautiLink e-mails again."
 	anglais["Se désabonner"] = "Unsubscribe"
 	anglais["Recentrer"] = "Recenter"
+	anglais["Poser un point au centre de la carte"] = "Set a point at the map centre"
+	anglais["Retirer le point"] = "Remove the point"
+	anglais["indisponible"] = "unavailable"
+	anglais["Pression indisponible"] = "Pressure unavailable"
+	anglais["Tendance indisponible"] = "Trend unavailable"
+	anglais["Stable"] = "Steady"
+	anglais["Hausse lente"] = "Rising slowly"
+	anglais["Hausse rapide"] = "Rising fast"
+	anglais["Baisse lente"] = "Falling slowly"
+	anglais["Baisse rapide — coup de vent possible"] = "Falling fast — gale possible"
+	anglais["Pression sur les 3 dernières heures"] = "Pressure over the last 3 hours"
+	anglais["météo"] = "weather service"
+	anglais["Air : météo, relevée il y a %s min, à votre position."] = "Air: weather service, read %s min ago, at your position."
+	anglais["Eau : aucune source ne la donne."] = "Water: no source provides it."
+	anglais["La météo n'a pas pu être relevée."] = "The weather could not be read."
+	anglais["Pression"] = "Pressure"
+	anglais["Tempête"] = "Storm"
+	anglais["Beau"] = "Fair"
+	anglais["Air"] = "Air"
+	anglais["Eau"] = "Water"
 	anglais["Couverture du réseau"] = "Network coverage"
 	anglais["Info"] = "Info"
 	anglais["Allure"] = "Point of sail"

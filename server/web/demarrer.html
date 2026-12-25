@@ -9,6 +9,7 @@
 {{else}}
 <form class="avec-position" method="post" action="{{$.Base}}/demarrer" data-choix="debut">
 {{template "champs-position"}}
+{{with .Reprise}}<input type="hidden" name="reprise" value="{{.}}">{{end}}
 <button class="masque" type="submit" tabindex="-1" aria-hidden="true">{{t "Début de navigation"}}</button>
 <section class="carte" aria-labelledby="titre-navigation">
 <h2 id="titre-navigation">{{t "Navigation"}}</h2>

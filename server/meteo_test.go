@@ -99,6 +99,8 @@ func (f *fauxMeteoFrance) serveur(t *testing.T) *httptest.Server {
 				v, cat, num = -1, 2, 3
 			case strings.HasPrefix(id, "PRESSURE__MEAN_SEA_LEVEL"):
 				v, cat, num = 101643, 3, 1
+			case strings.HasPrefix(id, "TEMPERATURE__"):
+				v, cat, num = 291.55, 0, 0
 			case strings.HasPrefix(id, "WIND_SPEED_GUST__"):
 				v, cat, num = 5, 2, 22
 			default:

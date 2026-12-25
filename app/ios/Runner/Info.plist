@@ -86,9 +86,13 @@
 	<string>NautiLink ajoute vos photos au journal de bord de la navigation.</string>
 	<!-- Exigée par image_picker pour la photothèque (l'application ne
 	     prend que l'appareil photo ; clé attendue par l'App Store). -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>NautiLink enregistre dans vos photos les photos prises dans l’application.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>NautiLink ajoute vos photos au journal de bord de la navigation.</string>
 	<!-- Notes vocales du journal de bord (record). -->
+	<key>NSMotionUsageDescription</key>
+	<string>NautiLink lit le baromètre du téléphone pour l’instrument « Météo ».</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>NautiLink enregistre vos notes vocales pour le journal de bord de la navigation.</string>
 	<key>UIBackgroundModes</key>

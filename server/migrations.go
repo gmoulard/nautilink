@@ -920,6 +920,8 @@ var migrations = []string{
 	ALTER TABLE parametres ADD COLUMN veille boolean;
 	ALTER TABLE parametres ADD COLUMN delai_en_pause_minutes integer;
 	ALTER TABLE parametres ADD COLUMN duree_tout_va_bien_heures integer;`,
+	// 76 — case « Mignon » (RG-NAV-77) ; null : jamais réglée, cochée.
+	`ALTER TABLE parametres ADD COLUMN mignon boolean;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

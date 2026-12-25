@@ -131,10 +131,10 @@ func TestPolaireDirecteAPI(t *testing.T) {
 	if !strings.Contains(corps, `id="ouvrir-instruments"`) || !strings.Contains(corps, "/polaire-direct?instrument=1") {
 		t.Errorf("pas de « Polaire en direct » dans « Instruments » sur la navigation en cours")
 	}
-	// Polaire en direct sur la page même (RG-NAV-63).
-	for _, m := range []string{`id="polaire-en-direct"`, `data-polaire-direct`, `data-encours="true"`, `<svg class="polaire"`, `/polaire-direct.svg"`, "polaire-direct.js"} {
-		if !strings.Contains(corps, m) {
-			t.Errorf("navigation en cours : page sans %q", m)
+	// Plus de section de polaire sur la page : seulement dans « Instruments » (RG-NAV-63).
+	for _, m := range []string{`id="polaire-en-direct"`, `data-encours="true"`, `<svg class="polaire"`} {
+		if strings.Contains(corps, m) {
+			t.Errorf("navigation en cours : page avec %q", m)
 		}
 	}
 	rec := web.envoyer("GET", page+"/polaire-direct", nil)

@@ -7,10 +7,11 @@
   {{if .N.SuivanteID}}<a class="bouton fleche" href="{{$.Base}}/navigations/{{.N.SuivanteID}}" rel="next" title="{{t "Navigation suivante"}}"><span aria-hidden="true">←</span> {{t "Suivante"}}</a>{{end}}
   {{if .N.PrecedenteID}}<a class="bouton fleche precedente" href="{{$.Base}}/navigations/{{.N.PrecedenteID}}" rel="prev" title="{{t "Navigation précédente"}}">{{t "Précédente"}} <span aria-hidden="true">→</span></a>{{end}}
 </nav>{{end}}{{end}}
-{{if and .LienPublic .EnCours (not .Edition)}}<p class="lien-public-debut"><label>{{t "Lien public"}} <input class="lien-public" type="text" readonly value="{{.LienPublic}}" onfocus="this.select()"></label></p>{{end}}
+{{if and .LienPublic .EnCours (not .Edition) (not .EnNav)}}<p class="lien-public-debut"><label>{{t "Lien public"}} <input class="lien-public" type="text" readonly value="{{.LienPublic}}" onfocus="this.select()"></label></p>{{end}}
 {{if .Public}}<p class="aide suivi">{{t "Navigation de %s, en lecture seule. Cette page publique s'ouvre sans compte avec son lien." .N.Navigateur.Nom}}</p>
 {{else if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
 {{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/gpx" download>{{t "Exporter en GPX"}}</a>{{if not .Public}} <a class="bouton" href="{{$.Base}}{{.Liens}}/polaire.pol" download>{{t "Exporter la polaire"}}</a>{{end}}</p>{{end}}{{end}}
+{{if and .Reprendre (not .Edition)}}<p class="relancer"><a class="bouton" href="{{$.Base}}/demarrer?reprise={{.N.ID}}">{{t "Reprendre"}}</a></p>{{end}}
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
@@ -23,12 +24,7 @@
 {{template "polaire-bloc" .}}
 {{with $.D.PolaireAnimee}}<p><button type="button" id="rejouer-la-polaire" data-rejouer{{if not .Points}} disabled{{end}}>{{t "Rejouer la polaire"}}</button></p>{{end}}
 </section>{{end}}
-{{/* Navigation en cours : la polaire en direct sur la page (RG-NAV-63), relue toutes les 30 secondes. */}}
-{{if .EnCours}}{{with .PolaireAnimee}}<section class="carte" id="polaire-en-direct" aria-labelledby="titre-polaire-en-direct" data-polaire-direct data-adresse="{{.Adresse}}" data-unite="{{if .Pourcentage}}pourcentage{{else}}noeuds{{end}}" data-debut="{{.Debut}}" data-fin="{{.Fin}}" data-encours="true" data-images="{{.Images}}">
-<h2 id="titre-polaire-en-direct">{{t "Polaire en direct"}}</h2>
-<div class="polaire">{{.SVG}}</div>
-<p class="aide">{{t "La polaire se met à jour à chaque position. Les points des 10 dernières minutes pâlissent avec le temps ; le point rouge est le moment présent."}} {{t "%d points." .Points}}</p>
-</section>{{end}}{{end}}
+{{/* Navigation en cours : la polaire en direct n'est que dans « Instruments » (RG-NAV-63, TODO-22dec26-10:45-337), pas sur la page. */}}
 {{if and .EnCours (not .Edition) (not .Navigateur) (not .Public)}}<p><a class="bouton" id="polaire-direct-ami" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct">{{t "Polaire en direct"}}</a></p>{{end}}
 {{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">{{t "La page se met à jour toute seule pendant la navigation."}}</p>
 <noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
@@ -63,11 +59,16 @@
   <div class="fond" id="carte-cap-fond"></div>
   <svg class="trait" id="carte-cap-trajet" aria-hidden="true"><polyline fill="none" stroke="#0E2A47" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
   <svg class="trait" id="carte-cap-trait" aria-hidden="true"><line stroke="red" stroke-width="6" stroke-linecap="round"/></svg>
+  {{/* RG-NAV-82 : point de destination, trait bleu, cap et distance. */}}
+  <svg class="trait" id="carte-cap-destination" aria-hidden="true" style="display:none"><line stroke="#1565C0" stroke-width="5" stroke-linecap="round"/></svg>
   <span class="point" id="carte-cap-point" hidden></span>
+  <span class="destination" id="carte-cap-drapeau" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="7" fill="#1565C0" stroke="#fff" stroke-width="3"/><path d="M24 24V3" stroke="#1565C0" stroke-width="3"/><path d="M24 3l19 7-19 7z" fill="#1565C0"/></svg></span>
+  <span class="etiquette-destination" id="carte-cap-etiquette" hidden></span>
   <p class="attente" id="carte-cap-attente">{{t "En attente de la position…"}}</p>
   <p class="mention">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a></p>
   <div class="boutons">
-    {{/* RG-NAV-65 : couverture du réseau du téléphone, masquée à l'ouverture. */}}<button type="button" class="vert" id="carte-cap-couverture" aria-pressed="false" aria-label="{{t "Couverture du réseau"}}" title="{{t "Couverture du réseau"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="1.5"/><path d="M12 9v13M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.6a9 9 0 0 0 0 12.8M18.4 2.6a9 9 0 0 1 0 12.8"/></svg></button>
+    {{/* RG-NAV-65 : couverture du réseau du téléphone, masquée à l'ouverture. */}}<button type="button" id="carte-cap-couverture" aria-pressed="false" aria-label="{{t "Couverture du réseau"}}" title="{{t "Couverture du réseau"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="1.5"/><path d="M12 9v13M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M5.6 2.6a9 9 0 0 0 0 12.8M18.4 2.6a9 9 0 0 1 0 12.8"/></svg></button>
+    <button type="button" id="carte-cap-point-destination" data-poser="{{t "Poser un point au centre de la carte"}}" data-retirer="{{t "Retirer le point"}}" aria-label="{{t "Poser un point au centre de la carte"}}" title="{{t "Poser un point au centre de la carte"}}">⚑</button>
     <button type="button" id="carte-cap-recentrer" aria-label="{{t "Recentrer"}}" title="{{t "Recentrer"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button type="button" id="carte-cap-plus" aria-label="+">+</button>
     <button type="button" id="carte-cap-moins" aria-label="−">−</button>
@@ -93,7 +94,7 @@
 {{/* Écran « Instruments » (RG-NAV-73 à RG-NAV-75, D-20dec26-17:58-54) : static/instruments.js. */}}
 <div class="instruments" id="instruments" role="dialog" aria-modal="true" aria-label="{{t "Instruments"}}" hidden
   data-polaire="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct?instrument=1" data-allures="{{.AlluresRose}}"
-  data-affichees="{{t "%s affichées"}}" data-affichees-avant="{{t "%s affichées, avant %s"}}" data-degres="{{t "degrés"}}" data-vitesse="{{t "Vitesse"}}" data-cap="{{t "Cap"}}">
+  data-affichees="{{t "%s affichées"}}" data-affichees-avant="{{t "%s affichées, avant %s"}}" data-degres="{{t "degrés"}}" data-vitesse="{{t "Vitesse"}}" data-cap="{{t "Cap"}}" data-points="{{t "N,E,S,O"}}" data-vent="{{t "Vent"}}" data-rafale="{{t "Rafale"}}" data-noeuds="{{t "nœuds"}}">
   <div class="instruments-haut">
     <button type="button" class="icone" id="instruments-retour" aria-label="{{t "Retour"}}" title="{{t "Retour"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
     <button type="button" class="icone" id="instrument-precedent" aria-label="{{t "Instrument précédent"}}" title="{{t "Instrument précédent"}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -114,6 +115,51 @@
   <div class="instrument" data-instrument="vitesse-cap" data-nom="{{t "Vitesse & cap"}}" hidden></div>
   <div class="instrument" data-instrument="polaire" data-nom="{{t "Polaire en direct"}}" hidden><iframe title="{{t "Polaire en direct"}}"></iframe></div>
   <div class="instrument" data-instrument="carte" data-nom="{{t "Carte"}}" data-bord hidden></div>
+  {{/* « Tangage & roulis » (RG-NAV-80) : dessiné par static/instruments.js. */}}
+  <div class="instrument tangage" data-instrument="tangage" data-nom="{{t "Tangage & roulis"}}"
+    data-babord="{{t "bâbord"}}" data-tribord="{{t "tribord"}}" data-haut="{{t "avant haut"}}" data-bas="{{t "avant bas"}}" data-plat="{{t "à plat"}}"
+    data-indispo="{{t "Capteur de mouvement indisponible sur cet appareil."}}" data-max="{{t "Gîte maximale récente"}}"
+    data-legende="{{t "roulis (bleu) et tangage (turquoise) · 2 dernières minutes"}}" hidden>
+    <svg class="horizon" id="horizon" viewBox="-150 -150 300 300" role="img" aria-label="{{t "Tangage & roulis"}}"></svg>
+    <div class="tangage-details">
+      <div class="tangage-valeurs">
+        <div><small>{{t "Roulis (gîte)"}}</small><strong id="tangage-roulis">—</strong><small id="tangage-cote-roulis"></small></div>
+        <div><small>{{t "Tangage"}}</small><strong id="tangage-tangage">—</strong><small id="tangage-cote-tangage"></small></div>
+      </div>
+      <svg class="tangage-courbe" id="tangage-courbe" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" x2="300" y1="50" y2="50"/>
+        <polyline id="tangage-courbe-roulis" class="roulis" fill="none"/>
+        <polyline id="tangage-courbe-tangage" class="tangage-pt" fill="none"/>
+      </svg>
+      <p class="legende" id="tangage-etat" aria-live="polite"></p>
+      <p class="legende" id="tangage-max"></p>
+    </div>
+  </div>
+  {{/* « Météo » (RG-NAV-83) : baromètre et températures, static/instruments.js. */}}
+  <div class="instrument meteo" data-instrument="meteo" data-nom="{{t "Météo"}}" data-adresse="{{$.Base}}/api/v1/navigations/{{.N.ID}}/meteo-instant"
+    data-indisponible="{{t "indisponible"}}" data-pression="{{t "Pression indisponible"}}" data-tendance="{{t "Tendance indisponible"}}"
+    data-stable="{{t "Stable"}}" data-hausse="{{t "Hausse lente"}}" data-hausse-rapide="{{t "Hausse rapide"}}" data-baisse="{{t "Baisse lente"}}" data-baisse-rapide="{{t "Baisse rapide — coup de vent possible"}}"
+    data-courbe="{{t "Pression sur les 3 dernières heures"}}" data-source="{{t "météo"}}"
+    data-air="{{t "Air : météo, relevée il y a %s min, à votre position."}}" data-eau="{{t "Eau : aucune source ne la donne."}}" data-echec="{{t "La météo n'a pas pu être relevée."}}" hidden>
+    <svg class="barometre" viewBox="-150 -140 300 210" role="img" aria-label="{{t "Pression"}}">
+      <defs><linearGradient id="barometre-arc" x1="0" x2="1"><stop offset="0" stop-color="#D94343"/><stop offset=".3" stop-color="#17A2B0"/><stop offset="1" stop-color="#0B7F86"/></linearGradient></defs>
+      <path class="arc" d="M-104 60 A120 120 0 1 1 104 60" fill="none" stroke="url(#barometre-arc)" stroke-width="16" stroke-linecap="round"/>
+      <g class="chiffres"><text x="-83" y="52">960</text><text x="-83" y="-44">980</text><text x="0" y="-92">1000</text><text x="83" y="-44">1020</text><text x="83" y="52">1040</text></g>
+      <text class="tempete" x="-104" y="-112">{{t "Tempête"}}</text><text class="beau" x="104" y="-112">{{t "Beau"}}</text>
+      <line id="barometre-aiguille" x1="0" y1="0" x2="0" y2="-78"/><circle r="8"/>
+      <text class="hpa" id="barometre-valeur" x="0" y="44">—</text><text class="unite" x="0" y="66">hPa</text>
+    </svg>
+    <div class="meteo-details">
+      <p class="tendance" id="meteo-tendance" aria-live="polite"></p>
+      <svg class="meteo-courbe" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><polyline id="meteo-courbe" fill="none"/></svg>
+      <p class="legende" id="meteo-source"></p>
+      <div class="tangage-valeurs">
+        <div><small>{{t "Air"}}</small><strong id="meteo-air">—</strong></div>
+        <div><small>{{t "Eau"}}</small><strong id="meteo-eau">—</strong></div>
+      </div>
+      <p class="legende" id="meteo-note"></p>
+    </div>
+  </div>
 </div>
 <details class="choix-position" id="choix-position">
 <summary>{{t "Choisir la position sur la carte"}}</summary>
@@ -262,6 +308,7 @@
 <div id="direct-journal">
 {{template "navigation-journal" $}}
 </div>
+{{/* Lien public de la navigation en cours, sous la conduite et au-dessus de « Paramètres navigation » (RG-NAV-10, D-22dec26-12:20-2). */}}{{if and .EnNav .LienPublic}}<p class="lien-public-debut"><label>{{t "Lien public"}} <input class="lien-public" type="text" readonly value="{{.LienPublic}}" onfocus="this.select()"></label></p>{{end}}
 {{if .EnNav}}<div id="direct-parametres">{{template "navigation-parametres" $}}</div>{{end}}
 {{if .EnNav}}<div id="direct" data-adresse="{{$.Base}}{{.Liens}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}"{{if .Couverture}} data-couverture="1"{{end}}>
 {{template "navigation-carte" $}}
@@ -386,15 +433,15 @@
 {{/* Deux lignes au plus (D-420) : static/navigation.js garde la première forme qui tient. */}}
 {{define "vent-lignes"}}{{with .}}<span class="vent-ligne" data-complet="{{.Complet}}" data-abrege="{{.Abrege}}" data-court="{{.Court}}">{{.Complet}}</span><span class="vent-source">{{.Source}}</span>{{end}}{{end}}
 {{/* Vent de « Vitesse & cap » (D-420) : direction de la flèche « Vent prévu », relue par static/conduite.js. */}}
-{{define "vent-donnees"}}{{with .VentReel}}<i data-direction="{{.Direction}}"></i>{{end}}{{end}}
+{{define "vent-donnees"}}{{with .VentReel}}<i data-direction="{{.Direction}}" data-force="{{.Force}}" data-rafales="{{.Rafales}}"></i>{{end}}{{end}}
 
 {{define "navigation-journal"}}{{with .D}}
 {{if not .EnNav}}{{if .DernierVent}}<p class="infos-nav dernier-vent" id="dernier-vent">{{template "vent-lignes" .DernierVent}}</p>{{end}}{{end}}
 <section class="carte" aria-labelledby="titre-journal">
 <h2 id="titre-journal">{{t "Journal de bord"}}</h2>
-{{if .Journal}}
+{{if .JournalAffiche}}
 <ol class="journal">
-{{range .Journal}}
+{{range .JournalAffiche}}
 <li class="evenement {{.E.Type}}" id="evenement-{{.E.ID}}">
   {{if .Auto}}<p class="entete">{{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}} · {{.Coordonnees}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>{{else}}<p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>{{end}}
   {{if .Meteo}}<p class="texte">{{.Meteo}}</p>{{end}}

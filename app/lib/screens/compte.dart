@@ -1074,6 +1074,17 @@ class SettingsScreen extends StatelessWidget {
             // du réseau mobile.
             if (reel.plateforme != null)
               bloc([ReglageReseauTelephone(depot: reel)]),
+            // RG-NAV-77 : le petit personnage qui se balade sur les écrans.
+            bloc([
+              SwitchListTile(
+                key: const Key('settings-mignon'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.mignonSetting),
+                subtitle: Text(l.mignonHint),
+                value: p.mignon,
+                onChanged: (v) => depot.modifierParametres({'mignon': v}),
+              ),
+            ]),
             // RG-IOS-08, D-21dec26-12:33-725 : « Toujours » refusée ou
             // retirée, une ligne qui ouvre les réglages de l'iPhone.
             if (reel.reprise != null) ReglageToujours(depot: reel),

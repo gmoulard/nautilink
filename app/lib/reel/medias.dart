@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
+import 'galerie.dart';
 import 'lecture_fichier.dart' as fichiers;
 
 /// Image de fond d'écran choisie dans la galerie du téléphone (RG-PRM-08),
@@ -28,9 +32,10 @@ class FichierMedia {
 
 /// Photos et notes vocales du téléphone (TODO-5.4).
 abstract class Medias {
-  /// « Photo » : appareil photo du téléphone (RG-AND-06), photo réduite pour
-  /// approcher 1 Mo (RG-JRN-08) ; vide si le navigateur annule.
-  Future<FichierMedia?> photo(String evenementId);
+  /// « Photo » : appareil photo du téléphone (RG-AND-06), ou photo existante
+  /// si [galerie] (RG-JRN-15) ; réduite pour approcher 1 Mo (RG-JRN-08) ;
+  /// vide si le navigateur annule.
+  Future<FichierMedia?> photo(String evenementId, {bool galerie = false});
 
   /// « Vocal » : commence l'enregistrement, AAC dans un fichier `.m4a`
   /// (RG-JRN-04, D-53) ; faux si le micro est refusé.
@@ -56,16 +61,35 @@ class MediasTelephone implements Medias {
   String? _cheminVocal;
 
   @override
-  Future<FichierMedia?> photo(String evenementId) async {
+  Future<FichierMedia?> photo(String evenementId, {bool galerie = false}) async {
+    // L'original d'abord : la galerie le reçoit tel quel (RG-JRN-14).
     final x = await _photos.pickImage(
-      source: ImageSource.camera,
-      maxWidth: 2048,
-      maxHeight: 2048,
-      imageQuality: 80,
+      source: galerie ? ImageSource.gallery : ImageSource.camera,
     );
     if (x == null) return null;
     final chemin = '${await fichiers.dossierEnvois()}/$evenementId.jpg';
-    await x.saveTo(chemin);
+    if (kIsWeb) {
+      await x.saveTo(chemin);
+    } else {
+      // Lus avant que le fichier puisse être effacé ; le journal n'attend pas.
+      if (!galerie) {
+        unawaited(
+          enregistrerDansGalerie(
+            await x.readAsBytes(),
+            'nautilink-$evenementId',
+          ),
+        );
+      }
+      // Copie réduite en JPEG pour le journal (RG-JRN-08).
+      final reduite = await FlutterImageCompress.compressAndGetFile(
+        x.path,
+        chemin,
+        minWidth: 1536,
+        minHeight: 1536,
+        quality: 80,
+      );
+      if (reduite == null) return null;
+    }
     return FichierMedia(chemin, await fichiers.tailleFichier(chemin));
   }
 

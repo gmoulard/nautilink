@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — instrument « Météo »</title>
+<style>
+  /* Thème clair de l'application (NlColors), comme la maquette du tangage */
+  :root{--page:#FFFFFF;--fond:#F4FAFE;--surf:#FFFFFF;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2;--bouton:#0B7F86;--lien:#1565C0;--turq:#17A2B0;--alerte:#D94343;--air:#0B7F86;--eau:#1565C0}
+  body{margin:0;background:var(--page);color:var(--txt);font-family:system-ui,sans-serif;padding:24px}
+  h1{font-size:20px;margin:0 0 4px} p.n{color:var(--sec);margin:0 0 12px;font-size:14px;max-width:660px}
+  .rangee{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+  .tel{width:340px;height:640px;background:var(--fond);border:2px solid var(--filet);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;color:var(--txt)}
+  .web{width:700px;height:460px;border-radius:10px}
+  .haut{display:flex;align-items:center;padding:8px 6px;gap:2px}
+  .haut b{flex:1;text-align:center;font-size:19px}
+  .haut span{font-size:26px;width:40px;text-align:center}
+  .corps{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 14px;gap:8px;min-height:0}
+  .web .corps{flex-direction:row;align-items:flex-start;justify-content:space-around;gap:16px}
+  .col{width:100%;display:flex;flex-direction:column;gap:8px}
+  svg{display:block}
+  .carte{background:var(--surf);border:1px solid var(--filet);border-radius:12px;padding:8px 10px}
+  .cartes{display:flex;gap:8px}
+  .cartes .carte{flex:1;text-align:center}
+  small{color:var(--sec);font-size:12px;display:block}
+  .gros{font-size:30px;font-weight:700}
+  .tend{font-size:15px;font-weight:600;text-align:center}
+  .tend.alerte{color:var(--alerte)}
+  .src{font-size:12px;color:var(--sec);text-align:center}
+  .pts{display:flex;gap:6px;justify-content:center;padding:4px 0 8px}
+  .pts i{width:8px;height:8px;border-radius:50%;background:var(--filet)} .pts i.on{background:var(--bouton)}
+  .ctl{max-width:900px;margin:0 0 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}
+  .ctl label{display:flex;align-items:center;gap:6px}
+  .nuit{--fond:#000;--surf:#000;--txt:#E00000;--sec:#A00000;--filet:#600000;--bouton:#E00000;--turq:#E00000;--alerte:#E00000;--air:#E00000;--eau:#A00000;--lien:#E00000}
+</style>
+</head>
+<body>
+<h1>Instrument « Météo » — maquette</h1>
+<p class="n">Maquette interactive, non validée (aucune règle écrite) : <b>baromètre</b> (pression et tendance sur 3 heures) et <b>températures de l'air et de l'eau</b> (seulement si la météo les fournit ; sinon « indisponible », jamais une valeur inventée). Les valeurs viennent ici d'un simulateur. Seuils de tendance et sources : à confirmer (fiche TODO-22dec26-12:27-718).</p>
+<div class="ctl">
+  <label>Situation <select id="sit"><option value="stable">Stable (beau temps)</option><option value="hausse">Hausse lente</option><option value="baisse">Baisse lente</option><option value="chute">Chute rapide (coup de vent)</option></select></label>
+  <label>Pression <select id="srcp"><option value="tel">Capteur du téléphone</option><option value="meteo">Météo (pas de capteur)</option></select></label>
+  <label><input type="checkbox" id="eau"> Température de l'eau indisponible</label>
+  <label><input type="checkbox" id="air"> Toute la météo indisponible (hors ligne)</label>
+  <label><input type="checkbox" id="nuit"> Mode nuit</label>
+</div>
+<div class="rangee">
+  <div><p class="n">Application mobile (Android, iPhone)</p><div class="tel" id="m"></div></div>
+  <div><p class="n">Application web (page d'une navigation)</p><div class="tel web" id="w"></div></div>
+</div>
+<script>
+const N=19;                                  // un point toutes les 10 minutes sur 3 heures
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+let p0=1016, serie=[], t=0;
+const delta={stable:0.2,hausse:2.4,baisse:-2.4,chute:-6.5};   // hPa sur 3 h
+function genere(){
+  const sit=document.getElementById('sit').value, d=delta[sit];
+  p0=1016+(sit==='chute'?-6:0);
+  serie=[...Array(N)].map((_,i)=>p0-d+(d*i/(N-1))+Math.sin(i*1.3)*0.25);
+}
+const cadran=id=>{const web=id==='w',s=web?230:280;return `<svg width="${s}" height="${s*0.72}" viewBox="-150 -140 300 210">
+  <defs><linearGradient id="g${id}" x1="0" x2="1"><stop offset="0" stop-color="#D94343"/><stop offset=".3" stop-color="#17A2B0"/><stop offset="1" stop-color="#0B7F86"/></linearGradient></defs>
+  <path d="M-104 60 A120 120 0 1 1 104 60" fill="none" stroke="url(#g${id})" stroke-width="16" stroke-linecap="round" transform="translate(0 0)"/>
+  ${[960,980,1000,1020,1040].map((v,i)=>{const a=(-120+i*60)*Math.PI/180;return `<text x="${Math.sin(a)*96}" y="${-Math.cos(a)*96+4}" font-size="11" fill="var(--sec)" text-anchor="middle">${v}</text>`}).join('')}
+  <text x="-96" y="-98" font-size="11" fill="var(--alerte)" text-anchor="middle">Tempête</text>
+  <text x="96" y="-98" font-size="11" fill="var(--bouton)" text-anchor="middle">Beau</text>
+  <g class="aig"><line x1="0" y1="0" x2="0" y2="-88" stroke="var(--txt)" stroke-width="4" stroke-linecap="round"/><circle r="8" fill="var(--txt)"/></g>
+  <text class="hpa" x="0" y="48" font-size="34" font-weight="700" fill="var(--txt)" text-anchor="middle">—</text>
+  <text x="0" y="66" font-size="12" fill="var(--sec)" text-anchor="middle">hPa</text>
+</svg>`};
+function gabarit(id){
+  const web=id==='w';
+  document.getElementById(id).innerHTML=`
+  <div class="haut"><span>←</span><span>‹</span><b>Météo</b><span>›</span><span>☾</span></div>
+  <div class="corps">
+    <div class="col" style="align-items:center">
+      ${cadran(id)}
+      <div class="tend">—</div>
+      <svg class="cb" width="100%" height="${web?70:84}" viewBox="0 0 300 80" preserveAspectRatio="none" style="background:var(--surf);border:1px solid var(--filet);border-radius:12px">
+        <polyline class="cl" fill="none" stroke="var(--eau)" stroke-width="2.5"/>
+        <text x="6" y="12" font-size="9" fill="var(--sec)" class="cmax"></text><text x="6" y="76" font-size="9" fill="var(--sec)" class="cmin"></text>
+      </svg>
+      <div class="src psrc">Pression sur les 3 dernières heures</div>
+    </div>
+    <div class="col">
+      <div class="cartes">
+        <div class="carte"><small>Air</small><div class="gros ta" style="color:var(--air)">—</div></div>
+        <div class="carte"><small>Eau</small><div class="gros te" style="color:var(--eau)">—</div></div>
+      </div>
+      <div class="src msrc"></div>
+    </div>
+  </div>
+  ${web?'':'<div class="pts"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>'}`;
+}
+gabarit('m');gabarit('w');genere();
+document.getElementById('sit').onchange=genere;
+function tendance(d){
+  const a=Math.abs(d);
+  if(a<1)return {t:'→ Stable',c:''};
+  if(d>0)return {t:(a>=4?'↗↗ Hausse rapide':'↗ Hausse lente'),c:''};
+  return {t:(a>=4?'↘↘ Baisse rapide — coup de vent possible':'↘ Baisse lente'),c:a>=4?'alerte':''};
+}
+function rend(){
+  const nuit=document.getElementById('nuit').checked, hors=document.getElementById('air').checked, noeau=document.getElementById('eau').checked, tel=document.getElementById('srcp').value==='tel';
+  document.querySelectorAll('.tel').forEach(e=>e.classList.toggle('nuit',nuit));
+  t+=0.05; const p=serie[N-1]+Math.sin(t)*0.15, d=p-serie[0];
+  const tend=tendance(d);
+  ['m','w'].forEach(id=>{
+    const e=document.getElementById(id),q=s=>e.querySelector(s);
+    const pasDePression=hors&&!tel;                           // le capteur marche hors ligne, la météo non
+    q('.aig').setAttribute('transform',pasDePression?'rotate(0)':`rotate(${Math.max(-120,Math.min(120,(p-1000)/40*120))})`);
+    q('.hpa').textContent=pasDePression?'—':fmt(p);
+    const te=q('.tend');te.textContent=pasDePression?'Pression indisponible':tend.t+' · '+(Math.abs(d)<0.05?'':d>0?'+':'−')+fmt(Math.abs(d))+' hPa / 3 h';te.className='tend '+(pasDePression?'':tend.c);
+    const mn=Math.min(...serie)-0.5,mx=Math.max(...serie)+0.5;
+    q('.cl').setAttribute('points',pasDePression?'':serie.map((v,i)=>`${i*300/(N-1)},${70-(v-mn)/(mx-mn)*60}`).join(' '));
+    q('.cmax').textContent=pasDePression?'':fmt(mx,0);q('.cmin').textContent=pasDePression?'':fmt(mn,0);
+    q('.psrc').textContent=pasDePression?'':'Pression sur les 3 dernières heures · '+(tel?'capteur du téléphone':'météo');
+    q('.ta').textContent=hors?'indisponible':'18,4°';q('.te').textContent=(hors||noeau)?'indisponible':'16,1°';
+    [q('.ta'),q('.te')].forEach(x=>x.style.fontSize=x.textContent==='indisponible'?'15px':'');
+    q('.msrc').textContent=hors?'Pas de connexion : la météo n\'a pas pu être relevée. Dernière relève : il y a 2 h.':(noeau?'Air : météo, il y a 12 min. Eau : cette source ne la donne pas ici.':'Air et eau : météo, relevée il y a 12 min, à votre position.');
+  });
+}
+setInterval(rend,100);
+</script>
+</body>
+</html>

@@ -10,6 +10,9 @@ package main
 
 // anglais : textes des pages et formats remplis par « t » ou traduire().
 var anglais = map[string]string{
+	// Mignon (RG-NAV-77)
+	"Mignon": "Mascot",
+	"Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.": "A tiny character wanders across the screens; tap it to see the next one.",
 	// « Vitesse & cap » du Web (D-368, TODO-6.93)
 	"Cap des 10 dernières minutes": "Course over the last 10 minutes",
 	// Page d'attente du serveur chargé (TODO-6.98, D-456)
@@ -364,9 +367,10 @@ var anglais = map[string]string{
 	"Navigation terminée ?":             "Trip over?",
 	"À quelle heure la navigation s'est-elle réellement terminée ?":       "When did the voyage really end?",
 	"Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures.": "You have not moved more than 10 metres in 2 hours.",
-	"Reprendre la dernière navigation":                                    "Resume last trip",
-	"Supprimer ce bateau ?":                                               "Delete this boat?",
-	"Supprimer aussi ses navigations ?":                                   "Also delete its trips?",
+	"Reprendre":                         "Resume",
+	"Reprendre la dernière navigation":  "Resume last trip",
+	"Supprimer ce bateau ?":             "Delete this boat?",
+	"Supprimer aussi ses navigations ?": "Also delete its trips?",
 	"Ce bateau a %d navigation(s) : elles seront supprimées avec lui, avec leur journal, leurs positions et leurs fichiers. Cette suppression est définitive.": "This boat has %d trip(s): they will be deleted with it, with their logbook, positions and files. This deletion is permanent.",
 	"Cette suppression est définitive.":                                              "This deletion is permanent.",
 	"Je confirme la suppression du bateau et de ses navigations":                     "I confirm the deletion of the boat and its trips",
@@ -544,11 +548,21 @@ var anglais = map[string]string{
 	"En attente de la position…": "Waiting for position…",
 	"Vitesse & cap":              "Speed & course",
 	// Écran « Instruments » (RG-NAV-73 à RG-NAV-75)
-	"Instruments":                      "Instruments",
-	"Instrument précédent":             "Previous instrument",
-	"Instrument suivant":               "Next instrument",
-	"Rose":                             "Compass",
-	"Rose & courbes":                   "Compass & graphs",
+	"Instruments":          "Instruments",
+	"Instrument précédent": "Previous instrument",
+	"Instrument suivant":   "Next instrument",
+	"Rose":                 "Compass",
+	"N,E,S,O":              "N,E,S,W",
+	"Rose & courbes":       "Compass & graphs",
+	"Tangage & roulis":     "Pitch & roll",
+	"Roulis (gîte)":        "Roll (heel)",
+	"Tangage":              "Pitch",
+	"avant haut":           "bow up",
+	"avant bas":            "bow down",
+	"à plat":               "level",
+	"Capteur de mouvement indisponible sur cet appareil.":        "Motion sensor unavailable on this device.",
+	"Gîte maximale récente":                                      "Recent maximum heel",
+	"roulis (bleu) et tangage (turquoise) · 2 dernières minutes": "roll (blue) and pitch (turquoise) · last 2 minutes",
 	"Cap":                              "Heading",
 	"Direct":                           "Live",
 	"degrés":                           "degrees",
@@ -845,6 +859,7 @@ var anglais = map[string]string{
 	"Ajoutez les voiles du bateau à sa fiche pour les cocher ici.": "Add the boat's sails to its details to tick them here.",
 	"Enregistrer la voilure": "Save the sails",
 	"Vent":                   "Wind",
+	"Rafale":                 "Gust",
 	"Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure.": "True wind seen on board. It replaces the Météo-France wind for the polar for one hour.",
 	"Force (nœuds)":       "Strength (knots)",
 	"Vient du (degrés)":   "From (degrees)",

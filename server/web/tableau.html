@@ -41,7 +41,7 @@
 
 {{define "ligne-navigation"}}{{with .L}}
 <li class="navigation{{if eq .N.Etat "en_cours"}} en-cours{{end}}">
-  <a class="titre-log" href="{{$.Base}}/navigations/{{.N.ID}}">{{.Titre}}</a>{{if eq .N.Etat "en_cours"}} <span class="etiquette">{{t "En cours"}}</span>{{end}}{{if eq .N.Role "ami"}} <span class="aide">· {{t "suivie"}}</span>{{end}}
+  <a class="titre-log" href="{{$.Base}}/navigations/{{.N.ID}}">{{if .Entete}}{{.Entete}}{{else}}{{.Titre}}{{end}}</a>{{if eq .N.Etat "en_cours"}} <span class="etiquette">{{t "En cours"}}</span>{{end}}{{if eq .N.Role "ami"}} <span class="aide">· {{t "suivie"}}</span>{{end}}
   <div class="bulle" role="tooltip">
     <p><b>{{.N.Nom}}</b></p>
     <p class="aide">{{if eq .N.Role "ami"}}{{t "Vous suivez cette navigation"}}{{else}}{{t "Votre navigation"}}{{end}} · {{.N.Bateau.Nom}}</p>
@@ -51,9 +51,9 @@
       <dt>{{t "Durée"}}</dt><dd>{{.Duree}}</dd>
       <dt>{{t "Distance"}}</dt><dd>{{.Distance}}</dd>
     </dl>
-    {{if .Apercu}}{{template "carte" .Apercu}}
-    <p class="aide source">{{t "Fond de carte"}} © {{t "les contributeurs d'OpenStreetMap"}} · {{t "balisage"}} © OpenSeaMap</p>{{else}}<p class="aide">{{t "Aucune position reçue."}}</p>{{end}}
     {{if .Derniere}}<p>{{if eq .N.Etat "en_cours"}}{{t "Dernière position"}}{{else}}{{t "Dernière position reçue"}}{{end}}{{t " :"}} {{.Derniere}}, {{.HeureD}}</p>{{end}}
   </div>
+  <div class="apercu-log">{{if .Apercu}}{{template "carte" .Apercu}}{{else}}<p class="aide">{{t "Aucune position reçue."}}</p>{{end}}
+</div>
 </li>
 {{end}}{{end}}

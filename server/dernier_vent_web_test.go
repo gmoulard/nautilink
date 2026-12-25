@@ -43,7 +43,7 @@ func TestDernierVentDans(t *testing.T) {
 // (RG-NAV-44, D-420).
 func TestVentReelDans(t *testing.T) {
 	brut := []byte(`{"vitesseNoeuds":12.4,"rafalesNoeuds":17.6,"directionDegres":250,"heurePrevision":"2026-12-17T10:25:00Z","source":"Météo-France"}`)
-	if v := ventReelDans(brut); v == nil || v.Direction != 250 {
+	if v := ventReelDans(brut); v == nil || v.Direction != 250 || v.Force != "12" || v.Rafales != "18" {
 		t.Errorf("direction : %+v", v)
 	}
 	if v := ventReelDans(nil); v != nil {

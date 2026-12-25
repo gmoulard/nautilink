@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — instrument « Tangage & roulis »</title>
+<style>
+  /* Thème clair de l'application (NlColors : ciel, encre, turquoise, bouton) */
+  :root{--page:#FFFFFF;--fond:#F4FAFE;--surf:#FFFFFF;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2;--bleu:#0B7F86;--aqua:#1565C0;--turq:#17A2B0;--ciel:#17A2B0;--mer:#0B2A55;--avion:#FFFFFF;--marq:#FFFFFF}
+  /* Mode nuit (RG-NAV-46) */
+  .nuit{--fond:#000;--surf:#000;--txt:#E00000;--sec:#A00000;--filet:#600000;--bleu:#E00000;--aqua:#A00000;--turq:#E00000;--ciel:#000;--mer:#000;--avion:#E00000;--marq:#E00000}
+  body{margin:0;background:var(--page);color:#0B2A55;font-family:system-ui,sans-serif;padding:24px}
+  h1{font-size:20px;margin:0 0 4px} p.n{color:var(--sec);margin:0 0 12px;font-size:14px}
+  .rangee{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+  .tel{color:var(--txt);width:340px;height:640px;background:var(--fond);border:2px solid var(--filet);border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
+  .web{width:620px;height:420px;border-radius:10px}
+  .haut{display:flex;align-items:center;padding:8px 6px;gap:2px}
+  .haut b{flex:1;text-align:center;font-size:19px}
+  .haut span{font-size:26px;width:40px;text-align:center}
+  .corps{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 14px;gap:10px;min-height:0}
+  .web .corps{flex-direction:row;justify-content:space-around}
+  svg{display:block}
+  .gfx{display:flex;justify-content:center}
+  .vals{display:flex;gap:10px;width:100%}
+  .vals div{flex:1;background:var(--surf);border:1px solid var(--filet);border-radius:10px;padding:8px;text-align:center}
+  .vals small{display:block;color:var(--sec);font-size:12px}
+  .vals strong{font-size:30px}
+  .etat{font-size:14px;color:var(--sec);text-align:center}
+  .pts{display:flex;gap:6px;justify-content:center;padding:6px}
+  .pts i{width:8px;height:8px;border-radius:50%;background:var(--filet)} .pts i.on{background:var(--bleu)}
+  .ctl{max-width:800px;margin:0 0 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}
+  .ctl label{display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<h1>Instrument « Tangage & roulis » — maquette</h1>
+<p class="n">Maquette interactive, non validée (aucune règle écrite). Les angles viennent ici d'un simulateur ; sur le téléphone ils viendraient de l'accéléromètre.</p>
+<div class="ctl">
+  <label>Mer <select id="mer"><option value="0.3">calme</option><option value="1" selected>formée</option><option value="2.2">agitée</option></select></label>
+  <label><input type="checkbox" id="nuit"> Mode nuit</label>
+  <label><input type="checkbox" id="indispo"> Capteur indisponible</label>
+</div>
+<div class="rangee">
+  <div><p class="n">Application mobile (Android, iPhone)</p><div class="tel" id="m"></div></div>
+  <div><p class="n">Application web (page d'une navigation)</p><div class="tel web" id="w"></div></div>
+</div>
+<script>
+const N=240, hist=[];
+let t=0;
+const estWeb=id=>id==='w';
+
+const HOR=id=>`<svg width="${estWeb(id)?250:300}" height="${estWeb(id)?250:300}" viewBox="-150 -150 300 300">
+  <defs><clipPath id="c${id}"><circle r="140"/></clipPath></defs>
+  <g clip-path="url(#c${id})"><g class="mob">
+    <rect x="-400" y="-400" width="800" height="400" fill="var(--ciel)"/>
+    <rect x="-400" y="0" width="800" height="400" fill="var(--mer)"/>
+    <line x1="-400" x2="400" y1="0" y2="0" stroke="var(--marq)" stroke-width="2"/>
+    ${[-20,-10,10,20].map(a=>`<line x1="-${a%20?20:34}" x2="${a%20?20:34}" y1="${a*3}" y2="${a*3}" stroke="var(--marq)" stroke-width="1.5"/><text x="${a%20?28:42}" y="${a*3+4}" fill="var(--marq)" font-size="11">${Math.abs(a)}</text>`).join('')}
+  </g></g>
+  <circle r="140" fill="none" stroke="var(--filet)" stroke-width="4"/>
+  ${[-45,-30,-15,0,15,30,45].map(a=>`<line x1="0" x2="0" y1="-140" y2="${a%30?-128:-124}" transform="rotate(${a})" stroke="#082B46" stroke-width="5"/><line x1="0" x2="0" y1="-140" y2="${a%30?-128:-124}" transform="rotate(${a})" stroke="var(--marq)" stroke-width="2"/>`).join('')}
+  <path class="rep" d="M0 -140 l-8 -14 h16 z" fill="var(--turq)"/>
+  <path d="M-60 0 h40 m80 0 h-40 M0 -4 v8" stroke="#082B46" stroke-width="8" fill="none"/><path d="M-60 0 h40 m80 0 h-40 M0 -4 v8" stroke="var(--avion)" stroke-width="4" fill="none"/>
+</svg>`;
+
+function dessiner(){
+
+  ['m','w'].forEach(id=>{document.getElementById(id).querySelector('.gfx').innerHTML=HOR(id)});
+}
+function animer(e,r,p,dead){
+  const set=(c,a,v)=>{const x=e.querySelector(c);if(x)x.setAttribute(a,v)};
+  set('.mob','transform',dead?'':`rotate(${-r}) translate(0 ${p*3})`);
+  set('.rep','transform',dead?'':`rotate(${-r})`);
+  set('.bt0','transform',dead?'':`rotate(${r} 0 40)`);
+  set('.bt1','transform',dead?'':`rotate(${-p} 0 40)`);
+  set('.br','cx',dead?0:Math.max(-96,Math.min(96,r*6)));
+  set('.bp','cy',dead?54:54+Math.max(-50,Math.min(50,p*8)));
+}
+
+function gabarit(id){
+  const web=estWeb(id);
+  document.getElementById(id).innerHTML=`
+  <div class="haut"><span>←</span><span>‹</span><b>Tangage & roulis</b><span>›</span><span>☾</span></div>
+  <div class="corps">
+    <div class="gfx"></div>
+    <div style="${web?'width:260px':'width:100%'};display:flex;flex-direction:column;gap:10px">
+      <div class="vals">
+        <div><small>Roulis (gîte)</small><strong class="r">0°</strong><small class="rc">—</small></div>
+        <div><small>Tangage</small><strong class="p">0°</strong><small class="pc">—</small></div>
+      </div>
+      <svg width="100%" height="${web?90:110}" viewBox="0 0 300 100" preserveAspectRatio="none" style="background:var(--surf);border:1px solid var(--filet);border-radius:10px">
+        <line x1="0" x2="300" y1="50" y2="50" stroke="var(--filet)"/>
+        <polyline class="lr" fill="none" stroke="var(--bleu)" stroke-width="2"/>
+        <polyline class="lp" fill="none" stroke="var(--aqua)" stroke-width="2"/>
+      </svg>
+      <div class="etat"><span style="color:var(--bleu)">━</span> roulis &nbsp; <span style="color:var(--aqua)">━</span> tangage · 2 dernières minutes<br><span class="max"></span></div>
+    </div>
+  </div>
+  ${web?'':'<div class="pts"><i></i><i></i><i></i><i class="on"></i><i></i></div>'}`;
+}
+gabarit("m");gabarit("w");dessiner();
+
+const sim=()=>{const a=+document.getElementById('mer').value;t+=0.05;
+  return {r:a*(9*Math.sin(t*0.9)+4*Math.sin(t*2.3+1))+a*2, p:a*(5*Math.sin(t*1.3+.5)+2*Math.sin(t*3.1))};};
+const cote=r=>Math.abs(r)<1?'à plat':(r>0?'tribord':'bâbord');
+const ptn=p=>Math.abs(p)<1?'à plat':(p>0?'avant haut':'avant bas');
+const pts=k=>hist.map((h,i)=>`${i*300/N},${50-h[k]*2}`).join(' ');
+let mx=0;
+setInterval(()=>{
+  const dead=document.getElementById('indispo').checked;
+  document.querySelectorAll('.tel').forEach(e=>{e.classList.toggle('nuit',document.getElementById('nuit').checked);0});
+  const {r,p}=sim();hist.push({r,p});if(hist.length>N)hist.shift();
+  mx=Math.max(mx*0.999,Math.abs(r));
+  ['m','w'].forEach(id=>{
+    const e=document.getElementById(id), q=c=>e.querySelector(c);
+    animer(e,r,p,dead);
+    q('.r').textContent=dead?'—':Math.abs(r).toFixed(0)+'°';
+    q('.rc').textContent=dead?'':cote(r);
+    q('.p').textContent=dead?'—':Math.abs(p).toFixed(0)+'°';
+    q('.pc').textContent=dead?'':ptn(p);
+    q('.lr').setAttribute('points',dead?'':pts('r'));
+    q('.lp').setAttribute('points',dead?'':pts('p'));
+    q('.max').textContent=dead?'Capteur de mouvement indisponible sur cet appareil.':'Gîte maximale récente : '+mx.toFixed(0)+'°';
+  });
+},50);
+</script>
+</body>
+</html>

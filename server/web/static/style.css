@@ -176,6 +176,11 @@ dl.resume.infos dd { font-weight: 700; }
 @media (hover: hover) { ul.log li.navigation:hover .bulle { display: block; } }
 ul.log li.navigation:focus-within .bulle { display: block; }
 .bulle svg.carte { max-width: 332px; margin-top: 8px; }
+/* Carte d'une navigation du log de nav : aperçu de la trace sur toute la largeur (RG-NAV-78). */
+ul.log li.navigation .apercu-log svg.carte { display: block; width: 100%; max-width: none; height: auto; margin-top: 8px; border-radius: 12px; }
+ul.log li.navigation .apercu-log p { margin: 4px 0 0; }
+ul.log li.navigation p.relancer { margin: 8px 0 0; }
+ul.log li.navigation p.relancer a.bouton { display: block; text-align: center; }
 
 /* Carte (RG-NAV-29) : dalles OpenStreetMap et OpenSeaMap, tracé, points. */
 svg.carte { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--filet); padding: 0; margin: 0; box-shadow: none; } /* pas le cadre des cartes .carte */
@@ -645,7 +650,7 @@ form.drapeaux button { min-width: 44px; min-height: 44px; padding: 0; font-size:
 form.drapeaux button.choisi { border-color: var(--action); }
 
 /* « Carte » plein écran avec le cap (RG-NAV-65, D-421). */
-.carte-cap { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #DCEFF8; touch-action: none; }
+.carte-cap { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #DCEFF8; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .carte-cap[hidden] { display: none; }
 .carte-cap .fond { position: absolute; inset: 0; }
 .carte-cap .fond img { position: absolute; width: 256px; height: 256px; user-select: none; pointer-events: none; }
@@ -655,9 +660,16 @@ form.drapeaux button.choisi { border-color: var(--action); }
 .carte-cap .mention { position: absolute; left: 6px; bottom: 4px; margin: 0; font-size: 11px; background: rgba(255,255,255,.8); padding: 1px 4px; color: #222; }
 .carte-cap .boutons { position: absolute; right: 12px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .carte-cap .boutons button { width: auto; min-width: 48px; margin: 0; }
-/* RG-NAV-65 : bouton de la couverture, vert de l'ancien bouton « Instruments ». */
-.carte-cap .boutons button.vert { background: #2E7D32; color: #FFFFFF; }
-.carte-cap .boutons button.vert[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #FFFFFF; }
+/* RG-NAV-65 : les cinq boutons de la carte ont la même couleur (celle des
+   boutons) ; liseré blanc sur la couverture affichée. */
+.carte-cap .boutons button:not(.retour) { width: 48px; height: 48px; min-height: 48px; padding: 0; background: #0B7F86; color: #FFFFFF; border: 0; font-size: 1.3rem; }
+.carte-cap #carte-cap-couverture[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #FFFFFF; }
+html.nuit .carte-cap .boutons button:not(.retour) { background: #E00000; color: #000; }
+/* RG-NAV-82 : drapeau du point (glissé pour le déplacer) et étiquette. */
+.carte-cap .destination { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; cursor: grab; touch-action: none; }
+.carte-cap .destination svg { width: 100%; height: 100%; }
+.carte-cap .etiquette-destination { position: absolute; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 13px; background: #1565C0; color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.carte-cap .destination[hidden], .carte-cap .etiquette-destination[hidden] { display: none; }
 .carte-cap .fond canvas { pointer-events: none; }
 .carte-cap button.retour { padding: 8px 20px; border-radius: 999px; }
 /* Dernier vent reçu sur deux lignes au plus (RG-NAV-56, D-420) : la
@@ -692,10 +704,77 @@ html.nuit main .instruments-haut button.icone { background: transparent; border:
 .instruments .rose { flex: 1; min-height: 0; width: 100%; user-select: none; }
 /* « Rose & courbes » : la rose en haut, les courbes dessous, à parts égales ;
    côte à côte en paysage (D-20dec26-20:07-940). */
-.instruments .rose-courbes .rose, .instruments .rose-courbes .partie-courbes { flex: 1 1 0; min-height: 0; min-width: 0; }
-.instruments .rose-courbes .partie-courbes { display: flex; flex-direction: column; }
-@media (orientation: landscape) { .instruments .rose-courbes { flex-direction: row; gap: 12px; } }
+.instruments .instrument.rose-courbes { padding: 0 2px 12px; }
+.instruments .instrument.rose-courbes[hidden] { display: none; }
+/* En portrait, la rose à sa hauteur de carré, les courbes sur tout le reste. */
+.instruments .rose-courbes .rose { flex: none; width: 100%; height: auto; aspect-ratio: 1; max-height: max(45%, calc(100% - 240px)); cursor: pointer; }
+.instruments .rose-courbes .partie-courbes { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 0 10px; }
+@media (orientation: landscape) {
+  .instruments .instrument.rose-courbes { flex-direction: row; gap: 12px; }
+  .instruments .rose-courbes .rose { flex: 1 1 0; height: 100%; min-width: 0; aspect-ratio: auto; max-height: none; }
+}
+/* Pleine page au toucher (RG-NAV-74, RG-NAV-75). */
+.instruments[data-pleine=rose] .rose, .instruments[data-pleine=courbes] .partie-courbes {
+  position: fixed; inset: 0; z-index: 103; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; box-sizing: border-box; background: var(--surface); }
+.instruments[data-pleine=courbes] .partie-courbes { padding: 12px; }
+html.nuit .instruments[data-pleine] .rose, html.nuit .instruments[data-pleine] .partie-courbes { background: #000; }
+/* « Tangage & roulis » (RG-NAV-80) : l'horizon, puis les angles et la courbe ;
+   côte à côte en paysage. */
+/* « Météo » (RG-NAV-83) : baromètre, puis tendance, courbe et températures. */
+.instruments .meteo { gap: 8px; align-items: center; }
+.instruments .meteo .barometre { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
+.instruments .meteo .meteo-details { flex: none; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+@media (orientation: landscape) { .instruments .meteo { flex-direction: row; } .instruments .meteo .meteo-details { flex: 1 1 0; } }
+.instruments .meteo .barometre text { text-anchor: middle; font-size: 11px; fill: currentColor; }
+.instruments .meteo .barometre .hpa { font-size: 34px; font-weight: 700; }
+.instruments .meteo .barometre .unite { font-size: 12px; }
+.instruments .meteo .barometre .tempete { fill: #D94343; }
+.instruments .meteo .barometre .beau { fill: #0B7F86; }
+.instruments .meteo .barometre line { stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+.instruments .meteo .barometre circle { fill: currentColor; }
+.instruments .meteo .tendance { margin: 0; text-align: center; font-weight: 600; }
+.instruments .meteo .tendance.alerte { color: #D94343; }
+.instruments .meteo .legende { margin: 0; text-align: center; font-size: .85rem; }
+.instruments .meteo .tangage-valeurs strong.sans { font-size: 1rem; line-height: 2.4rem; }
+html.nuit .instruments .meteo-courbe, html.nuit .instruments .meteo .tangage-valeurs div { border-color: #600000; }
+.instruments .meteo-courbe { width: 100%; height: 76px; border: 1px solid #D6E6F2; border-radius: 10px; }
+.instruments .meteo-courbe polyline { stroke: #1565C0; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+html.nuit .instruments .meteo .barometre .arc { stroke: #E00000; }
+html.nuit .instruments .meteo .barometre .tempete, html.nuit .instruments .meteo .barometre .beau { fill: #E00000; }
+html.nuit .instruments .meteo .tendance.alerte { color: #E00000; }
+html.nuit .instruments .meteo-courbe polyline { stroke: #E00000; }
+.instruments .tangage { gap: 10px; }
+.instruments .tangage .horizon { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
+.instruments .tangage .tangage-details { flex: none; display: flex; flex-direction: column; gap: 8px; }
+@media (orientation: landscape) { .instruments .tangage { flex-direction: row; align-items: center; } .instruments .tangage .tangage-details { flex: 1 1 0; } }
+.instruments .tangage-valeurs { display: flex; gap: 10px; }
+.instruments .tangage-valeurs div { flex: 1; text-align: center; border: 1px solid #D6E6F2; border-radius: 10px; padding: 8px; }
+.instruments .tangage-valeurs small { display: block; min-height: 1em; font-size: .8rem; }
+.instruments .tangage-valeurs strong { font-size: 1.9rem; }
+.instruments .tangage-courbe { width: 100%; height: 100px; border: 1px solid #D6E6F2; border-radius: 10px; }
+.instruments .tangage-courbe line { stroke: #D6E6F2; }
+.instruments .tangage-courbe polyline { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.instruments .tangage-courbe .roulis { stroke: #1565C0; }
+.instruments .tangage-courbe .tangage-pt { stroke: #17A2B0; }
+.instruments .tangage .legende { margin: 0; text-align: center; font-size: .85rem; }
+.instruments .horizon .ciel { fill: #17A2B0; }
+.instruments .horizon .mer { fill: #0B2A55; }
+.instruments .horizon .marque { stroke: #FFF; }
+.instruments .horizon .marque-texte { fill: #FFF; font-size: 11px; dominant-baseline: central; }
+.instruments .horizon .horizon-bord { fill: none; stroke: #D6E6F2; stroke-width: 4; }
+.instruments .horizon .horizon-grad { stroke: #0B2A55; }
+.instruments .horizon .horizon-repere { fill: #17A2B0; }
+.instruments .horizon .avion-contour { stroke: #082B46; }
+.instruments .horizon .avion { stroke: #FFF; }
+html.nuit .instruments .horizon .ciel, html.nuit .instruments .horizon .mer { fill: #000; }
+html.nuit .instruments .horizon .marque, html.nuit .instruments .horizon .horizon-bord, html.nuit .instruments .horizon .horizon-grad, html.nuit .instruments .horizon .avion { stroke: #E00000; }
+html.nuit .instruments .horizon .marque-texte, html.nuit .instruments .horizon .horizon-repere { fill: #E00000; }
+html.nuit .instruments .horizon .avion-contour { stroke: #000; }
+html.nuit .instruments .tangage-valeurs div, html.nuit .instruments .tangage-courbe { border-color: #600000; }
+html.nuit .instruments .tangage-courbe line, html.nuit .instruments .tangage-courbe .roulis, html.nuit .instruments .tangage-courbe .tangage-pt { stroke: #E00000; }
 .instruments .rose text { font-family: inherit; font-variant-numeric: tabular-nums; dominant-baseline: central; text-anchor: middle; fill: var(--texte); }
+.instruments .rose text.coin-debut { text-anchor: start; }
+.instruments .rose text.coin-fin { text-anchor: end; }
 .instruments .rose .bord { fill: none; stroke: #17A2B0; stroke-width: 2; }
 .instruments .rose .graduation { stroke: var(--texte); }
 .instruments .rose .tribord { fill: none; stroke: #2E9E44; stroke-width: 10; }
@@ -710,6 +789,7 @@ html.nuit main .instruments-haut button.icone { background: transparent; border:
 .instruments .rose .coque { fill: rgba(23, 162, 176, .18); stroke: #0B7F86; stroke-width: 3.5; stroke-linejoin: round; }
 .instruments .rose .mat { fill: #0B7F86; }
 .instruments .rose .gras { font-weight: 600; }
+.instruments .rose .lettre { font-weight: 700; }
 html.nuit .instruments .rose text { fill: #E00000; font-weight: 300; }
 html.nuit .instruments .rose .bord, html.nuit .instruments .rose .graduation { stroke: #E00000; }
 html.nuit .instruments .rose .jour-seulement { display: none; }
@@ -747,3 +827,10 @@ body.instrument main { margin: 0; padding: 8px; max-width: none; }
    les autres instruments ; mode passé par static/instruments.js. */
 html.nuit .polaire-direct, html.nuit .polaire-direct .aide { background: #000; color: #E00000; }
 html.nuit .polaire-direct svg.polaire { filter: grayscale(1) invert(1) sepia(1) saturate(12) hue-rotate(-50deg) brightness(.85); }
+
+/* Mignon (RG-NAV-77) : par-dessus tout, rouge en mode nuit (RG-NAV-46). */
+.mignon { position: fixed; left: 0; top: 0; z-index: 1000; box-sizing: border-box; padding: 6px; cursor: pointer; will-change: transform; }
+.mignon[hidden] { display: none; }
+.mignon img { display: block; width: 100%; height: 100%; }
+.nuit .mignon img { filter: grayscale(1) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.8); }
+@media print { .mignon { display: none; } }

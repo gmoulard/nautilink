@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
@@ -10,6 +11,7 @@ import '../reel/achats.dart';
 import '../reel/depot_reel.dart';
 import '../reel/exports.dart';
 import '../theme.dart';
+import 'apercu_trace.dart';
 import 'pied.dart';
 import 'polaire.dart';
 import 'compte.dart';
@@ -449,6 +451,31 @@ String titreLog(AppLocalizations l, ResumeNavigation n) {
   return s.toString();
 }
 
+/// En-tête de la carte d'une navigation du log de nav (RG-NAV-78) :
+/// « n° 16 · 16-déc-26 18:10 0,0 mille » ; numéro, date et heure de début
+/// (heure locale du téléphone) et distance, sans heure de fin ni destination.
+String enteteLog(AppLocalizations l, ResumeNavigation n) {
+  String d2(int v) => v.toString().padLeft(2, '0');
+  final d = n.debut.toLocal();
+  final mois = l.logMonths.split(',');
+  final s = StringBuffer();
+  if (n.numero != null && n.numero! > 0) s.write(l.logNumber(n.numero!));
+  s.write('${d2(d.day)}-${mois[d.month - 1]}-${d2(d.year % 100)} ');
+  s.write(fmtTime(d));
+  final m = (n.distanceMetres ?? 0) / 1852;
+  if (m < 1) {
+    final t = m.toStringAsFixed(1);
+    s.write(
+      ' ${l.logMile(l.localeName.startsWith('en') ? t : t.replaceAll('.', ','))}',
+    );
+  } else if (m.round() == 1) {
+    s.write(' ${l.logMile('1')}');
+  } else {
+    s.write(' ${l.logMiles('${m.round()}')}');
+  }
+  return s.toString();
+}
+
 /// Navigations rangées par bateau, les bateaux dans l'ordre alphabétique
 /// (D-246) ; dans chaque bateau, comme le log de nav de l'Application web
 /// (D-156) : en cours d'abord, puis de la plus récente à la plus ancienne.
@@ -504,6 +531,10 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
   final Map<String, bool> ouverts = {};
   List<ResumeNavigation> amis = const [];
 
+  /// Aperçu de la trace de chaque navigation (RG-NAV-78), par identifiant :
+  /// d'abord la copie du téléphone, puis la lecture du serveur.
+  Map<String, List<LatLng>> apercus = const {};
+
   @override
   void initState() {
     super.initState();
@@ -511,6 +542,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
       final d = DepotScope.of(context);
       if (d is! DepotReel) return;
       _chargerAmis();
+      _chargerApercus();
       // RG-AND-02 : autorisation des notifications au moment où elle sert.
       d.preparerNotifications();
     });
@@ -536,9 +568,49 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
     }
   }
 
+  /// Aperçus des navigations, en cours comprises : copie gardée sur le
+  /// téléphone (affichée hors connexion), puis `GET /v1/navigations/traces`
+  /// page par page ; la copie est réécrite à la fin d'une lecture complète.
+  Future<void> _chargerApercus() async {
+    final d = DepotScope.of(context);
+    if (d is! DepotReel) return;
+    try {
+      final copie = await d.base.lireCopie(cleCopieApercus);
+      if (copie != null && mounted && apercus.isEmpty) {
+        setState(() => apercus = apercusDepuisJson(copie.valeur));
+      }
+    } catch (_) {
+      // Copie illisible : les aperçus sont relus du serveur.
+    }
+    if (d.horsConnexion) return;
+    try {
+      final lus = <String, List<LatLng>>{};
+      String? curseur;
+      for (var page = 0; page < 10; page++) {
+        final r = await d.api.appelObjet(
+          'GET',
+          '/v1/navigations/traces',
+          parametres: {'etat': 'toutes', 'curseur': ?curseur},
+        );
+        lus.addAll(apercusDeTraces(r['traces']));
+        curseur = r['curseurSuivant'] as String?;
+        if (curseur == null) break;
+      }
+      if (mounted) setState(() => apercus = lus);
+      await d.base.ecrireCopie(
+        cleCopieApercus,
+        apercusEnJson(lus),
+        DateTime.now(),
+      );
+    } catch (_) {
+      // Aperçus laissés tels quels (connexion perdue, serveur plus ancien).
+    }
+  }
+
   Future<void> _actualiser() async {
     await DepotScope.of(context).actualiser();
     await _chargerAmis();
+    await _chargerApercus();
   }
 
   @override
@@ -549,13 +621,28 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
     final recue = reel ? depot.navigationsRecuesLe : null;
     final mine = depot.navigations.where((n) => !n.commeAmi).toList();
     final suivies = amis;
+    // RG-NAV-78 : une carte par navigation, en-tête « n° · date heure de
+    // début · distance » et aperçu de la trace sur toute sa largeur.
     Widget ligne(ResumeNavigation n) => Card(
-      child: ListTile(
-        title: Text(titreLog(l, n)),
-        subtitle: Text(n.nom),
-        trailing: n.enCours
-            ? Chip(label: Text(l.inProgress))
-            : Icon(reel ? Icons.chevron_right : Icons.open_in_new),
+      key: Key('carte-log-${n.id}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              title: Text(
+                enteteLog(l, n),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              trailing: n.enCours
+                  ? Chip(label: Text(l.inProgress))
+                  : Icon(reel ? Icons.chevron_right : Icons.open_in_new),
+            ),
+            if (apercus[n.id] case final points?)
+              ApercuTrace(key: Key('apercu-${n.id}'), points: points),
+          ],
+        ),
         onTap: () {
           if (depot.horsConnexion) {
             ScaffoldMessenger.of(context)

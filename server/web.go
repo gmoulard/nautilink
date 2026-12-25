@@ -97,6 +97,7 @@ type donneesPage struct {
 	Admin                  bool // menu « Administration » (RG-WEB-03)
 	FondPerso              bool // fond d'écran personnel du compte (RG-PRM-08) : body.fond-perso
 	Instrument             bool // page dans l'écran « Instruments » (RG-NAV-73) : body.instrument, sans haut ni pied
+	Mignon                 bool // static/mignon.js (RG-NAV-77)
 	Nom                    string
 	Email                  string
 	ParDefaut              bool // compte par défaut : bandeau « Protéger mon compte » (RG-CPT-22)
@@ -164,7 +165,7 @@ func rubriqueDe(chemin string) string {
 // cookie de session prolongé.
 func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueDePage(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
+		d := &donneesPage{Base: a.cfg.Chemin, BaseAdmin: a.cfg.cheminAdmin(), Langue: langueDePage(r), Mignon: true, Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
 		if a.push != nil && a.push.vapid != nil {
@@ -217,6 +218,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 						return
 					}
 				}
+				d.Mignon = a.mignonCoche(r.Context(), s.utilisateur)
 				if v, err := a.versionFond(r.Context(), s.utilisateur); err == nil {
 					d.FondPerso = v != versionFondNulle
 				}

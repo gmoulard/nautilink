@@ -81,6 +81,7 @@ type parametresJSON struct {
 	// FrequenceSecondes : fréquence par défaut des positions automatiques
 	// (RG-PRM-12, D-372) : 30, 60, 120 ou 300.
 	FrequenceSecondes int        `json:"frequenceSecondes"`
+	Mignon            bool       `json:"mignon"` // RG-NAV-77, coché par défaut
 	ModifieLe         *time.Time `json:"modifieLe,omitempty"`
 	FondEcranVersion  string     `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
 	// Réglages de « Mes sorties » de Roadlink (lot 23), tous facultatifs et
@@ -106,16 +107,17 @@ func (p *parametresJSON) types() map[string]**bool {
 }
 
 func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSON, error) {
-	var p parametresJSON
+	p := parametresJSON{Mignon: true}
 	t := &p.SmsParType
 	err := a.b.pool.QueryRow(ctx, `SELECT version, sms_actifs, sms_debut, sms_positions_automatiques, sms_positions_manuelles,
 		sms_notes, sms_photos, sms_notes_vocales, sms_fin, photo_en_mms, frequence_par_defaut, modifie_le, sms_incidents,
 		coalesce(frequence_secondes_defaut, $2), sms_tout_va_bien, lien_par_aventure, rappel_arret, veille,
-		delai_en_pause_minutes, duree_tout_va_bien_heures
+		delai_en_pause_minutes, duree_tout_va_bien_heures,
+		coalesce(mignon, true)
 		FROM parametres WHERE utilisateur_id = $1`, utilisateur, frequenceSecondesParDefaut).Scan(&p.Version, &p.SmsActifs, &t.Debut,
 		&t.PositionsAutomatiques, &t.PositionsManuelles, &t.Notes, &t.Photos, &t.NotesVocales, &t.Fin,
 		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents, &p.FrequenceSecondes,
-		&t.ToutVaBien, &p.LienParAventure, &p.RappelArret, &p.Veille, &p.DelaiEnPauseMinutes, &p.DureeToutVaBienEnTeteHeures)
+		&t.ToutVaBien, &p.LienParAventure, &p.RappelArret, &p.Veille, &p.DelaiEnPauseMinutes, &p.DureeToutVaBienEnTeteHeures, &p.Mignon)
 	// MMS interdits par le serveur (D-388) : toujours rendu décoché.
 	non := false
 	p.PhotoEnMms = &non
@@ -130,6 +132,14 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 	}
 	p.FondEcranVersion, err = a.versionFond(ctx, utilisateur)
 	return p, err
+}
+
+// mignonCoche : case « Mignon » du compte (RG-NAV-77), cochée tant qu'elle
+// n'a pas été décochée ; lue seule pour chaque page du Web.
+func (a *app) mignonCoche(ctx context.Context, utilisateur string) bool {
+	oui := true
+	err := a.b.pool.QueryRow(ctx, "SELECT coalesce(mignon, true) FROM parametres WHERE utilisateur_id = $1", utilisateur).Scan(&oui)
+	return err != nil || oui
 }
 
 // modifierParametres : depuis l'application mobile ou le Web ; seuls les
@@ -151,6 +161,11 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 	p, err := a.parametres(ctx, utilisateur)
 	if err != nil {
 		return p, err
+	}
+	if c.a("mignon") {
+		if err := c.lire("mignon", &p.Mignon); err != nil {
+			return p, err
+		}
 	}
 	// photoEnMms reçu : ignoré, les MMS sont interdits (D-388).
 	for nom, v := range map[string]**bool{"smsActifs": &p.SmsActifs} {
@@ -211,8 +226,8 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 		return p, err
 	}
 	if _, err := tx.Exec(ctx, `UPDATE parametres SET sms_tout_va_bien = $2, lien_par_aventure = $3, rappel_arret = $4, veille = $5,
-		delai_en_pause_minutes = $6, duree_tout_va_bien_heures = $7 WHERE utilisateur_id = $1`, utilisateur, t.ToutVaBien,
-		p.LienParAventure, p.RappelArret, p.Veille, p.DelaiEnPauseMinutes, p.DureeToutVaBienEnTeteHeures); err != nil {
+		delai_en_pause_minutes = $6, duree_tout_va_bien_heures = $7, mignon = $8 WHERE utilisateur_id = $1`, utilisateur, t.ToutVaBien,
+		p.LienParAventure, p.RappelArret, p.Veille, p.DelaiEnPauseMinutes, p.DureeToutVaBienEnTeteHeures, p.Mignon); err != nil {
 		return p, err
 	}
 	if err := tx.Commit(ctx); err != nil {

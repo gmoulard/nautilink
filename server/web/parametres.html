@@ -36,6 +36,10 @@
   {{/* RG-PRM-11, D-382 */}}
   <label class="case"><input type="checkbox" name="contribuerTrousReseau" {{if $.D.Trous}}checked{{end}}><span>{{t "Contribuer à la carte des trous de réseau"}}</span></label>
   <p class="aide">{{t "Quand c'est coché, les positions de vos navigations arrivées en retard (pas de réseau) servent à la carte des trous de réseau, sans votre nom : le serveur ne garde que des comptes par case de 100 m. Décoché, elles ne comptent plus."}}</p>
+  {{/* RG-NAV-77 */}}
+  <h2>{{t "Mignon"}}</h2>
+  <label class="case"><input type="checkbox" name="mignon" {{if .Mignon}}checked{{end}}><span>{{t "Mignon"}}</span></label>
+  <p class="aide">{{t "Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant."}}</p>
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>

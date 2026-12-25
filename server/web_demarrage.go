@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // Démarrage d'une navigation depuis l'Application web (TODO-6.8, RG-WEB-06,
@@ -42,6 +44,9 @@ type donneesDemarrage struct {
 	// PositionChoisie : position du début choisie sur la carte, gardée
 	// quand le serveur refuse le démarrage (RG-WEB-05) ; nulle sinon.
 	PositionChoisie *positionJSON
+
+	// Reprise : navigation reprise par « Reprendre » (RG-NAV-81), vide sinon.
+	Reprise string
 
 	// « Ajouter un ami » sans quitter la page (RG-NAV-26, D-258) : nom de
 	// l'ami ajouté ; refus et saisie gardée.
@@ -191,11 +196,62 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 	return d, nil
 }
 
+// navigationReprise : navigation reprise par « Reprendre » (RG-NAV-81) : du
+// navigateur, terminée et hors corbeille ; faux sinon (démarrage ordinaire).
+func (a *app) navigationReprise(ctx context.Context, utilisateur, id string) (navLigne, bool, error) {
+	if !estUUID(id) {
+		return navLigne{}, false, nil
+	}
+	n, err := a.navigation(ctx, a.b.pool, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return navLigne{}, false, nil
+	}
+	if err != nil {
+		return n, false, err
+	}
+	return n, n.navigateur == utilisateur && !n.enCours() && n.supprimee == nil, nil
+}
+
+// reprendre : écran de démarrage prérempli avec les réglages de la
+// navigation reprise (RG-NAV-81) : bateau, destination, chef de bord et cases
+// des amis ; un ami absent de ces cases reste coché (RG-NAV-25).
+func (d *donneesDemarrage) reprendre(n navLigne) {
+	d.Reprise = n.id
+	if slices.ContainsFunc(d.Bateaux, func(b bateauJSON) bool { return b.ID == n.bateau }) {
+		d.BateauID = n.bateau
+	}
+	if n.destination != nil {
+		d.Destination = n.destination.Texte
+	}
+	if n.chef != nil {
+		d.ChefDeBord = *n.chef
+	}
+	for _, c := range n.casesAmis {
+		for i := range d.Personnes {
+			if p := &d.Personnes[i]; p.ID == c.ContactID {
+				p.Cochee = c.Email == nil || *c.Email
+				p.Sms = c.Sms == nil || *c.Sms
+			}
+		}
+	}
+}
+
 func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 	page := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, saisie *demarrageJSON) error {
 		dd, err := a.donneesDuDemarrage(r.Context(), s.utilisateur, d.Nom, saisie, d.langue())
 		if err != nil {
 			return err
+		}
+		if saisie == nil {
+			n, ok, err := a.navigationReprise(r.Context(), s.utilisateur, r.URL.Query().Get("reprise"))
+			if err != nil {
+				return err
+			}
+			if ok {
+				dd.reprendre(n)
+			}
+		} else {
+			dd.Reprise = r.FormValue("reprise")
 		}
 		d.Titre, d.D = "Démarrer navigation", dd
 		origineSeulement(w) // dalles de la carte du choix de position (RG-WEB-05)
@@ -237,6 +293,12 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 			return err
 		}
 		saisie.FrequenceSecondes = prm.FrequenceSecondes
+		// Navigation reprise : sa fréquence des positions (RG-NAV-81).
+		if n, ok, err := a.navigationReprise(r.Context(), s.utilisateur, r.FormValue("reprise")); err != nil {
+			return err
+		} else if ok && frequenceSecondesValide(n.frequenceSecondes) {
+			saisie.FrequenceSecondes = n.frequenceSecondes
+		}
 		id := nouvelUUID()
 		_, _, err = a.demarrer(r.Context(), s.utilisateur, id, saisie)
 		if err == nil {
@@ -280,7 +342,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 			if err != nil {
 				return err
 			}
-			dd.ErreurAmi = message
+			dd.ErreurAmi, dd.Reprise = message, r.FormValue("reprise")
 			dd.NouvelAmi.Nom, dd.NouvelAmi.Telephone, dd.NouvelAmi.Email = nom, tel, email
 			d.Titre, d.D = "Démarrer navigation", dd
 			origineSeulement(w)
@@ -294,7 +356,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		dd.AmiAjoute = k.Nom
+		dd.AmiAjoute, dd.Reprise = k.Nom, r.FormValue("reprise")
 		d.Titre, d.D = "Démarrer navigation", dd
 		origineSeulement(w)
 		a.rendre(w, "demarrer.html", d)
