@@ -242,9 +242,10 @@ void main() {
     (tester) async {
       serveur.n0['frequenceSecondes'] = 60;
       await ouvrirLog(tester);
-      // Jamais sur la navigation en cours.
-      expect(find.byKey(const Key('relancer-n1')), findsNothing);
-      await toucher(tester, find.byKey(const Key('relancer-n0')));
+      // Jamais dans la liste : dans le détail de la dernière navigation.
+      expect(find.byKey(const Key('relancer-n0')), findsNothing);
+      await ouvrirCarte(tester, 'n0');
+      await toucher(tester, find.byKey(const Key('detail-relancer')));
       expect(
         tester
             .widget<EditableText>(

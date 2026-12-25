@@ -859,6 +859,7 @@ var anglais = map[string]string{
 	"Ajoutez les voiles du bateau à sa fiche pour les cocher ici.": "Add the boat's sails to its details to tick them here.",
 	"Enregistrer la voilure": "Save the sails",
 	"Vent":                   "Wind",
+	"Rafale":                 "Gust",
 	"Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure.": "True wind seen on board. It replaces the Météo-France wind for the polar for one hour.",
 	"Force (nœuds)":       "Strength (knots)",
 	"Vient du (degrés)":   "From (degrees)",

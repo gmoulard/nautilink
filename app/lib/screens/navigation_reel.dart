@@ -24,6 +24,7 @@ import '../reel/sms_navigation.dart';
 import '../reel/telephone.dart';
 import '../theme.dart';
 import 'pied.dart';
+import 'source_photo.dart';
 import 'recapitulatif_reel.dart';
 import 'bateaux.dart' show FicheBateauScreen;
 import 'compte_par_defaut.dart';
@@ -1402,7 +1403,10 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     if (s.piece == 'aucune' || medias == null) return c.incident(s.texte);
     final id = depot.file.nouvelId();
     if (s.piece == 'photo') {
-      final f = await medias.photo(id);
+      if (!mounted) return null;
+      final galerie = await choisirSourcePhoto(context);
+      if (galerie == null) return null;
+      final f = await medias.photo(id, galerie: galerie);
       if (f == null) return null;
       return c.incident(
         s.texte,
@@ -1636,10 +1640,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
               label: l.photoButton,
               onPressed: envoi || medias == null
                   ? null
-                  : () {
+                  : () async {
+                      final galerie = await choisirSourcePhoto(context);
+                      if (galerie == null || !mounted) return;
                       _envoyer(l.photoSent, 'photo', () async {
                         final id = depot.file.nouvelId();
-                        final f = await medias.photo(id);
+                        final f = await medias.photo(id, galerie: galerie);
                         if (f == null) return null;
                         return c.photo(id, f.chemin, f.tailleOctets);
                       });
@@ -1944,7 +1950,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                               for (final e in journalAffiche(
                                 n.journal,
                                 (e) => e.type,
-                                (e) => null,
+                                (e) => e.lieu,
                               ).reversed)
                                 EvenementTile(
                                   evenement: e,
@@ -2874,7 +2880,7 @@ class _EnregistrementVocalState extends State<EnregistrementVocal> {
 }
 
 /// Ligne du journal tenu sur le téléphone ; les noms de lieux viennent du
-/// serveur (RG-JRN-10) et se lisent sur la page Web de la navigation.
+/// serveur (RG-JRN-10).
 class EvenementTile extends StatelessWidget {
   const EvenementTile({super.key, required this.evenement, this.onTap});
   final EvenementLocal evenement;
@@ -2897,8 +2903,8 @@ class EvenementTile extends StatelessWidget {
       'fin',
     }.contains(e.type);
     final meteo = e.type == 'meteo' ? texteMeteoJournal(l, e.vent) : null;
-    // Position automatique sur une seule ligne : heure, position
-    // (TODO-6.74 ; le nom du lieu vient du serveur).
+    // Position automatique sur une seule ligne : heure, lieu, position
+    // (TODO-6.74).
     final auto = e.type == 'position_automatique' && p != null;
     final details = [
       ?meteo,
@@ -2923,7 +2929,7 @@ class EvenementTile extends StatelessWidget {
       ),
       title: Text(
         auto
-            ? '${fmtTime(e.heure)} · ${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
+            ? '${fmtTime(e.heure)} · ${e.lieu == null ? '' : '${e.lieu} · '}${p.latitude.toStringAsFixed(5)}, ${p.longitude.toStringAsFixed(5)}'
             : '${fmtTime(e.heure)} · $titre',
         style: TextStyle(
           fontWeight: FontWeight.w600,

@@ -57,6 +57,7 @@ type donneesNavigation struct {
 	N                  navigationJSON
 	L                  ligneNav
 	Navigateur         bool // la page est vue par son navigateur
+	Reprendre          bool // « Reprendre » : dernière navigation terminée du bateau (RG-NAV-81)
 	EnCours, Corbeille bool
 	Destination        string
 	Frequence          string
@@ -121,13 +122,7 @@ func journalPresente(evts []evenementJSON, decalage *int, modifiable bool) []lig
 // le traduit).
 func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure, lng string) []ligneJournal {
 	l := []ligneJournal{}
-	var precedente *evenementJSON
-	for i := range evts {
-		e := evts[i]
-		if positionRepetee(precedente, e) { // RG-JRN-13, D-448
-			continue
-		}
-		precedente = &evts[i]
+	for _, e := range evts {
 		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
 			j.Lieu = lieuDans(lng, &lieuJSON{Nom: e.Lieu, Position: e.Position})
@@ -158,22 +153,30 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 	return l
 }
 
-// positionRepetee : position automatique cachée du journal affiché quand
-// l'entrée affichée juste avant est aussi une position automatique avec le
-// même nom de lieu le plus proche : seuls l'heure et la position changent
-// (D-448). Les exports gardent toutes les positions.
-func positionRepetee(precedente *evenementJSON, e evenementJSON) bool {
-	if precedente == nil || e.Type != "position_automatique" || precedente.Type != "position_automatique" {
-		return false
-	}
-	nom := func(l *string) string {
-		if l == nil {
-			return ""
+// sansRepetitions : journal affiché (RG-JRN-13, D-448, D-22dec26-16:44-337) : une position
+// automatique n'est montrée que quand le nom du lieu change ; sans nom, elle
+// est cachée. Les exports, faits sur le journal entier, la gardent.
+func sansRepetitions(journal []ligneJournal) []ligneJournal {
+	r := []ligneJournal{}
+	dernier := ""
+	for _, j := range journal {
+		nom := ""
+		if j.E.Lieu != nil {
+			nom = *j.E.Lieu
 		}
-		return *l
+		repetee := j.E.Type == "position_automatique" && (nom == "" || nom == dernier)
+		if nom != "" {
+			dernier = nom
+		}
+		if !repetee {
+			r = append(r, j)
+		}
 	}
-	return nom(precedente.Lieu) == nom(e.Lieu)
+	return r
 }
+
+// JournalAffiche : journal montré sur la page (RG-JRN-13).
+func (d donneesNavigation) JournalAffiche() []ligneJournal { return sansRepetitions(d.Journal) }
 
 // carteDe : tracé des positions non masquées (RG-NAV-22) ; départ, arrivée
 // ou dernière position ; notes, photos et notes vocales situées ; alertes
@@ -246,6 +249,14 @@ func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur str
 		return d, err
 	}
 	d.Liens, d.Fichiers = "/navigations/"+n.id, "/api/v1/fichiers/"
+	if role == "navigateur" && d.N.Etat == "terminee" { // RG-NAV-81
+		if err = a.b.pool.QueryRow(ctx, `SELECT NOT EXISTS (SELECT 1 FROM navigations x, navigations n
+			WHERE n.id = $1 AND x.bateau_id = n.bateau_id AND x.navigateur_id = n.navigateur_id
+			AND x.id <> n.id AND x.fin IS NOT NULL AND x.supprimee_le IS NULL AND x.debut > n.debut)`,
+			n.id).Scan(&d.Reprendre); err != nil {
+			return d, err
+		}
+	}
 	if role == "public" {
 		d.Public = true
 		d.N.Amis = nil
@@ -613,7 +624,8 @@ func pointsCardinauxComplets(l string) []string {
 // direction d'où vient le dernier vent reçu, pour la flèche « Vent prévu »
 // de la boussole.
 type ventReelAffiche struct {
-	Direction int
+	Direction      int
+	Force, Rafales string // en nœuds, pour « Rose » (RG-NAV-74) ; vides si inconnues
 }
 
 // ventReelDans : vent de [brut] pour la flèche « Vent prévu » ; nil sans
@@ -623,7 +635,12 @@ func ventReelDans(brut json.RawMessage) *ventReelAffiche {
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
 		return nil
 	}
-	return &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360}
+	r := &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360,
+		Force: strconv.Itoa(int(math.Round(v.VitesseNoeuds)))}
+	if v.RafalesNoeuds != nil {
+		r.Rafales = strconv.Itoa(int(math.Round(*v.RafalesNoeuds)))
+	}
+	return r
 }
 
 // meteoDans : vent d'un élément « Météo » du journal (RG-NAV-57) dans la

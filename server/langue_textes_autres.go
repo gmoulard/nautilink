@@ -963,6 +963,7 @@ var textesAutres = []traduction{
 	{"Usage", "Uso", "Uso", "Nutzung"},
 	{"Valider", "Validar", "Conferma", "Bestätigen"},
 	{"Vent", "Viento", "Vento", "Wind"},
+	{"Rafale", "Racha", "Raffica", "Böe"},
 	{"Vent réel observé à bord. Il remplace celui de Météo-France pour la polaire pendant une heure.", "Viento real observado a bordo. Sustituye al de Météo-France para la polar durante una hora.", "Vento reale osservato a bordo. Sostituisce quello di Météo-France per la polare per un'ora.", "An Bord beobachteter wahrer Wind. Er ersetzt den von Météo-France für das Polardiagramm eine Stunde lang."},
 	{"Version abonné", "Versión de suscriptor", "Versione abbonato", "Abonnentenversion"},
 	{"Version du %s, acceptée le %s.", "Versión del %s, aceptada el %s.", "Versione del %s, accettata il %s.", "Fassung vom %s, akzeptiert am %s."},

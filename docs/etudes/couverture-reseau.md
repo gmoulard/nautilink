@@ -183,6 +183,19 @@ flowchart LR
 
 Variante écartée pour commencer : charger les polygones dans PostgreSQL avec PostGIS (`ST_Intersects`). Plus précis, mais il faut l'extension PostGIS dans la base de production, des polygones très lourds et des requêtes plus lentes ; la grille de 100 m suffit pour une alerte.
 
+#### Mesures du calcul des grilles
+
+| Fichier | Ancien script | Script actuel |
+|---------|---------------|---------------|
+| Orange 4G de métropole (924 Mo décompressés), 2026-12-22, `cyprin.eu`, conteneur à 6 cœurs et 10 Go | non terminé après 25 min, 5,4 Go | 57 s, environ 1 Go, grille de 12 483 × 10 907 cases (5,8 Mo) |
+| `974_ZEOP_4G_data` (35,9 Mo), 2026-12-24, session de développement | 92 s, 1 071 Mo (avec la grille seule, sans dalles) | 2 s, 226 Mo |
+
+Ensemble (64 grilles, 4G et voix, métropole et outre-mer, « 2026 T3 ») : une vingtaine de minutes, 45 Mo sur disque.
+
+Comparaison sur `974_ZEOP_4G_data` (2026-12-24) : **dessinées dans le même cadre, les deux versions donnent la même grille, case pour case** (235 670 cases couvertes, 0 différente). Le cadre du script actuel est un peu plus large (650 × 577 au lieu de 643 × 573) et son origine est décalée : lues aux mêmes points, les deux grilles publiées diffèrent de plus d'une case sur 0,3 % des cases couvertes, par l'échantillonnage seul.
+
+Mémoire du serveur avec les grilles réelles (« 2026 T3 », relevé du 2026-12-22 sur la machine Oracle) : **1,13 Go**, limite du conteneur passée de 256 Mo à 1,8 Go. Une forme compacte des grilles (60 % de zéros) ou un `mmap` reste à étudier si cela gêne.
+
 ### 8.2 Serveur
 
 - **Couverture au point** : `couvertureAu(lat, lon, operateur)` → niveau Internet, niveau SMS, trimestre ; `partCouverte(lat, lon, rayon, operateur)` → pourcentage des cases couvertes dans le cercle.

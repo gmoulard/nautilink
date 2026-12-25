@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -28,6 +29,8 @@ func journalEssai() []evenementJSON {
 	vocal.Fichier = &fichierJSON{TypeMedia: "audio/mp4"}
 	masquee := evenementEssai("e8", "position_automatique", t0.Add(5*time.Hour), 48.5, -5.0)
 	masquee.Masque = true
+	lieu := "Port-Tudy"
+	masquee.Lieu = &lieu // montrée sur la page (RG-JRN-13)
 	sos := evenementEssai("e9", "sos", t0.Add(6*time.Hour), 47.50, -3.20)
 	return []evenementJSON{
 		evenementEssai("e1", "debut", t0, 47.70, -3.40),
@@ -255,6 +258,11 @@ func TestPageNavigationWeb(t *testing.T) {
 	}
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, position("", t0.Add(90*time.Minute), 5, 47.5, -3.1)); code != 201 {
 		t.Fatal("position")
+	}
+	// Montrée dans le journal seulement avec un nouveau nom de lieu (RG-JRN-13).
+	if _, err := e.a.b.pool.Exec(context.Background(), `UPDATE evenements SET lieu = 'Port-Tudy', lieu_cherche = true
+		WHERE latitude = 47.5`); err != nil {
+		t.Fatal(err)
 	}
 	rec = web.envoyer("GET", direct, nil)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "47,5000 N, 3,1000 O") || rec.Header().Get("X-Curseur") == curseur ||

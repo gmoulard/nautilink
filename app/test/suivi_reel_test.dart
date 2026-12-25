@@ -106,6 +106,8 @@ void main() {
           'id': 'e3',
           'type': 'position_automatique',
           'heureAcquisition': '2026-11-26T10:00:00+01:00',
+          // Montrée seulement avec un nouveau nom de lieu (RG-JRN-13).
+          'lieu': 'Port-Tudy',
           'position': {
             'latitude': 47.75,
             'longitude': -3.98,
