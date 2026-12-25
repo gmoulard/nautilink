@@ -3844,6 +3844,12 @@ abstract class AppLocalizations {
   /// **'Enregistrer la voilure'**
   String get saveSails;
 
+  /// No description provided for @gust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafale'**
+  String get gust;
+
   /// No description provided for @wind.
   ///
   /// In fr, this message translates to:

@@ -2220,6 +2220,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveSails => 'Guardar el velamen';
 
   @override
+  String get gust => 'Racha';
+
+  @override
   String get wind => 'Viento';
 
   @override

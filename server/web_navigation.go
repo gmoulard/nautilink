@@ -624,7 +624,8 @@ func pointsCardinauxComplets(l string) []string {
 // direction d'où vient le dernier vent reçu, pour la flèche « Vent prévu »
 // de la boussole.
 type ventReelAffiche struct {
-	Direction int
+	Direction      int
+	Force, Rafales string // en nœuds, pour « Rose » (RG-NAV-74) ; vides si inconnues
 }
 
 // ventReelDans : vent de [brut] pour la flèche « Vent prévu » ; nil sans
@@ -634,7 +635,12 @@ func ventReelDans(brut json.RawMessage) *ventReelAffiche {
 	if len(brut) == 0 || json.Unmarshal(brut, &v) != nil || v.HeurePrevision.IsZero() {
 		return nil
 	}
-	return &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360}
+	r := &ventReelAffiche{Direction: ((v.DirectionDegres % 360) + 360) % 360,
+		Force: strconv.Itoa(int(math.Round(v.VitesseNoeuds)))}
+	if v.RafalesNoeuds != nil {
+		r.Rafales = strconv.Itoa(int(math.Round(*v.RafalesNoeuds)))
+	}
+	return r
 }
 
 // meteoDans : vent d'un élément « Météo » du journal (RG-NAV-57) dans la

@@ -404,3 +404,5 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 
 
 - [?] **<a id="todo-22dec26-17:20-720"></a>[TODO-22dec26-17:20-720](item/TODO-22dec26-17h20-720.md)**: Ajouter au journal de bord une photo existante (« Choisir dans mes photos »).
+
+- [?] **<a id="todo-25dec26-10:13-62"></a>[TODO-25dec26-10:13-62](item/TODO-25dec26-10h13-62.md)**: « Rose » : force du vent et des rafales en haut de l'instrument.

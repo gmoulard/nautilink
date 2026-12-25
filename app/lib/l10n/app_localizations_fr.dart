@@ -2218,6 +2218,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveSails => 'Enregistrer la voilure';
 
   @override
+  String get gust => 'Rafale';
+
+  @override
   String get wind => 'Vent';
 
   @override

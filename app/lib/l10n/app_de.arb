@@ -641,6 +641,7 @@
   "otherSail": "Anderes Segel",
   "noSailsInSheet": "Tragen Sie die Segel des Boots in sein Datenblatt ein, um sie hier anzukreuzen.",
   "saveSails": "Besegelung speichern",
+  "gust": "Böe",
   "wind": "Wind",
   "windState": "Wind: {wind}",
   "windValue": "{speed} Knoten aus {direction}°",

@@ -641,6 +641,7 @@
   "otherSail": "Altra vela",
   "noSailsInSheet": "Aggiungi le vele della barca alla sua scheda per spuntarle qui.",
   "saveSails": "Salva la velatura",
+  "gust": "Raffica",
   "wind": "Vento",
   "windState": "Vento: {wind}",
   "windValue": "{speed} nodi da {direction}°",

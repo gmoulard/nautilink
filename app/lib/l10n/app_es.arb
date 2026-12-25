@@ -641,6 +641,7 @@
   "otherSail": "Otra vela",
   "noSailsInSheet": "Añada las velas del barco a su ficha para marcarlas aquí.",
   "saveSails": "Guardar el velamen",
+  "gust": "Racha",
   "wind": "Viento",
   "windState": "Viento: {wind}",
   "windValue": "{speed} nudos del {direction}°",

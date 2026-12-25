@@ -2219,6 +2219,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveSails => 'Besegelung speichern';
 
   @override
+  String get gust => 'Böe';
+
+  @override
   String get wind => 'Wind';
 
   @override

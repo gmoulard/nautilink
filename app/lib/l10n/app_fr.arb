@@ -740,6 +740,7 @@
   "otherSail": "Autre voile",
   "noSailsInSheet": "Ajoutez les voiles du bateau à sa fiche pour les cocher ici.",
   "saveSails": "Enregistrer la voilure",
+  "gust": "Rafale",
   "wind": "Vent",
   "windState": "Vent : {wind}",
   "@windState": {"placeholders": {"wind": {"type": "String"}}},
