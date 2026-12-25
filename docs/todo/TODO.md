@@ -159,7 +159,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
 
-- [x] **<a id="todo-21dec26-11:26-612"></a>[TODO-21dec26-11:26-612](item/TODO-21dec26-11h26-612.md)**: ~~Photo envoyée gardée dans la galerie du téléphone (recoupe TODO-22dec26-17:07-42).~~ Retiré le 2026-12-25 : livré par TODO-24dec26-22:02-300 (RG-JRN-14).
+- [x] **<a id="todo-21dec26-11:26-612"></a>[TODO-21dec26-11:26-612](item/TODO-21dec26-11h26-612.md)**: ~~Photo envoyée gardée dans la galerie du téléphone (recoupe TODO-24dec26-22:02-300).~~ Retiré le 2026-12-25 : livré par TODO-24dec26-22:02-300 (RG-JRN-14).
 - [ ] **<a id="todo-21dec26-11:25-380"></a>[TODO-21dec26-11:25-380](item/TODO-21dec26-11h25-380.md)**: Téléphone bloqué sur un autre compte sans secret gardé. Dépend de : aucune.
 - [ ] **<a id="todo-21dec26-11:25-234"></a>[TODO-21dec26-11:25-234](item/TODO-21dec26-11h25-234.md)**: Roadlink : envoyer le secret du téléphone comme NautiLink. Dépend de : aucune.
 - [ ] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune.
