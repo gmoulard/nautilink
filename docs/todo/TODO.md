@@ -103,7 +103,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-91 | Mot de passe pour tous les comptes (même créés par Google ou Apple) et dépannage par l'administrateur (compte de JC, 2026-12-22) | TODO-22dec26-05:58-417, TODO-22dec26-05:58-652, TODO-22dec26-05:58-238, TODO-22dec26-05:58-871, TODO-22dec26-05:58-126 | aucun ; TODO-22dec26-05:58-417 pour TODO-22dec26-05:58-652, TODO-22dec26-05:58-238 et TODO-22dec26-05:58-871 | [?] |
 | LOT-92 | Cartes de couverture des opérateurs : grilles de l'Arcep préparées puis mises à jour chaque trimestre, dalles dessinées à la demande | TODO-22dec26-06:25-67, TODO-22dec26-06:25-132, TODO-22dec26-06:25-86, TODO-22dec26-06:25-808 | aucun ; TODO-22dec26-06:25-67 et TODO-22dec26-06:25-132 pour TODO-22dec26-06:25-86 | [~] |
 | LOT-93 | Mignons sur les écrans de l'application mobile et de l'Application web | TODO-21dec26-09:24-959 | aucun (D-21dec26-12:51-484) | [?] |
-| LOT-93 | Miniature plus grande : ×2 sur mobile, ×4 sur le Web (demande du 2026-12-22) | TODO-22dec26-10:45-383 | aucun | [?] |
+| LOT-105 | Miniature plus grande : ×2 sur mobile, ×4 sur le Web (demande du 2026-12-22) | TODO-22dec26-10:45-383 | aucun | [?] |
 | LOT-94 | Page d'une navigation : polaire seulement dans les instruments (demande du 2026-12-22) | TODO-22dec26-10:45-337 | aucun | [?] |
 | LOT-95 | Instruments : rose et courbes en pleine page au toucher (demande du 2026-12-22) | TODO-22dec26-10:55-360 | aucun | [?] |
 | LOT-96 | « Log de nav » (mobile et Web) : une carte par navigation avec l'aperçu de la trace (demande du 2026-12-22) | TODO-22dec26-11:26-4 | aucun | [?] |
