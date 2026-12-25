@@ -565,10 +565,19 @@
     if (p === "tangage") { dessinerTangage(); }
     if (p === "meteo") { dessinerMeteo(); }
   }
+  // Nom entier, réduit quand la place manque (RG-NAV-73).
+  function ajusterNom() {
+    nom.style.fontSize = "";
+    var taille = parseFloat(window.getComputedStyle(nom).fontSize);
+    while (taille > 10 && nom.scrollWidth > nom.clientWidth) { nom.style.fontSize = --taille + "px"; }
+  }
+  window.addEventListener("resize", ajusterNom);
+
   function entrer() {
     var panneau = panneaux[index], quoi = panneau.getAttribute("data-instrument");
     panneau.hidden = false;
     nom.textContent = panneau.getAttribute("data-nom");
+    ajusterNom();
     var e = ecrans[quoi];
     if (e) {
       e.ecran.classList.add("dans-instruments");

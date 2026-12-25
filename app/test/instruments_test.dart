@@ -194,10 +194,7 @@ void main() {
     expect(colonnes.length, lessThanOrEqualTo(300));
 
     // Un trou de plus de 15 secondes coupe la courbe.
-    final trouee = [
-      ...serie.take(100),
-      ...serie.skip(200).take(100),
-    ];
+    final trouee = [...serie.take(100), ...serie.skip(200).take(100)];
     expect(
       PeintreCourbes.pointsCourbe(
         trouee,
@@ -355,6 +352,35 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(const Key('courbes-valeur'))).data,
       'Vitesse 6,2',
+    );
+  });
+
+  testWidgets('nom long sur écran étroit : entier, réduit (RG-NAV-73)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      appli(
+        InstrumentsScreen(
+          instruments: [
+            Instrument(
+              cle: 'a',
+              nom: (_) => 'Rose & courbes, un nom bien long',
+              construire: (_, _) => const SizedBox(),
+            ),
+          ],
+          ecranAllume: (_) async {},
+        ),
+      ),
+    );
+    final nom = find.byKey(const Key('instrument-nom'));
+    final place = find.ancestor(of: nom, matching: find.byType(FittedBox));
+    expect(tester.widget<Text>(nom).overflow, isNull);
+    expect(
+      tester.getRect(nom).width,
+      lessThanOrEqualTo(tester.getSize(place).width + 0.1),
     );
   });
 }

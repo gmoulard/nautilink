@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-25 | 0.7.5 | 0.2.64 | 0.14.1 | 0.0.49 | « Instruments » : le nom de l'instrument n'est plus coupé ([RG-NAV-73](02-regles-metier.md#rg-nav-73)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-25 | 0.7.4 | 0.2.64 | 0.14.0 | 0.0.49 | Machine Oracle : la racine du domaine et les autres adresses hors de `/nautilink` sont renvoyées sous `/nautilink/` au lieu d'une page vide (`server/Caddyfile.oracle`, à recopier sur la machine) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-25 | 0.7.3 | 0.2.64 | 0.14.0 | 0.0.49 | « Rose » : force du vent et des rafales en haut de l'instrument ([RG-NAV-74](02-regles-metier.md#rg-nav-74)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-25 | 0.7.2 | 0.2.64 | 0.13.0 | 0.0.49 | Journal de bord : position automatique montrée seulement quand le nom du lieu change ; « Log de nav » : aperçus sans mention des fonds, « Reprendre » dans le détail de la dernière navigation ; photo en pleine qualité dans la galerie, et ajout d'une photo existante ([RG-JRN-13](02-regles-metier.md#rg-jrn-13), [RG-JRN-15](02-regles-metier.md#rg-jrn-15), [RG-NAV-81](02-regles-metier.md#rg-nav-81)) ; aucun changement d'API, combinaisons compatibles. |

@@ -101,15 +101,19 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
     final nuit = modeNuit.value;
     final instrument = widget.instruments[_index];
     final couleur = nuit ? rougeNuit : Theme.of(context).colorScheme.onSurface;
-    Widget fleche(String cle, IconData icone, String aide, VoidCallback faire) =>
-        IconButton(
-          key: Key(cle),
-          tooltip: aide,
-          iconSize: 32,
-          color: couleur,
-          icon: Icon(icone),
-          onPressed: faire,
-        );
+    Widget fleche(
+      String cle,
+      IconData icone,
+      String aide,
+      VoidCallback faire,
+    ) => IconButton(
+      key: Key(cle),
+      tooltip: aide,
+      iconSize: 32,
+      color: couleur,
+      icon: Icon(icone),
+      onPressed: faire,
+    );
     Widget bord() => GestureDetector(
       behavior: HitTestBehavior.translucent,
       onHorizontalDragEnd: _glisser,
@@ -137,17 +141,21 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
                       l.instrumentPrevious,
                       () => _aller(-1),
                     ),
+                    // Nom entier, réduit quand la place manque (RG-NAV-73).
                     Expanded(
-                      child: Text(
-                        instrument.nom(l),
-                        key: const Key('instrument-nom'),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: couleur,
-                          fontSize: 20,
-                          fontWeight: nuit ? FontWeight.w400 : FontWeight.bold,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          instrument.nom(l),
+                          key: const Key('instrument-nom'),
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: couleur,
+                            fontSize: 20,
+                            fontWeight: nuit
+                                ? FontWeight.w400
+                                : FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -168,7 +176,8 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
                     Positioned.fill(
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: instrument.toucherSuivant &&
+                        onTap:
+                            instrument.toucherSuivant &&
                                 !instrument.bordSeulement
                             ? () => _aller(1)
                             : null,
