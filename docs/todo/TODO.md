@@ -112,6 +112,9 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-99 | Instruments : météo (températures air et eau, baromètre) et point de destination sur « Carte » (demandes du 2026-12-22) | TODO-22dec26-12:27-718, TODO-22dec26-12:27-518 | aucun | [?] |
 | LOT-100 | Demande du 2026-12-22 : reprendre une navigation de la liste et la redémarrer | TODO-22dec26-05:59-529 | aucun (D-22dec26-07:05-412) | [?] |
 | LOT-101 | Demande du 2026-12-24 : photos enregistrées dans la galerie | TODO-24dec26-22:02-300 | aucun | [?] |
+| LOT-102 | Appareil, secret et connexion Google (signalements du 2026-12-21) | TODO-21dec26-11:25-380, TODO-21dec26-11:25-234, TODO-21dec26-11:25-297 | aucun | [ ] |
+| LOT-103 | Kit de communication : captures des écrans | TODO-21dec26-12:04-876, TODO-21dec26-12:04-49, TODO-21dec26-12:15-827, TODO-21dec26-12:15-274 | aucun | [~] |
+| LOT-104 | Navigation : rose, lien public, journal, positions, polaires | TODO-20dec26-23:50-611, TODO-20dec26-23:50-612, TODO-20dec26-23:58-704, TODO-21dec26-00:05-318, TODO-21dec26-00:12-742 | aucun | [~] |
 
 ## 0. Ménage du dépôt
 
@@ -156,6 +159,17 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
   - Critères d'acceptation : seuil de 10 m dans le code et dans les essais ; `flutter analyze` et `flutter test` sans erreur.
   - Fait : `rayonImmobile` = 10 m (`lib/reel/conduite.dart`) et démonstration (`lib/data.dart`), texte « 10 mètres » dans les cinq langues ; essais `test/navigation_reel_test.dart` et `test/widget_test.dart` à 10 m ; `flutter analyze` et `flutter test` sans erreur.
 
+- [x] **<a id="todo-21dec26-11:26-612"></a>[TODO-21dec26-11:26-612](item/TODO-21dec26-11h26-612.md)**: ~~Photo envoyée gardée dans la galerie du téléphone (recoupe TODO-22dec26-17:07-42).~~ Retiré le 2026-12-25 : livré par TODO-22dec26-17:07-42 et TODO-24dec26-22:02-300 (RG-JRN-14).
+- [ ] **<a id="todo-21dec26-11:25-380"></a>[TODO-21dec26-11:25-380](item/TODO-21dec26-11h25-380.md)**: Téléphone bloqué sur un autre compte sans secret gardé. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-11:25-234"></a>[TODO-21dec26-11:25-234](item/TODO-21dec26-11h25-234.md)**: Roadlink : envoyer le secret du téléphone comme NautiLink. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-12:04-876"></a>[TODO-21dec26-12:04-876](item/TODO-21dec26-12h04-876.md)**: Application construite pour le Web : écran blanc au démarrage. Dépend de : aucune.
+- [~] **<a id="todo-20dec26-23:50-611"></a>[TODO-20dec26-23:50-611](item/TODO-20dec26-23h50-611.md)**: « Rose & courbes » : marges réduites, allure toujours indiquée (demande de tirage n° 6). Dépend de : aucune.
+- [ ] **<a id="todo-20dec26-23:50-612"></a>[TODO-20dec26-23:50-612](item/TODO-20dec26-23h50-612.md)**: Lien public sous « Paramètres initiaux de la navigation ». Dépend de : aucune.
+- [ ] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-00:05-318"></a>[TODO-21dec26-00:05-318](item/TODO-21dec26-00h05-318.md)**: Fréquence des positions automatiques fixée à 5 minutes. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-00:12-742"></a>[TODO-21dec26-00:12-742](item/TODO-21dec26-00h12-742.md)**: Images des polaires zoomables. Dépend de : aucune.
+
 
 ## 6. Étape 3 — Application web
 
@@ -184,6 +198,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 - [ ] **[TODO-8.3](item/TODO-8.3.md)**: Conditions d'utilisation, politique de confidentialité et [avertissement bêta](../textes/avertissement-beta.md) relus par un juriste (RG-DON-03, D-56). Dépend de : TODO-1.17.
 - [ ] **[TODO-8.4](item/TODO-8.4.md)**: Publication sur Google Play. Dépend de : TODO-2.1, TODO-5.1 à TODO-5.8, TODO-8.3.
+
+- [~] **<a id="todo-21dec26-12:04-49"></a>[TODO-21dec26-12:04-49](item/TODO-21dec26-12h04-49.md)**: Captures de tous les écrans de l’application pour les stores. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-12:15-827"></a>[TODO-21dec26-12:15-827](item/TODO-21dec26-12h15-827.md)**: Captures automatiques sur un émulateur Android. Dépend de : aucune.
+- [ ] **<a id="todo-21dec26-12:15-274"></a>[TODO-21dec26-12:15-274](item/TODO-21dec26-12h15-274.md)**: Captures automatiques sur le simulateur d’iPhone. Dépend de : aucune.
 
 ## 9. Évolutions futures
 
