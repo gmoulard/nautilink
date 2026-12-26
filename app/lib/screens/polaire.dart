@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../theme.dart';
+import 'zoom_polaire.dart';
 
 /// Polaire des vitesses (RG-NAV-52, D-372) : « Polaire du bateau » sous
 /// chaque log de nav, « Polaire de la navigation » sur l'écran de détail
@@ -284,7 +285,12 @@ class _PolaireVitessesState extends State<PolaireVitesses> {
           else if (p.maximum <= 0)
             Text(l.polarEmpty, key: const Key('polaire-vide'))
           else ...[
-            DessinPolaire(polaire: p, forcesNavigation: forcesNavigation),
+            ZoomPolaire(
+              child: DessinPolaire(
+                polaire: p,
+                forcesNavigation: forcesNavigation,
+              ),
+            ),
             Wrap(
               spacing: 12,
               runSpacing: 4,

@@ -16,6 +16,7 @@ import '../theme.dart' show estNuit, rougeNuit;
 import 'bord.dart';
 import 'mode_nuit.dart';
 import 'polaire.dart';
+import 'zoom_polaire.dart';
 import 'vitesse_cap.dart';
 
 /// Écran « Polaire en direct » (RG-NAV-63, D-384) : la polaire de la
@@ -307,15 +308,15 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
       appBar: !e.barre
           ? null
           : AppBar(
-        title: Text(l.livePolar),
-        actions: [
-          if (e.enCours)
-            const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: BoutonModeNuit(taille: 40),
+              title: Text(l.livePolar),
+              actions: [
+                if (e.enCours)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: BoutonModeNuit(taille: 40),
+                  ),
+              ],
             ),
-        ],
-      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(12),
@@ -353,42 +354,44 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
             const SizedBox(height: 8),
             // Sans point, le cercle de la polaire reste dessiné, avec le
             // texte au centre, comme sur l'Application web.
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                DessinPolaire(
-                  key: const Key('polaire-direct'),
-                  polaire: polaire,
-                  forcesNavigation: false,
-                  echelleFixe: echelle,
-                  trainee: trainee,
-                  moment: moment == null ? null : trace(moment),
-                  horloge: fmtTime(t),
-                  direct: true,
-                ),
-                if (allures != null)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      key: const Key('polaire-allures'),
-                      painter: PeintreAllures(
-                        allures: allures,
-                        pourcentage: pourcentage,
-                        plusGrand: max(polaire.maximum, echelle),
-                        nuit: nuit,
+            ZoomPolaire(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  DessinPolaire(
+                    key: const Key('polaire-direct'),
+                    polaire: polaire,
+                    forcesNavigation: false,
+                    echelleFixe: echelle,
+                    trainee: trainee,
+                    moment: moment == null ? null : trace(moment),
+                    horloge: fmtTime(t),
+                    direct: true,
+                  ),
+                  if (allures != null)
+                    Positioned.fill(
+                      child: CustomPaint(
+                        key: const Key('polaire-allures'),
+                        painter: PeintreAllures(
+                          allures: allures,
+                          pourcentage: pourcentage,
+                          plusGrand: max(polaire.maximum, echelle),
+                          nuit: nuit,
+                        ),
                       ),
                     ),
-                  ),
-                if (polaire.courbes.isEmpty &&
-                    allures == null &&
-                    trainee.isEmpty &&
-                    moment == null)
-                  Text(
-                    l.polarEmpty,
-                    key: const Key('polaire-direct-vide'),
-                    textAlign: TextAlign.center,
-                    style: petit,
-                  ),
-              ],
+                  if (polaire.courbes.isEmpty &&
+                      allures == null &&
+                      trainee.isEmpty &&
+                      moment == null)
+                    Text(
+                      l.polarEmpty,
+                      key: const Key('polaire-direct-vide'),
+                      textAlign: TextAlign.center,
+                      style: petit,
+                    ),
+                ],
+              ),
             ),
             // D-387 : « Moteur », « Voilure », « Vent » (RG-NAV-53), sous la
             // polaire, pour le navigateur de la navigation en cours.

@@ -164,7 +164,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **<a id="todo-21dec26-11:25-234"></a>[TODO-21dec26-11:25-234](item/TODO-21dec26-11h25-234.md)**: Roadlink : envoyer le secret du téléphone comme NautiLink. Dépend de : aucune. Secret envoyé par Roadlink 0.3.2 ; reste le nouvel essai (TODO-21dec26-11:25-380) et le constat.
 - [ ] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune.
 - [ ] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune.
-- [ ] **<a id="todo-21dec26-00:12-742"></a>[TODO-21dec26-00:12-742](item/TODO-21dec26-00h12-742.md)**: Images des polaires zoomables. Dépend de : aucune.
 
 
 ## 6. Étape 3 — Application web

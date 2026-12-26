@@ -8,6 +8,7 @@ import 'package:nautilink/reel/conduite.dart';
 import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/gps.dart';
 import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/zoom_polaire.dart';
 import 'package:nautilink/screens/bord.dart';
 import 'package:nautilink/screens/polaire.dart';
 import 'package:nautilink/theme.dart';
@@ -183,6 +184,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(serveur.polairesDemandees.last['voilure'], 'Génois');
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('zoom : double toucher, déplacement sans défiler, retour '
+        '(RG-NAV-82)', (tester) async {
+      await afficher(
+        tester,
+        const Column(
+          children: [
+            ZoomPolaire(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: ColoredBox(color: Color(0xFF000000)),
+              ),
+            ),
+            const SizedBox(height: 2000),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final zoom = find.byKey(const Key('polaire-zoom'));
+      final vue = tester
+          .widget<InteractiveViewer>(zoom)
+          .transformationController!;
+      double echelle() => vue.value.getMaxScaleOnAxis();
+      Future<void> doubleToucher() async {
+        await tester.tap(zoom);
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tap(zoom);
+        await tester.pumpAndSettle();
+      }
+
+      await doubleToucher();
+      expect(echelle(), 2);
+      final avant = vue.value.getTranslation().y;
+      final haut = tester.getTopLeft(zoom).dy;
+      await tester.drag(zoom, const Offset(0, -60));
+      await tester.pumpAndSettle();
+      expect(vue.value.getTranslation().y, lessThan(avant));
+      expect(tester.getTopLeft(zoom).dy, haut, reason: 'la page ne défile pas');
+      await doubleToucher();
+      expect(echelle(), 1);
     });
 
     testWidgets('polaire vide : un texte, pas de dessin ; mode nuit', (
