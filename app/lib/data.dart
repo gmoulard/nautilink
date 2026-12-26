@@ -200,15 +200,9 @@ String fmtDate(AppLocalizations l, DateTime t) =>
 String fmtTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-/// Fréquences des positions automatiques de la vraie application, en
-/// secondes (RG-NAV-05, D-372) : 30 s, 1, 2 ou 5 minutes ; 5 minutes par
-/// défaut.
-const frequencesSecondes = [30, 60, 120, 300];
+/// Fréquence des positions automatiques de la vraie application, en secondes
+/// (RG-NAV-05) : 5 minutes, sans choix.
 const frequenceParDefautSecondes = 300;
-
-/// Fréquence reçue ([s] secondes), ramenée à une fréquence proposée.
-int frequenceAdmise(int? s) =>
-    frequencesSecondes.contains(s) ? s! : frequenceParDefautSecondes;
 
 /// « 30 secondes », « 1 minute », « 5 minutes ».
 String libelleFrequenceSecondes(AppLocalizations l, int s) =>

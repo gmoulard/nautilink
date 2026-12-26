@@ -719,14 +719,8 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	if err := validerEvenement(&d.Debut, "debut"); err != nil {
 		return 0, navigationJSON{}, err
 	}
-	if d.FrequenceSecondes != 0 {
-		if !frequenceSecondesValide(d.FrequenceSecondes) {
-			return 0, navigationJSON{}, errFrequence()
-		}
-		d.FrequenceMinutes = minutesDe(d.FrequenceSecondes)
-	} else {
-		d.FrequenceMinutes = frequenceAdmise(d.FrequenceMinutes)
-	}
+	// RG-NAV-05 : toujours 5 minutes, quelle que soit la demande.
+	d.FrequenceSecondes, d.FrequenceMinutes = frequenceSecondesParDefaut, frequenceAutomatique
 	if m := d.DelaiSansPointMinutes; m != nil && (*m < 15 || *m > 720 || *m%15 != 0) { // RG-SOR-02 de Roadlink
 		return 0, navigationJSON{}, errInvalide("Délai sans position invalide : de 15 à 720 minutes, de quart d'heure en quart d'heure.")
 	}

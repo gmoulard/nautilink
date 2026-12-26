@@ -922,6 +922,9 @@ var migrations = []string{
 	ALTER TABLE parametres ADD COLUMN duree_tout_va_bien_heures integer;`,
 	// 76 — case « Mignon » (RG-NAV-77) ; null : jamais réglée, cochée.
 	`ALTER TABLE parametres ADD COLUMN mignon boolean;`,
+	// 77 — fréquence des positions fixée à 5 minutes (RG-NAV-05) : les
+	// navigations en cours quittent leur ancienne fréquence.
+	`UPDATE navigations SET frequence_secondes = 300, frequence_minutes = 5 WHERE fin IS NULL;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

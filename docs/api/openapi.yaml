@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.64
+  version: 0.2.65
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -2621,12 +2621,12 @@ components:
     FrequenceMinutes:
       type: integer
       minimum: 0
-      description: 'RG-NAV-05 : 5 minutes pour toutes les navigations depuis l''API 0.2.30 (D-342). Les autres valeurs restent acceptées des anciennes versions de l''application : sous 15, 5 est enregistré et rendu ; au-dessus de 30, 30. `frequenceParDefaut` est toujours 5, une autre valeur envoyée est sans effet.'
+      description: 'RG-NAV-05 : toujours 5. Une autre valeur envoyée est acceptée et sans effet, comme `frequenceParDefaut`.'
 
     FrequenceSecondes:
       type: integer
-      enum: [30, 60, 120, 300]
-      description: 'RG-NAV-05, D-372 : intervalle des positions automatiques, 300 (5 minutes) par défaut. Une autre valeur est refusée (422). `frequenceMinutes` reste rendu pour les anciennes applications (30 secondes y donne 1). Ajouté par l''API 0.2.43.'
+      minimum: 0
+      description: 'RG-NAV-05 : toujours 300 (5 minutes). Une autre valeur envoyée est acceptée et sans effet (API 0.2.65).'
 
     VentSaisi:
       type: object

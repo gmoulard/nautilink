@@ -27,32 +27,9 @@ const parametresNouveauCompte = `INSERT INTO parametres (utilisateur_id, sms_act
 // pour toutes les navigations (RG-NAV-05, D-342).
 const frequenceAutomatique = 5
 
-// frequenceAncienneMax : une application d'avant la 0.6.9 garde la fréquence
-// choisie, ramenée à 30 minutes au plus pour que l'alerte de 1 heure sans
-// position (RG-NOT-09) reste juste.
-const frequenceAncienneMax = 30
-
-// frequenceAdmise : fréquence enregistrée pour une demande : 5 minutes, ou
-// 15 à 30 minutes pour une ancienne application.
-func frequenceAdmise(f int) int {
-	if f < 15 {
-		return frequenceAutomatique
-	}
-	return min(f, frequenceAncienneMax)
-}
-
-// frequencesSecondes : fréquences au choix du navigateur (RG-NAV-05,
-// RG-PRM-12, D-372) ; 5 minutes par défaut.
-var frequencesSecondes = []int{30, 60, 120, 300}
-
+// frequenceSecondesParDefaut : la même en secondes. Plus de choix : toute
+// fréquence demandée par une application est ignorée (RG-NAV-05).
 const frequenceSecondesParDefaut = 300
-
-func errFrequence() error {
-	return errInvalide("Fréquence des positions automatiques : 30 secondes, 1 minute, 2 minutes ou 5 minutes.")
-}
-
-// frequenceSecondesValide : une des fréquences de RG-NAV-05.
-func frequenceSecondesValide(s int) bool { return slices.Contains(frequencesSecondes, s) }
 
 // minutesDe : fréquence en minutes pour les anciennes applications, qui
 // ne lisent que frequenceMinutes : une minute au moins.

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nautilink/data.dart';
 import 'package:nautilink/depot/modeles.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -29,11 +28,7 @@ void main() {
       expect(vitesseEtRoute(60, 90), isNull); // plus de 100 nœuds
     });
 
-    test('fréquences admises : 30 s, 1, 2 ou 5 min, 5 min par défaut', () {
-      expect(frequencesSecondes, [30, 60, 120, 300]);
-      expect(frequenceAdmise(30), 30);
-      expect(frequenceAdmise(45), 300);
-      expect(frequenceAdmise(null), 300);
+    test('fréquence des positions lue des paramètres, 5 min par défaut', () {
       expect(
         ParametresGeneraux.depuisJson({'frequenceSecondes': 120})!
             .frequenceSecondes,

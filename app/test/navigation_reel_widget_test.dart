@@ -528,10 +528,10 @@ void main() {
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
-      // Plus de case « Alerte seulement » (D-298) ; fréquence des positions
-      // réglable, inchangée : pas envoyée (RG-NAV-42, D-372).
+      // Plus de case « Alerte seulement » (D-298) ; plus de choix de la
+      // fréquence des positions (RG-NAV-05).
       expect(find.byKey(const Key('params-only-c1')), findsNothing);
-      expect(find.byKey(const Key('params-frequency')), findsOneWidget);
+      expect(find.byKey(const Key('params-frequency')), findsNothing);
       await reveal(tester, find.byKey(const Key('params-save')));
       await tester.tap(find.byKey(const Key('params-save')));
       await attendre(tester);

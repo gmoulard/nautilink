@@ -6,7 +6,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../data.dart' show frequenceAdmise;
 import '../config.dart';
 import '../depot/depot.dart';
 import 'api.dart';
@@ -641,7 +640,6 @@ class DepotReel extends Depot {
     PositionGps? destinationPosition,
     int? personnesABord,
     List<Map<String, Object?>>? casesAmis,
-    int? frequenceSecondes,
     bool? moteur,
     List<String>? voilure,
     VentSaisi? vent,
@@ -652,7 +650,6 @@ class DepotReel extends Depot {
       destinationPosition: destinationPosition,
       personnesABord: personnesABord,
       casesAmis: casesAmis,
-      frequenceSecondes: frequenceSecondes,
       moteur: moteur,
       voilure: voilure,
       vent: vent,
@@ -892,9 +889,6 @@ class DepotReel extends Depot {
         personnesSms: cases?.sms,
         derniereAutomatique: conduite.maintenant,
         rejointe: rejointe,
-        frequenceSecondes: frequenceAdmise(
-          (detail['frequenceSecondes'] as num?)?.toInt(),
-        ),
       ),
     );
     return conduite.enCours;
@@ -1182,7 +1176,6 @@ class DepotReel extends Depot {
     ParametresGeneraux? parametres,
     String? chefDeBord,
     Future<PositionGps?> Function()? surCarte,
-    int? frequenceSecondes,
   }) async {
     final appareil = await session.appareilId();
     final q = quota;
@@ -1213,7 +1206,6 @@ class DepotReel extends Depot {
       quota: quota,
       chefDeBord: chefDeBord,
       surCarte: surCarte,
-      frequenceSecondes: frequenceSecondes,
     );
     await session.retenirNombrePersonnes(personnesABord);
     unawaited(actualiser());

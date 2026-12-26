@@ -205,32 +205,7 @@ func (a *app) changerParametres(ctx context.Context, utilisateur, id string, c c
 			n.personnes = p
 		}
 	}
-	if c.a("frequenceMinutes") {
-		var f int
-		if err := c.lire("frequenceMinutes", &f); err != nil {
-			return navigationJSON{}, err
-		}
-		f = frequenceAdmise(f)
-		if f != n.frequence {
-			changements = append(changements, enLangue(l, "Positions automatiques : ", "Automatic positions: ")+
-				libelleFrequenceLangue(l, n.frequence)+fleche+libelleFrequenceLangue(l, f))
-			n.frequence = f
-		}
-	}
-	if c.a("frequenceSecondes") { // RG-NAV-05, RG-NAV-42, D-372
-		var s int
-		if err := c.lire("frequenceSecondes", &s); err != nil {
-			return navigationJSON{}, err
-		}
-		if !frequenceSecondesValide(s) {
-			return navigationJSON{}, errFrequence()
-		}
-		if s != n.frequenceSecondes {
-			changements = append(changements, enLangue(l, "Positions automatiques : ", "Automatic positions: ")+
-				frequenceSecondesDans(l, n.frequenceSecondes)+fleche+frequenceSecondesDans(l, s))
-			n.frequenceSecondes, n.frequence = s, minutesDe(s)
-		}
-	}
+	// frequenceMinutes et frequenceSecondes : ignorées (RG-NAV-05).
 	alerteesChangees := false
 	if c.a("casesAmis") || c.a("personnesAlertees") {
 		var d demarrageJSON

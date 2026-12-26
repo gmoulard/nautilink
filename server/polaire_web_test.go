@@ -51,7 +51,7 @@ func TestPolaireWeb(t *testing.T) {
 		t.Fatalf("fréquence au démarrage : %d %v", code, n["frequenceSecondes"])
 	}
 	corps := web.envoyer("GET", page, nil).Body.String()
-	for _, m := range []string{`data-frequence="300"`, `name="frequenceSecondes"`} {
+	for _, m := range []string{`data-frequence="300"`} {
 		if !strings.Contains(corps, m) {
 			t.Errorf("écran de navigation sans %q", m)
 		}

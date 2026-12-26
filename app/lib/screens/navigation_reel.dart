@@ -542,8 +542,6 @@ class _StartReelScreenState extends State<StartReelScreen> {
         parametres: _parametres(depot),
         surCarte: () => choisirPositionSurCarte(context),
         chefDeBord: chef?.text,
-        frequenceSecondes: (widget.reprise?['frequenceSecondes'] as num?)
-            ?.toInt(),
       );
       if (!mounted) return;
       await proposerToujours(context, depot);
@@ -1511,10 +1509,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     final r = await depot.api.appelObjet(
       'GET',
       '/v1/navigations/$id/meteo-instant',
-      parametres: {
-        'latitude': '${p.latitude}',
-        'longitude': '${p.longitude}',
-      },
+      parametres: {'latitude': '${p.latitude}', 'longitude': '${p.longitude}'},
     );
     return MeteoInstant.depuisJson(r);
   }
@@ -1585,9 +1580,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       Instrument(
         cle: 'meteo',
         nom: (l) => l.instrumentMeteo,
-        construire: (_, _) => InstrumentMeteo(
-          relever: () => _meteoInstant(depot, navigationId),
-        ),
+        construire: (_, _) =>
+            InstrumentMeteo(relever: () => _meteoInstant(depot, navigationId)),
       ),
     ];
   }
@@ -3288,7 +3282,6 @@ class _ParametresNavigationScreenState
     extends State<ParametresNavigationScreen> {
   String? bateauId;
   int personnes = 1;
-  int frequence = frequenceParDefautSecondes;
   final destination = TextEditingController();
 
   /// Destination choisie sur une carte (RG-NAV-04, D-221).
@@ -3306,7 +3299,6 @@ class _ParametresNavigationScreenState
     if (n == null) return;
     bateauId = n.bateauId;
     personnes = n.personnesABord.clamp(1, maxPersonnesABord).toInt();
-    frequence = n.frequenceSecondes;
     destination.text = n.destination ?? '';
     point = n.destinationPosition;
     for (final c in depot.contacts) {
@@ -3331,7 +3323,6 @@ class _ParametresNavigationScreenState
       destination: destination.text,
       destinationPosition: point,
       personnesABord: personnes,
-      frequenceSecondes: frequence,
       casesAmis: NavigationLocale.cases(
         [for (final c in depot.contacts) c.id],
         email: email,
@@ -3414,27 +3405,6 @@ class _ParametresNavigationScreenState
                 DropdownMenuItem(value: i, child: Text('$i')),
             ],
             onChanged: (v) => setState(() => personnes = v ?? personnes),
-          ),
-          const SizedBox(height: 16),
-          // Fréquence des positions (RG-NAV-42, D-372).
-          DropdownButtonFormField<int>(
-            key: const Key('params-frequency'),
-            isExpanded: true,
-            initialValue: frequence,
-            decoration: InputDecoration(
-              labelText: l.positionFrequency,
-              helperText: l.positionFrequencyHelp,
-              helperMaxLines: 3,
-              border: const OutlineInputBorder(),
-            ),
-            items: [
-              for (final f in frequencesSecondes)
-                DropdownMenuItem(
-                  value: f,
-                  child: Text(libelleFrequenceSecondes(l, f)),
-                ),
-            ],
-            onChanged: (v) => setState(() => frequence = v ?? frequence),
           ),
           const SizedBox(height: 20),
           Text(

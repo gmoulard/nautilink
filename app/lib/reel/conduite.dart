@@ -3,8 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import '../data.dart'
-    show frequenceParDefautSecondes, frequencesSecondes, frequenceAdmise;
+import '../data.dart' show frequenceParDefautSecondes;
 import '../depot/depot.dart';
 import 'api.dart';
 import 'base_locale.dart';
@@ -123,17 +122,12 @@ class NavigationLocale {
     this.smsParServeur = false,
     this.curseurJournal,
     this.destinationPosition,
-    this.frequenceSecondes = frequenceParDefautSecondes,
     this.moteur = false,
     List<String>? voilure,
     this.ventSaisi,
     this.dernierVent,
   }) : journal = journal ?? [],
        voilure = voilure ?? [];
-
-  /// Intervalle des positions automatiques en secondes : 30, 60, 120 ou
-  /// 300 (RG-NAV-05, D-372), changeable par « Paramètres navigation ».
-  int frequenceSecondes;
 
   /// « Moteur », « Voilure » et « Vent » (RG-NAV-53) : état actuel, tenu
   /// par ce téléphone et repris des événements « paramètres » du serveur.
@@ -292,7 +286,6 @@ class NavigationLocale {
     if (smsParServeur) 'smsParServeur': true,
     'curseurJournal': ?curseurJournal,
     'destinationPosition': ?destinationPosition?.versJson(),
-    'frequenceSecondes': frequenceSecondes,
     if (moteur) 'moteur': true,
     if (voilure.isNotEmpty) 'voilure': voilure,
     'ventSaisi': ?ventSaisi?.versJson(),
@@ -342,9 +335,6 @@ class NavigationLocale {
       smsParServeur: j['smsParServeur'] == true,
       curseurJournal: j['curseurJournal'] as String?,
       destinationPosition: PositionGps.depuisJson(j['destinationPosition']),
-      frequenceSecondes: frequenceAdmise(
-        (j['frequenceSecondes'] as num?)?.toInt(),
-      ),
       moteur: j['moteur'] == true,
       voilure: [
         for (final v in (j['voilure'] as List?) ?? const [])
@@ -450,9 +440,8 @@ class ConduiteNavigation extends ChangeNotifier {
   final Duration? pasVerification;
 
   /// Intervalle entre deux positions automatiques de la navigation en
-  /// cours (RG-NAV-05, D-372) ; 5 minutes sans navigation.
-  Duration get frequence =>
-      Duration(seconds: _nav?.frequenceSecondes ?? frequenceParDefautSecondes);
+  /// cours (RG-NAV-05) : 5 minutes.
+  Duration get frequence => const Duration(seconds: frequenceParDefautSecondes);
 
   /// Avance tolérée sur l'heure d'une position automatique : le suivi du
   /// téléphone remet ses positions à peu près à la fréquence demandée ;
@@ -549,7 +538,6 @@ class ConduiteNavigation extends ChangeNotifier {
     PositionGps? destinationPosition,
     int? personnesABord,
     List<Map<String, Object?>>? casesAmis,
-    int? frequenceSecondes,
     bool? moteur,
     List<String>? voilure,
     VentSaisi? vent,
@@ -582,18 +570,6 @@ class ConduiteNavigation extends ChangeNotifier {
     if (personnesABord != null && personnesABord != n.personnesABord) {
       n.personnesABord = personnesABord;
       corps['personnesABord'] = personnesABord;
-    }
-    // Fréquence des positions (RG-NAV-42, D-372) : le suivi reprend au
-    // nouvel intervalle.
-    if (frequenceSecondes != null &&
-        frequencesSecondes.contains(frequenceSecondes) &&
-        frequenceSecondes != n.frequenceSecondes) {
-      n.frequenceSecondes = frequenceSecondes;
-      corps['frequenceSecondes'] = frequenceSecondes;
-      if (_suivi != null) {
-        _arreterAutomatiques();
-        _lancerAutomatiques();
-      }
     }
     // « Moteur », « Voilure », « Vent » (RG-NAV-53).
     if (moteur != null && moteur != n.moteur) {
@@ -711,17 +687,6 @@ class ConduiteNavigation extends ChangeNotifier {
     if (p != null && p != n.personnesABord) {
       n.personnesABord = p;
       change = true;
-    }
-    final f = (d['frequenceSecondes'] as num?)?.toInt();
-    if (f != null &&
-        frequencesSecondes.contains(f) &&
-        f != n.frequenceSecondes) {
-      n.frequenceSecondes = f;
-      change = true;
-      if (_suivi != null) {
-        _arreterAutomatiques();
-        _lancerAutomatiques();
-      }
     }
     final cases = lireCasesAmis(d['casesAmis']);
     if (cases != null) {
@@ -1023,7 +988,6 @@ class ConduiteNavigation extends ChangeNotifier {
     EtatQuota? quota,
     String? chefDeBord,
     Future<PositionGps?> Function()? surCarte,
-    int? frequenceSecondes,
   }) async {
     if (quota != null && quota.epuise && !quota.abonnementActif) {
       throw RefusDemarrage(
@@ -1040,14 +1004,8 @@ class ConduiteNavigation extends ChangeNotifier {
     // RG-NAV-35, RG-NAV-36 : chef de bord ; vide, le serveur prend le
     // nom du navigateur.
     final chef = chefDeBord?.trim();
-    // Fréquence par défaut : 5 minutes pour tous, plus de choix dans
-    // « Paramètres » (RG-PRM-12, D-409) ; elle se change ensuite dans
-    // « Paramètres navigation ». `frequenceMinutes` reste pour un serveur
-    // d'avant.
-    // Navigation reprise (RG-NAV-81) : sa fréquence.
-    final frequenceS = frequencesSecondes.contains(frequenceSecondes)
-        ? frequenceSecondes!
-        : frequenceParDefautSecondes;
+    // RG-NAV-05 : 5 minutes pour tous, sans choix. `frequenceMinutes` reste
+    // pour un serveur d'avant.
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),
@@ -1059,8 +1017,8 @@ class ConduiteNavigation extends ChangeNotifier {
           if (dest != null && dest.isNotEmpty) 'texte': dest,
           'position': ?destinationPosition?.versJson(),
         },
-      'frequenceMinutes': (frequenceS + 59) ~/ 60,
-      'frequenceSecondes': frequenceS,
+      'frequenceMinutes': frequenceParDefautSecondes ~/ 60,
+      'frequenceSecondes': frequenceParDefautSecondes,
       'parametres': ?parametres?.versJson(),
       'personnesABord': personnesABord,
       'personnesAlertees': personnesAlertees,
@@ -1102,7 +1060,6 @@ class ConduiteNavigation extends ChangeNotifier {
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
       parametres: parametres,
-      frequenceSecondes: frequenceS,
       chefDeBord: chef != null && chef.isNotEmpty ? chef : null,
       journal: [
         EvenementLocal(

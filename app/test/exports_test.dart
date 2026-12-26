@@ -272,7 +272,7 @@ void main() {
       expect(c['bateauId'], 'b1');
       expect((c['destination'] as Map)['texte'], 'Belle-Île');
       expect(c['chefDeBord'], 'Marin');
-      expect(c['frequenceSecondes'], 60);
+      expect(c['frequenceSecondes'], 300); // RG-NAV-05
     },
   );
 }

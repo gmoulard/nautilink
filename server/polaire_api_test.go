@@ -44,16 +44,16 @@ func TestPolaireAPI(t *testing.T) {
 		t.Fatalf("voile avec une virgule acceptée : %d", code)
 	}
 
-	// Démarrage à 30 secondes ; frequenceMinutes rendue pour les anciennes applications.
+	// Une autre fréquence demandée est acceptée et sans effet (RG-NAV-05).
 	t0 := time.Now().Add(-3 * time.Hour).Truncate(time.Hour)
 	id := uuid(t)
 	d := demarrage(bateau, tel, t0, 47.70, -3.36)
 	d["debut"].(map[string]any)["id"] = uuid(t)
 	d["frequenceSecondes"] = 30
-	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 || r["frequenceSecondes"] != 30.0 || r["frequenceMinutes"] != 1.0 {
+	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 || r["frequenceSecondes"] != 300.0 || r["frequenceMinutes"] != 5.0 {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
-	if code, r := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"frequenceSecondes": 120}); code != 200 || r["frequenceSecondes"] != 120.0 {
+	if code, r := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"frequenceSecondes": 120}); code != 200 || r["frequenceSecondes"] != 300.0 {
 		t.Fatalf("fréquence pendant la navigation : %d %v", code, r)
 	}
 

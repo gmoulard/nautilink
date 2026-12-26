@@ -279,9 +279,9 @@ func TestDemarrageWeb(t *testing.T) {
 	if rec.Code != 303 {
 		t.Fatalf("redémarrage : %d %s", rec.Code, rec.Body.String())
 	}
-	if e.compter("SELECT count(*) FROM navigations WHERE id <> $1 AND frequence_secondes = 60 AND fin_enregistree IS NULL", id) != 1 ||
+	if e.compter("SELECT count(*) FROM navigations WHERE id <> $1 AND frequence_secondes = 300 AND fin_enregistree IS NULL", id) != 1 ||
 		e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND fin_enregistree IS NOT NULL", id) != 1 {
-		t.Fatal("nouvelle navigation à la fréquence reprise attendue, l'ancienne inchangée")
+		t.Fatal("nouvelle navigation à 5 minutes attendue, l'ancienne inchangée")
 	}
 	// Corbeille : pas de reprise.
 	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE navigations SET supprimee_le = now() WHERE id = $1", id); err != nil {

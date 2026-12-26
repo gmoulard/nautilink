@@ -288,19 +288,8 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 			d.Nom = nom
 		}
 		saisie := demarrageWeb(r, d.Nom, a.heureWebMaintenant(decalageWeb(r.FormValue("decalage"))))
-		prm, err := a.parametres(r.Context(), s.utilisateur) // fréquence par défaut (RG-PRM-12)
-		if err != nil {
-			return err
-		}
-		saisie.FrequenceSecondes = prm.FrequenceSecondes
-		// Navigation reprise : sa fréquence des positions (RG-NAV-81).
-		if n, ok, err := a.navigationReprise(r.Context(), s.utilisateur, r.FormValue("reprise")); err != nil {
-			return err
-		} else if ok && frequenceSecondesValide(n.frequenceSecondes) {
-			saisie.FrequenceSecondes = n.frequenceSecondes
-		}
 		id := nouvelUUID()
-		_, _, err = a.demarrer(r.Context(), s.utilisateur, id, saisie)
+		_, _, err := a.demarrer(r.Context(), s.utilisateur, id, saisie)
 		if err == nil {
 			http.Redirect(w, r, pageSms(c, r, "/navigations/"+id+"/sms", "debut", "", c+"/navigations/"+id+"?ok=demarree"), http.StatusSeeOther)
 			return nil

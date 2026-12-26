@@ -50,7 +50,7 @@ func TestParametresNavigation(t *testing.T) {
 		return l
 	}
 	if l := journal(); len(l) != 1 || l[0]["texte"] != "Paramètres initiaux : bateau Alizé ; destination : Glénan ; personnes à bord : 2 ; "+
-		"positions automatiques : 30 minutes ; amis alertés : Léa (E-mail, SMS), Marc (SOS seulement)." {
+		"positions automatiques : 5 minutes ; amis alertés : Léa (E-mail, SMS), Marc (SOS seulement)." {
 		t.Fatalf("paramètres initiaux : %v", l)
 	}
 	// Plus de 100 personnes à bord : refusé, au démarrage comme en cours.
@@ -69,7 +69,7 @@ func TestParametresNavigation(t *testing.T) {
 	code, r := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"bateauId": mistral,
 		"destination": map[string]any{"texte": "Belle-Île"}, "personnesABord": 3, "frequenceMinutes": 15,
 		"casesAmis": []map[string]any{{"contactId": lea, "sms": true}, {"contactId": marc, "alerteSeulement": false, "sms": false}}})
-	if code != 200 || r["personnesABord"] != 3.0 || r["frequenceMinutes"] != 15.0 || r["numero"] != 2.0 ||
+	if code != 200 || r["personnesABord"] != 3.0 || r["frequenceMinutes"] != 5.0 || r["numero"] != 2.0 ||
 		r["destination"].(map[string]any)["texte"] != "Belle-Île" || r["fiche"].(map[string]any)["nom"] != "Mistral" {
 		t.Fatalf("changement : %d %v", code, r)
 	}
@@ -78,7 +78,6 @@ func TestParametresNavigation(t *testing.T) {
 	}
 	l := journal()
 	attendus := []string{"Bateau : Alizé → Mistral", "Destination : Glénan → Belle-Île", "Personnes à bord : 2 → 3",
-		"Positions automatiques : 30 minutes → 15 minutes",
 		"Amis alertés : Léa (E-mail, SMS), Marc (SOS seulement) → Léa (E-mail, SMS), Marc (E-mail)"}
 	if len(l) != 1+len(attendus) {
 		t.Fatalf("journal : %v", l)
@@ -98,7 +97,7 @@ func TestParametresNavigation(t *testing.T) {
 		t.Fatalf("e-mail de début à Marc : %q", txt)
 	}
 	// Sans changement : rien d'inscrit.
-	if code, _ := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"personnesABord": 3}); code != 200 || len(journal()) != 6 {
+	if code, _ := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"personnesABord": 3}); code != 200 || len(journal()) != 5 {
 		t.Fatalf("sans changement : %d %d", code, len(journal()))
 	}
 	// Événement « parametres » : modifiable et supprimable (RG-JRN-06).

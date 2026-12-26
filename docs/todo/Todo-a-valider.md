@@ -218,6 +218,8 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 
 - [?] **<a id="todo-20dec26-23:50-611"></a>[TODO-20dec26-23:50-611](item/TODO-20dec26-23h50-611.md)**: « Rose & courbes » : marges réduites, allure toujours indiquée.
 
+- [?] **<a id="todo-21dec26-00:05-318"></a>[TODO-21dec26-00:05-318](item/TODO-21dec26-00h05-318.md)**: Fréquence des positions automatiques fixée à 5 minutes.
+
 ## 6. Étape 3 — Application web
 
 - [?] **[TODO-6.1](item/TODO-6.1.md)**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.

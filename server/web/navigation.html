@@ -355,8 +355,6 @@
   <div class="grille">
   <div><label for="parametres-personnes">{{t "Personnes à bord"}}</label>
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
-  <div><label for="parametres-frequence">{{t "Fréquence des positions"}}</label>
-  <select id="parametres-frequence" name="frequenceSecondes">{{range .Frequences}}<option value="{{.Secondes}}" {{if eq .Secondes $.D.Parametres.Frequence}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
   </div>
   <h3>{{t "Amis alertés"}}</h3>
   {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, l'ami reçoit les e-mails de cette navigation (début, fin, incidents). Le SOS et l'alerte de retard partent toujours à tous les amis, cochés ou non, par e-mail et, avec l'abonnement, par SMS envoyé par NautiLink ; les positions automatiques ne sont jamais envoyées aux amis."}}</p>

@@ -6,37 +6,29 @@ import (
 	"time"
 )
 
-// TestFrequenceFixe : RG-NAV-05, D-342 : l'ancien champ en minutes reste à
-// 5 minutes ; une ancienne application garde sa fréquence, 30 minutes au
-// plus. Depuis D-372, la fréquence se choisit en secondes (30 s, 1, 2 ou
-// 5 minutes) dans « Paramètres navigation » ; plus dans « Paramètres »,
-// 5 minutes par défaut pour tous (D-409).
+// TestFrequenceFixe : RG-NAV-05 : toutes les navigations envoient une
+// position toutes les 5 minutes ; une autre fréquence demandée par une
+// application est acceptée et sans effet ; aucun choix sur le Web.
 func TestFrequenceFixe(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 	if code, p := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceParDefaut": 720}); code != 200 || p["frequenceParDefaut"] != 5.0 {
 		t.Fatalf("paramètres : %d %v", code, p)
 	}
-	for demandee, attendue := range map[int]int{0: 5, 1: 5, 5: 5, 15: 15, 30: 30, 60: 30, 14400: 30} {
-		if f := frequenceAdmise(demandee); f != attendue {
-			t.Errorf("%d : %d, attendu %d", demandee, f, attendue)
-		}
-	}
 	d := demarrage(bateau, tel, time.Now().Add(-time.Minute), 47, -3)
 	d["debut"].(map[string]any)["id"] = uuid(t)
-	delete(d, "frequenceMinutes")
+	d["frequenceSecondes"] = 45
 	id := uuid(t)
-	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 || r["frequenceMinutes"] != 5.0 {
+	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 || r["frequenceMinutes"] != 5.0 || r["frequenceSecondes"] != 300.0 {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
 	web := e.webConnecte("nav@exemple.org")
-	for page, choix := range map[string]bool{"/nautilink/parametres": false, "/nautilink/demarrer": false, "/nautilink/navigations/" + id: true} {
-		corps := web.envoyer("GET", page, nil).Body.String()
-		if strings.Contains(corps, `name="frequenceMinutes"`) || strings.Contains(corps, `name="positionsAutomatiques"`) {
-			t.Errorf("%s : ancien choix de fréquence", page)
-		}
-		if strings.Contains(corps, `name="frequenceSecondes"`) != choix || choix && !strings.Contains(corps, `<option value="30"`) {
-			t.Errorf("%s : choix de la fréquence en secondes %v attendu", page, choix)
+	if code, r := e.appel("PATCH", "/navigations/"+id, nav, map[string]any{"frequenceSecondes": 60, "frequenceMinutes": 30}); code != 200 || r["frequenceSecondes"] != 300.0 || r["frequenceMinutes"] != 5.0 {
+		t.Fatalf("paramètres de la navigation : %d %v", code, r)
+	}
+	for _, page := range []string{"/nautilink/parametres", "/nautilink/demarrer", "/nautilink/navigations/" + id} {
+		if corps := web.envoyer("GET", page, nil).Body.String(); strings.Contains(corps, `name="frequence`) || strings.Contains(corps, `name="positionsAutomatiques"`) {
+			t.Errorf("%s : choix de la fréquence", page)
 		}
 	}
 	// Position automatique : au journal, sans e-mail de trace ; la position
