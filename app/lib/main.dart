@@ -29,7 +29,7 @@ Future<void> main() async {
     runApp(
       NautiLinkApp(
         depot: await DepotReel.creer(),
-        langueDuTelephone: !bool.hasEnvironment('NAUTILINK_LANG'),
+        langueDuTelephone: !const bool.hasEnvironment('NAUTILINK_LANG'),
       ),
     );
   } else {

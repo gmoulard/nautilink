@@ -92,8 +92,8 @@ Latest change of each component; the full history, in French, is in the "Version
 |-----------|---------|---------------------|
 | Server (API, Web App, administrator area) | 0.7.5 (API 0.2.64) | "Instruments": the instrument name is no longer cut off |
 | Server (previous) | 0.7.3 (API 0.2.64) | "Rose": wind and gust speed at the top of the instrument ([RG-NAV-74](docs/02-regles-metier.md#rg-nav-74)) |
-| Mobile app (Android, iPhone) | 0.14.2 | "Rose & courbes": smaller margins, point of sail always shown |
-| Mobile app (previous) | 0.14.2 | "Rose & courbes": smaller margins, point of sail always shown |
+| Mobile app (Android, iPhone) | 0.14.3 | Web build of the app: no more blank screen at start-up |
+| Mobile app (previous) | 0.14.3 | Web build of the app: no more blank screen at start-up |
 | Presentation website | 0.0.49 | Free apps, no ads and photo retention highlighted below the home banner ([RG-ECO-16](docs/02-regles-metier.md#rg-eco-16)) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 
