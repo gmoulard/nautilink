@@ -1,4 +1,4 @@
-// Zoom des polaires (RG-NAV-82) : pincer à deux doigts, molette avec Ctrl ou
+// Zoom des polaires (RG-NAV-84) : pincer à deux doigts, molette avec Ctrl ou
 // seule, boutons « + » et « − », double toucher ; déplacement de l'image
 // agrandie au doigt ou à la souris. Le zoom s'applique au dessin du cadre
 // div.polaire et il est gardé quand ce dessin est remplacé (polaire en direct,

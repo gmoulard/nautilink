@@ -52,7 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
-| 2026-12-26 | 0.9.0 | 0.2.65 | 0.16.0 | 0.0.49 | Polaires zoomables, application mobile et Application web ([RG-NAV-82](02-regles-metier.md#rg-nav-82)) ; API inchangée, toutes combinaisons compatibles |
+| 2026-12-26 | 0.9.0 | 0.2.65 | 0.16.0 | 0.0.49 | Polaires zoomables, application mobile et Application web ([RG-NAV-84](02-regles-metier.md#rg-nav-84)) ; API inchangée, toutes combinaisons compatibles |
 | 2026-12-26 | 0.8.0 | 0.2.65 | 0.15.0 | 0.0.49 | Fréquence des positions fixée à 5 minutes, plus de choix ([D-20dec26-23:05-318](07-decisions.md#d-20dec26-23:05-318)) ; une ancienne application reste compatible, sa demande est sans effet |
 | 2026-12-26 | 0.7.5 | 0.2.64 | 0.14.3 | 0.0.49 | Application construite pour le Web : plus d'écran blanc au démarrage ; Android et iPhone inchangés ; API inchangée |
 | 2026-12-26 | 0.7.5 | 0.2.64 | 0.14.2 | 0.0.49 | « Rose & courbes » : marges réduites, allure toujours indiquée ([RG-NAV-74](02-regles-metier.md#rg-nav-74)) ; API inchangée, toutes combinaisons compatibles |

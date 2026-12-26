@@ -187,7 +187,7 @@ void main() {
     });
 
     testWidgets('zoom : double toucher, déplacement sans défiler, retour '
-        '(RG-NAV-82)', (tester) async {
+        '(RG-NAV-84)', (tester) async {
       await afficher(
         tester,
         const Column(
@@ -198,7 +198,7 @@ void main() {
                 child: ColoredBox(color: Color(0xFF000000)),
               ),
             ),
-            const SizedBox(height: 2000),
+            SizedBox(height: 2000),
           ],
         ),
       );
