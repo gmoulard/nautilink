@@ -89,6 +89,10 @@ class _InstrumentRoseState extends State<InstrumentRose> {
   /// qu'aucun cap n'a été connu).
   late double _orientation = widget.orientationGardee?.value ?? 0;
 
+  /// Un cap a déjà été connu : l'allure se calcule avec la dernière
+  /// orientation quand le bateau s'arrête.
+  bool _capConnu = false;
+
   void _changerNuit() => setState(() {});
 
   @override
@@ -129,6 +133,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     if (cap != null) {
       _orientation = cap;
       widget.orientationGardee?.value = cap;
+      _capConnu = true;
     }
     final recu = widget.ventRecu?.call();
     final vent = (recu?['directionDegres'] as num?)?.toDouble();
@@ -152,9 +157,9 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     final texteCap = cap == null
         ? '—'
         : (cap.round() % 360).toString().padLeft(3, '0');
-    final allure = vent == null || cap == null
+    final allure = vent == null || !_capConnu
         ? null
-        : nomAllure(l, angleDuVent(vent, cap));
+        : nomAllure(l, angleDuVent(vent, cap ?? _orientation));
     final texte = nuit ? rougeNuit : Theme.of(context).colorScheme.onSurface;
     final unite = widget.unite.nom(l.knotsUnit);
     return Semantics(
@@ -239,7 +244,8 @@ class PeintreRose extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
-    final k = size.shortestSide / 360;
+    // Marges réduites : la rose occupe presque tout le carré (RG-NAV-74).
+    final k = size.shortestSide / 352;
     Offset point(double degres, double rayon) {
       final a = degres * pi / 180;
       return centre + Offset(sin(a), -cos(a)) * rayon * k;
@@ -382,9 +388,9 @@ class PeintreRose extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
       final x = droite
-          ? size.width / 2 + 178 * k - t.width
-          : size.width / 2 - 178 * k;
-      t.paint(canvas, Offset(x, size.height / 2 - 178 * k));
+          ? size.width / 2 + 175 * k - t.width
+          : size.width / 2 - 175 * k;
+      t.paint(canvas, Offset(x, size.height / 2 - 175 * k));
     }
 
     // Flèche du vent sur la couronne, qui tourne avec le cap.
@@ -417,9 +423,9 @@ class PeintreRose extends CustomPainter {
     // dessous, par-dessus le reste.
     canvas.drawPath(
       Path()
-        ..moveTo(centre.dx, centre.dy - 156 * k)
-        ..lineTo(centre.dx + 10 * k, centre.dy - 174 * k)
-        ..lineTo(centre.dx - 10 * k, centre.dy - 174 * k)
+        ..moveTo(centre.dx, centre.dy - 153 * k)
+        ..lineTo(centre.dx + 10 * k, centre.dy - 170 * k)
+        ..lineTo(centre.dx - 10 * k, centre.dy - 170 * k)
         ..close(),
       Paint()..color = rouge,
     );
@@ -477,9 +483,8 @@ class PeintreRose extends CustomPainter {
       5 * k,
       Paint()..color = nuit ? rougeNuit : NlColors.button,
     );
-    if (allure case final a?) {
-      ecrire(a, p(0, -40), 16, graisse: poids, largeurMax: 96);
-    }
+    // Toujours une allure : « — » sans vent prévu ni cap connu.
+    ecrire(allure ?? '—', p(0, -40), 16, graisse: poids, largeurMax: 96);
     ecrire(vitesse, p(0, 12), 92, graisse: poids, largeurMax: 100);
     ecrire(unite, p(0, 64), 15, largeurMax: 80);
   }

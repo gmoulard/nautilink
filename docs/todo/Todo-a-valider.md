@@ -216,6 +216,8 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-22dec26-05:59-529"></a>[TODO-22dec26-05:59-529](item/TODO-22dec26-05h59-529.md)**: Pouvoir reprendre une navigation de la liste des navigations et la redémarrer (demande du 2026-12-22), sur les applications mobiles et l'Application web (mêmes boutons, mêmes endroits). Dépend de : aucune ; règle RG-NAV-81 ([D-22dec26-07:05-412](../07-decisions.md#d-22dec26-07:05-412)).
 - [?] **[TODO-24dec26-22:02-300](item/TODO-24dec26-22h02-300.md)**: Photos prises dans l'application enregistrées dans la galerie ([RG-JRN-14](../02-regles-metier.md#rg-jrn-14)). Dépend de : aucune.
 
+- [?] **<a id="todo-20dec26-23:50-611"></a>[TODO-20dec26-23:50-611](item/TODO-20dec26-23h50-611.md)**: « Rose & courbes » : marges réduites, allure toujours indiquée.
+
 ## 6. Étape 3 — Application web
 
 - [?] **[TODO-6.1](item/TODO-6.1.md)**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.
