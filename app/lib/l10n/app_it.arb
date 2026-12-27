@@ -829,5 +829,7 @@
   "meteoPer3h": "hPa / 3 h",
   "meteoAirSource": "Aria: meteo, rilevata {minutes} min fa, nella vostra posizione.",
   "meteoWaterNone": "Acqua: nessuna fonte la fornisce.",
-  "meteoOffline": "Non è stato possibile rilevare il meteo."
+  "meteoOffline": "Non è stato possibile rilevare il meteo.",
+  "curvesDiagnostic": "Incertezza: posizione ± {position} m, velocità ± {vitesse} m/s · Fonte: {source}",
+  "curvesSourcePositions": "posizioni"
 }

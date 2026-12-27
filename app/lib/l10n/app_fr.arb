@@ -946,5 +946,8 @@
   "meteoAirSource": "Air : météo, relevée il y a {minutes} min, à votre position.",
   "@meteoAirSource": {"placeholders": {"minutes": {"type": "int"}}},
   "meteoWaterNone": "Eau : aucune source ne la donne.",
-  "meteoOffline": "La météo n'a pas pu être relevée."
+  "meteoOffline": "La météo n'a pas pu être relevée.",
+  "curvesDiagnostic": "Incertitude : position ± {position} m, vitesse ± {vitesse} m/s · Source : {source}",
+  "@curvesDiagnostic": {"placeholders": {"position": {"type": "String"}, "vitesse": {"type": "String"}, "source": {"type": "String"}}},
+  "curvesSourcePositions": "positions"
 }

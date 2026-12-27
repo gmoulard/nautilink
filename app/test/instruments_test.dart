@@ -383,4 +383,44 @@ void main() {
       lessThanOrEqualTo(tester.getSize(place).width + 0.1),
     );
   });
+
+  testWidgets('« Courbes » : incertitudes et source sous le graphe, mesure '
+      'écartée comprise (RG-NAV-75)', (tester) async {
+    final gps = FauxGps();
+    await tester.pumpWidget(
+      appli(Scaffold(body: InstrumentCourbes(positions: gps))),
+    );
+    String texte() => tester
+        .widget<Text>(find.byKey(const Key('courbes-diagnostic')))
+        .data!;
+    expect(texte(), contains('position ± — m'));
+    expect(texte(), contains('Source : —'));
+
+    // Incertitude de vitesse au-delà du seuil : mesure écartée, mais dite.
+    gps.vitesses.add(
+      MesureVitesse(
+        heure: DateTime.now(),
+        metresParSeconde: 2.5,
+        degres: 188,
+        precisionMetres: 8,
+        precisionVitesse: 0.9,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(texte(), contains('position ± 8 m, vitesse ± 0,9 m/s'));
+    expect(texte(), contains('Source : —'));
+
+    gps.vitesses.add(
+      MesureVitesse(
+        heure: DateTime.now().add(const Duration(seconds: 1)),
+        metresParSeconde: 2.5,
+        degres: 188,
+        precisionMetres: 6,
+        precisionVitesse: 0.2,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(texte(), contains('Source : GPS'));
+    await tester.pumpWidget(const SizedBox());
+  });
 }

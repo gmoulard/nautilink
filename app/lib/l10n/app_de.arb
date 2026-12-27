@@ -829,5 +829,7 @@
   "meteoPer3h": "hPa / 3 h",
   "meteoAirSource": "Luft: Wetterdienst, vor {minutes} Min. an Ihrer Position abgerufen.",
   "meteoWaterNone": "Wasser: Keine Quelle liefert sie.",
-  "meteoOffline": "Das Wetter konnte nicht abgerufen werden."
+  "meteoOffline": "Das Wetter konnte nicht abgerufen werden.",
+  "curvesDiagnostic": "Unsicherheit: Position ± {position} m, Geschwindigkeit ± {vitesse} m/s · Quelle: {source}",
+  "curvesSourcePositions": "Positionen"
 }

@@ -4959,6 +4959,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La météo n\'a pas pu être relevée.'**
   String get meteoOffline;
+
+  /// No description provided for @curvesDiagnostic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incertitude : position ± {position} m, vitesse ± {vitesse} m/s · Source : {source}'**
+  String curvesDiagnostic(String position, String vitesse, String source);
+
+  /// No description provided for @curvesSourcePositions.
+  ///
+  /// In fr, this message translates to:
+  /// **'positions'**
+  String get curvesSourcePositions;
 }
 
 class _AppLocalizationsDelegate

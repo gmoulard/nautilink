@@ -2846,4 +2846,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get meteoOffline => 'No se pudo leer la meteorología.';
+
+  @override
+  String curvesDiagnostic(String position, String vitesse, String source) {
+    return 'Incertidumbre: posición ± $position m, velocidad ± $vitesse m/s · Fuente: $source';
+  }
+
+  @override
+  String get curvesSourcePositions => 'posiciones';
 }

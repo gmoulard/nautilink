@@ -221,6 +221,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-21dec26-00:05-318"></a>[TODO-21dec26-00:05-318](item/TODO-21dec26-00h05-318.md)**: Fréquence des positions automatiques fixée à 5 minutes.
 
 - [?] **<a id="todo-21dec26-00:12-742"></a>[TODO-21dec26-00:12-742](item/TODO-21dec26-00h12-742.md)**: Images des polaires zoomables.
+- [?] **<a id="todo-27dec26-16:49-783"></a>[TODO-27dec26-16:49-783](item/TODO-27dec26-16h49-783.md)**: Incertitudes du GPS et source de la vitesse affichées sous le graphe.
 
 ## 6. Étape 3 — Application web
 

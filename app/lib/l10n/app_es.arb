@@ -829,5 +829,7 @@
   "meteoPer3h": "hPa / 3 h",
   "meteoAirSource": "Aire: meteorología, leída hace {minutes} min, en su posición.",
   "meteoWaterNone": "Agua: ninguna fuente la proporciona.",
-  "meteoOffline": "No se pudo leer la meteorología."
+  "meteoOffline": "No se pudo leer la meteorología.",
+  "curvesDiagnostic": "Incertidumbre: posición ± {position} m, velocidad ± {vitesse} m/s · Fuente: {source}",
+  "curvesSourcePositions": "posiciones"
 }

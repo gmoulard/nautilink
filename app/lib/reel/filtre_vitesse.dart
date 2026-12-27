@@ -2,6 +2,9 @@ import 'dart:math';
 
 import '../depot/depot.dart';
 
+/// D'où vient la dernière vitesse retenue par le filtre (RG-NAV-75).
+enum SourceVitesse { gps, positions }
+
 /// Filtre de la vitesse et de la route de l'écran « Vitesse & cap »
 /// (RG-NAV-44, D-320, réglé pour un voilier par D-326) :
 ///
@@ -58,6 +61,10 @@ class FiltreVitesseRoute {
   int _rejets = 0;
   bool _routeAffichee = false;
   MesureVitesse? _reference; // point de départ du calcul de secours
+
+  /// Source de la dernière vitesse retenue ; vide avant la première.
+  SourceVitesse? get source => _source;
+  SourceVitesse? _source;
 
   /// Heure de la dernière mesure retenue.
   DateTime? get heure => _heure;
@@ -140,6 +147,9 @@ class FiltreVitesseRoute {
     }
     _heure = m.heure;
     _vitesseBrute = v;
+    _source = m.metresParSeconde >= 0
+        ? SourceVitesse.gps
+        : SourceVitesse.positions;
 
     final noeuds = _noeuds();
     if (noeuds >= seuilAffichage) {

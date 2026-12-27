@@ -80,6 +80,9 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
   late DateTime _debut;
   MesureVitesse? _gps;
 
+  /// Dernière mesure reçue, retenue ou non : incertitudes affichées.
+  MesureVitesse? _recue;
+
   final _vues = {
     false: VueCourbe(dureeDepartVitesse),
     true: VueCourbe(dureeDepartCap),
@@ -103,6 +106,7 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
       maintenant,
       ajouter: (m) {
         if (m.metresParSeconde >= 0) _gps = m;
+        _recue = m;
         _filtre.ajouter(m);
       },
       chaqueSeconde: _ajouter,
@@ -112,6 +116,7 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
           (_gps == null || m.heure.isAfter(_gps!.heure))) {
         _gps = m;
       }
+      if (_recue == null || m.heure.isAfter(_recue!.heure)) _recue = m;
       _filtre.ajouter(m);
     });
     _horloge = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -315,6 +320,28 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
       return dernier + ((x - dernier) % 360 + 540) % 360 - 180;
     }
 
+    // Diagnostic (RG-NAV-75) : la dernière mesure reçue, même écartée, et
+    // la source de la valeur filtrée affichée.
+    var recue = _recue;
+    if (recue != null &&
+        maintenant.difference(recue.heure) >
+            FiltreVitesseRoute.delaiPeremption) {
+      recue = null;
+    }
+    String incertitude(double? x, int decimales) {
+      if (x == null) return '—';
+      final t = x.toStringAsFixed(decimales);
+      return francais ? t.replaceAll('.', ',') : t;
+    }
+
+    final source = filtree == null
+        ? '—'
+        : switch (_filtre.source) {
+            SourceVitesse.gps => 'GPS',
+            SourceVitesse.positions => l.curvesSourcePositions,
+            null => '—',
+          };
+
     final style = TextStyle(
       color: texte,
       fontSize: 14,
@@ -435,6 +462,18 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
             ],
           ),
           const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              l.curvesDiagnostic(
+                incertitude(recue?.precisionMetres, 0),
+                incertitude(recue?.precisionVitesse, 1),
+                source,
+              ),
+              key: const Key('courbes-diagnostic'),
+              style: style.copyWith(fontSize: 12, fontWeight: FontWeight.w400),
+            ),
+          ),
           SizedBox(
             height: 44,
             child: Row(

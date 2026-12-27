@@ -2844,4 +2844,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get meteoOffline => 'Das Wetter konnte nicht abgerufen werden.';
+
+  @override
+  String curvesDiagnostic(String position, String vitesse, String source) {
+    return 'Unsicherheit: Position ± $position m, Geschwindigkeit ± $vitesse m/s · Quelle: $source';
+  }
+
+  @override
+  String get curvesSourcePositions => 'Positionen';
 }
