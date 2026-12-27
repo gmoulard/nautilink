@@ -325,7 +325,17 @@ class DepotReel extends Depot {
   /// sinon celle que le serveur dit en cours.
   @override
   ResumeNavigation? get navigationEnCours =>
-      conduite.enCours?.resume ?? super.navigationEnCours;
+      conduite.enCours?.resume ?? _enCoursDuServeur;
+
+  /// Navigation que la dernière liste reçue dit en cours, sauf celles que ce
+  /// téléphone a terminées et dont le serveur n'a pas encore la fin
+  /// (RG-NAV-84).
+  ResumeNavigation? get _enCoursDuServeur {
+    for (final n in navigations) {
+      if (n.enCours && !n.commeAmi && !conduite.terminee(n.id)) return n;
+    }
+    return null;
+  }
 
   /// Heure de la dernière liste de navigations reçue (« hors connexion », RG-COM-06).
   DateTime? get navigationsRecuesLe => _navigationsRecuesLe;
@@ -488,6 +498,7 @@ class DepotReel extends Depot {
       return;
     }
     final maintenant = DateTime.now();
+    var finsConfirmees = const <String>{};
     try {
       // Modifications des contacts et des paramètres gardées sur le téléphone
       // d'abord, puis relecture (RG-CTC-03, RG-PRM-02, D-136).
@@ -496,6 +507,7 @@ class DepotReel extends Depot {
       final profil = await api.appelObjet('GET', '/v1/compte');
       await base.ecrireCopie('profil', profil, maintenant);
 
+      final fins = await conduite.finsTraitees();
       final nav = await api.appelObjet(
         'GET',
         '/v1/navigations',
@@ -506,6 +518,7 @@ class DepotReel extends Depot {
         nav['navigations'] ?? const [],
         maintenant,
       );
+      finsConfirmees = fins;
 
       await base.ecrireCopie(
         'quota',
@@ -552,6 +565,7 @@ class DepotReel extends Depot {
     }
     if (_ferme) return;
     await _chargerCopies();
+    await conduite.oublierFins(finsConfirmees);
     await _rapprocherNavigation();
     _notifier();
   }
@@ -826,7 +840,7 @@ class DepotReel extends Depot {
   /// pas (réinstallation, autre téléphone du compte), à reprendre ou à
   /// rejoindre (RG-NAV-33, RG-NAV-39, D-184) ; vide sinon.
   ResumeNavigation? get navigationInconnue =>
-      conduite.enCours == null ? super.navigationEnCours : null;
+      conduite.enCours == null ? _enCoursDuServeur : null;
 
   /// Lien de ce téléphone avec [navigationInconnue], d'après le serveur
   /// (D-184) : vrai s'il l'a démarrée (même identifiant), faux s'il l'a
@@ -857,7 +871,7 @@ class DepotReel extends Depot {
   Future<NavigationLocale?> reprendre({bool rejointe = false}) async {
     final locale = conduite.enCours;
     if (locale != null) return locale;
-    final r = super.navigationEnCours;
+    final r = _enCoursDuServeur;
     if (r == null) return null;
     Map<String, Object?> detail = const {};
     try {

@@ -49,8 +49,9 @@
   };
 
   // localiser : fini(position) ou fini(null, cause), cause parmi celles
-  // de « causes ».
-  function localiser(fini) {
+  // de « causes ». Fin de navigation (rapide, RG-NAV-84) : 5 secondes au plus,
+  // et une position de moins de 2 minutes suffit.
+  function localiser(fini, rapide) {
     if (window.isSecureContext === false) {
       fini(null, "http");
       return;
@@ -62,7 +63,7 @@
     geo.getCurrentPosition(function (p) { fini(p); }, function (e) {
       var c = e && e.code;
       fini(null, c === 1 ? "refusee" : c === 3 ? "delai" : "systeme");
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    }, { enableHighAccuracy: true, timeout: rapide ? 5000 : 15000, maximumAge: rapide ? 120000 : 60000 });
   }
 
   // Carte où choisir une position (RG-WEB-05, D-212) : fond OpenStreetMap
@@ -288,7 +289,7 @@
         }
         form.setAttribute("data-pret", "oui");
         form.submit();
-      });
+      }, champ(form, "confirmation") !== null);
     });
   });
 

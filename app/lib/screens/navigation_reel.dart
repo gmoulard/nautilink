@@ -1145,9 +1145,12 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       finEnCours = true;
     });
     final avant = depot.conduite.enCours;
+    final fin = finReelle == null
+        ? depot.conduite.maintenant
+        : depot.conduite.bornerFin(finReelle);
     final r = await depot.terminer(finReelle: finReelle);
-    if (!mounted) return;
     if (r == null) {
+      if (!mounted) return;
       setState(() {
         envoi = false;
         finEnCours = false;
@@ -1155,9 +1158,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       return;
     }
     final (_, etat) = r;
-    final fin = finReelle == null
-        ? depot.conduite.maintenant
-        : depot.conduite.bornerFin(finReelle);
+    // Écran quitté pendant l'envoi : les SMS de fin partent quand même.
     // SMS de fin (RG-NAV-13, RG-SMS-03), avec la position de fin ; laissé au
     // serveur sans la permission quand il a reçu la fin (D-350).
     final sms = avant != null && depot.canalSms.disponible && !etat.refuse
