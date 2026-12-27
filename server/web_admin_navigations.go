@@ -23,14 +23,8 @@ type navigationAdmin struct {
 	DebutParis, FinParis string
 	CorbeilleJusquau     string // fin du séjour dans la corbeille, heure de Paris
 	Distance             string // en milles nautiques
-	Place                placeNavigation
+	Place                int64  // octets pris en base, index non compris
 }
-
-// placeNavigation : place prise en base par une navigation, en octets :
-// lignes (données), photos et notes vocales ; index non compris.
-type placeNavigation struct{ Donnees, Photos, Vocaux int64 }
-
-func (p placeNavigation) Total() int64 { return p.Donnees + p.Photos + p.Vocaux }
 
 // tailleTexte : « 850 o », « 12,3 Ko », « 4,1 Mo » ; « — » pour zéro.
 func tailleTexte(n int64) string {
@@ -45,18 +39,19 @@ func tailleTexte(n int64) string {
 	return strings.Replace(fmt.Sprintf("%.1f Mo", float64(n)/(1<<20)), ".", ",", 1)
 }
 
-func (a *app) placeDeNavigation(ctx context.Context, id string) (p placeNavigation, err error) {
+// placeDeNavigation : octets rangés en base pour une navigation : ses lignes
+// et celles de son journal, de ses alertes SOS et de ses SMS, et ses fichiers.
+func (a *app) placeDeNavigation(ctx context.Context, id string) (total int64, err error) {
 	err = a.b.pool.QueryRow(ctx, `SELECT
 		(SELECT coalesce(sum(pg_column_size(n.*)), 0) FROM navigations n WHERE n.id = $1)
 		+ (SELECT coalesce(sum(pg_column_size(e.*)), 0) FROM evenements e WHERE e.navigation_id = $1)
 		+ (SELECT coalesce(sum(pg_column_size(s.*)), 0) FROM alertes_sos s WHERE s.navigation_id = $1)
 		+ (SELECT coalesce(sum(pg_column_size(d.*)), 0) FROM sms_declares d WHERE d.navigation_id = $1)
-		+ (SELECT coalesce(sum(pg_column_size(m.*)), 0) FROM sms_serveur m WHERE m.navigation_id = $1),
-		coalesce(sum(pg_column_size(f.contenu)) FILTER (WHERE f.type_media LIKE 'image/%'), 0),
-		coalesce(sum(pg_column_size(f.contenu)) FILTER (WHERE f.type_media NOT LIKE 'image/%'), 0)
-		FROM evenements v JOIN fichiers f ON f.evenement_id = v.id WHERE v.navigation_id = $1`, id).
-		Scan(&p.Donnees, &p.Photos, &p.Vocaux)
-	return p, err
+		+ (SELECT coalesce(sum(pg_column_size(m.*)), 0) FROM sms_serveur m WHERE m.navigation_id = $1)
+		+ (SELECT coalesce(sum(pg_column_size(f.contenu)), 0) FROM fichiers f
+			JOIN evenements v ON v.id = f.evenement_id WHERE v.navigation_id = $1)`, id).
+		Scan(&total)
+	return total, err
 }
 
 // evenementAdmin : ligne du journal de bord vue par l'administrateur.

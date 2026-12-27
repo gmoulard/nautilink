@@ -41,7 +41,7 @@ func TestAdminNavigations(t *testing.T) {
 			}
 		}
 	}
-	page("/navigations?recherche=MARIN@", "/nautilink-admin/navigations/"+id, "En cours", "marin@exemple.org", "Place totale", " Ko")
+	page("/navigations?recherche=MARIN@", "/nautilink-admin/navigations/"+id, "En cours", "marin@exemple.org", "Taille totale", " Ko")
 	page("/utilisateurs/"+idNav, "/utilisateurs/"+idNav+"/navigations")
 	page("/utilisateurs/"+idNav+"/navigations", "/nautilink-admin/navigations/"+id, "Voie d&#39;eau", "47.71234, -3.36789")
 	page("/navigations/"+id, "Journal de bord", "Voie d&#39;eau", "Cette navigation est en cours.", "Supprimer définitivement")
