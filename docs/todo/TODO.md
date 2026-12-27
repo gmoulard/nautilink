@@ -115,6 +115,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-102 | Appareil, secret et connexion Google (signalements du 2026-12-21) | TODO-21dec26-11:25-380, TODO-21dec26-11:25-234, TODO-21dec26-11:25-297 | aucun | [!] |
 | LOT-103 | Kit de communication : captures des écrans | TODO-21dec26-12:04-876, TODO-21dec26-12:04-49, TODO-21dec26-12:15-827, TODO-21dec26-12:15-274 | aucun | [~] |
 | LOT-104 | Navigation : rose, lien public, journal, positions, polaires | TODO-20dec26-23:50-611, TODO-20dec26-23:50-612, TODO-20dec26-23:58-704, TODO-21dec26-00:05-318, TODO-21dec26-00:12-742 | aucun | [~] |
+| LOT-106 | Vitesse et cap absents sur quatre appareils sur cinq (essai en navigation du 2026-12-27) | TODO-27dec26-16:49-783, TODO-27dec26-16:49-713, TODO-27dec26-16:49-549 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -164,6 +165,10 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **<a id="todo-21dec26-11:25-234"></a>[TODO-21dec26-11:25-234](item/TODO-21dec26-11h25-234.md)**: Roadlink : envoyer le secret du téléphone comme NautiLink. Dépend de : aucune. Secret envoyé par Roadlink 0.3.2 ; reste le nouvel essai (TODO-21dec26-11:25-380) et le constat.
 - [!] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune. Bloqué par : réglage de la console Google Cloud, à faire par l'utilisateur.
 - [!] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune. Bloqué par : question : cacher aussi les positions sans nom autres qu'automatiques (début, fin, « Position ») ? Les automatiques le sont déjà (RG-JRN-13).
+
+- [ ] **<a id="todo-27dec26-16:49-783"></a>[TODO-27dec26-16:49-783](item/TODO-27dec26-16h49-783.md)**: Incertitudes du GPS et source de la vitesse affichées sous le graphe. Dépend de : aucune.
+- [ ] **<a id="todo-27dec26-16:49-713"></a>[TODO-27dec26-16:49-713](item/TODO-27dec26-16h49-713.md)**: Vitesse et cap calculés d’après les positions quand la vitesse du GPS est peu fiable. Dépend de : aucune.
+- [ ] **<a id="todo-27dec26-16:49-549"></a>[TODO-27dec26-16:49-549](item/TODO-27dec26-16h49-549.md)**: GPS écouté en continu, une fois par seconde, quand « Instruments » est ouvert. Dépend de : aucune.
 
 
 ## 6. Étape 3 — Application web
