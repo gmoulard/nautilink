@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"compress/gzip"
 	"encoding/binary"
 	"fmt"
@@ -93,6 +92,9 @@ type grilleCouverture struct {
 
 const signatureGrille = "NLCV1"
 
+// tailleEnteteGrille : signature, coin et pas (4 × 8 octets), taille (2 × 4).
+const tailleEnteteGrille = len(signatureGrille) + 4*8 + 2*4
+
 // ecrire : grille compressée (gzip) : signature, coin, pas, taille, cases.
 func (g *grilleCouverture) ecrire(w io.Writer) error {
 	z := gzip.NewWriter(w)
@@ -111,6 +113,49 @@ func lireGrilleCouverture(r io.Reader) (*grilleCouverture, error) {
 	if err != nil {
 		return nil, err
 	}
+	g, err := lireEnteteGrille(z)
+	if err != nil {
+		return nil, err
+	}
+	g.cases = make([]byte, g.lignes*g.colonnes)
+	if _, err := io.ReadFull(z, g.cases); err != nil {
+		return nil, fmt.Errorf("grille de couverture tronquée")
+	}
+	return g, nil
+}
+
+// ouvrirGrilleCouverture : grille d'un fichier. Décompressé, il est lu depuis
+// le disque sans occuper la mémoire du serveur ; compressé (gzip), il est
+// déplié en mémoire (130 Mo par réseau et par usage en métropole).
+func ouvrirGrilleCouverture(chemin string) (*grilleCouverture, error) {
+	f, err := os.Open(chemin)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	sig := make([]byte, len(signatureGrille))
+	if _, err := f.ReadAt(sig, 0); err != nil || string(sig) != signatureGrille {
+		return lireGrilleCouverture(f)
+	}
+	g, err := lireEnteteGrille(f)
+	if err != nil {
+		return nil, err
+	}
+	taille := tailleEnteteGrille + g.lignes*g.colonnes
+	if i, err := f.Stat(); err != nil {
+		return nil, err
+	} else if i.Size() != int64(taille) {
+		return nil, fmt.Errorf("grille de couverture tronquée")
+	}
+	b, err := projeterFichier(f, taille)
+	if err != nil {
+		return nil, err
+	}
+	g.cases = b[tailleEnteteGrille:]
+	return g, nil
+}
+
+func lireEnteteGrille(z io.Reader) (*grilleCouverture, error) {
 	sig := make([]byte, len(signatureGrille))
 	if _, err := io.ReadFull(z, sig); err != nil || string(sig) != signatureGrille {
 		return nil, fmt.Errorf("grille de couverture illisible")
@@ -129,10 +174,6 @@ func lireGrilleCouverture(r io.Reader) (*grilleCouverture, error) {
 		return nil, fmt.Errorf("grille de couverture invalide")
 	}
 	g.lignes, g.colonnes = int(l), int(c)
-	g.cases = make([]byte, g.lignes*g.colonnes)
-	if _, err := io.ReadFull(z, g.cases); err != nil {
-		return nil, fmt.Errorf("grille de couverture tronquée")
-	}
 	return g, nil
 }
 
@@ -169,11 +210,7 @@ func chargerCouvertures(dossier string) (*couvertures, error) {
 		for _, u := range []string{usageInternet, usageSms} {
 			fichiers, _ := filepath.Glob(filepath.Join(dossier, r+"_"+u+"*.grille"))
 			for _, f := range fichiers {
-				b, err := os.ReadFile(f)
-				if err != nil {
-					return nil, err
-				}
-				g, err := lireGrilleCouverture(bytes.NewReader(b))
+				g, err := ouvrirGrilleCouverture(f)
 				if err != nil {
 					return nil, fmt.Errorf("%s : %w", f, err)
 				}

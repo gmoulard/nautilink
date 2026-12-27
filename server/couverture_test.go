@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -154,5 +156,45 @@ func TestZoneInconnueDeLArcep(t *testing.T) {
 	}
 	if got := niveauEnClair("fr", "pas_de_carte"); got != "zone inconnue de l'Arcep" {
 		t.Errorf("texte %q", got)
+	}
+}
+
+// Une grille décompressée est lue depuis le disque et donne les mêmes niveaux
+// que la même grille compressée ; tronquée, elle est refusée.
+func TestGrilleDecompresseeSurDisque(t *testing.T) {
+	d := fauxDossierCouverture(t)
+	avant, err := chargerCouvertures(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fichiers, _ := filepath.Glob(filepath.Join(d, "*.grille"))
+	var clair []byte
+	for _, f := range fichiers {
+		b, _ := os.ReadFile(f)
+		z, err := gzip.NewReader(bytes.NewReader(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if clair, err = io.ReadAll(z); err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(f, clair, 0o644)
+	}
+	apres, err := chargerCouvertures(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []string{usageInternet, usageSms} {
+		for _, lon := range []float64{5.9005, 5.9015, 5.9025, 6.5} {
+			a, b := avant.niveauAu("orange", u, 43.0995, lon), apres.niveauAu("orange", u, 43.0995, lon)
+			if a != b {
+				t.Errorf("%s lon %v : %d sur disque, %d en mémoire", u, lon, b, a)
+			}
+		}
+	}
+	court := filepath.Join(t.TempDir(), "court.grille")
+	os.WriteFile(court, clair[:len(clair)-1], 0o644)
+	if _, err := ouvrirGrilleCouverture(court); err == nil {
+		t.Error("grille tronquée acceptée")
 	}
 }

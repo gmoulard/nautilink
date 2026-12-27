@@ -105,7 +105,8 @@ services:
       # Grilles de couverture de l'Arcep (D-22dec26-07:10-1), lues au démarrage ;
       # remplacées chaque mois par outils/couverture-mensuel.sh (dossier ~/couverture-grilles).
       - /home/ubuntu/couverture-grilles:/couverture:ro
-    # 8 grilles de métropole de 136 Mo en mémoire (4 réseaux, Internet et SMS) : environ 1,1 Go.
+    # Grilles de couverture décompressées, lues depuis le disque (D-27dec26-21:13-39) ; compressées,
+    # elles prendraient environ 1,1 Go de cette limite.
     mem_limit: 1792m
     read_only: true
     security_opt:

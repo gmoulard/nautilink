@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-27 | 0.12.1 | 0.2.67 | 0.20.0 | 0.0.49 | Grilles de couverture lues depuis le disque, 1,1 Go de mémoire en moins ([D-27dec26-21:13-39](07-decisions.md#d-27dec26-21:13-39)) ; aucun changement d'API. |
 | 2026-12-27 | 0.12.0 | 0.2.67 | 0.19.0 | 0.0.49 | « GPS brut » : vitesse et cap du GPS sans lissage sur « Vitesse & cap » ([RG-NAV-44](02-regles-metier.md#rg-nav-44)), application et Application web ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.12.0 | 0.2.67 | 0.20.0 | 0.0.49 | Cartes en mode nuit sur l'application mobile : tuiles rougies sur fond noir ([RG-NAV-46](02-regles-metier.md#rg-nav-46)) |
 | 2026-12-27 | 0.11.1 | 0.2.67 | 0.18.2 | 0.0.49 | GPS écouté en continu, une fois par seconde, sur « Instruments » et « Polaire en direct » ([RG-NAV-70](02-regles-metier.md#rg-nav-70)) ; aucun changement d'API, combinaisons compatibles. |
