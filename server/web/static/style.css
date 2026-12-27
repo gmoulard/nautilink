@@ -750,6 +750,8 @@ html.nuit .instruments .meteo .barometre .tempete, html.nuit .instruments .meteo
 html.nuit .instruments .meteo .tendance.alerte { color: #E00000; }
 html.nuit .instruments .meteo-courbe polyline { stroke: #E00000; }
 .instruments .tangage { gap: 10px; }
+.instruments .tangage .horizon-chiffre { fill: #0E2A47; font-size: 11px; text-anchor: middle; dominant-baseline: central; }
+html.nuit .instruments .tangage .horizon-chiffre { fill: #E00000; }
 .instruments .tangage .horizon { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
 .instruments .tangage .tangage-details { flex: none; display: flex; flex-direction: column; gap: 8px; }
 @media (orientation: landscape) { .instruments .tangage { flex-direction: row; align-items: center; } .instruments .tangage .tangage-details { flex: 1 1 0; } }

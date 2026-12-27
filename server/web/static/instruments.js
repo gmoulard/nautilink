@@ -406,8 +406,8 @@
 
   // « Tangage & roulis » (RG-NAV-80) : horizon artificiel, angles en degrés
   // et courbe des 2 dernières minutes, d'après les capteurs de mouvement du
-  // navigateur Internet (téléphone à plat, haut vers l'avant : gamma est le
-  // roulis, positif sur tribord, beta le tangage, positif avant haut) ;
+  // navigateur Internet, par rapport à la position à l'ouverture, comme sur
+  // l'application mobile (anglesDepuisMesure) ;
   // « Capteur de mouvement indisponible » sans capteur (ordinateur).
   var tangage = ecran.querySelector("[data-instrument=tangage]");
   var horizon = document.getElementById("horizon");
@@ -429,10 +429,12 @@
       t.textContent = String(Math.abs(a));
     });
     el("circle", { "class": "horizon-bord", r: 140 }, horizon);
-    [-45, -30, -15, 0, 15, 30, 45].forEach(function (a) {
-      el("line", { "class": "horizon-grad", x1: 0, x2: 0, y1: -140, y2: a % 30 ? -128 : -124, "stroke-width": 3, transform: "rotate(" + a + ")" }, horizon);
-    });
-    el("path", { "class": "horizon-repere", id: "horizon-repere", d: "M0 -140 l-8 -14 h16 z" }, horizon);
+    for (var a = -90; a <= 90; a += 10) {
+      el("line", { "class": "horizon-grad", x1: 0, x2: 0, y1: -140, y2: a % 30 ? -130 : -124, "stroke-width": 3, transform: "rotate(" + a + ")" }, horizon);
+      var rad = a * Math.PI / 180;
+      el("text", { "class": "horizon-chiffre", x: (153 * Math.sin(rad)).toFixed(1), y: (-153 * Math.cos(rad)).toFixed(1) }, horizon).textContent = String(a);
+    }
+    el("path", { "class": "horizon-repere", id: "horizon-repere", d: "M0 -140 l-8 14 h16 z" }, horizon);
     el("path", { "class": "avion-contour", d: "M-60 0 h40 m80 0 h-40 M0 -4 v8", fill: "none", "stroke-width": 8 }, horizon);
     el("path", { "class": "avion", d: "M-60 0 h40 m80 0 h-40 M0 -4 v8", fill: "none", "stroke-width": 4 }, horizon);
   }
@@ -441,7 +443,7 @@
     var r = tLisse ? tLisse[0] : 0, p = tLisse ? tLisse[1] : 0;
     if (tIndispo) { r = 0; p = 0; }
     document.getElementById("horizon-mobile").setAttribute("transform", "rotate(" + (-r) + ") translate(0 " + (p * 3) + ")");
-    document.getElementById("horizon-repere").setAttribute("transform", "rotate(" + (-Math.max(-45, Math.min(45, r))) + ")");
+    document.getElementById("horizon-repere").setAttribute("transform", "rotate(" + Math.max(-90, Math.min(90, r)) + ")");
     document.getElementById("tangage-roulis").textContent = tIndispo ? "—" : Math.abs(Math.round(r)) + "°";
     document.getElementById("tangage-cote-roulis").textContent = tIndispo ? "" : cote(r, tTextes.tribord, tTextes.babord);
     document.getElementById("tangage-tangage").textContent = tIndispo ? "—" : Math.abs(Math.round(p)) + "°";
@@ -462,10 +464,29 @@
     window.clearTimeout(tAttente);
     tAttente = window.setTimeout(indisponible, 3000);
   }
+  // Verticale dans les axes du téléphone (x à droite, y en haut, z hors de
+  // l'écran), d'après l'orientation donnée par le navigateur Internet.
+  var tZero = [0, 0, 0], tDebut = null, tPes = null;
+  function unite(v) { var n = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); return n ? [v[0] / n, v[1] / n, v[2] / n] : [0, 0, 0]; }
+  function scalaire(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function angles(m, zero) {
+    var u = unite(zero);
+    var t = Math.abs(u[0]) > 0.5 && Math.abs(u[0]) > Math.abs(u[1]) ? [0, u[0] > 0 ? -1 : 1, 0] : [u[1] < -0.5 ? -1 : 1, 0, 0];
+    var d = scalaire(t, u);
+    var r = unite([t[0] - d * u[0], t[1] - d * u[1], t[2] - d * u[2]]);
+    var f = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]];
+    var haut = scalaire(m, u);
+    return [Math.atan2(-scalaire(m, r), haut) * 180 / Math.PI, Math.atan2(scalaire(m, f), haut) * 180 / Math.PI];
+  }
   function mouvement(ev) {
     if (typeof ev.beta !== "number" || typeof ev.gamma !== "number") { return; }
-    var g = Math.max(-90, Math.min(90, ev.gamma)), b = Math.max(-90, Math.min(90, ev.beta));
-    tLisse = tLisse ? [tLisse[0] + 0.2 * (g - tLisse[0]), tLisse[1] + 0.2 * (b - tLisse[1])] : [g, b];
+    var b = ev.beta * Math.PI / 180, g = ev.gamma * Math.PI / 180;
+    var m = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)];
+    tPes = tPes ? [tPes[0] + 0.2 * (m[0] - tPes[0]), tPes[1] + 0.2 * (m[1] - tPes[1]), tPes[2] + 0.2 * (m[2] - tPes[2])] : m;
+    // La position de la première seconde devient le zéro (RG-NAV-80).
+    if (tDebut === null) { tDebut = Date.now(); }
+    if (Date.now() - tDebut < 1000) { tZero = [tZero[0] + m[0], tZero[1] + m[1], tZero[2] + m[2]]; }
+    tLisse = angles(tPes, tZero);
     var t = Date.now();
     if (t - tDernier >= 200) { tHisto.push([t, tLisse[0], tLisse[1]]); tDernier = t; }
     tIndispo = false;
@@ -476,6 +497,7 @@
     if (tEcoute) { return; }
     tEcoute = true;
     tIndispo = false;
+    tZero = [0, 0, 0]; tDebut = null; tPes = null; tLisse = null; tHisto = [];
     if (!window.DeviceOrientationEvent) { indisponible(); return; }
     var demande = window.DeviceOrientationEvent.requestPermission;
     var brancher = function () { window.addEventListener("deviceorientation", mouvement); armerTangage(); };

@@ -29,16 +29,45 @@ class AnglesBateau {
   final double tangage;
 }
 
-/// Angles du bateau d'après une mesure d'accéléromètre (RG-NAV-80, Q-140) : le
-/// téléphone est posé à plat, écran vers le ciel, le haut du téléphone vers
-/// l'avant du bateau. Le côté droit du téléphone qui descend est la gîte sur
-/// tribord ; le haut qui monte est l'avant haut. Sans pesanteur mesurable
-/// (chute libre), 0 et 0.
-AnglesBateau anglesDepuisMesure(MesureMouvement m) {
-  final norme = sqrt(m.x * m.x + m.y * m.y + m.z * m.z);
-  if (norme < 1) return const AnglesBateau(0, 0);
-  final roulis = atan2(-m.x, m.z) * 180 / pi;
-  final tangage = atan2(m.y, m.z) * 180 / pi;
+/// Téléphone à plat, écran vers le ciel.
+const mesureAPlat = MesureMouvement(0, 0, 9.81);
+
+/// Angles du bateau d'après une mesure d'accéléromètre (RG-NAV-80), par
+/// rapport à la position [zero] où le bateau est tenu pour droit : à plat, sur
+/// un socle incliné ou debout, en portrait ou en paysage. Le côté gauche ou
+/// droit du téléphone tel qu'il est posé désigne le travers du bateau ; la
+/// verticale de [zero] et ce travers donnent l'avant, écran vers l'arrière
+/// quand le téléphone est relevé. Sans pesanteur mesurable (chute libre), 0 et
+/// 0.
+AnglesBateau anglesDepuisMesure(
+  MesureMouvement m, {
+  MesureMouvement zero = mesureAPlat,
+}) {
+  (double, double, double) unite(double x, double y, double z) {
+    final n = sqrt(x * x + y * y + z * z);
+    return n == 0 ? (0, 0, 0) : (x / n, y / n, z / n);
+  }
+
+  if (sqrt(m.x * m.x + m.y * m.y + m.z * m.z) < 1) {
+    return const AnglesBateau(0, 0);
+  }
+  final (ux, uy, uz) = unite(zero.x, zero.y, zero.z);
+  // Travers (vers tribord) : la droite du téléphone en portrait ou à plat ;
+  // en paysage relevé, son haut ou son bas, selon le côté qui est en l'air.
+  final (tx, ty) = ux.abs() > 0.5 && ux.abs() > uy.abs()
+      ? (0.0, ux > 0 ? -1.0 : 1.0)
+      : (uy < -0.5 ? -1.0 : 1.0, 0.0);
+  final d = tx * ux + ty * uy;
+  final (rx, ry, rz) = unite(tx - d * ux, ty - d * uy, -d * uz);
+  // Avant = verticale × travers.
+  final (fx, fy, fz) = (
+    uy * rz - uz * ry,
+    uz * rx - ux * rz,
+    ux * ry - uy * rx,
+  );
+  final haut = m.x * ux + m.y * uy + m.z * uz;
+  final roulis = atan2(-(m.x * rx + m.y * ry + m.z * rz), haut) * 180 / pi;
+  final tangage = atan2(m.x * fx + m.y * fy + m.z * fz, haut) * 180 / pi;
   return AnglesBateau(roulis, tangage);
 }
 
@@ -79,6 +108,11 @@ class InstrumentTangage extends StatefulWidget {
 class _InstrumentTangageState extends State<InstrumentTangage> {
   static const _duree = Duration(minutes: 2);
   static const _lissage = 0.2;
+
+  /// La position des premières mesures devient le zéro (RG-NAV-80).
+  static const _dureeZero = Duration(seconds: 1);
+  DateTime? _debutZero;
+  MesureMouvement _zero = const MesureMouvement(0, 0, 0);
 
   StreamSubscription<MesureMouvement>? _abonnement;
   Timer? _attente;
@@ -121,8 +155,13 @@ class _InstrumentTangageState extends State<InstrumentTangage> {
     _x = _x == null ? m.x : _x! + _lissage * (m.x - _x!);
     _y = _y == null ? m.y : _y! + _lissage * (m.y - _y!);
     _z = _z == null ? m.z : _z! + _lissage * (m.z - _z!);
-    final a = anglesDepuisMesure(MesureMouvement(_x!, _y!, _z!));
     final t = widget.maintenant();
+    _debutZero ??= t;
+    // Somme des mesures de la première seconde : sa direction est le zéro.
+    if (t.difference(_debutZero!) < _dureeZero) {
+      _zero = MesureMouvement(_zero.x + m.x, _zero.y + m.y, _zero.z + m.z);
+    }
+    final a = anglesDepuisMesure(MesureMouvement(_x!, _y!, _z!), zero: _zero);
     if (_histo.isEmpty ||
         t.difference(_histo.last.quand) >= const Duration(milliseconds: 200)) {
       _histo.add(_Point(t, a.roulis, a.tangage));
@@ -297,8 +336,8 @@ class _InstrumentTangageState extends State<InstrumentTangage> {
   }
 }
 
-/// Horizon artificiel : ciel, mer, graduations de 10° et 20°, arc de ±45° avec
-/// repère de gîte, silhouette d'avion fixe (RG-NAV-80).
+/// Horizon artificiel : ciel, mer, graduations de 10° et 20°, arc de ±90° chiffré
+/// avec repère de gîte, silhouette d'avion fixe (RG-NAV-80).
 class _HorizonPainter extends CustomPainter {
   _HorizonPainter({
     required this.roulis,
@@ -312,7 +351,7 @@ class _HorizonPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = min(size.width, size.height) / 2 - 8;
+    final r = min(size.width, size.height) / 2 - 24;
     final centre = Offset(size.width / 2, size.height / 2);
     final k = r * 3 / 140; // pixels par degré de tangage
     final marque = nuit ? rougeNuit : Colors.white;
@@ -360,11 +399,12 @@ class _HorizonPainter extends CustomPainter {
         ..strokeWidth = 4
         ..color = nuit ? rougeNuit : NlColors.line,
     );
-    // Arc de ±45° : graduations tous les 15°, repère qui suit la gîte.
+    // Arc de -90° à 90° tous les 10°, chiffres autour ; le repère va du côté
+    // de la gîte et montre sa valeur (négative sur bâbord).
     final graduation = Paint()
       ..color = nuit ? rougeNuit : NlColors.ink
       ..strokeWidth = 2.5;
-    for (final a in const [-45, -30, -15, 0, 15, 30, 45]) {
+    for (var a = -90; a <= 90; a += 10) {
       canvas.save();
       canvas.rotate(a * pi / 180);
       canvas.drawLine(
@@ -372,17 +412,31 @@ class _HorizonPainter extends CustomPainter {
         Offset(0, -r + (a % 30 == 0 ? 16 : 10) * r / 140),
         graduation,
       );
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '$a',
+          style: TextStyle(
+            color: nuit ? rougeNuit : NlColors.ink,
+            fontSize: max(8, 11 * r / 140),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      // Chiffre droit, à sa place sur le cercle.
+      canvas.translate(0, -r - 13);
+      canvas.rotate(-a * pi / 180);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
     }
     canvas.save();
-    canvas.rotate(-roulis.clamp(-45, 45) * pi / 180);
+    canvas.rotate(roulis.clamp(-90, 90) * pi / 180);
     canvas.drawPath(
       Path()
         ..moveTo(0, -r)
-        ..relativeLineTo(-8, -14)
+        ..relativeLineTo(-8, 14)
         ..relativeLineTo(16, 0)
         ..close(),
-      Paint()..color = nuit ? rougeNuit : NlColors.turquoise,
+      Paint()..color = nuit ? rougeNuit : NlColors.accent,
     );
     canvas.restore();
     // Silhouette d'avion, fixe par rapport au bateau.
