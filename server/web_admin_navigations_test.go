@@ -41,7 +41,7 @@ func TestAdminNavigations(t *testing.T) {
 			}
 		}
 	}
-	page("/navigations?recherche=MARIN@", "/nautilink-admin/navigations/"+id, "En cours", "marin@exemple.org")
+	page("/navigations?recherche=MARIN@", "/nautilink-admin/navigations/"+id, "En cours", "marin@exemple.org", "Place totale", " Ko")
 	page("/utilisateurs/"+idNav, "/utilisateurs/"+idNav+"/navigations")
 	page("/utilisateurs/"+idNav+"/navigations", "/nautilink-admin/navigations/"+id, "Voie d&#39;eau", "47.71234, -3.36789")
 	page("/navigations/"+id, "Journal de bord", "Voie d&#39;eau", "Cette navigation est en cours.", "Supprimer définitivement")
@@ -160,5 +160,13 @@ func TestAdminSupprimerNavigationEnCours(t *testing.T) {
 	}
 	if _, c, x := e.naviguer(nav, bateau, tel, t0.Add(time.Hour), nil); c != 201 {
 		t.Fatalf("nouveau démarrage : %d %v", c, x)
+	}
+}
+
+func TestTailleTexte(t *testing.T) {
+	for n, attendu := range map[int64]string{0: "—", 850: "850 o", 12595: "12,3 Ko", 4 << 20: "4,0 Mo"} {
+		if x := tailleTexte(n); x != attendu {
+			t.Errorf("%d : %q au lieu de %q", n, x, attendu)
+		}
 	}
 }

@@ -12,7 +12,7 @@
 {{if .Navigations}}
 <div class="defilement">
 <table class="empilable triable">
-  <thead><tr><th scope="col">Navigation</th><th scope="col">État</th><th scope="col">Bateau</th>{{if not .Profil}}<th scope="col">Compte</th>{{end}}<th scope="col">Début</th><th scope="col">Fin</th><th scope="col">Durée</th><th scope="col">Distance</th></tr></thead>
+  <thead><tr><th scope="col">Navigation</th><th scope="col">État</th><th scope="col">Bateau</th>{{if not .Profil}}<th scope="col">Compte</th>{{end}}<th scope="col">Début</th><th scope="col">Fin</th><th scope="col">Durée</th><th scope="col">Distance</th><th scope="col" data-tri="nombre">Données</th><th scope="col" data-tri="nombre">Photos</th><th scope="col" data-tri="nombre">Vocaux et autres médias</th><th scope="col" data-tri="nombre">Place totale</th></tr></thead>
   <tbody>
   {{range .Navigations}}
   <tr><td data-label="Navigation"><a class="lien" href="{{$.BaseAdmin}}/navigations/{{.ID}}">{{.Nom}}</a></td>
@@ -20,7 +20,11 @@
       <td data-label="Bateau"><a class="lien" href="{{$.BaseAdmin}}/bateaux/{{.Bateau.ID}}">{{.Bateau.Nom}}</a></td>
       {{if not $.D.Profil}}<td data-label="Compte"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.NavigateurID}}/navigations">{{.Email}}</a></td>{{end}}
       <td data-label="Début">{{.DebutParis}}</td><td data-label="Fin">{{.FinParis}}</td>
-      <td data-label="Durée">{{.DureeMinutes}} min</td><td data-label="Distance">{{.Distance}}</td></tr>
+      <td data-label="Durée">{{.DureeMinutes}} min</td><td data-label="Distance">{{.Distance}}</td>
+      <td data-label="Données" data-valeur="{{.Place.Donnees}}">{{taille .Place.Donnees}}</td>
+      <td data-label="Photos" data-valeur="{{.Place.Photos}}">{{taille .Place.Photos}}</td>
+      <td data-label="Vocaux et autres médias" data-valeur="{{.Place.Vocaux}}">{{taille .Place.Vocaux}}</td>
+      <td data-label="Place totale" data-valeur="{{.Place.Total}}">{{taille .Place.Total}}</td></tr>
   {{end}}
   </tbody>
 </table>
@@ -72,6 +76,7 @@
   <dt>Fin</dt><dd>{{.N.FinParis}}</dd>
   <dt>Durée</dt><dd>{{.N.DureeMinutes}} min</dd>
   <dt>Distance</dt><dd>{{.N.Distance}}</dd>
+  <dt>Place en base</dt><dd>{{taille .N.Place.Total}} : données {{taille .N.Place.Donnees}}, photos {{taille .N.Place.Photos}}, vocaux et autres médias {{taille .N.Place.Vocaux}}</dd>
   <dt>Lignes du journal</dt><dd>{{len .Evenements}}, dont {{.Positions}} avec une position</dd>
 </dl>
 </div>

@@ -430,3 +430,4 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 
 - [?] **<a id="todo-27dec26-14:51-214"></a>[TODO-27dec26-14:51-214](item/TODO-27dec26-14h51-214.md)**: « Terminer la navigation » : fin immédiate, sans attendre le GPS.
 - [?] **<a id="todo-27dec26-15:20-412"></a>[TODO-27dec26-15:20-412](item/TODO-27dec26-15h20-412.md)**: Navigation longue : question après 8 heures, puis chaque semaine, arrêt sans réponse.
+- [?] **<a id="todo-27dec26-23:45-980"></a>[TODO-27dec26-23:45-980](item/TODO-27dec26-23h45-980.md)**: Place prise par chaque navigation dans l'administration ([D-27dec26-23:45-980](../07-decisions.md#d-27dec26-23:45-980)). Dépend de : aucune. Reste : vérification sur la production.

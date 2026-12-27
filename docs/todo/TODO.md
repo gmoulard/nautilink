@@ -123,6 +123,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-111 | Instrument « Météo » : vent et vagues (demande du 2026-12-27) | TODO-27dec26-22:16-861 | aucun | [?] |
 | LOT-112 | Instrument « Météo » affiché dès l'ouverture (demande du 2026-12-27) | TODO-27dec26-22:54-625 | aucun | [?] |
 | LOT-113 | Température de l'eau (Open-Meteo Marine et HTMNET) (demande du 2026-12-27) | TODO-27dec26-22:55-307 | aucun | [ ] |
+| LOT-115 | Place prise par chaque navigation, administration (demande du 2026-12-27) | TODO-27dec26-23:45-980 | aucun | [?] |
 | LOT-114 | Route à la voile vers le point de destination sur « Carte » (demande du 2026-12-27) | TODO-27dec26-22:55-649 | aucun | [?] |
 
 ## 0. Ménage du dépôt

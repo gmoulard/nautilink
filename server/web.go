@@ -71,6 +71,7 @@ var fonctionsPages = template.FuncMap{
 	},
 	// etoiles : choix de la note de l'application (RG-WEB-20).
 	"etoiles": func() []int { return []int{1, 2, 3, 4, 5} },
+	"taille": tailleTexte,
 	"deref": func(s *string) string {
 		if s == nil {
 			return ""
