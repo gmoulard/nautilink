@@ -30,7 +30,7 @@ services:
     cap_drop:
       - ALL
   base:
-    image: postgres:16.6-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_USER: nautilink
       # Mot de passe d'essai, base jetable sans données réelles.
