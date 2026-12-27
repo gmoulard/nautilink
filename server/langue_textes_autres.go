@@ -73,9 +73,15 @@ var textesAutres = []traduction{
 	{"Baisse rapide — coup de vent possible", "Bajada rápida — posible temporal", "Calo rapido — possibile burrasca", "Schnell fallend — Sturm möglich"},
 	{"Pression sur les 3 dernières heures", "Presión en las 3 últimas horas", "Pressione nelle ultime 3 ore", "Luftdruck der letzten 3 Stunden"},
 	{"météo", "meteorología", "meteo", "Wetterdienst"},
-	{"Air : météo, relevée il y a %s min, à votre position.", "Aire: meteorología, leída hace %s min, en su posición.", "Aria: meteo, rilevata %s min fa, nella vostra posizione.", "Luft: Wetterdienst, vor %s Min. an Ihrer Position abgerufen."},
-	{"Eau : aucune source ne la donne.", "Agua: ninguna fuente la proporciona.", "Acqua: nessuna fonte la fornisce.", "Wasser: Keine Quelle liefert sie."},
 	{"La météo n'a pas pu être relevée.", "No se pudo leer la meteorología.", "Non è stato possibile rilevare il meteo.", "Das Wetter konnte nicht abgerufen werden."},
+	{"Météo relevée il y a %s min.", "Meteorología leída hace %s min.", "Meteo rilevato %s min fa.", "Wetter vor %s Min. abgerufen."},
+	{"Température de l'eau : aucune source.", "Temperatura del agua: ninguna fuente.", "Temperatura dell'acqua: nessuna fonte.", "Wassertemperatur: keine Quelle."},
+	{"Rafales %s nœuds", "Rachas %s nudos", "Raffiche %s nodi", "Böen %s Knoten"},
+	{"Rafales indisponibles", "Rachas no disponibles", "Raffiche non disponibili", "Böen nicht verfügbar"},
+	{"Vent : %s", "Viento: %s", "Vento: %s", "Wind: %s"},
+	{"Vagues : %s", "Olas: %s", "Onde: %s", "Wellen: %s"},
+	{"prévision du %s", "previsión del %s", "previsione del %s", "Vorhersage vom %s"},
+	{"Vagues", "Olas", "Onde", "Wellen"},
 	{"Pression", "Presión", "Pressione", "Luftdruck"},
 	{"Tempête", "Tormenta", "Tempesta", "Sturm"},
 	{"Beau", "Buen tiempo", "Bello", "Schön"},
@@ -1110,14 +1116,20 @@ func init() {
 	anglais["Baisse rapide — coup de vent possible"] = "Falling fast — gale possible"
 	anglais["Pression sur les 3 dernières heures"] = "Pressure over the last 3 hours"
 	anglais["météo"] = "weather service"
-	anglais["Air : météo, relevée il y a %s min, à votre position."] = "Air: weather service, read %s min ago, at your position."
-	anglais["Eau : aucune source ne la donne."] = "Water: no source provides it."
 	anglais["La météo n'a pas pu être relevée."] = "The weather could not be read."
 	anglais["Pression"] = "Pressure"
 	anglais["Tempête"] = "Storm"
 	anglais["Beau"] = "Fair"
 	anglais["Air"] = "Air"
 	anglais["Eau"] = "Water"
+	anglais["Météo relevée il y a %s min."] = "Weather read %s min ago."
+	anglais["Température de l'eau : aucune source."] = "Water temperature: no source."
+	anglais["Rafales %s nœuds"] = "Gusts %s knots"
+	anglais["Rafales indisponibles"] = "Gusts unavailable"
+	anglais["Vent : %s"] = "Wind: %s"
+	anglais["Vagues : %s"] = "Waves: %s"
+	anglais["prévision du %s"] = "forecast of %s"
+	anglais["Vagues"] = "Waves"
 	anglais["Couverture du réseau"] = "Network coverage"
 	anglais["Info"] = "Info"
 	anglais["Allure"] = "Point of sail"

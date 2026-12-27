@@ -84,6 +84,7 @@ type meteoFrance struct {
 	// en mémoire sans base ; appels à Météo-France et données lues dans le
 	// cache, comptés pour le journal du serveur.
 	muCache     sync.Mutex
+	muVagues    sync.Mutex // champVagues : tâches de fond et instrument « Météo »
 	cache       cacheMeteo
 	appels, lus atomic.Int64
 	cleVagues   cleMeteo // hauteur des vagues décodée gardée en mémoire
@@ -406,6 +407,8 @@ func (m *meteoFrance) valeurWCSA(ctx context.Context, mod modeleWCS, couverture 
 // dans le cache (le fichier entier fait plusieurs Mo), décodé une fois et
 // gardé en mémoire pour les points suivants.
 func (m *meteoFrance) hauteurVagues(ctx context.Context, lat, lon float64, h, maintenant time.Time) (float64, bool, error) {
+	m.muVagues.Lock()
+	defer m.muVagues.Unlock()
 	grille := grilleVagues(lat, lon)
 	cible := h.Add(-time.Hour)
 	for _, run := range calculs(cible, 6*time.Hour, 4) {

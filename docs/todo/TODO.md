@@ -120,7 +120,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-108 | Cartes en mode nuit (demande du 2026-12-27) | TODO-27dec26-19:20-512 | aucun | [?] |
 | LOT-109 | Vitesse et route du GPS sans lissage (demande du 2026-12-27) | TODO-27dec26-22:05-347 | aucun | [?] |
 | LOT-110 | « Tangage & roulis » sur un socle (demande du 2026-12-27) | TODO-27dec26-22:45-214 | aucun | [?] |
-| LOT-111 | Instrument « Météo » : vent et vagues (demande du 2026-12-27) | TODO-27dec26-22:16-861 | aucun | [ ] |
+| LOT-111 | Instrument « Météo » : vent et vagues (demande du 2026-12-27) | TODO-27dec26-22:16-861 | aucun | [?] |
 
 ## 0. Ménage du dépôt
 
@@ -170,7 +170,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [~] **<a id="todo-21dec26-11:25-234"></a>[TODO-21dec26-11:25-234](item/TODO-21dec26-11h25-234.md)**: Roadlink : envoyer le secret du téléphone comme NautiLink. Dépend de : aucune. Secret envoyé par Roadlink 0.3.2 ; reste le nouvel essai (TODO-21dec26-11:25-380) et le constat.
 - [!] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune. Bloqué par : réglage de la console Google Cloud, à faire par l'utilisateur.
 - [!] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune. Bloqué par : question : cacher aussi les positions sans nom autres qu'automatiques (début, fin, « Position ») ? Les automatiques le sont déjà (RG-JRN-13).
-- [ ] **<a id="todo-27dec26-22:16-861"></a>[TODO-27dec26-22:16-861](item/TODO-27dec26-22h16-861.md)**: Instrument « Météo » : ajouter le vent (force, rafales, direction) et la hauteur des vagues, serveur, application mobile et Web, d'après la [maquette](../etudes/maquette-instrument-meteo.png). Dépend de : aucune.
 
 ## 6. Étape 3 — Application web
 

@@ -2825,12 +2825,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meteoPer3h => 'hPa / 3 h';
 
   @override
-  String meteoAirSource(int minutes) {
-    return 'Air: weather service, read $minutes min ago, at your position.';
+  String get meteoWind => 'Wind';
+
+  @override
+  String get meteoWaves => 'Waves';
+
+  @override
+  String get meteoKnots => 'knots';
+
+  @override
+  String meteoGusts(String speed) {
+    return 'Gusts $speed knots';
   }
 
   @override
-  String get meteoWaterNone => 'Water: no source provides it.';
+  String get meteoGustsUnavailable => 'Gusts unavailable';
+
+  @override
+  String meteoSeaState(String state) {
+    return 'Sea $state';
+  }
+
+  @override
+  String meteoWindModel(String model) {
+    return 'Wind: $model';
+  }
+
+  @override
+  String meteoWaveModel(String model) {
+    return 'Waves: $model';
+  }
+
+  @override
+  String meteoForecast(String time) {
+    return 'forecast of $time';
+  }
+
+  @override
+  String meteoReadAgo(int minutes) {
+    return 'Weather read $minutes min ago.';
+  }
+
+  @override
+  String get meteoWaterNone => 'Water temperature: no source.';
 
   @override
   String get meteoOffline => 'The weather could not be read.';

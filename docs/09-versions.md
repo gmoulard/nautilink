@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-27 | 0.15.0 | 0.2.68 | 0.23.0 | 0.0.49 | Instrument « Météo » : vent (force, rafales, direction) et hauteur des vagues ([RG-NAV-83](02-regles-metier.md#rg-nav-83)) ; champs ajoutés à l'API, anciennes applications compatibles ; l'application 0.23.0 avec un serveur plus ancien dit le vent et les vagues « indisponibles ». |
 | 2026-12-27 | 0.12.2 | 0.2.67 | 0.20.0 | 0.0.49 | Cartes de vagues gardées 24 heures en cache au lieu de 7 jours ([D-27dec26-21:31-254](07-decisions.md#d-27dec26-21:31-254)) ; aucun changement d'API. |
 | 2026-12-27 | 0.12.1 | 0.2.67 | 0.20.0 | 0.0.49 | Grilles de couverture lues depuis le disque, 1,1 Go de mémoire en moins ([D-27dec26-21:13-39](07-decisions.md#d-27dec26-21:13-39)) ; aucun changement d'API. |
 | 2026-12-27 | 0.12.0 | 0.2.67 | 0.19.0 | 0.0.49 | « GPS brut » : vitesse et cap du GPS sans lissage sur « Vitesse & cap » ([RG-NAV-44](02-regles-metier.md#rg-nav-44)), application et Application web ; aucun changement d'API, combinaisons compatibles. |

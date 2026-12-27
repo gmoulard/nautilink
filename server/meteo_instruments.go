@@ -10,11 +10,11 @@ import (
 	"time"
 )
 
-// Instrument « Météo » de « Instruments » (RG-NAV-83) : température de l'air
-// et pression des 3 dernières heures à la position du bateau, du même modèle
-// que la météo des navigations (AROME, sinon ARPEGE) et du même cache
-// (D-374). Aucune source ne donne la température de l'eau : elle n'est pas
-// rendue.
+// Instrument « Météo » de « Instruments » (RG-NAV-83) : température de l'air,
+// pression des 3 dernières heures, vent (AROME, sinon ARPEGE) et vagues
+// (MFWAM) à la position du bateau, mêmes modèles que la météo des
+// navigations et même cache (D-374). Aucune source ne donne la température de
+// l'eau : elle n'est pas rendue.
 
 const delaiMeteoInstant = 20 * time.Second
 
@@ -28,6 +28,17 @@ type meteoInstantJSON struct {
 	Source                string          `json:"source"`
 	TemperatureAirCelsius *float64        `json:"temperatureAirCelsius,omitempty"`
 	Pressions             []pressionHeure `json:"pressions"`
+	// Vent interpolé à l'heure du relevé (D-403) ; rafales absentes quand le
+	// modèle ne les donne pas.
+	VentVitesseNoeuds   *float64 `json:"ventVitesseNoeuds,omitempty"`
+	VentRafalesNoeuds   *float64 `json:"ventRafalesNoeuds,omitempty"`
+	VentDirectionDegres *int     `json:"ventDirectionDegres,omitempty"` // d'où il vient
+	ModeleVent          string   `json:"modeleVent,omitempty"`
+	HauteurVaguesMetres *float64 `json:"hauteurVaguesMetres,omitempty"`
+	EtatMer             string   `json:"etatMer,omitempty"`
+	ModeleVagues        string   `json:"modeleVagues,omitempty"`
+	// Heure de la prévision du vent, à défaut de celle des vagues.
+	HeurePrevision *time.Time `json:"heurePrevision,omitempty"`
 }
 
 // meteoInstant : ce que Météo-France donne au point ; ce qui manque est
@@ -52,6 +63,29 @@ func (m *meteoFrance) meteoInstant(ctx context.Context, lat, lon float64, mainte
 	}
 	if err == nil {
 		r.TemperatureAirCelsius = arrondiA(k-273.15, 1)
+	}
+	// Vent et vagues : une panne de l'un ne prive pas de l'autre.
+	v, err := m.releverVent(ctx, lat, lon, maintenant, maintenant)
+	if err == nil {
+		r.VentVitesseNoeuds, r.VentRafalesNoeuds = &v.VitesseNoeuds, v.RafalesNoeuds
+		r.VentDirectionDegres, r.ModeleVent = &v.DirectionDegres, v.Modele
+		r.HeurePrevision = &v.HeurePrevision
+		r.HauteurVaguesMetres, r.EtatMer = v.HauteurVaguesMetres, v.EtatMer
+	} else {
+		panne("vent", err)
+	}
+	// releverVent ne lit les vagues qu'avec le vent.
+	if r.HauteurVaguesMetres == nil && err != nil && m.vaguesURL != "" {
+		h0 := maintenant.UTC().Truncate(time.Hour)
+		hv, ok, err := m.hauteurVagues(ctx, lat, lon, h0, maintenant)
+		panne("vagues", err)
+		if err == nil && ok {
+			r.HauteurVaguesMetres, r.EtatMer = arrondiA(hv, 1), etatMerDouglas(hv)
+			r.HeurePrevision = &h0
+		}
+	}
+	if r.HauteurVaguesMetres != nil {
+		r.ModeleVagues = modeleVagues
 	}
 	for i := 3; i >= 0; i-- {
 		heure := h.Add(-time.Duration(i) * time.Hour)

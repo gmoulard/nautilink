@@ -228,6 +228,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-27dec26-19:20-512"></a>[TODO-27dec26-19:20-512](item/TODO-27dec26-19h20-512.md)**: Cartes en mode nuit : tuiles rougies sur fond noir ([RG-NAV-46](../02-regles-metier.md#rg-nav-46)). Dépend de : aucune. Reste : constat de nuit sur téléphone.
 - [?] **<a id="todo-27dec26-22:05-347"></a>[TODO-27dec26-22:05-347](item/TODO-27dec26-22h05-347.md)**: Vitesse et route du GPS sans lissage ([D-27dec26-22:05-347](../07-decisions.md#d-27dec26-22:05-347)). Dépend de : aucune. Reste : essai en déplacement.
 - [?] **<a id="todo-27dec26-22:45-214"></a>[TODO-27dec26-22:45-214](item/TODO-27dec26-22h45-214.md)**: « Tangage & roulis » : zéro à l'ouverture, téléphone sur un socle, cadran chiffré ([D-27dec26-22:45-214](../07-decisions.md#d-27dec26-22:45-214)). Dépend de : aucune. Reste : essai sur socle à bord.
+- [?] **<a id="todo-27dec26-22:16-861"></a>[TODO-27dec26-22:16-861](item/TODO-27dec26-22h16-861.md)**: Instrument « Météo » : ajouter le vent (force, rafales, direction) et la hauteur des vagues, serveur, application mobile et Web, d'après la [maquette](../etudes/maquette-instrument-meteo.png). Dépend de : aucune.
 
 ## 6. Étape 3 — Application web
 

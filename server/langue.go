@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"math"
@@ -200,6 +201,19 @@ func fonctionsLangue(l string) template.FuncMap {
 		"memo": func() string { return adresseMemoDans(l) },
 		// voiles : voiles du bateau ou voilure par défaut (RG-BAT-01).
 		"voiles": func(v []string) []string { return voilesOuDefaut(l, v) },
+		// instrument « Météo » (RG-NAV-83) : mots écrits par
+		// static/instruments.js.
+		"etatsMer": func() string {
+			m := map[string]string{}
+			for _, e := range etatsMer {
+				m[e] = phraseMer(l, e)
+			}
+			b, _ := json.Marshal(m)
+			return string(b)
+		},
+		"cardinaux":    func() string { return strings.Join(pointsCardinauxComplets(l), ",") },
+		"lettresRose":  func() []string { c := pointsCardinaux(l); return []string{c[0], c[4], c[8], c[12]} },
+		"moisDeLangue": func() string { return strings.Join(moisAbreges(l), ",") },
 		// dateCourte : « 25/12/2026 » (« 25 Dec 2026 »).
 		"dateCourte": func(t time.Time) string { return t.Format(traduire(l, "02/01/2006")) },
 		"nombre":     func(n *float64) string { return nombreDans(l, n) },

@@ -9,6 +9,19 @@ import 'package:nautilink/screens/mode_nuit.dart';
 /// Instrument « Météo » (RG-NAV-83).
 void main() {
   final maintenant = DateTime.utc(2026, 12, 22, 15);
+  MeteoInstant releveComplet() => MeteoInstant.depuisJson({
+    'releveeLe': '2026-12-22T15:00:00Z',
+    'temperatureAirCelsius': 12.3,
+    'pressions': const [],
+    'ventVitesseNoeuds': 14.2,
+    'ventRafalesNoeuds': 21.0,
+    'ventDirectionDegres': 245,
+    'modeleVent': 'AROME',
+    'hauteurVaguesMetres': 0.8,
+    'etatMer': 'peu agitée',
+    'modeleVagues': 'MFWAM',
+    'heurePrevision': '2026-12-22T15:00:00Z',
+  });
   MeteoInstant releve(List<double> hpa) => MeteoInstant(
     releveeLe: maintenant,
     temperatureAir: 18.4,
@@ -76,6 +89,50 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('vent, rafales, direction et vagues', (tester) async {
+    await ouvrir(tester, meteo: releveComplet());
+    expect(texte(tester, 'meteo-vent'), '14');
+    expect(texte(tester, 'meteo-rafales'), 'Rafales 21 nœuds');
+    expect(texte(tester, 'meteo-direction'), '245° (ouest-sud-ouest)');
+    expect(texte(tester, 'meteo-vagues'), '0,8 m');
+    expect(texte(tester, 'meteo-mer'), 'Mer peu agitée');
+    expect(
+      texte(tester, 'meteo-modeles'),
+      startsWith('Vent : Arome · Vagues : MFWAM · prévision du 22 déc'),
+    );
+  });
+
+  testWidgets('sans vent ni vagues : indisponible', (tester) async {
+    await ouvrir(tester, meteo: releve([1010, 1010, 1010, 1010]));
+    expect(texte(tester, 'meteo-vent'), 'indisponible');
+    expect(texte(tester, 'meteo-vagues'), 'indisponible');
+    expect(find.byKey(const Key('meteo-direction')), findsNothing);
+    expect(find.byKey(const Key('meteo-rafales')), findsNothing);
+  });
+
+  for (final taille in const [
+    Size(320, 500),
+    Size(390, 760),
+    Size(640, 300),
+    Size(844, 330),
+  ]) {
+    testWidgets('rien de coupé en $taille, jour et nuit', (tester) async {
+      tester.view.physicalSize = taille;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await ouvrir(tester, meteo: releveComplet());
+      final note = tester.getRect(find.byKey(const Key('meteo-note')));
+      expect(note.bottom, lessThanOrEqualTo(taille.height));
+      expect(
+        tester.getSize(find.byKey(const Key('meteo-cadran'))).height,
+        greaterThan(60),
+      );
+      modeNuit.value = true;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('hors ligne et sans baromètre : tout indisponible', (
     tester,

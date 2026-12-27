@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../reel/meteo_instant.dart';
+import '../reel/sms_navigation.dart' show etatMerTraduit;
+import '../data.dart' show fmtTime;
 import '../theme.dart';
 import 'mode_nuit.dart';
+import 'suivi_reel.dart' show nomModele;
 
 /// Instrument « Météo » de « Instruments » (RG-NAV-73, RG-NAV-83) : baromètre
-/// (cadran, tendance sur 3 heures, courbe) et températures de l'air et de
-/// l'eau. La pression vient du capteur du téléphone quand il existe, sinon de
+/// (cadran, tendance sur 3 heures, courbe), vent (rose, force, rafales,
+/// direction), vagues et températures de l'air et de l'eau. La pression vient du capteur du téléphone quand il existe, sinon de
 /// la météo ; une donnée absente est dite « indisponible ».
 class InstrumentMeteo extends StatefulWidget {
   const InstrumentMeteo({
@@ -159,41 +162,181 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
           }} · ${ecart! >= 0 ? '+' : '−'}${_nombre(ecart.abs())} ${l.meteoPer3h}';
 
     final air = m?.temperatureAir;
-    Widget carte(String cle, String titre, String? valeur, Color couleur) =>
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              border: Border.all(color: cadre),
-              borderRadius: BorderRadius.circular(12),
-              color: nuit ? Colors.black : Colors.white,
-            ),
-            child: Column(
-              children: [
-                Text(titre, style: TextStyle(color: discret, fontSize: 12)),
-                SizedBox(
-                  height: 40,
-                  child: Center(
-                    child: Text(
-                      valeur ?? l.meteoUnavailable,
-                      key: Key(cle),
-                      style: TextStyle(
-                        color: nuit ? rougeNuit : couleur,
-                        fontSize: valeur == null ? 15 : 30,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+    final vent = m?.ventNoeuds, rafales = m?.rafalesNoeuds;
+    final direction = m?.directionVent;
+    final vagues = m?.hauteurVagues;
+    final fond = nuit ? Colors.black : Colors.white;
+    final decoration = BoxDecoration(
+      border: Border.all(color: cadre),
+      borderRadius: BorderRadius.circular(12),
+      color: fond,
+    );
+    Widget valeur(String cle, String? v, Color couleur, [double taille = 26]) =>
+        SizedBox(
+          height: 34,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              v ?? l.meteoUnavailable,
+              key: Key(cle),
+              style: TextStyle(
+                color: nuit ? rougeNuit : couleur,
+                fontSize: v == null ? 15 : taille,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         );
+    Widget carte(String titre, List<Widget> contenu) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        decoration: decoration,
+        child: Column(
+          children: [
+            Text(titre, style: TextStyle(color: discret, fontSize: 12)),
+            ...contenu,
+          ],
+        ),
+      ),
+    );
 
+    final etat = m?.etatMer;
+    final cartes = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          carte(l.meteoWaves, [
+            valeur(
+              'meteo-vagues',
+              vagues == null ? null : '${_nombre(vagues)} m',
+              NlColors.accent,
+            ),
+            if (vagues != null) ...[
+              CustomPaint(
+                size: const Size(48, 10),
+                painter: _Vague(nuit ? rougeNuit : NlColors.accent),
+              ),
+              if (etat != null && etat.isNotEmpty)
+                Text(
+                  l.meteoSeaState(etatMerTraduit(etat, l.localeName)),
+                  key: const Key('meteo-mer'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: discret, fontSize: 12),
+                ),
+            ],
+          ]),
+          const SizedBox(width: 8),
+          carte(l.meteoAir, [
+            valeur(
+              'meteo-air',
+              air == null ? null : '${_nombre(air)}°',
+              NlColors.button,
+            ),
+          ]),
+          const SizedBox(width: 8),
+          carte(l.meteoWater, [valeur('meteo-eau', null, NlColors.accent)]),
+        ],
+      ),
+    );
+
+    final cardinaux = l.compassPointsFull.split(',');
+    final cadreVent = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: decoration,
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 96,
+            child: CustomPaint(
+              key: const Key('meteo-rose'),
+              painter: _RoseVent(
+                direction: direction,
+                // Nord, est, sud, ouest dans la langue.
+                lettres: [
+                  for (final i in const [0, 4, 8, 12])
+                    l.compassPoints.split(',')[i],
+                ],
+                nuit: nuit,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l.meteoWind,
+                  style: TextStyle(color: discret, fontSize: 12),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        vent == null ? l.meteoUnavailable : '${vent.round()}',
+                        key: const Key('meteo-vent'),
+                        style: TextStyle(
+                          color: texte,
+                          fontSize: vent == null ? 15 : 42,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (vent != null)
+                        Text(
+                          ' ${l.meteoKnots}',
+                          style: TextStyle(
+                            color: texte,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (vent != null)
+                  Text(
+                    rafales == null
+                        ? l.meteoGustsUnavailable
+                        : l.meteoGusts('${rafales.round()}'),
+                    key: const Key('meteo-rafales'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: texte,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                if (direction != null)
+                  Text(
+                    '$direction° (${cardinaux[(direction / 22.5).round() % 16]})',
+                    key: const Key('meteo-direction'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: discret, fontSize: 13),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final prevision = m?.heurePrevision?.toLocal();
+    final modeles = [
+      if (m?.modeleVent case final v?) l.meteoWindModel(nomModele(v)),
+      if (m?.modeleVagues case final v?) l.meteoWaveModel(v),
+      if (prevision != null)
+        l.meteoForecast(
+          '${prevision.day} ${l.monthsShort.split(',')[prevision.month - 1]} '
+          '${fmtTime(prevision)}',
+        ),
+    ].join(' · ');
     final note = [
       if (m == null || _echec) l.meteoOffline,
-      if (m != null && air != null)
-        l.meteoAirSource(
+      if (m != null && (air != null || vent != null || vagues != null))
+        l.meteoReadAgo(
           max(0, widget.maintenant().difference(m.releveeLe).inMinutes),
         ),
       l.meteoWaterNone,
@@ -212,99 +355,218 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
         ),
       ),
     );
-    final details = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    final tendanceEtCourbe = <Widget>[
+      Text(
+        libelle,
+        key: const Key('meteo-tendance'),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: tendance == Tendance.baisseRapide && !nuit
+              ? const Color(0xFFD94343)
+              : texte,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Container(
+        height: 48,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          border: Border.all(color: cadre),
+          borderRadius: BorderRadius.circular(12),
+          color: nuit ? Colors.black : Colors.white,
+        ),
+        child: CustomPaint(
+          key: const Key('meteo-courbe'),
+          painter: _Courbe(serie, nuit),
+        ),
+      ),
+      if (serie.isNotEmpty) ...[
+        const SizedBox(height: 4),
         Text(
-          libelle,
-          key: const Key('meteo-tendance'),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: tendance == Tendance.baisseRapide && !nuit
-                ? const Color(0xFFD94343)
-                : texte,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: 76,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            border: Border.all(color: cadre),
-            borderRadius: BorderRadius.circular(12),
-            color: nuit ? Colors.black : Colors.white,
-          ),
-          child: CustomPaint(
-            key: const Key('meteo-courbe'),
-            painter: _Courbe(serie, nuit),
-          ),
-        ),
-        if (serie.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            [
-              '${l.meteoCurve} · $source',
-              // Aiguille du capteur, courbe encore de la météo.
-              if (telephone && source != l.meteoSourceSensor)
-                'hPa : ${l.meteoSourceSensor}',
-            ].join(' · '),
-            key: const Key('meteo-source'),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: discret, fontSize: 12),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            carte(
-              'meteo-air',
-              l.meteoAir,
-              air == null ? null : '${_nombre(air)}°',
-              NlColors.button,
-            ),
-            const SizedBox(width: 8),
-            carte('meteo-eau', l.meteoWater, null, NlColors.accent),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          note,
-          key: const Key('meteo-note'),
+          [
+            '${l.meteoCurve} · $source',
+            // Aiguille du capteur, courbe encore de la météo.
+            if (telephone && source != l.meteoSourceSensor)
+              'hPa : ${l.meteoSourceSensor}',
+          ].join(' · '),
+          key: const Key('meteo-source'),
           textAlign: TextAlign.center,
           style: TextStyle(color: discret, fontSize: 12),
         ),
       ],
+    ];
+    final bas = <Widget>[
+      cadreVent,
+      const SizedBox(height: 8),
+      cartes,
+      const SizedBox(height: 6),
+      if (modeles.isNotEmpty)
+        Text(
+          modeles,
+          key: const Key('meteo-modeles'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: discret, fontSize: 11),
+        ),
+      Text(
+        note,
+        key: const Key('meteo-note'),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: discret, fontSize: 11),
+      ),
+    ];
+    // Réduit d'un bloc quand la place manque : rien n'est coupé, sans
+    // défilement.
+    Widget ajuste(double largeur, List<Widget> enfants) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: largeur,
+        child: Column(mainAxisSize: MainAxisSize.min, children: enfants),
+      ),
     );
     return LayoutBuilder(
       builder: (context, c) {
+        final largeur = c.maxWidth - 28, hauteur = c.maxHeight - 28;
         final paysage = c.maxWidth > c.maxHeight;
         return Padding(
           padding: const EdgeInsets.all(14),
           child: paysage
               ? Row(
                   children: [
-                    Expanded(child: Center(child: cadran)),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Expanded(child: Center(child: cadran)),
+                          ...tendanceEtCourbe,
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: Center(
-                        child: SingleChildScrollView(child: details),
-                      ),
+                      child: Center(child: ajuste((largeur - 16) / 2, bas)),
                     ),
                   ],
                 )
               : Column(
                   children: [
                     Expanded(child: Center(child: cadran)),
-                    const SizedBox(height: 6),
-                    details,
+                    const SizedBox(height: 4),
+                    ConstrainedBox(
+                      // Le baromètre garde au moins 120 points.
+                      constraints: BoxConstraints(
+                        maxHeight: max(0, hauteur - 124),
+                      ),
+                      child: ajuste(largeur, [
+                        ...tendanceEtCourbe,
+                        const SizedBox(height: 8),
+                        ...bas,
+                      ]),
+                    ),
                   ],
                 ),
         );
       },
     );
   }
+}
+
+/// Rose du vent, nord en haut : la flèche part du côté d'où vient le vent et
+/// pointe vers le centre.
+class _RoseVent extends CustomPainter {
+  _RoseVent({
+    required this.direction,
+    required this.lettres,
+    required this.nuit,
+  });
+
+  final int? direction;
+  final List<String> lettres;
+  final bool nuit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(size.shortestSide / 100);
+    final encre = nuit ? rougeNuit : NlColors.ink2;
+    canvas.drawCircle(
+      Offset.zero,
+      44,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = nuit ? rougeNuit : NlColors.line,
+    );
+    for (final (i, o) in const [
+      Offset(0, -30),
+      Offset(31, 0),
+      Offset(0, 30),
+      Offset(-31, 0),
+    ].indexed) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: lettres[i],
+          style: TextStyle(
+            color: encre,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      p.paint(canvas, o - Offset(p.width / 2, p.height / 2));
+    }
+    final d = direction;
+    if (d == null) return;
+    canvas.rotate(d * pi / 180);
+    canvas.drawPath(
+      Path()..addPolygon(const [
+        Offset(-3, -46),
+        Offset(3, -46),
+        Offset(3, -20),
+        Offset(9, -20),
+        Offset(0, -6),
+        Offset(-9, -20),
+        Offset(-3, -20),
+      ], true),
+      Paint()..color = nuit ? rougeNuit : NlColors.button,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RoseVent old) =>
+      old.direction != direction || old.nuit != nuit;
+}
+
+/// Petit dessin de vague de la carte « Vagues ».
+class _Vague extends CustomPainter {
+  _Vague(this.couleur);
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final quart = size.width / 4, milieu = size.height / 2;
+    final chemin = Path()..moveTo(0, milieu);
+    for (var i = 0; i < 4; i++) {
+      chemin.quadraticBezierTo(
+        quart * i + quart / 2,
+        i.isEven ? 0 : size.height,
+        quart * (i + 1),
+        milieu,
+      );
+    }
+    canvas.drawPath(
+      chemin,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..color = couleur,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Vague old) => old.couleur != couleur;
 }
 
 /// Cadran du baromètre, de 960 à 1040 hPa sur 240°.

@@ -14,6 +14,14 @@ class MeteoInstant {
     required this.releveeLe,
     this.temperatureAir,
     this.pressions = const [],
+    this.ventNoeuds,
+    this.rafalesNoeuds,
+    this.directionVent,
+    this.modeleVent,
+    this.hauteurVagues,
+    this.etatMer,
+    this.modeleVagues,
+    this.heurePrevision,
   });
 
   factory MeteoInstant.depuisJson(Map<String, Object?> j) => MeteoInstant(
@@ -28,6 +36,14 @@ class MeteoInstant {
           hpa: (p['pressionHpa'] as num).toDouble(),
         ),
     ],
+    ventNoeuds: (j['ventVitesseNoeuds'] as num?)?.toDouble(),
+    rafalesNoeuds: (j['ventRafalesNoeuds'] as num?)?.toDouble(),
+    directionVent: (j['ventDirectionDegres'] as num?)?.round(),
+    modeleVent: j['modeleVent'] as String?,
+    hauteurVagues: (j['hauteurVaguesMetres'] as num?)?.toDouble(),
+    etatMer: j['etatMer'] as String?,
+    modeleVagues: j['modeleVagues'] as String?,
+    heurePrevision: DateTime.tryParse(j['heurePrevision'] as String? ?? ''),
   );
 
   final DateTime releveeLe;
@@ -36,7 +52,12 @@ class MeteoInstant {
   /// Une par heure, des 3 dernières heures à l'heure du relevé.
   final List<Pression> pressions;
 
-  bool get vide => temperatureAir == null && pressions.isEmpty;
+  /// Vent en nœuds, direction d'où il vient, hauteur significative des
+  /// vagues et état de la mer (en français, comme le donne le serveur).
+  final double? ventNoeuds, rafalesNoeuds, hauteurVagues;
+  final int? directionVent;
+  final String? modeleVent, etatMer, modeleVagues;
+  final DateTime? heurePrevision;
 }
 
 /// Pression du baromètre du téléphone, en hPa ; erreur sans capteur.

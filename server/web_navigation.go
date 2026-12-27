@@ -565,6 +565,14 @@ func ligneMer(l, etat string, h float64) string {
 	if l != "en" {
 		hauteur = strings.Replace(hauteur, ".", ",", 1)
 	}
+	return phraseMer(l, etat) + " " + hauteur + " m"
+}
+
+// etatsMer : états de la mer rendus par etatMerDouglas.
+var etatsMer = []string{"calme", "calme, ridée", "belle", "peu agitée", "agitée", "forte", "très forte", "grosse", "très grosse", "énorme"}
+
+// phraseMer : « Mer peu agitée » dans la langue [l].
+func phraseMer(l, etat string) string {
 	autres := map[string][3]string{
 		"calme": {"calma", "calmo", "spiegelglatte See"}, "calme, ridée": {"rizada", "quasi calmo", "ruhige See"},
 		"belle": {"marejadilla", "poco mosso", "schwach bewegte See"}, "peu agitée": {"marejada", "mosso", "leicht bewegte See"},
@@ -574,15 +582,15 @@ func ligneMer(l, etat string, h float64) string {
 	}[etat]
 	switch l {
 	case "en":
-		return "Sea " + etatMerAnglais(etat) + " " + hauteur + " m"
+		return "Sea " + etatMerAnglais(etat)
 	case "es":
-		return "Mar " + autres[0] + " " + hauteur + " m"
+		return "Mar " + autres[0]
 	case "it":
-		return "Mare " + autres[1] + " " + hauteur + " m"
+		return "Mare " + autres[1]
 	case "de":
-		return autres[2] + " " + hauteur + " m"
+		return autres[2]
 	}
-	return "Mer " + etat + " " + hauteur + " m"
+	return "Mer " + etat
 }
 
 // ventCourt : vent avec les nœuds abrégés, mêmes textes que

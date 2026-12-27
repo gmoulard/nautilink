@@ -514,8 +514,8 @@
   }
 
   // « Météo » (RG-NAV-83) : pression (celle de la météo, le navigateur
-  // Internet n'a pas de baromètre) avec sa tendance sur 3 heures, température
-  // de l'air ; rien d'inventé. Relevé à l'ouverture, puis toutes les 10 min.
+  // Internet n'a pas de baromètre) avec sa tendance sur 3 heures, vent,
+  // vagues, température de l'air ; rien d'inventé. Relevé à l'ouverture, puis toutes les 10 min.
   var meteo = ecran.querySelector("[data-instrument=meteo]");
   var mReleve = null, mEchec = false, mDemande = 0, mHorloge = null, mEnCours = false;
   function virgule(v) { return anglais ? v.toFixed(1) : v.toFixed(1).replace(".", ","); }
@@ -548,15 +548,43 @@
       return px.toFixed(1) + "," + (72 - (x.pressionHpa - bas) / (haut - bas) * 64).toFixed(1);
     }).join(" "));
     document.getElementById("meteo-source").textContent = serie.length ? meteo.getAttribute("data-courbe") + " · " + meteo.getAttribute("data-source") : "";
-    var air = mReleve && typeof mReleve.temperatureAirCelsius === "number" ? mReleve.temperatureAirCelsius : null;
+    var r = mReleve || {};
     var sans = meteo.getAttribute("data-indisponible");
-    document.getElementById("meteo-air").textContent = air === null ? sans : virgule(air) + "°";
-    document.getElementById("meteo-eau").textContent = sans;
-    document.getElementById("meteo-eau").className = "sans";
-    document.getElementById("meteo-air").className = air === null ? "sans" : "";
+    function nombre(v) { return typeof v === "number" ? v : null; }
+    // Une valeur, ou « indisponible » en petit.
+    function poser(id, texte) {
+      var e = document.getElementById(id);
+      e.textContent = texte === null ? sans : texte;
+      e.className = texte === null ? "sans" : "";
+    }
+    var air = nombre(r.temperatureAirCelsius), force = nombre(r.ventVitesseNoeuds), rafales = nombre(r.ventRafalesNoeuds);
+    var direction = nombre(r.ventDirectionDegres), vagues = nombre(r.hauteurVaguesMetres);
+    poser("meteo-air", air === null ? null : virgule(air) + "°");
+    poser("meteo-eau", null);
+    poser("meteo-vagues", vagues === null ? null : virgule(vagues) + " m");
+    poser("meteo-vent", force === null ? null : String(Math.round(force)));
+    document.getElementById("meteo-unite").hidden = force === null;
+    document.getElementById("meteo-mer").textContent = vagues === null ? "" : JSON.parse(meteo.getAttribute("data-mers"))[r.etatMer] || "";
+    meteo.querySelector(".vague").style.visibility = vagues === null ? "hidden" : "";
+    document.getElementById("meteo-rafales").textContent = force === null ? "" :
+      rafales === null ? meteo.getAttribute("data-sans-rafales") : meteo.getAttribute("data-rafales").replace("%s", Math.round(rafales));
+    document.getElementById("meteo-direction").textContent = direction === null ? "" :
+      Math.round(direction) + "° (" + meteo.getAttribute("data-cardinaux").split(",")[Math.round(direction / 22.5) % 16] + ")";
+    var fleche = document.getElementById("meteo-fleche");
+    fleche.style.display = direction === null ? "none" : "";
+    if (direction !== null) { fleche.setAttribute("transform", "rotate(" + direction + ")"); }
+    var modeles = [];
+    function modele(m) { return m.replace("AROME", "Arome").replace("ARPEGE", "Arpège"); }
+    if (r.modeleVent) { modeles.push(meteo.getAttribute("data-vent-modele").replace("%s", modele(r.modeleVent))); }
+    if (r.modeleVagues) { modeles.push(meteo.getAttribute("data-vagues-modele").replace("%s", r.modeleVagues)); }
+    if (r.heurePrevision) {
+      var h = new Date(r.heurePrevision);
+      modeles.push(meteo.getAttribute("data-prevision").replace("%s", h.getDate() + " " + meteo.getAttribute("data-mois").split(",")[h.getMonth()] + " " + deuxChiffres(h.getHours()) + ":" + deuxChiffres(h.getMinutes())));
+    }
+    document.getElementById("meteo-modeles").textContent = modeles.join(" · ");
     var note = [];
     if (!mReleve || mEchec) { note.push(meteo.getAttribute("data-echec")); }
-    if (mReleve && air !== null) { note.push(meteo.getAttribute("data-air").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
+    if (mReleve && (air !== null || force !== null || vagues !== null)) { note.push(meteo.getAttribute("data-releve").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
     note.push(meteo.getAttribute("data-eau"));
     document.getElementById("meteo-note").textContent = note.join(" ");
   }

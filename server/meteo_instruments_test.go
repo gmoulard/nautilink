@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -45,5 +46,35 @@ func TestMeteoInstantRoute(t *testing.T) {
 	}
 	if code, _ := e.appel("GET", "/navigations/"+id+"/meteo-instant?latitude=200&longitude=NaN", nav, nil); code != 400 {
 		t.Errorf("position invalide : %d", code)
+	}
+}
+
+// TestMeteoInstantVentVagues : RG-NAV-83 : vent (force, rafales, direction)
+// et vagues avec leurs modèles ; sans rafales ni point en mer, omis.
+func TestMeteoInstantVentVagues(t *testing.T) {
+	maintenant := time.Date(2026, 11, 26, 23, 0, 0, 0, time.UTC)
+	m := meteoEssai(t, &fauxMeteoFrance{runPublie: "2026-11-26T18.00.00Z"})
+	r := m.meteoInstant(t.Context(), 47.55, -3.55, maintenant)
+	if r.VentVitesseNoeuds == nil || *r.VentVitesseNoeuds != 6.1 || r.VentRafalesNoeuds == nil || *r.VentRafalesNoeuds != 9.7 ||
+		r.VentDirectionDegres == nil || *r.VentDirectionDegres != 72 || r.ModeleVent != "AROME" || r.HeurePrevision == nil {
+		t.Errorf("vent : %+v", r)
+	}
+	if r.HauteurVaguesMetres == nil || r.EtatMer == "" || r.ModeleVagues != "MFWAM" {
+		t.Errorf("vagues : %+v", r)
+	}
+	// Sans rafales dans le modèle : omises, le reste gardé.
+	sans := meteoEssai(t, &fauxMeteoFrance{runPublie: "2026-11-26T18.00.00Z", valeur: func(c string, _ time.Time) (float64, bool) {
+		return -3, !strings.HasPrefix(c, "WIND_SPEED_GUST")
+	}}).meteoInstant(t.Context(), 47.55, -3.55, maintenant)
+	b, _ := json.Marshal(sans)
+	if sans.VentVitesseNoeuds == nil || strings.Contains(string(b), "ventRafalesNoeuds") {
+		t.Errorf("sans rafales : %s", b)
+	}
+	rien := meteoEssai(t, &fauxMeteoFrance{refuser: true}).meteoInstant(t.Context(), 47.55, -3.55, maintenant)
+	b, _ = json.Marshal(rien)
+	for _, c := range []string{"vent", "Vagues", "etatMer", "heurePrevision"} {
+		if strings.Contains(string(b), c) {
+			t.Errorf("panne : %s", b)
+		}
 	}
 }

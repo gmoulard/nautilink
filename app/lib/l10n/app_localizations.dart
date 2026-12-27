@@ -4948,16 +4948,70 @@ abstract class AppLocalizations {
   /// **'hPa / 3 h'**
   String get meteoPer3h;
 
-  /// No description provided for @meteoAirSource.
+  /// No description provided for @meteoWind.
   ///
   /// In fr, this message translates to:
-  /// **'Air : météo, relevée il y a {minutes} min, à votre position.'**
-  String meteoAirSource(int minutes);
+  /// **'Vent'**
+  String get meteoWind;
+
+  /// No description provided for @meteoWaves.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vagues'**
+  String get meteoWaves;
+
+  /// No description provided for @meteoKnots.
+  ///
+  /// In fr, this message translates to:
+  /// **'nœuds'**
+  String get meteoKnots;
+
+  /// No description provided for @meteoGusts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafales {speed} nœuds'**
+  String meteoGusts(String speed);
+
+  /// No description provided for @meteoGustsUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafales indisponibles'**
+  String get meteoGustsUnavailable;
+
+  /// No description provided for @meteoSeaState.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mer {state}'**
+  String meteoSeaState(String state);
+
+  /// No description provided for @meteoWindModel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent : {model}'**
+  String meteoWindModel(String model);
+
+  /// No description provided for @meteoWaveModel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vagues : {model}'**
+  String meteoWaveModel(String model);
+
+  /// No description provided for @meteoForecast.
+  ///
+  /// In fr, this message translates to:
+  /// **'prévision du {time}'**
+  String meteoForecast(String time);
+
+  /// No description provided for @meteoReadAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo relevée il y a {minutes} min.'**
+  String meteoReadAgo(int minutes);
 
   /// No description provided for @meteoWaterNone.
   ///
   /// In fr, this message translates to:
-  /// **'Eau : aucune source ne la donne.'**
+  /// **'Température de l\'eau : aucune source.'**
   String get meteoWaterNone;
 
   /// No description provided for @meteoOffline.

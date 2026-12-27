@@ -727,10 +727,10 @@ html.nuit .instruments[data-pleine] .rose, html.nuit .instruments[data-pleine] .
 /* « Tangage & roulis » (RG-NAV-80) : l'horizon, puis les angles et la courbe ;
    côte à côte en paysage. */
 /* « Météo » (RG-NAV-83) : baromètre, puis tendance, courbe et températures. */
-.instruments .meteo { gap: 8px; align-items: center; }
-.instruments .meteo .barometre { flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; }
-.instruments .meteo .meteo-details { flex: none; width: 100%; display: flex; flex-direction: column; gap: 8px; }
-@media (orientation: landscape) { .instruments .meteo { flex-direction: row; } .instruments .meteo .meteo-details { flex: 1 1 0; } }
+.instruments .meteo { gap: 6px; align-items: center; overflow-y: auto; }
+.instruments .meteo .barometre { flex: 1 1 0; min-height: 110px; min-width: 0; width: 100%; }
+.instruments .meteo .meteo-details { flex: none; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+@media (orientation: landscape) { .instruments .meteo { flex-direction: row; } .instruments .meteo .barometre { min-height: 0; } .instruments .meteo .meteo-details { flex: 1.3 1 0; gap: 3px; max-height: 100%; } }
 .instruments .meteo .barometre text { text-anchor: middle; font-size: 11px; fill: currentColor; }
 .instruments .meteo .barometre .hpa { font-size: 34px; font-weight: 700; }
 .instruments .meteo .barometre .unite { font-size: 12px; }
@@ -740,10 +740,36 @@ html.nuit .instruments[data-pleine] .rose, html.nuit .instruments[data-pleine] .
 .instruments .meteo .barometre circle { fill: currentColor; }
 .instruments .meteo .tendance { margin: 0; text-align: center; font-weight: 600; }
 .instruments .meteo .tendance.alerte { color: #D94343; }
-.instruments .meteo .legende { margin: 0; text-align: center; font-size: .85rem; }
-.instruments .meteo .tangage-valeurs strong.sans { font-size: 1rem; line-height: 2.4rem; }
-html.nuit .instruments .meteo-courbe, html.nuit .instruments .meteo .tangage-valeurs div { border-color: #600000; }
-.instruments .meteo-courbe { width: 100%; height: 76px; border: 1px solid #D6E6F2; border-radius: 10px; }
+.instruments .meteo .legende { margin: 0; text-align: center; font-size: .75rem; }
+.instruments .meteo-vent, .instruments .meteo-cartes > div { border: 1px solid #D6E6F2; border-radius: 10px; }
+.instruments .meteo-vent { display: flex; align-items: center; gap: 10px; padding: 4px 8px; text-align: center; }
+.instruments .rose-vent { width: 96px; height: 96px; flex: none; }
+.instruments .rose-vent circle { fill: none; stroke: #D6E6F2; stroke-width: 3; }
+.instruments .rose-vent text { text-anchor: middle; dominant-baseline: central; font-size: 10px; font-weight: 700; fill: currentColor; }
+.instruments .rose-vent path { fill: #0B7F86; }
+.instruments .meteo-force { flex: 1; min-width: 0; line-height: 1.2; }
+.instruments .meteo-force p { margin: 0; }
+.instruments .meteo-force strong { font-size: 2.6rem; line-height: 1; }
+.instruments .meteo-force strong.sans { font-size: 1rem; }
+.instruments .meteo-force .rafales { font-weight: 700; }
+.instruments .meteo-cartes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.instruments .meteo-cartes > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 4px; line-height: 1.2; }
+.instruments .meteo-cartes small { font-size: .8rem; }
+.instruments .meteo-cartes strong { font-size: 1.6rem; line-height: 2rem; }
+.instruments .meteo-cartes strong.sans { font-size: .95rem; }
+.instruments .meteo-cartes .vague { width: 48px; height: 10px; fill: none; stroke: #1565C0; stroke-width: 2.5; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .instruments .rose-vent { width: 64px; height: 64px; }
+  .instruments .meteo-force strong { font-size: 1.5rem; }
+  .instruments .meteo-force, .instruments .meteo .legende, .instruments .meteo .tendance { font-size: .75rem; }
+  .instruments .meteo-cartes strong { font-size: 1.1rem; line-height: 1.4rem; }
+  .instruments .meteo-cartes .vague { display: none; }
+  .instruments .meteo-courbe { height: 24px !important; }
+}
+html.nuit .instruments .meteo-courbe, html.nuit .instruments .meteo-vent, html.nuit .instruments .meteo-cartes > div, html.nuit .instruments .rose-vent circle { border-color: #600000; stroke: #600000; }
+html.nuit .instruments .rose-vent path { fill: #E00000; stroke: none; }
+html.nuit .instruments .meteo-cartes .vague { stroke: #E00000; }
+.instruments .meteo-courbe { width: 100%; height: 48px; border: 1px solid #D6E6F2; border-radius: 10px; }
 .instruments .meteo-courbe polyline { stroke: #1565C0; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 html.nuit .instruments .meteo .barometre .arc { stroke: #E00000; }
 html.nuit .instruments .meteo .barometre .tempete, html.nuit .instruments .meteo .barometre .beau { fill: #E00000; }

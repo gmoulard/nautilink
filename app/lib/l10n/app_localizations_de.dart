@@ -2838,12 +2838,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meteoPer3h => 'hPa / 3 h';
 
   @override
-  String meteoAirSource(int minutes) {
-    return 'Luft: Wetterdienst, vor $minutes Min. an Ihrer Position abgerufen.';
+  String get meteoWind => 'Wind';
+
+  @override
+  String get meteoWaves => 'Wellen';
+
+  @override
+  String get meteoKnots => 'Knoten';
+
+  @override
+  String meteoGusts(String speed) {
+    return 'Böen $speed Knoten';
   }
 
   @override
-  String get meteoWaterNone => 'Wasser: Keine Quelle liefert sie.';
+  String get meteoGustsUnavailable => 'Böen nicht verfügbar';
+
+  @override
+  String meteoSeaState(String state) {
+    return '$state';
+  }
+
+  @override
+  String meteoWindModel(String model) {
+    return 'Wind: $model';
+  }
+
+  @override
+  String meteoWaveModel(String model) {
+    return 'Wellen: $model';
+  }
+
+  @override
+  String meteoForecast(String time) {
+    return 'Vorhersage vom $time';
+  }
+
+  @override
+  String meteoReadAgo(int minutes) {
+    return 'Wetter vor $minutes Min. abgerufen.';
+  }
+
+  @override
+  String get meteoWaterNone => 'Wassertemperatur: keine Quelle.';
 
   @override
   String get meteoOffline => 'Das Wetter konnte nicht abgerufen werden.';

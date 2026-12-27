@@ -145,7 +145,9 @@
     data-indisponible="{{t "indisponible"}}" data-pression="{{t "Pression indisponible"}}" data-tendance="{{t "Tendance indisponible"}}"
     data-stable="{{t "Stable"}}" data-hausse="{{t "Hausse lente"}}" data-hausse-rapide="{{t "Hausse rapide"}}" data-baisse="{{t "Baisse lente"}}" data-baisse-rapide="{{t "Baisse rapide — coup de vent possible"}}"
     data-courbe="{{t "Pression sur les 3 dernières heures"}}" data-source="{{t "météo"}}"
-    data-air="{{t "Air : météo, relevée il y a %s min, à votre position."}}" data-eau="{{t "Eau : aucune source ne la donne."}}" data-echec="{{t "La météo n'a pas pu être relevée."}}" hidden>
+    data-releve="{{t "Météo relevée il y a %s min."}}" data-eau="{{t "Température de l'eau : aucune source."}}" data-echec="{{t "La météo n'a pas pu être relevée."}}"
+    data-rafales="{{t "Rafales %s nœuds"}}" data-sans-rafales="{{t "Rafales indisponibles"}}" data-vent-modele="{{t "Vent : %s"}}" data-vagues-modele="{{t "Vagues : %s"}}" data-prevision="{{t "prévision du %s"}}"
+    data-cardinaux="{{cardinaux}}" data-mois="{{moisDeLangue}}" data-mers="{{etatsMer}}" hidden>
     <svg class="barometre" viewBox="-150 -140 300 210" role="img" aria-label="{{t "Pression"}}">
       <defs><linearGradient id="barometre-arc" x1="0" x2="1"><stop offset="0" stop-color="#D94343"/><stop offset=".3" stop-color="#17A2B0"/><stop offset="1" stop-color="#0B7F86"/></linearGradient></defs>
       <path class="arc" d="M-104 60 A120 120 0 1 1 104 60" fill="none" stroke="url(#barometre-arc)" stroke-width="16" stroke-linecap="round"/>
@@ -158,10 +160,26 @@
       <p class="tendance" id="meteo-tendance" aria-live="polite"></p>
       <svg class="meteo-courbe" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><polyline id="meteo-courbe" fill="none"/></svg>
       <p class="legende" id="meteo-source"></p>
-      <div class="tangage-valeurs">
+      <div class="meteo-vent">
+        {{$r := lettresRose}}<svg class="rose-vent" viewBox="-50 -50 100 100" aria-hidden="true">
+          <circle r="44"/>
+          <g><text x="0" y="-30">{{index $r 0}}</text><text x="32" y="0">{{index $r 1}}</text><text x="0" y="30">{{index $r 2}}</text><text x="-32" y="0">{{index $r 3}}</text></g>
+          <path id="meteo-fleche" d="M-3 -46 H3 V-20 H9 L0 -6 L-9 -20 H-3 Z"/>
+        </svg>
+        <div class="meteo-force">
+          <small>{{t "Vent"}}</small>
+          <p><strong id="meteo-vent">—</strong> <span id="meteo-unite">{{t "nœuds"}}</span></p>
+          <p class="rafales" id="meteo-rafales"></p>
+          <p id="meteo-direction"></p>
+        </div>
+      </div>
+      <div class="meteo-cartes">
+        <div><small>{{t "Vagues"}}</small><strong id="meteo-vagues">—</strong>
+          <svg class="vague" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 8 Q9 0 16 6 T30 6 T44 6 T58 8"/></svg><small id="meteo-mer"></small></div>
         <div><small>{{t "Air"}}</small><strong id="meteo-air">—</strong></div>
         <div><small>{{t "Eau"}}</small><strong id="meteo-eau">—</strong></div>
       </div>
+      <p class="legende" id="meteo-modeles"></p>
       <p class="legende" id="meteo-note"></p>
     </div>
   </div>
