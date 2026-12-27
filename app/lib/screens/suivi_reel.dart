@@ -933,7 +933,10 @@ class _LegendeCarte extends StatelessWidget {
 /// « Fond de carte © les contributeurs d'OpenStreetMap · balisage ©
 /// OpenSeaMap », en bas de la carte, sur un fond clair arrondi.
 class MentionCarte extends StatelessWidget {
-  const MentionCarte({super.key});
+  const MentionCarte({super.key, this.nuit = false});
+
+  /// Sur une carte en mode nuit : fond noir, texte rouge.
+  final bool nuit;
 
   @override
   Widget build(BuildContext context) => Align(
@@ -942,7 +945,7 @@ class MentionCarte extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: NlColors.white.withValues(alpha: .85),
+          color: nuit ? Colors.black87 : NlColors.white.withValues(alpha: .85),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Padding(
@@ -951,7 +954,10 @@ class MentionCarte extends StatelessWidget {
             AppLocalizations.of(context).mapAttribution,
             key: const Key('map-attribution'),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 10, color: NlColors.ink),
+            style: TextStyle(
+              fontSize: 10,
+              color: nuit ? rougeNuit : NlColors.ink,
+            ),
           ),
         ),
       ),

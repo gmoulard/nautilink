@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -80,3 +81,26 @@ class BoutonModeNuit extends StatelessWidget {
     );
   }
 }
+
+/// Tuiles de nuit des cartes (RG-NAV-46) : les tuiles du fond et du balisage,
+/// les mêmes que le jour (donc disponibles hors ligne), inversées et rougies ;
+/// la transparence est gardée.
+const filtreTuileNuit = ColorFilter.matrix(<double>[
+  -0.191, -0.644, -0.065, 0, 229.5, //
+  0, 0, 0, 0, 0, //
+  0, 0, 0, 0, 0, //
+  0, 0, 0, 1, 0, //
+]);
+
+/// `tileBuilder` des cartes : suit le bouton du mode nuit.
+Widget tuileNuit(BuildContext context, Widget tuile, TileImage image) =>
+    ValueListenableBuilder<bool>(
+      valueListenable: modeNuit,
+      child: tuile,
+      builder: (context, nuit, child) => nuit
+          ? ColorFiltered(colorFilter: filtreTuileNuit, child: child)
+          : child!,
+    );
+
+/// Fond d'une carte là où aucune tuile n'est encore arrivée.
+Color fondDeCarte() => modeNuit.value ? Colors.black : const Color(0xFFDCEFF8);

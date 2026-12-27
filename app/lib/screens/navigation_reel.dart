@@ -3193,18 +3193,20 @@ class _PositionCarteScreenState extends State<PositionCarteScreen> {
               options: MapOptions(
                 initialCenter: centre ?? const LatLng(47.0, -2.5),
                 initialZoom: centre == null ? 6 : 11,
-                backgroundColor: const Color(0xFFDCEFF8),
+                backgroundColor: fondDeCarte(),
                 onTap: (_, q) => setState(() => point = q),
               ),
               children: [
                 if (SeaMap.tilesEnabled) ...[
                   TileLayer(
                     urlTemplate: modeleFondCarte,
+                    tileBuilder: tuileNuit,
                     tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                   TileLayer(
                     urlTemplate: modeleBaliseCarte,
+                    tileBuilder: tuileNuit,
                     tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
@@ -3225,7 +3227,7 @@ class _PositionCarteScreenState extends State<PositionCarteScreen> {
                       ),
                     ],
                   ),
-                const MentionCarte(),
+                MentionCarte(nuit: modeNuit.value),
               ],
             ),
           ),
@@ -3311,18 +3313,20 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
                 // Sans position connue : les côtes françaises.
                 initialCenter: centre ?? const LatLng(47.0, -2.5),
                 initialZoom: centre == null ? 6 : 11,
-                backgroundColor: const Color(0xFFDCEFF8),
+                backgroundColor: fondDeCarte(),
                 onTap: (_, q) => _poser(q),
               ),
               children: [
                 if (SeaMap.tilesEnabled) ...[
                   TileLayer(
                     urlTemplate: modeleFondCarte,
+                    tileBuilder: tuileNuit,
                     tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
                   TileLayer(
                     urlTemplate: modeleBaliseCarte,
+                    tileBuilder: tuileNuit,
                     tileProvider: fondsEnCache(),
                     userAgentPackageName: 'fr.nautilink.nautilink',
                   ),
@@ -3344,7 +3348,7 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
                     ],
                   ),
                 // RG-NAV-29, D-180 : mention des fonds de carte.
-                const MentionCarte(),
+                MentionCarte(nuit: modeNuit.value),
               ],
             ),
           ),
