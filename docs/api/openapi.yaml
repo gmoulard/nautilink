@@ -1745,7 +1745,8 @@ paths:
         navigateur seulement. Après une clôture automatique, un événement acquis avant
         l'heure de clôture est gardé, un événement acquis après est refusé (409
         `navigation_cloturee`) ; l'application arrête alors les positions automatiques et le dit
-        au navigateur (RG-ECO-12).
+        au navigateur (RG-ECO-12). Même refus pour une navigation supprimée par l'administrateur
+        (RG-ADM-19), y compris pour un démarrage renvoyé.
       x-regles: [RG-JRN-02, RG-JRN-05, RG-JRN-08, RG-GPS-02, RG-GPS-04, RG-NAV-10, RG-NAV-11,
         RG-COM-01, RG-IOS-06, RG-AND-08, RG-SMS-05, RG-SMS-06, RG-ECO-12]
       requestBody:

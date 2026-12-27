@@ -79,6 +79,16 @@ func (a *app) navigationConduite(ctx context.Context, utilisateur, id string) (n
 	return n, err
 }
 
+// navigationDuSos : navigation indiquée par la page du SOS ; vide si
+// l'administrateur l'a supprimée (RG-ADM-19), pour un SOS avec choix du
+// bateau, comme depuis l'accueil, au lieu d'une page introuvable.
+func (a *app) navigationDuSos(ctx context.Context, id string) (string, error) {
+	if oui, err := a.supprimeeParAdmin(ctx, id); err != nil || oui {
+		return "", err
+	}
+	return id, nil
+}
+
 // dernierePosition : dernière position du journal de la navigation, pour un
 // SOS sans GPS (RG-SOS-10, RG-SOS-23).
 func (a *app) dernierePosition(ctx context.Context, navigation string) (*positionJSON, error) {
@@ -302,6 +312,10 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 	sos := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, navigation string) error {
 		d.Titre = "Envoyer un SOS - Mayday ?"
 		var donnees donneesPageSos
+		navigation, err := a.navigationDuSos(r.Context(), navigation)
+		if err != nil {
+			return err
+		}
 		if navigation != "" {
 			n, err := a.navigationConduite(r.Context(), s.utilisateur, navigation)
 			if err != nil {
@@ -331,7 +345,11 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 	mux.HandleFunc("POST "+c+"/sos", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		al := alerteSosJSON{ProblemeRencontre: texteOuNul(ptr(r.FormValue("probleme"))), HeureDeclenchement: a.heureWebMaintenant(decalageWeb(r.FormValue("decalage")))}
 		al.Position = positionWeb(r, al.HeureDeclenchement) // RG-WEB-05 : position actuelle
-		if nav := r.FormValue("navigationId"); nav != "" {
+		nav, err := a.navigationDuSos(r.Context(), r.FormValue("navigationId"))
+		if err != nil {
+			return err
+		}
+		if nav != "" {
 			n, err := a.navigationConduite(r.Context(), s.utilisateur, nav)
 			if err != nil {
 				return err

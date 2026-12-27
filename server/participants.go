@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // Aventure à plusieurs (Roadlink, RG-GRP-01 à RG-GRP-03) : des comptes
@@ -31,6 +34,13 @@ func (a *app) estParticipant(ctx context.Context, utilisateur, navID string) (bo
 // participant (ses lignes portent alors son identifiant).
 func (a *app) navigationEcriture(ctx context.Context, utilisateur, navID string) (navLigne, bool, error) {
 	n, err := a.navigation(ctx, a.b.pool, navID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		if oui, e := a.supprimeeParAdmin(ctx, navID); e != nil {
+			err = e
+		} else if oui {
+			err = errSupprimeeAdmin()
+		}
+	}
 	if err != nil {
 		return n, false, err
 	}

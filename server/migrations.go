@@ -926,6 +926,14 @@ var migrations = []string{
 	// 77 — RG-SOS-25 : alerte SOS reçue avant le démarrage de sa navigation.
 	`ALTER TABLE alertes_sos ADD COLUMN navigation_attendue uuid;
 	CREATE INDEX alertes_sos_attendue ON alertes_sos (navigation_attendue) WHERE navigation_attendue IS NOT NULL;`,
+	// 78 — RG-ADM-19 : navigations supprimées par l'administrateur ; le
+	// téléphone qui en envoie encore les positions est prévenu et s'arrête.
+	`CREATE TABLE navigations_supprimees (
+		id uuid PRIMARY KEY,
+		navigateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		supprimee_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE INDEX navigations_supprimees_navigateur ON navigations_supprimees (navigateur_id);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

@@ -766,6 +766,12 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return 0, navigationJSON{}, err
 	}
+	// Démarrage rejoué par le téléphone : ne recrée pas la navigation (RG-ADM-19).
+	if oui, err := a.supprimeeParAdmin(ctx, id); err != nil {
+		return 0, navigationJSON{}, err
+	} else if oui {
+		return 0, navigationJSON{}, errSupprimeeAdmin()
+	}
 	if ok, err := a.peutDemarrer(ctx, utilisateur, d.BateauID); err != nil {
 		return 0, navigationJSON{}, err
 	} else if !ok {
