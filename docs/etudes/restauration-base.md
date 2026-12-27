@@ -58,7 +58,7 @@ sudo docker logs --tail 20 nautilink-sauvegarde-copie-1
 
 Installé de même le 2026-12-16 sur le Pi d'Issy (`issy.pi-appliance.com`, utilisateur `pia-gmoulard`, `~/nautilink-sauvegarde`), avec sa propre clé (`nautilink-sauvegarde-issy`) : deux copies de 30 jours dans deux lieux. L'ancien service « pi-vpn » d'Issy, installé par la console, vise encore l'ancien Pi (`192.168.1.20`) et échoue : à retirer dans la console.
 
-Sur Oracle même, le service `sauvegarde` de [`compose.oracle.yaml`](../../server/compose.oracle.yaml) garde en plus une copie par nuit pendant 7 jours (volume `nautilink-sauvegardes`), relue par `pg_restore -l` : de quoi remettre la base en état sans le Pi. Une panne du disque d'Oracle les emporte avec la base : celles du Pi restent la sauvegarde de référence.
+Sur Oracle même, le service `sauvegarde` de [`compose.oracle.yaml`](../../server/compose.oracle.yaml) garde en plus une copie par nuit pendant 7 jours (volume `nautilink-sauvegardes`), relue par `pg_restore -l` : de quoi remettre la base en état sans le Pi. Toutes les copies laissent vide la table `cache_meteo`, que le serveur remplit de nouveau ([D-27dec26-21:31-254](../07-decisions.md#d-27dec26-21:31-254)). Une panne du disque d'Oracle les emporte avec la base : celles du Pi restent la sauvegarde de référence.
 
 ## 3. Remettre NautiLink en service à partir d'une copie
 

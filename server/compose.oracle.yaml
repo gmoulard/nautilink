@@ -186,7 +186,8 @@ services:
   # Copie de chaque nuit (après 2 h UTC) gardée 7 jours sur cette machine, en
   # plus de celle du Pi (compose.sauvegarde.yaml, 30 jours) : remise en service
   # rapide sans le Pi. Non chiffrée, dans le volume nautilink-sauvegardes.
-  # Une copie n'est gardée que si pg_restore sait la relire.
+  # Une copie n'est gardée que si pg_restore sait la relire. Cache de la météo
+  # laissé vide dans la copie : redemandé à Météo-France (D-27dec26-21:31-254).
   sauvegarde:
     image: postgres:16.6-alpine
     restart: unless-stopped
@@ -212,7 +213,7 @@ services:
         while :; do
           n="nautilink-$$(date -u +%Y-%m-%d).dump"
           if [ ! -e "$$n" ] && { [ "$$(date -u +%H)" -ge 2 ] || [ -z "$$(ls)" ]; }; then
-            if pg_dump -h base -U nautilink -d nautilink -Fc -f partiel.dump && pg_restore -l partiel.dump > /dev/null; then
+            if pg_dump -h base -U nautilink -d nautilink -Fc --exclude-table-data=cache_meteo -f partiel.dump && pg_restore -l partiel.dump > /dev/null; then
               mv partiel.dump "$$n"
               find . -name 'nautilink-*.dump' -mtime +6 -delete
               echo "$$(date -u '+%F %H:%M') RÉUSSI : $$n ; $$(ls | wc -l) copies gardées."

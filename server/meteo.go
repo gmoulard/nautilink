@@ -413,7 +413,7 @@ func (m *meteoFrance) hauteurVagues(ctx context.Context, lat, lon float64, h, ma
 		if echeance < 1 || echeance > 102 {
 			continue
 		}
-		cle := cleMeteo{modele: "MFWAM", donnee: "SWH", calcul: run, heure: h, morceau: grille}
+		cle := cleMeteo{modele: modeleVagues, donnee: "SWH", calcul: run, heure: h, morceau: grille}
 		if m.champVagues == nil || m.cleVagues != cle {
 			adresse := m.vaguesURL + grille + "/packages/SP1/productMFWAM?" + url.Values{
 				"referencetime": {run.UTC().Format("2006-01-02T15:04:05Z")},

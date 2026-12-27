@@ -123,6 +123,37 @@ func TestCacheMeteoBase(t *testing.T) {
 	}
 }
 
+// Les cartes de vagues sont effacées après 24 heures, le reste après 7 jours,
+// en base comme en mémoire.
+func TestPurgeVagues(t *testing.T) {
+	h := time.Date(2026, 12, 27, 12, 0, 0, 0, time.UTC)
+	essayer := func(t *testing.T, c cacheMeteo) {
+		ctx := t.Context()
+		cles := map[string]cleMeteo{}
+		for _, x := range []struct {
+			nom, modele string
+			age         time.Duration
+		}{{"vagues 23 h", modeleVagues, 23 * time.Hour}, {"vagues 25 h", modeleVagues, 25 * time.Hour},
+			{"vent 25 h", "AROME", 25 * time.Hour}, {"vent 8 jours", "AROME", 8 * 24 * time.Hour}} {
+			k := cleMeteo{modele: x.modele, donnee: x.nom, calcul: h, heure: h}
+			cles[x.nom] = k
+			if err := c.ecrire(ctx, k, entreeMeteo{contenu: []byte{1}, demandeLe: h.Add(-x.age)}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := (&meteoFrance{cache: c}).purgerCache(ctx, h); err != nil {
+			t.Fatal(err)
+		}
+		for nom, garde := range map[string]bool{"vagues 23 h": true, "vagues 25 h": false, "vent 25 h": true, "vent 8 jours": false} {
+			if _, ok, err := c.lire(ctx, cles[nom]); err != nil || ok != garde {
+				t.Errorf("%s : gardé %v, attendu %v (%v)", nom, ok, garde, err)
+			}
+		}
+	}
+	t.Run("memoire", func(t *testing.T) { essayer(t, &cacheMeteoMemoire{}) })
+	t.Run("base", func(t *testing.T) { essayer(t, cacheMeteoBase{nouvelEssai(t).a.b}) })
+}
+
 // TestMorceauWCS : D-374 : morceau aligné de 10 pas de grille, le même pour
 // les points voisins, borné au domaine du modèle.
 func TestMorceauWCS(t *testing.T) {
