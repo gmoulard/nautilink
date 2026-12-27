@@ -153,7 +153,8 @@ services:
             sleep 5
             i=$$((i + 1))
           done
-          pg_dump -h "$$SOURCE" -U nautilink -d nautilink -Fc -f "$$S/$$1.partiel" || return 1
+          # Cache de la météo laissé vide : redemandé à Météo-France.
+          pg_dump -h "$$SOURCE" -U nautilink -d nautilink -Fc --exclude-table-data=cache_meteo -f "$$S/$$1.partiel" || return 1
           essayer "$$S/$$1.partiel" || return 1
           mv "$$S/$$1.partiel" "$$S/$$1"
           # Seulement après une copie réussie : si le Pi de NautiLink est

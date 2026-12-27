@@ -25,6 +25,11 @@ const (
 	attenteCalcul = 10 * time.Minute
 	// dureeCache : entrées de plus de 7 jours effacées (D-374).
 	dureeCache = 7 * 24 * time.Hour
+	// dureeCacheVagues : les cartes de vagues (jusqu'à 4 Mo par heure pour la
+	// grille du monde) ne servent plus une heure après leur échéance
+	// (D-27dec26-21:31-254).
+	dureeCacheVagues = 24 * time.Hour
+	modeleVagues     = "MFWAM"
 	// pointsMorceau : côté d'un morceau de grille WCS, en pas de grille :
 	// carré aligné de 10 pas (11 × 11 points), qui sert à tous les points
 	// qu'il couvre (D-374).
@@ -60,7 +65,9 @@ type entreeMeteo struct {
 type cacheMeteo interface {
 	lire(ctx context.Context, c cleMeteo) (entreeMeteo, bool, error)
 	ecrire(ctx context.Context, c cleMeteo, e entreeMeteo) error
-	purger(ctx context.Context, avant time.Time) (int64, error)
+	// purger : entrées demandées avant « avant » effacées, avant « avantVagues »
+	// pour les cartes de vagues.
+	purger(ctx context.Context, avant, avantVagues time.Time) (int64, error)
 }
 
 // cacheMeteoMemoire : cache sans base (essais sans PostgreSQL).
@@ -86,12 +93,12 @@ func (c *cacheMeteoMemoire) ecrire(_ context.Context, k cleMeteo, e entreeMeteo)
 	return nil
 }
 
-func (c *cacheMeteoMemoire) purger(_ context.Context, avant time.Time) (int64, error) {
+func (c *cacheMeteoMemoire) purger(_ context.Context, avant, avantVagues time.Time) (int64, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	var n int64
 	for k, e := range c.m {
-		if e.demandeLe.Before(avant) {
+		if e.demandeLe.Before(avant) || k.modele == modeleVagues && e.demandeLe.Before(avantVagues) {
 			delete(c.m, k)
 			n++
 		}
@@ -126,8 +133,8 @@ func (c cacheMeteoBase) ecrire(ctx context.Context, k cleMeteo, e entreeMeteo) e
 	return err
 }
 
-func (c cacheMeteoBase) purger(ctx context.Context, avant time.Time) (int64, error) {
-	ct, err := c.b.pool.Exec(ctx, "DELETE FROM cache_meteo WHERE demande_le < $1", avant)
+func (c cacheMeteoBase) purger(ctx context.Context, avant, avantVagues time.Time) (int64, error) {
+	ct, err := c.b.pool.Exec(ctx, "DELETE FROM cache_meteo WHERE demande_le < $1 OR (modele = $3 AND demande_le < $2)", avant, avantVagues, modeleVagues)
 	return ct.RowsAffected(), err
 }
 
@@ -179,10 +186,10 @@ func (m *meteoFrance) obtenirEnCache(ctx context.Context, k cleMeteo, adresse st
 	return b, nil
 }
 
-// purgerCache : entrées de plus de 7 jours effacées, et nombre d'appels à
+// purgerCache : entrées de plus de 7 jours (24 heures pour les vagues) effacées, et nombre d'appels à
 // Météo-France écrit dans le journal du serveur depuis le passage précédent.
 func (m *meteoFrance) purgerCache(ctx context.Context, maintenant time.Time) error {
-	n, err := m.leCache().purger(ctx, maintenant.Add(-dureeCache))
+	n, err := m.leCache().purger(ctx, maintenant.Add(-dureeCache), maintenant.Add(-dureeCacheVagues))
 	if err != nil {
 		return err
 	}
@@ -197,7 +204,7 @@ func (m *meteoFrance) journaliserAppels(effacees int64) {
 	if appels == 0 && lus == 0 && effacees == 0 {
 		return
 	}
-	log.Printf("Météo-France : %d appels, %d données lues dans le cache, %d entrées de plus de 7 jours effacées", appels, lus, effacees)
+	log.Printf("Météo-France : %d appels, %d données lues dans le cache, %d entrées périmées effacées", appels, lus, effacees)
 }
 
 // morceauWCS : morceau de grille demandé pour un point : carré aligné de

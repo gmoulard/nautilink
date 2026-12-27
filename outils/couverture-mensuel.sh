@@ -50,8 +50,11 @@ scp -q -i "$CALCUL_CLE" -o BatchMode=yes "$CALCUL_SSH:$CALCUL_DOSSIER/grilles/*"
   || echec "copie des grilles"
 ls "$GRILLES.nouveau"/*.grille >/dev/null 2>&1 || echec "aucune grille copiée"
 # Contrôle avant mise en service : un fichier abîmé empêcherait le serveur de démarrer.
+# Grilles décompressées (environ 1,1 Go) : le serveur les lit depuis le disque au lieu de
+# les garder en mémoire (server/couverture.go).
 for f in "$GRILLES.nouveau"/*.grille; do
-  gzip -t "$f" 2>>"$JOURNAL" || echec "grille abîmée : $(basename "$f")"
+  gzip -dc "$f" >"$f.clair" 2>>"$JOURNAL" || echec "grille abîmée : $(basename "$f")"
+  mv "$f.clair" "$f"
 done
 [ -s "$GRILLES.nouveau/trimestre.txt" ] || echec "trimestre.txt absent des grilles copiées"
 [ -d "$GRILLES" ] && mv "$GRILLES" "$GRILLES.ancien"

@@ -47,5 +47,5 @@ FAUX_SERVEUR_KO="2026 T4" lancer
 verifier "serveur malade : retour aux anciennes grilles, alerte" '[ $code != 0 ] && ancien && [ -s "$COURRIER" ] && [ -d "$GRILLES.refusee" ]'
 
 lancer
-verifier "nouveau trimestre : grilles mises en service" '[ $code = 0 ] && [ "$(cat "$GRILLES/trimestre.txt")" = "2026 T4" ] && [ ! -e "$GRILLES.ancien" ] && [ ! -s "$COURRIER" ]'
+verifier "nouveau trimestre : grilles mises en service" '[ $code = 0 ] && [ "$(cat "$GRILLES/trimestre.txt")" = "2026 T4" ] && [ ! -e "$GRILLES.ancien" ] && [ ! -s "$COURRIER" ] && [ "$(cat "$GRILLES/orange_internet_essai.grille")" = "2026 T4" ] && [ "$(ls "$GRILLES" | wc -l)" -eq 2 ]'
 exit $echecs
