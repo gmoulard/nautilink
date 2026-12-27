@@ -177,28 +177,35 @@ void main() {
     expect(api.requete('GET', '/v1/quota'), throwsA(isA<HorsConnexion>()));
   });
 
-  test('503 avec Retry-After : action manuelle réessayée après l\'attente', () async {
-    final s = await sessionOuverte();
-    var n = 0;
-    final attentes = <Duration>[];
-    final api = ClientApi(
-      base: base,
-      session: s,
-      client: MockClient((r) async {
-        n++;
-        return n < 3
-            ? http.Response('', 503, headers: {'retry-after': '7'})
-            : http.Response('{"ok":true}', 200);
-      }),
-    )
-      ..attendre = (d) async {
-        attentes.add(d);
-      }
-      ..surServeurCharge = (d) {};
-    final c = await api.appelObjet('GET', '/v1/quota');
-    expect(c['ok'], true);
-    expect(attentes, [const Duration(seconds: 7), const Duration(seconds: 7)]);
-  });
+  test(
+    '503 avec Retry-After : action manuelle réessayée après l\'attente',
+    () async {
+      final s = await sessionOuverte();
+      var n = 0;
+      final attentes = <Duration>[];
+      final api =
+          ClientApi(
+              base: base,
+              session: s,
+              client: MockClient((r) async {
+                n++;
+                return n < 3
+                    ? http.Response('', 503, headers: {'retry-after': '7'})
+                    : http.Response('{"ok":true}', 200);
+              }),
+            )
+            ..attendre = (d) async {
+              attentes.add(d);
+            }
+            ..surServeurCharge = (d) {};
+      final c = await api.appelObjet('GET', '/v1/quota');
+      expect(c['ok'], true);
+      expect(attentes, [
+        const Duration(seconds: 7),
+        const Duration(seconds: 7),
+      ]);
+    },
+  );
 
   test('503 sans fin : ErreurApi serveur_charge, attente croissante', () async {
     final s = await sessionOuverte();

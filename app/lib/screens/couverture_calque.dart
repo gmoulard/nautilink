@@ -153,7 +153,10 @@ class BoutonCouverture extends StatelessWidget {
     child: Semantics(
       label: libelle,
       toggled: actif,
-      child: const CustomPaint(size: Size(22, 22), painter: AntenneCouverture()),
+      child: const CustomPaint(
+        size: Size(22, 22),
+        painter: AntenneCouverture(),
+      ),
     ),
   );
 }

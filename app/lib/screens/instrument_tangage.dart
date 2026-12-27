@@ -44,9 +44,9 @@ AnglesBateau anglesDepuisMesure(MesureMouvement m) {
 
 /// Mesures de l'accéléromètre du téléphone (paquet `sensors_plus` : capteur
 /// d'Android et de l'iPhone, capteurs du navigateur sur le Web).
-Stream<MesureMouvement> mesuresMouvementReelles() => accelerometerEventStream(
-  samplingPeriod: SensorInterval.uiInterval,
-).map((e) => MesureMouvement(e.x, e.y, e.z));
+Stream<MesureMouvement> mesuresMouvementReelles() =>
+    accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval)
+        .map((e) => MesureMouvement(e.x, e.y, e.z));
 
 class _Point {
   const _Point(this.quand, this.roulis, this.tangage);
@@ -158,8 +158,13 @@ class _InstrumentTangageState extends State<InstrumentTangage> {
       return a > 0 ? plus : moins;
     }
 
-    Widget carte(String cleValeur, String cleCote, String titre, String valeur,
-        String sens) {
+    Widget carte(
+      String cleValeur,
+      String cleCote,
+      String titre,
+      String valeur,
+      String sens,
+    ) {
       return Expanded(
         child: Container(
           padding: const EdgeInsets.all(8),
@@ -191,10 +196,7 @@ class _InstrumentTangageState extends State<InstrumentTangage> {
       );
     }
 
-    final maxRoulis = _histo.fold<double>(
-      0,
-      (m, p) => max(m, p.roulis.abs()),
-    );
+    final maxRoulis = _histo.fold<double>(0, (m, p) => max(m, p.roulis.abs()));
     final horizon = AspectRatio(
       aspectRatio: 1,
       child: CustomPaint(
@@ -216,7 +218,9 @@ class _InstrumentTangageState extends State<InstrumentTangage> {
               'tangage-cote-roulis',
               l.tangageRoll,
               _indisponible ? '—' : '${roulis.abs().round()}°',
-              _indisponible ? '' : cote(roulis, l.tangageStarboard, l.tangagePort),
+              _indisponible
+                  ? ''
+                  : cote(roulis, l.tangageStarboard, l.tangagePort),
             ),
             const SizedBox(width: 10),
             carte(
@@ -275,7 +279,9 @@ class _InstrumentTangageState extends State<InstrumentTangage> {
                 children: [
                   Expanded(child: Center(child: horizon)),
                   const SizedBox(width: 16),
-                  Expanded(child: Center(child: SingleChildScrollView(child: details))),
+                  Expanded(
+                    child: Center(child: SingleChildScrollView(child: details)),
+                  ),
                 ],
               )
             : Column(
@@ -312,7 +318,9 @@ class _HorizonPainter extends CustomPainter {
     final marque = nuit ? rougeNuit : Colors.white;
     canvas.save();
     canvas.translate(centre.dx, centre.dy);
-    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)));
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+    );
     canvas.rotate(-roulis * pi / 180);
     canvas.translate(0, tangage * k);
     final ciel = Paint()..color = nuit ? Colors.black : NlColors.turquoise;
@@ -322,7 +330,11 @@ class _HorizonPainter extends CustomPainter {
     final trait = Paint()
       ..color = marque
       ..strokeWidth = 1.5;
-    canvas.drawLine(Offset(-4 * r, 0), Offset(4 * r, 0), trait..strokeWidth = 2);
+    canvas.drawLine(
+      Offset(-4 * r, 0),
+      Offset(4 * r, 0),
+      trait..strokeWidth = 2,
+    );
     trait.strokeWidth = 1.5;
     for (final a in const [-20, -10, 10, 20]) {
       final demi = (a % 20 == 0 ? 34 : 20) * r / 140;
@@ -436,7 +448,8 @@ class _CourbePainter extends CustomPainter {
       final c = Path();
       var premier = true;
       for (final p in points) {
-        final x = size.width *
+        final x =
+            size.width *
             (1 - fin.difference(p.quand).inMilliseconds / duree.inMilliseconds);
         final y = milieu - valeur(p) / amplitude * (milieu - 4);
         if (premier) {

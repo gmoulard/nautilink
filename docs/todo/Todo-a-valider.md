@@ -226,6 +226,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-27dec26-16:49-549"></a>[TODO-27dec26-16:49-549](item/TODO-27dec26-16h49-549.md)**: GPS écouté en continu, une fois par seconde, quand « Instruments » est ouvert.
 - [?] **<a id="todo-27dec26-18:41-660"></a>[TODO-27dec26-18:41-660](item/TODO-27dec26-18h41-660.md)**: « GPS brut » : vitesse et cap du GPS sans lissage sur « Vitesse & cap ».
 - [?] **<a id="todo-27dec26-19:20-512"></a>[TODO-27dec26-19:20-512](item/TODO-27dec26-19h20-512.md)**: Cartes en mode nuit : tuiles rougies sur fond noir ([RG-NAV-46](../02-regles-metier.md#rg-nav-46)). Dépend de : aucune. Reste : constat de nuit sur téléphone.
+- [?] **<a id="todo-27dec26-22:05-347"></a>[TODO-27dec26-22:05-347](item/TODO-27dec26-22h05-347.md)**: Vitesse et route du GPS sans lissage ([D-27dec26-22:05-347](../07-decisions.md#d-27dec26-22:05-347)). Dépend de : aucune. Reste : essai en déplacement.
 
 ## 6. Étape 3 — Application web
 

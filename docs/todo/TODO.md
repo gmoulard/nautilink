@@ -118,6 +118,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-106 | Vitesse et cap absents sur quatre appareils sur cinq (essai en navigation du 2026-12-27) | TODO-27dec26-16:49-783, TODO-27dec26-16:49-713, TODO-27dec26-16:49-549 | aucun | [?] |
 | LOT-107 | Vitesse et cap du GPS sans amortisseur (demande du 2026-12-27) | TODO-27dec26-18:41-660 | LOT-106 | [?] |
 | LOT-108 | Cartes en mode nuit (demande du 2026-12-27) | TODO-27dec26-19:20-512 | aucun | [?] |
+| LOT-109 | Vitesse et route du GPS sans lissage (demande du 2026-12-27) | TODO-27dec26-22:05-347 | aucun | [?] |
 
 ## 0. Ménage du dépôt
 

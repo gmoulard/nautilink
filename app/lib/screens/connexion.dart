@@ -28,9 +28,8 @@ String messageErreur(AppLocalizations l, Object e) => switch (e) {
 };
 
 /// « 30 s » ou « 2 min » : durée annoncée avant un nouvel essai.
-String dureeCourte(Duration d) => d.inSeconds < 90
-    ? '${d.inSeconds} s'
-    : '${(d.inSeconds / 60).round()} min';
+String dureeCourte(Duration d) =>
+    d.inSeconds < 90 ? '${d.inSeconds} s' : '${(d.inSeconds / 60).round()} min';
 
 DepotReel _depot(BuildContext context) => DepotScope.of(context) as DepotReel;
 

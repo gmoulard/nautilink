@@ -50,9 +50,7 @@ Future<void> revealDetail(WidgetTester tester, Finder finder) async {
 Future<void> ouvrirCarte(WidgetTester tester, String id) async {
   final carte = find.byKey(Key('carte-log-$id'));
   if (carte.hitTestable().evaluate().isEmpty) await reveal(tester, carte);
-  await tester.tap(
-    find.descendant(of: carte, matching: find.byType(ListTile)),
-  );
+  await tester.tap(find.descendant(of: carte, matching: find.byType(ListTile)));
   await tester.pumpAndSettle();
 }
 
@@ -245,10 +243,7 @@ void main() {
       );
       expect(find.byKey(const Key('login-google-reminder')), findsOneWidget);
       await tapText(tester, 'Mot de passe oublié ?');
-      expect(
-        find.byKey(const Key('forgot-google-reminder')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('forgot-google-reminder')), findsOneWidget);
       await tapText(tester, 'Recevoir le lien');
       expect(find.byKey(const Key('forgot-sent')), findsOneWidget);
       expect(serveur.corps['POST /v1/compte/mot-de-passe/oubli'], {

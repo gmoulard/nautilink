@@ -86,7 +86,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   StreamSubscription<MesureVitesse>? _abonnement;
 
   /// Lissage « Réactif » seul (D-326).
-  final _reactif = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
+  final _reactif = FiltreVitesseRoute();
 
   /// Vitesses vues depuis l'ouverture, pour le graphe (D-333).
   late final _histReactif = HistoriqueVitesse(_ouverture);

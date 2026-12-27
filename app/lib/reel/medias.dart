@@ -61,7 +61,10 @@ class MediasTelephone implements Medias {
   String? _cheminVocal;
 
   @override
-  Future<FichierMedia?> photo(String evenementId, {bool galerie = false}) async {
+  Future<FichierMedia?> photo(
+    String evenementId, {
+    bool galerie = false,
+  }) async {
     // L'original d'abord : la galerie le reçoit tel quel (RG-JRN-14).
     final x = await _photos.pickImage(
       source: galerie ? ImageSource.gallery : ImageSource.camera,

@@ -32,112 +32,31 @@ void main() {
     longitude: longitude,
   );
 
-  group('filtre de la vitesse et de la route (D-320)', () {
-    test('vitesse du GPS convertie en nœuds, route gardée', () {
-      final v = FiltreVitesseRoute().ajouter(m(0, 3, 45));
-      expect(v.vitesseNoeuds, closeTo(5.83, 0.01));
-      expect(v.routeDegres, closeTo(45, 0.001));
-    });
-
-    test('route juste en passant par le nord (359° et 1°)', () {
-      final f = FiltreVitesseRoute();
-      for (var i = 0; i < 20; i++) {
-        f.ajouter(m(i, 3, i.isEven ? 359 : 1));
-      }
-      final r = f.valeur.routeDegres!;
-      expect(r < 1.5 || r > 358.5, isTrue, reason: 'route $r');
-      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
-    });
-
-    test('à l\'arrêt, le bruit s\'annule : vitesse vers 0, sans route', () {
-      final f = FiltreVitesseRoute();
-      for (var i = 0; i < 30; i++) {
-        f.ajouter(m(i, 0.4, (i * 97) % 360));
-      }
-      expect(f.valeur.vitesseNoeuds!, lessThan(0.3));
-      expect(f.valeur.routeDegres, isNull);
-    });
-
-    test('mesure déjà vue ou imprécise écartée', () {
+  group('vitesse et route telles que le GPS les donne (RG-NAV-44)', () {
+    test('dernière mesure, sans lissage ni tri', () {
       final f = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
-      f.ajouter(m(0, 8, 90));
-      f.ajouter(m(1, 8, 90, precision: 50));
-      f.ajouter(m(2, 8, 90, precisionVitesse: 3));
-      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
-      expect(f.heure, t0);
+      // Saut brutal, position imprécise, incertitude élevée : repris.
+      f.ajouter(m(1, 9, 200, precision: 80, precisionVitesse: 3));
+      expect(f.valeur.vitesseNoeuds, closeTo(9 * 3600 / 1852, 0.001));
+      expect(f.valeur.routeDegres, 200);
     });
 
-    test('accélération de plus de 1 m/s² écartée, reprise après trois '
-        'rejets (D-326)', () {
-      final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 3, 90));
-      for (var i = 1; i <= 3; i++) {
-        f.ajouter(m(i, 9, 90));
-        expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
-      }
-      f.ajouter(m(4, 9, 90));
-      expect(f.valeur.vitesseNoeuds, closeTo(17.49, 0.01));
-    });
-
-    test('pas de vitesse maximale : plus de 25 nœuds affichés (D-340)', () {
-      final f = FiltreVitesseRoute(tau: 0.001)..ajouter(m(0, 12, 90));
-      for (var i = 1; i <= 8; i++) {
-        f.ajouter(m(i, 12.0 + i, 90));
-      }
-      expect(f.valeur.vitesseNoeuds, closeTo(38.88, 0.01)); // 20 m/s
-      expect(f.valeur.routeDegres, closeTo(90, 0.001));
-    });
-
-    test('secours sans vitesse du GPS : pas de vitesse maximale (D-340)', () {
+    test('jamais de vitesse tirée des positions', () {
       final f = FiltreVitesseRoute();
-      f.ajouter(m(0, -1, -1, latitude: 47, longitude: -3));
-      // 0,002° de latitude ≈ 222 m en 10 s : environ 43,2 nœuds.
-      f.ajouter(m(10, -1, -1, latitude: 47.002, longitude: -3));
-      expect(f.valeur.vitesseNoeuds, closeTo(43.2, 0.2));
+      f.ajouter(m(0, 0.1, 90, latitude: 47, longitude: -3));
+      f.ajouter(m(10, 0.1, 90, latitude: 47.001, longitude: -3));
+      expect(f.valeur.vitesseNoeuds, closeTo(0.194, 0.001));
+      expect(f.source, SourceVitesse.gps);
     });
 
-    test('route qui oscille dans la houle : vitesse pas sous-estimée '
-        '(D-326)', () {
-      final f = FiltreVitesseRoute();
-      for (var i = 0; i < 30; i++) {
-        f.ajouter(m(i, 3, i.isEven ? 60 : 120));
-      }
-      // Le vecteur lissé seul donnerait 3 × cos 30° ≈ 5,05 nœuds.
-      expect(f.valeur.vitesseNoeuds, closeTo(5.83, 0.01));
-      expect(f.valeur.routeDegres, closeTo(90, 8));
-    });
-
-    test('mesure peu précise : elle compte moins (D-326)', () {
-      final precis = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
-      final flou = FiltreVitesseRoute()..ajouter(m(0, 3, 90));
-      precis.ajouter(m(1, 3.8, 90, precisionVitesse: 0.2));
-      flou.ajouter(m(1, 3.8, 90, precisionVitesse: 0.45));
-      final ecartPrecis = precis.valeur.vitesseNoeuds! - 5.83;
-      final ecartFlou = flou.valeur.vitesseNoeuds! - 5.83;
-      expect(ecartFlou, greaterThan(0));
-      expect(ecartFlou, lessThan(ecartPrecis / 2));
-    });
-
-    test('hystérésis : route gardée à 0,4 nœud, masquée sous 0,3', () {
-      final f = FiltreVitesseRoute()..ajouter(m(0, 1, 200));
-      expect(f.valeur.routeDegres, isNotNull);
-      f.ajouter(m(100, 0.4 * 1852 / 3600, 200));
-      expect(f.valeur.routeDegres, isNotNull);
-      f.ajouter(m(200, 0.2 * 1852 / 3600, 200));
+    test('mesure sans vitesse ou plus ancienne ignorée ; cap inconnu', () {
+      final f = FiltreVitesseRoute()..ajouter(m(5, 3, 45));
+      f.ajouter(m(6, -1, -1));
+      f.ajouter(m(4, 8, 10));
+      expect(f.valeur.routeDegres, 45);
+      f.ajouter(m(7, 0, 0));
+      expect(f.valeur.vitesseNoeuds, 0);
       expect(f.valeur.routeDegres, isNull);
-      f.ajouter(m(300, 0.4 * 1852 / 3600, 200));
-      expect(f.valeur.routeDegres, isNull);
-    });
-
-    test('secours sans vitesse du GPS : deux positions à 10 s d\'écart', () {
-      final f = FiltreVitesseRoute();
-      f.ajouter(m(0, -1, -1, latitude: 47, longitude: -3));
-      f.ajouter(m(5, -1, -1, latitude: 47.0005, longitude: -3));
-      expect(f.valeur.vitesseNoeuds, isNull);
-      // 0,001° de latitude ≈ 111 m en 10 s, plein nord : environ 21,6 nœuds.
-      f.ajouter(m(10, -1, -1, latitude: 47.001, longitude: -3));
-      expect(f.valeur.vitesseNoeuds, closeTo(21.6, 0.1));
-      final r = f.valeur.routeDegres!;
-      expect(r < 0.5 || r > 359.5, isTrue, reason: 'route $r');
     });
 
     test('sans mesure depuis 15 s, plus rien n\'est affiché', () {
@@ -145,79 +64,6 @@ void main() {
       VitesseRoute a(int s) => f.valeurA(t0.add(Duration(seconds: s)));
       expect(a(10).vitesseNoeuds, isNotNull);
       expect(a(20).vitesseNoeuds, isNull);
-    });
-  });
-
-  // Positions plein nord à [ms] m/s, une par seconde ; 1° ≈ 111 195 m.
-  FiltreVitesseRoute rejouer(
-    double ms,
-    double vitesseGps, {
-    double? precisionVitesse,
-    int secondes = 40,
-    double precision = 5,
-    double Function(int)? bruit,
-  }) {
-    final f = FiltreVitesseRoute();
-    for (var i = 0; i <= secondes; i++) {
-      f.ajouter(
-        m(
-          i,
-          vitesseGps,
-          90,
-          precision: precision,
-          precisionVitesse: precisionVitesse,
-          latitude: 47 + (ms * i + (bruit?.call(i) ?? 0)) / 111195,
-          longitude: -3,
-        ),
-      );
-    }
-    return f;
-  }
-
-  group('vitesse d\'après les positions (RG-NAV-44)', () {
-    test('incertitude de vitesse au-delà du seuil, bonnes positions', () {
-      final f = rejouer(2.57, 2.5, precisionVitesse: 0.9);
-      expect(f.source, SourceVitesse.positions);
-      expect(f.valeur.vitesseNoeuds, closeTo(5, 0.1));
-      expect(f.valeur.routeDegres, closeTo(0, 0.5));
-    });
-
-    test('vitesse du GPS proche de 0 alors que les positions avancent à '
-        '5 nœuds', () {
-      final f = rejouer(2.57, 0.15, precisionVitesse: 0.2);
-      expect(f.source, SourceVitesse.positions);
-      expect(f.valeur.vitesseNoeuds, closeTo(5, 0.1));
-      expect(f.valeur.routeDegres, closeTo(0, 0.5));
-    });
-
-    test('à l\'arrêt, positions bruitées : pas de fausse vitesse', () {
-      for (final pv in [0.2, 0.9]) {
-        final f = rejouer(
-          0,
-          0.1,
-          precisionVitesse: pv,
-          bruit: (i) => ((i * 37) % 11 - 5).toDouble(),
-        );
-        expect(f.valeur.vitesseNoeuds!, lessThan(0.3), reason: 'pv $pv');
-        expect(f.valeur.routeDegres, isNull);
-      }
-    });
-
-    test('saut isolé du GPS à l\'arrêt : pas de fausse vitesse', () {
-      final f = rejouer(0, 0, bruit: (i) => i >= 20 ? 30 : 0);
-      expect(f.source, SourceVitesse.gps);
-      expect(f.valeur.vitesseNoeuds, 0);
-    });
-
-    test('positions imprécises : on ne dit ni arrêt ni vitesse', () {
-      final f = rejouer(0.8, 2, precisionVitesse: 0.9, precision: 20);
-      expect(f.valeur.vitesseNoeuds, isNull);
-    });
-
-    test('vitesse du GPS fiable et cohérente : gardée', () {
-      final f = rejouer(2.57, 2.6, precisionVitesse: 0.2);
-      expect(f.source, SourceVitesse.gps);
-      expect(f.valeur.vitesseNoeuds, closeTo(5.05, 0.1));
     });
   });
 
@@ -533,12 +379,11 @@ void main() {
     }
 
     await mesure(0, 3, 90);
-    // Position imprécise, accélération brusque : écartée par le filtre,
-    // montrée telle quelle.
+    // Position imprécise, accélération brusque : montrée telle quelle.
     await mesure(1, 9, 200, precision: 80);
     expect(find.text('GPS brut 17,5'), findsOneWidget);
     expect(find.text('GPS brut 200'), findsOneWidget);
-    expect(find.text('5,8'), findsOneWidget);
+    expect(find.text('17,5'), findsOneWidget);
     // À l'arrêt, le cap du GPS reste montré (pas d'hystérésis).
     await mesure(2, 0.05, 123);
     expect(find.text('GPS brut 0,1'), findsOneWidget);

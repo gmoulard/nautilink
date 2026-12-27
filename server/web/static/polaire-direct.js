@@ -101,19 +101,15 @@
   }
 
   if (avecLocaux) {
-    var tau = 3; // « Réactif » seul
     var nord = null, est = null, heure = null;
     var journal = window.NautiJournal, id = zone.getAttribute("data-id");
+    // Dernière position telle quelle, sans lissage (RG-NAV-44).
     var filtrer = function (p) {
       var c = p.coords;
-      if (c.accuracy > 20 || typeof c.speed !== "number" || c.speed < 0 || (heure !== null && p.timestamp <= heure)) { return; }
+      if (typeof c.speed !== "number" || c.speed < 0 || (heure !== null && p.timestamp <= heure)) { return; }
       var rad = (typeof c.heading === "number" && c.heading >= 0 ? c.heading : 0) * Math.PI / 180;
-      var vn = c.speed * Math.cos(rad), ve = c.speed * Math.sin(rad);
-      if (nord === null) { nord = vn; est = ve; } else {
-        var k = 1 - Math.exp(-(p.timestamp - heure) / 1000 / tau);
-        nord += k * (vn - nord);
-        est += k * (ve - est);
-      }
+      nord = c.speed * Math.cos(rad);
+      est = c.speed * Math.sin(rad);
       heure = p.timestamp;
     };
     var pointA = function (t) {

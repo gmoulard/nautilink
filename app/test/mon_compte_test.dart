@@ -362,7 +362,6 @@ void main() {
     await tester.tap(ajouter);
     await tester.pumpAndSettle();
     expect(serveur.corps['PATCH /v1/bateaux/b3'], {'immatriculation': null});
-
   });
 
   testWidgets('« Supprimer le bateau » : confirmation, puis seconde '

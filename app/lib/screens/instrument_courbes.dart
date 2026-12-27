@@ -69,7 +69,7 @@ class InstrumentCourbes extends StatefulWidget {
 }
 
 class _InstrumentCourbesState extends State<InstrumentCourbes> {
-  final _filtre = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
+  final _filtre = FiltreVitesseRoute();
   StreamSubscription<MesureVitesse>? _abonnement;
   Timer? _horloge;
 
@@ -111,7 +111,9 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
       },
       chaqueSeconde: _ajouter,
     );
-    _abonnement = (widget.mesures ?? widget.positions.mesuresVitesse()).listen((m) {
+    _abonnement = (widget.mesures ?? widget.positions.mesuresVitesse()).listen((
+      m,
+    ) {
       if (m.metresParSeconde >= 0 &&
           (_gps == null || m.heure.isAfter(_gps!.heure))) {
         _gps = m;
@@ -167,7 +169,9 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
     var fin = v.fin ?? maintenant;
     if (fin.isAfter(maintenant)) fin = maintenant;
     final minFin = _debut.add(v.duree);
-    if (fin.isBefore(minFin)) fin = minFin.isAfter(maintenant) ? maintenant : minFin;
+    if (fin.isBefore(minFin)) {
+      fin = minFin.isAfter(maintenant) ? maintenant : minFin;
+    }
     return (fin.subtract(v.duree), fin);
   }
 
@@ -308,7 +312,9 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
     }
     String ecrit(double? x) {
       if (x == null) return '—';
-      if (_cap) return ((x.round() % 360 + 360) % 360).toString().padLeft(3, '0');
+      if (_cap) {
+        return ((x.round() % 360 + 360) % 360).toString().padLeft(3, '0');
+      }
       final t = x.toStringAsFixed(1);
       return francais ? t.replaceAll('.', ',') : t;
     }
@@ -338,7 +344,6 @@ class _InstrumentCourbesState extends State<InstrumentCourbes> {
         ? '—'
         : switch (_filtre.source) {
             SourceVitesse.gps => 'GPS',
-            SourceVitesse.positions => l.curvesSourcePositions,
             null => '—',
           };
 
@@ -548,7 +553,21 @@ class PeintreCourbes extends CustomPainter {
   /// Coupure de la courbe quand le GPS se tait plus longtemps.
   static const coupure = Duration(seconds: 15);
 
-  static const _pasMinutes = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360, 720];
+  static const _pasMinutes = [
+    1,
+    2,
+    5,
+    10,
+    15,
+    20,
+    30,
+    60,
+    120,
+    180,
+    240,
+    360,
+    720,
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -562,7 +581,12 @@ class PeintreCourbes extends CustomPainter {
       ..color = couleurs.grille
       ..strokeWidth = 1;
     final styleAxe = TextStyle(color: couleurs.texteAxe, fontSize: 11);
-    void ecrire(String t, Offset o, {bool droiteAlignee = false, bool centre = false}) {
+    void ecrire(
+      String t,
+      Offset o, {
+      bool droiteAlignee = false,
+      bool centre = false,
+    }) {
       final tp = TextPainter(
         text: TextSpan(text: t, style: styleAxe),
         textDirection: TextDirection.ltr,
@@ -574,14 +598,25 @@ class PeintreCourbes extends CustomPainter {
     // Échelle : pas rond, 6 graduations au plus.
     final etendue = haut - bas;
     final pasY = cap
-        ? [5.0, 10.0, 15.0, 30.0, 45.0, 90.0].firstWhere(
-            (p) => etendue / p <= 6,
-            orElse: () => 90,
-          )
-        : [0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0].firstWhere(
-            (p) => etendue / p <= 6,
-            orElse: () => 50,
-          );
+        ? [
+            5.0,
+            10.0,
+            15.0,
+            30.0,
+            45.0,
+            90.0,
+          ].firstWhere((p) => etendue / p <= 6, orElse: () => 90)
+        : [
+            0.1,
+            0.2,
+            0.5,
+            1.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+          ].firstWhere((p) => etendue / p <= 6, orElse: () => 50);
     for (var v = (bas / pasY).ceil() * pasY; v <= haut + 1e-9; v += pasY) {
       final yy = y(v);
       canvas.drawLine(Offset(z.left, yy), Offset(z.right, yy), grille);
@@ -602,7 +637,8 @@ class PeintreCourbes extends CustomPainter {
       orElse: () => _pasMinutes.last,
     );
     final minuit = DateTime(debut.year, debut.month, debut.day);
-    final premier = (debut.difference(minuit).inSeconds / 60 / pas).ceil() * pas;
+    final premier =
+        (debut.difference(minuit).inSeconds / 60 / pas).ceil() * pas;
     for (var m = premier; ; m += pas) {
       final t = minuit.add(Duration(minutes: m));
       if (t.isAfter(fin)) break;
@@ -619,13 +655,7 @@ class PeintreCourbes extends CustomPainter {
     canvas.save();
     canvas.clipRect(z);
     final ligne = Path();
-    for (final morceau in pointsCourbe(
-      serie,
-      debut,
-      fin,
-      z.width,
-      convertir,
-    )) {
+    for (final morceau in pointsCourbe(serie, debut, fin, z.width, convertir)) {
       for (final (k, (px, v)) in morceau.indexed) {
         if (k == 0) {
           ligne.moveTo(z.left + px, y(v));
@@ -702,9 +732,11 @@ class PeintreCourbes extends CustomPainter {
     }
 
     final fenetreFin = fin.add(coupure);
-    for (var i = _premierIndex(serie, debut.subtract(coupure));
-        i < serie.length;
-        i++) {
+    for (
+      var i = _premierIndex(serie, debut.subtract(coupure));
+      i < serie.length;
+      i++
+    ) {
       final (t, brute) = serie[i];
       if (t.isAfter(fenetreFin)) break;
       final v = convertir(brute);

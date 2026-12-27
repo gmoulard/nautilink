@@ -85,7 +85,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
   DateTime? _debut, _fin;
   bool _charge = false;
   bool pourcentage = false;
-  final _filtre = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
+  final _filtre = FiltreVitesseRoute();
   StreamSubscription<MesureVitesse>? _abonnement;
   MesureVitesse? _mesure;
   Timer? _tic, _relire;
@@ -173,7 +173,8 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     if (n == null || n.id != e.navigationId || n.moteur) return null;
     final v = (filtre ?? _filtre).valeurA(t);
     final vitesse = v.vitesseNoeuds, route = v.routeDegres;
-    if (vitesse == null || route == null) return null;
+    // Sous 0,5 nœud, pas de point : la route n'a pas de sens à l'arrêt.
+    if (vitesse == null || route == null || vitesse < 0.5) return null;
     final m = mesure ?? _mesure;
     final vent = _vent(t, m?.latitude, m?.longitude);
     if (vent == null || vent.$1 <= 0) return null;
@@ -204,7 +205,7 @@ class _PolaireDirecteState extends State<_PolaireDirecte>
     _journalRejoue = true;
     final mesures = depot.journalGps.pour(e.navigationId);
     if (mesures.isEmpty) return;
-    final filtre = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
+    final filtre = FiltreVitesseRoute();
     MesureVitesse? derniere;
     final points = <PointPolaire>[];
     rejouerMesures(

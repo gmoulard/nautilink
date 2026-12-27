@@ -12,7 +12,8 @@ import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
-import 'reel_widget_test.dart' show ouvrirCarte, reveal, revealDetail, setPhone, tapText;
+import 'reel_widget_test.dart'
+    show ouvrirCarte, reveal, revealDetail, setPhone, tapText;
 
 /// Écran de détail d'une navigation en lecture seule et son écran
 /// « Modification » (RG-NAV-41, D-200 ; bateau : D-199).

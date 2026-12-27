@@ -156,7 +156,7 @@ void main() {
     expect(peintre().unite, 'nœuds');
     expect(peintre().allure, 'Bon plein');
 
-    // Le bateau s'arrête : plus de cap, la rose garde son orientation.
+    // À l'arrêt, le cap que donne le GPS reste montré (sans hystérésis).
     for (var i = 1; i <= 40; i++) {
       gps.vitesses.add(
         MesureVitesse(
@@ -168,7 +168,7 @@ void main() {
       await tester.pump();
     }
     await tester.pump();
-    expect(peintre().cap, '—');
+    expect(peintre().cap, '045');
     expect(peintre().orientation, closeTo(45, 1e-6));
     expect(peintre().allure, 'Bon plein', reason: 'allure gardée à l\'arrêt');
   });
@@ -385,18 +385,17 @@ void main() {
   });
 
   testWidgets('« Courbes » : incertitudes et source sous le graphe, mesure '
-      'écartée comprise (RG-NAV-75)', (tester) async {
+      'peu fiable comprise (RG-NAV-75)', (tester) async {
     final gps = FauxGps();
     await tester.pumpWidget(
       appli(Scaffold(body: InstrumentCourbes(positions: gps))),
     );
-    String texte() => tester
-        .widget<Text>(find.byKey(const Key('courbes-diagnostic')))
-        .data!;
+    String texte() =>
+        tester.widget<Text>(find.byKey(const Key('courbes-diagnostic'))).data!;
     expect(texte(), contains('position ± — m'));
     expect(texte(), contains('Source : —'));
 
-    // Incertitude de vitesse au-delà du seuil : mesure écartée, mais dite.
+    // Incertitude de vitesse au-delà du seuil : mesure reprise, et dite.
     gps.vitesses.add(
       MesureVitesse(
         heure: DateTime.now(),
@@ -408,7 +407,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     expect(texte(), contains('position ± 8 m, vitesse ± 0,9 m/s'));
-    expect(texte(), contains('Source : —'));
+    expect(texte(), contains('Source : GPS'));
 
     gps.vitesses.add(
       MesureVitesse(

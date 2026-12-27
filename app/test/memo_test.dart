@@ -100,7 +100,8 @@ void main() {
       expect(
         File('../site/$langue/memo.html').readAsStringSync() == site,
         isTrue,
-        reason: 'site/$langue/memo.html périmé : lancer app/outils/copier-memo.sh',
+        reason:
+            'site/$langue/memo.html périmé : lancer app/outils/copier-memo.sh',
       );
       expect(site, contains('<html lang="$langue"'));
       expect(site, contains(titre));

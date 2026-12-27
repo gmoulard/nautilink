@@ -81,7 +81,7 @@ class InstrumentRose extends StatefulWidget {
 }
 
 class _InstrumentRoseState extends State<InstrumentRose> {
-  final _filtre = FiltreVitesseRoute(tau: FiltreVitesseRoute.tauReactif);
+  final _filtre = FiltreVitesseRoute();
   StreamSubscription<MesureVitesse>? _abonnement;
   Timer? _horloge;
 

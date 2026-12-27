@@ -172,12 +172,14 @@ class GpsTelephone implements SourcePosition {
   @override
   Stream<PositionGps> suivre(Duration frequence) async* {
     if (await _autorisee(false) != null) return;
-    yield* _flux.navigation(frequence).transform(
-      StreamTransformer.fromHandlers(
-        handleData: (p, s) => s.add(_derniere = _depuis(p)),
-        handleError: (e, _, _) => debugPrint('Suivi des positions : $e'),
-      ),
-    );
+    yield* _flux
+        .navigation(frequence)
+        .transform(
+          StreamTransformer.fromHandlers(
+            handleData: (p, s) => s.add(_derniere = _depuis(p)),
+            handleError: (e, _, _) => debugPrint('Suivi des positions : $e'),
+          ),
+        );
   }
 
   /// Quand « Instruments » ou « Polaire en direct » est ouvert, mesures du

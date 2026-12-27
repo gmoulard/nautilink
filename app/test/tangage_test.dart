@@ -42,8 +42,9 @@ void main() {
     expect(chute.tangage, 0);
   });
 
-  testWidgets('angles et sens affichés, en paysage (RG-NAV-80)',
-      (tester) async {
+  testWidgets('angles et sens affichés, en paysage (RG-NAV-80)', (
+    tester,
+  ) async {
     final capteur = StreamController<MesureMouvement>.broadcast();
     addTearDown(capteur.close);
     await tester.pumpWidget(
@@ -79,7 +80,9 @@ void main() {
     final plat = StreamController<MesureMouvement>.broadcast();
     addTearDown(plat.close);
     await tester.pumpWidget(
-      appli(InstrumentTangage(key: const Key('plat'), mesures: () => plat.stream)),
+      appli(
+        InstrumentTangage(key: const Key('plat'), mesures: () => plat.stream),
+      ),
     );
     plat.add(const MesureMouvement(0, 0, 9.81));
     await tester.pump();
@@ -88,8 +91,9 @@ void main() {
     expect(texte(tester, 'tangage-cote-tangage'), 'à plat');
   });
 
-  testWidgets('sans mesure : capteur indisponible, rien ne plante',
-      (tester) async {
+  testWidgets('sans mesure : capteur indisponible, rien ne plante', (
+    tester,
+  ) async {
     final capteur = StreamController<MesureMouvement>.broadcast();
     addTearDown(capteur.close);
     await tester.pumpWidget(
@@ -123,8 +127,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('mode nuit : rouge sur noir, sans erreur (RG-NAV-46)',
-      (tester) async {
+  testWidgets('mode nuit : rouge sur noir, sans erreur (RG-NAV-46)', (
+    tester,
+  ) async {
     final capteur = StreamController<MesureMouvement>.broadcast();
     addTearDown(capteur.close);
     modeNuit.value = true;

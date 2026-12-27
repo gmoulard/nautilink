@@ -136,7 +136,10 @@ class _InstrumentRoseCourbesState extends State<InstrumentRoseCourbes> {
       builder: (context, c) {
         // La rose à sa hauteur de carré, en laissant aux courbes de quoi se
         // lire sur un écran peu haut.
-        final cote = min(c.maxWidth, max(c.maxHeight * 0.45, c.maxHeight - 240));
+        final cote = min(
+          c.maxWidth,
+          max(c.maxHeight * 0.45, c.maxHeight - 240),
+        );
         return Column(
           children: [
             SizedBox(width: c.maxWidth, height: cote, child: _partieRose()),
