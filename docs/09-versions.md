@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-27 | 0.11.1 | 0.2.67 | 0.18.1 | 0.0.49 | Vitesse et cap d'après les positions quand la vitesse du GPS est peu fiable ([RG-NAV-44](02-regles-metier.md#rg-nav-44)), application et Application web ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.11.0 | 0.2.67 | 0.18.0 | 0.0.49 | Diagnostic du GPS sous le graphe de « Rose & courbes » ([RG-NAV-75](02-regles-metier.md#rg-nav-75)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.11.0 | 0.2.67 | 0.17.0 | 0.0.49 | Fusion de la branche de travail : positions automatiques toujours toutes les 5 minutes ([D-20dec26-23:05-318](07-decisions.md#d-20dec26-23:05-318)), polaires zoomables ([RG-NAV-88](02-regles-metier.md#rg-nav-88)), « Rose & courbes » aux marges réduites ; une ancienne application reste compatible, sa demande de fréquence est sans effet |
 | 2026-12-27 | 0.10.0 | 0.2.66 | 0.16.0 | 0.0.49 | Navigation longue : question après 8 heures, puis chaque semaine, arrêt sans réponse au bout de 1 heure ([RG-NAV-85](02-regles-metier.md#rg-nav-85) à [RG-NAV-87](02-regles-metier.md#rg-nav-87)) ; l'application 0.15.1 et avant reste compatible, mais n'affiche pas la question : le navigateur répond par le lien de l'e-mail ; l'application 0.16.0 demande le serveur 0.10.0. |

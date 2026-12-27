@@ -616,6 +616,7 @@
     (function () {
       var NOEUD = 1852 / 3600; // m/s
       var TAUS = [3], tau = 3, PRECISION_MAX = 20, ACCELERATION_MAX = 2, REJETS_MAX = 3;
+      var FENETRE_MAX_MS = 30000, DEPLACEMENT_MIN = 15, CONTRADICTION = 1;
       var SECOURS_MS = 10000, PEREMPTION_MS = 15000, SEUIL_AFFICHAGE = 0.5, SEUIL_MASQUAGE = 0.3;
       var valeurVitesse = document.getElementById("vitesse-valeur");
       var valeurRoute = document.getElementById("route-valeur");
@@ -642,42 +643,63 @@
       // boussole (D-368) ; vitesse et route mesurées par le GPS, pour les
       // barres « GPS ».
       var ROUTE_MS = 10 * 60 * 1000, histoireRoute = [], brut = { v: null, cap: null, t: null };
-      function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, reference: null }; }
+      function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, positions: [] }; }
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
 
-      // Vitesse (m/s) et route (degrés) entre deux positions séparées d'au
-      // moins 10 s, quand le navigateur Internet ne donne pas la vitesse.
-      function secours(m) {
-        var r = f.reference;
-        if (!r) { f.reference = m; return null; }
-        var duree = m.heure - r.heure;
-        if (duree < SECOURS_MS) { return null; }
-        f.reference = m;
-        var p1 = r.la * Math.PI / 180, p2 = m.la * Math.PI / 180;
-        var dp = p2 - p1, dl = (m.lo - r.lo) * Math.PI / 180;
+      // Vitesse (m/s) et route (degrés) d'après le déplacement jusqu'à [m],
+      // comme _deplacement de filtre_vitesse.dart : depuis la position la
+      // plus récente d'au moins 10 s assez éloignée ; arrêt après 30 s sans
+      // bouger ; null si on ne peut rien dire.
+      function distance(a, b) {
+        var p1 = a.la * Math.PI / 180, p2 = b.la * Math.PI / 180;
+        var dp = p2 - p1, dl = (b.lo - a.lo) * Math.PI / 180;
         var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
-        var distance = 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
-        var cap = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl));
-        return [distance / (duree / 1000), degres(cap)];
+        return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+      }
+      function capVers(a, b) {
+        var p1 = a.la * Math.PI / 180, p2 = b.la * Math.PI / 180, dl = (b.lo - a.lo) * Math.PI / 180;
+        return degres(Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)));
+      }
+      function deplacement(m) {
+        f.positions = f.positions.filter(function (p) { return m.heure - p.heure <= FENETRE_MAX_MS; });
+        var immobile = false, resultat = null;
+        for (var i = f.positions.length - 1; i >= 0; i--) {
+          var r = f.positions[i], duree = m.heure - r.heure;
+          if (duree < SECOURS_MS) { continue; }
+          var d = distance(r, m), seuil = Math.max(DEPLACEMENT_MIN, r.precision + m.precision);
+          if (d < seuil) { immobile = duree >= FENETRE_MAX_MS && d < DEPLACEMENT_MIN; continue; }
+          immobile = false;
+          var milieu = r.heure + duree / 2, c = null;
+          for (var j = i + 1; j < f.positions.length; j++) {
+            if (!c || Math.abs(f.positions[j].heure - milieu) < Math.abs(c.heure - milieu)) { c = f.positions[j]; }
+          }
+          if (!c || (distance(r, c) >= d / 4 && distance(c, m) >= d / 4)) {
+            resultat = { v: d / (duree / 1000), cap: capVers(r, m), confirme: !!c };
+          }
+          break;
+        }
+        f.positions.push(m);
+        return resultat || (immobile ? { v: 0, cap: null, confirme: false } : null);
       }
 
       function ajouter(p) {
         var c = p.coords;
-        var m = { heure: p.timestamp, la: c.latitude, lo: c.longitude };
+        var m = { heure: p.timestamp, la: c.latitude, lo: c.longitude, precision: typeof c.accuracy === "number" ? c.accuracy : 10 };
         var avantH = f.heure;
         if (avantH !== null && m.heure <= avantH) { return; }
         if (c.accuracy > PRECISION_MAX) { return; }
-        var v, cap = null;
-        if (typeof c.speed === "number" && c.speed >= 0) {
+        var d = deplacement(m), v, cap = null;
+        var donnee = typeof c.speed === "number" && c.speed >= 0;
+        // Vitesse du navigateur Internet qui contredit le déplacement.
+        var contredit = donnee && d && d.confirme && c.speed < d.v / 2 && d.v - c.speed > CONTRADICTION;
+        if (donnee && !contredit) {
           v = c.speed;
           if (typeof c.heading === "number" && c.heading >= 0) { cap = c.heading; }
-          f.reference = null;
         } else {
-          var s = secours(m);
-          if (!s) { return; }
-          v = s[0];
-          cap = s[1];
+          if (!d) { return; }
+          v = d.v;
+          cap = d.cap;
         }
         var dt = avantH === null ? 0 : (m.heure - avantH) / 1000;
         if (f.brute !== null && dt > 0 && Math.abs(v - f.brute) / dt > ACCELERATION_MAX && f.rejets < REJETS_MAX) {

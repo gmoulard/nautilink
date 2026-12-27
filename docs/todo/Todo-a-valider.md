@@ -222,6 +222,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 
 - [?] **<a id="todo-21dec26-00:12-742"></a>[TODO-21dec26-00:12-742](item/TODO-21dec26-00h12-742.md)**: Images des polaires zoomables.
 - [?] **<a id="todo-27dec26-16:49-783"></a>[TODO-27dec26-16:49-783](item/TODO-27dec26-16h49-783.md)**: Incertitudes du GPS et source de la vitesse affichées sous le graphe.
+- [?] **<a id="todo-27dec26-16:49-713"></a>[TODO-27dec26-16:49-713](item/TODO-27dec26-16h49-713.md)**: Vitesse et cap calculés d’après les positions quand la vitesse du GPS est peu fiable.
 
 ## 6. Étape 3 — Application web
 

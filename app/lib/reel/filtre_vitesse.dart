@@ -9,10 +9,12 @@ enum SourceVitesse { gps, positions }
 /// (RG-NAV-44, D-320, réglé pour un voilier par D-326) :
 ///
 /// 1. vitesse et route mesurées par le GPS (effet Doppler), plus justes que
-///    la distance entre deux positions ; ce calcul n'est fait qu'en secours,
-///    quand le GPS ne donne pas de vitesse, sur au moins [fenetreSecours] ;
+///    la distance entre deux positions ; elles sont tirées des positions,
+///    sur environ [fenetreSecours], quand le GPS ne donne pas de vitesse,
+///    quand son incertitude dépasse [precisionMaxVitesse] ou quand sa
+///    vitesse contredit le déplacement ;
 /// 2. mesures écartées : déjà vue (même heure ou plus ancienne), position à
-///    plus de [precisionMaxMetres], vitesse à plus de [precisionMaxVitesse],
+///    plus de [precisionMaxMetres], ni vitesse fiable ni déplacement,
 ///    accélération de plus de [accelerationMax] ; après [rejetsMax]
 ///    accélérations écartées de suite, la mesure est reprise (le bateau a
 ///    vraiment changé d'allure) ; aucune vitesse maximale (D-340) ;
@@ -46,6 +48,10 @@ class FiltreVitesseRoute {
   static const accelerationMax = 1.0; // m/s²
   static const rejetsMax = 3;
   static const fenetreSecours = Duration(seconds: 10);
+  static const fenetreMax = Duration(seconds: 30);
+  static const deplacementMin = 15.0; // mètres
+  static const precisionSupposee = 10.0; // position sans incertitude connue
+  static const contradictionEcart = 1.0; // m/s
   static const seuilAffichage = 0.5; // nœud
   static const seuilMasquage = 0.3; // nœud
   static const delaiPeremption = Duration(seconds: 15);
@@ -60,7 +66,8 @@ class FiltreVitesseRoute {
   double? _vitesseBrute; // dernière vitesse retenue, m/s
   int _rejets = 0;
   bool _routeAffichee = false;
-  MesureVitesse? _reference; // point de départ du calcul de secours
+  /// Positions des [fenetreMax] dernières secondes, dans l'ordre.
+  final _positions = <MesureVitesse>[];
 
   /// Source de la dernière vitesse retenue ; vide avant la première.
   SourceVitesse? get source => _source;
@@ -94,20 +101,30 @@ class FiltreVitesseRoute {
     final avant = _heure;
     if (avant != null && !m.heure.isAfter(avant)) return valeur;
     if ((m.precisionMetres ?? 0) > precisionMaxMetres) return valeur;
-    final pv = m.precisionVitesse;
-    if (pv != null && pv > precisionMaxVitesse) return valeur;
+    final d = _deplacement(m);
+    var pv = m.precisionVitesse;
+    final fiable =
+        m.metresParSeconde >= 0 && (pv == null || pv <= precisionMaxVitesse);
+    final contredit =
+        d != null &&
+        d.confirme &&
+        m.metresParSeconde >= 0 &&
+        m.metresParSeconde < d.vitesse / 2 &&
+        d.vitesse - m.metresParSeconde > contradictionEcart;
 
     final double v;
     double? cap;
-    if (m.metresParSeconde >= 0) {
+    final SourceVitesse source;
+    if (fiable && !contredit) {
       v = m.metresParSeconde;
       cap = m.degres >= 0 ? m.degres : null;
-      _reference = null; // le secours repartira de la prochaine position
+      source = SourceVitesse.gps;
     } else {
-      final s = _secours(m);
-      if (s == null) return valeur;
-      v = s.$1;
-      cap = s.$2;
+      if (d == null) return valeur;
+      v = d.vitesse;
+      cap = d.cap;
+      pv = null; // l'incertitude du GPS ne pèse pas sur cette vitesse
+      source = SourceVitesse.positions;
     }
 
     final dt = avant == null
@@ -147,9 +164,7 @@ class FiltreVitesseRoute {
     }
     _heure = m.heure;
     _vitesseBrute = v;
-    _source = m.metresParSeconde >= 0
-        ? SourceVitesse.gps
-        : SourceVitesse.positions;
+    _source = source;
 
     final noeuds = _noeuds();
     if (noeuds >= seuilAffichage) {
@@ -177,31 +192,80 @@ class FiltreVitesseRoute {
     return (poids * s + (1 - poids) * vecteur) / _noeud;
   }
 
-  /// Vitesse (m/s) et route (degrés) tirées de deux positions séparées d'au
-  /// moins [fenetreSecours] ; vide tant que la fenêtre n'est pas atteinte.
-  (double, double)? _secours(MesureVitesse m) {
-    final la = m.latitude, lo = m.longitude;
-    if (la == null || lo == null) return null;
-    final r = _reference;
-    if (r == null || r.latitude == null || r.longitude == null) {
-      _reference = m;
-      return null;
+  /// Vitesse (m/s) et route tirées du déplacement jusqu'à [m], depuis la
+  /// position la plus récente d'au moins [fenetreSecours] dont elle est
+  /// assez éloignée pour que ce ne soit pas du bruit ; arrêt (vitesse 0,
+  /// sans route) quand rien n'a bougé en [fenetreMax] ; vide si on ne peut
+  /// rien dire. « confirme » : des positions intermédiaires montrent une
+  /// progression, pas un simple saut du GPS.
+  ({double vitesse, double? cap, bool confirme})? _deplacement(
+    MesureVitesse m,
+  ) {
+    if (m.latitude == null || m.longitude == null) return null;
+    _positions.removeWhere((p) => m.heure.difference(p.heure) > fenetreMax);
+    var immobile = false;
+    ({double vitesse, double? cap, bool confirme})? resultat;
+    for (var i = _positions.length - 1; i >= 0; i--) {
+      final r = _positions[i];
+      final duree = m.heure.difference(r.heure);
+      if (duree < fenetreSecours) continue;
+      final distance = _distance(r, m);
+      final seuil = max(
+        deplacementMin,
+        (r.precisionMetres ?? precisionSupposee) +
+            (m.precisionMetres ?? precisionSupposee),
+      );
+      if (distance < seuil) {
+        // Seuil élargi par des positions imprécises : on ne sait pas.
+        immobile = duree >= fenetreMax && distance < deplacementMin;
+        continue;
+      }
+      immobile = false;
+      // Position la plus proche du milieu de l'intervalle.
+      final milieu = r.heure.add(duree ~/ 2);
+      MesureVitesse? c;
+      for (final p in _positions.skip(i + 1)) {
+        if (c == null ||
+            p.heure.difference(milieu).abs() <
+                c.heure.difference(milieu).abs()) {
+          c = p;
+        }
+      }
+      if (c != null &&
+          (_distance(r, c) < distance / 4 || _distance(c, m) < distance / 4)) {
+        break;
+      }
+      resultat = (
+        vitesse: distance / (duree.inMilliseconds / 1000),
+        cap: _cap(r, m),
+        confirme: c != null,
+      );
+      break;
     }
-    final duree = m.heure.difference(r.heure);
-    if (duree < fenetreSecours) return null;
-    _reference = m;
-    final p1 = r.latitude! * pi / 180, p2 = la * pi / 180;
+    _positions.add(m);
+    if (resultat != null) return resultat;
+    return immobile ? (vitesse: 0, cap: null, confirme: false) : null;
+  }
+
+  static double _distance(MesureVitesse a, MesureVitesse b) {
+    final p1 = a.latitude! * pi / 180, p2 = b.latitude! * pi / 180;
     final dp = p2 - p1;
-    final dl = (lo - r.longitude!) * pi / 180;
+    final dl = (b.longitude! - a.longitude!) * pi / 180;
     final h =
         sin(dp / 2) * sin(dp / 2) +
         cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2);
-    final distance = 2 * 6371000 * asin(min(1.0, sqrt(h)));
-    final cap = atan2(
-      sin(dl) * cos(p2),
-      cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl),
+    return 2 * 6371000 * asin(min(1.0, sqrt(h)));
+  }
+
+  static double _cap(MesureVitesse a, MesureVitesse b) {
+    final p1 = a.latitude! * pi / 180, p2 = b.latitude! * pi / 180;
+    final dl = (b.longitude! - a.longitude!) * pi / 180;
+    return _degres(
+      atan2(
+        sin(dl) * cos(p2),
+        cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl),
+      ),
     );
-    return (distance / (duree.inMilliseconds / 1000), _degres(cap));
   }
 
   static double _degres(double radians) => (radians * 180 / pi + 360) % 360;

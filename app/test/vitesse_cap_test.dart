@@ -148,6 +148,79 @@ void main() {
     });
   });
 
+  // Positions plein nord à [ms] m/s, une par seconde ; 1° ≈ 111 195 m.
+  FiltreVitesseRoute rejouer(
+    double ms,
+    double vitesseGps, {
+    double? precisionVitesse,
+    int secondes = 40,
+    double precision = 5,
+    double Function(int)? bruit,
+  }) {
+    final f = FiltreVitesseRoute();
+    for (var i = 0; i <= secondes; i++) {
+      f.ajouter(
+        m(
+          i,
+          vitesseGps,
+          90,
+          precision: precision,
+          precisionVitesse: precisionVitesse,
+          latitude: 47 + (ms * i + (bruit?.call(i) ?? 0)) / 111195,
+          longitude: -3,
+        ),
+      );
+    }
+    return f;
+  }
+
+  group('vitesse d\'après les positions (RG-NAV-44)', () {
+    test('incertitude de vitesse au-delà du seuil, bonnes positions', () {
+      final f = rejouer(2.57, 2.5, precisionVitesse: 0.9);
+      expect(f.source, SourceVitesse.positions);
+      expect(f.valeur.vitesseNoeuds, closeTo(5, 0.1));
+      expect(f.valeur.routeDegres, closeTo(0, 0.5));
+    });
+
+    test('vitesse du GPS proche de 0 alors que les positions avancent à '
+        '5 nœuds', () {
+      final f = rejouer(2.57, 0.15, precisionVitesse: 0.2);
+      expect(f.source, SourceVitesse.positions);
+      expect(f.valeur.vitesseNoeuds, closeTo(5, 0.1));
+      expect(f.valeur.routeDegres, closeTo(0, 0.5));
+    });
+
+    test('à l\'arrêt, positions bruitées : pas de fausse vitesse', () {
+      for (final pv in [0.2, 0.9]) {
+        final f = rejouer(
+          0,
+          0.1,
+          precisionVitesse: pv,
+          bruit: (i) => ((i * 37) % 11 - 5).toDouble(),
+        );
+        expect(f.valeur.vitesseNoeuds!, lessThan(0.3), reason: 'pv $pv');
+        expect(f.valeur.routeDegres, isNull);
+      }
+    });
+
+    test('saut isolé du GPS à l\'arrêt : pas de fausse vitesse', () {
+      final f = rejouer(0, 0, bruit: (i) => i >= 20 ? 30 : 0);
+      expect(f.source, SourceVitesse.gps);
+      expect(f.valeur.vitesseNoeuds, 0);
+    });
+
+    test('positions imprécises : on ne dit ni arrêt ni vitesse', () {
+      final f = rejouer(0.8, 2, precisionVitesse: 0.9, precision: 20);
+      expect(f.valeur.vitesseNoeuds, isNull);
+    });
+
+    test('vitesse du GPS fiable et cohérente : gardée', () {
+      final f = rejouer(2.57, 2.6, precisionVitesse: 0.2);
+      expect(f.source, SourceVitesse.gps);
+      expect(f.valeur.vitesseNoeuds, closeTo(5.05, 0.1));
+    });
+  });
+
   testWidgets('valeurs en direct, mode nuit et retour aux messages', (
     tester,
   ) async {
