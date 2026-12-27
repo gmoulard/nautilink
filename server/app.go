@@ -271,8 +271,8 @@ func jetonDe(r *http.Request) (string, bool) {
 }
 
 // sessionDe : session de la requête, ou nil. Une session des applications
-// mobiles expire après 90 jours sans usage, jamais sur le téléphone associé
-// pendant une navigation en cours ; une session de l'Application web de même,
+// mobiles expire après 90 jours sans usage, jamais sur un téléphone
+// qui a une navigation en cours ; une session de l'Application web de même,
 // jamais pendant une navigation en cours du compte (RG-CPT-08, D-412). Chaque
 // usage repousse l'expiration.
 func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) {

@@ -113,7 +113,7 @@ func TestRenduDemarrage(t *testing.T) {
 	nav.AvecTelephone = true
 	enCours.D = nav
 	// RG-NAV-39, D-414 : la page envoie aussi ses positions automatiques.
-	if page := rendu(t, "navigation.html", enCours); !strings.Contains(page, `id="positions-auto"`) || !strings.Contains(page, "Le téléphone associé au bateau envoie") {
+	if page := rendu(t, "navigation.html", enCours); !strings.Contains(page, `id="positions-auto"`) || !strings.Contains(page, "Le téléphone qui a cette navigation") {
 		t.Error("navigation rattachée au téléphone : positions automatiques du Web absentes")
 	}
 	if page := rendu(t, "navigation.html", donneesNavEssai(false, true)); strings.Contains(page, "conduite.js") {
@@ -130,7 +130,7 @@ func TestRenduDemarrage(t *testing.T) {
 
 // TestDemarrageWeb : avec PostgreSQL : TS-WEB-05 à TS-WEB-07 : démarrage
 // depuis l'Application web sans téléphone, positions, reprise par le
-// téléphone associé, incident, fin et SOS avec position.
+// téléphone, incident, fin et SOS avec position.
 func TestDemarrageWeb(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Paul", "Alizé")
@@ -230,13 +230,13 @@ func TestDemarrageWeb(t *testing.T) {
 		t.Fatalf("alerte : %v", l)
 	}
 
-	// Reprise par le téléphone associé (RG-NAV-33) : rattaché à son premier envoi.
+	// Reprise par un téléphone du compte (RG-NAV-33) : rattaché à son premier envoi.
 	h := time.Now().Truncate(time.Second)
 	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, position("", h, 1, 47.75, -3.41)); code != 201 {
 		t.Fatalf("position du téléphone : %d %v", code, r)
 	}
 	if e.compter("SELECT count(*) FROM navigations WHERE id = $1 AND appareil_id = $2", id, tel) != 1 {
-		t.Fatal("navigation non rattachée au téléphone associé")
+		t.Fatal("navigation non rattachée au téléphone")
 	}
 	// RG-NAV-39, D-414 : la page continue d'envoyer ses positions automatiques.
 	if page := web.envoyer("GET", base, nil).Body.String(); !strings.Contains(page, `id="positions-auto"`) {

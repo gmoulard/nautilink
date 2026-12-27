@@ -173,7 +173,6 @@ export default function () {
   const bateaux = appel('bateaux', 'GET', `${API}/bateaux`, null, p, [200]).json();
   const liste = Array.isArray(bateaux) ? bateaux : bateaux.bateaux;
   const bateauId = liste[0].id;
-  appel('association', 'PUT', `${API}/bateaux/${bateauId}/telephone`, JSON.stringify({ appareilId }), p, [200]);
 
   // 3. Navigation de 30 minutes (au large de Toulon, ou propre au navigateur
   // avec DISPERSER=1).

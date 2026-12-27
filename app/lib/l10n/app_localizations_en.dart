@@ -2037,21 +2037,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boatPhotoHint => 'JPEG photo, 5 MB at most.';
 
   @override
-  String get boatPhone => 'Paired phone';
-
-  @override
-  String get boatPhoneThis => 'this phone';
-
-  @override
-  String get boatPhoneOther => 'another phone';
-
-  @override
-  String get boatPhoneNone => 'none';
-
-  @override
-  String get boatPhoneAssociate => 'Pair this phone';
-
-  @override
   String get boatDelete => 'Delete the boat';
 
   @override

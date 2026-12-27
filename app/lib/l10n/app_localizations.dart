@@ -3544,36 +3544,6 @@ abstract class AppLocalizations {
   /// **'Photo au format JPEG, 5 Mo au plus.'**
   String get boatPhotoHint;
 
-  /// No description provided for @boatPhone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Téléphone associé'**
-  String get boatPhone;
-
-  /// No description provided for @boatPhoneThis.
-  ///
-  /// In fr, this message translates to:
-  /// **'ce téléphone'**
-  String get boatPhoneThis;
-
-  /// No description provided for @boatPhoneOther.
-  ///
-  /// In fr, this message translates to:
-  /// **'un autre téléphone'**
-  String get boatPhoneOther;
-
-  /// No description provided for @boatPhoneNone.
-  ///
-  /// In fr, this message translates to:
-  /// **'aucun'**
-  String get boatPhoneNone;
-
-  /// No description provided for @boatPhoneAssociate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Associer ce téléphone'**
-  String get boatPhoneAssociate;
-
   /// No description provided for @boatDelete.
   ///
   /// In fr, this message translates to:

@@ -285,7 +285,7 @@ func lireBateauAdmin(l pgx.CollectableRow) (bateauAdminJSON, error) {
 	var b bateauAdminJSON
 	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
 		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
-		&b.AppareilAssocieID, &b.AUnePhoto, &b.Voiles, &b.Application, &b.Masque, &b.ProprietaireEmail)
+		&b.AUnePhoto, &b.Voiles, &b.Application, &b.Masque, &b.ProprietaireEmail)
 	if b.Application == appNautiLink {
 		b.Application = ""
 	}
@@ -315,9 +315,7 @@ func (a *app) bateauAdmin(ctx context.Context, id string) (bateauAdminJSON, erro
 }
 
 // modifierBateauAdmin : fiche (mêmes contrôles que pour le propriétaire) et
-// rattachement à un autre compte (proprietaireId ou proprietaireEmail). Au
-// changement de compte, le téléphone associé, qui appartient à l'ancien
-// propriétaire, est retiré (RG-BAT-02).
+// rattachement à un autre compte (proprietaireId ou proprietaireEmail).
 func (a *app) modifierBateauAdmin(ctx context.Context, id string, c champs) (bateauAdminJSON, error) {
 	b, err := a.bateauAdmin(ctx, id)
 	if err != nil {
@@ -359,7 +357,7 @@ func (a *app) modifierBateauAdmin(ctx context.Context, id string, c champs) (bat
 		}
 	}
 	if nouveau != "" && nouveau != b.ProprietaireID {
-		if _, err := a.b.pool.Exec(ctx, `UPDATE bateaux SET proprietaire_id = $2, appareil_associe_id = NULL,
+		if _, err := a.b.pool.Exec(ctx, `UPDATE bateaux SET proprietaire_id = $2,
 			modifie_le = now() WHERE id = $1`, id, nouveau); err != nil {
 			return b, err
 		}
@@ -487,15 +485,14 @@ func (a *app) fermerAnnonce(ctx context.Context, utilisateur, id string) error {
 // ------------------------------------------------------------------ statistiques et supervision
 
 type statistiquesJSON struct {
-	Utilisateurs         int `json:"utilisateurs"`
-	EmailsConfirmes      int `json:"emailsConfirmes"`
-	Inscrits7Jours       int `json:"inscrits7Jours"`
-	Actifs30Jours        int `json:"actifs30Jours"`
-	Bateaux              int `json:"bateaux"`
-	BateauxAvecTelephone int `json:"bateauxAvecTelephone"`
-	Contacts             int `json:"contacts"`
-	AccesAmis            int `json:"accesAmis"`
-	AnnoncesEnCours      int `json:"annoncesEnCours"`
+	Utilisateurs    int `json:"utilisateurs"`
+	EmailsConfirmes int `json:"emailsConfirmes"`
+	Inscrits7Jours  int `json:"inscrits7Jours"`
+	Actifs30Jours   int `json:"actifs30Jours"`
+	Bateaux         int `json:"bateaux"`
+	Contacts        int `json:"contacts"`
+	AccesAmis       int `json:"accesAmis"`
+	AnnoncesEnCours int `json:"annoncesEnCours"`
 }
 
 func (a *app) statistiques(ctx context.Context) (statistiquesJSON, error) {
@@ -506,11 +503,10 @@ func (a *app) statistiques(ctx context.Context) (statistiquesJSON, error) {
 		(SELECT count(*) FROM utilisateurs WHERE cree_le > now() - interval '7 days'),
 		(SELECT count(DISTINCT utilisateur_id) FROM sessions WHERE derniere_utilisation > now() - interval '30 days'),
 		(SELECT count(*) FROM bateaux),
-		(SELECT count(*) FROM bateaux WHERE appareil_associe_id IS NOT NULL),
 		(SELECT count(*) FROM contacts WHERE supprime_le IS NULL),
 		(SELECT count(*) FROM acces),
 		(SELECT count(*) FROM annonces WHERE fin_le IS NULL OR fin_le > now())`).Scan(
-		&s.Utilisateurs, &s.EmailsConfirmes, &s.Inscrits7Jours, &s.Actifs30Jours, &s.Bateaux, &s.BateauxAvecTelephone,
+		&s.Utilisateurs, &s.EmailsConfirmes, &s.Inscrits7Jours, &s.Actifs30Jours, &s.Bateaux,
 		&s.Contacts, &s.AccesAmis, &s.AnnoncesEnCours)
 	return s, err
 }

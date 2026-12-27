@@ -67,7 +67,7 @@ docker run --rm -v "$PWD:/bench" -w /bench -e CIBLES=http://host.docker.internal
 Script `outils/bench/nav_type1.js`. Un navigateur :
 
 1. lit la version de l'avertissement (`GET /v1/avertissement`) et crée un compte par défaut (`POST /v1/comptes/par-defaut`) ;
-2. donne un nom au compte (`PATCH /v1/compte`), enregistre son téléphone (`PUT /v1/appareils/{id}`) et l'associe à « Mon bateau » (`GET /v1/bateaux`, `PUT /v1/bateaux/{id}/telephone`) ;
+2. donne un nom au compte (`PATCH /v1/compte`), enregistre son téléphone (`PUT /v1/appareils/{id}`) et lit « Mon bateau » (`GET /v1/bateaux`) ;
 3. démarre une navigation de 30 minutes au large de Toulon (`PUT /v1/navigations/{id}`), envoie 5 positions automatiques espacées de 5 minutes et 3 photos (événement puis fichier d'environ 1 Mo, `PUT /v1/fichiers/{id}`), puis la termine (`PUT /v1/navigations/{id}/fin`) ;
 4. demande le PDF de la navigation (`GET /v1/navigations/{id}/pdf`) ;
 5. supprime son compte (`POST /v1/compte/suppression`, corps vide, [D-412](../07-decisions.md#d-412)).

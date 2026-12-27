@@ -68,7 +68,7 @@ Les §5.1 à §5.5 décrivent l'application Android ; l'application iPhone est i
 
 ### 5.1 Connexion
 
-Connexion par e-mail et mot de passe, Google ou Apple (RG-CPT-02, RG-CPT-11) ; sans rien saisir, compte par défaut sans mot de passe, avec ses limites et « Protéger mon compte » (RG-CPT-18 à RG-CPT-25) ; « Mot de passe oublié ? » (RG-CPT-10). À la création du compte, acceptation de l'avertissement bêta (RG-CPT-06) et confirmation de l'adresse e-mail, exigée pour démarrer une navigation et pour inviter (RG-CPT-09) ; lien « Version bêta » vers l'avertissement dans le pied de page tant que dure la bêta (RG-CPT-07) . Association du téléphone au bateau (RG-BAT-02) ; téléphone repris par un autre compte (RG-BAT-04).
+Connexion par e-mail et mot de passe, Google ou Apple (RG-CPT-02, RG-CPT-11) ; sans rien saisir, compte par défaut sans mot de passe, avec ses limites et « Protéger mon compte » (RG-CPT-18 à RG-CPT-25) ; « Mot de passe oublié ? » (RG-CPT-10). À la création du compte, acceptation de l'avertissement bêta (RG-CPT-06) et confirmation de l'adresse e-mail, exigée pour démarrer une navigation et pour inviter (RG-CPT-09) ; lien « Version bêta » vers l'avertissement dans le pied de page tant que dure la bêta (RG-CPT-07) . Enregistrement du téléphone (RG-BAT-05) ; téléphone repris par un autre compte (RG-BAT-04).
 
 ### 5.2 Écran d'accueil
 
@@ -161,7 +161,7 @@ Pendant une navigation en cours, la page se met à jour à mesure que les positi
 
 ### 6.3 Gestion du compte
 
-- **Bateaux** : création et modification des fiches (RG-BAT-01), téléphone associé (RG-BAT-02) ;
+- **Bateaux** : création et modification des fiches (RG-BAT-01) ;
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Paramètres généraux** (RG-PRM-01) ;
 - **Offre et abonnement**, souscription Web (RG-ECO-07, RG-ECO-09) ;
@@ -176,7 +176,7 @@ L'ami voit sur son tableau de bord les navigations auxquelles il a accès et les
 
 ### 6.5 Fonctions de l'application mobile
 
-L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement ; les SMS de ses navigations sont envoyés par le serveur (RG-WEB-01, RG-WEB-02, RG-SMS-11, [D-150](07-decisions.md#d-150)) ; pas de menu « Administration », l'espace administrateur s'ouvrant à sa propre adresse (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par le téléphone associé, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Instruments » sur la ligne de « Météo » et « Windy », comme sur le téléphone (RG-NAV-73) (RG-NAV-44, [D-334](07-decisions.md#d-334), [D-392](07-decisions.md#d-392)).
+L'Application web a aussi toutes les fonctions de l'application mobile, conduite d'une navigation et SOS compris, par Internet seulement ; les SMS de ses navigations sont envoyés par le serveur (RG-WEB-01, RG-WEB-02, RG-SMS-11, [D-150](07-decisions.md#d-150)) ; pas de menu « Administration », l'espace administrateur s'ouvrant à sa propre adresse (RG-WEB-03). Conduite depuis un navigateur Internet : géolocalisation du navigateur Internet, positions automatiques tant que la page reste ouverte, démarrage sans téléphone repris par un téléphone du compte, fuseau du navigateur Internet (RG-WEB-05 à RG-WEB-07) ; « Instruments » sur la ligne de « Météo » et « Windy », comme sur le téléphone (RG-NAV-73) (RG-NAV-44, [D-334](07-decisions.md#d-334), [D-392](07-decisions.md#d-392)).
 
 ### 6.6 Forum
 

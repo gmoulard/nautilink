@@ -245,7 +245,7 @@ void main() {
       (tester) async {
         final n = (await tester.runAsync(() async {
           final n = await depot.demarrer(
-            bateau: (await depot.bateauxDuTelephone()).first,
+            bateau: depot.bateaux.first,
             personnesABord: 2,
             personnesAlertees: const [],
             parametres: depot.parametres,

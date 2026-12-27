@@ -5,7 +5,7 @@ Serveur central de NautiLink : API, Application web et espace administrateur, en
 Réalisé :
 
 - comptes (TODO-4.1) : création par e-mail avec acceptation de l'avertissement bêta, vérification de l'adresse par e-mail, connexion, mot de passe oublié (lien d'une heure, toutes les sessions fermées, RG-CPT-10), sessions (90 jours sans usage sur mobile, 1 heure sur le Web avec la case « Rester connecté », RG-CPT-08), profil ; Google et Apple prêts (rattachement à un compte existant si l'adresse est garantie vérifiée, RG-CPT-11), désactivés sans identifiants clients ;
-- bateaux (TODO-4.2) : téléphones des utilisateurs, fiches des bateaux, photo, téléphone associé ;
+- bateaux (TODO-4.2) : téléphones des utilisateurs, fiches des bateaux, photo ;
 - contacts, invitations et accès des amis (TODO-4.3) ;
 - paramètres généraux synchronisés (TODO-4.4) ;
 - Application web (pages servies par le serveur, en français et en anglais : langue du navigateur Internet, puis celle du compte, catalogue `langue_textes.go`, `langue.go`, D-231 ; sans JavaScript sauf la mise à jour en direct de la page d'une navigation) : inscription, connexion (case « Rester connecté », 1 heure sans usage, RG-CPT-08), déconnexion, « Log de nav » (TODO-6.1), « Mon compte », « Bateaux », « Mes amis », « Paramètres », « Offre et abonnement » avec paiement Stripe (TODO-6.7), « Alertes SOS », « Corbeille », « Forum », « Couverture réseau », « Assistance » (TODO-6.5), page d'invitation, espace administrateur à sa propre adresse (`/nautilink-admin/`), sans menu « Administration » (TODO-6.9, RG-WEB-03, D-404), conduite d'une navigation en cours (position, note, photo, note vocale, fin) et « SOS - Mayday » par Internet (TODO-6.8, RG-WEB-01, RG-WEB-02) ;
@@ -123,7 +123,7 @@ Sans pgAdmin : `ssh -L 5432:127.0.0.1:5432 ubuntu@app.nautilink.org`, puis `psql
 | `<chemin>/verification?jeton=…` | Lien de vérification de l'adresse e-mail |
 | `<chemin>/mot-de-passe-oublie`, `<chemin>/mot-de-passe?jeton=…` | « Mot de passe oublié ? » et lien reçu par e-mail pour choisir un nouveau mot de passe |
 | `<chemin>/compte` | « Mon compte » : nom, téléphone, langue, e-mails et notifications |
-| `<chemin>/bateaux`, `<chemin>/bateaux/<id>` | Bateaux : liste, ajout, fiche, photo, téléphone associé |
+| `<chemin>/bateaux`, `<chemin>/bateaux/<id>` | Bateaux : liste, ajout, fiche, photo |
 | `<chemin>/contacts`, `<chemin>/contacts/<id>` | Contacts, lien d'invitation, mes amis, navigateurs suivis |
 | `<chemin>/parametres` | Paramètres généraux : SMS envoyés aux amis |
 | `<chemin>/invitation?jeton=…` | Lien d'invitation : connexion ou création d'un compte, puis acceptation |

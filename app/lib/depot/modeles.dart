@@ -177,7 +177,6 @@ class BateauNl {
     required this.id,
     required this.nom,
     required this.type,
-    this.appareilAssocieId,
     this.longueurPieds,
     this.largeurMetres,
     this.immatriculation,
@@ -193,7 +192,6 @@ class BateauNl {
   final String id;
   final String nom;
   final String type; // voilier ou moteur
-  final String? appareilAssocieId; // RG-BAT-02
 
   /// Repris dans le premier SMS SOS (RG-SOS-07) ; longueur en pieds,
   /// largeur en mètres (D-245).
@@ -221,7 +219,6 @@ class BateauNl {
       id: j['id'] as String,
       nom: (j['nom'] as String?) ?? '',
       type: (j['type'] as String?) ?? 'voilier',
-      appareilAssocieId: j['appareilAssocieId'] as String?,
       // Serveur d'avant D-245 : longueur en mètres, convertie en pieds.
       longueurPieds:
           (j['longueurPieds'] as num?)?.toDouble() ??
@@ -250,7 +247,6 @@ class BateauNl {
     'id': id,
     'nom': nom,
     'type': type,
-    'appareilAssocieId': appareilAssocieId,
     'longueurPieds': ?longueurPieds,
     'largeurMetres': ?largeurMetres,
     'immatriculation': ?immatriculation,

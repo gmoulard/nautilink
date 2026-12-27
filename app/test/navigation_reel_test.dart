@@ -47,7 +47,7 @@ void main() {
 
   Future<NavigationLocale> demarrer(DepotReel d, {String? destination}) async =>
       d.demarrer(
-        bateau: (await d.bateauxDuTelephone()).first,
+        bateau: d.bateaux.first,
         personnesABord: 3,
         personnesAlertees: ['c1'],
         destination: destination,
@@ -58,8 +58,8 @@ void main() {
     test('démarrage envoyé au serveur avec bateau, destination, fréquence, personnes et position (RG-NAV-08)', () async {
       final d = await connecte();
       expect(d.navigationEnCours, isNull);
-      // Le téléphone n'est associé qu'à Alizé : pas de choix (RG-NAV-02).
-      expect((await d.bateauxDuTelephone()).map((b) => b.id), ['b1']);
+      // Tous les bateaux du compte sont proposés (RG-NAV-02).
+      expect(d.bateaux.map((b) => b.id), ['b1', 'b2']);
 
       final n = await demarrer(d, destination: ' Houat ');
       final (op, id, c) = serveur.elements.single;
@@ -190,7 +190,7 @@ void main() {
       expect(debut.containsKey('position'), isFalse);
     });
 
-    test('bateau associé à un autre téléphone : il passe à celui-ci au démarrage (D-132)', () async {
+    test('tout bateau du compte démarre depuis ce téléphone (RG-NAV-34)', () async {
       final d = await connecte();
       final b2 = d.bateaux.firstWhere((b) => b.id == 'b2');
       await d.demarrer(
@@ -198,7 +198,7 @@ void main() {
         personnesABord: 1,
         personnesAlertees: const [],
       );
-      expect(serveur.appels, contains('PUT /v1/bateaux/b2/telephone'));
+      expect(serveur.appels.where((a) => a.endsWith('/telephone')), isEmpty);
       expect((serveur.elements.single.$3 as Map)['bateauId'], 'b2');
     });
   });

@@ -19,9 +19,6 @@ func (e *essai) marin(email, nom, bateau string) (jeton, bateauID, appareil stri
 	bateauID = b["id"].(string)
 	appareil = uuid(e.t)
 	e.appel("PUT", "/appareils/"+appareil, jeton, map[string]any{"plateforme": "android"})
-	if code, _ := e.appel("PUT", "/bateaux/"+bateauID+"/telephone", jeton, map[string]any{"appareilId": appareil}); code != 200 {
-		e.t.Fatalf("association du téléphone : %d", code)
-	}
 	return
 }
 
@@ -69,14 +66,14 @@ func TestNavigationComplete(t *testing.T) {
 	if code, r := e.appel("PUT", "/navigations/"+uuid(t), autre, da); code != 403 || r["code"] != "email_non_verifie" {
 		t.Fatalf("compte non vérifié : %d %v", code, r)
 	}
-	// Seul le propriétaire démarre (RG-CPT-05) ; téléphone associé exigé.
+	// Seul le propriétaire démarre (RG-CPT-05), depuis un téléphone du compte.
 	if code, r := e.appel("PUT", "/navigations/"+uuid(t), autre, d); code != 403 || r["code"] != "pas_proprietaire" {
 		t.Fatalf("pas propriétaire : %d %v", code, r)
 	}
 	mauvais := demarrage(bateau, uuid(t), t0, 47, -3)
 	mauvais["debut"].(map[string]any)["id"] = uuid(t)
-	if code, r := e.appel("PUT", "/navigations/"+uuid(t), nav, mauvais); code != 403 || r["code"] != "telephone_non_associe" {
-		t.Fatalf("téléphone non associé : %d %v", code, r)
+	if code, r := e.appel("PUT", "/navigations/"+uuid(t), nav, mauvais); code != 403 || r["code"] != "interdit" {
+		t.Fatalf("téléphone inconnu du compte : %d %v", code, r)
 	}
 
 	code, n := e.appel("PUT", "/navigations/"+id, nav, d)

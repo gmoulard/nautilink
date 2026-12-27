@@ -21,8 +21,8 @@ import (
 // sans ami coché (RG-SOS-14). Position du début par la géolocalisation du
 // navigateur Internet si la personne l'accepte (RG-WEB-05), heures dans son
 // fuseau (RG-WEB-07) : champs remplis par static/conduite.js. La navigation
-// n'est rattachée à aucun téléphone ; le téléphone associé du bateau la
-// reprend (RG-NAV-33) et lui est rattaché à son premier envoi.
+// n'est rattachée à aucun téléphone ; un téléphone du compte la reprend
+// (RG-NAV-33) et elle lui est rattachée à son premier envoi.
 
 type personneAlertee struct {
 	ID, Nom     string

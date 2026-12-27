@@ -19,9 +19,6 @@ func TestParametresNavigation(t *testing.T) {
 	_, b := e.appel("POST", "/bateaux", nav, map[string]any{"nom": "Mistral", "type": "voilier"})
 	mistral := b["id"].(string)
 	jeton2, tel2 := e.secondTelephone("nav@exemple.org")
-	if code, _ := e.appel("PUT", "/bateaux/"+mistral+"/telephone", nav, map[string]any{"appareilId": tel2}); code != 200 {
-		t.Fatalf("association de Mistral : %d", code)
-	}
 	_, k1 := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
 	_, k2 := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Marc", "email": "marc@exemple.org", "inviter": false})
 	lea, marc := k1["id"].(string), k2["id"].(string)
@@ -72,9 +69,6 @@ func TestParametresNavigation(t *testing.T) {
 	if code != 200 || r["personnesABord"] != 3.0 || r["frequenceMinutes"] != 15.0 || r["numero"] != 2.0 ||
 		r["destination"].(map[string]any)["texte"] != "Belle-Île" || r["fiche"].(map[string]any)["nom"] != "Mistral" {
 		t.Fatalf("changement : %d %v", code, r)
-	}
-	if n := e.compter("SELECT count(*) FROM bateaux WHERE id = $1 AND appareil_associe_id = $2", alize, tel); n != 1 {
-		t.Fatal("bateau du téléphone changé")
 	}
 	l := journal()
 	attendus := []string{"Bateau : Alizé → Mistral", "Destination : Glénan → Belle-Île", "Personnes à bord : 2 → 3",

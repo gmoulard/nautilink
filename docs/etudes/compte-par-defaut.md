@@ -127,7 +127,7 @@ Proposition (non validée) : C pour tous, plus A ou D selon la réponse du porte
 | Adresse déjà prise (question 14) | Le navigateur choisit (fusion ou ancien compte seul), après validation par un lien envoyé à cette adresse | Le lien prouve qu'il possède le compte existant. |
 | Quota (question 17) | Même quota que les autres comptes | Contournement par réinstallation accepté. |
 | Application web (question 1) | Le compte par défaut existe aussi sur l'Application web | Avertissement sur l'effacement par le navigateur Internet. |
-| Bateau (question 3) | Bateau créé d'office | Nom proposé : « Mon bateau », renommable ; il devient le bateau du téléphone ([RG-BAT-05](../02-regles-metier.md#rg-bat-05)). |
+| Bateau (question 3) | Bateau créé d'office | Nom proposé : « Mon bateau », renommable ; le téléphone n'y est pas lié ([RG-BAT-05](../02-regles-metier.md#rg-bat-05)). |
 | Purge (question 19) | Compte sans mot de passe vide (sans ami ni navigation ; le bateau créé d'office ne compte pas) : supprimé après 30 jours ; les autres après 1 an sans activité | Prévenir avant ? Pas d'e-mail : par SMS au téléphone du profil, ou par notification push. |
 | Abonnement (question 18) | Mot de passe exigé avant « S'abonner » | |
 | Rappel (question 13) | Quand une limite est atteinte (3e ami, 21e e-mail du jour, 6e SOS par e-mail du jour) et bandeau permanent sur l'accueil et dans « Paramètres » | Jamais imposé, sauf pour un second support, pour l'abonnement et au-delà des limites. |

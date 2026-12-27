@@ -748,6 +748,8 @@ void main() {
       await connecter(tester);
       serveur.coupe = true;
       await toucher(tester, 'SOS - Mayday');
+      // Deux bateaux au compte : choix avant la confirmation (RG-SOS-15).
+      await toucher(tester, 'Alizé');
       await toucher(tester, 'Confirmer le SOS');
       await attendre(tester);
       expect(sms.preremplis, hasLength(1));
@@ -765,6 +767,8 @@ void main() {
       serveur.telephoneNavigateur = '+33600000001';
       await connecter(tester);
       await toucher(tester, 'SOS - Mayday');
+      // Deux bateaux au compte : choix avant la confirmation (RG-SOS-15).
+      await toucher(tester, 'Alizé');
       await toucher(tester, 'Confirmer le SOS');
       await attendre(tester);
       expect(sms.preremplis.single.$1, ['+33600000001']);
@@ -776,6 +780,8 @@ void main() {
     (tester) async {
       await connecter(tester);
       await toucher(tester, 'SOS - Mayday');
+      // Deux bateaux au compte : choix avant la confirmation (RG-SOS-15).
+      await toucher(tester, 'Alizé');
       expect(find.text('Envoyer un SOS - Mayday ?'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('sos-problem')),

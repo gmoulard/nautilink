@@ -267,6 +267,7 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`) ; les
 
 ## 5. Étape 2 — Android
 
+- [x] **TODO-27dec26-09:22-196**: Plus d'association entre un téléphone et un bateau, sur les trois supports et l'administration (2026-12-27, D-27dec26-09:22-18).
 - [x] **TODO-5.37**: Demande du 2026-12-05 (conversation, captures de l'application 0.5.23) : dans un répertoire `etudeLook2dec`, 10 propositions de look de l'application, une proposition d'évolution du look actuel et un atelier pour travailler le look ensuite. Dépend de : aucune.
   - Critères d'acceptation : planche des propositions, diagnostic de la 0.5.23 et atelier ouverts dans Chromium à 1280 et 390 px, sans erreur JavaScript ni défilement horizontal ; « Copier ma demande » compose le texte ; puis choix de l'utilisateur tracé en `D-nn` et action de mise en œuvre ajoutée.
   - Fait (2026-12-05) : [`docs/etudes/etudeLook2dec/`](../etudes/etudeLook2dec/README.md) : `index.html` (captures 0.5.23, look actuel, proposition 0 et propositions 1 à 10 : Passerelle, Carte marine, Pavillons, Grand large, Ciré jaune, Épure, Tableau de bord, Journal de bord, Lagon, Guidon SRT ; trois écrans chacune, contrastes calculés), `evolution-0.5.23.md` (13 constats et proposition 0), `atelier.html` (réglages, cinq écrans en direct, contrastes, avis, notes, « Copier ma demande », couleurs pour `theme.dart`), `atelier.md` (déroulé et critères). Constaté dans Chromium à 1280 et 390 px. Choix de l'utilisateur dans l'atelier le 2026-12-05 : [D-232](../07-decisions.md#d-232), mis en œuvre par TODO-5.38.

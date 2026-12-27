@@ -90,9 +90,9 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.7.5 (API 0.2.64) | "Instruments": the instrument name is no longer cut off |
+| Server (API, Web App, administrator area) | 0.8.0 (API 0.2.65) | No more "linked phone": any phone on the account can sail with any of its boats |
 | Server (previous) | 0.7.3 (API 0.2.64) | "Rose": wind and gust speed at the top of the instrument ([RG-NAV-74](docs/02-regles-metier.md#rg-nav-74)) |
-| Mobile app (Android, iPhone) | 0.14.1 | "Instruments": the instrument name is no longer cut off |
+| Mobile app (Android, iPhone) | 0.15.0 | No more "linked phone" |
 | Mobile app (previous) | 0.6.80 | reminder under the sign-in and on "Forgotten password" for an account created with Google or Apple ([D-22dec26-07:20-318](docs/07-decisions.md#d-22dec26-07:20-318)); before: small green coverage button on the full-screen trip maps, unticked, hatching of the public map ([D-21dec26-12:06-873](docs/07-decisions.md#d-21dec26-12:06-873)); before: safety at sea memo in Spanish, Italian and German ([D-356](docs/07-decisions.md#d-356)) |
 | Presentation website | 0.0.49 | Free apps, no ads and photo retention highlighted below the home banner ([RG-ECO-16](docs/02-regles-metier.md#rg-eco-16)) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |

@@ -546,7 +546,6 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 		return r, err
 	}
 	if role != "navigateur" {
-		b.AppareilAssocieID = nil // TODO-4.74 : jamais montré aux amis
 	}
 	r.Fiche = &b
 	if role == "navigateur" {
@@ -776,14 +775,20 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, err
 	}
 	var nomBateau string
-	var associe *string
-	if err := a.b.pool.QueryRow(ctx, "SELECT nom, appareil_associe_id FROM bateaux WHERE id = $1", d.BateauID).Scan(&nomBateau, &associe); err != nil {
+	if err := a.b.pool.QueryRow(ctx, "SELECT nom FROM bateaux WHERE id = $1", d.BateauID).Scan(&nomBateau); err != nil {
 		return 0, navigationJSON{}, err
 	}
 	var appareil *string // nul : navigation sans téléphone, démarrée sur le Web (RG-WEB-06)
 	if !d.web {
-		if associe == nil || !strings.EqualFold(*associe, d.AppareilID) {
-			return 0, navigationJSON{}, errInterdit("telephone_non_associe", "Ce téléphone n'est pas associé à ce bateau.")
+		var enregistre bool
+		if estUUID(d.AppareilID) {
+			if err := a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM appareils WHERE id = $1 AND utilisateur_id = $2)",
+				d.AppareilID, utilisateur).Scan(&enregistre); err != nil {
+				return 0, navigationJSON{}, err
+			}
+		}
+		if !enregistre {
+			return 0, navigationJSON{}, errInterdit("interdit", "Ce téléphone n'est pas enregistré sur votre compte.")
 		}
 		appareil = &d.AppareilID
 	}
@@ -1483,13 +1488,13 @@ func (a *app) operations() map[string]operation {
 }
 
 // rattacherAuTelephone : une navigation démarrée sur le Web, sans téléphone,
-// passe au téléphone associé de son bateau à son premier envoi (RG-WEB-06,
+// passe au premier téléphone du compte qui y envoie un événement (RG-WEB-06,
 // RG-NAV-33), s'il n'a pas d'autre navigation en cours (RG-NAV-03).
 func (a *app) rattacherAuTelephone(ctx context.Context, s *session, navigation string) {
 	if _, err := a.b.pool.Exec(ctx, `UPDATE navigations n SET appareil_id = se.appareil_id, modifiee_le = now()
-		FROM sessions se, bateaux b
+		FROM sessions se
 		WHERE n.id = $1 AND n.appareil_id IS NULL AND n.fin_enregistree IS NULL AND se.id = $2
-		AND b.id = n.bateau_id AND se.appareil_id IS NOT NULL AND b.appareil_associe_id = se.appareil_id
+		AND se.appareil_id IS NOT NULL AND se.utilisateur_id = n.navigateur_id
 		AND NOT EXISTS (SELECT 1 FROM navigations m WHERE m.appareil_id = se.appareil_id AND m.fin_enregistree IS NULL)
 		AND NOT EXISTS (SELECT 1 FROM navigations_rejointes r JOIN navigations m ON m.id = r.navigation_id
 			WHERE r.appareil_id = se.appareil_id AND m.fin_enregistree IS NULL)`,

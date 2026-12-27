@@ -15,8 +15,7 @@ String libelleTypeBateau(AppLocalizations l, String type) =>
     type == 'moteur' ? l.boatMotorboat : l.boatSailboat;
 
 /// Rubrique « Bateaux » de « Paramètres » (vraie application, D-252) : une
-/// ligne par bateau du compte (nom, type, port d'attache, téléphone associé,
-/// RG-BAT-02), qui ouvre sa fiche, puis « Ajouter un bateau ».
+/// ligne par bateau du compte (nom, type, port d'attache), qui ouvre sa fiche, puis « Ajouter un bateau ».
 class RubriqueBateaux extends StatelessWidget {
   const RubriqueBateaux({super.key, required this.depot});
   final DepotReel depot;
@@ -24,65 +23,54 @@ class RubriqueBateaux extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return FutureBuilder<String>(
-      future: depot.appareilCourant(),
-      builder: (context, appareil) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (depot.bateaux.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(l.boatsNone, key: const Key('boats-none')),
-            ),
-          for (final b in depot.bateaux)
-            Card(
-              child: ListTile(
-                key: Key('boat-${b.id}'),
-                leading: Icon(
-                  b.type == 'moteur' ? Icons.directions_boat : Icons.sailing,
-                ),
-                title: Text(b.nom),
-                subtitle: Text(
-                  [
-                    libelleTypeBateau(l, b.type),
-                    if ((b.portAttache ?? '').isNotEmpty) b.portAttache!,
-                    '${l.boatPhone} : ${_telephone(l, b, appareil.data)}',
-                  ].join(' · '),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => FicheBateauScreen(depot: depot, bateau: b),
-                  ),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (depot.bateaux.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(l.boatsNone, key: const Key('boats-none')),
+          ),
+        for (final b in depot.bateaux)
+          Card(
+            child: ListTile(
+              key: Key('boat-${b.id}'),
+              leading: Icon(
+                b.type == 'moteur' ? Icons.directions_boat : Icons.sailing,
               ),
-            ),
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              key: const Key('boat-add'),
-              icon: const Icon(Icons.add),
-              label: Text(l.boatAdd),
-              onPressed: () => Navigator.of(context).push(
+              title: Text(b.nom),
+              subtitle: Text(
+                [
+                  libelleTypeBateau(l, b.type),
+                  if ((b.portAttache ?? '').isNotEmpty) b.portAttache!,
+                ].join(' · '),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => FicheBateauScreen(depot: depot),
+                  builder: (_) => FicheBateauScreen(depot: depot, bateau: b),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('boat-add'),
+            icon: const Icon(Icons.add),
+            label: Text(l.boatAdd),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => FicheBateauScreen(depot: depot),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
-
-String _telephone(AppLocalizations l, BateauNl b, String? appareil) =>
-    switch (b.appareilAssocieId) {
-      null => l.boatPhoneNone,
-      final id when id == appareil => l.boatPhoneThis,
-      _ => l.boatPhoneOther,
-    };
 
 /// Nombre saisi (virgule ou point) ; vide : `null` ; illisible : NaN.
 double? _nombre(String texte) {
@@ -100,8 +88,7 @@ String _texteNombre(double? n) {
 /// Fiche d'un bateau (RG-BAT-01), créée ou modifiée depuis « Paramètres »
 /// (D-252), comme « Bateaux » de l'Application web : nom, type, longueur en
 /// pieds, largeur, immatriculation, port d'attache, moteur, autonomie,
-/// carburant, vitesse, tirant d'eau ; une fois créée, photo et « Associer ce
-/// téléphone » (RG-BAT-02).
+/// carburant, vitesse, tirant d'eau ; une fois créée, photo.
 class FicheBateauScreen extends StatefulWidget {
   const FicheBateauScreen({super.key, required this.depot, this.bateau});
   final DepotReel depot;
@@ -133,7 +120,6 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
   late String _type = widget.bateau?.type ?? 'voilier';
   bool _occupe = false;
   String? _erreur;
-  String? _appareil;
   Uint8List? _photo;
 
   Map<String, Object?> _valeurs(BateauNl? b) => {
@@ -180,9 +166,6 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
     _champs['voiles'] = TextEditingController(
       text: (_bateau?.voiles ?? const []).join('\n'),
     );
-    widget.depot.appareilCourant().then((id) {
-      if (mounted) setState(() => _appareil = id);
-    });
     final b = _bateau;
     if (b != null && b.aUnePhoto) {
       widget.depot.photoBateau(b.id).then((p) {
@@ -264,24 +247,6 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
       if (p != null && mounted) setState(() => _photo = p);
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(l, e));
-    }
-  }
-
-  Future<void> _associer() async {
-    final l = AppLocalizations.of(context);
-    final b = _bateau;
-    if (b == null) return;
-    setState(() {
-      _occupe = true;
-      _erreur = null;
-    });
-    try {
-      final n = await widget.depot.associerBateau(b.id);
-      if (mounted) setState(() => _bateau = n);
-    } catch (e) {
-      if (mounted) setState(() => _erreur = messageErreur(l, e));
-    } finally {
-      if (mounted) setState(() => _occupe = false);
     }
   }
 
@@ -473,23 +438,6 @@ class _FicheBateauScreenState extends State<FicheBateauScreen> {
                 onPressed: _occupe ? null : _choisirPhoto,
               ),
             ),
-            const Divider(height: 32),
-            Text(
-              '${l.boatPhone} : ${_telephone(l, b, _appareil)}',
-              key: const Key('boat-phone'),
-            ),
-            if (_appareil != null &&
-                b.appareilAssocieId != _appareil &&
-                widget.depot.plateforme != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const Key('boat-associate'),
-                  icon: const Icon(Icons.phone_android),
-                  label: Text(l.boatPhoneAssociate),
-                  onPressed: _occupe ? null : _associer,
-                ),
-              ),
             const Divider(height: 32),
             Align(
               alignment: Alignment.centerLeft,

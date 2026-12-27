@@ -72,7 +72,6 @@ func TestCompteParDefautNomEtLimites(t *testing.T) {
 	bateau := bateaux[0]["id"].(string)
 	appareil := uuid(t)
 	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
-	e.appel("PUT", "/bateaux/"+bateau+"/telephone", j, map[string]any{"appareilId": appareil})
 
 	// Sans nom : pas d'invitation (RG-CPT-20).
 	if code, r := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "perimetre": "navigateur"}); code != 422 || r["code"] != "nom_requis" {
@@ -141,7 +140,6 @@ func TestCompteParDefautSansNomSansAmi(t *testing.T) {
 	bateau := bateaux[0]["id"].(string)
 	appareil := uuid(t)
 	e.appel("PUT", "/appareils/"+appareil, j, map[string]any{"plateforme": "android"})
-	e.appel("PUT", "/bateaux/"+bateau+"/telephone", j, map[string]any{"appareilId": appareil})
 
 	fin := time.Now().Add(time.Minute)
 	if _, code, r := e.naviguer(j, bateau, appareil, time.Now(), &fin); code != 201 {

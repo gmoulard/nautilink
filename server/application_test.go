@@ -28,9 +28,6 @@ func TestApplicationFilDeRoute(t *testing.T) {
 		ap["application"] != "fil_de_route" {
 		t.Fatalf("appareil Fil de Route : %d %v", code, ap)
 	}
-	if code, _ := e.appel("PUT", "/bateaux/"+bateauFR+"/telephone", j, map[string]any{"appareilId": telFR}); code != 200 {
-		t.Fatalf("association : %d", code)
-	}
 	t0 := time.Now().Add(-time.Hour).Truncate(time.Second)
 	navNL, sortie := uuid(t), uuid(t)
 	d1, d2 := demarrage(bateauNL, telNL, t0, 47, -3), demarrage(bateauFR, telFR, t0, 45, 6)
@@ -92,7 +89,6 @@ func TestTypesDeSortie(t *testing.T) {
 	}
 	tel := uuid(t)
 	e.appel("PUT", "/appareils/"+tel, j, map[string]any{"plateforme": "android", "application": "fil_de_route"})
-	e.appel("PUT", "/bateaux/"+velo["id"].(string)+"/telephone", j, map[string]any{"appareilId": tel})
 	d := demarrage(velo["id"].(string), tel, time.Now().Add(time.Second).Truncate(time.Second), 45, 6)
 	d["debut"].(map[string]any)["id"] = uuid(t)
 	if code, r := e.appel("PUT", "/navigations/"+uuid(t), j, d); code != 201 {
@@ -173,9 +169,6 @@ func TestToutVaBien(t *testing.T) {
 	bateauFR := b["id"].(string)
 	telFR := uuid(t)
 	e.appel("PUT", "/appareils/"+telFR, j, map[string]any{"plateforme": "android", "application": "fil_de_route"})
-	if code, _ := e.appel("PUT", "/bateaux/"+bateauFR+"/telephone", j, map[string]any{"appareilId": telFR}); code != 200 {
-		t.Fatalf("association : %d", code)
-	}
 	t0 := time.Now().Add(-time.Hour).Truncate(time.Second)
 	navNL, sortie := uuid(t), uuid(t)
 	d1, d2 := demarrage(bateauNL, telNL, t0, 47, -3), demarrage(bateauFR, telFR, t0, 45, 6)

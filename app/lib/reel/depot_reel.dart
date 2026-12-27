@@ -115,7 +115,7 @@ class DepotReel extends Depot {
     achats?.surOuvert = () => unawaited(actualiser());
     // Jeton push renouvelé : remis au serveur.
     _jetons = notifications?.jetonsRenouveles.listen((_) {
-      if (_etat == EtatSession.connecte) unawaited(associerTelephone());
+      if (_etat == EtatSession.connecte) unawaited(enregistrerTelephone());
     });
     // Avis de clôture reçu, application ouverte : message à l'écran tout de
     // suite (RG-ECO-05).
@@ -129,7 +129,7 @@ class DepotReel extends Depot {
       unawaited(actualiser());
       // Réseau du téléphone choisi hors connexion : envoyé au retour
       // (RG-PRM-10, RG-COM-04).
-      if (!session.reseauEnvoye) unawaited(associerTelephone());
+      if (!session.reseauEnvoye) unawaited(enregistrerTelephone());
     });
     // Photo ou note vocale déposée : sa copie locale n'est plus utile.
     _fichiersDeposes = this.file.reussis
@@ -305,7 +305,7 @@ class DepotReel extends Depot {
   bool sessionExpiree = false;
 
   /// Dernière erreur de l'association du téléphone, s'il y en a une.
-  Object? erreurAssociation;
+  Object? erreurEnregistrement;
 
   @override
   bool get demonstration => false;
@@ -1111,7 +1111,7 @@ class DepotReel extends Depot {
   Future<void> preparerNotifications() async {
     final n = notifications;
     if (n == null) return;
-    if (await n.demander()) await associerTelephone();
+    if (await n.demander()) await enregistrerTelephone();
   }
 
   /// Au démarrage d'une navigation sur iPhone : autorisation des
@@ -1122,7 +1122,7 @@ class DepotReel extends Depot {
     final n = notifications;
     if (n == null || plateforme != 'ios') return;
     try {
-      if (await n.demander()) unawaited(associerTelephone());
+      if (await n.demander()) unawaited(enregistrerTelephone());
     } catch (e) {
       debugPrint('Notifications : $e');
     }
@@ -1147,30 +1147,7 @@ class DepotReel extends Depot {
 
   // ------------------------------------------------------------ navigation
 
-  /// Bateaux proposés au démarrage et au SOS depuis l'accueil : ceux du
-  /// téléphone (RG-NAV-02, RG-SOS-15) ; si le téléphone n'en a aucun, tous
-  /// ceux du compte (D-141).
-  Future<List<BateauNl>> bateauxDuTelephone() async {
-    final id = await session.appareilId();
-    final miens = bateaux.where((b) => b.appareilAssocieId == id).toList();
-    return miens.isNotEmpty ? miens : bateaux;
-  }
-
-  /// Bateaux proposés par « Démarrer navigation » (RG-NAV-34, D-254) : tous
-  /// ceux du compte, ceux de ce téléphone en premier (le premier est choisi
-  /// d'office) ; un bateau d'un autre téléphone passe à celui-ci au
-  /// démarrage ([demarrer]).
-  Future<List<BateauNl>> bateauxPourDemarrer() async {
-    final id = await session.appareilId();
-    return [
-      ...bateaux.where((b) => b.appareilAssocieId == id),
-      ...bateaux.where((b) => b.appareilAssocieId != id),
-    ];
-  }
-
-  /// « Envoi message – Début de navigation » (RG-NAV-08). Un bateau associé à
-  /// un autre téléphone passe d'abord à celui-ci (D-132) ; sans Internet, le
-  /// serveur le refusera, et le refus sera affiché (D-140).
+  /// « Envoi message – Début de navigation » (RG-NAV-08).
   Future<NavigationLocale> demarrer({
     required BateauNl bateau,
     required int personnesABord,
@@ -1184,22 +1161,10 @@ class DepotReel extends Depot {
     Future<PositionGps?> Function()? surCarte,
     int? frequenceSecondes,
   }) async {
-    final appareil = await session.appareilId();
-    final q = quota;
-    final refuse = q != null && q.epuise && !q.abonnementActif;
-    if (bateau.appareilAssocieId != appareil &&
-        !refuse &&
-        plateforme != null &&
-        !compteEnAttente) {
-      try {
-        await api.appel(
-          'PUT',
-          '/v1/bateaux/${bateau.id}/telephone',
-          json: {'appareilId': appareil},
-        );
-      } on HorsConnexion {
-        // Démarrage en file : le serveur dira si le téléphone n'est pas associé.
-      }
+    // Le serveur n'accepte que les téléphones enregistrés du compte : nouvel
+    // essai quand l'enregistrement a échoué.
+    if (erreurEnregistrement != null && !compteEnAttente) {
+      await enregistrerTelephone();
     }
     final n = await conduite.demarrer(
       bateau: bateau,
@@ -1730,7 +1695,7 @@ class DepotReel extends Depot {
     sessionExpiree = false;
     _etat = EtatSession.connecte;
     _notifier();
-    await associerTelephone();
+    await enregistrerTelephone();
     await actualiser();
     await _envoyerLangueChoisie();
     unawaited(file.relancer());
@@ -1750,14 +1715,12 @@ class DepotReel extends Depot {
     }
   }
 
-  /// Association du téléphone (cahier des charges §5.1, RG-BAT-02) :
-  /// enregistrement du téléphone (`PUT /v1/appareils/{id}`, identifiant tiré
-  /// une fois et gardé), puis association aux bateaux du compte qui n'ont pas
-  /// encore de téléphone (D-132).
-  Future<void> associerTelephone() async {
+  /// Enregistrement du téléphone (`PUT /v1/appareils/{id}`, identifiant tiré
+  /// une fois et gardé) : notifications, réseau et démarrage des navigations.
+  Future<void> enregistrerTelephone() async {
     final p = plateforme;
     if (p == null) return;
-    erreurAssociation = null;
+    erreurEnregistrement = null;
     try {
       final id = await session.appareilId();
       await _proposerReseau();
@@ -1777,20 +1740,9 @@ class DepotReel extends Depot {
       if (reseau != null && !session.reseauEnvoye) {
         await session.reseauTelephoneEnvoye();
       }
-      final bateaux = _liste(
-        await api.appel('GET', '/v1/bateaux'),
-        BateauNl.depuisJson,
-      );
-      for (final b in bateaux.where((b) => b.appareilAssocieId == null)) {
-        await api.appel(
-          'PUT',
-          '/v1/bateaux/${b.id}/telephone',
-          json: {'appareilId': id},
-        );
-      }
     } catch (e) {
-      erreurAssociation = e;
-      debugPrint('Association du téléphone : $e');
+      erreurEnregistrement = e;
+      debugPrint('Enregistrement du téléphone : $e');
     }
   }
 
@@ -1821,7 +1773,7 @@ class DepotReel extends Depot {
     await session.choisirReseauTelephone(reseau.code);
     _notifier();
     if (_etat == EtatSession.connecte && !_horsConnexion) {
-      await associerTelephone();
+      await enregistrerTelephone();
     }
   }
 
@@ -1843,13 +1795,9 @@ class DepotReel extends Depot {
     }
   }
 
-  /// Identifiant de ce téléphone, pour « Ce téléphone » des bateaux.
-  Future<String> appareilCourant() => session.appareilId();
-
   /// « Bateaux » de « Paramètres » (RG-BAT-01, D-252) : création
   /// (`POST /v1/bateaux`) ou modification des champs changés
-  /// (`PATCH /v1/bateaux/{id}`, `null` efface). Une fiche créée sur ce
-  /// téléphone lui est associée s'il est enregistré (RG-BAT-05). Lève
+  /// (`PATCH /v1/bateaux/{id}`, `null` efface). Lève
   /// [ErreurApi] ou [HorsConnexion].
   Future<BateauNl> enregistrerBateau(
     String? id,
@@ -1860,31 +1808,9 @@ class DepotReel extends Depot {
         : await api.appel('PATCH', '/v1/bateaux/$id', json: champs);
     final lu = BateauNl.depuisJson(r);
     if (lu == null) throw const ErreurApi(500, 'erreur_interne', '');
-    var b = lu;
-    if (id == null && plateforme != null) {
-      try {
-        b = await associerBateau(b.id, actualiserEnsuite: false);
-      } catch (e) {
-        debugPrint('Association du nouveau bateau : $e');
-      }
-    }
+    final b = lu;
     await actualiser();
     return b;
-  }
-
-  /// « Associer ce téléphone » : remplace le téléphone associé du bateau
-  /// (`PUT /v1/bateaux/{id}/telephone`, RG-BAT-02).
-  Future<BateauNl> associerBateau(
-    String id, {
-    bool actualiserEnsuite = true,
-  }) async {
-    final r = await api.appel(
-      'PUT',
-      '/v1/bateaux/$id/telephone',
-      json: {'appareilId': await session.appareilId()},
-    );
-    if (actualiserEnsuite) await actualiser();
-    return BateauNl.depuisJson(r) ?? _bateaux.firstWhere((b) => b.id == id);
   }
 
   /// « Supprimer le bateau » (`DELETE /v1/bateaux/{id}`, RG-BAT-07) : sans

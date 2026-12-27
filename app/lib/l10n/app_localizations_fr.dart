@@ -2044,21 +2044,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boatPhotoHint => 'Photo au format JPEG, 5 Mo au plus.';
 
   @override
-  String get boatPhone => 'Téléphone associé';
-
-  @override
-  String get boatPhoneThis => 'ce téléphone';
-
-  @override
-  String get boatPhoneOther => 'un autre téléphone';
-
-  @override
-  String get boatPhoneNone => 'aucun';
-
-  @override
-  String get boatPhoneAssociate => 'Associer ce téléphone';
-
-  @override
   String get boatDelete => 'Supprimer le bateau';
 
   @override

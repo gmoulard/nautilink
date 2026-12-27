@@ -195,6 +195,20 @@ Future<void> proposerToujours(BuildContext context, DepotReel depot) async {
 
 // ---------------------------------------------------------------- démarrage
 
+/// Bateau de la dernière navigation du compte ; `null` sans navigation.
+String? _dernierBateau(DepotReel depot) {
+  String? dernier;
+  DateTime? plusRecent;
+  for (final n in depot.navigations) {
+    if (n.bateauId == null) continue;
+    if (plusRecent == null || n.debut.isAfter(plusRecent)) {
+      plusRecent = n.debut;
+      dernier = n.bateauId;
+    }
+  }
+  return dernier;
+}
+
 /// « Démarrer navigation » de la vraie application : écran de démarrage,
 /// sans rappel avant la première navigation (RG-NAV-23 abandonnée, D-280).
 /// [reprise] : détail de la navigation reprise par « Reprendre »
@@ -204,7 +218,7 @@ Future<void> openStartReel(
   Map<String, Object?>? reprise,
 }) async {
   final depot = _depot(context);
-  var bateaux = await depot.bateauxPourDemarrer();
+  var bateaux = depot.bateaux;
   if (!context.mounted) return;
   if (bateaux.isEmpty) {
     // Compte sans bateau : « Mon bateau » (voilier) créé d'office, puis
@@ -222,19 +236,11 @@ Future<void> openStartReel(
       return;
     }
     if (!context.mounted) return;
-    bateaux = await depot.bateauxPourDemarrer();
+    bateaux = depot.bateaux;
     if (!context.mounted || bateaux.isEmpty) return;
   }
   // Bateau de la dernière navigation du compte, choisi d'office (RG-NAV-34).
-  String? dernier;
-  DateTime? plusRecent;
-  for (final n in depot.navigations) {
-    if (n.bateauId == null) continue;
-    if (plusRecent == null || n.debut.isAfter(plusRecent)) {
-      plusRecent = n.debut;
-      dernier = n.bateauId;
-    }
-  }
+  var dernier = _dernierBateau(depot);
   final fiche = reprise?['fiche'] ?? reprise?['bateau'];
   if (fiche is Map && fiche['id'] is String) dernier = fiche['id'] as String;
   if (!context.mounted) return;
@@ -497,7 +503,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => FicheBateauScreen(depot: depot)));
-    final liste = await depot.bateauxPourDemarrer();
+    final liste = depot.bateaux;
     if (!mounted) return;
     setState(() {
       bateaux = liste;
@@ -1511,10 +1517,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     final r = await depot.api.appelObjet(
       'GET',
       '/v1/navigations/$id/meteo-instant',
-      parametres: {
-        'latitude': '${p.latitude}',
-        'longitude': '${p.longitude}',
-      },
+      parametres: {'latitude': '${p.latitude}', 'longitude': '${p.longitude}'},
     );
     return MeteoInstant.depuisJson(r);
   }
@@ -1585,9 +1588,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       Instrument(
         cle: 'meteo',
         nom: (l) => l.instrumentMeteo,
-        construire: (_, _) => InstrumentMeteo(
-          relever: () => _meteoInstant(depot, navigationId),
-        ),
+        construire: (_, _) =>
+            InstrumentMeteo(relever: () => _meteoInstant(depot, navigationId)),
       ),
     ];
   }
@@ -2259,15 +2261,19 @@ Future<bool> Function(Uri) ouvrirLien = (u) =>
 
 /// « SOS - Mayday » de la vraie application, depuis l'accueil ou l'écran
 /// de navigation (RG-SOS-01, RG-SOS-15). Pendant la navigation du téléphone,
-/// l'alerte lui est rattachée ; sinon au bateau du téléphone, choisi s'il y
+/// l'alerte lui est rattachée ; sinon à un bateau du compte, choisi s'il y
 /// en a plusieurs, avant la confirmation (D-142).
 Future<void> confirmSosReel(BuildContext context) async {
   final depot = _depot(context);
   final l = AppLocalizations.of(context);
   BateauNl? bateau;
   if (depot.conduite.enCours == null) {
-    final bateaux = await depot.bateauxDuTelephone();
-    if (!context.mounted) return;
+    // Bateau de la dernière navigation en tête de liste (RG-SOS-15).
+    final dernier = _dernierBateau(depot);
+    final bateaux = [
+      ...depot.bateaux.where((b) => b.id == dernier),
+      ...depot.bateaux.where((b) => b.id != dernier),
+    ];
     if (bateaux.isEmpty) {
       await showDialog<void>(
         context: context,

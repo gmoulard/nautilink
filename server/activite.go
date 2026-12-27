@@ -194,13 +194,11 @@ var actionsRoutes = map[string]string{
 	"PATCH /navigations/{navigationId}/parametres": "Paramètres navigation modifiés",
 	"POST /navigations/{id}/parametres":            "Paramètres navigation modifiés",
 	// Bateaux.
-	"POST /bateaux":                     "Bateau ajouté",
-	"PATCH /bateaux/{bateauId}":         "Bateau modifié",
-	"POST /bateaux/{id}":                "Bateau modifié",
-	"PUT /bateaux/{bateauId}/photo":     "Photo du bateau changée",
-	"POST /bateaux/{id}/photo":          "Photo du bateau changée",
-	"PUT /bateaux/{bateauId}/telephone": "Téléphone associé changé",
-	"POST /bateaux/{id}/telephone":      "Téléphone associé changé",
+	"POST /bateaux":                 "Bateau ajouté",
+	"PATCH /bateaux/{bateauId}":     "Bateau modifié",
+	"POST /bateaux/{id}":            "Bateau modifié",
+	"PUT /bateaux/{bateauId}/photo": "Photo du bateau changée",
+	"POST /bateaux/{id}/photo":      "Photo du bateau changée",
 	// Abonnement.
 	"POST /abonnement/google-play": "Abonnement acheté (Google Play)",
 	"POST /abonnement/app-store":   "Abonnement acheté (App Store)",

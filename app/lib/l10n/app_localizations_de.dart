@@ -2045,21 +2045,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get boatPhotoHint => 'JPEG-Foto, höchstens 5 MB.';
 
   @override
-  String get boatPhone => 'Verknüpftes Telefon';
-
-  @override
-  String get boatPhoneThis => 'dieses Telefon';
-
-  @override
-  String get boatPhoneOther => 'ein anderes Telefon';
-
-  @override
-  String get boatPhoneNone => 'keines';
-
-  @override
-  String get boatPhoneAssociate => 'Dieses Telefon verknüpfen';
-
-  @override
   String get boatDelete => 'Boot löschen';
 
   @override
