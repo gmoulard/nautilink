@@ -1588,7 +1588,26 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       '/v1/navigations/$id/meteo-instant',
       parametres: {'latitude': '${p.latitude}', 'longitude': '${p.longitude}'},
     );
+    await garderMeteo(r);
     return MeteoInstant.depuisJson(r);
+  }
+
+  /// Demande la météo avant l'ouverture de l'instrument (RG-NAV-83), au plus
+  /// une fois par minute.
+  DateTime? _meteoPrechargee;
+
+  void _prechargerMeteo(DepotReel depot, String id) {
+    final t = DateTime.now();
+    if (_meteoPrechargee != null &&
+        t.difference(_meteoPrechargee!) < const Duration(minutes: 1)) {
+      return;
+    }
+    final m = derniereMeteoInstant;
+    if (m != null && t.difference(m.releveeLe) < const Duration(minutes: 10)) {
+      return;
+    }
+    _meteoPrechargee = t;
+    unawaited(releverUneFois(() => _meteoInstant(depot, id)));
   }
 
   List<Instrument> _instruments(DepotReel depot, String navigationId) {
@@ -1822,6 +1841,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
             ),
           );
         }
+        _prechargerMeteo(depot, n.id);
         final maintenant = depot.conduite.maintenant;
         final refus = n.refus;
         final cloture = depot.cloturePrevue;
@@ -1950,13 +1970,16 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                                 key: const Key('instruments-ouvrir'),
                                 icon: Icons.explore_outlined,
                                 label: l.instrumentsButton,
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => InstrumentsScreen(
-                                      instruments: _instruments(depot, n.id),
+                                onPressed: () {
+                                  _prechargerMeteo(depot, n.id);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => InstrumentsScreen(
+                                        instruments: _instruments(depot, n.id),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
                             ),
                           ],

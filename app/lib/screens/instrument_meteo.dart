@@ -36,7 +36,8 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
   static const _actualisation = Duration(minutes: 10);
 
   StreamSubscription<double>? _abonnement;
-  Timer? _horloge;
+  Timer? _horloge, _reprise;
+  int _essais = 0;
   double? _capteur;
   MeteoInstant? _meteo = derniereMeteoInstant;
   DateTime? _demande;
@@ -62,7 +63,15 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
       const Duration(seconds: 30),
       (_) => _actualiser(),
     );
+    unawaited(_relire());
     unawaited(_actualiser());
+  }
+
+  /// Le relevé gardé sur le téléphone, en attendant le nouveau.
+  Future<void> _relire() async {
+    if (_meteo != null) return;
+    final m = await relireMeteo(widget.maintenant());
+    if (mounted && _meteo == null && m != null) setState(() => _meteo = m);
   }
 
   void _mesurer(double hpa) {
@@ -90,25 +99,29 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
       return;
     }
     _enCours = true;
-    MeteoInstant? r;
-    try {
-      r = await widget.relever();
-    } catch (_) {
-      r = null;
-    }
+    final r = await releverUneFois(widget.relever);
     _enCours = false;
     if (!mounted) return;
     setState(() {
       _demande = t;
       _echec = r == null;
-      if (r != null) _meteo = derniereMeteoInstant = r;
+      if (r != null) _meteo = r;
     });
+    // Après un échec, trois reprises rapprochées, puis toutes les 30 s.
+    _reprise?.cancel();
+    if (r != null) {
+      _essais = 0;
+    } else if (_essais < 3) {
+      _essais++;
+      _reprise = Timer(const Duration(seconds: 5), _actualiser);
+    }
   }
 
   @override
   void dispose() {
     modeNuit.removeListener(_changerNuit);
     _horloge?.cancel();
+    _reprise?.cancel();
     _abonnement?.cancel();
     super.dispose();
   }
@@ -334,7 +347,8 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
         ),
     ].join(' · ');
     final note = [
-      if (m == null || _echec) l.meteoOffline,
+      if (m == null && !_echec) l.meteoLoading,
+      if (_echec) l.meteoOffline,
       if (m != null && (air != null || vent != null || vagues != null))
         l.meteoReadAgo(
           max(0, widget.maintenant().difference(m.releveeLe).inMinutes),

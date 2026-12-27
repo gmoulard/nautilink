@@ -961,6 +961,7 @@
   "meteoReadAgo": "Météo relevée il y a {minutes} min.",
   "@meteoReadAgo": {"placeholders": {"minutes": {"type": "int"}}},
   "meteoWaterNone": "Température de l'eau : aucune source.",
+  "meteoLoading": "Chargement de la météo…",
   "meteoOffline": "La météo n'a pas pu être relevée.",
   "curvesDiagnostic": "Incertitude : position ± {position} m, vitesse ± {vitesse} m/s · Source : {source}",
   "@curvesDiagnostic": {"placeholders": {"position": {"type": "String"}, "vitesse": {"type": "String"}, "source": {"type": "String"}}},

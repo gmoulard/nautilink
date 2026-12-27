@@ -5,6 +5,7 @@ import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/reel/meteo_instant.dart';
 import 'package:nautilink/screens/instrument_meteo.dart';
 import 'package:nautilink/screens/mode_nuit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Instrument « Météo » (RG-NAV-83).
 void main() {
@@ -32,6 +33,7 @@ void main() {
   );
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     historiquePression.clear();
     derniereMeteoInstant = null;
   });
@@ -67,6 +69,18 @@ void main() {
 
   String texte(WidgetTester tester, String cle) =>
       tester.widget<Text>(find.byKey(Key(cle))).data!;
+
+  test('relevé gardé 3 heures, jamais une réponse vide (RG-NAV-83)', () async {
+    SharedPreferences.setMockInitialValues({});
+    await garderMeteo({
+      'releveeLe': '2026-12-22T15:00:00Z',
+      'temperatureAirCelsius': 12.3,
+    });
+    await garderMeteo({'releveeLe': '2026-12-22T15:10:00Z'});
+    final m = await relireMeteo(maintenant.add(const Duration(hours: 1)));
+    expect(m!.temperatureAir, 12.3);
+    expect(await relireMeteo(maintenant.add(const Duration(hours: 4))), isNull);
+  });
 
   test('tendance : seuils de 1 et 4 hPa', () {
     expect(tendanceDe(0.9), Tendance.stable);

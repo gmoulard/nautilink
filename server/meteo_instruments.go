@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -57,6 +58,7 @@ func (m *meteoFrance) meteoInstant(ctx context.Context, lat, lon float64, mainte
 		log.Printf("météo de l'instrument, %s : %v", quoi, err)
 		return true
 	}
+	m.prechargerInstant(ctx, mod, lat, lon, maintenant)
 	k, err := m.valeurWCSA(ctx, mod, couvertureTemperature, 2, lat, lon, h, maintenant)
 	if panne("température", err) {
 		return r
@@ -98,6 +100,47 @@ func (m *meteoFrance) meteoInstant(ctx context.Context, lat, lon float64, mainte
 		}
 	}
 	return r
+}
+
+// appelsEnParallele : demandes simultanées à Météo-France pour l'instrument
+// (60 appels par minute au plus).
+const appelsEnParallele = 4
+
+// prechargerInstant : met dans le cache, en parallèle, ce que meteoInstant
+// relit ensuite une valeur après l'autre ; les erreurs sont traitées à la
+// relecture.
+func (m *meteoFrance) prechargerInstant(ctx context.Context, mod modeleWCS, lat, lon float64, maintenant time.Time) {
+	h := maintenant.UTC().Round(time.Hour)
+	h0 := maintenant.UTC().Truncate(time.Hour)
+	var demandes []func()
+	wcs := func(couverture string, hauteur int, heure time.Time) {
+		demandes = append(demandes, func() {
+			_, _ = m.valeurWCSA(ctx, mod, couverture, hauteur, lat, lon, heure, maintenant)
+		})
+	}
+	wcs(couvertureTemperature, 2, h)
+	for _, heure := range []time.Time{h0, h0.Add(time.Hour)} {
+		for _, couverture := range []string{couvertureU, couvertureV, couvertureRafales} {
+			wcs(couverture, 10, heure)
+		}
+	}
+	if m.vaguesURL != "" {
+		demandes = append(demandes, func() { _, _, _ = m.hauteurVagues(ctx, lat, lon, h0, maintenant) })
+	}
+	for i := 3; i >= 0; i-- {
+		wcs("PRESSURE__MEAN_SEA_LEVEL", 0, h.Add(-time.Duration(i)*time.Hour))
+	}
+	places := make(chan struct{}, appelsEnParallele)
+	var attente sync.WaitGroup
+	for _, demande := range demandes {
+		places <- struct{}{}
+		attente.Add(1)
+		go func() {
+			defer func() { <-places; attente.Done() }()
+			demande()
+		}()
+	}
+	attente.Wait()
 }
 
 func (a *app) routesMeteoInstruments(mux *http.ServeMux, v string) {

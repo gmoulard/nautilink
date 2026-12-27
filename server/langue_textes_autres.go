@@ -73,6 +73,7 @@ var textesAutres = []traduction{
 	{"Baisse rapide — coup de vent possible", "Bajada rápida — posible temporal", "Calo rapido — possibile burrasca", "Schnell fallend — Sturm möglich"},
 	{"Pression sur les 3 dernières heures", "Presión en las 3 últimas horas", "Pressione nelle ultime 3 ore", "Luftdruck der letzten 3 Stunden"},
 	{"météo", "meteorología", "meteo", "Wetterdienst"},
+	{"Chargement de la météo…", "Cargando el tiempo…", "Caricamento del meteo…", "Wetter wird geladen…"},
 	{"La météo n'a pas pu être relevée.", "No se pudo leer la meteorología.", "Non è stato possibile rilevare il meteo.", "Das Wetter konnte nicht abgerufen werden."},
 	{"Météo relevée il y a %s min.", "Meteorología leída hace %s min.", "Meteo rilevato %s min fa.", "Wetter vor %s Min. abgerufen."},
 	{"Température de l'eau : aucune source.", "Temperatura del agua: ninguna fuente.", "Temperatura dell'acqua: nessuna fonte.", "Wassertemperatur: keine Quelle."},
@@ -1116,6 +1117,7 @@ func init() {
 	anglais["Baisse rapide — coup de vent possible"] = "Falling fast — gale possible"
 	anglais["Pression sur les 3 dernières heures"] = "Pressure over the last 3 hours"
 	anglais["météo"] = "weather service"
+	anglais["Chargement de la météo…"] = "Loading the weather…"
 	anglais["La météo n'a pas pu être relevée."] = "The weather could not be read."
 	anglais["Pression"] = "Pressure"
 	anglais["Tempête"] = "Storm"

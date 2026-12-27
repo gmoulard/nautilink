@@ -2,7 +2,10 @@
 /// « Météo » (RG-NAV-83).
 library;
 
+import 'dart:convert';
+
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Pression à une heure, en hPa.
 typedef Pression = ({DateTime heure, double hpa});
@@ -69,8 +72,63 @@ Stream<double> pressionsReelles() =>
 /// que l'application reste ouverte.
 final historiquePression = <Pression>[];
 
-/// Dernier relevé reçu, montré quand le réseau manque.
+/// Dernier relevé reçu, montré dès l'ouverture et quand le réseau manque.
 MeteoInstant? derniereMeteoInstant;
+
+/// Au-delà, un relevé gardé n'est plus montré (RG-NAV-83).
+const dureeMeteoGardee = Duration(hours: 3);
+const _cle = 'meteo_instant';
+
+/// Faux quand la réponse du serveur ne porte aucune donnée.
+bool meteoRenseignee(MeteoInstant m) =>
+    m.temperatureAir != null ||
+    m.ventNoeuds != null ||
+    m.hauteurVagues != null ||
+    m.pressions.isNotEmpty;
+
+/// Garde la réponse du serveur sur le téléphone.
+Future<void> garderMeteo(Map<String, Object?> reponse) async {
+  if (!meteoRenseignee(MeteoInstant.depuisJson(reponse))) return;
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_cle, jsonEncode(reponse));
+  } catch (_) {
+    // Préférences indisponibles : relevé gardé en mémoire seulement.
+  }
+}
+
+/// Dernier relevé gardé sur le téléphone, s'il a moins de 3 heures.
+Future<MeteoInstant?> relireMeteo(DateTime maintenant) async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    final texte = p.getString(_cle);
+    if (texte == null) return null;
+    final m = MeteoInstant.depuisJson(
+      jsonDecode(texte) as Map<String, Object?>,
+    );
+    return maintenant.difference(m.releveeLe) > dureeMeteoGardee ? null : m;
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<MeteoInstant?>? _enCours;
+
+/// Un seul relevé à la fois : l'instrument ouvert pendant un préchargement
+/// attend sa réponse au lieu d'en demander une autre.
+Future<MeteoInstant?> releverUneFois(
+  Future<MeteoInstant?> Function() relever,
+) => _enCours ??= () async {
+  try {
+    final r = await relever();
+    if (r == null || !meteoRenseignee(r)) return null;
+    return derniereMeteoInstant = r;
+  } catch (_) {
+    return null;
+  } finally {
+    _enCours = null;
+  }
+}();
 
 /// Tendance d'une pression sur 3 heures (seuils de 1 et 4 hPa, hypothèse par
 /// défaut, à confirmer).

@@ -5014,6 +5014,12 @@ abstract class AppLocalizations {
   /// **'Température de l\'eau : aucune source.'**
   String get meteoWaterNone;
 
+  /// No description provided for @meteoLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de la météo…'**
+  String get meteoLoading;
+
   /// No description provided for @meteoOffline.
   ///
   /// In fr, this message translates to:

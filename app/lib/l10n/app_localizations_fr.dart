@@ -2884,6 +2884,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meteoWaterNone => 'Température de l\'eau : aucune source.';
 
   @override
+  String get meteoLoading => 'Chargement de la météo…';
+
+  @override
   String get meteoOffline => 'La météo n\'a pas pu être relevée.';
 
   @override

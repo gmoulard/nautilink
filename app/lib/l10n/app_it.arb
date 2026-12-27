@@ -839,6 +839,7 @@
   "meteoForecast": "previsione del {time}",
   "meteoReadAgo": "Meteo rilevato {minutes} min fa.",
   "meteoWaterNone": "Temperatura dell'acqua: nessuna fonte.",
+  "meteoLoading": "Caricamento del meteo…",
   "meteoOffline": "Non è stato possibile rilevare il meteo.",
   "curvesDiagnostic": "Incertezza: posizione ± {position} m, velocità ± {vitesse} m/s · Fonte: {source}",
   "curvesSourcePositions": "posizioni"

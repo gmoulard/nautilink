@@ -839,6 +839,7 @@
   "meteoForecast": "forecast of {time}",
   "meteoReadAgo": "Weather read {minutes} min ago.",
   "meteoWaterNone": "Water temperature: no source.",
+  "meteoLoading": "Loading the weather…",
   "meteoOffline": "The weather could not be read.",
   "curvesDiagnostic": "Uncertainty: position ± {position} m, speed ± {vitesse} m/s · Source: {source}",
   "curvesSourcePositions": "positions"

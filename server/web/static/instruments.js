@@ -517,7 +517,13 @@
   // Internet n'a pas de baromètre) avec sa tendance sur 3 heures, vent,
   // vagues, température de l'air ; rien d'inventé. Relevé à l'ouverture, puis toutes les 10 min.
   var meteo = ecran.querySelector("[data-instrument=meteo]");
-  var mReleve = null, mEchec = false, mDemande = 0, mHorloge = null, mEnCours = false;
+  var mReleve = null, mEchec = false, mDemande = 0, mHorloge = null, mEnCours = false, mEssais = 0;
+  // Dernier relevé gardé par le navigateur Internet, moins de 3 heures.
+  var mCle = "meteo_instant";
+  try {
+    var garde = JSON.parse(window.localStorage.getItem(mCle));
+    if (garde && Date.now() - Date.parse(garde.releveeLe) <= 3 * 3600000) { mReleve = garde; }
+  } catch (e) { /* stockage indisponible */ }
   function virgule(v) { return anglais ? v.toFixed(1) : v.toFixed(1).replace(".", ","); }
   function dessinerMeteo() {
     var serie = (mReleve && mReleve.pressions) || [];
@@ -583,22 +589,31 @@
     }
     document.getElementById("meteo-modeles").textContent = modeles.join(" · ");
     var note = [];
-    if (!mReleve || mEchec) { note.push(meteo.getAttribute("data-echec")); }
+    if (mEchec) { note.push(meteo.getAttribute("data-echec")); }
+    else if (!mReleve) { note.push(meteo.getAttribute("data-chargement")); }
     if (mReleve && (air !== null || force !== null || vagues !== null)) { note.push(meteo.getAttribute("data-releve").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
     note.push(meteo.getAttribute("data-eau"));
     document.getElementById("meteo-note").textContent = note.join(" ");
   }
   function releverMeteo() {
     if (mEnCours || (!mEchec && mDemande && Date.now() - mDemande < 600000)) { dessinerMeteo(); return; }
-    function echec() { mEnCours = false; mEchec = true; dessinerMeteo(); }
+    // Après un échec, trois reprises rapprochées, puis toutes les 30 s.
+    function echec() {
+      mEnCours = false; mEchec = true; dessinerMeteo();
+      if (mEssais < 3) { mEssais++; window.setTimeout(releverMeteo, 5000); }
+    }
     if (!navigator.geolocation || !window.fetch) { echec(); return; }
     mEnCours = true;
     navigator.geolocation.getCurrentPosition(function (p) {
       window.fetch(meteo.getAttribute("data-adresse") + "?latitude=" + p.coords.latitude + "&longitude=" + p.coords.longitude, { credentials: "same-origin" })
         .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-        .then(function (r) { mReleve = r; mEchec = false; mEnCours = false; mDemande = Date.now(); dessinerMeteo(); })
+        .then(function (r) {
+          if (typeof r.temperatureAirCelsius !== "number" && typeof r.ventVitesseNoeuds !== "number" && typeof r.hauteurVaguesMetres !== "number" && !(r.pressions || []).length) { throw new Error("vide"); }
+          mReleve = r; mEchec = false; mEnCours = false; mEssais = 0; mDemande = Date.now(); dessinerMeteo();
+          try { window.localStorage.setItem(mCle, JSON.stringify(r)); } catch (e) { /* stockage indisponible */ }
+        })
         .catch(echec);
-    }, echec, { enableHighAccuracy: true, maximumAge: 60000, timeout: 30000 });
+    }, echec, { maximumAge: 600000, timeout: 30000 });
   }
 
   // Instruments : entrer, quitter, passer de l'un à l'autre.
@@ -624,6 +639,8 @@
   window.addEventListener("resize", ajusterNom);
 
   function entrer() {
+    // La météo est demandée dès « Instruments », avant d'arriver sur sa page.
+    releverMeteo();
     var panneau = panneaux[index], quoi = panneau.getAttribute("data-instrument");
     panneau.hidden = false;
     nom.textContent = panneau.getAttribute("data-nom");

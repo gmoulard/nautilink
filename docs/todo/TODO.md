@@ -121,6 +121,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-109 | Vitesse et route du GPS sans lissage (demande du 2026-12-27) | TODO-27dec26-22:05-347 | aucun | [?] |
 | LOT-110 | « Tangage & roulis » sur un socle (demande du 2026-12-27) | TODO-27dec26-22:45-214 | aucun | [?] |
 | LOT-111 | Instrument « Météo » : vent et vagues (demande du 2026-12-27) | TODO-27dec26-22:16-861 | aucun | [?] |
+| LOT-112 | Instrument « Météo » affiché dès l'ouverture (demande du 2026-12-27) | TODO-27dec26-22:54-625 | aucun | [?] |
 
 ## 0. Ménage du dépôt
 
