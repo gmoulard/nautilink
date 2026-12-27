@@ -170,6 +170,14 @@ final class RepriseNavigation: NSObject, CLLocationManagerDelegate {
           titre: a?["titre"] as? String ?? "",
           texte: a?["texte"] as? String ?? "")
         resultat(nil)
+      case "notifier":
+        // Question « navigation longue » sans réseau (RG-NAV-85).
+        let a = appel.arguments as? [String: Any]
+        self.notifier(
+          "nautilink.question",
+          titre: a?["titre"] as? String ?? "NautiLink",
+          texte: a?["texte"] as? String ?? "")
+        resultat(nil)
       case "ouvrirReglages":
         if let url = URL(string: UIApplication.openSettingsURLString) {
           UIApplication.shared.open(url)
@@ -232,13 +240,20 @@ final class RepriseNavigation: NSObject, CLLocationManagerDelegate {
   /// positions. » dans la langue de l'application ; une seule à la fois.
   private func notifier() {
     let d = UserDefaults.standard
+    notifier(
+      Self.identifiant,
+      titre: d.string(forKey: Self.cleTitre) ?? "NautiLink",
+      texte: d.string(forKey: Self.cleTexte)
+        ?? "Navigation en cours : rouvrez NautiLink pour continuer à envoyer vos positions.")
+  }
+
+  private func notifier(_ identifiant: String, titre: String, texte: String) {
     let contenu = UNMutableNotificationContent()
-    contenu.title = d.string(forKey: Self.cleTitre) ?? "NautiLink"
-    contenu.body = d.string(forKey: Self.cleTexte)
-      ?? "Navigation en cours : rouvrez NautiLink pour continuer à envoyer vos positions."
+    contenu.title = titre
+    contenu.body = texte
     contenu.sound = .default
     UNUserNotificationCenter.current().add(
-      UNNotificationRequest(identifier: Self.identifiant, content: contenu, trigger: nil))
+      UNNotificationRequest(identifier: identifiant, content: contenu, trigger: nil))
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

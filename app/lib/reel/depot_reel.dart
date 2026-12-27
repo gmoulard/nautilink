@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 
@@ -9,6 +10,7 @@ import 'package:http/http.dart' as http;
 import '../data.dart' show frequenceAdmise;
 import '../config.dart';
 import '../depot/depot.dart';
+import '../l10n/app_localizations.dart';
 import 'api.dart';
 import 'achats.dart';
 import 'base_locale.dart';
@@ -112,16 +114,19 @@ class DepotReel extends Depot {
     // Vent relevé par le serveur après le début et chaque position
     // automatique : navigation relue sans attendre (RG-NAV-55, D-420).
     conduite.surVentAttendu = _attendreVent;
+    conduite.surQuestionLongue = _signalerQuestion;
+    conduite.surReponseManquante = () => unawaited(_reponseManquante());
     achats?.surOuvert = () => unawaited(actualiser());
     // Jeton push renouvelé : remis au serveur.
     _jetons = notifications?.jetonsRenouveles.listen((_) {
       if (_etat == EtatSession.connecte) unawaited(enregistrerTelephone());
     });
-    // Avis de clôture reçu, application ouverte : message à l'écran tout de
-    // suite (RG-ECO-05).
-    _avis = notifications?.avisDeCloture.listen(
-      (_) => unawaited(relireQuota(toutDeSuite: true)),
-    );
+    // Avis reçu, application ouverte : message à l'écran tout de suite
+    // (question « navigation longue » et arrêt, RG-NAV-85 ; quota, RG-ECO-05).
+    _avis = notifications?.avisDeCloture.listen((_) {
+      unawaited(relireQuota(toutDeSuite: true));
+      if (conduite.enCours != null) unawaited(actualiser());
+    });
     // Retour du réseau : relance de la file et relecture (D-135, RG-COM-07).
     _reseau = reseau?.listen((connecte) {
       if (!connecte || _etat != EtatSession.connecte) return;
@@ -452,7 +457,11 @@ class DepotReel extends Depot {
     final c = (await base.lireCopie(_cleCloture))?.valeur;
     final le = c is Map ? DateTime.tryParse('${c['le']}') : null;
     navigationCloturee = c is Map && le != null
-        ? (nom: '${c['nom'] ?? ''}', le: le.toLocal())
+        ? (
+            nom: '${c['nom'] ?? ''}',
+            le: le.toLocal(),
+            id: c['id'] is String ? c['id'] as String : null,
+          )
         : null;
     _actualiseLe = (await base.lireCopie('actualise'))?.recueLe;
     final a = (await base.lireCopie('annonces'))?.valeur;
@@ -742,6 +751,9 @@ class DepotReel extends Depot {
         await conduite.nommer(r.nom);
         await _relireNavigationEnCours(n);
       } else {
+        // Réponse « navigation longue » pas encore reçue : elle rouvrira la
+        // navigation (RG-NAV-87).
+        if (await conduite.reponseLongueEnAttente(n.id)) continue;
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
         if (await _retenirCloture(n)) await conduite.oublierTerminee();
       }
@@ -755,7 +767,9 @@ class DepotReel extends Depot {
   /// Navigation de ce téléphone clôturée automatiquement par le serveur :
   /// l'application le dit au navigateur (RG-ECO-12) jusqu'à ce qu'il ferme
   /// le message.
-  ({String nom, DateTime le})? navigationCloturee;
+  /// [id] : arrêtée sans réponse (RG-NAV-87), à confirmer par « Je suis
+  /// arrivé » ou à continuer ; vide : ancienne clôture par le quota.
+  ({String nom, DateTime le, String? id})? navigationCloturee;
 
   /// Heure de la dernière lecture du quota, réussie ou non.
   DateTime? _quotaReluLe;
@@ -812,8 +826,12 @@ class DepotReel extends Depot {
   /// à la relecture suivante.
   Future<bool> _retenirCloture(NavigationLocale n) async {
     DateTime? le;
+    var sansReponse = false;
     try {
       final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
+      // Rouverte depuis la liste par la réponse de ce téléphone (RG-NAV-87).
+      if (d['etat'] == 'en_cours') return false;
+      sansReponse = d['arretSansReponse'] == true;
       le = DateTime.tryParse('${d['clotureAutomatiqueLe']}')?.toLocal();
     } on HorsConnexion {
       return false;
@@ -821,12 +839,106 @@ class DepotReel extends Depot {
       debugPrint('Clôture de la navigation : $e');
     }
     if (le == null) return true;
-    navigationCloturee = (nom: n.nom, le: le);
+    await _garderCloture(n, le, sansReponse: sansReponse);
+    return true;
+  }
+
+  Future<void> _garderCloture(
+    NavigationLocale n,
+    DateTime le, {
+    required bool sansReponse,
+  }) async {
+    final id = sansReponse ? n.id : null;
+    navigationCloturee = (nom: n.nom, le: le, id: id);
     await base.ecrireCopie(_cleCloture, {
       'nom': n.nom,
       'le': heureRfc3339(le),
+      'id': ?id,
     }, DateTime.now());
-    return true;
+  }
+
+  /// Textes hors d'un écran, dans la langue de l'application.
+  AppLocalizations get _textes {
+    final code =
+        langueChoisie ?? PlatformDispatcher.instance.locale.languageCode;
+    final l = Locale(code);
+    return lookupAppLocalizations(
+      AppLocalizations.delegate.isSupported(l) ? l : const Locale('en'),
+    );
+  }
+
+  /// Question « Est-ce une navigation longue ? » et rappel : notification du
+  /// téléphone lui-même sans réseau ; avec du réseau, celle du serveur suffit
+  /// (RG-NAV-85).
+  void _signalerQuestion(bool rappel) {
+    final arret = conduite.arretSansReponseLe;
+    if (!_horsConnexion || arret == null) return;
+    final l = _textes;
+    final titre = conduite.dejaLongue
+        ? l.longVoyageContinueQuestion
+        : l.longVoyageQuestion;
+    final texte = l.longVoyageStop(
+      '${'${arret.hour}'.padLeft(2, '0')}:${'${arret.minute}'.padLeft(2, '0')}',
+    );
+    unawaited(
+      (telephone?.notifier(titre, texte) ??
+              reprise?.notifier(titre, texte) ??
+              Future<void>.value())
+          .catchError((Object e) => debugPrint('Question : $e')),
+    );
+  }
+
+  /// Attente de l'arrêt fait par le serveur avant celui du téléphone.
+  static const margeArretServeur = Duration(minutes: 3);
+
+  /// Délai de réponse passé (RG-NAV-85) : avec du réseau, le serveur arrête
+  /// la navigation et prévient les amis, le téléphone l'apprend ; sans
+  /// réseau, ou sans arrêt du serveur, le téléphone arrête de lui-même.
+  Future<void> _reponseManquante() async {
+    final n = conduite.enCours;
+    if (n == null) return;
+    if (!_horsConnexion) await actualiser();
+    final arret = conduite.arretSansReponseLe;
+    if (conduite.enCours?.id != n.id || arret == null) return;
+    final limite = _horsConnexion ? arret : arret.add(margeArretServeur);
+    if (conduite.maintenant.isBefore(limite)) return;
+    await _garderCloture(n, arret, sansReponse: true);
+    await conduite.oublierTerminee();
+    _notifier();
+  }
+
+  /// « Je suis arrivé » après un arrêt sans réponse (RG-NAV-87) : la fin part
+  /// par la file ; le serveur prévient les amis et lève une alerte de retard.
+  Future<void> confirmerArrivee() async {
+    final id = navigationCloturee?.id;
+    if (id == null) return;
+    await oublierCloture();
+    await file.fin(id, {
+      'heureAcquisition': heureRfc3339(conduite.maintenant),
+      'gpsDisponible': false,
+      'origine': conduite.origine,
+    });
+  }
+
+  /// « Continuer » après un arrêt sans réponse (RG-NAV-87) : la réponse
+  /// tardive rouvre la navigation. Rend le refus du serveur, par exemple si
+  /// le bateau est reparti.
+  Future<ErreurApi?> continuerApresArret() async {
+    final id = navigationCloturee?.id;
+    if (id == null) return null;
+    final e = await file.evenement(id, {
+      'type': 'navigation_longue',
+      'heureAcquisition': heureRfc3339(conduite.maintenant),
+      'origine': conduite.origine,
+    });
+    final etat = await file.etatApresPasse(
+      'evenement:${e['id']}',
+      conduite.attenteEnvoi,
+    );
+    if (etat.refus != null) return etat.refus;
+    await oublierCloture();
+    await actualiser();
+    return null;
   }
 
   /// Message de la clôture automatique fermé par le navigateur.
@@ -911,6 +1023,8 @@ class DepotReel extends Depot {
         ),
       ),
     );
+    // Question « navigation longue » déjà répondue ou posée (RG-NAV-86).
+    await conduite.reprendreParametres(detail);
     return conduite.enCours;
   }
 

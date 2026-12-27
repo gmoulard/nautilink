@@ -1181,6 +1181,39 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get longVoyageQuestion => '¿Es una navegación larga?';
+
+  @override
+  String get longVoyageContinueQuestion => '¿Continuar la navegación?';
+
+  @override
+  String get longVoyageText =>
+      'Una navegación larga continúa una semana como máximo antes de una nueva pregunta.';
+
+  @override
+  String get longVoyageContinueText =>
+      'Si continúa, la pregunta volverá dentro de una semana.';
+
+  @override
+  String longVoyageStop(String time) {
+    return 'Sin respuesta por su parte, la navegación se detendrá a las $time.';
+  }
+
+  @override
+  String get longVoyage => 'Navegación larga';
+
+  @override
+  String get eventLongVoyage => 'Navegación larga confirmada';
+
+  @override
+  String voyageStoppedNoAnswer(String name, String date) {
+    return 'Navegación «$name» detenida automáticamente el $date, sin respuesta por su parte. Sus amigos no saben si ha llegado.';
+  }
+
+  @override
+  String get iHaveArrived => 'He llegado';
+
+  @override
   String voyageClosed(String name, String date) {
     return 'Navegación «$name» cerrada automáticamente el $date: cuota de navegación gratuita agotada durante 24 horas.';
   }

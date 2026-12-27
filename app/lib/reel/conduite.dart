@@ -116,6 +116,10 @@ class NavigationLocale {
     this.dernierePosition,
     this.refus,
     this.continuerLe,
+    this.questionLongueLe,
+    this.questionPoseeLe,
+    this.arretServeurLe,
+    this.rappelLongue = false,
     this.rejointe = false,
     this.parametresEnAttente,
     this.chefDeBord,
@@ -265,6 +269,19 @@ class NavigationLocale {
   /// revient après 2 nouvelles heures sans éloignement.
   DateTime? continuerLe;
 
+  /// Prochaine question « Est-ce une navigation longue ? » (RG-NAV-85) ;
+  /// vide : jamais confirmée, 8 heures après le début.
+  DateTime? questionLongueLe;
+
+  /// Heure où ce téléphone a posé la question ; vide : pas posée.
+  DateTime? questionPoseeLe;
+
+  /// Heure de l'arrêt sans réponse annoncée par le serveur.
+  DateTime? arretServeurLe;
+
+  /// Rappel de la question déjà donné.
+  bool rappelLongue;
+
   Map<String, Object?> versJson() => {
     'id': id,
     'nom': nom,
@@ -285,6 +302,12 @@ class NavigationLocale {
         : heureRfc3339(dernierePosition!),
     'refus': refus,
     'continuerLe': continuerLe == null ? null : heureRfc3339(continuerLe!),
+    if (questionLongueLe != null)
+      'questionLongueLe': heureRfc3339(questionLongueLe!),
+    if (questionPoseeLe != null)
+      'questionPoseeLe': heureRfc3339(questionPoseeLe!),
+    if (arretServeurLe != null) 'arretServeurLe': heureRfc3339(arretServeurLe!),
+    if (rappelLongue) 'rappelLongue': true,
     if (rejointe) 'rejointe': true,
     'parametresEnAttente': ?parametresEnAttente,
     'chefDeBord': ?chefDeBord,
@@ -333,6 +356,10 @@ class NavigationLocale {
       dernierePosition: _h(j['dernierePosition']),
       refus: j['refus'] as String?,
       continuerLe: _h(j['continuerLe']),
+      questionLongueLe: _h(j['questionLongueLe']),
+      questionPoseeLe: _h(j['questionPoseeLe']),
+      arretServeurLe: _h(j['arretServeurLe']),
+      rappelLongue: j['rappelLongue'] == true,
       rejointe: j['rejointe'] == true,
       parametresEnAttente: j['parametresEnAttente'] is Map
           ? Map<String, Object?>.from(j['parametresEnAttente'] as Map)
@@ -435,6 +462,11 @@ class ConduiteNavigation extends ChangeNotifier {
   /// de la navigation en cours : il en relève le vent de Météo-France dans
   /// la minute (RG-NAV-55, D-403), à relire (D-420).
   void Function()? surVentAttendu;
+
+  /// Question « Est-ce une navigation longue ? » à signaler au navigateur
+  /// ([rappel] : 30 minutes après), et délai de réponse passé (RG-NAV-85).
+  void Function(bool rappel)? surQuestionLongue;
+  void Function()? surReponseManquante;
   final Future<String> Function() appareilId;
 
   /// `android` ou `ios` (schéma `Evenement`).
@@ -741,9 +773,13 @@ class ConduiteNavigation extends ChangeNotifier {
         n.smsParServeur = parServeur;
         change = true;
       }
+      if (_reprendreQuestion(n, d['navigationLongue'])) change = true;
     }
     if (n.parametresEnAttente != null) {
-      if (change) await _garder();
+      if (change) {
+        await _garder();
+        _notifier();
+      }
       return;
     }
     final b = d['bateau'];
@@ -950,6 +986,108 @@ class ConduiteNavigation extends ChangeNotifier {
     _notifier();
   }
 
+  // ------------------------------------------------ navigation longue
+
+  /// RG-NAV-85 : première question 8 heures après le début, puis une semaine
+  /// après chaque réponse ; 1 heure pour répondre, rappel à 30 minutes.
+  static const delaiQuestionLongue = Duration(hours: 8);
+  static const dureeNavigationLongue = Duration(days: 7);
+  static const delaiReponseLongue = Duration(hours: 1);
+  static const delaiRappelLongue = Duration(minutes: 30);
+
+  static DateTime _prochaineQuestion(NavigationLocale n) =>
+      n.questionLongueLe ?? n.debut.add(delaiQuestionLongue);
+
+  /// Vrai quand la question attend une réponse. Elle est posée sur le
+  /// téléphone qui a démarré la navigation, comme la fin (RG-NAV-39).
+  bool get questionLongue {
+    final n = _nav;
+    return n != null &&
+        n.refus == null &&
+        !n.rejointe &&
+        !maintenant.isBefore(_prochaineQuestion(n));
+  }
+
+  /// Vrai si la navigation a déjà été confirmée longue : la question est
+  /// alors « Faut-il continuer la navigation ? ».
+  bool get dejaLongue => _nav?.questionLongueLe != null;
+
+  /// Heure de l'arrêt sans réponse : 1 heure après la question posée ici, ou
+  /// l'heure du serveur si elle est plus tardive.
+  DateTime? get arretSansReponseLe {
+    final n = _nav;
+    if (n == null || !questionLongue) return null;
+    final ici = (n.questionPoseeLe ?? maintenant).add(delaiReponseLongue);
+    final serveur = n.arretServeurLe;
+    return serveur != null && serveur.isAfter(ici) ? serveur : ici;
+  }
+
+  /// Question, rappel ou délai passé, avec ou sans réseau (RG-NAV-85).
+  Future<void> verifierQuestionLongue() async {
+    final n = _nav;
+    if (n == null || !questionLongue) return;
+    final posee = n.questionPoseeLe;
+    if (posee == null) {
+      n.questionPoseeLe = maintenant;
+      await _garder();
+      surQuestionLongue?.call(false);
+      _notifier();
+    } else if (!maintenant.isBefore(arretSansReponseLe!)) {
+      surReponseManquante?.call();
+    } else if (!n.rappelLongue &&
+        !maintenant.isBefore(posee.add(delaiRappelLongue))) {
+      n.rappelLongue = true;
+      await _garder();
+      surQuestionLongue?.call(true);
+    }
+  }
+
+  void _questionRepondue(NavigationLocale n, DateTime prochaine) {
+    n
+      ..questionLongueLe = prochaine
+      ..questionPoseeLe = null
+      ..arretServeurLe = null
+      ..rappelLongue = false;
+  }
+
+  /// « Navigation longue » ou « Continuer » (RG-NAV-86) : la réponse part par
+  /// la file d'attente ; une semaine avant la question suivante.
+  Future<void> confirmerNavigationLongue() async {
+    final n = _nav;
+    if (n == null) return;
+    _questionRepondue(n, maintenant.add(dureeNavigationLongue));
+    await enregistrer('navigation_longue');
+  }
+
+  /// Question relue du serveur : réponse donnée ailleurs (Application web),
+  /// ou heure de l'arrêt annoncée. Une réponse d'ici, pas encore reçue par
+  /// le serveur, l'emporte.
+  bool _reprendreQuestion(NavigationLocale n, Object? j) {
+    if (j is! Map) return false;
+    final prochaine = DateTime.tryParse('${j['prochaineQuestionLe']}');
+    if (prochaine == null) return false;
+    final ecart = prochaine.difference(_prochaineQuestion(n));
+    if (j['dejaConfirmee'] == true && ecart > const Duration(minutes: 1)) {
+      _questionRepondue(n, prochaine.toLocal());
+      return true;
+    }
+    if (ecart < const Duration(minutes: -1)) return false;
+    final arret = DateTime.tryParse('${j['arretLe']}')?.toLocal();
+    if (arret == n.arretServeurLe) return false;
+    n.arretServeurLe = arret;
+    return true;
+  }
+
+  /// Vrai si une réponse à la question attend encore dans la file : le
+  /// serveur rouvrira la navigation s'il l'a arrêtée (RG-NAV-87).
+  Future<bool> reponseLongueEnAttente(String navigationId) async =>
+      (await base.elementsAEnvoyer()).any((e) {
+        final c = e.contenu;
+        return e.navigationId == navigationId &&
+            c is Map &&
+            c['type'] == 'navigation_longue';
+      });
+
   /// Heure de la prochaine position automatique.
   DateTime? get prochaineAutomatique {
     final n = _nav;
@@ -962,6 +1100,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// GPS, la position automatique est enregistrée « GPS non disponible »
   /// (D-139).
   Future<void> verifierPositionAutomatique() async {
+    await verifierQuestionLongue();
     final n = _nav;
     final due = prochaineAutomatique;
     if (n == null || due == null || n.refus != null || _acquisition) return;
@@ -1477,6 +1616,7 @@ class ConduiteNavigation extends ChangeNotifier {
   Future<void> verifierRefus() async {
     final n = _nav;
     if (n == null || n.refus != null) return;
+    if (await reponseLongueEnAttente(n.id)) return;
     var refus = (await file.etat('demarrage:${n.id}')).refus;
     if (refus == null) {
       // Clôture automatique : les envois acquis après sont refusés ;

@@ -413,3 +413,4 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-25dec26-10:42-597"></a>[TODO-25dec26-10:42-597](item/TODO-25dec26-10h42-597.md)**: « Instruments » : le nom de l'instrument n'est plus coupé.
 
 - [?] **<a id="todo-27dec26-14:51-214"></a>[TODO-27dec26-14:51-214](item/TODO-27dec26-14h51-214.md)**: « Terminer la navigation » : fin immédiate, sans attendre le GPS.
+- [?] **<a id="todo-27dec26-15:20-412"></a>[TODO-27dec26-15:20-412](item/TODO-27dec26-15h20-412.md)**: Navigation longue : question après 8 heures, puis chaque semaine, arrêt sans réponse.

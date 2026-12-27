@@ -116,7 +116,7 @@ func (p *envoiPush) envoyerFCM(ctx context.Context, jeton string, m messagePush)
 		return err
 	}
 	priorite := "normal"
-	if m.Type == "sos" || m.Type == "quota" { // sans délai, même téléphone en veille
+	if m.Type == "sos" || m.Type == "quota" || m.Type == typeNavigationLongue { // sans délai, même téléphone en veille
 		priorite = "high"
 	}
 	corps, _ := json.Marshal(map[string]any{"message": map[string]any{
@@ -171,7 +171,7 @@ func (p *envoiPush) envoyerAPNs(ctx context.Context, jeton string, m messagePush
 		return err
 	}
 	aps := map[string]any{"alert": map[string]string{"title": m.Titre, "body": m.Texte}, "sound": "default"}
-	if m.Type == "sos" {
+	if m.Type == "sos" || m.Type == typeNavigationLongue {
 		aps["interruption-level"] = "time-sensitive"
 	}
 	corps, _ := json.Marshal(map[string]any{"aps": aps, "type": m.Type, "navigationId": m.NavigationID})
@@ -201,6 +201,7 @@ func (p *envoiPush) envoyerAPNs(ctx context.Context, jeton string, m messagePush
 var colonnePush = map[string]string{
 	"debut":              "u.push_debut",
 	"fin":                "u.push_fin",
+	"reprise":            "u.push_fin", // réponse reçue après un arrêt sans réponse (RG-NAV-87)
 	"photo":              "u.push_photo",
 	"tout_va_bien":       "u.push_tout_va_bien",       // Fil de Route (RG-SOR-05), désactivable par l'ami
 	"position_en_retard": "u.push_position_en_retard", // plus envoyée : remplacée par l'alerte de retard (D-217)
@@ -320,8 +321,22 @@ func (a *app) notifierNavigation(ctx context.Context, navigation, typ string, he
 		return
 	}
 	h := heureEnvoyee(heure, decalage, false)
+	var arret, sortie bool // arrêt sans réponse (RG-NAV-87)
+	if typ == "fin" || typ == "reprise" {
+		n, err := a.navigation(ctx, a.b.pool, navigation)
+		if err != nil {
+			log.Printf("notification push %s : %v", typ, err)
+			return
+		}
+		arret, sortie = n.arretSansReponse(), esFilDeRoute(ctx, a.b.pool, n.bateau)
+	}
 	a.notifier(navigateur, &navigation, typ, func(l string) (string, string) {
+		if arret {
+			return titreArretSansReponse(l) + " — " + bateau, phraseArretSansReponse(l, qui, h, sortie)
+		}
 		switch typ {
+		case "reprise":
+			return nomNav, phraseReprise(l, qui, sortie)
 		case "debut":
 			return enLangue(l, qui+" a démarré une navigation", qui+" has started a trip", qui+" ha iniciado una navegación", qui+" ha iniziato una navigazione", qui+" hat einen Törn gestartet"), nomNav + " · " + bateau + " · " + h
 		case "fin":

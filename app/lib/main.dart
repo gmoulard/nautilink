@@ -109,7 +109,9 @@ class _NautiLinkAppState extends State<NautiLinkApp>
     if (n == null) return;
     void ouvrir(String id) => navigateurApp.currentState?.push(
       MaterialPageRoute(
-        builder: (_) => d is DepotReel && d.conduite.enCours?.id == id
+        builder: (_) =>
+            d is DepotReel &&
+                (d.conduite.enCours?.id == id || d.navigationCloturee?.id == id)
             ? const NavigationReelScreen()
             : NavigationSuivieScreen(navigationId: id),
       ),

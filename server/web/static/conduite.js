@@ -358,6 +358,26 @@
     });
   }
 
+  // « Est-ce une navigation longue ? » (RG-NAV-85) : ouverte à l'heure de la
+  // question, page déjà ouverte comprise ; « Terminer la navigation » passe
+  // par la fenêtre de confirmation habituelle.
+  var longue = document.getElementById("question-longue");
+  if (longue && typeof longue.showModal === "function") {
+    if (longue.open) { longue.close(); longue.showModal(); }
+    var guetterLongue = window.setInterval(function () {
+      if (longue.open || Date.now() / 1000 < parseInt(longue.getAttribute("data-question"), 10)) { return; }
+      window.clearInterval(guetterLongue);
+      longue.showModal();
+    }, 15000);
+    longue.querySelector("[data-terminer-longue]").addEventListener("submit", function (ev) {
+      if (!fenetre || typeof fenetre.showModal !== "function") { return; }
+      ev.preventDefault();
+      longue.close();
+      finReelle(null);
+      fenetre.showModal();
+    });
+  }
+
   // Chronomètre « Depuis le début », « Dernier envoi » et « prochain prévu »
   // (RG-NAV-10, D-229), comme l'écran de l'application mobile.
   var chrono = document.getElementById("chrono");

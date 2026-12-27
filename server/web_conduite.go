@@ -253,6 +253,43 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		return nil
 	}))
 
+	// « Navigation longue » ou « Continuer » (RG-NAV-86) : réponse à la
+	// question posée 8 heures après le début, puis chaque semaine.
+	mux.HandleFunc("POST "+c+"/navigations/{id}/longue", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		n, err := a.navigationDuNavigateur(r.Context(), s.utilisateur, id)
+		if err != nil {
+			return err
+		}
+		if !n.enCours() && !n.arretSansReponse() {
+			return echec(w, r, s, d, &erreurAPI{http.StatusConflict, "navigation_terminee", "Cette navigation est terminée.", 0})
+		}
+		e := evenementJSON{ID: nouvelUUID(), Type: typeNavigationLongue, Origine: "web", HeureAcquisition: a.heureWebMaintenant(fuseauWeb(r, n))}
+		if _, _, err := a.envoyerEvenement(r.Context(), s.utilisateur, id, e); err != nil {
+			return echec(w, r, s, d, err)
+		}
+		http.Redirect(w, r, page(id, "longue"), http.StatusSeeOther)
+		return nil
+	}))
+
+	// « Je suis arrivé » après un arrêt sans réponse (RG-NAV-87) : la fin
+	// est confirmée, une alerte de retard encore ouverte est levée.
+	mux.HandleFunc("POST "+c+"/navigations/{id}/arrivee", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		n, err := a.navigationDuNavigateur(r.Context(), s.utilisateur, id)
+		if err != nil {
+			return err
+		}
+		if n.arretSansReponse() {
+			fin := evenementJSON{ID: nouvelUUID(), Type: "fin", Origine: "web", HeureAcquisition: a.heureWebMaintenant(fuseauWeb(r, n))}
+			if _, err := a.terminer(r.Context(), s.utilisateur, id, fin); err != nil {
+				return echec(w, r, s, d, err)
+			}
+		}
+		http.Redirect(w, r, page(id, "terminee"), http.StatusSeeOther)
+		return nil
+	}))
+
 	// « Envoyer position » (position manuelle, renvoi vers la page) et
 	// positions automatiques de static/conduite.js (204), par la
 	// géolocalisation du navigateur Internet (RG-WEB-05).
@@ -585,6 +622,7 @@ func choixFrequences(l string) []choixFrequence {
 }
 
 func init() {
+	messages["longue"] = "Réponse enregistrée : la navigation continue."
 	messages["parametres"] = "Paramètres de la navigation enregistrés et inscrits au journal de bord."
 }
 

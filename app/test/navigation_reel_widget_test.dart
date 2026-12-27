@@ -509,6 +509,71 @@ void main() {
     },
   );
 
+  testWidgets(
+    '« Est-ce une navigation longue ? » : question, réponse, puis arrêt sans réponse et « Je suis arrivé » (RG-NAV-85 à RG-NAV-87)',
+    (tester) async {
+      await naviguer(tester);
+      final depot =
+          tester.widget<NautiLinkApp>(find.byType(NautiLinkApp)).depot!
+              as DepotReel;
+      final n = depot.conduite.enCours!;
+      expect(find.byKey(const Key('question-longue')), findsNothing);
+
+      // Question due : deux boutons, réponse envoyée au serveur.
+      n.questionLongueLe = DateTime.now();
+      await attendre(tester);
+      expect(find.text('Faut-il continuer la navigation ?'), findsOneWidget);
+      expect(
+        find.textContaining('la navigation sera arrêtée à'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('question-longue-continuer')));
+      await attendre(tester);
+      expect(find.byKey(const Key('question-longue')), findsNothing);
+      expect(
+        serveur.elements.map((e) => (e.$3 as Map)['type']),
+        contains('navigation_longue'),
+      );
+      expect(depot.conduite.questionLongue, isFalse);
+
+      // Réponse donnée sur l'Application web : la fenêtre se ferme seule.
+      n.questionLongueLe = DateTime.now();
+      await attendre(tester);
+      expect(find.byKey(const Key('question-longue')), findsOneWidget);
+      serveur.demarrees[n.id]!['navigationLongue'] = {
+        'prochaineQuestionLe': heureRfc3339(
+          DateTime.now().add(const Duration(days: 7)),
+        ),
+        'dejaConfirmee': true,
+      };
+      unawaited(depot.actualiser());
+      await attendre(tester);
+      expect(find.byKey(const Key('question-longue')), findsNothing);
+
+      // Arrêtée par le serveur, question à l'écran.
+      n.questionLongueLe = DateTime.now();
+      await attendre(tester);
+      serveur.demarrees[n.id]!
+        ..remove('navigationLongue')
+        ..['etat'] = 'terminee'
+        ..['arretSansReponse'] = true
+        ..['clotureAutomatiqueLe'] = heureRfc3339(DateTime.now());
+      unawaited(depot.actualiser());
+      await attendre(tester);
+      expect(find.byKey(const Key('question-longue')), findsNothing);
+      expect(find.textContaining('sans réponse de votre part'), findsOneWidget);
+      final a = tester.getSize(find.byKey(const Key('arret-arrive')));
+      final b = tester.getSize(find.byKey(const Key('arret-continuer')));
+      expect(a.width, b.width);
+      serveur.elements.clear();
+      await tester.tap(find.byKey(const Key('arret-arrive')));
+      await attendre(tester);
+      expect(serveur.elements.single.$1, 'fin');
+      expect(serveur.elements.single.$2, n.id);
+      expect(find.byKey(const Key('voyage-closed')), findsNothing);
+    },
+  );
+
   List<Map> evenements() => [
     for (final (op, _, c) in serveur.elements)
       if (op == 'evenement') c as Map,

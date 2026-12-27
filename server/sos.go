@@ -911,7 +911,11 @@ func (a *app) emailsFin(ctx context.Context, n navLigne) error {
 	if err != nil {
 		return err
 	}
+	sortie := i.bateau.Application == appFilDeRoute
 	fabriquer := func(l string) messageNL {
+		if n.arretSansReponse() { // RG-NAV-87
+			return a.messageArret(l, n, i, phraseArretSansReponse(l, i.nom, heureEnvoyee(*n.finEnr, n.decalage, true), sortie))
+		}
 		gras := []string{enLangue(l, "Bonjour,", "Hello,"),
 			enLangue(l, i.nom+" a terminé la navigation « "+n.nom+" » avec le bateau "+i.bateau.Nom+", le ",
 				i.nom+" has ended the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ", i.nom+" ha terminado la navegación «"+n.nom+"» con el barco "+i.bateau.Nom+", el ", i.nom+" ha terminato la navigazione «"+n.nom+"» con la barca "+i.bateau.Nom+", il ", i.nom+" hat den Törn „"+n.nom+"“ mit dem Boot "+i.bateau.Nom+" beendet, am ") + heureEnvoyee(*n.finEnr, n.decalage, true) + "."}
@@ -924,7 +928,45 @@ func (a *app) emailsFin(ctx context.Context, n navLigne) error {
 		func(l string) string {
 			return enLangue(l, "Copie de l'e-mail de fin envoyé à : ", "Copy of the end-of-trip e-mail sent to: ")
 		},
-		func(l string) string { return enLangue(l, "Fin de navigation", "End of trip") })
+		func(l string) string {
+			if n.arretSansReponse() {
+				return titreArretSansReponse(l)
+			}
+			return enLangue(l, "Fin de navigation", "End of trip")
+		})
+	return nil
+}
+
+// messageArret : e-mail aux amis d'un arrêt sans réponse ou d'une reprise,
+// avec la dernière position connue (RG-NAV-87).
+func (a *app) messageArret(l string, n navLigne, i infosDebut, phrase string) messageNL {
+	d := donneesSos{bateau: i.bateau, chef: i.chef, decalage: n.decalage}
+	_, m := marqueSortie(d.sortie(), "", messageNL{langue: l, gras: []string{enLangue(l, "Bonjour,", "Hello,"), phrase},
+		champs: d.champs(l, &n.personnes, i.pos, enLangue(l, "Dernière position connue", "Last known position"))})
+	return m
+}
+
+// emailsReprise : réponse reçue après l'arrêt sans réponse : aux mêmes amis
+// que l'e-mail de fin (RG-NAV-87).
+func (a *app) emailsReprise(ctx context.Context, n navLigne) error {
+	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
+	if err != nil {
+		return err
+	}
+	i, err := a.infosDebut(ctx, n, nil)
+	if err != nil {
+		return err
+	}
+	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i,
+		func(l string) messageNL {
+			return a.messageArret(l, n, i, phraseReprise(l, i.nom, i.bateau.Application == appFilDeRoute))
+		},
+		func(l string) string {
+			return enLangue(l, "Copie de l'e-mail de reprise envoyé à : ", "Copy of the e-mail sent to: ", "Copia del correo enviado a: ", "Copia dell'e-mail inviata a: ", "Kopie der E-Mail an: ")
+		},
+		func(l string) string {
+			return enLangue(l, "Reprise", "Resumed", "Reanudación", "Ripresa", "Fortsetzung")
+		})
 	return nil
 }
 

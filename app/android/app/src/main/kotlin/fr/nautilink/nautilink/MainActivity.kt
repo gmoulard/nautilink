@@ -136,6 +136,16 @@ class MainActivity : FlutterActivity() {
                 "demanderNotifications" ->
                     if (Build.VERSION.SDK_INT < 33) resultat.success(true)
                     else demander(Manifest.permission.POST_NOTIFICATIONS, resultat)
+                // Question « navigation longue » sans réseau (RG-NAV-85).
+                "notifier" -> {
+                    notifierNavigation(
+                        this,
+                        2,
+                        appel.argument<String>("titre") ?: "NautiLink",
+                        appel.argument<String>("texte") ?: "",
+                    )
+                    resultat.success(null)
+                }
                 else -> resultat.notImplemented()
             }
         }

@@ -33,6 +33,11 @@ class RepriseIPhone {
         'texte': texte,
       });
 
+  /// Notification du téléphone, sans serveur : question « Est-ce une
+  /// navigation longue ? » hors connexion (RG-NAV-85).
+  Future<void> notifier(String titre, String texte) =>
+      _canal.invokeMethod<void>('notifier', {'titre': titre, 'texte': texte});
+
   /// Réglages de NautiLink dans l'application Réglages de l'iPhone.
   Future<void> ouvrirReglages() => _canal.invokeMethod<void>('ouvrirReglages');
 }

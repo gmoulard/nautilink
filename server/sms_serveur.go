@@ -408,6 +408,8 @@ func (a *app) smsOrdinaire(ctx context.Context, id, typ, evenement string) error
 	cle := typ + ":" + n.id
 	if evenement != "" {
 		cle = typ + ":" + evenement
+	} else if typ == "fin" && n.arretSansReponse() { // RG-NAV-87 : la fin confirmée ensuite a son SMS
+		cle = fmt.Sprintf("arret:%s:%d", n.id, n.finEnr.Unix())
 	}
 	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, typ, cle, texte, reste)
 }
@@ -465,6 +467,12 @@ func (a *app) smsRetard(ctx context.Context, n navLigne, derniere time.Time, tex
 // son SMS ([cleAlerte]) et à eux seuls (RG-SMS-11, D-343) : ni un SMS refusé
 // ou arrêté par le plafond, ni un numéro qu'Octopush dit ne pas avoir servi.
 func (a *app) smsFinRetard(ctx context.Context, n navLigne, cleAlerte string, alerte time.Time, texte string) error {
+	return a.smsSuiteRetard(ctx, n, "fin_retard", cleAlerte, alerte, texte)
+}
+
+// smsSuiteRetard : SMS aux numéros qui ont eu celui de l'alerte : sa fin, ou
+// l'arrêt de la navigation sans réponse (RG-NAV-87).
+func (a *app) smsSuiteRetard(ctx context.Context, n navLigne, cle, cleAlerte string, alerte time.Time, texte string) error {
 	lignes, err := a.b.pool.Query(ctx, `SELECT coalesce(contact_id::text, ''), nom, telephone FROM sms_serveur
 		WHERE cle = $1 || ':' || telephone AND statut IN ('a_envoyer', 'envoye')
 		AND livraison NOT IN ('NOT_DELIVERED', 'BAD_DESTINATION', 'BLACKLISTED_NUMBER', 'NOT_ALLOWED') ORDER BY nom`,
@@ -478,7 +486,7 @@ func (a *app) smsFinRetard(ctx context.Context, n navLigne, cleAlerte string, al
 	if err != nil {
 		return err
 	}
-	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", fmt.Sprintf("fin_retard:%s:%d", n.id, alerte.Unix()), texte, dests)
+	return a.mettreSmsEnFile(ctx, n.navigateur, &n.id, nil, "retard", fmt.Sprintf("%s:%s:%d", cle, n.id, alerte.Unix()), texte, dests)
 }
 
 // ------------------------------------------------------------------ textes
@@ -558,6 +566,26 @@ func (a *app) texteSmsNavigation(ctx context.Context, n navLigne, typ string) (s
 		if n.fin != nil {
 			heure = *n.fin
 		}
+	}
+	if typ == "fin" && n.arretSansReponse() { // RG-NAV-87
+		var qui string
+		if err := a.b.pool.QueryRow(ctx, "SELECT nom FROM utilisateurs WHERE id = $1", n.navigateur).Scan(&qui); err != nil {
+			return "", err
+		}
+		d := donneesSos{}
+		if esFilDeRoute(ctx, a.b.pool, n.bateau) {
+			d.bateau.Application = appFilDeRoute
+		}
+		pos, err := a.derniereDe(ctx, n.id)
+		if err != nil {
+			return "", err
+		}
+		l := []string{d.marque() + " " + nomBateau + enLangue(lng, " : ", ": ") + phraseArretSansReponse(lng, qui, heureEnvoyee(*n.finEnr, n.decalage, false), d.sortie())}
+		if pos != nil {
+			l = append(l, enLangue(lng, "Dernière position connue", "Last known position")+enLangue(lng, " : ", ": ")+lienCarteSms(pos.lat, pos.lon)+
+				" ("+heureEnvoyee(pos.heure, n.decalage, false)+")")
+		}
+		return strings.Join(append(l, ligneSuivre(lng, a.lienNavigationSms(n))), "\n"), nil
 	}
 	l := []string{"NautiLink " + nomBateau + " — " + quoi + enLangue(lng, " à ", " at ") + heureEnvoyee(heure, n.decalage, false) + "."}
 	if typ == "debut" && n.destination != nil {

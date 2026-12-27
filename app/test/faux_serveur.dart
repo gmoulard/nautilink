@@ -247,11 +247,7 @@ class FauxServeurNautiLink {
           'largeurMetres': 3.2,
         },
       if (!unSeulBateau && !aucunBateau)
-        {
-          'id': 'b2',
-          'nom': 'Petit Pingouin',
-          'type': 'moteur',
-        },
+        {'id': 'b2', 'nom': 'Petit Pingouin', 'type': 'moteur'},
       ...bateauxAjoutes,
     ].where((b) => !bateauxSupprimes.contains(b['id'])))
       {
@@ -271,7 +267,6 @@ class FauxServeurNautiLink {
   final navigationsDuBateau = <String>{};
   final modifsBateaux = <String, Map<String, Object?>>{};
   final photosBateaux = <String, List<int>>{};
-
 
   /// Compte d'un seul bateau, « Alizé » : son nom se modifie sur « Démarrer
   /// navigation » (D-280).
@@ -329,6 +324,15 @@ class FauxServeurNautiLink {
         if (r != null) return refus(r);
         final c = e['contenu'];
         if (c is Map) {
+          // Navigation arrêtée sans réponse : rouverte (RG-NAV-87).
+          final n = demarrees[e['navigationId']];
+          if (c['type'] == 'navigation_longue' &&
+              n?['arretSansReponse'] == true) {
+            n!
+              ..['etat'] = 'en_cours'
+              ..remove('arretSansReponse')
+              ..remove('clotureAutomatiqueLe');
+          }
           journaux[e['navigationId']]?.add({...c, 'id': id});
           // Ajout à la navigation terminée n0 (RG-JRN-05), par la file.
           if (e['navigationId'] == 'n0') {
@@ -764,6 +768,15 @@ class FauxServeurNautiLink {
           'frequenceMinutes': 60,
           'personnesABord': 3,
           'telephonesRejoints': telephonesRejointsN1,
+          // Confirmée navigation longue (RG-NAV-86).
+          'navigationLongue': {
+            'prochaineQuestionLe': heureRfc3339(
+              DateTime.now().add(const Duration(days: 3)),
+            ),
+            'questionLe': null,
+            'arretLe': null,
+            'dejaConfirmee': true,
+          },
         });
       }
     }
@@ -921,7 +934,6 @@ class FauxServeurNautiLink {
         final b = <String, Object?>{
           ...(c as Map).cast<String, Object?>(),
           'id': 'b${3 + bateauxAjoutes.length}',
-          
         };
         bateauxAjoutes.add(b);
         return reponse(201, b);
@@ -1133,8 +1145,10 @@ class FauxMedias implements Medias {
   final oublies = <String>[];
 
   @override
-  Future<FichierMedia?> photo(String evenementId, {bool galerie = false}) async =>
-      annulee ? null : FichierMedia('/essai/$evenementId.jpg', 950000);
+  Future<FichierMedia?> photo(
+    String evenementId, {
+    bool galerie = false,
+  }) async => annulee ? null : FichierMedia('/essai/$evenementId.jpg', 950000);
 
   @override
   Future<bool> commencerVocal(String evenementId) async => micro;

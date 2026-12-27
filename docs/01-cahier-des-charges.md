@@ -112,6 +112,7 @@ Le démarrage est toujours gratuit (RG-ECO-13).
 - **SOS - Mayday** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14), puis l'écran « Que faire maintenant » (RG-SOS-24) ;
 - **PAN - Incident** : bouton rouge à côté de « SOS - Mayday », saisie de l'incident ou de l'avarie (RG-JRN-11) ;
 - **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
+- **Navigation longue** : question après 8 heures, puis chaque semaine ; arrêt sans réponse (RG-NAV-85 à RG-NAV-87) ;
 - **Mode nuit**, bouton rond avec la lune ou le soleil : fond noir, textes rouges (RG-NAV-46).
 - **Moteur**, **Voilure** et **Vent**, dans l'écran « Polaire en direct » : moteur en marche ou à l'arrêt, voiles envoyées, vent réel saisi, pour la polaire (RG-NAV-53, D-387) ;
 - **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, personnes alertées, fréquence des positions automatiques, changés en cours de navigation (RG-NAV-42).

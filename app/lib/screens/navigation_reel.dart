@@ -993,6 +993,76 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     });
   }
 
+  /// RG-NAV-85, RG-NAV-86 : « Est-ce une navigation longue ? », puis chaque
+  /// semaine « Faut-il continuer la navigation ? » ; la fenêtre se ferme
+  /// seule si la réponse vient d'ailleurs ou si la navigation est arrêtée.
+  void _demanderNavigationLongue(DepotReel depot) {
+    final c = depot.conduite;
+    if (propositionOuverte || envoi || !c.questionLongue) return;
+    propositionOuverte = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await c.verifierQuestionLongue(); // le délai de réponse commence
+      if (!mounted || !c.questionLongue) {
+        propositionOuverte = false;
+        return;
+      }
+      final l = AppLocalizations.of(context);
+      final deja = c.dejaLongue;
+      var fermee = false;
+      final fin = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => PopScope(
+          canPop: false,
+          child: ListenableBuilder(
+            listenable: c,
+            builder: (ctx, _) {
+              final arret = c.arretSansReponseLe;
+              if (arret == null && !fermee) {
+                fermee = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (ctx.mounted) Navigator.pop(ctx);
+                });
+              }
+              void repondre(bool fin) {
+                if (fermee) return;
+                fermee = true;
+                Navigator.pop(ctx, fin);
+              }
+
+              return AlertDialog(
+                key: const Key('question-longue'),
+                title: Text(
+                  deja ? l.longVoyageContinueQuestion : l.longVoyageQuestion,
+                ),
+                content: Text(
+                  [
+                    deja ? l.longVoyageContinueText : l.longVoyageText,
+                    if (arret != null) l.longVoyageStop(fmtTime(arret)),
+                  ].join(' '),
+                ),
+                actions: [
+                  TextButton(
+                    key: const Key('question-longue-continuer'),
+                    onPressed: () => repondre(false),
+                    child: Text(deja ? l.continueLabel : l.longVoyage),
+                  ),
+                  FilledButton(
+                    onPressed: () => repondre(true),
+                    child: Text(l.endVoyage),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      if (fin == false) await c.confirmerNavigationLongue();
+      propositionOuverte = false;
+      if (fin == true && mounted) await _terminer(depot, confirme: true);
+    });
+  }
+
   /// D-454 : « À quelle heure la navigation s'est-elle réellement
   /// terminée ? », heure proposée : le début de l'immobilité du bateau,
   /// modifiable (« Modifier l'heure »), ramenée entre le début de la
@@ -1757,6 +1827,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
         final maintenant = depot.conduite.maintenant;
         final refus = n.refus;
         final cloture = depot.cloturePrevue;
+        _demanderNavigationLongue(depot);
         _proposerFin(depot);
         return Scaffold(
           appBar: AppBar(
@@ -2072,7 +2143,44 @@ class NavigationCloturee extends StatelessWidget {
         child: ListTile(
           key: const Key('voyage-closed'),
           leading: const Icon(Icons.timer_off_outlined, color: NlColors.alert),
-          title: Text(l.voyageClosed(c.nom, fmtDate(l, c.le))),
+          title: Text(
+            c.id == null
+                ? l.voyageClosed(c.nom, fmtDate(l, c.le))
+                : l.voyageStoppedNoAnswer(c.nom, fmtDate(l, c.le)),
+          ),
+          // RG-NAV-87 : mêmes boutons que la page de l'Application web.
+          subtitle: c.id == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('arret-arrive'),
+                          onPressed: depot.confirmerArrivee,
+                          child: Text(l.iHaveArrived),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          key: const Key('arret-continuer'),
+                          onPressed: () async {
+                            final messages = ScaffoldMessenger.of(context);
+                            final refus = await depot.continuerApresArret();
+                            if (refus != null) {
+                              messages.showSnackBar(
+                                SnackBar(content: Text(refus.message)),
+                              );
+                            }
+                          },
+                          child: Text(l.continueLabel),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
           trailing: IconButton(
             tooltip: l.close,
             icon: const Icon(Icons.close),

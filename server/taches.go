@@ -59,7 +59,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.meteoTerreDesPositions, a.meteoDuJournal, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto, a.recompterTrous, a.purgerDalles}
+	return []func(context.Context) error{a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.navigationsLongues, a.smsDuServeur, a.relevesMeteo, a.ventsDesPositions, a.meteoTerreDesPositions, a.meteoDuJournal, a.purgerJournalAdmin, a.mesurerSysteme, a.effacerMedias, a.enregistrerHits, a.purgerActivite, a.purgeHoraireComptesParDefaut, a.miseAJourAuto, a.recompterTrous, a.purgerDalles}
 }
 
 // purgerDalles : dalles du fond de carte inutilisées depuis 30 jours
@@ -203,11 +203,12 @@ func (a *app) serveurCharge() bool {
 
 // tacheDifferable : rang (dans tachesMinute) des tâches non urgentes :
 // corbeille, météo, vent des positions, journal météo, purges, système,
-// trous de réseau, dalles. Les e-mails et SMS SOS, retards, mise à jour et
+// trous de réseau, dalles. Les e-mails et SMS SOS, retards, navigations
+// longues, mise à jour et
 // effacement des médias (disque) ne sont jamais différés.
 func tacheDifferable(i int) bool {
 	switch i {
-	case 0, 5, 6, 7, 8, 9, 12, 13, 15, 16:
+	case 0, 6, 7, 8, 9, 10, 13, 14, 16, 17:
 		return true
 	}
 	return false

@@ -934,6 +934,12 @@ var migrations = []string{
 		supprimee_le timestamptz NOT NULL DEFAULT now()
 	);
 	CREATE INDEX navigations_supprimees_navigateur ON navigations_supprimees (navigateur_id);`,
+	// 79 — RG-NAV-85 à RG-NAV-87 : « Est-ce une navigation longue ? » :
+	// prochaine question (nul : 8 heures après le début), question posée et
+	// restée sans réponse, rappel envoyé.
+	`ALTER TABLE navigations ADD COLUMN longue_prochaine_le timestamptz;
+	ALTER TABLE navigations ADD COLUMN longue_question_le timestamptz;
+	ALTER TABLE navigations ADD COLUMN longue_rappel_le timestamptz;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

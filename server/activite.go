@@ -145,6 +145,8 @@ var actionsEvenement = map[string]string{
 	"note_vocale": "Note vocale ajoutée",
 	"incident":    "Incident - avarie ajouté",
 	"ajout":       "Ajout au journal de bord",
+
+	typeNavigationLongue: "Navigation longue confirmée",
 }
 
 // actionsRoutes : actions notées à la réussite d'une requête, par route

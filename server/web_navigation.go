@@ -31,6 +31,7 @@ var libellesEvenement = map[string]string{
 	"position_manuelle": "Position manuelle", "note": "Note écrite", "photo": "Photo", "note_vocale": "Note vocale",
 	"sos": "Alerte SOS", "fin": "Fin de navigation", "ajout": "Ajout complémentaire", "incident": "Incident - avarie",
 	"parametres": "Paramètres navigation", "meteo": "Météo",
+	typeNavigationLongue: "Navigation longue confirmée",
 }
 
 // ligneJournal : un événement du journal de bord.

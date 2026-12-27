@@ -26,32 +26,42 @@ class RedemarrageRecepteur : BroadcastReceiver() {
         ) return
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("flutter.navigation_en_cours", false)) return
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) return
-        val canal = "navigation"
-        if (Build.VERSION.SDK_INT >= 26) {
-            val nm = context.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(
-                NotificationChannel(canal, context.getString(R.string.canal_navigation), NotificationManager.IMPORTANCE_HIGH),
-            )
-        }
-        val ouvrir = PendingIntent.getActivity(
+        notifierNavigation(
             context,
-            0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE,
+            1,
+            context.getString(R.string.redemarrage_titre),
+            context.getString(R.string.redemarrage_texte),
         )
-        val n = NotificationCompat.Builder(context, canal)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(context.getString(R.string.redemarrage_titre))
-            .setContentText(context.getString(R.string.redemarrage_texte))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.redemarrage_texte)))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(ouvrir)
-            .setAutoCancel(true)
-            .build()
-        NotificationManagerCompat.from(context).notify(1, n)
     }
+}
+
+/** Notification de la navigation, qui ouvre l'application ; rien sans autorisation. */
+fun notifierNavigation(context: Context, id: Int, titre: String, texte: String) {
+    if (Build.VERSION.SDK_INT >= 33 &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+        PackageManager.PERMISSION_GRANTED
+    ) return
+    val canal = "navigation"
+    if (Build.VERSION.SDK_INT >= 26) {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(canal, context.getString(R.string.canal_navigation), NotificationManager.IMPORTANCE_HIGH),
+        )
+    }
+    val ouvrir = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
+    val n = NotificationCompat.Builder(context, canal)
+        .setSmallIcon(R.mipmap.ic_launcher)
+        .setContentTitle(titre)
+        .setContentText(texte)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(texte))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setContentIntent(ouvrir)
+        .setAutoCancel(true)
+        .build()
+    NotificationManagerCompat.from(context).notify(id, n)
 }

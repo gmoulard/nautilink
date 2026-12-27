@@ -233,19 +233,20 @@ type navLigne struct {
 	numero                                int           // numéro de la navigation pour son bateau (RG-NAV-40)
 	casesAmis                             []caseAmiJSON // cases de l'écran de démarrage (RG-NAV-25) ; nulles avant TODO-4.26
 	jetonPublic                           *string       // lien public (RG-PAR-15) ; nul : pas de lien
+	longueProchaine, longueQuestion       *time.Time    // navigation longue (RG-NAV-85, navigation_longue.go)
 }
 
 const colonnesNav = `id, navigateur_id, bateau_id, coalesce(appareil_id::text, ''), nom, destination, frequence_minutes, parametres,
 	personnes_a_bord, personnes_alertees::text[], debut_enregistre, fin_enregistree, debut, fin, meteo_depart, meteo_arrivee,
 	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero, cases_amis, jeton_public,
-	coalesce(frequence_secondes, frequence_minutes * 60)`
+	coalesce(frequence_secondes, frequence_minutes * 60), longue_prochaine_le, longue_question_le`
 
 func lireNav(l pgx.Row) (navLigne, error) {
 	var n navLigne
 	err := l.Scan(&n.id, &n.navigateur, &n.bateau, &n.appareil, &n.nom, &n.destination, &n.frequence, &n.parametres,
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
 		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis, &n.jetonPublic,
-		&n.frequenceSecondes)
+		&n.frequenceSecondes, &n.longueProchaine, &n.longueQuestion)
 	if err == nil {
 		n.jetonPublic, err = dechiffrerNul(n.jetonPublic) // D-437
 	}
@@ -402,18 +403,22 @@ type navigationJSON struct {
 	DerniereMeteoTerre        json.RawMessage  `json:"derniereMeteoTerre,omitempty"` // lot 23 : dernière météo de terre d'une sortie
 	DernierVent               json.RawMessage  `json:"dernierVent,omitempty"`        // RG-NAV-55, RG-NAV-56 : vent de la dernière position
 	ClotureAutomatiqueLe      *time.Time       `json:"clotureAutomatiqueLe,omitempty"`
-	Fiche                     *bateauJSON      `json:"fiche,omitempty"`
-	AppareilID                string           `json:"appareilId,omitempty"`         // téléphone qui l'a démarrée (RG-NAV-39), pour son navigateur
-	TelephonesRejoints        []string         `json:"telephonesRejoints,omitempty"` // téléphones qui l'ont rejointe (RG-NAV-39)
-	Amis                      []amiJSON        `json:"amis,omitempty"`               // RG-PAR-08, D-186
-	CasesAmis                 []caseAmiJSON    `json:"casesAmis,omitempty"`          // cases de l'écran de démarrage (RG-NAV-25), pour son navigateur
-	AdressePage               string           `json:"adressePage,omitempty"`
-	LienPublic                string           `json:"lienPublic,omitempty"`    // lien public valable (RG-PAR-15), pour son navigateur
-	SmsParServeur             bool             `json:"smsParServeur,omitempty"` // le serveur envoie le début et la fin par SMS (RG-SMS-11, D-350), pour son navigateur
-	PrecedenteID              string           `json:"precedenteId,omitempty"`  // navigation précédente du même bateau (RG-WEB-13), dans le détail
-	SuivanteID                string           `json:"suivanteId,omitempty"`    // navigation suivante du même bateau (RG-WEB-13), dans le détail
-	decalage                  *int             // fuseau du téléphone au début (RG-PRM-07), pour l'affichage Web
-	destinationTexte          string           // destination en texte, pour le log de nav de l'Application web (D-156)
+	ArretSansReponse          bool             `json:"arretSansReponse,omitempty"` // RG-NAV-87
+	// NavigationLongue : question « Est-ce une navigation longue ? »
+	// (RG-NAV-85), navigation en cours, pour son navigateur.
+	NavigationLongue   *navigationLongueJSON `json:"navigationLongue,omitempty"`
+	Fiche              *bateauJSON           `json:"fiche,omitempty"`
+	AppareilID         string                `json:"appareilId,omitempty"`         // téléphone qui l'a démarrée (RG-NAV-39), pour son navigateur
+	TelephonesRejoints []string              `json:"telephonesRejoints,omitempty"` // téléphones qui l'ont rejointe (RG-NAV-39)
+	Amis               []amiJSON             `json:"amis,omitempty"`               // RG-PAR-08, D-186
+	CasesAmis          []caseAmiJSON         `json:"casesAmis,omitempty"`          // cases de l'écran de démarrage (RG-NAV-25), pour son navigateur
+	AdressePage        string                `json:"adressePage,omitempty"`
+	LienPublic         string                `json:"lienPublic,omitempty"`    // lien public valable (RG-PAR-15), pour son navigateur
+	SmsParServeur      bool                  `json:"smsParServeur,omitempty"` // le serveur envoie le début et la fin par SMS (RG-SMS-11, D-350), pour son navigateur
+	PrecedenteID       string                `json:"precedenteId,omitempty"`  // navigation précédente du même bateau (RG-WEB-13), dans le détail
+	SuivanteID         string                `json:"suivanteId,omitempty"`    // navigation suivante du même bateau (RG-WEB-13), dans le détail
+	decalage           *int                  // fuseau du téléphone au début (RG-PRM-07), pour l'affichage Web
+	destinationTexte   string                // destination en texte, pour le log de nav de l'Application web (D-156)
 }
 
 const dureeCorbeille = 30 * 24 * time.Hour // RG-NAV-20
@@ -533,7 +538,7 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 	if r.DerniereMeteoTerre, err = a.derniereMeteoTerre(ctx, n.id); err != nil {
 		return r, err
 	}
-	r.ClotureAutomatiqueLe = n.cloture
+	r.ClotureAutomatiqueLe, r.ArretSansReponse = n.cloture, n.arretSansReponse()
 	var p personneJSON
 	if err := a.b.pool.QueryRow(ctx, "SELECT id, nom, telephone, email FROM utilisateurs WHERE id = $1", n.navigateur).
 		Scan(&p.ID, &p.Nom, &p.Telephone, &p.Email); err != nil {
@@ -553,6 +558,7 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 			return r, err
 		}
 		r.CasesAmis = n.casesAmis // RG-NAV-25 : pour le navigateur seul
+		r.NavigationLongue = n.navigationLongue()
 		r.LienPublic = a.lienPublicValable(n)
 		// RG-SMS-12, D-350 : le téléphone sans permission n'ouvre pas les
 		// SMS de début et de fin que le serveur envoie (RG-SMS-15).
@@ -949,6 +955,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 	if err != nil {
 		return navigationJSON{}, err
 	}
+	finEnr := e.HeureAcquisition
 	if !n.enCours() {
 		var emp []byte
 		err := a.b.pool.QueryRow(ctx, "SELECT empreinte FROM evenements WHERE id = $1 AND navigation_id = $2", e.ID, id).Scan(&emp)
@@ -961,6 +968,12 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 			return navigationJSON{}, err
 		case n.cloture == nil:
 			return navigationJSON{}, &erreurAPI{http.StatusConflict, "evenement_different", "Cette navigation est déjà terminée.", 0}
+		case n.arretSansReponse():
+			// « Je suis arrivé » après un arrêt sans réponse (RG-NAV-87) : la
+			// fin est confirmée, l'heure de l'arrêt reste si elle est avant.
+			if e.HeureAcquisition.After(*n.cloture) {
+				finEnr = *n.cloture
+			}
 		case e.HeureAcquisition.After(*n.cloture):
 			return navigationJSON{}, errCloturee() // RG-ECO-12
 		}
@@ -980,8 +993,9 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 	}
 	if _, err := tx.Exec(ctx, `UPDATE navigations SET fin_enregistree = $2, fin = CASE WHEN fin IS NULL OR fin = fin_enregistree
 		THEN $2 ELSE fin END, epuise_le = NULL, cloture_automatique_le = NULL, version = version + 1, modifiee_le = now(),
-		fin_recue_le = coalesce(fin_recue_le, now())
-		WHERE id = $1`, id, e.HeureAcquisition); err != nil {
+		fin_recue_le = CASE WHEN $3 THEN now() ELSE coalesce(fin_recue_le, now()) END,
+		sms_fin_traite_le = CASE WHEN $3 THEN NULL ELSE sms_fin_traite_le END
+		WHERE id = $1`, id, finEnr, n.arretSansReponse()); err != nil {
 		return navigationJSON{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -1079,7 +1093,7 @@ func (a *app) journalDeBord(ctx context.Context, n navLigne, depuis int64) (evts
 // envoyerEvenement : PUT /v1/navigations/{id}/evenements/{evenementId} ;
 // idempotent (08-architecture.md §5). Rend 201 (enregistré) ou 200 (déjà reçu).
 func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e evenementJSON) (int, evenementJSON, error) {
-	if err := validerEvenement(&e, "position_automatique", "position_manuelle", "note", "photo", "note_vocale", "ajout", "incident", "tout_va_bien", "ne_repond_pas"); err != nil {
+	if err := validerEvenement(&e, "position_automatique", "position_manuelle", "note", "photo", "note_vocale", "ajout", "incident", "tout_va_bien", "ne_repond_pas", typeNavigationLongue); err != nil {
 		return 0, e, err
 	}
 	e.AuteurID, e.Auteur = nil, nil // écrits par le serveur
@@ -1124,7 +1138,10 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	if e.Type == "ajout" && n.enCours() {
 		return 0, e, &erreurAPI{http.StatusConflict, "navigation_en_cours", "Les ajouts se font une fois la navigation terminée.", 0}
 	}
-	if e.Type != "ajout" && n.cloture != nil && e.HeureAcquisition.After(*n.cloture) {
+	if e.Type != "ajout" && e.Type != typeNavigationLongue && n.cloture != nil && e.HeureAcquisition.After(*n.cloture) {
+		if n.arretSansReponse() {
+			return 0, e, errArreteeSansReponse() // RG-NAV-87
+		}
 		return 0, e, errCloturee() // RG-ECO-12
 	}
 	tx, err := a.b.pool.Begin(ctx)
@@ -1148,8 +1165,23 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	if err := insererEvenement(ctx, tx, navID, e); err != nil {
 		return 0, e, err
 	}
+	rouverte := false
+	if e.Type == typeNavigationLongue {
+		if rouverte, err = confirmerNavigationLongue(ctx, tx, navID, e.HeureAcquisition, a.maintenant()); err != nil {
+			return 0, e, err
+		}
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, e, err
+	}
+	if rouverte { // les amis avaient été prévenus de l'arrêt (RG-NAV-87)
+		if n, err = a.navigation(ctx, a.b.pool, navID); err != nil {
+			return 0, e, err
+		}
+		if err := a.emailsReprise(ctx, n); err != nil {
+			log.Printf("navigation %s : e-mails de reprise : %v", navID, err)
+		}
+		a.notifierNavigation(ctx, navID, "reprise", e.HeureAcquisition)
 	}
 	if estPhoto(e) && e.Type != "incident" { // incident : sans notification push (RG-JRN-11)
 		a.notifierNavigation(ctx, navID, "photo", e.HeureAcquisition) // RG-IOS-06
@@ -1158,6 +1190,7 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	case "ajout":
 	case "incident": // e-mail aux amis et copie, qui remplace la trace (RG-JRN-11, RG-NOT-06, D-224, D-227)
 		a.emailsIncident(ctx, navID, e)
+	case typeNavigationLongue: // sans e-mail de trace (RG-NAV-86)
 	case "position_automatique": // toutes les 5 minutes : sans e-mail de trace (D-342)
 	case "tout_va_bien": // notification aux amis, sans e-mail (RG-SOR-05 de Fil de Route)
 		a.notifierNavigation(ctx, navID, "tout_va_bien", e.HeureAcquisition)

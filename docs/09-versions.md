@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-27 | 0.10.0 | 0.2.66 | 0.16.0 | 0.0.49 | Navigation longue : question après 8 heures, puis chaque semaine, arrêt sans réponse au bout de 1 heure ([RG-NAV-85](02-regles-metier.md#rg-nav-85) à [RG-NAV-87](02-regles-metier.md#rg-nav-87)) ; l'application 0.15.1 et avant reste compatible, mais n'affiche pas la question : le navigateur répond par le lien de l'e-mail ; l'application 0.16.0 demande le serveur 0.10.0. |
 | 2026-12-27 | 0.9.0 | 0.2.65 | 0.15.1 | 0.0.49 | Espace administrateur : une navigation en cours peut être supprimée ([RG-ADM-19](02-regles-metier.md#rg-adm-19)) ; aucun changement du contrat de l'API, combinaisons compatibles. |
 | 2026-12-27 | 0.8.2 | 0.2.65 | 0.15.1 | 0.0.49 | Fin de navigation immédiate, sans attendre le GPS ([RG-NAV-84](02-regles-metier.md#rg-nav-84)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.8.1 | 0.2.65 | 0.15.0 | 0.0.49 | SOS d'une navigation démarrée sans réseau : plus refusé ([RG-SOS-25](02-regles-metier.md#rg-sos-25)) ; aucun changement d'API, combinaisons compatibles. |
