@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/frequence_gps.dart';
 import '../reel/point_destination.dart';
+import '../reel/route_voile.dart';
 import '../reel/tuiles_prechargement.dart';
 import '../reel/unite_vitesse.dart';
 import '../theme.dart';
@@ -33,7 +34,12 @@ class CarteCapScreen extends StatefulWidget {
     this.retour = true,
     this.couverture,
     this.unite = UniteVitesse.noeuds,
+    this.route,
   });
+
+  /// Route à la voile jusqu'au point de destination (RG-NAV-89) ; nulle
+  /// sans serveur.
+  final Future<RouteVoile> Function(LatLng de, LatLng vers)? route;
   final SourcePosition positions;
 
   /// Unité de vitesse choisie : celle de la distance au point (RG-NAV-82).
@@ -67,7 +73,113 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
   bool _couverture = false;
 
   void _actualiser() {
+    _demanderRoute();
     if (mounted) setState(() {});
+  }
+
+  /// Route à la voile (RG-NAV-89) : redemandée quand le point change, après
+  /// 0,2 mille ou 5 minutes.
+  RouteVoile? _route;
+  bool _calcul = false, _echec = false;
+  LatLng? _routeVers, _routeDe;
+  DateTime? _routeLe;
+  int _numero = 0;
+  Timer? _attente;
+
+  void _demanderRoute() {
+    final demander = widget.route;
+    if (demander == null) return;
+    final de = _point, vers = pointDestination.value;
+    if (de == null || vers == null) {
+      _attente?.cancel();
+      _numero++;
+      _route = null;
+      _routeVers = null;
+      _calcul = _echec = false;
+      return;
+    }
+    final le = _routeLe;
+    if (vers == _routeVers &&
+        le != null &&
+        DateTime.now().difference(le) < const Duration(minutes: 5) &&
+        capEtDistance(_routeDe!, de).milles <= 0.2) {
+      return;
+    }
+    if (vers != _routeVers) {
+      _route = null;
+      _echec = false;
+      _calcul = true;
+    }
+    _routeVers = vers;
+    _routeDe = de;
+    _routeLe = DateTime.now();
+    final n = ++_numero;
+    _attente?.cancel();
+    // Attente : le drapeau qu'on glisse ne lance pas un calcul par pixel.
+    _attente = Timer(const Duration(milliseconds: 800), () async {
+      RouteVoile? r;
+      try {
+        r = await demander(de, vers);
+      } catch (_) {
+        r = null;
+      }
+      if (!mounted || n != _numero) return;
+      setState(() {
+        _calcul = false;
+        _route = r;
+        _echec = r == null;
+        // Nouvel essai au plus tôt dans 30 secondes après un échec.
+        if (r == null) {
+          _routeLe = DateTime.now().subtract(
+            const Duration(minutes: 4, seconds: 30),
+          );
+        }
+      });
+    });
+  }
+
+  /// Ce qu'on dit de la route ; null sans point de destination.
+  String? _infosRoute(AppLocalizations l, bool virgule) {
+    if (_calcul) return l.routeComputing;
+    if (_echec) return l.routeError;
+    final r = _route;
+    if (r == null) return null;
+    final horsLigne = r.horsLigne ? '\n${l.routeOffline}' : '';
+    final vent = r.vent;
+    final ligneVent = vent == null
+        ? ''
+        : '\n${l.routeWind} : ${vent.noeuds.round()} kn, ${vent.direction}° '
+              '(${_heure(vent.releveLe)})';
+    if (r.statut != 'ok') {
+      final m = switch (r.statut) {
+        'sans_vent' => l.routeNoWind,
+        'vent_faible' => l.routeLightWind,
+        'sans_cotes' => l.routeNoCoast,
+        'trop_loin' => l.routeTooFar,
+        'depart_a_terre' => l.routeStartOnLand,
+        'arrivee_a_terre' => l.routeEndOnLand,
+        'inatteignable' => l.routeUnreachable,
+        _ => l.routeError,
+      };
+      return '$m$horsLigne';
+    }
+    final distance = etiquetteCapDistance(
+      0,
+      r.milles,
+      widget.unite,
+      virgule: virgule,
+    ).split(' · ').last;
+    final duree = r.minutes >= 60
+        ? '${r.minutes ~/ 60} h ${(r.minutes % 60).toString().padLeft(2, '0')}'
+        : '${r.minutes} min';
+    return '${l.routeTitle} : $distance · $duree · ${l.routeTacks} : ${r.virements}'
+        '\n${r.polaire == 'bateau' ? l.routePolarBoat : l.routePolarGeneric}'
+        '$ligneVent$horsLigne\n${l.routeDepthsWarning}';
+  }
+
+  String _heure(DateTime d) {
+    final t = d.toLocal();
+    return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   }
 
   /// Pose ou retire le point (bouton drapeau) : au centre de la carte.
@@ -92,6 +204,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
       setState(() {
         if (la != null && lo != null) _point = LatLng(la, lo);
         _cap = _filtre.valeurA(m.heure).routeDegres;
+        _demanderRoute();
       });
       // D-442 : la carte ne se recentre plus d'elle-même (« Recentrer »).
     });
@@ -99,6 +212,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
 
   @override
   void dispose() {
+    _attente?.cancel();
     pointDestination.removeListener(_actualiser);
     modeNuit.removeListener(_actualiser);
     ecransGpsRapides.value--;
@@ -195,7 +309,23 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                   ),
                 _TraitCap(point: p, cap: _cap),
                 if (destination != null)
-                  _TraitDestination(point: p, destination: destination),
+                  _TraitDestination(
+                    point: p,
+                    destination: destination,
+                    efface: (_route?.points.length ?? 0) > 1,
+                  ),
+                if (_route case final r? when r.points.length > 1)
+                  PolylineLayer(
+                    key: const Key('carte-route'),
+                    polylines: [
+                      Polyline(
+                        points: r.points,
+                        strokeWidth: 3.5,
+                        color: nuit ? rougeNuit : bleuDestination,
+                        pattern: StrokePattern.dashed(segments: const [9, 8]),
+                      ),
+                    ],
+                  ),
                 MarkerLayer(
                   markers: [
                     Marker(
@@ -242,6 +372,35 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                 ),
                 MentionCarte(nuit: modeNuit.value),
               ],
+            ),
+          if (_infosRoute(l, virgule) case final texte?)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: IgnorePointer(
+                  child: Container(
+                    margin: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (nuit ? Colors.black : Colors.white).withValues(
+                        alpha: 0.9,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      texte,
+                      key: const Key('carte-route-infos'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: nuit ? rougeNuit : NlColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           SafeArea(
             child: Align(
@@ -352,8 +511,15 @@ LatLng _milieu(LatLng a, LatLng b) =>
 
 /// Trait bleu du bateau au point de destination (RG-NAV-82).
 class _TraitDestination extends StatelessWidget {
-  const _TraitDestination({required this.point, required this.destination});
+  const _TraitDestination({
+    required this.point,
+    required this.destination,
+    this.efface = false,
+  });
   final LatLng point;
+
+  /// Pâli derrière la route à la voile, qu'il cacherait.
+  final bool efface;
   final LatLng destination;
 
   @override
@@ -363,7 +529,9 @@ class _TraitDestination extends StatelessWidget {
       Polyline(
         points: [point, destination],
         strokeWidth: 5,
-        color: bleuDestination,
+        color: efface
+            ? bleuDestination.withValues(alpha: 0.3)
+            : bleuDestination,
         strokeCap: StrokeCap.round,
       ),
     ],

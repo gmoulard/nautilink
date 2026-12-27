@@ -49,7 +49,7 @@
   };
 
   // localiser : fini(position) ou fini(null, cause), cause parmi celles
-  // de « causes ». Fin de navigation (rapide, RG-NAV-84) : 5 secondes au plus,
+  // de « causes ». Fin de navigation (rapide, RG-NAV-89) : 5 secondes au plus,
   // et une position de moins de 2 minutes suffit.
   function localiser(fini, rapide) {
     if (window.isSecureContext === false) {
@@ -1029,7 +1029,74 @@
         var t = d[0].toFixed(1);
         return (Math.round(cap) % 360) + "° · " + (anglais ? t : t.replace(".", ",")) + " " + d[1];
       }
+      // Route à la voile (RG-NAV-89) : calculée par le serveur, redemandée
+      // quand le point change, après 0,2 mille ou 5 minutes.
+      var routeSvg = document.getElementById("carte-cap-route");
+      var routeInfos = document.getElementById("carte-cap-route-infos");
+      var route = null, routeCle = null, routeDe = null, routeLe = 0, routeNumero = 0, routeAttente = null;
+      function direRoute(texte) { routeInfos.textContent = texte; routeInfos.hidden = !texte; }
+      function texte(k) { return routeSvg.getAttribute("data-" + k) || ""; }
+      function resumeRoute(r) {
+        var dec = function (v) { var t = v.toFixed(1); return anglais ? t : t.replace(".", ","); };
+        var unite = "kn";
+        try { unite = window.localStorage.getItem("nautilink.uniteVitesse") || "kn"; } catch (e) { /* milles */ }
+        var d = unite === "mph" ? dec(r.milles * 1852 / 1609.344) + " mi" : unite === "km/h" || unite === "m/s" ? dec(r.milles * 1.852) + " km" : dec(r.milles) + " M";
+        var m = r.dureeMinutes, duree = m >= 60 ? Math.floor(m / 60) + " h " + ("0" + m % 60).slice(-2) : m + " min";
+        return texte("titre") + " : " + d + " · " + duree + " · " + texte("virements") + " : " + r.virements + "\n" +
+          texte(r.polaire === "bateau" ? "bateau" : "type") + "\n" +
+          texte("vent") + " : " + Math.round(r.vent.noeuds) + " kn, " + r.vent.directionDegres + "°\n" + texte("fonds");
+      }
+      function loinDe(a, b) {
+        var dla = (b[0] - a[0]) * 60, dlo = (b[1] - a[1]) * 60 * Math.cos(a[0] * Math.PI / 180);
+        return Math.hypot(dla, dlo) > 0.2;
+      }
+      function demanderRoute() {
+        if (!routeSvg) { return; }
+        if (!destination || !pos) {
+          route = null; routeCle = null; routeNumero++;
+          window.clearTimeout(routeAttente);
+          direRoute("");
+          return;
+        }
+        var cle = destination[0].toFixed(5) + "," + destination[1].toFixed(5);
+        if (cle === routeCle && Date.now() - routeLe < 300000 && !loinDe(routeDe, pos)) { return; }
+        if (cle !== routeCle) { route = null; direRoute(texte("calcul")); }
+        routeCle = cle; routeDe = pos.slice(); routeLe = Date.now();
+        var n = ++routeNumero;
+        window.clearTimeout(routeAttente);
+        // Attente : le drapeau qu'on glisse ne lance pas un calcul par pixel.
+        routeAttente = window.setTimeout(function () {
+          var q = "?latitude=" + routeDe[0].toFixed(5) + "&longitude=" + routeDe[1].toFixed(5) +
+            "&versLatitude=" + destination[0].toFixed(5) + "&versLongitude=" + destination[1].toFixed(5);
+          fetch(routeSvg.getAttribute("data-route") + q, { credentials: "same-origin", headers: { Accept: "application/json" } })
+            .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+            .then(function (r) {
+              if (n !== routeNumero) { return; }
+              route = r.statut === "ok" ? r.points : null;
+              direRoute(r.statut === "ok" ? resumeRoute(r) : texte(r.statut));
+              dessiner();
+            })
+            .catch(function () {
+              if (n !== routeNumero) { return; }
+              route = null;
+              direRoute(texte("erreur"));
+              routeLe = Date.now() - 270000; // nouvel essai au plus tôt dans 30 secondes
+              dessiner();
+            });
+        }, 800);
+      }
+      function dessinerRoute(ox, oy) {
+        if (!routeSvg) { return; }
+        // Le trait direct s'efface derrière la route, sinon il la cacherait.
+        traitDest.style.opacity = route ? "0.3" : "";
+        routeSvg.querySelector("polyline").setAttribute("points", route && pos ? route.map(function (p) {
+          var r = px(p[0], p[1], z);
+          return (r[0] - ox).toFixed(1) + "," + (r[1] - oy).toFixed(1);
+        }).join(" ") : "");
+      }
       function dessinerDestination(ox, oy) {
+        demanderRoute();
+        dessinerRoute(ox, oy);
         var libelle = destination ? boutonPoint.dataset.retirer : boutonPoint.dataset.poser;
         boutonPoint.textContent = destination ? "✕" : "⚑";
         boutonPoint.setAttribute("aria-label", libelle);

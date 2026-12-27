@@ -2782,6 +2782,60 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.';
 
   @override
+  String get routeComputing => 'Calcul de la route à la voile…';
+
+  @override
+  String get routeTitle => 'Route à la voile';
+
+  @override
+  String get routeTacks => 'Virements';
+
+  @override
+  String get routePolarBoat => 'Polaire de ce bateau.';
+
+  @override
+  String get routePolarGeneric =>
+      'Polaire type : pas assez de mesures de ce bateau.';
+
+  @override
+  String get routeWind => 'Vent prévu';
+
+  @override
+  String get routeDepthsWarning => 'Fonds et dangers non pris en compte.';
+
+  @override
+  String get routeNoWind => 'Pas de vent connu : pas de route proposée.';
+
+  @override
+  String get routeLightWind => 'Vent trop faible : pas de route proposée.';
+
+  @override
+  String get routeNoCoast => 'Côtes inconnues ici : pas de route proposée.';
+
+  @override
+  String get routeTooFar =>
+      'Destination à plus de 30 milles : pas de route proposée.';
+
+  @override
+  String get routeStartOnLand =>
+      'Position à terre d\'après la carte : pas de route proposée.';
+
+  @override
+  String get routeEndOnLand => 'Destination à terre : pas de route proposée.';
+
+  @override
+  String get routeUnreachable =>
+      'Destination inatteignable sans toucher la côte : pas de route proposée.';
+
+  @override
+  String get routeError =>
+      'Route à la voile indisponible : pas de réseau ou serveur injoignable.';
+
+  @override
+  String get routeOffline =>
+      'Hors ligne : route moins sûre, tracée d\'après les images de carte du téléphone.';
+
+  @override
   String get mapPointAdd => 'Poser un point au centre de la carte';
 
   @override

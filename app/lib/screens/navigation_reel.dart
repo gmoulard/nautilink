@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../reel/journal_affiche.dart';
+import '../reel/route_voile_source.dart';
 import '../reel/tuiles_prechargement.dart';
 import '../data.dart';
 import '../depot/depot.dart';
@@ -1664,6 +1665,8 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
           retour: false,
           couverture: couvertureDuTelephone(depot),
           unite: depot.uniteVitesse,
+          route: (de, vers) =>
+              demanderRouteVoile(depot.api, navigationId, de, vers),
         ),
       ),
       // Horizon artificiel : roulis et tangage (RG-NAV-80, D-22dec26-12:00-214).

@@ -49,6 +49,9 @@ type config struct {
 	// inverse (D-96), ex. https://nominatim.openstreetmap.org ; vide : pas de
 	// nom de lieu, les coordonnées en tiennent lieu (RG-NAV-16, RG-JRN-10).
 	Nominatim string
+	// Overpass : NAUTILINK_OVERPASS, service des côtes de la route à la
+	// voile (RG-NAV-89) ; « non » : pas de route en ligne.
+	Overpass string
 	// MeteoFrance : NAUTILINK_METEOFRANCE, identifiant d'application OAuth2
 	// de Météo-France encodé pour « Authorization: Basic » (RG-NAV-38,
 	// D-172), jamais écrit dans le dépôt ; vide : pas de météo relevée.
@@ -133,6 +136,7 @@ func configDepuisEnv() config {
 		Admins:          liste(strings.ToLower(os.Getenv("NAUTILINK_ADMINS"))),
 		CopieForum:      env("NAUTILINK_COPIE_FORUM", "nautilink.admin@gmail.com"),
 		Nominatim:       strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_NOMINATIM")), "/"),
+		Overpass:        env("NAUTILINK_OVERPASS", "https://overpass-api.de/api/interpreter"),
 		MeteoFrance:     strings.TrimSpace(os.Getenv("NAUTILINK_METEOFRANCE")),
 		Couverture:      strings.TrimSpace(os.Getenv("NAUTILINK_COUVERTURE")),
 		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),

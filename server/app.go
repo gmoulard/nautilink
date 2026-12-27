@@ -61,6 +61,11 @@ type app struct {
 	trousLe   time.Time          // dernier recomptage des trous de réseau (couverture_trous.go)
 	couv      *couvertures       // couverture du réseau mobile (couverture.go) ; nil : pas de carte
 
+	// Route à la voile (route_voile_api.go, RG-NAV-89) : côtes et calculs
+	// simultanés.
+	cotes       *serviceCotes
+	placesRoute chan struct{}
+
 	// Vérification des sites météo (sites_meteo.go), remplacé dans les essais.
 	clientSites *http.Client
 
@@ -111,6 +116,11 @@ func nouvelleApp(cfg config, b *base) *app {
 	if b != nil && b.pool != nil {
 		a.dalles.cache = cacheDallesBase{b} // D-424 : dalles gardées en base
 	}
+	a.cotes = nouvellesCotes(cfg.Overpass, &cacheCotesMemoire{})
+	if b != nil && b.pool != nil {
+		a.cotes.cache = cacheCotesBase{b}
+	}
+	a.placesRoute = make(chan struct{}, 2)
 	if c, err := chargerCouvertures(cfg.Couverture); err != nil {
 		log.Printf("couverture du réseau mobile : %v", err)
 	} else {

@@ -4834,6 +4834,102 @@ abstract class AppLocalizations {
   /// **'Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant.'**
   String get mignonHint;
 
+  /// No description provided for @routeComputing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul de la route à la voile…'**
+  String get routeComputing;
+
+  /// No description provided for @routeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Route à la voile'**
+  String get routeTitle;
+
+  /// No description provided for @routeTacks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Virements'**
+  String get routeTacks;
+
+  /// No description provided for @routePolarBoat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire de ce bateau.'**
+  String get routePolarBoat;
+
+  /// No description provided for @routePolarGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Polaire type : pas assez de mesures de ce bateau.'**
+  String get routePolarGeneric;
+
+  /// No description provided for @routeWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent prévu'**
+  String get routeWind;
+
+  /// No description provided for @routeDepthsWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonds et dangers non pris en compte.'**
+  String get routeDepthsWarning;
+
+  /// No description provided for @routeNoWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de vent connu : pas de route proposée.'**
+  String get routeNoWind;
+
+  /// No description provided for @routeLightWind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vent trop faible : pas de route proposée.'**
+  String get routeLightWind;
+
+  /// No description provided for @routeNoCoast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Côtes inconnues ici : pas de route proposée.'**
+  String get routeNoCoast;
+
+  /// No description provided for @routeTooFar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination à plus de 30 milles : pas de route proposée.'**
+  String get routeTooFar;
+
+  /// No description provided for @routeStartOnLand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position à terre d\'après la carte : pas de route proposée.'**
+  String get routeStartOnLand;
+
+  /// No description provided for @routeEndOnLand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination à terre : pas de route proposée.'**
+  String get routeEndOnLand;
+
+  /// No description provided for @routeUnreachable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination inatteignable sans toucher la côte : pas de route proposée.'**
+  String get routeUnreachable;
+
+  /// No description provided for @routeError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Route à la voile indisponible : pas de réseau ou serveur injoignable.'**
+  String get routeError;
+
+  /// No description provided for @routeOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne : route moins sûre, tracée d\'après les images de carte du téléphone.'**
+  String get routeOffline;
+
   /// No description provided for @mapPointAdd.
   ///
   /// In fr, this message translates to:

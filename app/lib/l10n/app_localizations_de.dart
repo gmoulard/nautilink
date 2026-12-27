@@ -2781,6 +2781,61 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine kleine Figur spaziert über die Bildschirme; tippe sie an, um die nächste zu sehen.';
 
   @override
+  String get routeComputing => 'Segelroute wird berechnet…';
+
+  @override
+  String get routeTitle => 'Segelroute';
+
+  @override
+  String get routeTacks => 'Wenden';
+
+  @override
+  String get routePolarBoat => 'Polare dieses Bootes.';
+
+  @override
+  String get routePolarGeneric =>
+      'Standardpolare: nicht genug Messungen dieses Bootes.';
+
+  @override
+  String get routeWind => 'Vorhergesagter Wind';
+
+  @override
+  String get routeDepthsWarning =>
+      'Wassertiefen und Gefahren werden nicht berücksichtigt.';
+
+  @override
+  String get routeNoWind => 'Kein Wind bekannt: keine Route vorgeschlagen.';
+
+  @override
+  String get routeLightWind => 'Zu wenig Wind: keine Route vorgeschlagen.';
+
+  @override
+  String get routeNoCoast => 'Küste hier unbekannt: keine Route vorgeschlagen.';
+
+  @override
+  String get routeTooFar =>
+      'Ziel mehr als 30 Seemeilen entfernt: keine Route vorgeschlagen.';
+
+  @override
+  String get routeStartOnLand =>
+      'Position laut Karte an Land: keine Route vorgeschlagen.';
+
+  @override
+  String get routeEndOnLand => 'Ziel an Land: keine Route vorgeschlagen.';
+
+  @override
+  String get routeUnreachable =>
+      'Ziel ohne Küstenberührung nicht erreichbar: keine Route vorgeschlagen.';
+
+  @override
+  String get routeError =>
+      'Segelroute nicht verfügbar: kein Netz oder Server nicht erreichbar.';
+
+  @override
+  String get routeOffline =>
+      'Offline: weniger sichere Route, nach den Kartenbildern auf dem Telefon.';
+
+  @override
   String get mapPointAdd => 'Punkt in der Kartenmitte setzen';
 
   @override

@@ -42,6 +42,14 @@ Aucune question ouverte.
 
 ## 5. Évolutions futures
 
+### <a id="q-27dec26-23:36-787"></a>Q-27dec26-23:36-787 — Route à la voile : valeurs choisies sans décision
+
+- Priorité : avant de s'y fier à bord ([TODO-27dec26-22:55-649](todo/item/TODO-27dec26-22h55-649.md)).
+- Mises en œuvre ([RG-NAV-89](02-regles-metier.md#rg-nav-89)), non décidées : polaire type à 12 nœuds (40° : 4,6 nœuds ; 60° : 5,7 ; 90° : 6,1 ; 120° : 6,1 ; 150° : 4,9 ; 180° : 4,0), multipliée par 0,62 à 6 nœuds de vent, 0,78 à 8, 1,1 à 16, 1,15 à 20, 1,18 à 25 ; jamais à moins de 30° du vent ; polaire du bateau retenue à partir de 100 points à la force du vent, 6 cases de 10°, dont une à 65° ou moins et une à 120° ou plus ; côtes tenues à 0,1 mille, sauf à 0,3 mille du bateau et de la destination ; pas de route sous 2 nœuds de vent ni au-delà de 30 milles ; vent de Météo-France à la position, au moment du calcul.
+- À voir aussi : les digues et pontons qui ne sont pas tracés comme côte ne sont pas évités en ligne ; hors ligne, les lignes dessinées sur l'eau (liaisons maritimes) sont prises pour de la terre.
+- Service des côtes : l'instance publique `overpass-api.de` convient à un usage faible (une requête à la fois, côtes gardées 30 jours, 2 000 requêtes par jour au plus) ; au-delà, il faudrait une instance à soi ou le fichier des côtes d'osmdata.openstreetmap.de.
+- Proposition (non validée) : garder ces valeurs et ce service pendant la bêta.
+
 ### <a id="q-137"></a>Q-137 — Valeurs de l'attente et du nouvel essai quand le serveur est chargé
 
 - Priorité : avant la montée en charge ([TODO-5.121](todo/TODO.md), [étude](etudes/banc-essai-charge.md#2-applications--attendre-et-réessayer)).

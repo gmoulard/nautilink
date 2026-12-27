@@ -29,6 +29,10 @@ NAUTILINK_CHEMIN=/nautilink NAUTILINK_ADRESSE=:8081 \
   NAUTILINK_SMTP_HOTE=127.0.0.1 NAUTILINK_SMTP_PORT=1025 go run .
 ```
 
+## Côtes de la route à la voile
+
+`NAUTILINK_OVERPASS` : service Overpass qui donne les côtes d'OpenStreetMap (RG-NAV-89) ; par défaut `https://overpass-api.de/api/interpreter`, « non » : pas de route en ligne. Le serveur doit pouvoir joindre cet hôte. Le vent demande le code d'accès Météo-France.
+
 ## Essais
 
 - `go test ./...` : essais sans base, toujours joués.

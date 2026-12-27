@@ -63,6 +63,21 @@ var textesAutres = []traduction{
 	{"Recentrer", "Recentrar", "Ricentra", "Zentrieren"},
 	{"Poser un point au centre de la carte", "Poner un punto en el centro del mapa", "Metti un punto al centro della mappa", "Punkt in der Kartenmitte setzen"},
 	{"Retirer le point", "Quitar el punto", "Rimuovi il punto", "Punkt entfernen"},
+	// Route à la voile (RG-NAV-89)
+	{"Calcul de la route à la voile…", "Calculando la ruta a vela…", "Calcolo della rotta a vela…", "Segelroute wird berechnet…"},
+	{"Route à la voile", "Ruta a vela", "Rotta a vela", "Segelroute"},
+	{"Virements", "Viradas", "Virate", "Wenden"},
+	{"Polaire de ce bateau.", "Polar de este barco.", "Polare di questa barca.", "Polare dieses Bootes."},
+	{"Polaire type : pas assez de mesures de ce bateau.", "Polar tipo: no hay suficientes medidas de este barco.", "Polare tipo: misure insufficienti per questa barca.", "Standardpolare: nicht genug Messungen dieses Bootes."},
+	{"Fonds et dangers non pris en compte.", "No se tienen en cuenta los fondos ni los peligros.", "Fondali e pericoli non considerati.", "Wassertiefen und Gefahren werden nicht berücksichtigt."},
+	{"Pas de vent connu : pas de route proposée.", "Viento desconocido: no se propone ninguna ruta.", "Vento sconosciuto: nessuna rotta proposta.", "Kein Wind bekannt: keine Route vorgeschlagen."},
+	{"Vent trop faible : pas de route proposée.", "Viento demasiado flojo: no se propone ninguna ruta.", "Vento troppo debole: nessuna rotta proposta.", "Zu wenig Wind: keine Route vorgeschlagen."},
+	{"Côtes inconnues ici : pas de route proposée.", "Costa desconocida aquí: no se propone ninguna ruta.", "Costa sconosciuta qui: nessuna rotta proposta.", "Küste hier unbekannt: keine Route vorgeschlagen."},
+	{"Destination à plus de 30 milles : pas de route proposée.", "Destino a más de 30 millas: no se propone ninguna ruta.", "Destinazione oltre 30 miglia: nessuna rotta proposta.", "Ziel mehr als 30 Seemeilen entfernt: keine Route vorgeschlagen."},
+	{"Position à terre d'après la carte : pas de route proposée.", "Posición en tierra según el mapa: no se propone ninguna ruta.", "Posizione a terra secondo la mappa: nessuna rotta proposta.", "Position laut Karte an Land: keine Route vorgeschlagen."},
+	{"Destination à terre : pas de route proposée.", "Destino en tierra: no se propone ninguna ruta.", "Destinazione a terra: nessuna rotta proposta.", "Ziel an Land: keine Route vorgeschlagen."},
+	{"Destination inatteignable sans toucher la côte : pas de route proposée.", "Destino inalcanzable sin tocar la costa: no se propone ninguna ruta.", "Destinazione irraggiungibile senza toccare la costa: nessuna rotta proposta.", "Ziel ohne Küstenberührung nicht erreichbar: keine Route vorgeschlagen."},
+	{"Route à la voile indisponible : pas de réseau ou serveur injoignable.", "Ruta a vela no disponible: sin red o servidor inaccesible.", "Rotta a vela non disponibile: rete assente o server irraggiungibile.", "Segelroute nicht verfügbar: kein Netz oder Server nicht erreichbar."},
 	{"indisponible", "no disponible", "non disponibile", "nicht verfügbar"},
 	{"Pression indisponible", "Presión no disponible", "Pressione non disponibile", "Luftdruck nicht verfügbar"},
 	{"Tendance indisponible", "Tendencia no disponible", "Tendenza non disponibile", "Tendenz nicht verfügbar"},
@@ -1107,6 +1122,20 @@ func init() {
 	anglais["Recentrer"] = "Recenter"
 	anglais["Poser un point au centre de la carte"] = "Set a point at the map centre"
 	anglais["Retirer le point"] = "Remove the point"
+	anglais["Calcul de la route à la voile…"] = "Computing the sailing route…"
+	anglais["Route à la voile"] = "Sailing route"
+	anglais["Virements"] = "Tacks"
+	anglais["Polaire de ce bateau."] = "This boat's polar."
+	anglais["Polaire type : pas assez de mesures de ce bateau."] = "Generic polar: not enough measurements for this boat."
+	anglais["Fonds et dangers non pris en compte."] = "Depths and hazards are not taken into account."
+	anglais["Pas de vent connu : pas de route proposée."] = "No wind known: no route suggested."
+	anglais["Vent trop faible : pas de route proposée."] = "Wind too light: no route suggested."
+	anglais["Côtes inconnues ici : pas de route proposée."] = "Coastline unknown here: no route suggested."
+	anglais["Destination à plus de 30 milles : pas de route proposée."] = "Destination more than 30 miles away: no route suggested."
+	anglais["Position à terre d'après la carte : pas de route proposée."] = "Position on land according to the map: no route suggested."
+	anglais["Destination à terre : pas de route proposée."] = "Destination on land: no route suggested."
+	anglais["Destination inatteignable sans toucher la côte : pas de route proposée."] = "Destination cannot be reached without touching the coast: no route suggested."
+	anglais["Route à la voile indisponible : pas de réseau ou serveur injoignable."] = "Sailing route unavailable: no network or server unreachable."
 	anglais["indisponible"] = "unavailable"
 	anglais["Pression indisponible"] = "Pressure unavailable"
 	anglais["Tendance indisponible"] = "Trend unavailable"

@@ -677,6 +677,10 @@ html.nuit .carte-cap .boutons button:not(.retour) { background: #E00000; color: 
 .carte-cap .etiquette-destination { position: absolute; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: 13px; background: #1565C0; color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .carte-cap .destination[hidden], .carte-cap .etiquette-destination[hidden] { display: none; }
 .carte-cap .fond canvas { pointer-events: none; }
+.carte-cap .route-infos { position: absolute; left: 8px; right: 8px; top: 8px; margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.9); color: #0E2A47; font-size: 13px; white-space: pre-line; pointer-events: none; }
+.carte-cap .route-infos[hidden] { display: none; }
+html.nuit .carte-cap .route-infos { background: rgba(0,0,0,.85); color: #E00000; }
+html.nuit .carte-cap #carte-cap-route polyline { stroke: #E00000; }
 .carte-cap button.retour { padding: 8px 20px; border-radius: 999px; }
 /* Dernier vent reçu sur deux lignes au plus (RG-NAV-56, D-420) : la
    première ligne ne passe jamais à la ligne, navigation.js choisit sa forme. */

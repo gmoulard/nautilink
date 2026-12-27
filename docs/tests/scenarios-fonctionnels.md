@@ -235,6 +235,8 @@ Les domaines prioritaires (SOS, modèle économique, partage) viennent en premie
 - ~~**TS-NAV-96**~~ — Supprimé : plus de calcul d'après les positions ([D-27dec26-22:05-347](../07-decisions.md#d-27dec26-22:05-347)).
 - **TS-NAV-97** ([RG-NAV-70](../02-regles-metier.md#rg-nav-70)) — Étant donné une navigation en cours, quand on ouvre « Instruments », alors le GPS est lu chaque seconde ; à la fermeture, il revient à la fréquence de la navigation et les positions automatiques continuent. Essai `flux_gps_test.dart`.
 - **TS-NAV-98** ([RG-NAV-44](../02-regles-metier.md#rg-nav-44)) — Étant donné « Vitesse & cap » ouvert, quand le GPS donne une mesure peu fiable (position imprécise, à-coup), alors les gros chiffres et « GPS brut » la montrent telle quelle ; après 15 s sans mesure, « — ». Essai `vitesse_cap_test.dart`.
+- **TS-NAV-99** ([RG-NAV-89](../02-regles-metier.md#rg-nav-89)) — Étant donné « Carte » d'une navigation en cours, avec une position et un vent connu, quand le navigateur pose un point de destination face au vent au-delà d'un cap, alors une route en pointillés bleus tire des bords, contourne la terre, et l'écran donne distance, durée, virements, polaire, vent et « Fonds et dangers non pris en compte. » ; point à terre : aucune route, la raison est dite.
+- **TS-NAV-100** ([RG-NAV-89](../02-regles-metier.md#rg-nav-89)) — Étant donné l'application mobile sans réseau, avec les images de carte de la zone et un vent déjà reçu, quand le point est posé, alors la route est tracée et dite moins sûre ; sans images de la zone, aucune route n'est dessinée.
 
 ## 7. Journal de bord (RG-JRN)
 

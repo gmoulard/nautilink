@@ -943,6 +943,14 @@ var migrations = []string{
 	// 80 — fréquence des positions fixée à 5 minutes (RG-NAV-05) : les
 	// navigations en cours quittent leur ancienne fréquence.
 	`UPDATE navigations SET frequence_secondes = 300, frequence_minutes = 5 WHERE fin IS NULL;`,
+
+	// 81 — RG-NAV-89 : cache des côtes d'OpenStreetMap (cellules de 0,25°,
+	// segments compressés), redemandées après 30 jours.
+	`CREATE TABLE cache_cotes (
+		cellule text PRIMARY KEY,
+		contenu bytea NOT NULL,
+		demande_le timestamptz NOT NULL
+	);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

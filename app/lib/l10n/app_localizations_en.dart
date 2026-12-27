@@ -2768,6 +2768,61 @@ class AppLocalizationsEn extends AppLocalizations {
       'A tiny character wanders across the screens; tap it to see the next one.';
 
   @override
+  String get routeComputing => 'Computing the sailing route…';
+
+  @override
+  String get routeTitle => 'Sailing route';
+
+  @override
+  String get routeTacks => 'Tacks';
+
+  @override
+  String get routePolarBoat => 'This boat\'s polar.';
+
+  @override
+  String get routePolarGeneric =>
+      'Generic polar: not enough measurements for this boat.';
+
+  @override
+  String get routeWind => 'Forecast wind';
+
+  @override
+  String get routeDepthsWarning =>
+      'Depths and hazards are not taken into account.';
+
+  @override
+  String get routeNoWind => 'No wind known: no route suggested.';
+
+  @override
+  String get routeLightWind => 'Wind too light: no route suggested.';
+
+  @override
+  String get routeNoCoast => 'Coastline unknown here: no route suggested.';
+
+  @override
+  String get routeTooFar =>
+      'Destination more than 30 miles away: no route suggested.';
+
+  @override
+  String get routeStartOnLand =>
+      'Position on land according to the map: no route suggested.';
+
+  @override
+  String get routeEndOnLand => 'Destination on land: no route suggested.';
+
+  @override
+  String get routeUnreachable =>
+      'Destination cannot be reached without touching the coast: no route suggested.';
+
+  @override
+  String get routeError =>
+      'Sailing route unavailable: no network or server unreachable.';
+
+  @override
+  String get routeOffline =>
+      'Offline: less reliable route, drawn from the map images on the phone.';
+
+  @override
   String get mapPointAdd => 'Set a point at the map centre';
 
   @override

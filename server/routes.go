@@ -50,6 +50,7 @@ func (a *app) routeur() http.Handler {
 	a.routesCouverture(mux, c+"/api/v1", c)
 	a.routesMeteoInstruments(mux, c+"/api/v1")
 	a.routesDalles(mux, c)
+	a.routesRouteVoile(mux, c+"/api/v1", c)
 	a.routesTrousReseau(mux, c)
 	a.routesWebBateaux(mux, c)
 	a.routesContacts(mux, c+"/api/v1")

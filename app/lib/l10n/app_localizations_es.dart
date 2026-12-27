@@ -2783,6 +2783,63 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un pequeño personaje se pasea por las pantallas; tóquelo para ver el siguiente.';
 
   @override
+  String get routeComputing => 'Calculando la ruta a vela…';
+
+  @override
+  String get routeTitle => 'Ruta a vela';
+
+  @override
+  String get routeTacks => 'Viradas';
+
+  @override
+  String get routePolarBoat => 'Polar de este barco.';
+
+  @override
+  String get routePolarGeneric =>
+      'Polar tipo: no hay suficientes medidas de este barco.';
+
+  @override
+  String get routeWind => 'Viento previsto';
+
+  @override
+  String get routeDepthsWarning =>
+      'No se tienen en cuenta los fondos ni los peligros.';
+
+  @override
+  String get routeNoWind => 'Viento desconocido: no se propone ninguna ruta.';
+
+  @override
+  String get routeLightWind =>
+      'Viento demasiado flojo: no se propone ninguna ruta.';
+
+  @override
+  String get routeNoCoast =>
+      'Costa desconocida aquí: no se propone ninguna ruta.';
+
+  @override
+  String get routeTooFar =>
+      'Destino a más de 30 millas: no se propone ninguna ruta.';
+
+  @override
+  String get routeStartOnLand =>
+      'Posición en tierra según el mapa: no se propone ninguna ruta.';
+
+  @override
+  String get routeEndOnLand => 'Destino en tierra: no se propone ninguna ruta.';
+
+  @override
+  String get routeUnreachable =>
+      'Destino inalcanzable sin tocar la costa: no se propone ninguna ruta.';
+
+  @override
+  String get routeError =>
+      'Ruta a vela no disponible: sin red o servidor inaccesible.';
+
+  @override
+  String get routeOffline =>
+      'Sin conexión: ruta menos fiable, trazada según las imágenes del mapa del teléfono.';
+
+  @override
   String get mapPointAdd => 'Poner un punto en el centro del mapa';
 
   @override

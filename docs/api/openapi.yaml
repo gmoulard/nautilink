@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.68
+  version: 0.2.69
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -733,6 +733,27 @@ paths:
           description: Relevé.
           content:
             application/json: {schema: {$ref: '#/components/schemas/MeteoInstant'}}
+        '400': {description: 'Position invalide (position_invalide).'}
+        '404': {$ref: '#/components/responses/Introuvable'}
+        '409': {description: 'Navigation terminée (navigation_terminee).'}
+  /v1/navigations/{navigationId}/route-voile:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    get:
+      tags: [Navigations]
+      summary: 'Route à la voile jusqu''au point de destination.'
+      description: 'Réservé au navigateur d''une navigation en cours (RG-NAV-89). Vent de Météo-France à la position, polaire du bateau ou polaire type, côtes d''OpenStreetMap. Ajouté par l''API 0.2.69.'
+      x-regles: [RG-NAV-89]
+      parameters:
+        - {name: latitude, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: longitude, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: versLatitude, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: versLongitude, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+      responses:
+        '200':
+          description: Route, ou raison de son absence.
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/RouteVoile'}}
         '400': {description: 'Position invalide (position_invalide).'}
         '404': {$ref: '#/components/responses/Introuvable'}
         '409': {description: 'Navigation terminée (navigation_terminee).'}
@@ -2643,6 +2664,24 @@ components:
         vitesseNoeuds: {type: number, minimum: 0, maximum: 100}
         directionDegres: {type: number, minimum: 0, exclusiveMaximum: 360, description: 'D''où vient le vent.'}
 
+    RouteVoile:
+      type: object
+      required: [statut, virements]
+      properties:
+        statut: {type: string, enum: [ok, sans_vent, vent_faible, sans_cotes, trop_loin, depart_a_terre, arrivee_a_terre, inatteignable]}
+        points: {type: array, description: 'Avec « ok » seulement : [latitude, longitude] à suivre.', items: {type: array, items: {type: number}, minItems: 2, maxItems: 2}}
+        milles: {type: number}
+        dureeMinutes: {type: integer}
+        virements: {type: integer}
+        polaire: {type: string, enum: [bateau, type]}
+        vitessesNoeuds: {type: array, description: 'Une par case de 10° d''angle du vent réel.', items: {type: number, nullable: true}}
+        vent:
+          type: object
+          required: [noeuds, directionDegres, releveLe]
+          properties:
+            noeuds: {type: number}
+            directionDegres: {type: integer, description: 'D''où il vient.'}
+            releveLe: {type: string, format: date-time}
     MeteoInstant:
       type: object
       required: [releveeLe, source, pressions]
