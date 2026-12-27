@@ -49,7 +49,7 @@
   };
 
   // localiser : fini(position) ou fini(null, cause), cause parmi celles
-  // de « causes ». Fin de navigation (rapide, RG-NAV-89) : 5 secondes au plus,
+  // de « causes ». Fin de navigation (rapide, RG-NAV-84) : 5 secondes au plus,
   // et une position de moins de 2 minutes suffit.
   function localiser(fini, rapide) {
     if (window.isSecureContext === false) {
