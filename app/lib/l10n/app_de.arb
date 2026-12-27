@@ -190,6 +190,7 @@
   "speedCourseButton": "Fahrt & Kurs",
   "speedLabel": "Fahrt",
   "courseLabel": "Kurs",
+  "rawGpsLabel": "GPS roh",
   "knotsUnit": "Knoten",
   "speedUnitSetting": "Geschwindigkeitseinheit",
   "speedUnitHint": "Für die Anzeige von Fahrt und Kurs; auf diesem Telefon gespeichert.",

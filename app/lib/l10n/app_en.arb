@@ -190,6 +190,7 @@
   "speedCourseButton": "Speed & course",
   "speedLabel": "Speed",
   "courseLabel": "Course",
+  "rawGpsLabel": "Raw GPS",
   "knotsUnit": "knots",
   "speedUnitSetting": "Speed unit",
   "speedUnitHint": "For the “Speed & course” screen; kept on this phone.",

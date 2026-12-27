@@ -1178,6 +1178,12 @@ abstract class AppLocalizations {
   /// **'Route'**
   String get courseLabel;
 
+  /// No description provided for @rawGpsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'GPS brut'**
+  String get rawGpsLabel;
+
   /// No description provided for @knotsUnit.
   ///
   /// In fr, this message translates to:

@@ -234,6 +234,7 @@ Les domaines prioritaires (SOS, modèle économique, partage) viennent en premie
 - **TS-NAV-95** ([RG-NAV-75](../02-regles-metier.md#rg-nav-75)) — Étant donné « Rose & courbes » ouvert, quand le GPS donne une mesure dont l'incertitude de vitesse dépasse 0,5 m/s, alors la ligne sous le graphe donne quand même les deux incertitudes. Essai `instruments_test.dart`.
 - **TS-NAV-96** ([RG-NAV-44](../02-regles-metier.md#rg-nav-44)) — Étant donné de bonnes positions qui avancent à 5 nœuds, quand le GPS annonce 0,3 nœud ou une incertitude de vitesse de 0,9 m/s, alors vitesse et cap viennent des positions ; à l'arrêt ou sur un saut isolé du GPS, aucune vitesse n'apparaît. Essais `vitesse_cap_test.dart`.
 - **TS-NAV-97** ([RG-NAV-70](../02-regles-metier.md#rg-nav-70)) — Étant donné une navigation en cours, quand on ouvre « Instruments », alors le GPS est lu chaque seconde ; à la fermeture, il revient à la fréquence de la navigation et les positions automatiques continuent. Essai `flux_gps_test.dart`.
+- **TS-NAV-98** ([RG-NAV-44](../02-regles-metier.md#rg-nav-44)) — Étant donné « Vitesse & cap » ouvert, quand le GPS donne une mesure écartée par le filtre (position imprécise, à-coup), alors « GPS brut » la montre telle quelle et les valeurs lissées ne bougent pas ; sans vitesse ou cap, ou après 15 s, « — ». Essai `vitesse_cap_test.dart`.
 
 ## 7. Journal de bord (RG-JRN)
 

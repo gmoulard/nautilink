@@ -127,6 +127,7 @@ var textesAutres = []traduction{
 	{"Vitesse", "Velocidad", "Velocità", "Geschwindigkeit"},
 	{"Vent réel", "Viento real", "Vento reale", "Wahrer Wind"},
 	{"Vent prévu", "Viento previsto", "Vento previsto", "Vorhergesagter Wind"},
+	{"GPS brut", "GPS sin filtrar", "GPS grezzo", "GPS roh"},
 	{"tribord", "estribor", "dritta", "Steuerbord"},
 	{"bâbord", "babor", "sinistra", "Backbord"},
 	{"Tirant d'eau", "Calado", "Pescaggio", "Tiefgang"},

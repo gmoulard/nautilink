@@ -611,6 +611,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get courseLabel => 'Rumbo';
 
   @override
+  String get rawGpsLabel => 'GPS sin filtrar';
+
+  @override
   String get knotsUnit => 'nudos';
 
   @override

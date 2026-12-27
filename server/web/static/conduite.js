@@ -643,6 +643,24 @@
       // boussole (D-368) ; vitesse et route mesurées par le GPS, pour les
       // barres « GPS ».
       var ROUTE_MS = 10 * 60 * 1000, histoireRoute = [], brut = { v: null, cap: null, t: null };
+      // Dernière position du navigateur Internet, sans rejet ni filtre, pour
+      // « GPS brut » (RG-NAV-44).
+      var mesureBrute = null;
+      function retenirBrut(p) {
+        if (mesureBrute === null || p.timestamp > mesureBrute.timestamp) { mesureBrute = p; }
+      }
+      function ecrireBrut() {
+        var frais = mesureBrute !== null && Date.now() - mesureBrute.timestamp <= PEREMPTION_MS;
+        var c = frais ? mesureBrute.coords : {};
+        var v = "—", cap = "—";
+        if (typeof c.speed === "number" && c.speed >= 0) {
+          v = (c.speed / NOEUD * UNITES[choixUnite.value]).toFixed(1);
+          if (!anglais) { v = v.replace(".", ","); }
+        }
+        if (typeof c.heading === "number" && c.heading >= 0) { cap = ("00" + Math.round(c.heading) % 360).slice(-3); }
+        document.getElementById("vitesse-brute").textContent = v;
+        document.getElementById("route-brute").textContent = cap;
+      }
       function nouveauFiltre() { return { nord: null, est: null, heure: null, brute: null, rejets: 0, route: false, positions: [] }; }
 
       function degres(rad) { return (rad * 180 / Math.PI + 360) % 360; }
@@ -866,6 +884,7 @@
       // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
       // de 15 s ; route masquée sous 0,3 nœud.
       function afficher() {
+        ecrireBrut();
         f = filtres[0];
         var vus = choisis();
         if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
@@ -911,7 +930,9 @@
         // Historiques refaits avec les positions de la navigation
         // (RG-NAV-67) : le graphe part de son début, deux heures au plus.
         var ms = journal ? journal.mesures(idNav) : [];
+        mesureBrute = null;
         if (ms.length) {
+          retenirBrut(journal.position(ms[ms.length - 1]));
           var k = 0, t = Math.max(ms[0][0], Date.now() - GRAPHE_MS - 60000);
           var tous = function (x) {
             var p = journal.position(x);
@@ -942,9 +963,10 @@
             // sinon l'écran reste sur « — » sans explication.
             var precision = p.coords && p.coords.accuracy;
             etat.textContent = precision > PRECISION_MAX
-              ? tr("Position trop imprécise (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m au plus) : vitesse et route indisponibles.",
-                "Position too inaccurate (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m at most): speed and course unavailable.")
+              ? tr("Position trop imprécise (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m au plus) : vitesse et route lissées indisponibles.",
+                "Position too inaccurate (± " + Math.round(precision) + " m, " + PRECISION_MAX + " m at most): smoothed speed and course unavailable.")
               : "";
+            retenirBrut(p);
             for (var i = 0; i < filtres.length; i++) { f = filtres[i]; tau = TAUS[i]; ajouter(p); }
             afficher();
           }, function (e) {

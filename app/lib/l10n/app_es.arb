@@ -190,6 +190,7 @@
   "speedCourseButton": "Velocidad y rumbo",
   "speedLabel": "Velocidad",
   "courseLabel": "Rumbo",
+  "rawGpsLabel": "GPS sin filtrar",
   "knotsUnit": "nudos",
   "speedUnitSetting": "Unidad de velocidad",
   "speedUnitHint": "Para la pantalla de velocidad y rumbo; se guarda en este teléfono.",

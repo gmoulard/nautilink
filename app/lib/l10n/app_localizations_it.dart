@@ -609,6 +609,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get courseLabel => 'Rotta';
 
   @override
+  String get rawGpsLabel => 'GPS grezzo';
+
+  @override
   String get knotsUnit => 'nodi';
 
   @override

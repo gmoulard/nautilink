@@ -262,6 +262,7 @@ void main() {
     expect(allume, [true]);
 
     // Sans valeur du GPS : tirets.
+    expect(find.text('GPS brut —'), findsNWidgets(2));
     expect(find.text('—'), findsNWidgets(2));
     expect(find.text('Vitesse'), findsOneWidget);
     expect(find.text('Route'), findsOneWidget);
@@ -293,7 +294,7 @@ void main() {
     final barreVitesse = barres.singleWhere((b) => !b.gps);
     expect(barreGps.noeuds, closeTo(6.24, 0.01));
     expect(barreVitesse.longueur, barreGps.longueur * 2);
-    expect(find.text('GPS 6,2'), findsOneWidget);
+    expect(find.text('GPS brut 6,2'), findsOneWidget);
     expect(find.text('Vitesse 6,2'), findsOneWidget);
 
     // Courbe de cap derrière la boussole avec les deux moitiés aussi, avec
@@ -308,7 +309,7 @@ void main() {
       barresRoute.singleWhere((b) => !b.gps).longueur,
       barresRoute.singleWhere((b) => b.gps).longueur * 2,
     );
-    expect(find.text('GPS 007'), findsOneWidget);
+    expect(find.text('GPS brut 007'), findsOneWidget);
     expect(find.text('Route 007'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('6,2')).style?.fontWeight,
@@ -407,7 +408,7 @@ void main() {
     await tester.pump();
     // 3 m/s = 10,8 km/h.
     expect(find.text('10,8'), findsOneWidget);
-    expect(find.text('GPS 10,8'), findsOneWidget);
+    expect(find.text('GPS brut 10,8'), findsOneWidget);
     expect(find.text('km/h'), findsOneWidget);
     expect(find.text('nœuds'), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -496,6 +497,117 @@ void main() {
         expect(taille.width, greaterThan(taille.height * 2), reason: t);
       }
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('« GPS brut » : dernière mesure telle quelle, sans lissage ni '
+      'rejet (RG-NAV-44)', (tester) async {
+    final gps = FauxGps();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VitesseCapScreen(positions: gps, ecranAllume: (_) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final debut = DateTime.now();
+    Future<void> mesure(
+      int ms,
+      double v,
+      double cap, {
+      double? precision,
+    }) async {
+      gps.vitesses.add(
+        MesureVitesse(
+          heure: debut.add(Duration(milliseconds: ms)),
+          metresParSeconde: v,
+          degres: cap,
+          precisionMetres: precision,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await mesure(0, 3, 90);
+    // Position imprécise, accélération brusque : écartée par le filtre,
+    // montrée telle quelle.
+    await mesure(1, 9, 200, precision: 80);
+    expect(find.text('GPS brut 17,5'), findsOneWidget);
+    expect(find.text('GPS brut 200'), findsOneWidget);
+    expect(find.text('5,8'), findsOneWidget);
+    // À l'arrêt, le cap du GPS reste montré (pas d'hystérésis).
+    await mesure(2, 0.05, 123);
+    expect(find.text('GPS brut 0,1'), findsOneWidget);
+    expect(find.text('GPS brut 123'), findsOneWidget);
+    // Cap absent (0 à vitesse nulle sur Android), puis vitesse inconnue.
+    await mesure(3, 0, 0);
+    expect(find.text('GPS brut —'), findsOneWidget);
+    await mesure(4, -1, -1);
+    expect(find.text('GPS brut —'), findsNWidgets(2));
+    // Mesure de plus de 15 s : « — ».
+    await mesure(-60000, 5, 45);
+    expect(find.text('GPS brut —'), findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('« GPS brut » périmé après 15 s', (tester) async {
+    final gps = FauxGps();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: VitesseCapScreen(positions: gps, ecranAllume: (_) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    gps.vitesses.add(
+      MesureVitesse(
+        heure: DateTime.now().subtract(const Duration(seconds: 16)),
+        metresParSeconde: 3,
+        degres: 90,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('GPS brut —'), findsNWidgets(2));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'petit téléphone : portrait, paysage, mode nuit sans débordement',
+    (tester) async {
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      for (final taille in const [Size(640, 1136), Size(1136, 640)]) {
+        tester.view.physicalSize = taille;
+        final gps = FauxGps();
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(taille),
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: VitesseCapScreen(positions: gps, ecranAllume: (_) async {}),
+          ),
+        );
+        await tester.pumpAndSettle();
+        gps.vitesses.add(
+          MesureVitesse(
+            heure: DateTime.now(),
+            metresParSeconde: 6,
+            degres: 248,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$taille');
+        expect(find.byKey(const Key('vitesse-brute')), findsOneWidget);
+      }
       await tester.pumpWidget(const SizedBox());
     },
   );

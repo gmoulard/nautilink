@@ -190,6 +190,7 @@
   "speedCourseButton": "Velocità e rotta",
   "speedLabel": "Velocità",
   "courseLabel": "Rotta",
+  "rawGpsLabel": "GPS grezzo",
   "knotsUnit": "nodi",
   "speedUnitSetting": "Unità di velocità",
   "speedUnitHint": "Per la schermata di velocità e rotta; conservata su questo telefono.",

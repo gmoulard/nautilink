@@ -224,6 +224,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-27dec26-16:49-783"></a>[TODO-27dec26-16:49-783](item/TODO-27dec26-16h49-783.md)**: Incertitudes du GPS et source de la vitesse affichées sous le graphe.
 - [?] **<a id="todo-27dec26-16:49-713"></a>[TODO-27dec26-16:49-713](item/TODO-27dec26-16h49-713.md)**: Vitesse et cap calculés d’après les positions quand la vitesse du GPS est peu fiable.
 - [?] **<a id="todo-27dec26-16:49-549"></a>[TODO-27dec26-16:49-549](item/TODO-27dec26-16h49-549.md)**: GPS écouté en continu, une fois par seconde, quand « Instruments » est ouvert.
+- [?] **<a id="todo-27dec26-18:41-660"></a>[TODO-27dec26-18:41-660](item/TODO-27dec26-18h41-660.md)**: « GPS brut » : vitesse et cap du GPS sans lissage sur « Vitesse & cap ».
 
 ## 6. Étape 3 — Application web
 

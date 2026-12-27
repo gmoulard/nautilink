@@ -104,6 +104,14 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   /// Dernière mesure du GPS qui donne une vitesse, sans filtre : « GPS ».
   MesureVitesse? _gps;
 
+  /// Dernière mesure du GPS, quelle qu'elle soit, pour « GPS brut » : ni
+  /// filtre, ni rejet, ni hystérésis.
+  MesureVitesse? _brut;
+
+  void _retenirBrut(MesureVitesse m) {
+    if (_brut == null || m.heure.isAfter(_brut!.heure)) _brut = m;
+  }
+
   _Page _page = _Page.deux;
   Timer? _horloge;
   bool get _nuit => modeNuit.value;
@@ -127,6 +135,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       depuis: debut,
       ajouter: (m) {
         if (m.metresParSeconde >= 0) _gps = m;
+        _retenirBrut(m);
         _reactif.ajouter(m);
       },
       chaqueSeconde: _ajouterAuxHistoriques,
@@ -137,6 +146,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
             (_gps == null || m.heure.isAfter(_gps!.heure))) {
           _gps = m;
         }
+        _retenirBrut(m);
         _reactif.ajouter(m);
       }),
     );
@@ -148,9 +158,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
   }
 
   void _ajouterAuxHistoriques(DateTime maintenant) {
-    for (final (f, h, r) in [
-      (_reactif, _histReactif, _routesReactif),
-    ]) {
+    for (final (f, h, r) in [(_reactif, _histReactif, _routesReactif)]) {
       final valeur = f.valeurA(maintenant);
       final v = valeur.vitesseNoeuds, route = valeur.routeDegres;
       if (v != null) h.ajouter(maintenant, v);
@@ -190,6 +198,15 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     return m.degres % 360;
   }
 
+  /// Dernière mesure si elle a 15 s au plus.
+  MesureVitesse? _brutFrais(DateTime maintenant) {
+    final m = _brut;
+    return m == null ||
+            maintenant.difference(m.heure) > FiltreVitesseRoute.delaiPeremption
+        ? null
+        : m;
+  }
+
   void _toucher(_Page page) =>
       setState(() => _page = _page == page ? _Page.deux : page);
 
@@ -219,6 +236,19 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         route(f.valeurA(maintenant).routeDegres);
     final routeGps = _routeGps(maintenant);
 
+    // « GPS brut » : la dernière mesure telle quelle. Android rend 0 quand
+    // le GPS n'a pas de cap : un cap 0 à vitesse nulle vaut « inconnu ».
+    final brut = _brutFrais(maintenant);
+    final vitesseBrute = brut == null || brut.metresParSeconde < 0
+        ? null
+        : brut.metresParSeconde * 3600 / 1852;
+    final routeBrute =
+        brut == null ||
+            brut.degres < 0 ||
+            (brut.degres == 0 && brut.metresParSeconde <= 0)
+        ? null
+        : brut.degres;
+
     // Étiquette, filtre, suffixe des clés, historiques de la vitesse et de
     // la route, tracé bordé ou non.
     final filtres = [('', _reactif, '', _histReactif, _routesReactif, false)];
@@ -233,13 +263,19 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final moitieVitesse = _Mesure(
       key: const Key('moitie-vitesse'),
       titre: l.speedLabel,
+      brut: _Brut(
+        key: const Key('vitesse-brute'),
+        texte: '${l.rawGpsLabel} ${vitesse(vitesseBrute)}',
+        couleur: texte,
+        nuit: _nuit,
+      ),
       couleur: texte,
       nuit: _nuit,
       indication: _page == _Page.vitesse ? l.fullScreenClose : l.fullScreenOpen,
       onTap: () => _toucher(_Page.vitesse),
       pied: _Legende(
         cle: 'legende',
-        gps: 'GPS ${vitesse(gps)}',
+        gps: 'GPS',
         vitesse:
             '${l.speedLabel} '
             '${[for (final (_, f, _, _, _, _) in filtres) vitesseDe(f)].join(' / ')}',
@@ -328,6 +364,12 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     final moitieRoute = _Mesure(
       key: const Key('moitie-route'),
       titre: l.courseLabel,
+      brut: _Brut(
+        key: const Key('route-brute'),
+        texte: '${l.rawGpsLabel} ${route(routeBrute)}',
+        couleur: texte,
+        nuit: _nuit,
+      ),
       couleur: texte,
       nuit: _nuit,
       indication: pleineRoute ? l.fullScreenClose : l.fullScreenOpen,
@@ -347,7 +389,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
             ),
           _Legende(
             cle: 'legende-route',
-            gps: 'GPS ${route(routeGps)}',
+            gps: 'GPS',
             vitesse:
                 '${l.courseLabel} '
                 '${[for (final (_, f, _, _, _, _) in filtres) routeDe(f)].join(' / ')}',
@@ -410,42 +452,42 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   : Column(children: moities),
             ),
             if (widget.boutonsDuBas)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Row(
-                children: [
-                  const BoutonModeNuit(taille: 56),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _nuit
-                        ? OutlinedButton.icon(
-                            key: const Key('retour-messages'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: rougeNuit,
-                              backgroundColor: Colors.black,
-                              side: const BorderSide(color: rougeNuit),
-                              minimumSize: const Size(0, 56),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Row(
+                  children: [
+                    const BoutonModeNuit(taille: 56),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _nuit
+                          ? OutlinedButton.icon(
+                              key: const Key('retour-messages'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: rougeNuit,
+                                backgroundColor: Colors.black,
+                                side: const BorderSide(color: rougeNuit),
+                                minimumSize: const Size(0, 56),
+                              ),
+                              icon: const Icon(Icons.arrow_back),
+                              label: _UneLigne(
+                                l.backToMessages,
+                                style: texteBouton,
+                              ),
+                              onPressed: () => Navigator.of(context).pop(),
+                            )
+                          : FilledButton.icon(
+                              key: const Key('retour-messages'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(0, 56),
+                              ),
+                              icon: const Icon(Icons.arrow_back),
+                              label: _UneLigne(l.backToMessages),
+                              onPressed: () => Navigator.of(context).pop(),
                             ),
-                            icon: const Icon(Icons.arrow_back),
-                            label: _UneLigne(
-                              l.backToMessages,
-                              style: texteBouton,
-                            ),
-                            onPressed: () => Navigator.of(context).pop(),
-                          )
-                        : FilledButton.icon(
-                            key: const Key('retour-messages'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 56),
-                            ),
-                            icon: const Icon(Icons.arrow_back),
-                            label: _UneLigne(l.backToMessages),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -471,6 +513,7 @@ class _Mesure extends StatelessWidget {
   const _Mesure({
     super.key,
     required this.titre,
+    required this.brut,
     required this.couleur,
     required this.nuit,
     required this.indication,
@@ -480,6 +523,9 @@ class _Mesure extends StatelessWidget {
   });
 
   final String titre;
+
+  /// Valeur du GPS sans filtre, sous l'intitulé.
+  final Widget brut;
   final Color couleur;
   final bool nuit;
 
@@ -509,6 +555,7 @@ class _Mesure extends StatelessWidget {
                   fontSize: 22,
                 ),
               ),
+              brut,
               const SizedBox(height: 4),
               Expanded(child: child),
               ?pied,
@@ -520,9 +567,38 @@ class _Mesure extends StatelessWidget {
   }
 }
 
-/// Sous le graphe de la vitesse (D-368) : « GPS » et la vitesse mesurée,
-/// l'unité au milieu, « Vitesse » et la vitesse pondérée, chacune avec sa
-/// barre ; de même sous la boussole, « GPS » et « Route », sans unité, avec
+/// « GPS brut » et la valeur, sur une ligne, réduite si elle ne tient pas.
+class _Brut extends StatelessWidget {
+  const _Brut({
+    super.key,
+    required this.texte,
+    required this.couleur,
+    required this.nuit,
+  });
+
+  final String texte;
+  final Color couleur;
+  final bool nuit;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      texte,
+      maxLines: 1,
+      style: TextStyle(
+        color: couleur,
+        fontSize: 28,
+        fontWeight: nuit ? FontWeight.w400 : FontWeight.w700,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
+}
+
+/// Sous le graphe de la vitesse (D-368) : « GPS », nom de la barre de la
+/// vitesse mesurée, l'unité au milieu, « Vitesse » et la vitesse pondérée,
+/// chacune avec sa barre ; de même sous la boussole, « GPS » et « Route », sans unité, avec
 /// au milieu la flèche « Vent prévu » quand le vent est connu (D-420).
 class _Legende extends StatelessWidget {
   const _Legende({

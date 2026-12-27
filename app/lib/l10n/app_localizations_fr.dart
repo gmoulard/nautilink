@@ -611,6 +611,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get courseLabel => 'Route';
 
   @override
+  String get rawGpsLabel => 'GPS brut';
+
+  @override
   String get knotsUnit => 'nœuds';
 
   @override

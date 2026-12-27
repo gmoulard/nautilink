@@ -201,6 +201,7 @@
   "speedCourseButton": "Vitesse & cap",
   "speedLabel": "Vitesse",
   "courseLabel": "Route",
+  "rawGpsLabel": "GPS brut",
   "knotsUnit": "nœuds",
   "speedUnitSetting": "Unité de vitesse",
   "speedUnitHint": "Pour l’écran « Vitesse & cap » ; gardée sur ce téléphone.",
