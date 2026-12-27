@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../depot/depot.dart';
+import 'flux_gps.dart';
 import 'frequence_gps.dart';
 
 /// Position non disponible (Web, essais) : aucune position, aucun suivi.
@@ -126,76 +127,75 @@ class GpsTelephone implements SourcePosition {
     }
   }
 
-  @override
-  Stream<PositionGps> suivre(Duration frequence) {
-    late StreamController<PositionGps> c;
-    StreamSubscription<Position>? abonnement;
-    c = StreamController<PositionGps>(
-      onListen: () async {
-        if (await _autorisee(false) != null) return;
-        final LocationSettings reglages;
-        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-          reglages = AndroidSettings(
-            accuracy: LocationAccuracy.high,
-            intervalDuration: frequence,
-            foregroundNotificationConfig: ForegroundNotificationConfig(
-              notificationTitle: titreNotification,
-              notificationText: texteNotification,
-              notificationChannelName: 'Navigation en cours',
-              enableWakeLock: true,
-              setOngoing: true,
-            ),
-          );
-        } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-          // RG-IOS-08 : autorisation « Pendant l'utilisation », navigation
-          // démarrée à l'écran puis poursuivie en arrière-plan (mode
-          // `location` de Info.plist), indicateur bleu affiché ; pause
-          // automatique désactivée, sinon un bateau au mouillage perdrait
-          // ses positions (étude localisation iPhone § 2.3).
-          reglages = AppleSettings(
-            accuracy: LocationAccuracy.high,
-            activityType: ActivityType.otherNavigation,
-            pauseLocationUpdatesAutomatically: false,
-            allowBackgroundLocationUpdates: true,
-            showBackgroundLocationIndicator: true,
-          );
-        } else {
-          reglages = const LocationSettings(accuracy: LocationAccuracy.high);
-        }
-        if (c.isClosed) return;
-        abonnement = Geolocator.getPositionStream(locationSettings: reglages)
-            .listen(
-              (p) => c.add(_derniere = _depuis(p)),
-              onError: (Object e) => debugPrint('Suivi des positions : $e'),
-            );
-      },
-      onCancel: () async {
-        await abonnement?.cancel();
-        abonnement = null;
-      },
-    );
-    return c.stream;
+  late final _flux = FluxGps<Position>(
+    ({required pas, required premierPlan}) => Geolocator.getPositionStream(
+      locationSettings: _reglages(pas, premierPlan),
+    ),
+  );
+
+  LocationSettings _reglages(Duration pas, bool premierPlan) {
+    final precision = pas == pasGpsRapide
+        ? LocationAccuracy.bestForNavigation
+        : LocationAccuracy.high;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidSettings(
+        accuracy: precision,
+        intervalDuration: pas,
+        foregroundNotificationConfig: premierPlan
+            ? ForegroundNotificationConfig(
+                notificationTitle: titreNotification,
+                notificationText: texteNotification,
+                notificationChannelName: 'Navigation en cours',
+                enableWakeLock: true,
+                setOngoing: true,
+              )
+            : null,
+      );
+    }
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      // RG-IOS-08 : autorisation « Pendant l'utilisation », navigation
+      // démarrée à l'écran puis poursuivie en arrière-plan (mode
+      // `location` de Info.plist), indicateur bleu affiché ; pause
+      // automatique désactivée, sinon un bateau au mouillage perdrait
+      // ses positions (étude localisation iPhone § 2.3).
+      return AppleSettings(
+        accuracy: precision,
+        activityType: ActivityType.otherNavigation,
+        pauseLocationUpdatesAutomatically: false,
+        allowBackgroundLocationUpdates: premierPlan,
+        showBackgroundLocationIndicator: premierPlan,
+      );
+    }
+    return LocationSettings(accuracy: precision);
   }
 
-  /// Position demandée toutes les 5 secondes sur « Vitesse & cap »,
-  /// « Polaire en direct » et « Carte », toutes les 5 minutes sinon
-  /// (RG-NAV-70, D-447 ; frequence_gps.dart) : le flux de
-  /// [suivre] peut être partagé par `geolocator` à la fréquence de la
-  /// navigation, trop lente pour un affichage en direct. Une position rendue
-  /// deux fois garde son heure d'acquisition : le filtre l'ignore.
   @override
-  Stream<MesureVitesse> mesuresVitesse() async* {
-    if (await _autorisee(true) != null) return;
-    while (true) {
-      try {
-        final p = await Geolocator.getCurrentPosition(
-          locationSettings: LocationSettings(
-            accuracy: LocationAccuracy.bestForNavigation,
-            timeLimit: delaiAcquisition,
-          ),
-        );
-        _derniere = _depuis(p);
-        yield MesureVitesse(
+  Stream<PositionGps> suivre(Duration frequence) async* {
+    if (await _autorisee(false) != null) return;
+    yield* _flux.navigation(frequence).transform(
+      StreamTransformer.fromHandlers(
+        handleData: (p, s) => s.add(_derniere = _depuis(p)),
+        handleError: (e, _, _) => debugPrint('Suivi des positions : $e'),
+      ),
+    );
+  }
+
+  /// Quand « Instruments » ou « Polaire en direct » est ouvert, mesures du
+  /// flux continu, une par seconde ; sinon une position demandée toutes les
+  /// 5 minutes (RG-NAV-70 ; frequence_gps.dart), et celles que la
+  /// navigation reçoit déjà. Une position rendue deux fois garde son heure
+  /// d'acquisition : le filtre l'ignore.
+  @override
+  Stream<MesureVitesse> mesuresVitesse() {
+    late final StreamController<MesureVitesse> c;
+    StreamSubscription<Position>? abonnement;
+    var ouvert = false;
+
+    void donner(Position p) {
+      _derniere = _depuis(p);
+      if (c.isClosed) return;
+      c.add(
+        MesureVitesse(
           heure: p.timestamp,
           metresParSeconde: p.speed,
           degres: p.heading,
@@ -204,12 +204,42 @@ class GpsTelephone implements SourcePosition {
           precisionMetres: p.accuracy > 0 ? p.accuracy : null,
           // Android : 0 si inconnue ; iPhone : négative si inconnue.
           precisionVitesse: p.speedAccuracy > 0 ? p.speedAccuracy : null,
-        );
-      } catch (e) {
-        debugPrint('Vitesse et route : $e');
-      }
-      await attendreMesureGps(DateTime.now());
+        ),
+      );
     }
+
+    Future<void> demander() async {
+      while (ouvert) {
+        if (ecransGpsRapides.value == 0) {
+          try {
+            final p = await Geolocator.getCurrentPosition(
+              locationSettings: LocationSettings(
+                accuracy: LocationAccuracy.bestForNavigation,
+                timeLimit: delaiAcquisition,
+              ),
+            );
+            if (ouvert) donner(p);
+          } catch (e) {
+            debugPrint('Vitesse et route : $e');
+          }
+        }
+        await attendreMesureGps(DateTime.now());
+      }
+    }
+
+    c = StreamController<MesureVitesse>(
+      onListen: () async {
+        ouvert = true;
+        if (await _autorisee(true) != null || !ouvert) return;
+        abonnement = _flux.ecouter().listen(donner);
+        unawaited(demander());
+      },
+      onCancel: () async {
+        ouvert = false;
+        await abonnement?.cancel();
+      },
+    );
+    return c.stream;
   }
 }
 

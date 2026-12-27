@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-/// Fréquence des mesures du GPS dans l'application (RG-NAV-70, D-447) :
-/// toutes les [pasGpsRapide] tant qu'un écran « Vitesse & cap »,
-/// « Polaire en direct » ou « Carte » (cap) est ouvert, toutes les
+/// Fréquence des mesures du GPS dans l'application (RG-NAV-70) : toutes les
+/// [pasGpsRapide], en écoute continue, tant que « Instruments » ou
+/// « Polaire en direct » est ouvert, toutes les
 /// [pasGpsLent] sinon. Sans effet sur la fréquence d'envoi des positions
 /// de la navigation au serveur, qui suit son propre flux.
-const pasGpsRapide = Duration(seconds: 5);
+const pasGpsRapide = Duration(seconds: 1);
 const pasGpsLent = Duration(minutes: 5);
 
 /// Nombre d'écrans ouverts qui demandent les mesures rapides.

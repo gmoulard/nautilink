@@ -166,7 +166,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [!] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune. Bloqué par : réglage de la console Google Cloud, à faire par l'utilisateur.
 - [!] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune. Bloqué par : question : cacher aussi les positions sans nom autres qu'automatiques (début, fin, « Position ») ? Les automatiques le sont déjà (RG-JRN-13).
 
-- [ ] **<a id="todo-27dec26-16:49-549"></a>[TODO-27dec26-16:49-549](item/TODO-27dec26-16h49-549.md)**: GPS écouté en continu, une fois par seconde, quand « Instruments » est ouvert. Dépend de : aucune.
 
 
 ## 6. Étape 3 — Application web

@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-27 | 0.11.1 | 0.2.67 | 0.18.2 | 0.0.49 | GPS écouté en continu, une fois par seconde, sur « Instruments » et « Polaire en direct » ([RG-NAV-70](02-regles-metier.md#rg-nav-70)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.11.1 | 0.2.67 | 0.18.1 | 0.0.49 | Vitesse et cap d'après les positions quand la vitesse du GPS est peu fiable ([RG-NAV-44](02-regles-metier.md#rg-nav-44)), application et Application web ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.11.0 | 0.2.67 | 0.18.0 | 0.0.49 | Diagnostic du GPS sous le graphe de « Rose & courbes » ([RG-NAV-75](02-regles-metier.md#rg-nav-75)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.11.0 | 0.2.67 | 0.17.0 | 0.0.49 | Fusion de la branche de travail : positions automatiques toujours toutes les 5 minutes ([D-20dec26-23:05-318](07-decisions.md#d-20dec26-23:05-318)), polaires zoomables ([RG-NAV-88](02-regles-metier.md#rg-nav-88)), « Rose & courbes » aux marges réduites ; une ancienne application reste compatible, sa demande de fréquence est sans effet |

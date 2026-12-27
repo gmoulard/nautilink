@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/reel/frequence_gps.dart';
 
 void main() {
-  test('RG-NAV-70 : 5 secondes sur les écrans rapides, 5 minutes ailleurs', () {
+  test('RG-NAV-70 : 1 seconde sur les écrans rapides, 5 minutes ailleurs', () {
     expect(pasGps(), const Duration(minutes: 5));
     ecransGpsRapides.value++;
-    expect(pasGps(), const Duration(seconds: 5));
+    expect(pasGps(), const Duration(seconds: 1));
     ecransGpsRapides.value--;
     expect(pasGps(), const Duration(minutes: 5));
   });
