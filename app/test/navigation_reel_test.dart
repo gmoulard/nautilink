@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
@@ -925,6 +927,86 @@ void main() {
       final (op, id, c) = serveur.elements.last;
       expect((op, id), ('fin', n.id));
       expect((c as Map)['heureAcquisition'], fin);
+    });
+
+    test('fin sans attendre le GPS : la navigation est close tout de suite, une seule fois (RG-NAV-84)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      heure = heure.add(const Duration(hours: 3));
+      gps.attente = Completer<void>(); // le GPS ne répond pas
+      final fin = d.terminer();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(d.conduite.enCours, isNull);
+      expect(d.navigationEnCours, isNull);
+      expect(await d.terminer(), isNull); // second appui : sans effet
+      // GPS ouvert jusqu'à l'envoi : l'application n'est pas suspendue.
+      expect(gps.suivi.hasListener, isTrue);
+      gps.attente!.complete();
+      expect((await fin)?.$2.recu, isTrue);
+      expect(gps.suivi.hasListener, isFalse);
+      expect(serveur.elements.where((e) => e.$1 == 'fin'), hasLength(1));
+      expect(serveur.elements.last.$2, n.id);
+    });
+
+    test('application fermée pendant l\'attente du GPS : la fin part à la réouverture, avec son heure réelle (RG-NAV-84)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      heure = heure.add(const Duration(hours: 3));
+      final fin = heureRfc3339(heure);
+      gps.attente = Completer<void>();
+      unawaited(d.terminer());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Application tuée : une autre s'ouvre sur la même base.
+      heure = heure.add(const Duration(minutes: 30));
+      gps = FauxGps(positionEssai());
+      final d2 = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+      );
+      await d2.ouvrir();
+      await d2.file.attendrePasse();
+      expect(d2.conduite.enCours, isNull);
+      expect(d2.conduite.suiviActif, isFalse);
+      final (op, id, c) = serveur.elements.last;
+      expect((op, id), ('fin', n.id));
+      expect((c as Map)['heureAcquisition'], fin);
+    });
+
+    test('fin pas encore reçue par le serveur : la navigation n\'est plus proposée ni reprise, même après une réouverture (RG-NAV-84)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      await d.actualiser(); // la liste du serveur la dit en cours
+      serveur.coupe = true;
+      await d.terminer();
+      expect(d.navigationEnCours, isNull);
+      expect(await d.reprendre(), isNull);
+      expect(d.conduite.enCours, isNull);
+      final d2 = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+      );
+      await d2.ouvrir();
+      expect(d2.navigationEnCours, isNull);
+      serveur.coupe = false;
+      await d2.file.relancer();
+      expect(serveur.elements.last.$1, 'fin');
+      await d2.actualiser();
+      expect(d2.navigationEnCours, isNull);
+    });
+
+    test('navigation terminée puis reprise ailleurs : de nouveau proposée (RG-NAV-84, RG-NAV-81)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      await d.terminer();
+      await d.actualiser();
+      expect(d.navigationEnCours, isNull);
+      serveur.demarrees[n.id]!['etat'] = 'en_cours';
+      await d.actualiser();
+      expect(d.navigationEnCours?.id, n.id);
     });
 
     test('fin après la proposition : heure réelle proposée au début de l\'immobilité, envoyée telle quelle, bornée au début et à maintenant (D-454)', () async {

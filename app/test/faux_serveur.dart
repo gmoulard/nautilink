@@ -1087,10 +1087,14 @@ class FauxGps implements SourcePosition {
   final suivi = StreamController<PositionGps>.broadcast();
   Duration? frequenceSuivie;
 
+  /// GPS qui ne répond pas tant qu'elle n'est pas terminée.
+  Completer<void>? attente;
+
   @override
   Future<PositionGps?> positionActuelle({bool demander = false}) async {
     acquisitions++;
     if (demander) demandes++;
+    await attente?.future;
     return position;
   }
 
