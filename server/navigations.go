@@ -859,6 +859,9 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	if err := a.insererParametresInitiaux(ctx, tx, id, utilisateur, nomBateau, d); err != nil { // RG-NAV-42
 		return 0, navigationJSON{}, err
 	}
+	if err := a.rattacherAlertes(ctx, tx, utilisateur, id); err != nil { // RG-SOS-25
+		return 0, navigationJSON{}, err
+	}
 	if (d.DelaiSansPointMinutes != nil || d.Veille != nil) && esFilDeRoute(ctx, tx, d.BateauID) { // A4
 		if _, err := tx.Exec(ctx, "UPDATE navigations SET delai_sans_point_minutes = $2, veille = coalesce($3, true) WHERE id = $1",
 			id, d.DelaiSansPointMinutes, d.Veille); err != nil {

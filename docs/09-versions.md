@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-27 | 0.8.1 | 0.2.65 | 0.15.0 | 0.0.49 | SOS d'une navigation démarrée sans réseau : plus refusé ([RG-SOS-25](02-regles-metier.md#rg-sos-25)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.8.0 | 0.2.65 | 0.15.0 | 0.0.49 | Plus d'association entre un téléphone et un bateau ([D-27dec26-09:22-18](07-decisions.md#d-27dec26-09:22-18)) ; l'application 0.14.1 et avant reste compatible avec le serveur 0.8.0 ; l'application 0.15.0 demande le serveur 0.8.0. |
 | 2026-12-25 | 0.7.5 | 0.2.64 | 0.14.1 | 0.0.49 | « Instruments » : le nom de l'instrument n'est plus coupé ([RG-NAV-73](02-regles-metier.md#rg-nav-73)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-25 | 0.7.4 | 0.2.64 | 0.14.0 | 0.0.49 | Machine Oracle : la racine du domaine et les autres adresses hors de `/nautilink` sont renvoyées sous `/nautilink/` au lieu d'une page vide (`server/Caddyfile.oracle`, à recopier sur la machine) ; API inchangée, toutes combinaisons compatibles |

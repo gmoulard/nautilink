@@ -127,12 +127,24 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	}
 	bateau, personnes := al.BateauID, al.PersonnesABord
 	var navigation *string
+	// attendue : navigation démarrée sans réseau, dont le démarrage, encore
+	// dans la file du téléphone, part après l'alerte (RG-SOS-25).
+	var attendue *string
 	var n navLigne
 	if al.NavigationID != nil {
 		var err error
 		if n, err = a.navigationDuNavigateur(ctx, utilisateur, *al.NavigationID); err != nil {
-			return 0, al, err
+			inconnue, errInconnue := a.navigationInconnue(ctx, *al.NavigationID)
+			if errInconnue != nil {
+				return 0, al, errInconnue
+			}
+			if !inconnue || !estUUID(al.BateauID) {
+				return 0, al, err
+			}
+			attendue = al.NavigationID
 		}
+	}
+	if al.NavigationID != nil && attendue == nil {
 		bateau = n.bateau
 		if personnes == nil {
 			personnes = &n.personnes
@@ -183,6 +195,11 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	if err != nil {
 		return 0, al, err
 	}
+	if attendue != nil {
+		if _, err := tx.Exec(ctx, "UPDATE alertes_sos SET navigation_attendue = $2 WHERE id = $1", id, *attendue); err != nil {
+			return 0, al, err
+		}
+	}
 	if al.DeclareSms { // RG-SMS-12, D-313
 		if _, err := tx.Exec(ctx, "UPDATE alertes_sos SET declare_sms = true WHERE id = $1", id); err != nil {
 			return 0, al, err
@@ -191,12 +208,7 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	// Enregistrement dans le journal de la navigation (RG-SOS-04, RG-JRN-02) ;
 	// hors navigation, seulement dans l'historique du bateau (RG-SOS-15).
 	if navigation != nil {
-		e := evenementJSON{ID: id, Type: "sos", HeureAcquisition: al.HeureDeclenchement, Position: al.Position, AlerteSosID: &id}
-		if al.Position != nil {
-			g := al.NaturePosition == "actuelle"
-			e.GpsDisponible = &g
-		}
-		if err := insererEvenement(ctx, tx, *navigation, e); err != nil {
+		if err := insererEvenement(ctx, tx, *navigation, evenementSos(id, al.HeureDeclenchement, al.Position, al.NaturePosition)); err != nil {
 			return 0, al, err
 		}
 	}
@@ -208,6 +220,62 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	a.noterAction(ctx, "SOS envoyé") // RG-ADM-12
 	res, err := a.alerte(ctx, id)
 	return http.StatusCreated, res, err
+}
+
+// evenementSos : ligne du journal de bord d'une alerte.
+func evenementSos(id string, heure time.Time, p *positionJSON, nature string) evenementJSON {
+	e := evenementJSON{ID: id, Type: "sos", HeureAcquisition: heure, Position: p, AlerteSosID: &id}
+	if p != nil {
+		g := nature == "actuelle"
+		e.GpsDisponible = &g
+	}
+	return e
+}
+
+// navigationInconnue : aucune navigation, d'aucun compte, sous cet identifiant.
+func (a *app) navigationInconnue(ctx context.Context, id string) (bool, error) {
+	if !estUUID(id) {
+		return false, nil
+	}
+	var inconnue bool
+	err := a.b.pool.QueryRow(ctx, "SELECT NOT EXISTS (SELECT 1 FROM navigations WHERE id = $1)", id).Scan(&inconnue)
+	return inconnue, err
+}
+
+// rattacherAlertes : alertes reçues avant le démarrage de leur navigation,
+// rattachées à elle et inscrites dans son journal de bord (RG-SOS-25).
+func (a *app) rattacherAlertes(ctx context.Context, tx pgx.Tx, utilisateur, navigation string) error {
+	lignes, err := tx.Query(ctx, `UPDATE alertes_sos SET navigation_id = $1, navigation_attendue = NULL
+		WHERE navigation_attendue = $1 AND navigateur_id = $2
+		RETURNING id, heure_declenchement, latitude, longitude, precision_metres, heure_position, nature_position, position_choisie`,
+		navigation, utilisateur)
+	if err != nil {
+		return err
+	}
+	evenements, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (evenementJSON, error) {
+		var id, nature string
+		var heure time.Time
+		var lat, lon, prec *float64
+		var hp *time.Time
+		var choisie bool
+		if err := l.Scan(&id, &heure, &lat, &lon, &prec, &hp, &nature, &choisie); err != nil {
+			return evenementJSON{}, err
+		}
+		var p *positionJSON
+		if lat != nil && lon != nil && hp != nil {
+			p = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: *hp, ChoisieSurCarte: choisie}
+		}
+		return evenementSos(id, heure, p, nature), nil
+	})
+	if err != nil {
+		return err
+	}
+	for _, e := range evenements {
+		if err := insererEvenement(ctx, tx, navigation, e); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // alerteDejaRecue : renvoi d'une alerte reçue (200) ou contenu différent sous

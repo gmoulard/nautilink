@@ -160,7 +160,8 @@ void main() {
       final n = d.navigations.firstWhere((n) => n.id == nav);
       expect(n.enCours, isFalse);
       expect(d.navigationEnCours, isNull);
-      expect(d.quota!.consommeMinutes, greaterThanOrEqualTo(15));
+      // Navigation gratuite : rien n'est décompté (RG-ECO-13).
+      expect(d.quota!.consommeMinutes, 0);
       expect(
         d.alertes.map((a) => a.problemeRencontre),
         contains('Essai de bout en bout'),

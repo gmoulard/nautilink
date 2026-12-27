@@ -922,6 +922,10 @@ var migrations = []string{
 	ALTER TABLE parametres ADD COLUMN duree_tout_va_bien_heures integer;`,
 	// 76 — case « Mignon » (RG-NAV-77) ; null : jamais réglée, cochée.
 	`ALTER TABLE parametres ADD COLUMN mignon boolean;`,
+
+	// 77 — RG-SOS-25 : alerte SOS reçue avant le démarrage de sa navigation.
+	`ALTER TABLE alertes_sos ADD COLUMN navigation_attendue uuid;
+	CREATE INDEX alertes_sos_attendue ON alertes_sos (navigation_attendue) WHERE navigation_attendue IS NOT NULL;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
