@@ -16,7 +16,7 @@ Ce document décrit les parcours pas à pas. Il applique les règles de [02-regl
 0. Sans rien saisir : au premier lancement de l'application mobile (ou au premier « Démarrer navigation », « Ajouter un ami » ou SOS sur l'Application web), après l'avertissement bêta, un compte par défaut et le bateau « Mon bateau » sont créés d'office ; le nom est demandé avant le premier envoi aux amis ; « Protéger mon compte » ajoute plus tard un mot de passe, Google ou Apple au même compte (RG-CPT-18 à RG-CPT-22). Un lien « Se connecter » mène au parcours ci-dessous.
 1. L'utilisateur crée son compte sur le Web ou sur l'application mobile.
 2. Il crée la fiche de son bateau (RG-BAT-01).
-3. Il se connecte sur son téléphone (Android ou iPhone), qui devient le téléphone associé au bateau (RG-BAT-02).
+3. Il se connecte sur son téléphone (Android ou iPhone), sans avoir à le lier à un bateau (RG-BAT-05).
 4. Il renseigne ses contacts, sur le Web ou sur l'application mobile : chacun est un ami (D-176) : une invitation part, et il est alerté des messages et du SOS, sans case de rôle (RG-CTC-01, RG-CTC-04).
 5. Il règle ses paramètres généraux (RG-PRM-01).
 

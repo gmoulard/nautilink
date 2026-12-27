@@ -49,6 +49,8 @@ func nomTypeTrace(l, typ string) string {
 		return enLangue(l, "Paramètres navigation", "Trip settings")
 	case "meteo":
 		return enLangue(l, "Météo", "Weather")
+	case typeNavigationLongue:
+		return enLangue(l, "Navigation longue confirmée", "Long trip confirmed", "Navegación larga confirmada", "Navigazione lunga confermata", "Langer Törn bestätigt")
 	}
 	return typ
 }

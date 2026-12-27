@@ -1176,6 +1176,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get longVoyageQuestion => 'Is this a long voyage?';
+
+  @override
+  String get longVoyageContinueQuestion => 'Continue the voyage?';
+
+  @override
+  String get longVoyageText =>
+      'A long voyage goes on for up to a week before the next question.';
+
+  @override
+  String get longVoyageContinueText =>
+      'If you continue, the question will come back in a week.';
+
+  @override
+  String longVoyageStop(String time) {
+    return 'Without an answer from you, the voyage will be stopped at $time.';
+  }
+
+  @override
+  String get longVoyage => 'Long voyage';
+
+  @override
+  String get eventLongVoyage => 'Long voyage confirmed';
+
+  @override
+  String voyageStoppedNoAnswer(String name, String date) {
+    return 'Voyage “$name” stopped automatically on $date, without an answer from you. Your friends do not know whether you have arrived.';
+  }
+
+  @override
+  String get iHaveArrived => 'I have arrived';
+
+  @override
   String voyageClosed(String name, String date) {
     return 'Voyage “$name” closed automatically on $date: free sailing quota used up for 24 hours.';
   }
@@ -2035,21 +2068,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boatPhotoHint => 'JPEG photo, 5 MB at most.';
-
-  @override
-  String get boatPhone => 'Paired phone';
-
-  @override
-  String get boatPhoneThis => 'this phone';
-
-  @override
-  String get boatPhoneOther => 'another phone';
-
-  @override
-  String get boatPhoneNone => 'none';
-
-  @override
-  String get boatPhoneAssociate => 'Pair this phone';
 
   @override
   String get boatDelete => 'Delete the boat';

@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-/// Zoom d'une polaire (RG-NAV-84) : pincer à deux doigts, double toucher,
+/// Zoom d'une polaire (RG-NAV-88) : pincer à deux doigts, double toucher,
 /// déplacement de l'image agrandie ; un double toucher ramène à la taille
 /// d'origine. Le zoom est gardé quand le dessin change (polaire en direct).
 class ZoomPolaire extends StatefulWidget {

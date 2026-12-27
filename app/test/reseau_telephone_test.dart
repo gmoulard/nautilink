@@ -140,7 +140,7 @@ void main() {
     await d.ouvrir();
     await d.connexion('marin@example.org', 'secret123');
     await d.choisirReseauTelephone(ReseauTelephone.free);
-    await d.associerTelephone();
+    await d.enregistrerTelephone();
     expect(d.reseauTelephone, ReseauTelephone.free);
   });
 
@@ -156,7 +156,7 @@ void main() {
       expect(session.reseauEnvoye, isFalse);
 
       serveur.coupe = false;
-      await d.associerTelephone();
+      await d.enregistrerTelephone();
       final id = await session.appareilId();
       expect(
         serveur.corps['PUT /v1/appareils/$id'],

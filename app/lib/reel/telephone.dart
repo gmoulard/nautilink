@@ -30,6 +30,11 @@ class TelephoneAndroid {
 
   Future<bool> demanderNotifications() async =>
       await _canal.invokeMethod<bool>('demanderNotifications') ?? false;
+
+  /// Notification du téléphone, sans serveur : question « Est-ce une
+  /// navigation longue ? » hors connexion (RG-NAV-85).
+  Future<void> notifier(String titre, String texte) =>
+      _canal.invokeMethod<void>('notifier', {'titre': titre, 'texte': texte});
 }
 
 /// Marque dont les réglages propres peuvent couper l'enregistrement des

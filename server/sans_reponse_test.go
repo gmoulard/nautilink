@@ -18,7 +18,6 @@ func TestAlerteSansReponse(t *testing.T) {
 	bateauFR := b["id"].(string)
 	telFR := uuid(t)
 	e.appel("PUT", "/appareils/"+telFR, j, map[string]any{"plateforme": "android", "application": "fil_de_route"})
-	e.appel("PUT", "/bateaux/"+bateauFR+"/telephone", j, map[string]any{"appareilId": telFR})
 	t0 := time.Now().Add(-time.Hour).Truncate(time.Second)
 	navNL, sortie := uuid(t), uuid(t)
 	d1, d2 := demarrage(bateauNL, telNL, t0, 47, -3), demarrage(bateauFR, telFR, t0, 45, 6)

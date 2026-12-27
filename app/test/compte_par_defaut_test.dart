@@ -68,7 +68,7 @@ void main() {
     expect(session.compteParDefautAttendu, isTrue);
 
     // « Mon bateau » du téléphone : navigation démarrée sans compte (D-267).
-    final bateau = (await d.bateauxDuTelephone()).single;
+    final bateau = d.bateaux.single;
     expect(bateau.nom, 'Mon bateau');
     expect(bateau.id, session.bateauParDefautId);
     await d.demarrer(

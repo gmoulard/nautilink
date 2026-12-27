@@ -49,8 +49,9 @@
   };
 
   // localiser : fini(position) ou fini(null, cause), cause parmi celles
-  // de « causes ».
-  function localiser(fini) {
+  // de « causes ». Fin de navigation (rapide, RG-NAV-84) : 5 secondes au plus,
+  // et une position de moins de 2 minutes suffit.
+  function localiser(fini, rapide) {
     if (window.isSecureContext === false) {
       fini(null, "http");
       return;
@@ -62,7 +63,7 @@
     geo.getCurrentPosition(function (p) { fini(p); }, function (e) {
       var c = e && e.code;
       fini(null, c === 1 ? "refusee" : c === 3 ? "delai" : "systeme");
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    }, { enableHighAccuracy: true, timeout: rapide ? 5000 : 15000, maximumAge: rapide ? 120000 : 60000 });
   }
 
   // Carte où choisir une position (RG-WEB-05, D-212) : fond OpenStreetMap
@@ -288,7 +289,7 @@
         }
         form.setAttribute("data-pret", "oui");
         form.submit();
-      });
+      }, champ(form, "confirmation") !== null);
     });
   });
 
@@ -354,6 +355,26 @@
         ev.preventDefault();
         fenetre.close();
       });
+    });
+  }
+
+  // « Est-ce une navigation longue ? » (RG-NAV-85) : ouverte à l'heure de la
+  // question, page déjà ouverte comprise ; « Terminer la navigation » passe
+  // par la fenêtre de confirmation habituelle.
+  var longue = document.getElementById("question-longue");
+  if (longue && typeof longue.showModal === "function") {
+    if (longue.open) { longue.close(); longue.showModal(); }
+    var guetterLongue = window.setInterval(function () {
+      if (longue.open || Date.now() / 1000 < parseInt(longue.getAttribute("data-question"), 10)) { return; }
+      window.clearInterval(guetterLongue);
+      longue.showModal();
+    }, 15000);
+    longue.querySelector("[data-terminer-longue]").addEventListener("submit", function (ev) {
+      if (!fenetre || typeof fenetre.showModal !== "function") { return; }
+      ev.preventDefault();
+      longue.close();
+      finReelle(null);
+      fenetre.showModal();
     });
   }
 

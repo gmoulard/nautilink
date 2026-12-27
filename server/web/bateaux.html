@@ -4,13 +4,12 @@
 <div class="carte">
 {{if .Bateaux}}
 <table class="empilable">
-  <thead><tr><th scope="col">{{t "Nom"}}</th><th scope="col">{{t "Type"}}</th><th scope="col">{{t "Port d'attache"}}</th><th scope="col">{{t "Téléphone associé"}}</th></tr></thead>
+  <thead><tr><th scope="col">{{t "Nom"}}</th><th scope="col">{{t "Type"}}</th><th scope="col">{{t "Port d'attache"}}</th></tr></thead>
   <tbody>
   {{range .Bateaux}}
   <tr><td data-label="{{t "Nom"}}"><a class="lien" href="{{$.Base}}/bateaux/{{.ID}}">{{.Nom}}</a></td>
       <td data-label="{{t "Type"}}">{{if eq .Type "voilier"}}{{t "Voilier"}}{{else}}{{t "Bateau à moteur"}}{{end}}</td>
-      <td data-label="{{t "Port d'attache"}}">{{.PortAttache}}</td>
-      <td data-label="{{t "Téléphone associé"}}">{{if .AppareilAssocieID}}{{t "Oui"}}{{else}}{{t "Aucun"}}{{end}}</td></tr>
+      <td data-label="{{t "Port d'attache"}}">{{.PortAttache}}</td></tr>
   {{end}}
   </tbody>
 </table>

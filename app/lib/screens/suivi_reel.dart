@@ -42,6 +42,7 @@ import 'navigation.dart' show fmtSeconds;
       'sos' => (Icons.sos, l.eventSos),
       'fin' => (Icons.sports_score, l.eventEnd),
       'meteo' => (Icons.air, l.eventWeather),
+      'navigation_longue' => (Icons.update, l.eventLongVoyage),
       _ => (Icons.circle_outlined, type),
     };
 

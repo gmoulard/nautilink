@@ -38,8 +38,7 @@ func TestRejoindreNavigation(t *testing.T) {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
 
-	// Le second téléphone, non associé au bateau, ne démarre pas (RG-BAT-02)
-	// mais rejoint ; un renvoi rend 200.
+	// Le second téléphone rejoint (RG-NAV-39) ; un renvoi rend 200.
 	if code, r := e.appel("PUT", "/navigations/"+id+"/rejoindre", tel2Jeton, map[string]any{"appareilId": tel2}); code != 201 ||
 		r["appareilId"] != tel || !slices.Contains(r["telephonesRejoints"].([]any), any(tel2)) {
 		t.Fatalf("rejoindre : %d %v", code, r)
@@ -101,9 +100,6 @@ func TestRejoindreNavigation(t *testing.T) {
 	// démarre ni ne rejoint une autre navigation (RG-NAV-03).
 	_, b2 := e.appel("POST", "/bateaux", nav, map[string]any{"nom": "Brise", "type": "voilier"})
 	bateau2 := b2["id"].(string)
-	if code, _ := e.appel("PUT", "/bateaux/"+bateau2+"/telephone", nav, map[string]any{"appareilId": tel2}); code != 200 {
-		t.Fatalf("association du second bateau : %d", code)
-	}
 	d2 := demarrage(bateau2, tel2, t0.Add(20*time.Minute), 43.1, 5.9)
 	d2["debut"].(map[string]any)["id"] = uuid(t)
 	if code, r := e.appel("PUT", "/navigations/"+uuid(t), tel2Jeton, d2); code != 409 || r["code"] != "navigation_en_cours" {
@@ -132,9 +128,6 @@ func TestDeuxNavigationsEnParallele(t *testing.T) {
 	tel2Jeton, tel2 := e.secondTelephone("nav@exemple.org")
 	_, b2 := e.appel("POST", "/bateaux", nav, map[string]any{"nom": "Brise", "type": "voilier"})
 	bateau2 := b2["id"].(string)
-	if code, _ := e.appel("PUT", "/bateaux/"+bateau2+"/telephone", nav, map[string]any{"appareilId": tel2}); code != 200 {
-		t.Fatalf("association du second bateau : %d", code)
-	}
 	t0 := time.Now().Add(-2 * time.Hour).Truncate(time.Second)
 	id1, id2 := uuid(t), uuid(t)
 	d1 := demarrage(bateau, tel, t0, 47.70, -3.36)

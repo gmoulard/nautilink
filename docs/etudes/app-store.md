@@ -199,7 +199,7 @@ L'application ne vise que l'iPhone ([D-195](../07-decisions.md#d-195)) : `TARGET
 | Contenu utilisateur | Données audio | Notes vocales du journal |
 | Contenu utilisateur | Autre contenu de l'utilisateur | Notes, destination, personnes à bord, fiche du bateau |
 | Identifiants | Identifiant utilisateur | Compte du serveur |
-| Identifiants | Identifiant de l'appareil | Identifiant du téléphone associé au bateau et jeton des notifications push (à garder si la question est posée ainsi) |
+| Identifiants | Identifiant de l'appareil | Identifiant du téléphone et jeton des notifications push (à garder si la question est posée ainsi) |
 | Achats | Historique d'achat | Abonnement de 10 ans (RG-IOS-07) |
 
 Pas de données de santé, financières (le paiement passe par Apple), de navigation web, d'historique de recherche, de contacts de l'appareil ni de données de diagnostic envoyées par l'application.
@@ -245,7 +245,7 @@ Un compte dédié, créé par vous sur le serveur de production ([D-195](../07-d
 **Contenu d'essai**
 
 - **Un bateau** : « Bateaux », « Ajouter un bateau » (nom, type ; le reste est facultatif).
-- **Une navigation terminée avec quelques positions** : connecté à ce compte sur un téléphone (Android, ou l'iPhone par TestFlight), « Démarrer navigation » avec ce bateau, envoyer deux ou trois positions (« Position ») et une note, puis « Terminer la navigation ». Sur le téléphone de cet essai, se déconnecter ensuite (ou changer de compte) pour que l'iPhone d'Apple devienne le téléphone du bateau à sa connexion. Une navigation courte garde du temps gratuit : vérifier dans « Offre et abonnement » qu'il en reste pour l'essai d'Apple.
+- **Une navigation terminée avec quelques positions** : connecté à ce compte sur un téléphone (Android, ou l'iPhone par TestFlight), « Démarrer navigation » avec ce bateau, envoyer deux ou trois positions (« Position ») et une note, puis « Terminer la navigation ». Sur le téléphone de cet essai. Une navigation courte garde du temps gratuit : vérifier dans « Offre et abonnement » qu'il en reste pour l'essai d'Apple.
 - **Un ami** : un ami avec une autre adresse que vous lisez (« Contacts », « Ajouter un contact »), invité par e-mail. Il reçoit les e-mails des navigations et des SOS que fera Apple : choisir une adresse qui ne prévient personne d'autre que vous. Pas de numéro de téléphone (l'iPhone n'envoie pas de SMS, RG-IOS-02).
 
 **Avant de soumettre** : se connecter une fois avec ce compte sur l'iPhone (build TestFlight) ; vérifier qu'aucune navigation n'est en cours sur ce compte.
@@ -404,7 +404,7 @@ Play Console, NautiLink, « Règles et programmes », « Contenu de l'applicatio
 | Déclaration | Réponse proposée |
 |-------------|------------------|
 | **Règles de confidentialité** | `https://nautilink.org/index.html#confidentialite` (comme le § 6.3 ; relecture par un juriste : TODO-8.3) |
-| **Accès aux applications** | « Toutes les fonctionnalités ou certaines sont limitées » : connexion obligatoire. Donner un compte de relecture créé comme au § 6.8, **distinct de celui d'Apple** (proposition : un bateau n'a qu'un téléphone, RG-BAT-04 ; deux relectures en même temps sur le même compte se le prendraient), avec des instructions en anglais reprises du § 6.8 |
+| **Accès aux applications** | « Toutes les fonctionnalités ou certaines sont limitées » : connexion obligatoire. Donner un compte de relecture créé comme au § 6.8, **distinct de celui d'Apple** (proposition : un bateau n'a qu'une navigation en cours, RG-NAV-03 ; deux relectures en même temps sur le même compte se gêneraient), avec des instructions en anglais reprises du § 6.8 |
 | **Annonces** | Non, l'application ne contient pas d'annonces |
 | **Identifiant publicitaire** | Non utilisé (vérifier qu'aucune bibliothèque n'ajoute `com.google.android.gms.permission.AD_ID` au manifeste fusionné : `app/build/app/intermediates/merged_manifests/`) |
 | **Classification du contenu** | Questionnaire IARC, catégorie « Toutes les autres types d'applications » (ou équivalent) ; répondre non à la violence, la sexualité, les jeux d'argent, etc. ; **oui** au partage de la position avec d'autres utilisateurs (les amis) et aux échanges de contenu entre utilisateurs (journal vu des amis invités) ; pas d'achat de biens numériques hors achat intégré. Classement attendu : tout public (PEGI 3), avec la mention du partage de la position, à constater. **Obtenu le 2026-12-06** : PEGI « Accord parental », USK 12, ESRB « Adolescents », ClassInd 14 ans et plus, 12 ans et plus ailleurs, avec les mentions interactivité des utilisateurs, partage de la position et achats intégrés : réponses « oui » au contenu des utilisateurs comme source principale (journal, notes, photos) et au contenu en ligne (cartes, météo) ; interactions limitées aux amis invités, blocage par retrait d'accès (RG-PAR-06), pas de signalement ni de modération ; contact `contact@nautilink.org` ([D-244](../07-decisions.md#d-244)) |
@@ -431,7 +431,7 @@ Play Console, NautiLink, « Règles et programmes », « Contenu de l'applicatio
 | Photos et vidéos | Photos | Photos du journal et du bateau (facultatif) |
 | Fichiers audio | Enregistrements vocaux ou sonores | Notes vocales (facultatif) |
 | Infos et performances de l'application | — | Aucune (pas de rapport de plantage ni de statistiques) |
-| ID d'appareil ou autres ID | ID d'appareil | Téléphone associé au bateau, jeton des notifications push |
+| ID d'appareil ou autres ID | ID d'appareil | Identifiant du téléphone, jeton des notifications push |
 | Autre contenu généré par l'utilisateur | — | Notes, destination, personnes à bord, fiche du bateau |
 
 Pas de contacts du téléphone (les amis sont saisis à la main), pas de SMS lus ni envoyés au serveur (seul leur statut d'envoi l'est, RG-SOS-12 ; à déclarer en « Messages : autres messages » si Google le demande), pas d'historique de navigation Web.

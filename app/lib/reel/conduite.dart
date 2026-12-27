@@ -115,6 +115,10 @@ class NavigationLocale {
     this.dernierePosition,
     this.refus,
     this.continuerLe,
+    this.questionLongueLe,
+    this.questionPoseeLe,
+    this.arretServeurLe,
+    this.rappelLongue = false,
     this.rejointe = false,
     this.parametresEnAttente,
     this.chefDeBord,
@@ -259,6 +263,19 @@ class NavigationLocale {
   /// revient après 2 nouvelles heures sans éloignement.
   DateTime? continuerLe;
 
+  /// Prochaine question « Est-ce une navigation longue ? » (RG-NAV-85) ;
+  /// vide : jamais confirmée, 8 heures après le début.
+  DateTime? questionLongueLe;
+
+  /// Heure où ce téléphone a posé la question ; vide : pas posée.
+  DateTime? questionPoseeLe;
+
+  /// Heure de l'arrêt sans réponse annoncée par le serveur.
+  DateTime? arretServeurLe;
+
+  /// Rappel de la question déjà donné.
+  bool rappelLongue;
+
   Map<String, Object?> versJson() => {
     'id': id,
     'nom': nom,
@@ -279,6 +296,12 @@ class NavigationLocale {
         : heureRfc3339(dernierePosition!),
     'refus': refus,
     'continuerLe': continuerLe == null ? null : heureRfc3339(continuerLe!),
+    if (questionLongueLe != null)
+      'questionLongueLe': heureRfc3339(questionLongueLe!),
+    if (questionPoseeLe != null)
+      'questionPoseeLe': heureRfc3339(questionPoseeLe!),
+    if (arretServeurLe != null) 'arretServeurLe': heureRfc3339(arretServeurLe!),
+    if (rappelLongue) 'rappelLongue': true,
     if (rejointe) 'rejointe': true,
     'parametresEnAttente': ?parametresEnAttente,
     'chefDeBord': ?chefDeBord,
@@ -326,6 +349,10 @@ class NavigationLocale {
       dernierePosition: _h(j['dernierePosition']),
       refus: j['refus'] as String?,
       continuerLe: _h(j['continuerLe']),
+      questionLongueLe: _h(j['questionLongueLe']),
+      questionPoseeLe: _h(j['questionPoseeLe']),
+      arretServeurLe: _h(j['arretServeurLe']),
+      rappelLongue: j['rappelLongue'] == true,
       rejointe: j['rejointe'] == true,
       parametresEnAttente: j['parametresEnAttente'] is Map
           ? Map<String, Object?>.from(j['parametresEnAttente'] as Map)
@@ -425,6 +452,11 @@ class ConduiteNavigation extends ChangeNotifier {
   /// de la navigation en cours : il en relève le vent de Météo-France dans
   /// la minute (RG-NAV-55, D-403), à relire (D-420).
   void Function()? surVentAttendu;
+
+  /// Question « Est-ce une navigation longue ? » à signaler au navigateur
+  /// ([rappel] : 30 minutes après), et délai de réponse passé (RG-NAV-85).
+  void Function(bool rappel)? surQuestionLongue;
+  void Function()? surReponseManquante;
   final Future<String> Function() appareilId;
 
   /// `android` ou `ios` (schéma `Evenement`).
@@ -457,7 +489,47 @@ class ConduiteNavigation extends ChangeNotifier {
   /// automatique ; plus ancienne, une nouvelle acquisition est faite.
   static const fraicheur = Duration(minutes: 2);
 
+  /// Fin d'une navigation (RG-NAV-84) : attente maximale du GPS, et âge
+  /// maximal de la dernière position connue, prise s'il ne répond pas.
+  static const attenteGpsFin = Duration(seconds: 5);
+  static const agePositionFin = Duration(minutes: 10);
+
   static const _cle = 'navigation_locale';
+
+  /// Fin confirmée, pas encore dans la file d'attente : elle survit à une
+  /// fermeture de l'application pendant l'attente du GPS (RG-NAV-84).
+  static const _cleFin = 'fin_en_cours';
+
+  /// Navigations terminées sur ce téléphone, que la liste reçue du serveur
+  /// peut encore dire en cours (RG-NAV-84).
+  static const _cleTerminees = 'navigations_terminees';
+  final _terminees = <String>{};
+
+  /// Vrai si ce téléphone a terminé la navigation [id] et que le serveur ne
+  /// l'a pas encore confirmé.
+  bool terminee(String id) => _terminees.contains(id);
+
+  Future<void> _garderTerminees() =>
+      base.ecrireCopie(_cleTerminees, _terminees.toList(), maintenant);
+
+  /// Navigations terminées ici dont la fin n'attend plus dans la file : la
+  /// prochaine liste du serveur fait foi pour elles.
+  Future<Set<String>> finsTraitees() async {
+    if (_terminees.isEmpty) return const {};
+    final attendues = {
+      ((await base.lireCopie(_cleFin))?.valeur as Map?)?['navigationId'],
+      for (final e in await base.elementsAEnvoyer())
+        if (e.operation == 'fin') e.id,
+    };
+    return _terminees.difference(attendues);
+  }
+
+  /// Liste du serveur relue après la réception des fins [ids].
+  Future<void> oublierFins(Set<String> ids) async {
+    if (ids.isEmpty) return;
+    _terminees.removeAll(ids);
+    await _garderTerminees();
+  }
 
   NavigationLocale? _nav;
   StreamSubscription<EnvoiReussi>? _abonnementReussis;
@@ -492,6 +564,22 @@ class ConduiteNavigation extends ChangeNotifier {
   /// l'application, RG-NAV-12).
   Future<void> charger() async {
     _nav = NavigationLocale.depuisJson((await base.lireCopie(_cle))?.valeur);
+    final terminees = (await base.lireCopie(_cleTerminees))?.valeur;
+    if (terminees is List) _terminees.addAll(terminees.whereType<String>());
+    // Application fermée avant l'enregistrement de la fin (RG-NAV-84) : la fin
+    // part maintenant, avec son heure réelle.
+    final fin = (await base.lireCopie(_cleFin))?.valeur;
+    if (fin is Map && fin['navigationId'] is String && fin['fin'] is Map) {
+      final id = fin['navigationId'] as String;
+      _terminees.add(id);
+      await _garderTerminees();
+      if (_nav?.id == id) {
+        _nav = null;
+        await _garder();
+      }
+      await file.fin(id, Map<String, Object?>.from(fin['fin'] as Map));
+      await base.ecrireCopie(_cleFin, null, maintenant);
+    }
     _notifier();
     // Les positions automatiques reprennent à la réouverture (RG-NAV-12).
     if (_nav != null && _nav!.refus == null) _lancerAutomatiques();
@@ -661,9 +749,13 @@ class ConduiteNavigation extends ChangeNotifier {
         n.smsParServeur = parServeur;
         change = true;
       }
+      if (_reprendreQuestion(n, d['navigationLongue'])) change = true;
     }
     if (n.parametresEnAttente != null) {
-      if (change) await _garder();
+      if (change) {
+        await _garder();
+        _notifier();
+      }
       return;
     }
     final b = d['bateau'];
@@ -859,6 +951,108 @@ class ConduiteNavigation extends ChangeNotifier {
     _notifier();
   }
 
+  // ------------------------------------------------ navigation longue
+
+  /// RG-NAV-85 : première question 8 heures après le début, puis une semaine
+  /// après chaque réponse ; 1 heure pour répondre, rappel à 30 minutes.
+  static const delaiQuestionLongue = Duration(hours: 8);
+  static const dureeNavigationLongue = Duration(days: 7);
+  static const delaiReponseLongue = Duration(hours: 1);
+  static const delaiRappelLongue = Duration(minutes: 30);
+
+  static DateTime _prochaineQuestion(NavigationLocale n) =>
+      n.questionLongueLe ?? n.debut.add(delaiQuestionLongue);
+
+  /// Vrai quand la question attend une réponse. Elle est posée sur le
+  /// téléphone qui a démarré la navigation, comme la fin (RG-NAV-39).
+  bool get questionLongue {
+    final n = _nav;
+    return n != null &&
+        n.refus == null &&
+        !n.rejointe &&
+        !maintenant.isBefore(_prochaineQuestion(n));
+  }
+
+  /// Vrai si la navigation a déjà été confirmée longue : la question est
+  /// alors « Faut-il continuer la navigation ? ».
+  bool get dejaLongue => _nav?.questionLongueLe != null;
+
+  /// Heure de l'arrêt sans réponse : 1 heure après la question posée ici, ou
+  /// l'heure du serveur si elle est plus tardive.
+  DateTime? get arretSansReponseLe {
+    final n = _nav;
+    if (n == null || !questionLongue) return null;
+    final ici = (n.questionPoseeLe ?? maintenant).add(delaiReponseLongue);
+    final serveur = n.arretServeurLe;
+    return serveur != null && serveur.isAfter(ici) ? serveur : ici;
+  }
+
+  /// Question, rappel ou délai passé, avec ou sans réseau (RG-NAV-85).
+  Future<void> verifierQuestionLongue() async {
+    final n = _nav;
+    if (n == null || !questionLongue) return;
+    final posee = n.questionPoseeLe;
+    if (posee == null) {
+      n.questionPoseeLe = maintenant;
+      await _garder();
+      surQuestionLongue?.call(false);
+      _notifier();
+    } else if (!maintenant.isBefore(arretSansReponseLe!)) {
+      surReponseManquante?.call();
+    } else if (!n.rappelLongue &&
+        !maintenant.isBefore(posee.add(delaiRappelLongue))) {
+      n.rappelLongue = true;
+      await _garder();
+      surQuestionLongue?.call(true);
+    }
+  }
+
+  void _questionRepondue(NavigationLocale n, DateTime prochaine) {
+    n
+      ..questionLongueLe = prochaine
+      ..questionPoseeLe = null
+      ..arretServeurLe = null
+      ..rappelLongue = false;
+  }
+
+  /// « Navigation longue » ou « Continuer » (RG-NAV-86) : la réponse part par
+  /// la file d'attente ; une semaine avant la question suivante.
+  Future<void> confirmerNavigationLongue() async {
+    final n = _nav;
+    if (n == null) return;
+    _questionRepondue(n, maintenant.add(dureeNavigationLongue));
+    await enregistrer('navigation_longue');
+  }
+
+  /// Question relue du serveur : réponse donnée ailleurs (Application web),
+  /// ou heure de l'arrêt annoncée. Une réponse d'ici, pas encore reçue par
+  /// le serveur, l'emporte.
+  bool _reprendreQuestion(NavigationLocale n, Object? j) {
+    if (j is! Map) return false;
+    final prochaine = DateTime.tryParse('${j['prochaineQuestionLe']}');
+    if (prochaine == null) return false;
+    final ecart = prochaine.difference(_prochaineQuestion(n));
+    if (j['dejaConfirmee'] == true && ecart > const Duration(minutes: 1)) {
+      _questionRepondue(n, prochaine.toLocal());
+      return true;
+    }
+    if (ecart < const Duration(minutes: -1)) return false;
+    final arret = DateTime.tryParse('${j['arretLe']}')?.toLocal();
+    if (arret == n.arretServeurLe) return false;
+    n.arretServeurLe = arret;
+    return true;
+  }
+
+  /// Vrai si une réponse à la question attend encore dans la file : le
+  /// serveur rouvrira la navigation s'il l'a arrêtée (RG-NAV-87).
+  Future<bool> reponseLongueEnAttente(String navigationId) async =>
+      (await base.elementsAEnvoyer()).any((e) {
+        final c = e.contenu;
+        return e.navigationId == navigationId &&
+            c is Map &&
+            c['type'] == 'navigation_longue';
+      });
+
   /// Heure de la prochaine position automatique.
   DateTime? get prochaineAutomatique {
     final n = _nav;
@@ -871,6 +1065,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// GPS, la position automatique est enregistrée « GPS non disponible »
   /// (D-139).
   Future<void> verifierPositionAutomatique() async {
+    await verifierQuestionLongue();
     final n = _nav;
     final due = prochaineAutomatique;
     if (n == null || due == null || n.refus != null || _acquisition) return;
@@ -1185,7 +1380,8 @@ class ConduiteNavigation extends ChangeNotifier {
   // ------------------------------------------------ fin et reprise
 
   /// « Terminer la navigation » confirmé (RG-NAV-13, RG-NAV-14) : fin
-  /// enregistrée sur le téléphone avec son heure réelle, positions
+  /// enregistrée aussitôt sur le téléphone avec son heure réelle, avant
+  /// d'attendre le GPS ([attenteGpsFin] au plus, RG-NAV-84), positions
   /// automatiques arrêtées, fin envoyée par la file d'attente (transmise plus
   /// tard sans Internet). Rend l'identifiant de la navigation et l'état de
   /// l'envoi de la fin.
@@ -1198,19 +1394,46 @@ class ConduiteNavigation extends ChangeNotifier {
     // La fin reste au téléphone qui a démarré la navigation (RG-NAV-39).
     if (n == null || n.rejointe) return null;
     final heure = finReelle == null ? maintenant : bornerFin(finReelle);
-    _arreterAutomatiques();
-    final p = await positions.positionActuelle(demander: true);
-    derniereFin = p;
-    await file.fin(n.id, {
+    final connue = _dernierePosition(n);
+    final age = connue == null
+        ? null
+        : maintenant.difference(connue.heureAcquisition);
+    Map<String, Object?> contenu(PositionGps? p) => {
       'heureAcquisition': heureRfc3339(heure),
       'position': ?p?.versJson(),
       'gpsDisponible': p != null,
       'origine': origine,
-    });
+    };
+    final secours = age != null && age <= agePositionFin ? connue : null;
+    // Close avant toute attente : un second appui est sans effet.
     _nav = null;
-    await _garder();
-    _notifier();
-    return (n.id, await file.etatApresPasse('fin:${n.id}', attenteEnvoi));
+    _terminees.add(n.id);
+    // Le suivi du GPS reste ouvert jusqu'à l'envoi : sans lui, le système
+    // suspend l'application mise en arrière-plan et la fin ne part pas.
+    final suivi = _suivi;
+    _suivi = null;
+    _arreterAutomatiques();
+    try {
+      await base.ecrireCopie(_cleFin, {
+        'navigationId': n.id,
+        'fin': contenu(secours),
+      }, maintenant);
+      await _garderTerminees();
+      await _garder();
+      _notifier();
+      final p = age != null && age <= fraicheur
+          ? connue
+          : await positions
+                    .positionActuelle(demander: true)
+                    .timeout(attenteGpsFin, onTimeout: () => null) ??
+                secours;
+      derniereFin = p;
+      await file.fin(n.id, contenu(p));
+      await base.ecrireCopie(_cleFin, null, maintenant);
+      return (n.id, await file.etatApresPasse('fin:${n.id}', attenteEnvoi));
+    } finally {
+      unawaited(suivi?.cancel());
+    }
   }
 
   /// Heure de fin réelle ramenée entre le début de la navigation en cours et
@@ -1229,6 +1452,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// la fin, RG-NAV-39) ; positions automatiques dans les deux cas (D-414).
   Future<void> adopter(NavigationLocale n) async {
     if (_nav != null) return;
+    if (_terminees.remove(n.id)) await _garderTerminees();
     _nav = n;
     await _garder();
     _notifier();
@@ -1253,19 +1477,20 @@ class ConduiteNavigation extends ChangeNotifier {
   /// (RG-SOS-23, RG-SOS-10, D-411), sinon aucune (RG-SOS-11). La position du
   /// GPS suit par [positionGpsApresSos].
   Future<(PositionGps?, NaturePosition)> positionSos() async {
-    var derniere = positions.derniereConnue;
-    for (final e in _nav?.journal.reversed ?? const <EvenementLocal>[]) {
-      final q = e.position;
-      if (q == null) continue;
-      if (derniere == null ||
-          q.heureAcquisition.isAfter(derniere.heureAcquisition)) {
-        derniere = q;
-      }
-      break;
-    }
+    final derniere = _dernierePosition(_nav);
     return derniere == null
         ? (null, NaturePosition.aucune)
         : (derniere, NaturePosition.derniereConnue);
+  }
+
+  /// Dernière position connue, la plus récente du GPS ou du journal de [n].
+  PositionGps? _dernierePosition(NavigationLocale? n) {
+    final gps = positions.derniereConnue;
+    final journal = n?.dernierePositionConnue;
+    if (gps == null || journal == null) return gps ?? journal;
+    return journal.heureAcquisition.isAfter(gps.heureAcquisition)
+        ? journal
+        : gps;
   }
 
   /// « Position du SOS » (RG-SOS-23, D-411) : première position du GPS
@@ -1348,6 +1573,7 @@ class ConduiteNavigation extends ChangeNotifier {
   Future<void> verifierRefus() async {
     final n = _nav;
     if (n == null || n.refus != null) return;
+    if (await reponseLongueEnAttente(n.id)) return;
     var refus = (await file.etat('demarrage:${n.id}')).refus;
     if (refus == null) {
       // Clôture automatique : les envois acquis après sont refusés ;

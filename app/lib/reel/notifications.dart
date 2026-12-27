@@ -28,7 +28,8 @@ abstract class NotificationsPush {
   /// Navigation de la notification qui a ouvert l'application.
   Future<String?> navigationInitiale();
 
-  /// Avis de clôture automatique (type `quota`, RG-ECO-05) reçu pendant que
+  /// Avis de clôture automatique (type `quota`, RG-ECO-05), question ou arrêt
+  /// « navigation longue » (`navigation_longue`, RG-NAV-85), reçu pendant que
   /// l'application est à l'écran : le téléphone ne l'affiche pas lui-même.
   Stream<void> get avisDeCloture;
 }
@@ -98,8 +99,9 @@ class PushFirebase implements NotificationsPush {
       .cast<String>();
 
   @override
-  Stream<void> get avisDeCloture =>
-      FirebaseMessaging.onMessage.where((m) => m.data['type'] == 'quota');
+  Stream<void> get avisDeCloture => FirebaseMessaging.onMessage.where(
+    (m) => const {'quota', 'navigation_longue'}.contains(m.data['type']),
+  );
 
   @override
   Future<String?> navigationInitiale() async {

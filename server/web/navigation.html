@@ -11,6 +11,11 @@
 {{if .Public}}<p class="aide suivi">{{t "Navigation de %s, en lecture seule. Cette page publique s'ouvre sans compte avec son lien." .N.Navigateur.Nom}}</p>
 {{else if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
 {{if not .Edition}}{{if not .EnCours}}<p class="exports"><a class="bouton" href="{{$.Base}}{{.Liens}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/yaml" download>{{t "Exporter en YAML"}}</a> <a class="bouton" href="{{$.Base}}{{.Liens}}/gpx" download>{{t "Exporter en GPX"}}</a>{{if not .Public}} <a class="bouton" href="{{$.Base}}{{.Liens}}/polaire.pol" download>{{t "Exporter la polaire"}}</a>{{end}}</p>{{end}}{{end}}
+{{if and .N.ArretSansReponse .Navigateur (not .Corbeille) (not .Edition)}}<section class="carte" id="arret-sans-reponse">
+<p>{{t "Cette navigation a été arrêtée automatiquement, sans réponse de votre part. Vos amis ne savent pas si vous êtes arrivé."}}</p>
+<div class="choix"><form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/arrivee"><button type="submit">{{t "Je suis arrivé"}}</button></form>
+<form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/longue"><button type="submit" class="secondaire">{{t "Continuer"}}</button></form></div>
+</section>{{end}}
 {{if and .Reprendre (not .Edition)}}<p class="relancer"><a class="bouton" href="{{$.Base}}/demarrer?reprise={{.N.ID}}">{{t "Reprendre"}}</a></p>{{end}}
 {{if .Corbeille}}
 <div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
@@ -49,9 +54,9 @@
   <a class="bouton compact" href="{{previsionArome .N.DernierePosition}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></svg>{{t "Windy"}}</a>
   <a class="bouton compact" id="ouvrir-instruments" href="{{$.Base}}/navigations/{{.N.ID}}/polaire-direct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>{{t "Instruments"}}</a>
 </div>
-{{/* Reprise sans question (RG-NAV-33, RG-NAV-39, D-414) : la page envoie ses positions automatiques d'office, même quand le téléphone associé envoie aussi les siennes. */}}
+{{/* Reprise sans question (RG-NAV-33, RG-NAV-39, D-414) : la page envoie ses positions automatiques d'office, même quand un téléphone envoie aussi les siennes. */}}
 {{/* Limites des navigateurs Internet en arrière-plan (RG-WEB-05, D-417) : avertissement seul, pas de verrou d'écran. */}}<p class="message avertissement-arriere-plan" role="note">{{t "En arrière-plan ou écran éteint, les positions automatiques peuvent s'arrêter (surtout sur iPhone)."}}</p>
-{{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>{{end}}
+{{if .AvecTelephone}}<p class="aide">{{t "Le téléphone qui a cette navigation envoie aussi ses positions automatiques."}}</p>{{end}}
 <p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceSecondes}}" aria-live="polite"></p>
 {{/* « Carte » plein écran avec le cap (RG-NAV-65, D-421) et « Vitesse & cap » (RG-NAV-44, D-334) :
    instruments de « Instruments » (RG-NAV-73), ouverts par static/conduite.js. */}}
@@ -208,6 +213,13 @@
 </form>
 <dialog id="confirmer-fin" aria-labelledby="titre-confirmer-fin">{{template "confirmer-fin" $}}</dialog>
 {{/* Proposition de terminer (RG-NAV-24, D-414) : ouverte par static/conduite.js après 2 heures sans s'éloigner de plus de 10 mètres ; jamais de fin d'office. */}}
+{{/* « Est-ce une navigation longue ? » (RG-NAV-85, RG-NAV-86) : ouverte par static/conduite.js à l'heure de la question ; déjà ouverte par le serveur, sans JavaScript, une fois la question posée. */}}
+{{with .N.NavigationLongue}}<dialog id="question-longue" aria-labelledby="titre-question-longue" data-question="{{.ProchaineQuestionLe.Unix}}"{{if .QuestionLe}} open{{end}}>
+<h2 id="titre-question-longue">{{if .DejaConfirmee}}{{t "Faut-il continuer la navigation ?"}}{{else}}{{t "Est-ce une navigation longue ?"}}{{end}}</h2>
+<p>{{if .DejaConfirmee}}{{t "Si vous continuez, la question reviendra dans une semaine. Sans réponse dans l'heure, la navigation sera arrêtée automatiquement."}}{{else}}{{t "Une navigation longue continue une semaine au plus avant une nouvelle question. Sans réponse dans l'heure, la navigation sera arrêtée automatiquement."}}{{end}}</p>
+<div class="choix"><form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/fin" data-terminer-longue><button type="submit">{{t "Terminer la navigation"}}</button></form>
+<form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/longue"><button type="submit" class="secondaire">{{if .DejaConfirmee}}{{t "Continuer"}}{{else}}{{t "Navigation longue"}}{{end}}</button></form></div>
+</dialog>{{end}}
 <dialog id="proposer-fin" aria-labelledby="titre-proposer-fin">
 <h2 id="titre-proposer-fin">{{t "Navigation terminée ?"}}</h2>
 <p>{{t "Vous ne vous êtes pas éloigné de plus de 10 mètres depuis 2 heures."}}</p>
@@ -370,7 +382,7 @@
 {{define "navigation-haut"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-infos">
 <h2 id="titre-infos">{{t "Informations"}}</h2>
-<p class="etat {{.N.Etat}}">{{if .EnCours}}{{t "Navigation en cours"}}{{else if .Corbeille}}{{t "Dans la corbeille"}}{{else}}{{t "Navigation terminée"}}{{end}}{{if .N.ClotureAutomatiqueLe}} — {{t "clôturée automatiquement, quota épuisé"}}{{end}}</p>
+<p class="etat {{.N.Etat}}">{{if .EnCours}}{{t "Navigation en cours"}}{{else if .Corbeille}}{{t "Dans la corbeille"}}{{else}}{{t "Navigation terminée"}}{{end}}{{if .N.ArretSansReponse}} — {{t "arrêtée automatiquement, sans réponse du navigateur"}}{{else if .N.ClotureAutomatiqueLe}} — {{t "clôturée automatiquement, quota épuisé"}}{{end}}</p>
 <dl class="resume infos">
   {{if .N.NavigateurAffiche}}<dt>{{t "Navigateur"}}</dt><dd>{{.N.Navigateur.Nom}}</dd>{{end}}
   {{if .N.ChefDeBord}}<dt>{{t "Chef de bord"}}</dt><dd>{{.N.ChefDeBord}}</dd>{{end}}

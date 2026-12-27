@@ -922,7 +922,25 @@ var migrations = []string{
 	ALTER TABLE parametres ADD COLUMN duree_tout_va_bien_heures integer;`,
 	// 76 — case « Mignon » (RG-NAV-77) ; null : jamais réglée, cochée.
 	`ALTER TABLE parametres ADD COLUMN mignon boolean;`,
-	// 77 — fréquence des positions fixée à 5 minutes (RG-NAV-05) : les
+
+	// 77 — RG-SOS-25 : alerte SOS reçue avant le démarrage de sa navigation.
+	`ALTER TABLE alertes_sos ADD COLUMN navigation_attendue uuid;
+	CREATE INDEX alertes_sos_attendue ON alertes_sos (navigation_attendue) WHERE navigation_attendue IS NOT NULL;`,
+	// 78 — RG-ADM-19 : navigations supprimées par l'administrateur ; le
+	// téléphone qui en envoie encore les positions est prévenu et s'arrête.
+	`CREATE TABLE navigations_supprimees (
+		id uuid PRIMARY KEY,
+		navigateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		supprimee_le timestamptz NOT NULL DEFAULT now()
+	);
+	CREATE INDEX navigations_supprimees_navigateur ON navigations_supprimees (navigateur_id);`,
+	// 79 — RG-NAV-85 à RG-NAV-87 : « Est-ce une navigation longue ? » :
+	// prochaine question (nul : 8 heures après le début), question posée et
+	// restée sans réponse, rappel envoyé.
+	`ALTER TABLE navigations ADD COLUMN longue_prochaine_le timestamptz;
+	ALTER TABLE navigations ADD COLUMN longue_question_le timestamptz;
+	ALTER TABLE navigations ADD COLUMN longue_rappel_le timestamptz;`,
+	// 80 — fréquence des positions fixée à 5 minutes (RG-NAV-05) : les
 	// navigations en cours quittent leur ancienne fréquence.
 	`UPDATE navigations SET frequence_secondes = 300, frequence_minutes = 5 WHERE fin IS NULL;`,
 }

@@ -127,12 +127,24 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	}
 	bateau, personnes := al.BateauID, al.PersonnesABord
 	var navigation *string
+	// attendue : navigation démarrée sans réseau, dont le démarrage, encore
+	// dans la file du téléphone, part après l'alerte (RG-SOS-25).
+	var attendue *string
 	var n navLigne
 	if al.NavigationID != nil {
 		var err error
 		if n, err = a.navigationDuNavigateur(ctx, utilisateur, *al.NavigationID); err != nil {
-			return 0, al, err
+			inconnue, errInconnue := a.navigationInconnue(ctx, *al.NavigationID)
+			if errInconnue != nil {
+				return 0, al, errInconnue
+			}
+			if !inconnue || !estUUID(al.BateauID) {
+				return 0, al, err
+			}
+			attendue = al.NavigationID
 		}
+	}
+	if al.NavigationID != nil && attendue == nil {
 		bateau = n.bateau
 		if personnes == nil {
 			personnes = &n.personnes
@@ -183,6 +195,11 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	if err != nil {
 		return 0, al, err
 	}
+	if attendue != nil {
+		if _, err := tx.Exec(ctx, "UPDATE alertes_sos SET navigation_attendue = $2 WHERE id = $1", id, *attendue); err != nil {
+			return 0, al, err
+		}
+	}
 	if al.DeclareSms { // RG-SMS-12, D-313
 		if _, err := tx.Exec(ctx, "UPDATE alertes_sos SET declare_sms = true WHERE id = $1", id); err != nil {
 			return 0, al, err
@@ -191,12 +208,7 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	// Enregistrement dans le journal de la navigation (RG-SOS-04, RG-JRN-02) ;
 	// hors navigation, seulement dans l'historique du bateau (RG-SOS-15).
 	if navigation != nil {
-		e := evenementJSON{ID: id, Type: "sos", HeureAcquisition: al.HeureDeclenchement, Position: al.Position, AlerteSosID: &id}
-		if al.Position != nil {
-			g := al.NaturePosition == "actuelle"
-			e.GpsDisponible = &g
-		}
-		if err := insererEvenement(ctx, tx, *navigation, e); err != nil {
+		if err := insererEvenement(ctx, tx, *navigation, evenementSos(id, al.HeureDeclenchement, al.Position, al.NaturePosition)); err != nil {
 			return 0, al, err
 		}
 	}
@@ -208,6 +220,62 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	a.noterAction(ctx, "SOS envoyé") // RG-ADM-12
 	res, err := a.alerte(ctx, id)
 	return http.StatusCreated, res, err
+}
+
+// evenementSos : ligne du journal de bord d'une alerte.
+func evenementSos(id string, heure time.Time, p *positionJSON, nature string) evenementJSON {
+	e := evenementJSON{ID: id, Type: "sos", HeureAcquisition: heure, Position: p, AlerteSosID: &id}
+	if p != nil {
+		g := nature == "actuelle"
+		e.GpsDisponible = &g
+	}
+	return e
+}
+
+// navigationInconnue : aucune navigation, d'aucun compte, sous cet identifiant.
+func (a *app) navigationInconnue(ctx context.Context, id string) (bool, error) {
+	if !estUUID(id) {
+		return false, nil
+	}
+	var inconnue bool
+	err := a.b.pool.QueryRow(ctx, "SELECT NOT EXISTS (SELECT 1 FROM navigations WHERE id = $1)", id).Scan(&inconnue)
+	return inconnue, err
+}
+
+// rattacherAlertes : alertes reçues avant le démarrage de leur navigation,
+// rattachées à elle et inscrites dans son journal de bord (RG-SOS-25).
+func (a *app) rattacherAlertes(ctx context.Context, tx pgx.Tx, utilisateur, navigation string) error {
+	lignes, err := tx.Query(ctx, `UPDATE alertes_sos SET navigation_id = $1, navigation_attendue = NULL
+		WHERE navigation_attendue = $1 AND navigateur_id = $2
+		RETURNING id, heure_declenchement, latitude, longitude, precision_metres, heure_position, nature_position, position_choisie`,
+		navigation, utilisateur)
+	if err != nil {
+		return err
+	}
+	evenements, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (evenementJSON, error) {
+		var id, nature string
+		var heure time.Time
+		var lat, lon, prec *float64
+		var hp *time.Time
+		var choisie bool
+		if err := l.Scan(&id, &heure, &lat, &lon, &prec, &hp, &nature, &choisie); err != nil {
+			return evenementJSON{}, err
+		}
+		var p *positionJSON
+		if lat != nil && lon != nil && hp != nil {
+			p = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: *hp, ChoisieSurCarte: choisie}
+		}
+		return evenementSos(id, heure, p, nature), nil
+	})
+	if err != nil {
+		return err
+	}
+	for _, e := range evenements {
+		if err := insererEvenement(ctx, tx, navigation, e); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // alerteDejaRecue : renvoi d'une alerte reçue (200) ou contenu différent sous
@@ -843,7 +911,11 @@ func (a *app) emailsFin(ctx context.Context, n navLigne) error {
 	if err != nil {
 		return err
 	}
+	sortie := i.bateau.Application == appFilDeRoute
 	fabriquer := func(l string) messageNL {
+		if n.arretSansReponse() { // RG-NAV-87
+			return a.messageArret(l, n, i, phraseArretSansReponse(l, i.nom, heureEnvoyee(*n.finEnr, n.decalage, true), sortie))
+		}
 		gras := []string{enLangue(l, "Bonjour,", "Hello,"),
 			enLangue(l, i.nom+" a terminé la navigation « "+n.nom+" » avec le bateau "+i.bateau.Nom+", le ",
 				i.nom+" has ended the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ", i.nom+" ha terminado la navegación «"+n.nom+"» con el barco "+i.bateau.Nom+", el ", i.nom+" ha terminato la navigazione «"+n.nom+"» con la barca "+i.bateau.Nom+", il ", i.nom+" hat den Törn „"+n.nom+"“ mit dem Boot "+i.bateau.Nom+" beendet, am ") + heureEnvoyee(*n.finEnr, n.decalage, true) + "."}
@@ -856,7 +928,45 @@ func (a *app) emailsFin(ctx context.Context, n navLigne) error {
 		func(l string) string {
 			return enLangue(l, "Copie de l'e-mail de fin envoyé à : ", "Copy of the end-of-trip e-mail sent to: ")
 		},
-		func(l string) string { return enLangue(l, "Fin de navigation", "End of trip") })
+		func(l string) string {
+			if n.arretSansReponse() {
+				return titreArretSansReponse(l)
+			}
+			return enLangue(l, "Fin de navigation", "End of trip")
+		})
+	return nil
+}
+
+// messageArret : e-mail aux amis d'un arrêt sans réponse ou d'une reprise,
+// avec la dernière position connue (RG-NAV-87).
+func (a *app) messageArret(l string, n navLigne, i infosDebut, phrase string) messageNL {
+	d := donneesSos{bateau: i.bateau, chef: i.chef, decalage: n.decalage}
+	_, m := marqueSortie(d.sortie(), "", messageNL{langue: l, gras: []string{enLangue(l, "Bonjour,", "Hello,"), phrase},
+		champs: d.champs(l, &n.personnes, i.pos, enLangue(l, "Dernière position connue", "Last known position"))})
+	return m
+}
+
+// emailsReprise : réponse reçue après l'arrêt sans réponse : aux mêmes amis
+// que l'e-mail de fin (RG-NAV-87).
+func (a *app) emailsReprise(ctx context.Context, n navLigne) error {
+	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
+	if err != nil {
+		return err
+	}
+	i, err := a.infosDebut(ctx, n, nil)
+	if err != nil {
+		return err
+	}
+	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i,
+		func(l string) messageNL {
+			return a.messageArret(l, n, i, phraseReprise(l, i.nom, i.bateau.Application == appFilDeRoute))
+		},
+		func(l string) string {
+			return enLangue(l, "Copie de l'e-mail de reprise envoyé à : ", "Copy of the e-mail sent to: ", "Copia del correo enviado a: ", "Copia dell'e-mail inviata a: ", "Kopie der E-Mail an: ")
+		},
+		func(l string) string {
+			return enLangue(l, "Reprise", "Resumed", "Reanudación", "Ripresa", "Fortsetzung")
+		})
 	return nil
 }
 

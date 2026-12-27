@@ -350,6 +350,9 @@ dialog { max-width: min(480px, calc(100vw - 32px)); border: 1px solid var(--file
   background: var(--surface); color: var(--texte); box-shadow: 0 12px 32px rgba(11,42,85,.25); }
 dialog::backdrop { background: rgba(11,42,85,.45); }
 .choix { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
+/* Un formulaire par bouton : même largeur (RG-NAV-86). */
+.choix > form { flex: 1 1 12em; margin: 0; }
+.choix > form > button { width: 100%; }
 .bouton.secondaire { background: var(--menu); color: var(--sur-menu); border: 0; box-shadow: none; }
 
 /* Écrans d'accès (connexion, création du compte, mot de passe oublié) :

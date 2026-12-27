@@ -174,12 +174,11 @@
 {{with .D}}
 <h1>{{.Nom}}</h1>
 <div class="carte">
-<p>Propriétaire : <a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ProprietaireID}}">{{.ProprietaireEmail}}</a> · Téléphone associé : {{if .AppareilAssocieID}}oui{{else}}aucun{{end}}</p>
+<p>Propriétaire : <a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ProprietaireID}}">{{.ProprietaireEmail}}</a></p>
 <form method="post" action="{{$.BaseAdmin}}/bateaux/{{.ID}}">
   {{template "fiche-bateau" .}}
   <label for="proprietaireEmail">Rattacher à un autre compte (adresse e-mail)</label>
   <input id="proprietaireEmail" name="proprietaireEmail" type="email">
-  <p class="aide">Le téléphone associé est alors retiré : le nouveau propriétaire en associe un.</p>
   <button type="submit">Enregistrer</button>
 </form>
 </div>

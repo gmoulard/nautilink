@@ -2095,6 +2095,60 @@ abstract class AppLocalizations {
   /// **'Clôture automatique à {time} : quota de navigation gratuite épuisé. Un abonnement annule la clôture. Le SOS reste disponible.'**
   String quotaClosureSoon(String time);
 
+  /// No description provided for @longVoyageQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Est-ce une navigation longue ?'**
+  String get longVoyageQuestion;
+
+  /// No description provided for @longVoyageContinueQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faut-il continuer la navigation ?'**
+  String get longVoyageContinueQuestion;
+
+  /// No description provided for @longVoyageText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une navigation longue continue une semaine au plus avant une nouvelle question.'**
+  String get longVoyageText;
+
+  /// No description provided for @longVoyageContinueText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si vous continuez, la question reviendra dans une semaine.'**
+  String get longVoyageContinueText;
+
+  /// No description provided for @longVoyageStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans réponse de votre part, la navigation sera arrêtée à {time}.'**
+  String longVoyageStop(String time);
+
+  /// No description provided for @longVoyage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation longue'**
+  String get longVoyage;
+
+  /// No description provided for @eventLongVoyage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation longue confirmée'**
+  String get eventLongVoyage;
+
+  /// No description provided for @voyageStoppedNoAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation « {name} » arrêtée automatiquement le {date}, sans réponse de votre part. Vos amis ne savent pas si vous êtes arrivé.'**
+  String voyageStoppedNoAnswer(String name, String date);
+
+  /// No description provided for @iHaveArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis arrivé'**
+  String get iHaveArrived;
+
   /// No description provided for @voyageClosed.
   ///
   /// In fr, this message translates to:
@@ -3543,36 +3597,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Photo au format JPEG, 5 Mo au plus.'**
   String get boatPhotoHint;
-
-  /// No description provided for @boatPhone.
-  ///
-  /// In fr, this message translates to:
-  /// **'Téléphone associé'**
-  String get boatPhone;
-
-  /// No description provided for @boatPhoneThis.
-  ///
-  /// In fr, this message translates to:
-  /// **'ce téléphone'**
-  String get boatPhoneThis;
-
-  /// No description provided for @boatPhoneOther.
-  ///
-  /// In fr, this message translates to:
-  /// **'un autre téléphone'**
-  String get boatPhoneOther;
-
-  /// No description provided for @boatPhoneNone.
-  ///
-  /// In fr, this message translates to:
-  /// **'aucun'**
-  String get boatPhoneNone;
-
-  /// No description provided for @boatPhoneAssociate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Associer ce téléphone'**
-  String get boatPhoneAssociate;
 
   /// No description provided for @boatDelete.
   ///

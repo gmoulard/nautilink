@@ -53,20 +53,15 @@ void main() {
       expect(d.profil?.emailVerifie, isFalse);
       expect(d.quota, isNotNull);
 
-      // Bateau créé après le compte, puis associé à ce téléphone (D-132).
+      // Bateau créé après le compte.
       final bateau = await d.api.appelObjet(
         'POST',
         '/v1/bateaux',
         json: {'nom': 'Alizé', 'type': 'voilier'},
       );
-      await d.associerTelephone();
-      expect(d.erreurAssociation, isNull);
+      await d.enregistrerTelephone();
+      expect(d.erreurEnregistrement, isNull);
       final appareil = await session.appareilId();
-      final fiche = await d.api.appelObjet(
-        'GET',
-        '/v1/bateaux/${bateau['id']}',
-      );
-      expect(fiche['appareilAssocieId'], appareil);
 
       // Session : jeton d'accès refusé, renouvelé une fois (RG-CPT-12).
       await session.enregistrer({
@@ -165,7 +160,8 @@ void main() {
       final n = d.navigations.firstWhere((n) => n.id == nav);
       expect(n.enCours, isFalse);
       expect(d.navigationEnCours, isNull);
-      expect(d.quota!.consommeMinutes, greaterThanOrEqualTo(15));
+      // Navigation gratuite : rien n'est décompté (RG-ECO-13).
+      expect(d.quota!.consommeMinutes, 0);
       expect(
         d.alertes.map((a) => a.problemeRencontre),
         contains('Essai de bout en bout'),

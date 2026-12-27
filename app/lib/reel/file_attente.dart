@@ -389,6 +389,31 @@ class FileAttente implements Envois {
   void _reussi(ElementFile e, int statut) =>
       _reussis.add(EnvoiReussi(e.operation, e.id, e.navigationId, statut));
 
+  /// « Navigation longue » reçue par le serveur (RG-NAV-87) : la navigation
+  /// arrêtée sans réponse est rouverte ; ses éléments refusés pour cette
+  /// raison repartent.
+  Future<void> _reprendreApresReponse(ElementFile e) async {
+    final c = e.contenu;
+    if (c is! Map || c['type'] != 'navigation_longue') return;
+    for (final x in await base.elementsMisDeCote()) {
+      if (x.navigationId != e.navigationId || x.operation != 'evenement') {
+        continue;
+      }
+      if ((await etat(x.cle)).refus?.code != 'navigation_cloturee') continue;
+      await base.retirer(x.cle);
+      await base.ajouterElement(
+        ElementFile(
+          operation: x.operation,
+          id: x.id,
+          navigationId: x.navigationId,
+          contenu: x.contenu,
+          priorite: x.priorite,
+        ),
+      );
+      _redemandee = true;
+    }
+  }
+
   /// Traite la réponse d'un élément : sorti de la file, mis de côté ou gardé.
   Future<_Issue> _traiter(
     ElementFile e,
@@ -398,6 +423,7 @@ class FileAttente implements Envois {
   }) async {
     if (_sortie(e.operation, statut)) {
       await base.retirer(e.cle);
+      await _reprendreApresReponse(e);
       _reussi(e, statut);
       return _Issue.sorti;
     }

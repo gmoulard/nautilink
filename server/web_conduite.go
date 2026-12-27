@@ -79,6 +79,16 @@ func (a *app) navigationConduite(ctx context.Context, utilisateur, id string) (n
 	return n, err
 }
 
+// navigationDuSos : navigation indiquée par la page du SOS ; vide si
+// l'administrateur l'a supprimée (RG-ADM-19), pour un SOS avec choix du
+// bateau, comme depuis l'accueil, au lieu d'une page introuvable.
+func (a *app) navigationDuSos(ctx context.Context, id string) (string, error) {
+	if oui, err := a.supprimeeParAdmin(ctx, id); err != nil || oui {
+		return "", err
+	}
+	return id, nil
+}
+
 // dernierePosition : dernière position du journal de la navigation, pour un
 // SOS sans GPS (RG-SOS-10, RG-SOS-23).
 func (a *app) dernierePosition(ctx context.Context, navigation string) (*positionJSON, error) {
@@ -243,6 +253,43 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		return nil
 	}))
 
+	// « Navigation longue » ou « Continuer » (RG-NAV-86) : réponse à la
+	// question posée 8 heures après le début, puis chaque semaine.
+	mux.HandleFunc("POST "+c+"/navigations/{id}/longue", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		n, err := a.navigationDuNavigateur(r.Context(), s.utilisateur, id)
+		if err != nil {
+			return err
+		}
+		if !n.enCours() && !n.arretSansReponse() {
+			return echec(w, r, s, d, &erreurAPI{http.StatusConflict, "navigation_terminee", "Cette navigation est terminée.", 0})
+		}
+		e := evenementJSON{ID: nouvelUUID(), Type: typeNavigationLongue, Origine: "web", HeureAcquisition: a.heureWebMaintenant(fuseauWeb(r, n))}
+		if _, _, err := a.envoyerEvenement(r.Context(), s.utilisateur, id, e); err != nil {
+			return echec(w, r, s, d, err)
+		}
+		http.Redirect(w, r, page(id, "longue"), http.StatusSeeOther)
+		return nil
+	}))
+
+	// « Je suis arrivé » après un arrêt sans réponse (RG-NAV-87) : la fin
+	// est confirmée, une alerte de retard encore ouverte est levée.
+	mux.HandleFunc("POST "+c+"/navigations/{id}/arrivee", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		n, err := a.navigationDuNavigateur(r.Context(), s.utilisateur, id)
+		if err != nil {
+			return err
+		}
+		if n.arretSansReponse() {
+			fin := evenementJSON{ID: nouvelUUID(), Type: "fin", Origine: "web", HeureAcquisition: a.heureWebMaintenant(fuseauWeb(r, n))}
+			if _, err := a.terminer(r.Context(), s.utilisateur, id, fin); err != nil {
+				return echec(w, r, s, d, err)
+			}
+		}
+		http.Redirect(w, r, page(id, "terminee"), http.StatusSeeOther)
+		return nil
+	}))
+
 	// « Envoyer position » (position manuelle, renvoi vers la page) et
 	// positions automatiques de static/conduite.js (204), par la
 	// géolocalisation du navigateur Internet (RG-WEB-05).
@@ -302,6 +349,10 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 	sos := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, navigation string) error {
 		d.Titre = "Envoyer un SOS - Mayday ?"
 		var donnees donneesPageSos
+		navigation, err := a.navigationDuSos(r.Context(), navigation)
+		if err != nil {
+			return err
+		}
 		if navigation != "" {
 			n, err := a.navigationConduite(r.Context(), s.utilisateur, navigation)
 			if err != nil {
@@ -331,7 +382,11 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 	mux.HandleFunc("POST "+c+"/sos", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		al := alerteSosJSON{ProblemeRencontre: texteOuNul(ptr(r.FormValue("probleme"))), HeureDeclenchement: a.heureWebMaintenant(decalageWeb(r.FormValue("decalage")))}
 		al.Position = positionWeb(r, al.HeureDeclenchement) // RG-WEB-05 : position actuelle
-		if nav := r.FormValue("navigationId"); nav != "" {
+		nav, err := a.navigationDuSos(r.Context(), r.FormValue("navigationId"))
+		if err != nil {
+			return err
+		}
+		if nav != "" {
 			n, err := a.navigationConduite(r.Context(), s.utilisateur, nav)
 			if err != nil {
 				return err
@@ -551,6 +606,7 @@ type parametresNav struct {
 }
 
 func init() {
+	messages["longue"] = "Réponse enregistrée : la navigation continue."
 	messages["parametres"] = "Paramètres de la navigation enregistrés et inscrits au journal de bord."
 }
 

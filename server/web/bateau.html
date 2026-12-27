@@ -17,21 +17,6 @@
   <button type="submit">{{t "Envoyer la photo"}}</button>
 </form>
 </div>
-<div class="carte">
-<h2>{{t "Téléphone associé"}}</h2>
-<p class="aide">{{t "Le téléphone associé démarre les navigations de ce bateau. Un seul téléphone par bateau : en associer un autre remplace le précédent."}}</p>
-{{if .Appareils}}
-<form method="post" action="{{$.Base}}/bateaux/{{.Fiche.ID}}/telephone">
-  <label for="appareil">{{t "Téléphone"}}</label>
-  <select id="appareil" name="appareilId" required>
-    {{range .Appareils}}<option value="{{.ID}}" {{if and $.D.Fiche.AppareilAssocieID (eq .ID (deref $.D.Fiche.AppareilAssocieID))}}selected{{end}}>{{if .Nom}}{{.Nom}}{{else}}{{t "Téléphone"}}{{end}} ({{if eq .Plateforme "ios"}}iPhone{{else}}Android{{end}})</option>{{end}}
-  </select>
-  <button type="submit">{{t "Associer ce téléphone"}}</button>
-</form>
-{{else}}
-<p>{{t "Aucun téléphone : connectez-vous à l'application NautiLink sur votre téléphone pour l'associer."}}</p>
-{{end}}
-</div>
 <div class="carte" id="suppression">
 <h2>{{t "Supprimer le bateau"}}</h2>
 {{/* Deux confirmations, comme l'iPhone (RG-BAT-07, D-413) : boîtes de bateau.js, pages de confirmation sans JavaScript. */}}

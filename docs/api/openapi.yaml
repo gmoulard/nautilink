@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.65
+  version: 0.2.67
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -68,8 +68,11 @@ x-traitements:
   - nom: 'Notifications push des amis'
     description: 'APNs (iPhone) et FCM (Android) — SOS, début, fin, nouvelle photo, alerte de retard et sa fin (type `retard`, non désactivable comme le SOS, D-218, D-343). La notification « position en retard » (type `position_en_retard`, deux fois la fréquence, D-84) n''est plus envoyée depuis l''API 0.2.12.'
     x-regles: [RG-IOS-06, RG-AND-08, RG-NOT-02, RG-NOT-09]
+  - nom: 'Navigation longue'
+    description: 'Chaque minute : 8 heures après le début, puis 7 jours après chaque réponse, question au navigateur par e-mail et notification push (type `navigation_longue`), rappel à 30 minutes, arrêt de la navigation 1 heure après la question sans réponse. Les amis reçoivent la fin « sans réponse » (type `fin`), ou « ALERTE MAINTENUE » pendant une alerte (type `retard`) ; une réponse tardive leur envoie la reprise (type `reprise`, réglage de la fin). Depuis l''API 0.2.66.'
+    x-regles: [RG-NAV-85, RG-NAV-86, RG-NAV-87]
   - nom: 'Alerte de retard'
-    description: 'Chaque minute : navigation en cours (ni terminée, ni close automatiquement) sans position reçue depuis 1 heure (D-343, avant l''API 0.2.30 : 10 minutes après l''échéance), comptée depuis la réception de la dernière position avec coordonnées (au début, celle du début) ; une position « GPS non disponible » ne compte pas. Une seule alerte jusqu''à la position suivante : e-mail à tous les amis (destinataires de l''e-mail SOS), procédure à suivre en tête, copie au navigateur, SMS, notification push `retard` aux amis qui suivent la navigation. La position suivante, la fin de la navigation ou sa clôture automatique envoie la fin d''alerte par les mêmes moyens, à ceux qui ont reçu l''alerte et à eux seuls (D-343, D-348).'
+    description: 'Chaque minute : navigation en cours (ni terminée, ni close automatiquement) sans position reçue depuis 1 heure (D-343, avant l''API 0.2.30 : 10 minutes après l''échéance), comptée depuis la réception de la dernière position avec coordonnées (au début, celle du début) ; une position « GPS non disponible » ne compte pas. Une seule alerte jusqu''à la position suivante : e-mail à tous les amis (destinataires de l''e-mail SOS), procédure à suivre en tête, copie au navigateur, SMS, notification push `retard` aux amis qui suivent la navigation. La position suivante ou la fin de la navigation par le navigateur envoie la fin d''alerte par les mêmes moyens, à ceux qui ont reçu l''alerte et à eux seuls (D-343) ; depuis l''API 0.2.66, une navigation arrêtée sans réponse ne lève pas l''alerte (RG-NAV-87).'
     x-regles: [RG-NOT-09, RG-SOS-07, RG-SOS-17, RG-NOT-03, RG-NOT-08]
   - nom: 'Purge de la corbeille'
     description: 'Suppression définitive 30 jours après le passage dans la corbeille, avec le journal de bord, les positions et les fichiers ; les alertes SOS restent dans l''historique du bateau ; les accès de périmètre navigation sur elle sont retirés (RG-PAR-10).'
@@ -312,7 +315,7 @@ paths:
         Fournisseur sans identifiant client configuré : 501 `fournisseur_indisponible`. Après 3 mots
         de passe faux pour un compte en 15 minutes, le compte est bloqué 1 minute (429 `trop_d_essais`,
         RG-CPT-17) ; 20 mots de passe faux pour une adresse IP en 15 minutes : 429.
-        Une session mobile expire après 90 jours sans usage, jamais sur le téléphone associé pendant
+        Une session mobile expire après 90 jours sans usage, jamais sur un téléphone qui mène
         une navigation en cours (RG-CPT-08).
       security: []
       x-regles: [RG-CPT-02, RG-CPT-06, RG-CPT-08, RG-CPT-11, RG-CPT-12, RG-CPT-16, RG-CPT-17, RG-DON-03]
@@ -561,8 +564,8 @@ paths:
     put:
       tags: [Appareils et bateaux]
       summary: 'Enregistrer ou mettre à jour le téléphone de l''utilisateur (plateforme, jeton push).'
-      description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : il est retiré des bateaux de l''ancien compte, dont le propriétaire est prévenu par e-mail (RG-BAT-04), seulement avec le `secretAppareil` gardé à l''enregistrement de ce téléphone ; sans lui, ou avec un autre : 403 `telephone_autre_compte` (D-429, API 0.2.50).'
-      x-regles: [RG-BAT-02, RG-BAT-04, RG-BAT-05, RG-IOS-01, RG-IOS-06, RG-AND-08]
+      description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : sans e-mail à l''ancien compte (RG-BAT-04), seulement avec le `secretAppareil` gardé à l''enregistrement de ce téléphone ; sans lui, ou avec un autre : 403 `telephone_autre_compte` (D-429, API 0.2.50).'
+      x-regles: [RG-BAT-04, RG-BAT-05, RG-IOS-01, RG-IOS-06, RG-AND-08]
       requestBody:
         required: true
         content:
@@ -858,9 +861,10 @@ paths:
       - {$ref: '#/components/parameters/BateauId'}
     put:
       tags: [Appareils et bateaux]
-      summary: 'Associer un téléphone au bateau ; remplace l''association précédente.'
-      description: 'Le téléphone doit être enregistré par le propriétaire du bateau (`PUT /v1/appareils/{appareilId}`), sinon 403.'
-      x-regles: [RG-BAT-02, RG-IOS-01]
+      summary: 'Obsolète : ne change plus rien.'
+      deprecated: true
+      description: 'Aucun téléphone n''est plus lié à un bateau (D-27dec26-09:22-18) : la route rend le bateau du propriétaire sans rien changer, pour les applications déjà installées.'
+      x-regles: [RG-BAT-05]
       requestBody:
         required: true
         content:
@@ -872,7 +876,7 @@ paths:
                 appareilId: {type: string, format: uuid}
       responses:
         '200':
-          description: 'Association enregistrée.'
+          description: 'Bateau, inchangé.'
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Bateau'}
@@ -1417,11 +1421,11 @@ paths:
 
         L'Application web démarre aussi une navigation, par son formulaire et sans téléphone
         (RG-WEB-06) : la navigation n'a alors pas de téléphone et apparaît en cours dans
-        `GET /v1/navigations` ; le téléphone associé du bateau la reprend (RG-NAV-33) et lui est
+        `GET /v1/navigations` ; un téléphone du compte la reprend (RG-NAV-33) et lui est
         rattaché à son premier envoi d'événement (`PUT .../evenements/{evenementId}` ou synchronisation),
         s'il n'a pas d'autre navigation en cours. Par l'API, `appareilId` reste obligatoire.
 
-        Le serveur vérifie : propriétaire du bateau (`pas_proprietaire`), téléphone associé, une
+        Le serveur vérifie : propriétaire du bateau (`pas_proprietaire`), téléphone enregistré sur le compte, une
         seule navigation en cours par bateau et par téléphone (`navigation_en_cours`), adresse
         e-mail confirmée (`email_non_verifie`, RG-CPT-09). Il génère le
         nom, relève la météo, envoie l'e-mail et les notifications push de début.
@@ -1492,7 +1496,7 @@ paths:
     patch:
       tags: [Navigations]
       summary: '« Paramètres navigation » : changer en cours de navigation le bateau, la destination, les personnes à bord, la fréquence et les personnes alertées (navigateur seulement). Ajouté par l''API 0.2.13.'
-      description: 'Seuls les champs envoyés changent ; les valeurs se lisent dans `GET /v1/navigations/{navigationId}` (`fiche`, `destination`, `personnesABord`, `frequenceMinutes`, `casesAmis`), que les autres téléphones de la navigation relisent. Chaque valeur changée est inscrite dans le journal de bord (événement `parametres`, « ancienne → nouvelle »), sans e-mail ni SMS ; les paramètres initiaux y sont inscrits au démarrage. Bateau : parmi ceux du navigateur, accepté même si le nouveau bateau a déjà une navigation en cours (RG-NAV-03) ; la navigation prend le numéro suivant du nouveau bateau ; le bateau associé au téléphone ne change pas. Personnes à bord : de 1 à 100. Fréquence : plus de choix depuis l''API 0.2.30 (D-342), voir `FrequenceMinutes`. Personnes alertées : `casesAmis` (et `personnesAlertees`, comme au démarrage) ; un ami qui entre dans les destinataires de l''e-mail de début le reçoit, avec la position actuelle, copie au navigateur. Navigation terminée : `navigation_terminee` (la page ou l''écran « Modification » s''en charge, RG-NAV-22).'
+      description: 'Seuls les champs envoyés changent ; les valeurs se lisent dans `GET /v1/navigations/{navigationId}` (`fiche`, `destination`, `personnesABord`, `frequenceMinutes`, `casesAmis`), que les autres téléphones de la navigation relisent. Chaque valeur changée est inscrite dans le journal de bord (événement `parametres`, « ancienne → nouvelle »), sans e-mail ni SMS ; les paramètres initiaux y sont inscrits au démarrage. Bateau : parmi ceux du navigateur, accepté même si le nouveau bateau a déjà une navigation en cours (RG-NAV-03) ; la navigation prend le numéro suivant du nouveau bateau ; Personnes à bord : de 1 à 100. Fréquence : plus de choix depuis l''API 0.2.30 (D-342), voir `FrequenceMinutes`. Personnes alertées : `casesAmis` (et `personnesAlertees`, comme au démarrage) ; un ami qui entre dans les destinataires de l''e-mail de début le reçoit, avec la position actuelle, copie au navigateur. Navigation terminée : `navigation_terminee` (la page ou l''écran « Modification » s''en charge, RG-NAV-22).'
       x-regles: [RG-NAV-42, RG-NAV-03, RG-NAV-22, RG-NAV-25, RG-NAV-27, RG-NAV-40, RG-NAV-34, RG-NOT-09, RG-JRN-06]
       requestBody:
         required: true
@@ -1541,7 +1545,8 @@ paths:
         même si un SMS a échoué. Rejouable. Rend l'adresse de la page de la navigation sur
         l'Application web, que l'application ouvre. Le serveur relève la météo d'arrivée et envoie les
         notifications push de fin. Après une clôture automatique, une fin acquise après l'heure de
-        clôture est refusée (`navigation_cloturee`, RG-ECO-12). Acceptée de tout téléphone du compte
+        clôture est refusée (`navigation_cloturee`, RG-ECO-12) ; après un arrêt sans réponse, elle
+        est acceptée et confirme l'arrivée, à l'heure de l'arrêt au plus tard (RG-NAV-87). Acceptée de tout téléphone du compte
         (D-182 : la navigation appartient au compte).
       x-regles: [RG-NAV-13, RG-NAV-14, RG-NAV-28, RG-NAV-16, RG-IOS-06, RG-AND-08, RG-ECO-12, RG-NAV-39]
       requestBody:
@@ -1568,15 +1573,15 @@ paths:
       tags: [Navigations]
       summary: 'Rejoindre depuis un autre téléphone du compte la navigation en cours d''un bateau du compte.'
       description: |
-        Le téléphone, enregistré sur le compte (`PUT /v1/appareils/{appareilId}`), n'a pas besoin
-        d'être associé au bateau. Il envoie ensuite positions manuelles, notes, photos, notes vocales
+        Le téléphone, enregistré sur le compte (`PUT /v1/appareils/{appareilId}`), n'est lié à
+        aucun bateau. Il envoie ensuite positions manuelles, notes, photos, notes vocales
         et SOS de cette navigation, qui vont au même journal de bord ; l'application n'en envoie pas
         les positions automatiques (le serveur ne les refuse pas, D-182). Un téléphone a au plus une
         navigation en cours, démarrée ou rejointe : sinon 409 `navigation_en_cours` ; navigation
         terminée : 409 `navigation_terminee` ; téléphone d'un autre compte : 403 `telephone_inconnu`.
         Rejouable : 200 si le téléphone l'a déjà rejointe ou l'a démarrée. Aussi par la file
         d'attente (`operation: rejoindre`, `id` : la navigation).
-      x-regles: [RG-NAV-03, RG-NAV-39, RG-BAT-02]
+      x-regles: [RG-NAV-03, RG-NAV-39]
       requestBody:
         required: true
         content:
@@ -1744,7 +1749,10 @@ paths:
         navigateur seulement. Après une clôture automatique, un événement acquis avant
         l'heure de clôture est gardé, un événement acquis après est refusé (409
         `navigation_cloturee`) ; l'application arrête alors les positions automatiques et le dit
-        au navigateur (RG-ECO-12).
+        au navigateur (RG-ECO-12, RG-NAV-87). L'événement `navigation_longue` rouvre une navigation
+        arrêtée sans réponse, sauf si le bateau ou le téléphone en a une autre en cours (409
+        `navigation_cloturee`). Même refus pour une navigation supprimée par l'administrateur
+        (RG-ADM-19), y compris pour un démarrage renvoyé.
       x-regles: [RG-JRN-02, RG-JRN-05, RG-JRN-08, RG-GPS-02, RG-GPS-04, RG-NAV-10, RG-NAV-11,
         RG-COM-01, RG-IOS-06, RG-AND-08, RG-SMS-05, RG-SMS-06, RG-ECO-12]
       requestBody:
@@ -2253,7 +2261,7 @@ paths:
     patch:
       tags: [Administration]
       summary: 'Modifier toute donnée, positions et alertes SOS comprises ; action tracée.'
-      description: 'Pour `bateaux`, `proprietaireId` ou `proprietaireEmail` rattache le bateau à un autre compte (le téléphone associé est alors retiré).'
+      description: 'Pour `bateaux`, `proprietaireId` ou `proprietaireEmail` rattache le bateau à un autre compte.'
       x-regles: [RG-ADM-03]
       security:
         - cookieAdmin: []
@@ -2277,7 +2285,7 @@ components:
     jeton:
       type: http
       scheme: bearer
-      description: 'Jeton de session des applications mobiles ; expire après 90 jours sans usage, jamais sur le téléphone associé pendant une navigation en cours (RG-CPT-08).'
+      description: 'Jeton de session des applications mobiles ; expire après 90 jours sans usage, jamais sur un téléphone qui mène une navigation en cours (RG-CPT-08).'
     cookieSession:
       type: apiKey
       in: cookie
@@ -2382,7 +2390,7 @@ components:
           type: string
           description: 'Codes rendus par le serveur, contrôlés le 2026-12-16 sur `server/` (API 0.2.32 : 21 ajoutés ; `contact_sos_sans_telephone` et `deja_abonne`, plus rendus, retirés).'
           enum: [non_authentifie, avertissement_a_accepter, interdit, introuvable, invalide,
-            pas_proprietaire, telephone_non_associe, navigation_en_cours, quota_epuise,
+            pas_proprietaire, navigation_en_cours, quota_epuise,
             evenement_different, evenement_non_modifiable, limite_photos, note_vocale_trop_longue,
             navigation_cloturee, invitation_deja_acceptee, email_deja_utilise, email_non_verifie,
             trop_d_essais, fournisseur_indisponible, service_indisponible, erreur_interne,
@@ -2535,7 +2543,6 @@ components:
           properties:
             id: {type: string, format: uuid}
             proprietaireId: {type: string, format: uuid}
-            appareilAssocieId: {type: [string, 'null'], format: uuid, description: "RG-BAT-02. Toujours null dans la fiche d'une navigation lue par un ami (TODO-4.74)."}
             aUnePhoto: {type: boolean}
 
     Perimetre:
@@ -2626,7 +2633,7 @@ components:
     FrequenceSecondes:
       type: integer
       minimum: 0
-      description: 'RG-NAV-05 : toujours 300 (5 minutes). Une autre valeur envoyée est acceptée et sans effet (API 0.2.65).'
+      description: 'RG-NAV-05 : toujours 300 (5 minutes). Une autre valeur envoyée est acceptée et sans effet (API 0.2.67).'
 
     VentSaisi:
       type: object
@@ -2801,7 +2808,7 @@ components:
       required: [bateauId, appareilId, personnesABord, debut]
       properties:
         bateauId: {type: string, format: uuid}
-        appareilId: {type: string, format: uuid, description: 'Téléphone associé au bateau (RG-BAT-02) ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}
+        appareilId: {type: string, format: uuid, description: 'Téléphone qui mène la navigation ; une navigation démarrée sur l''Application web n''en a pas (RG-WEB-06).'}
         delaiSansPointMinutes: {type: integer, minimum: 15, maximum: 720, multipleOf: 15, description: 'Sortie de Roadlink seulement (bateau `application` = fil_de_route) : délai sans position reçue avant l''alerte aux amis, choisi au départ ; absent : 1 heure (RG-NOT-09). Ignoré pour une navigation NautiLink. Hors de 15 à 720 minutes par quart d''heure : 422.'}
         veille: {type: boolean, default: true, description: 'Sortie de Roadlink seulement : faux quand le voyageur a coupé la veille, aucune alerte sans position n''est alors envoyée. Ignoré pour une navigation NautiLink.'}
         declareSms: {type: boolean, default: false, description: 'Vrai : le téléphone déclarera ses SMS ordinaires (début, fin, position à la main, note, photo, note vocale, incident ; `PUT /v1/navigations/{navigationId}/sms`) ; sans déclaration 10 minutes après, le serveur les envoie pour un abonné. Faux (ancienne application) : le serveur n''en envoie aucun (RG-SMS-12, D-313, D-411).'}
@@ -2892,7 +2899,17 @@ components:
             meteoArrivee: {$ref: '#/components/schemas/Meteo'}
             dernierVent: {$ref: '#/components/schemas/Vent', description: 'Dans `GET /v1/navigations/{navigationId}` : vent de la dernière position qui en a un, affiché pendant la navigation (RG-NAV-56) ; absent sans vent. Ajouté par l''API 0.2.40.'}
             derniereMeteoTerre: {$ref: '#/components/schemas/MeteoTerre', description: 'Dans `GET /v1/navigations/{navigationId}`, sortie de Fil de Route : météo de terre de la dernière position qui en a une ; absente sans relevé. Lot 23.'}
-            clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de la clôture automatique, pour une navigation clôturée avant l''API 0.2.38 (RG-ECO-12).'}
+            clotureAutomatiqueLe: {type: [string, 'null'], format: date-time, description: 'Heure de l''arrêt sans réponse (RG-NAV-87), ou de la clôture automatique d''une navigation clôturée avant l''API 0.2.38 (RG-ECO-12).'}
+            arretSansReponse: {type: boolean, description: 'Navigation arrêtée automatiquement, sans réponse du navigateur ; arrivée non confirmée (RG-NAV-87). Absent sinon. Depuis l''API 0.2.66.'}
+            navigationLongue:
+              type: object
+              description: 'Question « Est-ce une navigation longue ? » (RG-NAV-85), pour le navigateur, navigation en cours. Depuis l''API 0.2.66.'
+              required: [prochaineQuestionLe, questionLe, arretLe, dejaConfirmee]
+              properties:
+                prochaineQuestionLe: {type: string, format: date-time}
+                questionLe: {type: [string, 'null'], format: date-time, description: 'Question envoyée, sans réponse pour le moment.'}
+                arretLe: {type: [string, 'null'], format: date-time, description: 'Arrêt si aucune réponse n''arrive avant.'}
+                dejaConfirmee: {type: boolean, description: 'Vrai : la question est « Faut-il continuer la navigation ? » (RG-NAV-86).'}
             fiche: {$ref: '#/components/schemas/Bateau'}
             telephonesRejoints:
               type: array
@@ -2923,8 +2940,8 @@ components:
         id: {type: string, format: uuid, description: Tiré par le téléphone (ou le Web) à la création ; clé contre les doublons.}
         type:
           type: string
-          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo, tout_va_bien, ne_repond_pas]
-          description: 'RG-JRN-02. `tout_va_bien` : Fil de Route (ajout A3, règle SOR-05 de Fil de Route), envoyé par le téléphone, avec l''heure et le point ; refusé (422) dans une navigation de NautiLink ; notifie les amis (push.toutVaBien), sans e-mail. `ne_repond_pas` : Fil de Route (ajout A11, RG-VEI-03 de Fil de Route), envoyé par le téléphone quand le voyageur n''a pas répondu à « Tout va bien ? » : le serveur envoie à tous les amis, par tous les moyens, « ne répond pas depuis <heure> » avec la dernière position ; la fin d''alerte part à ceux qui l''ont reçue quand un `tout_va_bien`, une position ou la fin de la sortie arrive ; refusé (422) dans une navigation de NautiLink. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
+          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres, meteo, tout_va_bien, ne_repond_pas, navigation_longue]
+          description: 'RG-JRN-02. `navigation_longue` : réponse du navigateur à « Est-ce une navigation longue ? » ou « Faut-il continuer la navigation ? » (RG-NAV-86), NautiLink et Roadlink ; la question suivante vient 7 jours après son heure ; depuis l''API 0.2.66. `tout_va_bien` : Fil de Route (ajout A3, règle SOR-05 de Fil de Route), envoyé par le téléphone, avec l''heure et le point ; refusé (422) dans une navigation de NautiLink ; notifie les amis (push.toutVaBien), sans e-mail. `ne_repond_pas` : Fil de Route (ajout A11, RG-VEI-03 de Fil de Route), envoyé par le téléphone quand le voyageur n''a pas répondu à « Tout va bien ? » : le serveur envoie à tous les amis, par tous les moyens, « ne répond pas depuis <heure> » avec la dernière position ; la fin d''alerte part à ceux qui l''ont reçue quand un `tout_va_bien`, une position ou la fin de la sortie arrive ; refusé (422) dans une navigation de NautiLink. `meteo` : météo du journal de bord (RG-NAV-57, D-377), écrit par le serveur seul pendant la navigation, quand le vent de Météo-France relevé toutes les 5 minutes a changé ; sans position, avec `vent` ; depuis l''API 0.2.42. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte facultatif, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
         heureAcquisition: {type: string, format: date-time}
         numeroOrdre: {type: integer, description: Rang de création sur le téléphone pour cette navigation (08-architecture.md §5).}
         position: {$ref: '#/components/schemas/Position'}

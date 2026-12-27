@@ -23,7 +23,7 @@ void main() {
     serveur = FauxServeurNautiLink();
   });
 
-  test('connexion : session gardée, téléphone enregistré puis associé aux bateaux sans téléphone, accueil rempli', () async {
+  test('connexion : session gardée, téléphone enregistré, sans lien avec les bateaux, accueil rempli', () async {
     final d = serveur.depot(session, base);
     await d.ouvrir();
     expect(d.etatSession, EtatSession.deconnecte);
@@ -39,19 +39,16 @@ void main() {
       containsAllInOrder([
         'POST /v1/sessions',
         'PUT /v1/appareils/$id',
-        'GET /v1/bateaux',
-        'PUT /v1/bateaux/b1/telephone',
         'GET /v1/compte',
       ]),
     );
-    expect(serveur.appels, isNot(contains('PUT /v1/bateaux/b2/telephone')));
+    expect(serveur.appels.where((a) => a.endsWith('/telephone')), isEmpty);
     expect(serveur.corps['PUT /v1/appareils/$id'], {
       'plateforme': 'android',
       'nom': 'Essai',
       'versionApplication': '1.0.0',
       'secretAppareil': await session.secretAppareil(),
     });
-    expect(serveur.corps['PUT /v1/bateaux/b1/telephone'], {'appareilId': id});
 
     expect(d.navigationEnCours?.nom, 'Alizé — Houat');
     expect(d.navigations.length, 2);

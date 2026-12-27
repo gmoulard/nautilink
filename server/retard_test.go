@@ -238,39 +238,32 @@ func TestFinAlerteSmsNonParti(t *testing.T) {
 	}
 }
 
-// TestFinAlerteClotureAutomatique : RG-NOT-09, RG-ECO-05, D-348 (TS-NOT-15) :
-// une navigation clôturée par épuisement du quota pendant une alerte donne la
-// fin d'alerte, une seule fois, sans dire que le navigateur l'a terminée ni
-// qu'une position est revenue.
-func TestFinAlerteClotureAutomatique(t *testing.T) {
+// TestAlerteMaintenueSms : RG-NAV-87, RG-SMS-11 (TS-NOT-15) : une navigation
+// arrêtée sans réponse pendant une alerte de retard ne donne pas de fin
+// d'alerte ; l'arrêt est dit une seule fois à ceux qui ont reçu l'alerte, par
+// les mêmes moyens, SMS compris, sans SMS de fin de navigation.
+func TestAlerteMaintenueSms(t *testing.T) {
 	e, o, f, nav, id, _, t0 := navigationEnRetard(t)
-	e.jouerRetard(t0.Add(25 * time.Hour))
-	if len(e.courrier.fins("lea@exemple.org")) != 0 {
-		t.Fatal("fin d'alerte avant la clôture")
+	e.sql("UPDATE navigations SET declare_sms = true WHERE id = $1", id)
+	e.jouerLongue(t0.Add(8 * time.Hour))
+	arret := t0.Add(9 * time.Hour)
+	e.jouerLongue(arret)
+	e.jouerLongue(arret.Add(time.Hour))
+	sms := o.pour("+33611111111")
+	if len(e.courrier.fins("lea@exemple.org")) != 0 || len(sms) != 2 {
+		t.Fatalf("après l'arrêt : SMS %v", sms)
 	}
-	cloture := t0.Add(26 * time.Hour) // faite par un serveur d'avant D-367
-	e.sql("UPDATE navigations SET fin_enregistree = $2, fin = $2, cloture_automatique_le = $2 WHERE id = $1", id, cloture)
-	e.jouerRetard(cloture.Add(time.Minute))
-	if e.compter("SELECT count(*) FROM navigations WHERE cloture_automatique_le IS NOT NULL") != 1 {
-		t.Fatal("navigation non clôturée")
-	}
-	e.jouerRetard(cloture.Add(2 * time.Minute))
-	l, sms := e.courrier.fins("lea@exemple.org"), o.pour("+33611111111")
-	if len(l) != 1 || len(e.courrier.fins("anne@exemple.org")) != 1 || len(e.courrier.fins("nav@exemple.org")) != 1 || len(sms) != 2 {
-		t.Fatalf("fins d'alerte : Léa %d, SMS %v", len(l), sms)
-	}
-	for _, x := range []string{l[0], sms[1], f.corps["POST /3/device/apns-anne"]} {
-		if !strings.Contains(x, "FIN D'ALERTE : l'alerte de retard est levée, la navigation est terminée.") ||
-			strings.Contains(x, "a terminé") || strings.Contains(x, "signal") {
-			t.Errorf("texte après une clôture automatique : %q", x)
+	for _, x := range []string{sms[1], f.corps["POST /3/device/apns-anne"]} {
+		if !strings.Contains(x, "sans réponse de Navigateur") || !strings.Contains(x, "l'alerte reste en cours") {
+			t.Errorf("alerte maintenue : %q", x)
 		}
 	}
-	// Fin acquise avant la clôture, reçue après : pas de seconde fin d'alerte.
 	if code, r := e.appel("PUT", "/navigations/"+id+"/fin", nav, map[string]any{"id": uuid(t), "type": "fin",
-		"heureAcquisition": heure(cloture.Add(-time.Hour))}); code != 200 {
+		"heureAcquisition": heure(arret.Add(time.Hour))}); code != 200 {
 		t.Fatalf("fin : %d %v", code, r)
 	}
-	e.jouerRetard(cloture.Add(3 * time.Minute))
+	e.jouerRetard(arret.Add(61 * time.Minute))
+	e.jouerRetard(arret.Add(62 * time.Minute))
 	if n := len(e.courrier.fins("lea@exemple.org")); n != 1 {
 		t.Fatalf("%d fins d'alerte", n)
 	}

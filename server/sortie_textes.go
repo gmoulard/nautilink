@@ -123,8 +123,6 @@ func (d donneesSos) texteFin(l string, cause causeFinRetard, pos *derniereConnue
 	switch cause {
 	case reponseRecue:
 		return t + enLangue(l, "l'alerte est levée, "+d.navigateur+" a répondu.", "the alert is lifted, "+d.navigateur+" has answered.", "la alerta se ha levantado, "+d.navigateur+" ha respondido.", "l'allerta è revocata, "+d.navigateur+" ha risposto.", "der Alarm ist aufgehoben, "+d.navigateur+" hat geantwortet.")
-	case navigationCloturee:
-		return t + enLangue(l, "l'alerte est levée, la sortie est terminée.", "the alert is lifted, the outing has ended.", "la alerta se ha levantado, la salida ha terminado.", "l'allerta è revocata, l'uscita è terminata.", "der Alarm ist aufgehoben, der Ausflug ist beendet.")
 	case navigationFinie:
 		return t + enLangue(l, "l'alerte est levée, "+d.navigateur+" a terminé la sortie.", "the alert is lifted, "+d.navigateur+" has ended the outing.", "la alerta se ha levantado, "+d.navigateur+" ha terminado la salida.", "l'allerta è revocata, "+d.navigateur+" ha terminato l'uscita.", "der Alarm ist aufgehoben, "+d.navigateur+" hat den Ausflug beendet.")
 	}

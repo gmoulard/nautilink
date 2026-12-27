@@ -364,6 +364,8 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-22dec26-05:58-871"></a>[TODO-22dec26-05:58-871](item/TODO-22dec26-05h58-871.md)**: Espace administrateur : bouton qui envoie à l'utilisateur le lien « Mot de passe oublié ? » comme s'il l'avait demandé (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : TODO-22dec26-05:58-417.
 - [?] **<a id="todo-22dec26-05:58-126"></a>[TODO-22dec26-05:58-126](item/TODO-22dec26-05h58-126.md)**: Espace administrateur : l'administrateur met un nouveau mot de passe à l'utilisateur (RG-CPT-10, RG-ADM ; demande du 2026-12-22). Dépend de : aucune.
 
+- [?] **<a id="todo-27dec26-15:15-695"></a>[TODO-27dec26-15:15-695](item/TODO-27dec26-15h15-695.md)**: Espace administrateur : supprimer une navigation en cours ([RG-ADM-19](../02-regles-metier.md#rg-adm-19) ; demande du 2026-12-27). Dépend de : TODO-7.1.
+
 ## 8. Lancement
 
 - [?] **[TODO-8.2](item/TODO-8.2.md)**: Disponibilité du nom, domaines, réseaux sociaux ([Q-26](../06-questions-ouvertes.md#q-26)). Dépend de : aucune.
@@ -415,3 +417,6 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-25dec26-10:13-62"></a>[TODO-25dec26-10:13-62](item/TODO-25dec26-10h13-62.md)**: « Rose » : force du vent et des rafales en haut de l'instrument.
 
 - [?] **<a id="todo-25dec26-10:42-597"></a>[TODO-25dec26-10:42-597](item/TODO-25dec26-10h42-597.md)**: « Instruments » : le nom de l'instrument n'est plus coupé.
+
+- [?] **<a id="todo-27dec26-14:51-214"></a>[TODO-27dec26-14:51-214](item/TODO-27dec26-14h51-214.md)**: « Terminer la navigation » : fin immédiate, sans attendre le GPS.
+- [?] **<a id="todo-27dec26-15:20-412"></a>[TODO-27dec26-15:20-412](item/TODO-27dec26-15h20-412.md)**: Navigation longue : question après 8 heures, puis chaque semaine, arrêt sans réponse.

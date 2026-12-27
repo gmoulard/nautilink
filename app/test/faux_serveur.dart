@@ -26,7 +26,7 @@ http.Response erreur(int statut, String code, String message) =>
     reponse(statut, {'code': code, 'message': message});
 
 /// Faux serveur NautiLink pour les essais de la vraie application : un compte,
-/// deux bateaux (le second déjà associé à un autre téléphone), une navigation
+/// deux bateaux , une navigation
 /// en cours et une terminée.
 class FauxServeurNautiLink {
   /// Vrai : `GET /v1/contacts` ne rend aucun ami (D-359).
@@ -236,7 +236,6 @@ class FauxServeurNautiLink {
     'lieuDepart': {'nom': 'Port-Haliguen'},
   };
 
-  /// Téléphone associé à chaque bateau (RG-BAT-02).
   List<Map<String, Object?>> _bateauxDuCompte() => [
     for (final b in <Map<String, Object?>>[
       if (!aucunBateau)
@@ -246,23 +245,14 @@ class FauxServeurNautiLink {
           'type': 'voilier',
           'longueurPieds': 31,
           'largeurMetres': 3.2,
-          'appareilAssocieId': associations['b1'],
         },
       if (!unSeulBateau && !aucunBateau)
-        {
-          'id': 'b2',
-          'nom': 'Petit Pingouin',
-          'type': 'moteur',
-          'appareilAssocieId':
-              associations['b2'] ?? '00000000-0000-4000-8000-000000000000',
-        },
+        {'id': 'b2', 'nom': 'Petit Pingouin', 'type': 'moteur'},
       ...bateauxAjoutes,
     ].where((b) => !bateauxSupprimes.contains(b['id'])))
       {
         ...b,
         ...?modifsBateaux[b['id']],
-        if (associations[b['id']] != null)
-          'appareilAssocieId': associations[b['id']],
         'aUnePhoto': photosBateaux.containsKey(b['id']),
       },
   ];
@@ -277,8 +267,6 @@ class FauxServeurNautiLink {
   final navigationsDuBateau = <String>{};
   final modifsBateaux = <String, Map<String, Object?>>{};
   final photosBateaux = <String, List<int>>{};
-
-  final associations = <String, String>{};
 
   /// Compte d'un seul bateau, « Alizé » : son nom se modifie sur « Démarrer
   /// navigation » (D-280).
@@ -336,6 +324,15 @@ class FauxServeurNautiLink {
         if (r != null) return refus(r);
         final c = e['contenu'];
         if (c is Map) {
+          // Navigation arrêtée sans réponse : rouverte (RG-NAV-87).
+          final n = demarrees[e['navigationId']];
+          if (c['type'] == 'navigation_longue' &&
+              n?['arretSansReponse'] == true) {
+            n!
+              ..['etat'] = 'en_cours'
+              ..remove('arretSansReponse')
+              ..remove('clotureAutomatiqueLe');
+          }
           journaux[e['navigationId']]?.add({...c, 'id': id});
           // Ajout à la navigation terminée n0 (RG-JRN-05), par la file.
           if (e['navigationId'] == 'n0') {
@@ -771,6 +768,15 @@ class FauxServeurNautiLink {
           'frequenceMinutes': 60,
           'personnesABord': 3,
           'telephonesRejoints': telephonesRejointsN1,
+          // Confirmée navigation longue (RG-NAV-86).
+          'navigationLongue': {
+            'prochaineQuestionLe': heureRfc3339(
+              DateTime.now().add(const Duration(days: 3)),
+            ),
+            'questionLe': null,
+            'arretLe': null,
+            'dejaConfirmee': true,
+          },
         });
       }
     }
@@ -809,17 +815,6 @@ class FauxServeurNautiLink {
       final id = chemin.split('/')[3];
       (modifsBateaux[id] ??= {}).addAll((c as Map).cast<String, Object?>());
       return reponse(200, _bateauxDuCompte().firstWhere((b) => b['id'] == id));
-    }
-    if (chemin.startsWith('/v1/bateaux/') && chemin.endsWith('/telephone')) {
-      final id = chemin.split('/')[3];
-      associations[id] = (c as Map)['appareilId'] as String;
-      return reponse(
-        200,
-        _bateauxDuCompte().firstWhere(
-          (b) => b['id'] == id,
-          orElse: () => {'id': id, 'nom': 'Alizé', 'type': 'voilier'},
-        )..['appareilAssocieId'] = c['appareilId'],
-      );
     }
     switch ((r.method, chemin)) {
       case ('GET', '/v1/sites-meteo'):
@@ -939,7 +934,6 @@ class FauxServeurNautiLink {
         final b = <String, Object?>{
           ...(c as Map).cast<String, Object?>(),
           'id': 'b${3 + bateauxAjoutes.length}',
-          'appareilAssocieId': null,
         };
         bateauxAjoutes.add(b);
         return reponse(201, b);
@@ -1105,10 +1099,14 @@ class FauxGps implements SourcePosition {
   final suivi = StreamController<PositionGps>.broadcast();
   Duration? frequenceSuivie;
 
+  /// GPS qui ne répond pas tant qu'elle n'est pas terminée.
+  Completer<void>? attente;
+
   @override
   Future<PositionGps?> positionActuelle({bool demander = false}) async {
     acquisitions++;
     if (demander) demandes++;
+    await attente?.future;
     return position;
   }
 
@@ -1147,8 +1145,10 @@ class FauxMedias implements Medias {
   final oublies = <String>[];
 
   @override
-  Future<FichierMedia?> photo(String evenementId, {bool galerie = false}) async =>
-      annulee ? null : FichierMedia('/essai/$evenementId.jpg', 950000);
+  Future<FichierMedia?> photo(
+    String evenementId, {
+    bool galerie = false,
+  }) async => annulee ? null : FichierMedia('/essai/$evenementId.jpg', 950000);
 
   @override
   Future<bool> commencerVocal(String evenementId) async => micro;

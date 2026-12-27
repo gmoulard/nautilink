@@ -73,7 +73,7 @@ void main() {
     await d.connexion('marin@example.org', 'secret123');
     d.textesReprise = ('NautiLink', 'Navigation en cours : rouvrez');
     await d.demarrer(
-      bateau: (await d.bateauxDuTelephone()).first,
+      bateau: d.bateaux.first,
       personnesABord: 2,
       personnesAlertees: ['c1'],
       parametres: d.parametres,

@@ -19,8 +19,8 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Appareils, bateaux, fiche bateau, téléphone associé (TODO-4.2) : RG-CPT-04,
-// RG-CPT-05, RG-BAT-01, RG-BAT-02, RG-BAT-03, RG-IOS-01.
+// Appareils, bateaux, fiche bateau (TODO-4.2) : RG-CPT-04,
+// RG-CPT-05, RG-BAT-01, RG-BAT-03, RG-IOS-01.
 
 const taillePhotoBateauMax = 5 << 20 // 5 Mo
 
@@ -50,7 +50,6 @@ type bateauJSON struct {
 	CapaciteCarburantLitres *float64 `json:"capaciteCarburantLitres,omitempty"`
 	VitesseNoeuds           *float64 `json:"vitesseNoeuds,omitempty"`
 	TirantEauMetres         *float64 `json:"tirantEauMetres,omitempty"`
-	AppareilAssocieID       *string  `json:"appareilAssocieId"`
 	AUnePhoto               bool     `json:"aUnePhoto"`
 	// Voiles : voiles du bateau, nommées par le propriétaire, pour la
 	// voilure de la polaire (RG-BAT-01, RG-NAV-53, D-372).
@@ -122,7 +121,7 @@ func normaliserVoiles(v []string) ([]string, error) {
 }
 
 const colonnesBateau = `id, proprietaire_id, nom, type, longueur_pieds, largeur_metres, immatriculation, port_attache,
-	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, appareil_associe_id, photo IS NOT NULL, voiles, application, masque`
+	moteur, autonomie, capacite_carburant_litres, vitesse_noeuds, tirant_eau_metres, photo IS NOT NULL, voiles, application, masque`
 
 // metresParPied : un pied international.
 const metresParPied = 0.3048
@@ -131,7 +130,7 @@ func lireBateau(l pgx.Row) (bateauJSON, error) {
 	var b bateauJSON
 	err := l.Scan(&b.ID, &b.ProprietaireID, &b.Nom, &b.Type, &b.LongueurPieds, &b.LargeurMetres, &b.Immatriculation,
 		&b.PortAttache, &b.Moteur, &b.Autonomie, &b.CapaciteCarburantLitres, &b.VitesseNoeuds, &b.TirantEauMetres,
-		&b.AppareilAssocieID, &b.AUnePhoto, &b.Voiles, &b.Application, &b.Masque)
+		&b.AUnePhoto, &b.Voiles, &b.Application, &b.Masque)
 	if b.Application == appNautiLink {
 		b.Application = ""
 	}
@@ -268,19 +267,17 @@ func empreinteSecret(secret string) *string {
 var errSecretAppareil = errInterdit("telephone_autre_compte", "Ce téléphone est enregistré par un autre compte NautiLink. Pour l'utiliser avec ce compte, mettez à jour l'application NautiLink, puis connectez-vous de nouveau. Si le message reste, déconnectez-vous de l'autre compte sur ce téléphone, ou écrivez à contact@nautilink.org.")
 
 // reprendreAppareil : téléphone enregistré par un autre compte, repris par
-// [utilisateur] (RG-BAT-04, D-107) : retiré des bateaux du premier compte,
-// rattaché au nouveau, et le premier propriétaire est prévenu par e-mail.
-// Seulement avec le secret tiré par ce téléphone, celui gardé à son
-// enregistrement ([empreinte], D-429) ; sans secret, refusé.
+// [utilisateur] (RG-BAT-04). Seulement avec le secret tiré par ce téléphone,
+// celui gardé à son enregistrement ([empreinte], D-429) ; sans secret, refusé.
 func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string, empreinte *string) error {
 	tx, err := a.b.pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	var ancien, nomAppareil string
+	var ancien string
 	var garde *string
-	err = tx.QueryRow(ctx, "SELECT utilisateur_id, nom, secret_empreinte FROM appareils WHERE id = $1 FOR UPDATE", id).Scan(&ancien, &nomAppareil, &garde)
+	err = tx.QueryRow(ctx, "SELECT utilisateur_id, secret_empreinte FROM appareils WHERE id = $1 FOR UPDATE", id).Scan(&ancien, &garde)
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && ancien == utilisateur) {
 		return nil
 	}
@@ -290,39 +287,10 @@ func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string, emp
 	if empreinte == nil || garde == nil || subtle.ConstantTimeCompare([]byte(*empreinte), []byte(*garde)) != 1 {
 		return errSecretAppareil
 	}
-	lignes, err := tx.Query(ctx, `UPDATE bateaux SET appareil_associe_id = NULL
-		WHERE appareil_associe_id = $1 AND proprietaire_id = $2 RETURNING nom`, id, ancien)
-	if err != nil {
-		return err
-	}
-	bateaux, err := pgx.CollectRows(lignes, pgx.RowTo[string])
-	if err != nil {
-		return err
-	}
 	if _, err := tx.Exec(ctx, "UPDATE appareils SET utilisateur_id = $2, mis_a_jour_le = now() WHERE id = $1", id, utilisateur); err != nil {
 		return err
 	}
-	var email, langue string
-	if err := tx.QueryRow(ctx, "SELECT email, langue FROM utilisateurs WHERE id = $1", ancien).Scan(&email, &langue); err != nil {
-		return err
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return err
-	}
-	telephone := nomAppareil
-	if telephone == "" {
-		telephone = enLangue(langue, "votre téléphone", "your phone")
-	}
-	liste := strings.Join(bateaux, ", ")
-	if liste == "" {
-		liste = enLangue(langue, "aucun", "none")
-	}
-	a.courriel(email, langue,
-		titreMail(langue, false, enLangue(langue, "Téléphone connecté à un autre compte", "Phone signed in to another account")),
-		enLangue(langue,
-			"Bonjour,\n\nLe téléphone « "+telephone+" » vient d'être connecté à un autre compte NautiLink. Il n'est plus associé à vos bateaux : "+liste+".\nPour démarrer une navigation, associez un téléphone à votre bateau dans « Bateaux » sur l'Application web, ou connectez-vous depuis l'application.\n\nNautiLink — Version bêta\n",
-			"Hello,\n\nThe phone “"+telephone+"” has just been signed in to another NautiLink account. It is no longer associated with your boats: "+liste+".\nTo start a trip, associate a phone with your boat in “Boats” in the web app, or sign in from the app.\n\nNautiLink — Beta version\n", "Hola:\n\nEl teléfono «"+telephone+"» acaba de conectarse a otra cuenta de NautiLink. Ya no está asociado a sus barcos: "+liste+".\nPara iniciar una navegación, asocie un teléfono a su barco en «Barcos» en la aplicación web, o conéctese desde la aplicación.\n\nNautiLink — Versión beta\n", "Buongiorno,\n\nil telefono «"+telephone+"» è stato appena collegato a un altro account NautiLink. Non è più associato alle sue barche: "+liste+".\nPer iniziare una navigazione, associ un telefono alla sua barca in «Barche» nell'applicazione web, oppure si colleghi dall'applicazione.\n\nNautiLink — Versione beta\n", "Hallo,\n\ndas Telefon „"+telephone+"“ wurde soeben mit einem anderen NautiLink-Konto verbunden. Es ist nicht mehr mit Ihren Booten verknüpft: "+liste+".\nUm einen Törn zu starten, verknüpfen Sie in der Web-App unter „Boote“ ein Telefon mit Ihrem Boot oder melden Sie sich in der App an.\n\nNautiLink — Beta-Version\n"))
-	return nil
+	return tx.Commit(ctx)
 }
 
 func (a *app) appareils(ctx context.Context, utilisateur string) ([]appareilJSON, error) {
@@ -608,27 +576,6 @@ func (a *app) enregistrerPhotoBateau(ctx context.Context, utilisateur, id string
 	return err
 }
 
-// associerTelephone : un bateau a au plus un téléphone associé ; associer un
-// autre téléphone remplace l'association précédente ; le téléphone doit être
-// enregistré par le propriétaire (RG-BAT-02).
-func (a *app) associerTelephone(ctx context.Context, utilisateur, id, appareil string) (bateauJSON, error) {
-	if _, err := a.bateauDuProprietaire(ctx, utilisateur, id); err != nil {
-		return bateauJSON{}, err
-	}
-	var ok bool
-	if estUUID(appareil) {
-		if err := a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM appareils WHERE id = $1 AND utilisateur_id = $2)",
-			appareil, utilisateur).Scan(&ok); err != nil {
-			return bateauJSON{}, err
-		}
-	}
-	if !ok {
-		return bateauJSON{}, errInterdit("interdit", "Ce téléphone n'est pas enregistré sur votre compte.")
-	}
-	return lireBateau(a.b.pool.QueryRow(ctx, `UPDATE bateaux SET appareil_associe_id = $2, modifie_le = now()
-		WHERE id = $1 RETURNING `+colonnesBateau, id, appareil))
-}
-
 // ------------------------------------------------------------------ routes de l'API
 
 func (a *app) routesBateaux(mux *http.ServeMux, v string) {
@@ -712,12 +659,10 @@ func (a *app) routesBateaux(mux *http.ServeMux, v string) {
 		}
 		return a.ecrirePhotoBateau(w, r, r.PathValue("bateauId"))
 	}))
+	// Ancienne association d'un téléphone à un bateau, retirée : répond sans
+	// rien changer aux applications déjà installées qui l'appellent encore.
 	mux.HandleFunc("PUT "+v+"/bateaux/{bateauId}/telephone", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
-		var c struct{ AppareilID string }
-		if err := lireJSON(r, &c); err != nil {
-			return err
-		}
-		b, err := a.associerTelephone(r.Context(), s.utilisateur, r.PathValue("bateauId"), c.AppareilID)
+		b, err := a.bateauDuProprietaire(r.Context(), s.utilisateur, r.PathValue("bateauId"))
 		if err != nil {
 			return err
 		}

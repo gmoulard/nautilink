@@ -91,8 +91,7 @@ func TestBateaux(t *testing.T) {
 		t.Fatalf("bateau sans photo : %d", code)
 	}
 
-	// Téléphones (RG-BAT-02) : un téléphone peut servir plusieurs bateaux du
-	// compte ; associer un autre téléphone remplace le précédent.
+	// Téléphones du compte : aucun n'est lié à un bateau.
 	if code, _ := e.appel("PUT", "/appareils/"+appareil1, j, map[string]any{"plateforme": "windows"}); code != 422 {
 		t.Fatalf("plateforme inconnue : %d", code)
 	}
@@ -105,18 +104,13 @@ func TestBateaux(t *testing.T) {
 	if appareilSession == nil || *appareilSession != appareil2 {
 		t.Fatalf("session non rattachée au téléphone : %v", appareilSession)
 	}
-	if _, b := e.appel("PUT", "/bateaux/"+id1+"/telephone", j, map[string]string{"appareilId": appareil1}); b["appareilAssocieId"] != appareil1 {
-		t.Fatalf("association : %v", b)
-	}
-	if _, b := e.appel("PUT", "/bateaux/"+id2+"/telephone", j, map[string]string{"appareilId": appareil1}); b["appareilAssocieId"] != appareil1 {
-		t.Fatalf("même téléphone, deuxième bateau : %v", b)
-	}
-	if _, b := e.appel("PUT", "/bateaux/"+id1+"/telephone", j, map[string]string{"appareilId": appareil2}); b["appareilAssocieId"] != appareil2 {
-		t.Fatalf("remplacement : %v", b)
+	// Ancienne route des applications déjà installées : répond sans rien lier.
+	if code, b := e.appel("PUT", "/bateaux/"+id1+"/telephone", j, map[string]string{"appareilId": appareil1}); code != 200 || b["id"] != id1 || b["appareilAssocieId"] != nil {
+		t.Fatalf("ancienne association : %d %v", code, b)
 	}
 	e.appel("PUT", "/appareils/"+"33333333-3333-4333-8333-333333333333", autre, map[string]any{"plateforme": "android"})
-	if code, _ := e.appel("PUT", "/bateaux/"+id1+"/telephone", j, map[string]string{"appareilId": "33333333-3333-4333-8333-333333333333"}); code != 403 {
-		t.Fatalf("téléphone d'un autre compte associé : %d", code)
+	if code, _ := e.appel("PUT", "/bateaux/"+id1+"/telephone", autre, map[string]string{"appareilId": "33333333-3333-4333-8333-333333333333"}); code == 200 {
+		t.Fatal("bateau d'un autre compte lu par l'ancienne route")
 	}
 
 	// Seul le propriétaire démarre une navigation avec ce bateau (RG-CPT-05).
@@ -127,8 +121,8 @@ func TestBateaux(t *testing.T) {
 		t.Fatal("un autre compte peut démarrer")
 	}
 
-	// RG-BAT-04 : le téléphone du bateau 1 se connecte à un autre compte ; il
-	// passe à ce compte, quitte le bateau du premier, qui est prévenu par e-mail.
+	// RG-BAT-04 : un téléphone du compte se connecte à un autre compte ; il
+	// passe à ce compte, sans e-mail à l'ancien.
 	// D-429 : sans le secret du téléphone, ou avec un autre, la reprise est
 	// refusée avec un message clair, sans rien changer.
 	avant := len(e.courrier.recus)
@@ -141,29 +135,11 @@ func TestBateaux(t *testing.T) {
 			t.Fatalf("reprise avec le secret %v : %d %v", secret, code, r)
 		}
 	}
-	if _, b := e.appel("GET", "/bateaux/"+id1, j, nil); b["appareilAssocieId"] != appareil2 || len(e.courrier.recus) != avant {
-		t.Fatalf("reprise refusée mais téléphone retiré : %v", b)
-	}
 	if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios", "nom": "iPhone de Paul", "secretAppareil": "secret-du-telephone-2"}); code != 200 || ap["id"] != appareil2 {
 		t.Fatalf("téléphone repris par un autre compte : %d %v", code, ap)
 	}
-	if _, b := e.appel("GET", "/bateaux/"+id1, j, nil); b["appareilAssocieId"] != nil {
-		t.Fatalf("téléphone resté associé au bateau du premier compte : %v", b)
-	}
-	if _, b := e.appel("GET", "/bateaux/"+id2, j, nil); b["appareilAssocieId"] != appareil1 {
-		t.Fatalf("autre téléphone touché : %v", b)
-	}
-	recus := e.courrier.recus[avant:]
-	if len(recus) != 1 || !strings.Contains(recus[0].Texte, "Alizé") {
-		t.Fatalf("e-mail au premier propriétaire : %+v", recus)
-	}
-	if code, _ := e.appel("PUT", "/bateaux/"+id1+"/telephone", j, map[string]string{"appareilId": appareil2}); code != 403 {
-		t.Fatalf("téléphone repris encore associable par le premier compte : %d", code)
-	}
-	// Une nouvelle connexion du même compte ne renvoie pas d'e-mail.
-	e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios"})
-	if len(e.courrier.recus) != avant+1 {
-		t.Fatal("e-mail renvoyé")
+	if len(e.courrier.recus) != avant {
+		t.Fatalf("e-mail envoyé à la reprise : %+v", e.courrier.recus[avant:])
 	}
 }
 
@@ -184,7 +160,7 @@ func TestPagesWebBateaux(t *testing.T) {
 		t.Fatalf("ajout : %d %s", rec.Code, rec.Body.String())
 	}
 	fiche := strings.Split(rec.Header().Get("Location"), "?")[0]
-	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), `value="31,5"`) || !strings.Contains(rec.Body.String(), `value="3,2"`) || !strings.Contains(rec.Body.String(), "Aucun téléphone") {
+	if rec := n.envoyer("GET", fiche, nil); !strings.Contains(rec.Body.String(), `value="31,5"`) || !strings.Contains(rec.Body.String(), `value="3,2"`) || strings.Contains(rec.Body.String(), "Associer ce téléphone") {
 		t.Fatalf("fiche : %s", rec.Body.String())
 	}
 	if rec := n.envoyer("POST", fiche, map[string]string{"nom": "Alizé II", "type": "voilier"}); rec.Code != 303 {

@@ -5,13 +5,12 @@ import (
 	"net/http"
 )
 
-// Pages « Bateaux » (TODO-4.2) : liste, ajout, fiche, photo, téléphone associé.
+// Pages « Bateaux » (TODO-4.2) : liste, ajout, fiche, photo.
 
 type donneesBateaux struct {
-	Bateaux   []bateauJSON
-	Fiche     bateauJSON
-	Appareils []appareilJSON
-	NbNav     int // navigations du bateau, supprimées avec lui (RG-BAT-05)
+	Bateaux []bateauJSON
+	Fiche   bateauJSON
+	NbNav   int // navigations du bateau, supprimées avec lui (RG-BAT-05)
 	// Confirmer : page de confirmation de la suppression sans JavaScript
 	// (RG-BAT-07) : « bateau » pour « Supprimer ce bateau ? »,
 	// « navigations » pour « Supprimer aussi ses navigations ? ».
@@ -43,10 +42,6 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		ap, err := a.appareils(r.Context(), s.utilisateur)
-		if err != nil {
-			return err
-		}
 		if saisie != nil {
 			b = *saisie
 		}
@@ -54,7 +49,7 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = b.Nom, donneesBateaux{Fiche: b, Appareils: ap, NbNav: nb}
+		d.Titre, d.D = b.Nom, donneesBateaux{Fiche: b, NbNav: nb}
 		a.rendre(w, "bateau.html", d)
 		return nil
 	}
@@ -107,13 +102,6 @@ func (a *app) routesWebBateaux(mux *http.ServeMux, c string) {
 			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })
 		}
 		http.Redirect(w, r, c+"/bateaux/"+r.PathValue("id")+"?ok=photo", http.StatusSeeOther)
-		return nil
-	}))
-	mux.HandleFunc("POST "+c+"/bateaux/{id}/telephone", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		if _, err := a.associerTelephone(r.Context(), s.utilisateur, r.PathValue("id"), r.FormValue("appareilId")); err != nil {
-			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })
-		}
-		http.Redirect(w, r, c+"/bateaux/"+r.PathValue("id")+"?ok=associe", http.StatusSeeOther)
 		return nil
 	}))
 	mux.HandleFunc("POST "+c+"/bateaux/{id}/suppression", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {

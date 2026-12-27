@@ -167,12 +167,17 @@ func (a *app) navigationAdminDetail(ctx context.Context, id string) (donneesAdmi
 // supprimerNavigationAdmin : suppression définitive, comme la purge de la
 // corbeille (purgerLaCorbeille) : journal, positions et fichiers en cascade,
 // accès de périmètre navigation retirés ; les alertes SOS restent dans
-// l'historique du bateau (RG-SOS-12, RG-SOS-13).
+// l'historique du bateau (RG-SOS-12, RG-SOS-13). Une navigation en cours est
+// supprimée aussi ; son identifiant est retenu pour arrêter le téléphone qui
+// la mène (errSupprimeeAdmin).
 func (a *app) supprimerNavigationAdmin(ctx context.Context, id string) error {
 	tag, err := a.b.pool.Exec(ctx, `WITH supprimee AS (
-			DELETE FROM navigations WHERE id = $1 AND fin_enregistree IS NOT NULL RETURNING id, navigateur_id
+			DELETE FROM navigations WHERE id = $1 RETURNING id, navigateur_id
 		), retraits AS (
 			DELETE FROM acces WHERE perimetre = 'navigation' AND navigation_id IN (SELECT id FROM supprimee)
+		), retenue AS (
+			INSERT INTO navigations_supprimees (id, navigateur_id) SELECT id, navigateur_id FROM supprimee
+			ON CONFLICT (id) DO NOTHING
 		)
 		INSERT INTO actions_compte (utilisateur_id, action, support)
 		SELECT navigateur_id, 'Navigation supprimée par l''administration', 'serveur' FROM supprimee`, id)
@@ -180,10 +185,28 @@ func (a *app) supprimerNavigationAdmin(ctx context.Context, id string) error {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return errNavigationEnCours()
+		return errIntrouvable()
 	}
 	a.pdfs.effacer(id)
 	return nil
+}
+
+// errSupprimeeAdmin : envoi pour une navigation supprimée par
+// l'administrateur (RG-ADM-19). Même code que la clôture automatique : les
+// applications installées arrêtent alors les positions automatiques et
+// affichent ce message ; un 404 les laisserait croire la navigation suivie.
+func errSupprimeeAdmin() error {
+	return &erreurAPI{http.StatusConflict, "navigation_cloturee",
+		"Cette navigation a été supprimée par l'administration de NautiLink : ses positions ne sont plus enregistrées.", 0}
+}
+
+func (a *app) supprimeeParAdmin(ctx context.Context, id string) (bool, error) {
+	if !estUUID(id) {
+		return false, nil
+	}
+	var oui bool
+	err := a.b.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations_supprimees WHERE id = $1)", id).Scan(&oui)
+	return oui, err
 }
 
 func (a *app) routesNavigationsAdmin(mux *http.ServeMux, ca string,
@@ -242,7 +265,7 @@ func (a *app) routesNavigationsAdmin(mux *http.ServeMux, ca string,
 		return fiche(w, r, d)
 	}))
 	// Corbeille (RG-NAV-20) : mise à la corbeille d'une navigation terminée,
-	// restauration, suppression définitive avec confirmation.
+	// restauration ; suppression définitive avec confirmation, même en cours.
 	action := func(nom, ok string, faire func(ctx context.Context, n navLigne) error) {
 		mux.HandleFunc("POST "+ca+"/navigations/{id}/"+nom, a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 			id := r.PathValue("id")

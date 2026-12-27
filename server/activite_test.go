@@ -58,7 +58,8 @@ func TestActiviteDesComptes(t *testing.T) {
 		}
 		vues = append(vues, l)
 	}
-	attendues := []ligne{{"Connexion", "android"}, {"Bateau ajouté", "android"}, {"Téléphone associé changé", "android"},
+	attendues := []ligne{{"Connexion", "android"}, {"Bateau ajouté", "android"},
+
 		{"Navigation démarrée", "android"}, {"Navigation terminée", "android"}, {"Connexion", "web"}, {"Déconnexion", "web"}}
 	if len(vues) != len(attendues) {
 		t.Fatalf("actions : %v", vues)

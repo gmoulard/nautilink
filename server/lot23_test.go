@@ -18,9 +18,6 @@ func (e *essai) sortieTerminee(t *testing.T, j string, fin time.Time) string {
 	if code, _ := e.appel("PUT", "/appareils/"+tel, j, map[string]any{"plateforme": "ios", "application": "fil_de_route"}); code != 200 {
 		t.Fatalf("appareil : %d", code)
 	}
-	if code, _ := e.appel("PUT", "/bateaux/"+b["id"].(string)+"/telephone", j, map[string]any{"appareilId": tel}); code != 200 {
-		t.Fatalf("association : %d", code)
-	}
 	t0 := fin.Add(-time.Hour)
 	d := demarrage(b["id"].(string), tel, t0, 45, 6)
 	d["debut"].(map[string]any)["id"] = uuid(t)

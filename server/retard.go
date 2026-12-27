@@ -16,10 +16,10 @@ import (
 // compte pas), le serveur envoie une seule alerte jusqu'à la position
 // suivante : e-mail à tous les amis, copie au navigateur, SMS du serveur et
 // notification push non désactivable aux amis qui suivent la navigation.
-// Quand une position est de nouveau reçue, que le navigateur termine la
-// navigation ou qu'elle est clôturée par épuisement du quota (D-348), ceux
-// qui ont reçu l'alerte, et eux seuls, sont prévenus par les mêmes moyens que
-// l'alerte est levée.
+// Quand une position est de nouveau reçue ou que le navigateur termine la
+// navigation, ceux qui ont reçu l'alerte, et eux seuls, sont prévenus par les
+// mêmes moyens que l'alerte est levée. Une navigation arrêtée sans réponse du
+// navigateur ne la lève pas (RG-NAV-87, navigation_longue.go).
 
 // delaiRetard : durée sans position reçue avant l'alerte (RG-NOT-09).
 const delaiRetard = time.Hour
@@ -98,13 +98,13 @@ func (a *app) alerteSansReponse(ctx context.Context, id string, depuis time.Time
 }
 
 // leverLesRetards : alertes envoyées puis suivies d'une position reçue ou de
-// la fin de la navigation, par le navigateur ou par la clôture automatique
-// (D-348) : message de fin d'alerte, une seule fois.
+// la fin de la navigation par le navigateur : message de fin d'alerte, une
+// seule fois.
 func (a *app) leverLesRetards(ctx context.Context) error {
 	lignes, err := a.b.pool.Query(ctx, `SELECT n.id::text, n.retard_push_le FROM navigations n
 		WHERE n.retard_push_le IS NOT NULL AND (n.retard_leve_le IS NULL OR n.retard_leve_le < n.retard_push_le)
 		AND n.supprimee_le IS NULL
-		AND (n.fin_enregistree IS NOT NULL OR EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id
+		AND ((n.fin_enregistree IS NOT NULL AND n.cloture_automatique_le IS NULL) OR EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id
 			AND e.latitude IS NOT NULL AND e.supprime_le IS NULL AND e.recu_le > n.retard_push_le)
 			OR (n.retard_sans_reponse AND EXISTS (SELECT 1 FROM evenements e WHERE e.navigation_id = n.id
 				AND e.type = 'tout_va_bien' AND e.supprime_le IS NULL AND e.recu_le > n.retard_push_le)))`)
@@ -317,9 +317,7 @@ func (a *app) finAlerteDeRetard(ctx context.Context, r retard) error {
 	dests := prevenus.Emails
 	a.limiterDestinataires(ctx, n.navigateur, &dests) // RG-CPT-21
 	cause := signalRevenu
-	if n.cloture != nil {
-		cause = navigationCloturee
-	} else if !n.enCours() {
+	if !n.enCours() && n.cloture == nil {
 		cause = navigationFinie
 	} else if d.sansReponse {
 		var repondu bool
@@ -361,22 +359,17 @@ func (a *app) finAlerteDeRetard(ctx context.Context, r retard) error {
 type causeFinRetard int
 
 const (
-	signalRevenu       causeFinRetard = iota // position de nouveau reçue
-	navigationFinie                          // par le navigateur
-	navigationCloturee                       // automatiquement, quota épuisé (D-348)
-	reponseRecue                             // « Tout va bien » reçu après « ne répond pas » (RG-VEI-06 de Roadlink)
+	signalRevenu    causeFinRetard = iota // position de nouveau reçue
+	navigationFinie                       // par le navigateur
+	reponseRecue                          // « Tout va bien » reçu après « ne répond pas » (RG-VEI-06 de Roadlink)
 )
 
 func titreFinRetard(l string) string { return enLangue(l, "FIN D'ALERTE", "END OF ALERT") }
 
-// texteFinRetard : signal revenu, navigation terminée par le navigateur, ou
-// clôturée automatiquement : le texte ne dit alors ni que le navigateur l'a
-// terminée ni qu'une position est revenue, ce que personne ne sait (D-348).
+// texteFinRetard : signal revenu ou navigation terminée par le navigateur.
 func texteFinRetard(l, qui string, cause causeFinRetard, pos *derniereConnue, decalage *int, date bool) string {
 	t := titreFinRetard(l) + enLangue(l, " : ", ": ")
 	switch cause {
-	case navigationCloturee:
-		return t + enLangue(l, "l'alerte de retard est levée, la navigation est terminée.", "the overdue alert is lifted, the trip has ended.")
 	case navigationFinie:
 		return t + enLangue(l, "l'alerte de retard est levée, "+qui+" a terminé la navigation.", "the overdue alert is lifted, "+qui+" has ended the trip.", "la alerta de retraso se ha levantado, "+qui+" ha terminado la navegación.", "l'allerta di ritardo è revocata, "+qui+" ha terminato la navigazione.", "der Verspätungsalarm ist aufgehoben, "+qui+" hat den Törn beendet.")
 	}

@@ -1178,6 +1178,39 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get longVoyageQuestion => 'Ist das ein langer Törn?';
+
+  @override
+  String get longVoyageContinueQuestion => 'Törn fortsetzen?';
+
+  @override
+  String get longVoyageText =>
+      'Ein langer Törn läuft höchstens eine Woche bis zur nächsten Frage weiter.';
+
+  @override
+  String get longVoyageContinueText =>
+      'Wenn Sie fortfahren, kommt die Frage in einer Woche wieder.';
+
+  @override
+  String longVoyageStop(String time) {
+    return 'Ohne Ihre Antwort wird der Törn um $time gestoppt.';
+  }
+
+  @override
+  String get longVoyage => 'Langer Törn';
+
+  @override
+  String get eventLongVoyage => 'Langer Törn bestätigt';
+
+  @override
+  String voyageStoppedNoAnswer(String name, String date) {
+    return 'Törn „$name“ am $date ohne Ihre Antwort automatisch gestoppt. Ihre Freunde wissen nicht, ob Sie angekommen sind.';
+  }
+
+  @override
+  String get iHaveArrived => 'Ich bin angekommen';
+
+  @override
   String voyageClosed(String name, String date) {
     return 'Törn „$name“ am $date automatisch geschlossen: kostenloses Segelkontingent für 24 Stunden aufgebraucht.';
   }
@@ -2043,21 +2076,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get boatPhotoHint => 'JPEG-Foto, höchstens 5 MB.';
-
-  @override
-  String get boatPhone => 'Verknüpftes Telefon';
-
-  @override
-  String get boatPhoneThis => 'dieses Telefon';
-
-  @override
-  String get boatPhoneOther => 'ein anderes Telefon';
-
-  @override
-  String get boatPhoneNone => 'keines';
-
-  @override
-  String get boatPhoneAssociate => 'Dieses Telefon verknüpfen';
 
   @override
   String get boatDelete => 'Boot löschen';

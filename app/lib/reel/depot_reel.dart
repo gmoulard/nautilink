@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 
@@ -8,6 +9,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../depot/depot.dart';
+import '../l10n/app_localizations.dart';
 import 'api.dart';
 import 'achats.dart';
 import 'base_locale.dart';
@@ -111,16 +113,19 @@ class DepotReel extends Depot {
     // Vent relevé par le serveur après le début et chaque position
     // automatique : navigation relue sans attendre (RG-NAV-55, D-420).
     conduite.surVentAttendu = _attendreVent;
+    conduite.surQuestionLongue = _signalerQuestion;
+    conduite.surReponseManquante = () => unawaited(_reponseManquante());
     achats?.surOuvert = () => unawaited(actualiser());
     // Jeton push renouvelé : remis au serveur.
     _jetons = notifications?.jetonsRenouveles.listen((_) {
-      if (_etat == EtatSession.connecte) unawaited(associerTelephone());
+      if (_etat == EtatSession.connecte) unawaited(enregistrerTelephone());
     });
-    // Avis de clôture reçu, application ouverte : message à l'écran tout de
-    // suite (RG-ECO-05).
-    _avis = notifications?.avisDeCloture.listen(
-      (_) => unawaited(relireQuota(toutDeSuite: true)),
-    );
+    // Avis reçu, application ouverte : message à l'écran tout de suite
+    // (question « navigation longue » et arrêt, RG-NAV-85 ; quota, RG-ECO-05).
+    _avis = notifications?.avisDeCloture.listen((_) {
+      unawaited(relireQuota(toutDeSuite: true));
+      if (conduite.enCours != null) unawaited(actualiser());
+    });
     // Retour du réseau : relance de la file et relecture (D-135, RG-COM-07).
     _reseau = reseau?.listen((connecte) {
       if (!connecte || _etat != EtatSession.connecte) return;
@@ -128,7 +133,7 @@ class DepotReel extends Depot {
       unawaited(actualiser());
       // Réseau du téléphone choisi hors connexion : envoyé au retour
       // (RG-PRM-10, RG-COM-04).
-      if (!session.reseauEnvoye) unawaited(associerTelephone());
+      if (!session.reseauEnvoye) unawaited(enregistrerTelephone());
     });
     // Photo ou note vocale déposée : sa copie locale n'est plus utile.
     _fichiersDeposes = this.file.reussis
@@ -304,7 +309,7 @@ class DepotReel extends Depot {
   bool sessionExpiree = false;
 
   /// Dernière erreur de l'association du téléphone, s'il y en a une.
-  Object? erreurAssociation;
+  Object? erreurEnregistrement;
 
   @override
   bool get demonstration => false;
@@ -324,7 +329,17 @@ class DepotReel extends Depot {
   /// sinon celle que le serveur dit en cours.
   @override
   ResumeNavigation? get navigationEnCours =>
-      conduite.enCours?.resume ?? super.navigationEnCours;
+      conduite.enCours?.resume ?? _enCoursDuServeur;
+
+  /// Navigation que la dernière liste reçue dit en cours, sauf celles que ce
+  /// téléphone a terminées et dont le serveur n'a pas encore la fin
+  /// (RG-NAV-84).
+  ResumeNavigation? get _enCoursDuServeur {
+    for (final n in navigations) {
+      if (n.enCours && !n.commeAmi && !conduite.terminee(n.id)) return n;
+    }
+    return null;
+  }
 
   /// Heure de la dernière liste de navigations reçue (« hors connexion », RG-COM-06).
   DateTime? get navigationsRecuesLe => _navigationsRecuesLe;
@@ -441,7 +456,11 @@ class DepotReel extends Depot {
     final c = (await base.lireCopie(_cleCloture))?.valeur;
     final le = c is Map ? DateTime.tryParse('${c['le']}') : null;
     navigationCloturee = c is Map && le != null
-        ? (nom: '${c['nom'] ?? ''}', le: le.toLocal())
+        ? (
+            nom: '${c['nom'] ?? ''}',
+            le: le.toLocal(),
+            id: c['id'] is String ? c['id'] as String : null,
+          )
         : null;
     _actualiseLe = (await base.lireCopie('actualise'))?.recueLe;
     final a = (await base.lireCopie('annonces'))?.valeur;
@@ -487,6 +506,7 @@ class DepotReel extends Depot {
       return;
     }
     final maintenant = DateTime.now();
+    var finsConfirmees = const <String>{};
     try {
       // Modifications des contacts et des paramètres gardées sur le téléphone
       // d'abord, puis relecture (RG-CTC-03, RG-PRM-02, D-136).
@@ -495,6 +515,7 @@ class DepotReel extends Depot {
       final profil = await api.appelObjet('GET', '/v1/compte');
       await base.ecrireCopie('profil', profil, maintenant);
 
+      final fins = await conduite.finsTraitees();
       final nav = await api.appelObjet(
         'GET',
         '/v1/navigations',
@@ -505,6 +526,7 @@ class DepotReel extends Depot {
         nav['navigations'] ?? const [],
         maintenant,
       );
+      finsConfirmees = fins;
 
       await base.ecrireCopie(
         'quota',
@@ -551,6 +573,7 @@ class DepotReel extends Depot {
     }
     if (_ferme) return;
     await _chargerCopies();
+    await conduite.oublierFins(finsConfirmees);
     await _rapprocherNavigation();
     _notifier();
   }
@@ -725,6 +748,9 @@ class DepotReel extends Depot {
         await conduite.nommer(r.nom);
         await _relireNavigationEnCours(n);
       } else {
+        // Réponse « navigation longue » pas encore reçue : elle rouvrira la
+        // navigation (RG-NAV-87).
+        if (await conduite.reponseLongueEnAttente(n.id)) continue;
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
         if (await _retenirCloture(n)) await conduite.oublierTerminee();
       }
@@ -738,7 +764,9 @@ class DepotReel extends Depot {
   /// Navigation de ce téléphone clôturée automatiquement par le serveur :
   /// l'application le dit au navigateur (RG-ECO-12) jusqu'à ce qu'il ferme
   /// le message.
-  ({String nom, DateTime le})? navigationCloturee;
+  /// [id] : arrêtée sans réponse (RG-NAV-87), à confirmer par « Je suis
+  /// arrivé » ou à continuer ; vide : ancienne clôture par le quota.
+  ({String nom, DateTime le, String? id})? navigationCloturee;
 
   /// Heure de la dernière lecture du quota, réussie ou non.
   DateTime? _quotaReluLe;
@@ -795,8 +823,12 @@ class DepotReel extends Depot {
   /// à la relecture suivante.
   Future<bool> _retenirCloture(NavigationLocale n) async {
     DateTime? le;
+    var sansReponse = false;
     try {
       final d = await api.appelObjet('GET', '/v1/navigations/${n.id}');
+      // Rouverte depuis la liste par la réponse de ce téléphone (RG-NAV-87).
+      if (d['etat'] == 'en_cours') return false;
+      sansReponse = d['arretSansReponse'] == true;
       le = DateTime.tryParse('${d['clotureAutomatiqueLe']}')?.toLocal();
     } on HorsConnexion {
       return false;
@@ -804,12 +836,106 @@ class DepotReel extends Depot {
       debugPrint('Clôture de la navigation : $e');
     }
     if (le == null) return true;
-    navigationCloturee = (nom: n.nom, le: le);
+    await _garderCloture(n, le, sansReponse: sansReponse);
+    return true;
+  }
+
+  Future<void> _garderCloture(
+    NavigationLocale n,
+    DateTime le, {
+    required bool sansReponse,
+  }) async {
+    final id = sansReponse ? n.id : null;
+    navigationCloturee = (nom: n.nom, le: le, id: id);
     await base.ecrireCopie(_cleCloture, {
       'nom': n.nom,
       'le': heureRfc3339(le),
+      'id': ?id,
     }, DateTime.now());
-    return true;
+  }
+
+  /// Textes hors d'un écran, dans la langue de l'application.
+  AppLocalizations get _textes {
+    final code =
+        langueChoisie ?? PlatformDispatcher.instance.locale.languageCode;
+    final l = Locale(code);
+    return lookupAppLocalizations(
+      AppLocalizations.delegate.isSupported(l) ? l : const Locale('en'),
+    );
+  }
+
+  /// Question « Est-ce une navigation longue ? » et rappel : notification du
+  /// téléphone lui-même sans réseau ; avec du réseau, celle du serveur suffit
+  /// (RG-NAV-85).
+  void _signalerQuestion(bool rappel) {
+    final arret = conduite.arretSansReponseLe;
+    if (!_horsConnexion || arret == null) return;
+    final l = _textes;
+    final titre = conduite.dejaLongue
+        ? l.longVoyageContinueQuestion
+        : l.longVoyageQuestion;
+    final texte = l.longVoyageStop(
+      '${'${arret.hour}'.padLeft(2, '0')}:${'${arret.minute}'.padLeft(2, '0')}',
+    );
+    unawaited(
+      (telephone?.notifier(titre, texte) ??
+              reprise?.notifier(titre, texte) ??
+              Future<void>.value())
+          .catchError((Object e) => debugPrint('Question : $e')),
+    );
+  }
+
+  /// Attente de l'arrêt fait par le serveur avant celui du téléphone.
+  static const margeArretServeur = Duration(minutes: 3);
+
+  /// Délai de réponse passé (RG-NAV-85) : avec du réseau, le serveur arrête
+  /// la navigation et prévient les amis, le téléphone l'apprend ; sans
+  /// réseau, ou sans arrêt du serveur, le téléphone arrête de lui-même.
+  Future<void> _reponseManquante() async {
+    final n = conduite.enCours;
+    if (n == null) return;
+    if (!_horsConnexion) await actualiser();
+    final arret = conduite.arretSansReponseLe;
+    if (conduite.enCours?.id != n.id || arret == null) return;
+    final limite = _horsConnexion ? arret : arret.add(margeArretServeur);
+    if (conduite.maintenant.isBefore(limite)) return;
+    await _garderCloture(n, arret, sansReponse: true);
+    await conduite.oublierTerminee();
+    _notifier();
+  }
+
+  /// « Je suis arrivé » après un arrêt sans réponse (RG-NAV-87) : la fin part
+  /// par la file ; le serveur prévient les amis et lève une alerte de retard.
+  Future<void> confirmerArrivee() async {
+    final id = navigationCloturee?.id;
+    if (id == null) return;
+    await oublierCloture();
+    await file.fin(id, {
+      'heureAcquisition': heureRfc3339(conduite.maintenant),
+      'gpsDisponible': false,
+      'origine': conduite.origine,
+    });
+  }
+
+  /// « Continuer » après un arrêt sans réponse (RG-NAV-87) : la réponse
+  /// tardive rouvre la navigation. Rend le refus du serveur, par exemple si
+  /// le bateau est reparti.
+  Future<ErreurApi?> continuerApresArret() async {
+    final id = navigationCloturee?.id;
+    if (id == null) return null;
+    final e = await file.evenement(id, {
+      'type': 'navigation_longue',
+      'heureAcquisition': heureRfc3339(conduite.maintenant),
+      'origine': conduite.origine,
+    });
+    final etat = await file.etatApresPasse(
+      'evenement:${e['id']}',
+      conduite.attenteEnvoi,
+    );
+    if (etat.refus != null) return etat.refus;
+    await oublierCloture();
+    await actualiser();
+    return null;
   }
 
   /// Message de la clôture automatique fermé par le navigateur.
@@ -823,7 +949,7 @@ class DepotReel extends Depot {
   /// pas (réinstallation, autre téléphone du compte), à reprendre ou à
   /// rejoindre (RG-NAV-33, RG-NAV-39, D-184) ; vide sinon.
   ResumeNavigation? get navigationInconnue =>
-      conduite.enCours == null ? super.navigationEnCours : null;
+      conduite.enCours == null ? _enCoursDuServeur : null;
 
   /// Lien de ce téléphone avec [navigationInconnue], d'après le serveur
   /// (D-184) : vrai s'il l'a démarrée (même identifiant), faux s'il l'a
@@ -854,7 +980,7 @@ class DepotReel extends Depot {
   Future<NavigationLocale?> reprendre({bool rejointe = false}) async {
     final locale = conduite.enCours;
     if (locale != null) return locale;
-    final r = super.navigationEnCours;
+    final r = _enCoursDuServeur;
     if (r == null) return null;
     Map<String, Object?> detail = const {};
     try {
@@ -891,6 +1017,8 @@ class DepotReel extends Depot {
         rejointe: rejointe,
       ),
     );
+    // Question « navigation longue » déjà répondue ou posée (RG-NAV-86).
+    await conduite.reprendreParametres(detail);
     return conduite.enCours;
   }
 
@@ -1105,7 +1233,7 @@ class DepotReel extends Depot {
   Future<void> preparerNotifications() async {
     final n = notifications;
     if (n == null) return;
-    if (await n.demander()) await associerTelephone();
+    if (await n.demander()) await enregistrerTelephone();
   }
 
   /// Au démarrage d'une navigation sur iPhone : autorisation des
@@ -1116,7 +1244,7 @@ class DepotReel extends Depot {
     final n = notifications;
     if (n == null || plateforme != 'ios') return;
     try {
-      if (await n.demander()) unawaited(associerTelephone());
+      if (await n.demander()) unawaited(enregistrerTelephone());
     } catch (e) {
       debugPrint('Notifications : $e');
     }
@@ -1141,30 +1269,7 @@ class DepotReel extends Depot {
 
   // ------------------------------------------------------------ navigation
 
-  /// Bateaux proposés au démarrage et au SOS depuis l'accueil : ceux du
-  /// téléphone (RG-NAV-02, RG-SOS-15) ; si le téléphone n'en a aucun, tous
-  /// ceux du compte (D-141).
-  Future<List<BateauNl>> bateauxDuTelephone() async {
-    final id = await session.appareilId();
-    final miens = bateaux.where((b) => b.appareilAssocieId == id).toList();
-    return miens.isNotEmpty ? miens : bateaux;
-  }
-
-  /// Bateaux proposés par « Démarrer navigation » (RG-NAV-34, D-254) : tous
-  /// ceux du compte, ceux de ce téléphone en premier (le premier est choisi
-  /// d'office) ; un bateau d'un autre téléphone passe à celui-ci au
-  /// démarrage ([demarrer]).
-  Future<List<BateauNl>> bateauxPourDemarrer() async {
-    final id = await session.appareilId();
-    return [
-      ...bateaux.where((b) => b.appareilAssocieId == id),
-      ...bateaux.where((b) => b.appareilAssocieId != id),
-    ];
-  }
-
-  /// « Envoi message – Début de navigation » (RG-NAV-08). Un bateau associé à
-  /// un autre téléphone passe d'abord à celui-ci (D-132) ; sans Internet, le
-  /// serveur le refusera, et le refus sera affiché (D-140).
+  /// « Envoi message – Début de navigation » (RG-NAV-08).
   Future<NavigationLocale> demarrer({
     required BateauNl bateau,
     required int personnesABord,
@@ -1177,22 +1282,10 @@ class DepotReel extends Depot {
     String? chefDeBord,
     Future<PositionGps?> Function()? surCarte,
   }) async {
-    final appareil = await session.appareilId();
-    final q = quota;
-    final refuse = q != null && q.epuise && !q.abonnementActif;
-    if (bateau.appareilAssocieId != appareil &&
-        !refuse &&
-        plateforme != null &&
-        !compteEnAttente) {
-      try {
-        await api.appel(
-          'PUT',
-          '/v1/bateaux/${bateau.id}/telephone',
-          json: {'appareilId': appareil},
-        );
-      } on HorsConnexion {
-        // Démarrage en file : le serveur dira si le téléphone n'est pas associé.
-      }
+    // Le serveur n'accepte que les téléphones enregistrés du compte : nouvel
+    // essai quand l'enregistrement a échoué.
+    if (erreurEnregistrement != null && !compteEnAttente) {
+      await enregistrerTelephone();
     }
     final n = await conduite.demarrer(
       bateau: bateau,
@@ -1722,7 +1815,7 @@ class DepotReel extends Depot {
     sessionExpiree = false;
     _etat = EtatSession.connecte;
     _notifier();
-    await associerTelephone();
+    await enregistrerTelephone();
     await actualiser();
     await _envoyerLangueChoisie();
     unawaited(file.relancer());
@@ -1742,14 +1835,12 @@ class DepotReel extends Depot {
     }
   }
 
-  /// Association du téléphone (cahier des charges §5.1, RG-BAT-02) :
-  /// enregistrement du téléphone (`PUT /v1/appareils/{id}`, identifiant tiré
-  /// une fois et gardé), puis association aux bateaux du compte qui n'ont pas
-  /// encore de téléphone (D-132).
-  Future<void> associerTelephone() async {
+  /// Enregistrement du téléphone (`PUT /v1/appareils/{id}`, identifiant tiré
+  /// une fois et gardé) : notifications, réseau et démarrage des navigations.
+  Future<void> enregistrerTelephone() async {
     final p = plateforme;
     if (p == null) return;
-    erreurAssociation = null;
+    erreurEnregistrement = null;
     try {
       final id = await session.appareilId();
       await _proposerReseau();
@@ -1769,20 +1860,9 @@ class DepotReel extends Depot {
       if (reseau != null && !session.reseauEnvoye) {
         await session.reseauTelephoneEnvoye();
       }
-      final bateaux = _liste(
-        await api.appel('GET', '/v1/bateaux'),
-        BateauNl.depuisJson,
-      );
-      for (final b in bateaux.where((b) => b.appareilAssocieId == null)) {
-        await api.appel(
-          'PUT',
-          '/v1/bateaux/${b.id}/telephone',
-          json: {'appareilId': id},
-        );
-      }
     } catch (e) {
-      erreurAssociation = e;
-      debugPrint('Association du téléphone : $e');
+      erreurEnregistrement = e;
+      debugPrint('Enregistrement du téléphone : $e');
     }
   }
 
@@ -1813,7 +1893,7 @@ class DepotReel extends Depot {
     await session.choisirReseauTelephone(reseau.code);
     _notifier();
     if (_etat == EtatSession.connecte && !_horsConnexion) {
-      await associerTelephone();
+      await enregistrerTelephone();
     }
   }
 
@@ -1835,13 +1915,9 @@ class DepotReel extends Depot {
     }
   }
 
-  /// Identifiant de ce téléphone, pour « Ce téléphone » des bateaux.
-  Future<String> appareilCourant() => session.appareilId();
-
   /// « Bateaux » de « Paramètres » (RG-BAT-01, D-252) : création
   /// (`POST /v1/bateaux`) ou modification des champs changés
-  /// (`PATCH /v1/bateaux/{id}`, `null` efface). Une fiche créée sur ce
-  /// téléphone lui est associée s'il est enregistré (RG-BAT-05). Lève
+  /// (`PATCH /v1/bateaux/{id}`, `null` efface). Lève
   /// [ErreurApi] ou [HorsConnexion].
   Future<BateauNl> enregistrerBateau(
     String? id,
@@ -1852,31 +1928,9 @@ class DepotReel extends Depot {
         : await api.appel('PATCH', '/v1/bateaux/$id', json: champs);
     final lu = BateauNl.depuisJson(r);
     if (lu == null) throw const ErreurApi(500, 'erreur_interne', '');
-    var b = lu;
-    if (id == null && plateforme != null) {
-      try {
-        b = await associerBateau(b.id, actualiserEnsuite: false);
-      } catch (e) {
-        debugPrint('Association du nouveau bateau : $e');
-      }
-    }
+    final b = lu;
     await actualiser();
     return b;
-  }
-
-  /// « Associer ce téléphone » : remplace le téléphone associé du bateau
-  /// (`PUT /v1/bateaux/{id}/telephone`, RG-BAT-02).
-  Future<BateauNl> associerBateau(
-    String id, {
-    bool actualiserEnsuite = true,
-  }) async {
-    final r = await api.appel(
-      'PUT',
-      '/v1/bateaux/$id/telephone',
-      json: {'appareilId': await session.appareilId()},
-    );
-    if (actualiserEnsuite) await actualiser();
-    return BateauNl.depuisJson(r) ?? _bateaux.firstWhere((b) => b.id == id);
   }
 
   /// « Supprimer le bateau » (`DELETE /v1/bateaux/{id}`, RG-BAT-07) : sans

@@ -101,7 +101,7 @@ func TestChargeTachesEtDelai(t *testing.T) {
 	if a.serveurCharge() {
 		t.Fatal("tâches différées plus de 5 tours de suite")
 	}
-	if tacheDifferable(1) || tacheDifferable(4) || tacheDifferable(10) || !tacheDifferable(6) {
+	if tacheDifferable(1) || tacheDifferable(4) || tacheDifferable(5) || tacheDifferable(11) || !tacheDifferable(6) {
 		t.Fatal("mauvaises tâches différées")
 	}
 	if e := enErreurAPI(context.DeadlineExceeded); e.statut != 503 || e.attente == 0 {
