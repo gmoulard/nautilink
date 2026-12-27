@@ -115,7 +115,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-102 | Appareil, secret et connexion Google (signalements du 2026-12-21) | TODO-21dec26-11:25-380, TODO-21dec26-11:25-234, TODO-21dec26-11:25-297 | aucun | [!] |
 | LOT-103 | Kit de communication : captures des écrans | TODO-21dec26-12:04-876, TODO-21dec26-12:04-49, TODO-21dec26-12:15-827, TODO-21dec26-12:15-274 | aucun | [~] |
 | LOT-104 | Navigation : rose, lien public, journal, positions, polaires | TODO-20dec26-23:50-611, TODO-20dec26-23:50-612, TODO-20dec26-23:58-704, TODO-21dec26-00:05-318, TODO-21dec26-00:12-742 | aucun | [~] |
-| LOT-106 | Vitesse et cap absents sur quatre appareils sur cinq (essai en navigation du 2026-12-27) | TODO-27dec26-16:49-783, TODO-27dec26-16:49-713, TODO-27dec26-16:49-549 | aucun | [ ] |
+| LOT-106 | Vitesse et cap absents sur quatre appareils sur cinq (essai en navigation du 2026-12-27) | TODO-27dec26-16:49-783, TODO-27dec26-16:49-713, TODO-27dec26-16:49-549 | aucun | [?] |
 
 ## 0. Ménage du dépôt
 
