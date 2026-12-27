@@ -89,5 +89,5 @@ flutter {
 
 dependencies {
     // Canaux natifs (MainActivity.kt) : autorisations, FileProvider, notifications.
-    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.core:core-ktx:1.20.0")
 }
