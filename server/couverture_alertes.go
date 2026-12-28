@@ -35,7 +35,7 @@ func rayonRetardKm(distanceMetres float64, duree time.Duration) float64 {
 // reseauPour : couverture au point pour l'opérateur réglé sur l'appareil
 // (RG-PRM-10) ; nul sans cartes. rayonKm 0 : pas de taux.
 func (a *app) reseauPour(ctx context.Context, appareil string, lat, lon, rayonKm float64) *reseauMail {
-	if a.couv == nil {
+	if a.couv.sansCarte() {
 		return nil
 	}
 	var op string

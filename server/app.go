@@ -127,7 +127,9 @@ func nouvelleApp(cfg config, b *base) *app {
 		log.Printf("couverture du réseau mobile : %v", err)
 		a.couv = c
 	} else if c != nil {
-		log.Print(c.enService())
+		if !c.sansCarte() {
+			log.Print(c.enService())
+		}
 		a.couv = c
 	}
 	return a

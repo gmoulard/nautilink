@@ -52,8 +52,9 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
-| 2026-12-28 | 0.20.1 | 0.2.71 | 0.25.1 | 0.0.49 | Instrument « Météo » : température de l'eau affichée même quand Météo-France ne donne rien ; délai propre à HTMNET et à Open-Meteo ([RG-NAV-83](02-regles-metier.md#rg-nav-83)). Compatible. |
 | 2026-12-28 | 0.20.2 | 0.2.71 | 0.25.1 | 0.0.49 | Grilles de couverture d'un nouveau trimestre relues sans redémarrage ([D-28dec26-11:54-154](07-decisions.md#d-28dec26-11:54-154)) ; API inchangée, toutes combinaisons compatibles |
+| 2026-12-28 | 0.20.3 | 0.2.71 | 0.25.1 | 0.0.49 | Grilles de couverture abîmées au démarrage : message d'alerte juste ; API inchangée, toutes combinaisons compatibles |
+| 2026-12-28 | 0.20.1 | 0.2.71 | 0.25.1 | 0.0.49 | Instrument « Météo » : température de l'eau affichée même quand Météo-France ne donne rien ; délai propre à HTMNET et à Open-Meteo ([RG-NAV-83](02-regles-metier.md#rg-nav-83)). Compatible. |
 | 2026-12-28 | 0.20.0 | 0.2.71 | 0.25.0 | 0.0.49 | Instrument « Météo » : température de l'eau avec sa source (HTMNET, sinon Open-Meteo Marine), services éteints tant qu'ils ne sont pas réglés ([RG-NAV-83](02-regles-metier.md#rg-nav-83)). Compatible : champs ajoutés seulement. |
 | 2026-12-28 | 0.19.1 | 0.2.70 | 0.24.1 | 0.0.49 | Téléphone resté à un autre compte sans secret : l'application prend un identifiant neuf et réessaie ; jeton push gardé par le dernier enregistrement seulement ([D-28dec26-08:32-423](07-decisions.md#d-28dec26-08:32-423)) ; les applications plus anciennes restent compatibles, sans le nouvel essai |
 | 2026-12-28 | 0.19.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur, « Utilisateurs » : applications utilisées (NautiLink, Roadlink) et espace disque de chaque compte ([D-28dec26-07:18-888](07-decisions.md#d-28dec26-07:18-888)) ; aucun changement d'API, combinaisons compatibles. |

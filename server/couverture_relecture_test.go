@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"fmt"
 	"math"
@@ -108,6 +109,10 @@ func TestCouvertureRelueApresEchecAuDemarrage(t *testing.T) {
 	c, err := chargerCouvertures(dossier)
 	if err == nil || c == nil || !c.sansCarte() {
 		t.Fatal("grille abîmée acceptée au démarrage")
+	}
+	a := &app{couv: c}
+	if a.reseauPour(context.Background(), "", 43.1, 5.9, 0) != nil {
+		t.Error("sans carte, les alertes ne doivent pas parler de couverture")
 	}
 	poserGrilles(t, dossier, "v2", "2026 T3", niveauBon, false)
 	c.relire()
