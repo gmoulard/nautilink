@@ -14,8 +14,8 @@ import (
 // Instrument « Météo » de « Instruments » (RG-NAV-83) : température de l'air,
 // pression des 3 dernières heures, vent (AROME, sinon ARPEGE) et vagues
 // (MFWAM) à la position du bateau, mêmes modèles que la météo des
-// navigations et même cache (D-374). Aucune source ne donne la température de
-// l'eau : elle n'est pas rendue.
+// navigations et même cache (D-374). La température de l'eau vient d'autres
+// sources (temperature_eau.go).
 
 const delaiMeteoInstant = 20 * time.Second
 
@@ -40,6 +40,10 @@ type meteoInstantJSON struct {
 	ModeleVagues        string   `json:"modeleVagues,omitempty"`
 	// Heure de la prévision du vent, à défaut de celle des vagues.
 	HeurePrevision *time.Time `json:"heurePrevision,omitempty"`
+	// Température de l'eau, sa source et l'heure de la mesure ou du modèle.
+	TemperatureEauCelsius *float64   `json:"temperatureEauCelsius,omitempty"`
+	SourceEau             string     `json:"sourceEau,omitempty"`
+	HeureEau              *time.Time `json:"heureEau,omitempty"`
 }
 
 // meteoInstant : ce que Météo-France donne au point ; ce qui manque est
@@ -154,6 +158,9 @@ func (a *app) routesMeteoInstruments(mux *http.ServeMux, v string) {
 		if _, err := a.navigationConduite(r.Context(), s.utilisateur, r.PathValue("navigationId")); err != nil {
 			return err
 		}
+		// L'eau, demandée pendant que Météo-France répond.
+		eau := make(chan *temperatureEau, 1)
+		go func(maintenant time.Time) { eau <- a.eau.temperature(r.Context(), lat, lon, maintenant) }(a.maintenant())
 		rep := meteoInstantJSON{ReleveeLe: a.maintenant().UTC(), Source: sourceMeteo, Pressions: []pressionHeure{}}
 		if a.meteo != nil {
 			if err := a.chargerCodeMeteo(r.Context()); err != nil {
@@ -162,6 +169,9 @@ func (a *app) routesMeteoInstruments(mux *http.ServeMux, v string) {
 			if a.meteo.actif() {
 				rep = a.meteo.meteoInstant(r.Context(), lat, lon, a.maintenant())
 			}
+		}
+		if e := <-eau; e != nil {
+			rep.TemperatureEauCelsius, rep.SourceEau, rep.HeureEau = arrondiA(e.celsius, 1), e.source, &e.heure
 		}
 		ecrireJSON(w, http.StatusOK, rep)
 		return nil

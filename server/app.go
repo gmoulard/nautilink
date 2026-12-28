@@ -55,6 +55,7 @@ type app struct {
 	stripe *stripe
 	push   *envoiPush
 	meteo  *meteoFrance // météo des navigations (meteo.go)
+	eau    *serviceEau  // température de l'eau (temperature_eau.go)
 	// Dernière demande au service de mise à jour (mise_a_jour.go, D-292).
 	miseAJour etatMiseAJour
 	dalles    *fournisseurDalles // fond de carte du PDF (dalles.go)
@@ -109,6 +110,7 @@ func nouvelleApp(cfg config, b *base) *app {
 	a.stripe = nouveauStripe(cfg)
 	a.push = nouvelEnvoiPush(cfg)
 	a.meteo = nouvelleMeteoFrance(cfg)
+	a.eau = nouveauServiceEau(cfg)
 	if b != nil && b.pool != nil {
 		a.meteo.cache = cacheMeteoBase{b} // D-374 : cache gardé en base
 	}

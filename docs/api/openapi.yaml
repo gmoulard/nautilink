@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.70
+  version: 0.2.71
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -723,7 +723,7 @@ paths:
     get:
       tags: [Navigations]
       summary: 'Météo à une position, pour l''instrument « Météo ».'
-      description: 'Réservé au navigateur d''une navigation en cours (RG-NAV-83). Température de l''air et pression réduite au niveau de la mer des 3 dernières heures, du modèle AROME sinon ARPEGE de Météo-France ; ce qui manque est absent ; la température de l''eau n''est jamais donnée. Ajouté par l''API 0.2.64 ; vent (interpolé à l''heure du relevé) et vagues MFWAM ajoutés par l''API 0.2.68.'
+      description: 'Réservé au navigateur d''une navigation en cours (RG-NAV-83). Température de l''air et pression réduite au niveau de la mer des 3 dernières heures, du modèle AROME sinon ARPEGE de Météo-France ; ce qui manque est absent ; température de l''eau d''HTMNET, sinon d''Open-Meteo Marine, depuis l''API 0.2.71 (absente quand aucune source ne la donne ou que ces services ne sont pas réglés). Ajouté par l''API 0.2.64 ; vent (interpolé à l''heure du relevé) et vagues MFWAM ajoutés par l''API 0.2.68.'
       x-regles: [RG-NAV-83]
       parameters:
         - {name: latitude, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
@@ -2689,6 +2689,9 @@ components:
         releveeLe: {type: string, format: date-time}
         source: {type: string}
         temperatureAirCelsius: {type: number}
+        temperatureEauCelsius: {type: number}
+        sourceEau: {type: string, enum: [HTMNET, Open-Meteo], description: 'Présente avec la température de l''eau.'}
+        heureEau: {type: string, format: date-time, description: 'Heure de la mesure ou du modèle.'}
         ventVitesseNoeuds: {type: number}
         ventRafalesNoeuds: {type: number, description: 'Absent quand le modèle ne les donne pas.'}
         ventDirectionDegres: {type: integer, minimum: 0, maximum: 359, description: 'D''où vient le vent.'}

@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Pression à une heure, en hPa.
 typedef Pression = ({DateTime heure, double hpa});
 
-/// Ce que le serveur a relevé à la position ; la température manque quand la
+/// Ce que le serveur a relevé à la position ; une valeur manque quand sa
 /// source ne la donne pas.
 class MeteoInstant {
   const MeteoInstant({
@@ -25,6 +25,9 @@ class MeteoInstant {
     this.etatMer,
     this.modeleVagues,
     this.heurePrevision,
+    this.temperatureEau,
+    this.sourceEau,
+    this.heureEau,
   });
 
   factory MeteoInstant.depuisJson(Map<String, Object?> j) => MeteoInstant(
@@ -47,6 +50,9 @@ class MeteoInstant {
     etatMer: j['etatMer'] as String?,
     modeleVagues: j['modeleVagues'] as String?,
     heurePrevision: DateTime.tryParse(j['heurePrevision'] as String? ?? ''),
+    temperatureEau: (j['temperatureEauCelsius'] as num?)?.toDouble(),
+    sourceEau: j['sourceEau'] as String?,
+    heureEau: DateTime.tryParse(j['heureEau'] as String? ?? ''),
   );
 
   final DateTime releveeLe;
@@ -61,6 +67,12 @@ class MeteoInstant {
   final int? directionVent;
   final String? modeleVent, etatMer, modeleVagues;
   final DateTime? heurePrevision;
+
+  /// Température de l'eau, « HTMNET » ou « Open-Meteo », et l'heure de la
+  /// mesure ou du modèle.
+  final double? temperatureEau;
+  final String? sourceEau;
+  final DateTime? heureEau;
 }
 
 /// Pression du baromètre du téléphone, en hPa ; erreur sans capteur.

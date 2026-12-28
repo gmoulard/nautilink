@@ -5104,11 +5104,17 @@ abstract class AppLocalizations {
   /// **'Météo relevée il y a {minutes} min.'**
   String meteoReadAgo(int minutes);
 
-  /// No description provided for @meteoWaterNone.
+  /// No description provided for @meteoWaterMeasured.
   ///
   /// In fr, this message translates to:
-  /// **'Température de l\'eau : aucune source.'**
-  String get meteoWaterNone;
+  /// **'Eau : HTMNET, données non validées, mesure du {date}'**
+  String meteoWaterMeasured(String date);
+
+  /// No description provided for @meteoWaterModel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eau : modèle Open-Meteo.com (CC BY 4.0), {date}'**
+  String meteoWaterModel(String date);
 
   /// No description provided for @meteoLoading.
   ///

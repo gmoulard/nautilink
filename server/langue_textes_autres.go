@@ -91,7 +91,8 @@ var textesAutres = []traduction{
 	{"Chargement de la météo…", "Cargando el tiempo…", "Caricamento del meteo…", "Wetter wird geladen…"},
 	{"La météo n'a pas pu être relevée.", "No se pudo leer la meteorología.", "Non è stato possibile rilevare il meteo.", "Das Wetter konnte nicht abgerufen werden."},
 	{"Météo relevée il y a %s min.", "Meteorología leída hace %s min.", "Meteo rilevato %s min fa.", "Wetter vor %s Min. abgerufen."},
-	{"Température de l'eau : aucune source.", "Temperatura del agua: ninguna fuente.", "Temperatura dell'acqua: nessuna fonte.", "Wassertemperatur: keine Quelle."},
+	{"Eau : HTMNET, données non validées, mesure du %s", "Agua: HTMNET, datos no validados, medida del %s", "Acqua: HTMNET, dati non validati, misura del %s", "Wasser: HTMNET, ungeprüfte Daten, Messung vom %s"},
+	{"Eau : modèle Open-Meteo.com (CC BY 4.0), %s", "Agua: modelo Open-Meteo.com (CC BY 4.0), %s", "Acqua: modello Open-Meteo.com (CC BY 4.0), %s", "Wasser: Modell Open-Meteo.com (CC BY 4.0), %s"},
 	{"Rafales %s nœuds", "Rachas %s nudos", "Raffiche %s nodi", "Böen %s Knoten"},
 	{"Rafales indisponibles", "Rachas no disponibles", "Raffiche non disponibili", "Böen nicht verfügbar"},
 	{"Vent : %s", "Viento: %s", "Vento: %s", "Wind: %s"},
@@ -1154,7 +1155,8 @@ func init() {
 	anglais["Air"] = "Air"
 	anglais["Eau"] = "Water"
 	anglais["Météo relevée il y a %s min."] = "Weather read %s min ago."
-	anglais["Température de l'eau : aucune source."] = "Water temperature: no source."
+	anglais["Eau : HTMNET, données non validées, mesure du %s"] = "Water: HTMNET, unvalidated data, measured %s"
+	anglais["Eau : modèle Open-Meteo.com (CC BY 4.0), %s"] = "Water: Open-Meteo.com model (CC BY 4.0), %s"
 	anglais["Rafales %s nœuds"] = "Gusts %s knots"
 	anglais["Rafales indisponibles"] = "Gusts unavailable"
 	anglais["Vent : %s"] = "Wind: %s"

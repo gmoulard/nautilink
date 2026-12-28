@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -56,6 +57,11 @@ type config struct {
 	// de Météo-France encodé pour « Authorization: Basic » (RG-NAV-38,
 	// D-172), jamais écrit dans le dépôt ; vide : pas de météo relevée.
 	MeteoFrance string
+	// Température de l'eau (RG-NAV-83) ; vide : service éteint. HTMNET :
+	// NAUTILINK_HTMNET, demande tabledap JSON complète ; Open-Meteo Marine :
+	// NAUTILINK_OPENMETEO. Seuils d'HTMNET non décidés (Q-28dec26-08:47-884).
+	HTMNET, OpenMeteo                 string
+	HTMNETDistanceKm, HTMNETAgeHeures float64
 	// Couverture : NAUTILINK_COUVERTURE, dossier des grilles et des dalles de
 	// couverture de l'Arcep préparées par le service « couverture » (RG-NAV-58,
 	// D-381) ; vide : « pas de carte » partout.
@@ -138,10 +144,15 @@ func configDepuisEnv() config {
 		Nominatim:       strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_NOMINATIM")), "/"),
 		Overpass:        env("NAUTILINK_OVERPASS", "https://overpass-api.de/api/interpreter"),
 		MeteoFrance:     strings.TrimSpace(os.Getenv("NAUTILINK_METEOFRANCE")),
-		Couverture:      strings.TrimSpace(os.Getenv("NAUTILINK_COUVERTURE")),
-		MiseAJour:       strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),
-		MiseAJourJeton:  os.Getenv("NAUTILINK_MISE_A_JOUR_JETON"),
-		CleSecrets:      os.Getenv("NAUTILINK_CLE_SECRETS"),
+		HTMNET:          strings.TrimSpace(os.Getenv("NAUTILINK_HTMNET")),
+		OpenMeteo:       strings.TrimSpace(os.Getenv("NAUTILINK_OPENMETEO")),
+
+		HTMNETDistanceKm: nombrePositif(os.Getenv("NAUTILINK_HTMNET_DISTANCE_KM"), 5),
+		HTMNETAgeHeures:  nombrePositif(os.Getenv("NAUTILINK_HTMNET_AGE_HEURES"), 3),
+		Couverture:       strings.TrimSpace(os.Getenv("NAUTILINK_COUVERTURE")),
+		MiseAJour:        strings.TrimSpace(os.Getenv("NAUTILINK_MISE_A_JOUR")),
+		MiseAJourJeton:   os.Getenv("NAUTILINK_MISE_A_JOUR_JETON"),
+		CleSecrets:       os.Getenv("NAUTILINK_CLE_SECRETS"),
 
 		Produit:            env("NAUTILINK_PRODUIT", "nautilink_abonnement_10_ans"),
 		GooglePlayCompte:   os.Getenv("NAUTILINK_GOOGLE_PLAY_COMPTE"),
@@ -218,4 +229,14 @@ func portDe(adresse string) string {
 		return adresse[i:]
 	}
 	return ":" + adresse
+}
+
+// nombrePositif : valeur d'une variable, ou le défaut si elle est vide ou
+// invalide.
+func nombrePositif(v string, defaut float64) float64 {
+	n, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+	if err != nil || n <= 0 {
+		return defaut
+	}
+	return n
 }

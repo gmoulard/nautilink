@@ -104,6 +104,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('température de l\'eau avec sa source (RG-NAV-83)', (
+    tester,
+  ) async {
+    for (final (source, attendu) in const [
+      ('HTMNET', 'Eau : HTMNET, données non validées, mesure du 22 déc'),
+      ('Open-Meteo', 'Eau : modèle Open-Meteo.com (CC BY 4.0), 22 déc'),
+    ]) {
+      derniereMeteoInstant = null;
+      await tester.pumpWidget(const SizedBox());
+      await ouvrir(
+        tester,
+        meteo: MeteoInstant.depuisJson({
+          'releveeLe': '2026-12-22T15:00:00Z',
+          'temperatureAirCelsius': 12.0,
+          'temperatureEauCelsius': 14.2,
+          'sourceEau': source,
+          'heureEau': '2026-12-22T14:00:00Z',
+        }),
+      );
+      expect(texte(tester, 'meteo-eau'), '14,2°');
+      expect(texte(tester, 'meteo-modeles'), startsWith(attendu));
+    }
+  });
+
   testWidgets('vent, rafales, direction et vagues', (tester) async {
     await ouvrir(tester, meteo: releveComplet());
     expect(texte(tester, 'meteo-vent'), '14');

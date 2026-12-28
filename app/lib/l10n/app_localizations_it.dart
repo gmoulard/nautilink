@@ -2935,7 +2935,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get meteoWaterNone => 'Temperatura dell\'acqua: nessuna fonte.';
+  String meteoWaterMeasured(String date) {
+    return 'Acqua: HTMNET, dati non validati, misura del $date';
+  }
+
+  @override
+  String meteoWaterModel(String date) {
+    return 'Acqua: modello Open-Meteo.com (CC BY 4.0), $date';
+  }
 
   @override
   String get meteoLoading => 'Caricamento del meteo…';

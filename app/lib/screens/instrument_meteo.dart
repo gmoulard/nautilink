@@ -174,7 +174,7 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
             Tendance.baisseRapide => '↘↘ ${l.meteoFallFast}',
           }} · ${ecart! >= 0 ? '+' : '−'}${_nombre(ecart.abs())} ${l.meteoPer3h}';
 
-    final air = m?.temperatureAir;
+    final air = m?.temperatureAir, eau = m?.temperatureEau;
     final vent = m?.ventNoeuds, rafales = m?.rafalesNoeuds;
     final direction = m?.directionVent;
     final vagues = m?.hauteurVagues;
@@ -247,7 +247,13 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
             ),
           ]),
           const SizedBox(width: 8),
-          carte(l.meteoWater, [valeur('meteo-eau', null, NlColors.accent)]),
+          carte(l.meteoWater, [
+            valeur(
+              'meteo-eau',
+              eau == null ? null : '${_nombre(eau)}°',
+              NlColors.accent,
+            ),
+          ]),
         ],
       ),
     );
@@ -337,14 +343,17 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
     );
 
     final prevision = m?.heurePrevision?.toLocal();
+    String quand(DateTime t) =>
+        '${t.day} ${l.monthsShort.split(',')[t.month - 1]} ${fmtTime(t)}';
     final modeles = [
       if (m?.modeleVent case final v?) l.meteoWindModel(nomModele(v)),
       if (m?.modeleVagues case final v?) l.meteoWaveModel(v),
-      if (prevision != null)
-        l.meteoForecast(
-          '${prevision.day} ${l.monthsShort.split(',')[prevision.month - 1]} '
-          '${fmtTime(prevision)}',
-        ),
+      if (prevision != null) l.meteoForecast(quand(prevision)),
+      if (eau != null)
+        if (m?.heureEau?.toLocal() case final h?)
+          m?.sourceEau == 'HTMNET'
+              ? l.meteoWaterMeasured(quand(h))
+              : l.meteoWaterModel(quand(h)),
     ].join(' · ');
     final note = [
       if (m == null && !_echec) l.meteoLoading,
@@ -353,7 +362,6 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
         l.meteoReadAgo(
           max(0, widget.maintenant().difference(m.releveeLe).inMinutes),
         ),
-      l.meteoWaterNone,
     ].join(' ');
 
     final cadran = AspectRatio(

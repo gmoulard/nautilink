@@ -61,6 +61,10 @@ services:
       NAUTILINK_OCTOPUSH_SIMULATION: "${NAUTILINK_OCTOPUSH_SIMULATION:-}"
       NAUTILINK_OCTOPUSH_JETON: "${NAUTILINK_OCTOPUSH_JETON:-}"
       NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
+      NAUTILINK_HTMNET: "${NAUTILINK_HTMNET:-}"
+      NAUTILINK_HTMNET_DISTANCE_KM: "${NAUTILINK_HTMNET_DISTANCE_KM:-}"
+      NAUTILINK_HTMNET_AGE_HEURES: "${NAUTILINK_HTMNET_AGE_HEURES:-}"
+      NAUTILINK_OPENMETEO: "${NAUTILINK_OPENMETEO:-}"
       # Notifications push des applications mobiles (RG-IOS-06, RG-AND-08),
       # achats App Store et Google Play (RG-IOS-07, RG-ECO-06) : fichiers dans
       # secrets/ (voir plus bas), chemins /run/secrets/… dans .env ; vides :

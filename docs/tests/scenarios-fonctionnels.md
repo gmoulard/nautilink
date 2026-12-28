@@ -238,6 +238,7 @@ Les domaines prioritaires (SOS, modèle économique, partage) viennent en premie
 - **TS-NAV-98** ([RG-NAV-44](../02-regles-metier.md#rg-nav-44)) — Étant donné « Vitesse & cap » ouvert, quand le GPS donne une mesure peu fiable (position imprécise, à-coup), alors les gros chiffres et « GPS brut » la montrent telle quelle ; après 15 s sans mesure, « — ». Essai `vitesse_cap_test.dart`.
 - **TS-NAV-99** ([RG-NAV-89](../02-regles-metier.md#rg-nav-89)) — Étant donné « Carte » d'une navigation en cours, avec une position et un vent connu, quand le navigateur pose un point de destination face au vent au-delà d'un cap, alors une route en pointillés bleus tire des bords, contourne la terre, et l'écran donne distance, durée, virements, polaire, vent et « Fonds et dangers non pris en compte. » ; point à terre : aucune route, la raison est dite.
 - **TS-NAV-100** ([RG-NAV-89](../02-regles-metier.md#rg-nav-89)) — Étant donné l'application mobile sans réseau, avec les images de carte de la zone et un vent déjà reçu, quand le point est posé, alors la route est tracée et dite moins sûre ; sans images de la zone, aucune route n'est dessinée.
+- **TS-NAV-101** ([RG-NAV-83](../02-regles-metier.md#rg-nav-83)) — Étant donné « Météo » ouvert, quand un capteur HTMNET proche a une mesure récente, alors « Eau » la donne avec « Eau : HTMNET, données non validées, mesure du <date> » ; sinon celle d'Open-Meteo, avec sa source ; sans l'une ni l'autre, « indisponible ». Essais `temperature_eau_test.go`, `meteo_instrument_test.dart`.
 
 ## 7. Journal de bord (RG-JRN)
 

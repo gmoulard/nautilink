@@ -23,6 +23,18 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Contexte : TODO-28dec26-08:32-566, [D-429](07-decisions.md#d-429). Avec une fiche par couple téléphone et compte, le secret est-il encore exigé, et la règle du dernier compte vaut-elle aussi pour les abonnements de notification des navigateurs Internet ?
 - **Proposition** (non validée) : plus de reprise, donc secret sans usage ; même règle pour les navigateurs Internet.
 
+### <a id="q-28dec26-08:47-121"></a>Q-28dec26-08:47-121 — Température de l'eau : licence d'Open-Meteo
+
+- Priorité : lancement (avant de poser `NAUTILINK_OPENMETEO` en production).
+- Contexte : [D-28dec26-08:47-216](07-decisions.md#d-28dec26-08:47-216). L'accès gratuit est réservé à un usage non commercial ; NautiLink propose un abonnement. La position arrondie à 0,05° serait envoyée à Open-Meteo : la page de confidentialité du site devra le citer.
+- **Proposition** (non validée) : offre payante d'Open-Meteo avant la mise en production ; d'ici là, service éteint.
+
+### <a id="q-28dec26-08:47-884"></a>Q-28dec26-08:47-884 — Température de l'eau : HTMNET (seuils, jeu de données, conditions)
+
+- Priorité : lancement.
+- Contexte : [D-28dec26-08:47-216](07-decisions.md#d-28dec26-08:47-216). Valeurs codées, réglables, qui sont des hypothèses : mesure retenue à 5 km au plus du capteur et de moins de 3 heures. Le jeu de données ERDDAP, ses colonnes, son format et ses conditions d'utilisation n'ont pas été vérifiés (serveur injoignable) : `NAUTILINK_HTMNET` reste vide.
+- **Proposition** (non validée) : garder 5 km et 3 heures ; relever la demande tabledap réelle et demander à l'OSU Pytheas les conditions d'utilisation.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie

@@ -2,6 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -40,6 +43,14 @@ func TestMeteoInstantRoute(t *testing.T) {
 	code, r := e.appel("GET", chemin, nav, nil)
 	if p, ok := r["pressions"].([]any); code != 200 || !ok || len(p) != 0 {
 		t.Errorf("sans code Météo-France : %d %v", code, r)
+	}
+	faux := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprintf(w, `{"current":{"time":%d,"sea_surface_temperature":14.24}}`, time.Now().Unix())
+	}))
+	defer faux.Close()
+	e.a.eau = nouveauServiceEau(config{OpenMeteo: faux.URL})
+	if code, r := e.appel("GET", chemin, nav, nil); code != 200 || r["temperatureEauCelsius"] != 14.2 || r["sourceEau"] != "Open-Meteo" || r["heureEau"] == nil {
+		t.Errorf("température de l'eau : %d %v", code, r)
 	}
 	if code, _ := e.appel("GET", chemin, autre, nil); code == 200 {
 		t.Error("autre compte : accès")
