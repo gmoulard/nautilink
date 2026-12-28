@@ -341,3 +341,4 @@ Actions de la [feuille de route](TODO.md) réalisées et validées (`[x]`) ; les
 
 - [x] **<a id="todo-20dec26-23:50-612"></a>[TODO-20dec26-23:50-612](item/TODO-20dec26-23h50-612.md)**: ~~Lien public sous « Paramètres initiaux de la navigation ».~~ Retiré le 2026-12-26 : remplacé par la demande plus récente TODO-22dec26-12:20-2 (lien au-dessus de « Paramètres navigation », D-22dec26-12:20-2).
 - [x] **<a id="todo-21dec26-12:04-876"></a>[TODO-21dec26-12:04-876](item/TODO-21dec26-12h04-876.md)**: Application construite pour le Web : écran blanc au démarrage.
+- [x] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune. Clos le 2026-12-28 ([D-28dec26-08:43-985](../07-decisions.md#d-28dec26-08:43-985)) : seules les positions automatiques sans nom sont cachées (RG-JRN-13), déjà fait.

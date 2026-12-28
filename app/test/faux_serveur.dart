@@ -147,9 +147,10 @@ class FauxServeurNautiLink {
   DateTime? clotureAnnoncee;
   bool abonnementActif = false;
 
-  /// Refus du prochain démarrage reçu : (statut, code, message).
   /// Identifiants de téléphone refusés (`telephone_autre_compte`).
   bool Function(String id)? refusAppareil;
+
+  /// Refus du prochain démarrage reçu : (statut, code, message).
   (int, String, String)? refusDemarrage;
 
   /// Refus des événements reçus : (statut, code, message).
