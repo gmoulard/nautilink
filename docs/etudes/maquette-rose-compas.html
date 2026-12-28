@@ -41,7 +41,7 @@
 <script>
 const CAS={
   gps:{cap:45,v:'5,4',m:'',e:"La route du GPS, sans mention : rien ne change."},
-  compas:{cap:52,v:'0,5',m:'Compas',e:"Sous 0,7 nœud (retour au GPS au-dessus de 2 nœuds) ou sans GPS récent : le cap vient de la boussole, corrigé de l'écart appris tant que le GPS était bon. La courbe de cap s'interrompt : elle ne garde que la route du GPS."},
+  compas:{cap:52,v:'0,5',m:'Compas',e:"Sous 1 nœud (retour au GPS au-dessus de 1,5 nœud), route GPS incohérente entre les deux, ou sans GPS récent : le cap vient de la boussole, corrigé de l'écart appris tant que le GPS était bon. La courbe de cap s'interrompt : elle ne garde que la route du GPS."},
   brut:{cap:128,v:'0,5',m:'Compas non recalé',e:"Le téléphone a bougé : l'écart appris est oublié jusqu'à ce que le bateau avance de nouveau."},
   rien:{cap:null,v:'—',m:'',e:"Comme aujourd'hui : la rose garde sa dernière orientation et le cap s'écrit « — »."}
 };
