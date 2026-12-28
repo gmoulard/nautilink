@@ -15,11 +15,11 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Maquette, non validée : [« Rose & courbes » avec le cap « Compas »](etudes/maquette-rose-compas.html).
 - La boussole donne la direction vers laquelle pointe le téléphone, le GPS la route sur le fond : elle ne vaut que si le téléphone est fixé au bateau, ignore la dérive et le courant, et le métal ou les aimants du bord peuvent la fausser.
 - Proposition (non validée) :
-  - la route du GPS reste en priorité quand elle est récente et que le bateau avance à plus de 2 nœuds ;
+  - la route du GPS reste en priorité quand elle est récente (moins de 15 secondes) ; deux seuils, pour ne pas sauter d'une source à l'autre : passage à la boussole sous 0,7 nœud, retour au GPS au-dessus de 2 nœuds (valeurs choisies par l'utilisateur le 2026-12-28, à essayer à bord) ;
   - sinon, le cap de la boussole, avec la mention « Compas » ;
-  - tant que la route du GPS est bonne, l'écart avec la boussole est appris puis appliqué (pose du téléphone, déclinaison, perturbations ; il garde une part de dérive et de courant) ; il est oublié si le téléphone bouge (mention « Compas non recalé ») ;
+  - au-dessus de 3 nœuds et route stable, l'écart avec la boussole est appris (moyenne sur environ 30 secondes) puis appliqué (pose du téléphone, déclinaison, perturbations ; il garde une part de dérive et de courant) ; il est oublié si le téléphone bouge (mention « Compas non recalé ») ;
   - affichage seulement (« Rose & courbes », « Vitesse & cap ») : ni journal de bord, ni polaire, ni courbe de cap.
-- À trancher : sens de « peu de temps GPS » (position lente à venir, ou GPS allumé moins souvent pour la batterie, auquel cas la boussole n'aide que pour le cap) ; seuil de 2 nœuds ; boussole toujours active ou à activer dans « Paramètres » ; allure calculée ou non avec le cap « Compas » ; Application web (autorisation demandée sur iPhone, navigateurs inégaux).
+- À trancher : sens de « peu de temps GPS » (position lente à venir, ou GPS allumé moins souvent pour la batterie, auquel cas la boussole n'aide que pour le cap) ; seuil d'apprentissage de 3 nœuds et moyenne de 30 secondes ; boussole toujours active ou à activer dans « Paramètres » ; allure calculée ou non avec le cap « Compas » ; Application web (autorisation demandée sur iPhone, navigateurs inégaux).
 
 ## 2. Études techniques
 
