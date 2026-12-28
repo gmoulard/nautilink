@@ -13,11 +13,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Contexte : [D-28dec26-08:32-423](07-decisions.md#d-28dec26-08:32-423), TODO-28dec26-08:32-566. Quand le dernier compte connecté se déconnecte, à qui vont les notifications ?
 - **Proposition** (non validée) : à personne, jusqu'à la prochaine connexion.
 
-### <a id="q-28dec26-08:32-624"></a>Q-28dec26-08:32-624 — Plusieurs comptes par téléphone : navigation en cours d'un autre compte
-
-- Contexte : TODO-28dec26-08:32-566. Un compte a une navigation ou une alerte en cours sur ce téléphone et un autre compte s'y connecte : ses notifications (relances, retard, SOS) arrivent-elles encore sur ce téléphone, et la connexion est-elle permise ?
-- **Proposition** (non validée) : connexion refusée tant que la navigation n'est pas terminée.
-
 ### <a id="q-28dec26-08:32-143"></a>Q-28dec26-08:32-143 — Plusieurs comptes par téléphone : secret et navigateurs Internet
 
 - Contexte : TODO-28dec26-08:32-566, [D-429](07-decisions.md#d-429). Avec une fiche par couple téléphone et compte, le secret est-il encore exigé, et la règle du dernier compte vaut-elle aussi pour les abonnements de notification des navigateurs Internet ?
