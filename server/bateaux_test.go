@@ -141,6 +141,19 @@ func TestBateaux(t *testing.T) {
 	if len(e.courrier.recus) != avant {
 		t.Fatalf("e-mail envoyé à la reprise : %+v", e.courrier.recus[avant:])
 	}
+
+	// RG-BAT-04 : le même jeton push sous un identifiant neuf quitte
+	// l'ancien enregistrement.
+	const neuf = "44444444-4444-4444-8444-444444444444"
+	if code, r := e.appel("PUT", "/appareils/"+neuf, autre, map[string]any{"plateforme": "android", "jetonPush": "fcm-1"}); code != 200 {
+		t.Fatalf("identifiant neuf : %d %v", code, r)
+	}
+	for id, attendu := range map[string]string{appareil1: "", neuf: "fcm-1"} {
+		var jeton string
+		if err := e.a.b.pool.QueryRow(t.Context(), "SELECT coalesce(jeton_push, '') FROM appareils WHERE id = $1", id).Scan(&jeton); err != nil || jeton != attendu {
+			t.Fatalf("jeton de %s : %q %v", id, jeton, err)
+		}
+	}
 }
 
 func TestPagesWebBateaux(t *testing.T) {

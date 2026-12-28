@@ -355,6 +355,13 @@ class StockageSession {
     return nouveau;
   }
 
+  /// Identifiant neuf après le refus de [refuse] (téléphone resté à un autre
+  /// compte sans secret, RG-BAT-04) ; l'identifiant déjà changé est gardé.
+  Future<String> renouvelerAppareilId(String refuse) async {
+    if (_p.getString(_appareil) == refuse) await _p.remove(_appareil);
+    return appareilId();
+  }
+
   /// Secret du téléphone (note de sécurité du 2026-12-18, TODO-5.119) : tiré
   /// au premier lancement, gardé dans le coffre, envoyé seulement à
   /// l'enregistrement du téléphone ; jamais affiché ni journalisé. `null`

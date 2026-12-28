@@ -148,6 +148,8 @@ class FauxServeurNautiLink {
   bool abonnementActif = false;
 
   /// Refus du prochain démarrage reçu : (statut, code, message).
+  /// Identifiants de téléphone refusés (`telephone_autre_compte`).
+  bool Function(String id)? refusAppareil;
   (int, String, String)? refusDemarrage;
 
   /// Refus des événements reçus : (statut, code, message).
@@ -508,6 +510,10 @@ class FauxServeurNautiLink {
       );
     }
     if (chemin.startsWith('/v1/appareils/')) {
+      final refus = refusAppareil;
+      if (refus != null && refus(chemin.split('/').last)) {
+        return erreur(403, 'telephone_autre_compte', 'Autre compte.');
+      }
       return reponse(200, {...c as Map, 'id': chemin.split('/').last});
     }
     if (r.method == 'PUT' &&

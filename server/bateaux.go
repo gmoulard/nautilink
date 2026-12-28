@@ -233,6 +233,14 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 		return ap, err
 	}
 	ap.ID = id
+	// Un jeton push ne reste que sur le dernier enregistrement qui l'envoie
+	// (RG-BAT-04) : l'ancien compte ne notifie plus ce téléphone.
+	if ap.JetonPush != nil && *ap.JetonPush != "" {
+		if _, err = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE jeton_push = $1 AND id <> $2::uuid",
+			*ap.JetonPush, id); err != nil {
+			return ap, err
+		}
+	}
 	if c.a("operateur") { // absent : réglage gardé (RG-PRM-10)
 		if _, err = a.b.pool.Exec(ctx, "UPDATE appareils SET operateur = $2 WHERE id = $1", id, ap.Operateur); err != nil {
 			return ap, err

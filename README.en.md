@@ -90,9 +90,9 @@ Latest change of each component; the full history, in French, is in the "Version
 
 | Component | Version | Latest major change |
 |-----------|---------|---------------------|
-| Server (API, Web App, administrator area) | 0.19.0 (API 0.2.69) | Administrator area, “Users”: apps used (NautiLink, Roadlink) and disk space per account |
+| Server (API, Web App, administrator area) | 0.19.1 (API 0.2.70) | Phone still held by another account without a secret: the app takes a new identifier and retries; push token kept by the latest registration only |
 | Server (previous) | 0.7.3 (API 0.2.64) | "Rose": wind and gust speed at the top of the instrument ([RG-NAV-74](docs/02-regles-metier.md#rg-nav-74)) |
-| Mobile app (Android, iPhone) | 0.24.0 | Dashed blue sailing route to the destination point on the map, also offline (less reliable) ([RG-NAV-89](docs/02-regles-metier.md#rg-nav-89)) |
+| Mobile app (Android, iPhone) | 0.24.1 | Phone still held by another account without a secret: the app takes a new identifier and retries; push token kept by the latest registration only |
 | Mobile app (previous) | 0.6.80 | reminder under the sign-in and on "Forgotten password" for an account created with Google or Apple ([D-22dec26-07:20-318](docs/07-decisions.md#d-22dec26-07:20-318)); before: small green coverage button on the full-screen trip maps, unticked, hatching of the public map ([D-21dec26-12:06-873](docs/07-decisions.md#d-21dec26-12:06-873)); before: safety at sea memo in Spanish, Italian and German ([D-356](docs/07-decisions.md#d-356)) |
 | Presentation website | 0.0.49 | Free apps, no ads and photo retention highlighted below the home banner ([RG-ECO-16](docs/02-regles-metier.md#rg-eco-16)) |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |

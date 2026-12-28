@@ -106,6 +106,29 @@ void main() {
     },
   );
 
+  test('téléphone resté à un autre compte : identifiant neuf, un seul nouvel essai', () async {
+    final ancien = await session.appareilId();
+    final d = serveur.depot(session, base);
+    serveur.refusAppareil = (id) => id == ancien;
+    await d.ouvrir();
+    await d.connexion('marin@example.org', 'secret123');
+    final neuf = await session.appareilId();
+    expect(neuf, isNot(ancien));
+    expect(serveur.appels, contains('PUT /v1/appareils/$neuf'));
+    expect(d.erreurEnregistrement, isNull);
+    expect(await session.renouvelerAppareilId(ancien), neuf);
+
+    // Refus qui persiste : deux essais, puis l'erreur est gardée.
+    serveur.refusAppareil = (_) => true;
+    serveur.appels.clear();
+    await d.enregistrerTelephone();
+    expect(
+      serveur.appels.where((a) => a.startsWith('PUT /v1/appareils/')),
+      hasLength(2),
+    );
+    expect(d.erreurEnregistrement, isNotNull);
+  });
+
   test('iPhone : rien n\'est choisi ; le choix est gardé et envoyé', () async {
     final d = serveur.depot(session, base, plateforme: 'ios');
     await d.ouvrir();

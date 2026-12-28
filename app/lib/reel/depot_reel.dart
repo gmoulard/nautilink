@@ -1842,21 +1842,25 @@ class DepotReel extends Depot {
     if (p == null) return;
     erreurEnregistrement = null;
     try {
-      final id = await session.appareilId();
+      var id = await session.appareilId();
       await _proposerReseau();
       final reseau = session.reseauTelephone;
-      await api.appel(
-        'PUT',
-        '/v1/appareils/$id',
-        json: {
-          'plateforme': p,
-          'nom': ?nomAppareil,
-          'versionApplication': versionApplication,
-          'jetonPush': ?await notifications?.jeton(),
-          'operateur': ?reseau,
-          'secretAppareil': ?await session.secretAppareil(),
-        },
-      );
+      final corps = <String, Object?>{
+        'plateforme': p,
+        'nom': ?nomAppareil,
+        'versionApplication': versionApplication,
+        'jetonPush': ?await notifications?.jeton(),
+        'operateur': ?reseau,
+        'secretAppareil': ?await session.secretAppareil(),
+      };
+      try {
+        await api.appel('PUT', '/v1/appareils/$id', json: corps);
+      } on ErreurApi catch (e) {
+        if (e.code != 'telephone_autre_compte') rethrow;
+        // Identifiant resté à un autre compte, sans secret (RG-BAT-04).
+        id = await session.renouvelerAppareilId(id);
+        await api.appel('PUT', '/v1/appareils/$id', json: corps);
+      }
       if (reseau != null && !session.reseauEnvoye) {
         await session.reseauTelephoneEnvoye();
       }

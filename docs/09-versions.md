@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-28 | 0.19.1 | 0.2.70 | 0.24.1 | 0.0.49 | Téléphone resté à un autre compte sans secret : l'application prend un identifiant neuf et réessaie ; jeton push gardé par le dernier enregistrement seulement ([D-28dec26-08:32-423](07-decisions.md#d-28dec26-08:32-423)) ; les applications plus anciennes restent compatibles, sans le nouvel essai |
 | 2026-12-28 | 0.19.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur, « Utilisateurs » : applications utilisées (NautiLink, Roadlink) et espace disque de chaque compte ([D-28dec26-07:18-888](07-decisions.md#d-28dec26-07:18-888)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-28 | 0.18.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur : fiche d'une navigation complète comme au log de nav, photos et notes vocales, taille par type de données ([D-28dec26-00:10-537](07-decisions.md#d-28dec26-00:10-537)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.17.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur, « Navigations » : taille totale prise en base par chaque navigation ([D-27dec26-23:45-980](07-decisions.md#d-27dec26-23:45-980)) ; aucun changement d'API, combinaisons compatibles. |

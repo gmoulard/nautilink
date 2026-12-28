@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.69
+  version: 0.2.70
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -564,7 +564,7 @@ paths:
     put:
       tags: [Appareils et bateaux]
       summary: 'Enregistrer ou mettre à jour le téléphone de l''utilisateur (plateforme, jeton push).'
-      description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : sans e-mail à l''ancien compte (RG-BAT-04), seulement avec le `secretAppareil` gardé à l''enregistrement de ce téléphone ; sans lui, ou avec un autre : 403 `telephone_autre_compte` (D-429, API 0.2.50).'
+      description: 'L''identifiant est tiré au hasard par l''application à sa première ouverture et gardé sur le téléphone. La session qui l''enregistre lui est rattachée (RG-CPT-08). Un téléphone déjà enregistré par un autre compte passe à ce compte : sans e-mail à l''ancien compte (RG-BAT-04), seulement avec le `secretAppareil` gardé à l''enregistrement de ce téléphone ; sans lui, ou avec un autre : 403 `telephone_autre_compte` (D-429, API 0.2.50) ; l''application tire alors un nouvel identifiant et réessaie une fois. Un `jetonPush` envoyé est effacé des autres enregistrements qui le portent (D-28dec26-08:32-423, API 0.2.70).'
       x-regles: [RG-BAT-04, RG-BAT-05, RG-IOS-01, RG-IOS-06, RG-AND-08]
       requestBody:
         required: true
