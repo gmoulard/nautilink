@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — « Rose & courbes » avec le cap « Compas »</title>
+<style>
+  :root{--fond:#F4FAFE;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2}
+  body{margin:0;background:#fff;color:#0B2A55;font-family:system-ui,sans-serif;padding:20px}
+  h1{font-size:20px;margin:0 0 4px} p{font-size:14px;color:#4A6380;max-width:720px}
+  .ctl{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:16px;align-items:center}
+  .tel{width:340px;background:var(--fond);color:var(--txt);border:2px solid var(--filet);border-radius:28px;overflow:hidden;padding-bottom:14px}
+  .tel.nuit{--fond:#000;--txt:#E00000;--sec:#A00000;--filet:#600000}
+  .haut{display:flex;align-items:center;padding:10px 6px}.haut b{flex:1;text-align:center;font-size:18px}.haut span{width:40px;text-align:center;font-size:24px}
+  .btn{display:flex;gap:8px;padding:4px 14px}.btn div{flex:1;text-align:center;border-radius:8px;padding:7px;border:1px solid var(--filet);font-size:14px}
+  .btn div.on{background:#0B7F86;color:#fff}.nuit .btn div.on{background:#600000;color:#ff4040}
+  .leg{text-align:center;font-size:12px;color:var(--sec)}
+  svg{display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<h1>« Rose & courbes » avec le cap « Compas » — maquette</h1>
+<p>Maquette non validée (<a href="../06-questions-ouvertes.md">Q-28dec26-19:30-195</a>), aucune règle écrite, valeurs d'exemple. La disposition suit RG-NAV-74 et RG-NAV-75 ; la nouveauté est la mention sous le cap.</p>
+<div class="ctl">
+  <label>Situation <select id="cas">
+    <option value="gps">Le bateau avance : route GPS (comme aujourd'hui)</option>
+    <option value="compas" selected>Lent ou GPS absent : cap « Compas » recalé</option>
+    <option value="brut">Téléphone déplacé : « Compas non recalé »</option>
+    <option value="rien">Ni GPS ni boussole : « — »</option>
+  </select></label>
+  <label><input type="checkbox" id="nuit"> Mode nuit</label>
+</div>
+<div class="tel" id="tel">
+  <div class="haut"><span>←</span><span>‹</span><b>Rose &amp; courbes</b><span>›</span><span>☾</span></div>
+  <div id="rose"></div>
+  <div class="btn"><div>Vitesse</div><div class="on">Cap</div></div>
+  <div id="courbe"></div>
+  <div class="leg" id="leg"></div>
+</div>
+<p id="expl"></p>
+<script>
+const CAS={
+  gps:{cap:45,v:'5,4',m:'',e:"La route du GPS, sans mention : rien ne change."},
+  compas:{cap:52,v:'0,8',m:'Compas',e:"Sous 2 nœuds ou sans GPS récent : le cap vient de la boussole, corrigé de l'écart appris tant que le GPS était bon. La courbe de cap s'interrompt : elle ne garde que la route du GPS."},
+  brut:{cap:128,v:'0,8',m:'Compas non recalé',e:"Le téléphone a bougé : l'écart appris est oublié jusqu'à ce que le bateau avance de nouveau."},
+  rien:{cap:null,v:'—',m:'',e:"Comme aujourd'hui : la rose garde sa dernière orientation et le cap s'écrit « — »."}
+};
+const $=i=>document.getElementById(i);
+const pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
+const arc=(a,b,r,c,w)=>`<path d="M${pt(a,r)} A${r} ${r} 0 ${b-a>180?1:0} 1 ${pt(b,r)}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+function dessine(){
+  const k=$('cas').value, s=CAS[k], n=$('nuit').checked;
+  $('tel').className='tel'+(n?' nuit':'');
+  const txt=n?'#E00000':'#000', turq=n?'#E00000':'#17A2B0', alerte=n?'#E00000':'#D32F2F', coque=n?'#2a0000':'#d5eef2';
+  const cap=s.cap??45, vent=300; // direction d'où vient le vent
+  let g=`<circle r="150" fill="none" stroke="${turq}" stroke-width="2"/>`;
+  g+=arc(40,160,128,n?'#500000':'#2E9E44',10)+arc(200,320,128,alerte,10)+arc(160,200,128,n?'#600000':'#B3B3B3',10);
+  for(const a of [45,60,90,110,140,160]) for(const b of [a,360-a]) g+=`<line x1="${pt(b,123)[0]}" y1="${pt(b,123)[1]}" x2="${pt(b,133)[0]}" y2="${pt(b,133)[1]}" stroke="${n?'#000':'#000'}" stroke-width="2"/>`;
+  for(let d=0;d<360;d+=10){const a=d-cap,l=d%30?5:10;g+=`<line x1="${pt(a,149)[0]}" y1="${pt(a,149)[1]}" x2="${pt(a,149-l)[0]}" y2="${pt(a,149-l)[1]}" stroke="${txt}" stroke-width="1"/>`;}
+  for(let d=0;d<360;d+=30){const r=((d-cap)%360+360)%360; if(r<(s.m.length>6?52:28)||r>(s.m.length>6?308:332)) continue;
+    const L={0:'N',90:'E',180:'S',270:'O'}[d], [x,y]=pt(r,L?108:110);
+    g+=`<text x="${x}" y="${y}" fill="${txt}" font-size="${L?22:12}" font-weight="${L?700:400}" text-anchor="middle" dominant-baseline="central">${L??d}</text>`;}
+  g+=`<path d="M0 -68 C52 -40 64 26 46 82 L-46 82 C-64 26 -52 -40 0 -68Z" fill="${coque}" stroke="${turq}" stroke-width="4"/>`;
+  g+=`<g transform="rotate(${vent-cap})"><path d="M0 -114 L-10 -140 L0 -134 L10 -140Z" fill="${n?'#E00000':'#1A73E8'}"/></g>`;
+  g+=`<path d="M-10 -150 L10 -150 L0 -128Z" fill="${alerte}"/>`;
+  g+=`<text y="-100" fill="${txt}" font-size="38" font-weight="700" text-anchor="middle">${s.cap===null?'—':String(s.cap).padStart(3,'0')}</text>`;
+  if(s.m){const w=s.m.length*8+18;
+    g+=`<rect x="${-w/2}" y="-93" width="${w}" height="21" rx="10" fill="${n?'#000':'#FFF3D6'}" stroke="${n?'#E00000':'#B26A00'}"/><text y="-78" fill="${n?'#E00000':'#8A5200'}" font-size="13" font-weight="700" text-anchor="middle">${s.m}</text>`;}
+  g+=`<text y="-24" fill="${txt}" font-size="14" text-anchor="middle">${s.cap===null?'—':'Travers'}</text><text y="24" fill="${txt}" font-size="44" font-weight="700" text-anchor="middle">${s.v}</text><text y="44" fill="${txt}" font-size="13" text-anchor="middle">nœuds</text>`;
+  const coin=(x,a,t,v)=>`<text x="${x}" y="-148" fill="${txt}" font-size="13" text-anchor="${a}">${t}</text><text x="${x}" y="-132" fill="${txt}" font-size="13" text-anchor="${a}">${v}</text>`;
+  g+=coin(-163,'start','Vent','12 nœuds')+coin(163,'end','Rafale','18 nœuds');
+  $('rose').innerHTML=`<svg width="326" height="326" viewBox="-165 -163 330 328">${g}</svg>`;
+  let c=''; for(const y of [15,45,75]) c+=`<line x1="0" x2="300" y1="${y}" y2="${y}" stroke="var(--filet)"/>`;
+  const fin=k==='gps'?300:205;
+  let p=''; for(let x=0;x<=fin;x+=5) p+=(x?'L':'M')+x+' '+(45+14*Math.sin(x/23)+5*Math.sin(x/7)).toFixed(1)+' ';
+  c+=`<path d="${p}" fill="none" stroke="${turq}" stroke-width="2"/>`;
+  ['18:10','18:14','18:18'].forEach((h,i)=>c+=`<text x="${30+i*115}" y="102" fill="var(--sec)" font-size="11">${h}</text>`);
+  $('courbe').innerHTML=`<svg width="300" height="108" viewBox="0 0 300 108">${c}</svg>`;
+  $('leg').textContent=k==='gps'?'GPS 045 · degrés · Cap 045':`GPS — · degrés · Cap ${s.cap===null?'—':String(s.cap).padStart(3,'0')}${s.m?' (compas)':''}`;
+  $('expl').textContent=s.e;
+}
+$('cas').onchange=$('nuit').onchange=dessine; dessine();
+</script>
+</body>
+</html>

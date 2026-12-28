@@ -8,6 +8,19 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
+### <a id="q-28dec26-19:30-195"></a>Q-28dec26-19:30-195 — Cap donné par la boussole du téléphone quand le GPS n'en donne pas
+
+- Priorité : plus tard.
+- Demande de l'utilisateur du 2026-12-28 : utiliser la boussole pour améliorer la captation du cap, surtout quand on a peu de temps GPS.
+- Maquette, non validée : [« Rose & courbes » avec le cap « Compas »](etudes/maquette-rose-compas.html).
+- La boussole donne la direction vers laquelle pointe le téléphone, le GPS la route sur le fond : elle ne vaut que si le téléphone est fixé au bateau, ignore la dérive et le courant, et le métal ou les aimants du bord peuvent la fausser.
+- Proposition (non validée) :
+  - la route du GPS reste en priorité quand elle est récente et que le bateau avance à plus de 2 nœuds ;
+  - sinon, le cap de la boussole, avec la mention « Compas » ;
+  - tant que la route du GPS est bonne, l'écart avec la boussole est appris puis appliqué (pose du téléphone, déclinaison, perturbations ; il garde une part de dérive et de courant) ; il est oublié si le téléphone bouge (mention « Compas non recalé ») ;
+  - affichage seulement (« Rose & courbes », « Vitesse & cap ») : ni journal de bord, ni polaire, ni courbe de cap.
+- À trancher : sens de « peu de temps GPS » (position lente à venir, ou GPS allumé moins souvent pour la batterie, auquel cas la boussole n'aide que pour le cap) ; seuil de 2 nœuds ; boussole toujours active ou à activer dans « Paramètres » ; allure calculée ou non avec le cap « Compas » ; Application web (autorisation demandée sur iPhone, navigateurs inégaux).
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
