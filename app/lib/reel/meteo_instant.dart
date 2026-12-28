@@ -96,6 +96,7 @@ bool meteoRenseignee(MeteoInstant m) =>
     m.temperatureAir != null ||
     m.ventNoeuds != null ||
     m.hauteurVagues != null ||
+    m.temperatureEau != null ||
     m.pressions.isNotEmpty;
 
 /// Garde la réponse du serveur sur le téléphone.

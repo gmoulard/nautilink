@@ -594,7 +594,7 @@
     var note = [];
     if (mEchec) { note.push(meteo.getAttribute("data-echec")); }
     else if (!mReleve) { note.push(meteo.getAttribute("data-chargement")); }
-    if (mReleve && (air !== null || force !== null || vagues !== null)) { note.push(meteo.getAttribute("data-releve").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
+    if (mReleve && (air !== null || force !== null || vagues !== null || eau !== null)) { note.push(meteo.getAttribute("data-releve").replace("%s", Math.max(0, Math.round((Date.now() - Date.parse(mReleve.releveeLe)) / 60000)))); }
     document.getElementById("meteo-note").textContent = note.join(" ");
   }
   function releverMeteo() {
@@ -610,7 +610,7 @@
       window.fetch(meteo.getAttribute("data-adresse") + "?latitude=" + p.coords.latitude + "&longitude=" + p.coords.longitude, { credentials: "same-origin" })
         .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
         .then(function (r) {
-          if (typeof r.temperatureAirCelsius !== "number" && typeof r.ventVitesseNoeuds !== "number" && typeof r.hauteurVaguesMetres !== "number" && !(r.pressions || []).length) { throw new Error("vide"); }
+          if (typeof r.temperatureAirCelsius !== "number" && typeof r.ventVitesseNoeuds !== "number" && typeof r.hauteurVaguesMetres !== "number" && typeof r.temperatureEauCelsius !== "number" && !(r.pressions || []).length) { throw new Error("vide"); }
           mReleve = r; mEchec = false; mEnCours = false; mEssais = 0; mDemande = Date.now(); dessinerMeteo();
           try { window.localStorage.setItem(mCle, JSON.stringify(r)); } catch (e) { /* stockage indisponible */ }
         })

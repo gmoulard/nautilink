@@ -82,6 +82,24 @@ void main() {
     expect(await relireMeteo(maintenant.add(const Duration(hours: 4))), isNull);
   });
 
+  testWidgets('eau seule, sans Météo-France : affichée et gardée', (
+    tester,
+  ) async {
+    final reponse = <String, Object?>{
+      'releveeLe': '2026-12-22T15:00:00Z',
+      'pressions': const [],
+      'temperatureEauCelsius': 14.2,
+      'sourceEau': 'HTMNET',
+      'heureEau': '2026-12-22T14:00:00Z',
+    };
+    await ouvrir(tester, meteo: MeteoInstant.depuisJson(reponse));
+    expect(texte(tester, 'meteo-eau'), '14,2°');
+    expect(texte(tester, 'meteo-air'), 'indisponible');
+    expect(texte(tester, 'meteo-note'), contains('relevée il y a'));
+    await garderMeteo(reponse);
+    expect((await relireMeteo(maintenant))!.temperatureEau, 14.2);
+  });
+
   test('tendance : seuils de 1 et 4 hPa', () {
     expect(tendanceDe(0.9), Tendance.stable);
     expect(tendanceDe(1), Tendance.hausseLente);

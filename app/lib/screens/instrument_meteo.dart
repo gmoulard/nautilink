@@ -358,7 +358,7 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
     final note = [
       if (m == null && !_echec) l.meteoLoading,
       if (_echec) l.meteoOffline,
-      if (m != null && (air != null || vent != null || vagues != null))
+      if (m != null && (air != null || vent != null || vagues != null || eau != null))
         l.meteoReadAgo(
           max(0, widget.maintenant().difference(m.releveeLe).inMinutes),
         ),

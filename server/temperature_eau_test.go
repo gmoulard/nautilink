@@ -1,9 +1,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -75,9 +77,45 @@ func TestTemperatureEau(t *testing.T) {
 	if r := service().temperature(t.Context(), 43.29, 5.36, maintenant); r != nil {
 		t.Errorf("panne : %+v", r)
 	}
+	// HTMNET sans réponse : Open-Meteo répond quand même.
+	om, omCode = fmt.Sprintf(`{"current":{"time":%d,"sea_surface_temperature":14.2}}`, maintenant.Unix()), 200
+	fin := make(chan struct{})
+	lent := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-fin }))
+	defer lent.Close()
+	defer close(fin)
+	s = service()
+	s.htmnetURL, s.delai = lent.URL, 200*time.Millisecond
+	if r := s.temperature(t.Context(), 43.29, 5.36, maintenant); r == nil || r.source != "Open-Meteo" {
+		t.Errorf("HTMNET sans réponse : %+v", r)
+	}
+	// L'abandon d'un appelant n'est pas gardé comme un échec.
+	abandonne, annuler := context.WithCancel(t.Context())
+	annuler()
+	s = service()
+	s.temperature(abandonne, 43.29, 5.36, maintenant)
+	if r := s.temperature(t.Context(), 43.29, 5.36, maintenant); r == nil {
+		t.Error("après un abandon : rien")
+	}
 	// Services non réglés : aucun appel, rien.
 	n = len(appelsOM)
 	if r := nouveauServiceEau(config{}).temperature(t.Context(), 43.29, 5.36, maintenant); r != nil || len(appelsOM) != n {
 		t.Errorf("éteint : %+v", r)
 	}
+}
+
+// Le navigateur ne juge pas « vide » un relevé qui ne porte que l'eau.
+func TestReleveEauSeuleSurLeWeb(t *testing.T) {
+	js, err := os.ReadFile("web/static/instruments.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ligne := range strings.Split(string(js), "\n") {
+		if strings.Contains(ligne, `new Error("vide")`) {
+			if !strings.Contains(ligne, "r.temperatureEauCelsius") {
+				t.Errorf("eau oubliée : %s", ligne)
+			}
+			return
+		}
+	}
+	t.Error("contrôle du relevé vide introuvable")
 }

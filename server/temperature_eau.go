@@ -26,7 +26,7 @@ const (
 	sourceEauHTMNET    = "HTMNET"
 	sourceEauOpenMeteo = "Open-Meteo"
 
-	delaiEau         = 8 * time.Second
+	delaiEau         = 4 * time.Second
 	gardeEauHTMNET   = 10 * time.Minute
 	gardeEauModele   = time.Hour
 	gardeEauEchec    = time.Minute
@@ -51,6 +51,7 @@ type serviceEau struct {
 	htmnetURL, openMeteoURL string
 	distanceKm              float64
 	age                     time.Duration
+	delai                   time.Duration // par demande
 	client                  *http.Client
 
 	mu    sync.Mutex
@@ -62,7 +63,8 @@ func nouveauServiceEau(cfg config) *serviceEau {
 		htmnetURL: cfg.HTMNET, openMeteoURL: cfg.OpenMeteo,
 		distanceKm: cfg.HTMNETDistanceKm,
 		age:        time.Duration(cfg.HTMNETAgeHeures * float64(time.Hour)),
-		client:     &http.Client{Timeout: delaiEau},
+		delai:      delaiEau,
+		client:     &http.Client{},
 	}
 }
 
@@ -71,8 +73,6 @@ func (s *serviceEau) temperature(ctx context.Context, lat, lon float64, maintena
 	if s == nil {
 		return nil
 	}
-	ctx, fin := context.WithTimeout(ctx, delaiEau)
-	defer fin()
 	if s.htmnetURL != "" {
 		var proche *temperatureEau
 		var distance float64
@@ -145,6 +145,11 @@ func (s *serviceEau) lire(ctx context.Context, cle, adresse string, duree time.D
 }
 
 func (s *serviceEau) demander(ctx context.Context, adresse string, decoder func([]byte) ([]temperatureEau, error)) ([]temperatureEau, error) {
+	// Un délai par demande, pour qu'HTMNET en panne laisse Open-Meteo
+	// répondre ; détaché de l'appelant, dont l'abandon ne doit pas être gardé
+	// comme un échec pour les autres.
+	ctx, fin := context.WithTimeout(context.WithoutCancel(ctx), s.delai)
+	defer fin()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, adresse, nil)
 	if err != nil {
 		return nil, err
