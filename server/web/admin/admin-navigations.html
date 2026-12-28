@@ -74,31 +74,84 @@
   <dt>Durée</dt><dd>{{.N.DureeMinutes}} min</dd>
   <dt>Distance</dt><dd>{{.N.Distance}}</dd>
   <dt>Taille totale</dt><dd>{{taille .N.Place}}</dd>
-  <dt>Lignes du journal</dt><dd>{{len .Evenements}}, dont {{.Positions}} avec une position</dd>
+  <dt>Lignes du journal</dt><dd>{{len .Page.Journal}}, dont {{.Positions}} avec une position</dd>
+{{with .Page}}
+  {{if .N.ChefDeBord}}<dt>Chef de bord</dt><dd>{{.N.ChefDeBord}}</dd>{{end}}
+  {{if .N.Numero}}<dt>Numéro</dt><dd>{{.N.Numero}}</dd>{{end}}
+  {{if .N.PersonnesABord}}<dt>Personnes à bord</dt><dd>{{.N.PersonnesABord}}</dd>{{end}}
+  {{if .L.LieuDepart}}<dt>Lieu de départ</dt><dd>{{.L.LieuDepart}}</dd>{{end}}
+  {{if .L.LieuArrivee}}<dt>Lieu d'arrivée</dt><dd>{{.L.LieuArrivee}}</dd>{{end}}
+  {{if .L.MeteoDepart}}<dt>Météo au départ</dt><dd>{{.L.MeteoDepart}}</dd>{{end}}
+  {{if .L.MeteoArrivee}}<dt>Météo à l'arrivée</dt><dd>{{.L.MeteoArrivee}}</dd>{{end}}
+  {{if .Destination}}<dt>Destination</dt><dd>{{.Destination}}</dd>{{end}}
+  <dt>Fréquence des positions</dt><dd>{{.Frequence}}</dd>
+  {{if .EnCours}}{{if .L.Derniere}}<dt>Dernière position</dt><dd>{{.L.Derniere}}, {{.L.HeureD}}</dd>{{end}}{{end}}
+  {{if .N.ArretSansReponse}}<dt>Arrêt</dt><dd>automatique, sans réponse du navigateur</dd>{{else if .N.ClotureAutomatiqueLe}}<dt>Arrêt</dt><dd>clôture automatique, quota épuisé</dd>{{end}}
+  {{if .LienPublic}}<dt>Lien public</dt><dd><a class="lien" href="{{.LienPublic}}">{{.LienPublic}}</a></dd>{{end}}
+{{end}}
 </dl>
 </div>
 <div class="carte">
+<h2>Place en base par type de données</h2>
+<div class="defilement">
+<table>
+  <thead><tr><th scope="col">Type</th><th scope="col">Nombre</th><th scope="col">Taille</th></tr></thead>
+  <tbody>
+  {{range .Tailles}}<tr><td>{{.Type}}</td><td>{{.Nombre}}</td><td>{{taille .Taille}}</td></tr>
+  {{end}}
+  </tbody>
+  <tfoot><tr><th scope="row">Total</th><td></td><th>{{taille .N.Place}}</th></tr></tfoot>
+</table>
+</div>
+<p class="aide">Octets rangés en base, index non compris.</p>
+</div>
+<div class="carte">
+<h2>Carte</h2>
+{{if .Page.Carte}}{{template "carte" .Page.Carte}}
+<p class="aide source">Fond de carte © les contributeurs d'OpenStreetMap · balisage © OpenSeaMap</p>{{else}}<p>Aucune position reçue.</p>{{end}}
+</div>
+<div class="carte">
 <h2>Alertes SOS</h2>
-{{template "admin-alertes" .Alertes}}
+{{if .Page.Alertes}}<ul>
+{{range .Page.Alertes}}<li><strong>SOS</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{else}} · position non disponible{{end}}{{if .A.ProblemeRencontre}} · {{.A.ProblemeRencontre}}{{end}}{{if .A.PersonnesABord}} · {{.A.PersonnesABord}} à bord{{end}}{{if .A.Sms}}<br>SMS : {{range .A.Sms}}{{.Telephone}} ({{.Statut}}) {{end}}{{end}}{{if .A.EmailsEnvoyesA}}<br>E-mails : {{range .A.EmailsEnvoyesA}}{{.}} {{end}}{{end}}</li>
+{{end}}</ul>{{else}}<p>Aucune alerte SOS.</p>{{end}}
+</div>
+{{if .Page.SmsServeur}}<div class="carte">
+<h2>SMS envoyés par NautiLink</h2>
+<ul>{{range .Page.SmsServeur}}<li><strong>{{.Type}}</strong> · {{.Heure}} · {{.Ami}} · {{.Statut}}</li>{{end}}</ul>
+</div>{{end}}
+{{with .Polaire}}<div class="carte" id="polaire">
+<h2>Polaire de la navigation</h2>
+{{template "polaire-bloc" .}}
+</div>{{end}}
+{{with .Page.N.Fiche}}<div class="carte">
+<h2>Bateau</h2>
+<dl class="chiffres">
+  <dt>Nom</dt><dd>{{.Nom}}</dd>
+  <dt>Type</dt><dd>{{if eq .Type "voilier"}}Voilier{{else}}Bateau à moteur{{end}}</dd>
+  {{if .LongueurMetres}}<dt>Longueur</dt><dd>{{nombre .LongueurMetres}} m</dd>{{end}}
+  {{if .Immatriculation}}<dt>Immatriculation</dt><dd>{{.Immatriculation}}</dd>{{end}}
+  {{if .PortAttache}}<dt>Port d'attache</dt><dd>{{.PortAttache}}</dd>{{end}}
+  {{if .Moteur}}<dt>Moteur</dt><dd>{{.Moteur}}</dd>{{end}}
+  {{if .TirantEauMetres}}<dt>Tirant d'eau</dt><dd>{{nombre .TirantEauMetres}} m</dd>{{end}}
+</dl>
+{{if .AUnePhoto}}<p><img class="photo-bateau" src="{{$.BaseAdmin}}/navigations/{{$.D.N.ID}}/photo-bateau" alt="Photo du bateau" loading="lazy"></p>{{end}}
+</div>{{end}}
+<div class="carte">
+<h2>Amis</h2>
+{{if .Page.N.Amis}}<ul>{{range .Page.N.Amis}}<li>{{.Nom}}</li>{{end}}</ul>{{else}}<p>Aucun ami.</p>{{end}}
 </div>
 <div class="carte">
 <h2>Journal de bord</h2>
-{{if .Evenements}}
-<div class="defilement">
-<table class="empilable">
-  <thead><tr><th scope="col">Heure</th><th scope="col">Type</th><th scope="col">Position</th><th scope="col">Texte</th><th scope="col">Remarque</th></tr></thead>
-  <tbody>
-  {{range .Evenements}}
-  <tr><td data-label="Heure">{{.HeureParis}}</td><td data-label="Type">{{.Type}}</td>
-      <td data-label="Position">{{.Position}}</td><td data-label="Texte">{{.Texte}}</td>
-      <td data-label="Remarque">{{if .Masque}}masquée {{end}}{{if .EnRetard}}reçue en retard {{end}}{{if .Fichier}}fichier joint{{end}}</td></tr>
-  {{end}}
-  </tbody>
-</table>
-</div>
-{{else}}
-<p>Journal vide.</p>
-{{end}}
+{{if .Page.Journal}}<ol class="journal">
+{{range .Page.Journal}}<li class="evenement {{.E.Type}}">
+  <p class="entete"><strong>{{.Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Coordonnees}} · {{.Coordonnees}}{{end}}{{if .Masque}} · <span class="aide">en dehors des heures affichées</span>{{end}}</p>
+  {{if .Meteo}}<p class="texte">{{.Meteo}}</p>{{end}}
+  {{if .E.Texte}}<p class="texte">{{.E.Texte}}</p>{{end}}
+  {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.BaseAdmin}}/navigations/{{$.D.N.ID}}/fichiers/{{.E.ID}}"><img class="photo" src="{{$.BaseAdmin}}/navigations/{{$.D.N.ID}}/fichiers/{{.E.ID}}" alt="Photo du journal, {{.Heure}}" loading="lazy"></a></p>{{else}}<p class="aide">Photo absente du serveur ({{if .E.Fichier.Efface}}effacée{{else}}pas encore reçue{{end}}).</p>{{end}}{{end}}
+  {{if .Vocal}}{{if .E.Fichier.Recu}}<audio controls preload="none" src="{{$.BaseAdmin}}/navigations/{{$.D.N.ID}}/fichiers/{{.E.ID}}"></audio>{{else}}<p class="aide">Note vocale absente du serveur ({{if .E.Fichier.Efface}}effacée{{else}}pas encore reçue{{end}}).</p>{{end}}{{end}}
+</li>
+{{end}}</ol>{{else}}<p>Journal vide.</p>{{end}}
 </div>
 <div class="carte">
 <h2>Corbeille et suppression</h2>
@@ -122,4 +175,5 @@
 </form>
 </div>
 {{end}}
+<script src="{{.Base}}/static/polaire-zoom.js"></script>
 {{template "admin-bas" .}}{{end}}

@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-28 | 0.18.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur : fiche d'une navigation complète comme au log de nav, photos et notes vocales, taille par type de données ([D-28dec26-00:10-537](07-decisions.md#d-28dec26-00:10-537)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.17.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur, « Navigations » : taille totale prise en base par chaque navigation ([D-27dec26-23:45-980](07-decisions.md#d-27dec26-23:45-980)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-27 | 0.16.0 | 0.2.69 | 0.24.0 | 0.0.49 | Route à la voile en pointillés bleus jusqu'au point de destination sur « Carte », bords selon le vent et la polaire, sans traverser les côtes ([RG-NAV-89](02-regles-metier.md#rg-nav-89)) ; l'API gagne `GET /v1/navigations/{navigationId}/route-voile` ; anciennes applications compatibles ; l'application 0.24.0 avec un serveur plus ancien dit la route indisponible. Le serveur doit joindre `overpass-api.de`. |
 | 2026-12-27 | 0.15.1 | 0.2.68 | 0.23.1 | 0.0.49 | Instrument « Météo » affiché dès l'ouverture : relevé gardé 3 heures, demandé à l'avance, appels à Météo-France en parallèle ([D-27dec26-22:54-625](07-decisions.md#d-27dec26-22:54-625)) ; aucun changement d'API, combinaisons compatibles. |

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -73,10 +74,63 @@ type donneesAdminNavigations struct {
 }
 
 type donneesAdminNavigation struct {
-	N          navigationAdmin
-	Evenements []evenementAdmin
-	Positions  int
-	Alertes    []alerteAdmin
+	N         navigationAdmin
+	Positions int
+	// Page du log de nav (RG-WEB-12), lue comme par son navigateur, sans ses
+	// formulaires.
+	Page    donneesNavigation
+	Polaire *donneesPolaire
+	Tailles []ligneTaille
+}
+
+// ligneTaille : place prise en base par un type de données d'une navigation.
+type ligneTaille struct {
+	Type   string
+	Nombre int64
+	Taille int64
+}
+
+// taillesParType : détail de placeDeNavigation, par type de données.
+func (a *app) taillesParType(ctx context.Context, id string) ([]ligneTaille, error) {
+	lignes, err := a.b.pool.Query(ctx, `SELECT sorte, nombre, taille FROM (
+		SELECT 1 AS rang, 'fiche' AS sorte, count(*) AS nombre, coalesce(sum(pg_column_size(n.*)), 0) AS taille FROM navigations n WHERE n.id = $1
+		UNION ALL SELECT 2, e.type, count(*), sum(pg_column_size(e.*)) FROM evenements e WHERE e.navigation_id = $1 GROUP BY e.type
+		UNION ALL SELECT 3, f.type_media, count(*), sum(pg_column_size(f.contenu)) FROM fichiers f
+			JOIN evenements v ON v.id = f.evenement_id WHERE v.navigation_id = $1 GROUP BY f.type_media
+		UNION ALL SELECT 4, 'alertes_sos', count(*), coalesce(sum(pg_column_size(s.*)), 0) FROM alertes_sos s WHERE s.navigation_id = $1
+		UNION ALL SELECT 5, 'sms_declares', count(*), coalesce(sum(pg_column_size(d.*)), 0) FROM sms_declares d WHERE d.navigation_id = $1
+		UNION ALL SELECT 6, 'sms_serveur', count(*), coalesce(sum(pg_column_size(m.*)), 0) FROM sms_serveur m WHERE m.navigation_id = $1
+		) t WHERE nombre > 0 ORDER BY rang, taille DESC, sorte`, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(lignes, func(l pgx.CollectableRow) (ligneTaille, error) {
+		var t ligneTaille
+		err := l.Scan(&t.Type, &t.Nombre, &t.Taille)
+		t.Type = libelleTaille(t.Type)
+		return t, err
+	})
+}
+
+func libelleTaille(sorte string) string {
+	switch sorte {
+	case "fiche":
+		return "Fiche de la navigation"
+	case "image/jpeg":
+		return "Photos (fichiers)"
+	case "audio/mp4":
+		return "Notes vocales (fichiers)"
+	case "alertes_sos":
+		return "Alertes SOS"
+	case "sms_declares":
+		return "SMS envoyés par le téléphone"
+	case "sms_serveur":
+		return "SMS envoyés par NautiLink"
+	}
+	if l, ok := libellesEvenement[sorte]; ok {
+		return "Journal : " + l
+	}
+	return sorte
 }
 
 const maxNavigationsAdmin = 200
@@ -174,26 +228,16 @@ func (a *app) navigationAdminDetail(ctx context.Context, id string) (donneesAdmi
 	if d.N, err = a.navigationEnAdmin(ctx, n); err != nil {
 		return d, err
 	}
-	evts, _, _, err := a.journalDeBord(ctx, n, 0)
-	if err != nil {
+	if d.Page, err = a.donneesVues(ctx, n, "navigateur", n.navigateur, heureWeb, "fr"); err != nil {
 		return d, err
 	}
-	for _, e := range evts {
-		l := evenementAdmin{evenementJSON: e, HeureParis: enParis(e.HeureAcquisition), Position: positionTexte(e.Position)}
-		if e.Texte != nil {
-			l.Texte = *e.Texte
-		}
-		if e.Position != nil {
+	for _, l := range d.Page.Journal {
+		if l.E.Position != nil {
 			d.Positions++
 		}
-		d.Evenements = append(d.Evenements, l)
 	}
-	al, err := a.alertesDuNavigateur(ctx, n.navigateur)
-	if err != nil {
-		return d, err
-	}
-	d.Alertes = alertesEnAdmin(al, id)
-	return d, nil
+	d.Tailles, err = a.taillesParType(ctx, id)
+	return d, err
 }
 
 // supprimerNavigationAdmin : suppression définitive, comme la purge de la
@@ -286,6 +330,16 @@ func (a *app) routesNavigationsAdmin(mux *http.ServeMux, ca string,
 		if err != nil {
 			return err
 		}
+		if n.Page.N.Etat == "terminee" {
+			pts, _, err := a.polaireNavigation(r.Context(), n.N.NavigateurID, n.N.ID)
+			if err != nil {
+				return err
+			}
+			if calculerPolaire(pts, optionsPolaire{}).maximum() > 0 {
+				n.Polaire = donneesPolaireDe(pts, optionsDe(r), "fr", ca+"/navigations/"+n.N.ID+"#polaire", "")
+			}
+		}
+		origineSeulement(w) // dalles de la carte
 		d.Titre, d.D = n.N.Nom, n
 		a.rendreAdmin(w, "admin-navigation.html", d)
 		return nil
@@ -295,6 +349,34 @@ func (a *app) routesNavigationsAdmin(mux *http.ServeMux, ca string,
 			return err
 		}
 		return fiche(w, r, d)
+	}))
+	// Photos et notes vocales du journal, photo du bateau.
+	mux.HandleFunc("GET "+ca+"/navigations/{id}/fichiers/{evenement}", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		id, evt := r.PathValue("id"), r.PathValue("evenement")
+		if !estUUID(id) || !estUUID(evt) {
+			return errIntrouvable()
+		}
+		var typ string
+		var contenu []byte
+		if err := a.b.pool.QueryRow(r.Context(), `SELECT f.type_media, f.contenu FROM fichiers f JOIN evenements e ON e.id = f.evenement_id
+			WHERE f.evenement_id = $1 AND e.navigation_id = $2`, evt, id).Scan(&typ, &contenu); err != nil {
+			return errIntrouvable()
+		}
+		w.Header().Set("Content-Type", typ)
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Set("Content-Length", strconv.Itoa(len(contenu)))
+		_, _ = w.Write(contenu)
+		return nil
+	}))
+	mux.HandleFunc("GET "+ca+"/navigations/{id}/photo-bateau", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		if !estUUID(r.PathValue("id")) {
+			return errIntrouvable()
+		}
+		n, err := a.navigation(r.Context(), a.b.pool, r.PathValue("id"))
+		if err != nil {
+			return err
+		}
+		return a.ecrirePhotoBateau(w, r, n.bateau)
 	}))
 	// Corbeille (RG-NAV-20) : mise à la corbeille d'une navigation terminée,
 	// restauration ; suppression définitive avec confirmation, même en cours.

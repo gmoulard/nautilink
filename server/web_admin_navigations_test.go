@@ -43,9 +43,38 @@ func TestAdminNavigations(t *testing.T) {
 	}
 	page("/navigations?recherche=MARIN@", "/nautilink-admin/navigations/"+id, "En cours", "marin@exemple.org", "Taille totale", " Ko")
 	page("/utilisateurs/"+idNav, "/utilisateurs/"+idNav+"/navigations")
+	page("/navigations/"+id, "Place en base par type de données", "Fiche de la navigation", "Journal : Début de navigation", "Journal de bord", "Alizé")
+	tailles, err := e.a.taillesParType(t.Context(), id)
+	total, err2 := e.a.placeDeNavigation(t.Context(), id)
+	var somme int64
+	for _, l := range tailles {
+		somme += l.Taille
+	}
+	if err != nil || err2 != nil || somme != total || total == 0 {
+		t.Fatalf("tailles : %v %v, somme %d, total %d", err, err2, somme, total)
+	}
+	// Photo du journal : montrée dans la fiche, servie à l'administrateur seul.
+	var evt string
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT id FROM evenements WHERE navigation_id = $1 AND type = 'debut'", id).Scan(&evt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "INSERT INTO fichiers (evenement_id, type_media, contenu) VALUES ($1, 'image/jpeg', 'essai')", evt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.a.b.pool.Exec(t.Context(), "UPDATE evenements SET fichier_type = 'image/jpeg', fichier_taille = 5 WHERE id = $1", evt); err != nil {
+		t.Fatal(err)
+	}
+	adressePhoto := "/nautilink-admin/navigations/" + id + "/fichiers/" + evt
+	page("/navigations/"+id, "Photos (fichiers)", `src="`+adressePhoto+`"`)
+	if rec := n.envoyer("GET", adressePhoto, nil); rec.Code != 200 || rec.Body.String() != "essai" {
+		t.Fatalf("photo : %d", rec.Code)
+	}
+	if rec := e.navigateur().envoyer("GET", adressePhoto, nil); rec.Code != http.StatusSeeOther {
+		t.Fatalf("photo sans connexion : %d", rec.Code)
+	}
 	page("/utilisateurs/"+idNav+"/navigations", "/nautilink-admin/navigations/"+id, "Voie d&#39;eau", "47.71234, -3.36789")
 	page("/navigations/"+id, "Journal de bord", "Voie d&#39;eau", "Cette navigation est en cours.", "Supprimer définitivement")
-	if c := e.compter("SELECT count(*) FROM journal_admin WHERE action = 'consultation' AND ressource = 'navigations'"); c != 3 {
+	if c := e.compter("SELECT count(*) FROM journal_admin WHERE action = 'consultation' AND ressource = 'navigations'"); c != 5 {
 		t.Fatalf("consultations tracées : %d", c)
 	}
 
