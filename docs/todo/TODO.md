@@ -207,7 +207,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [ ] **[TODO-8.4](item/TODO-8.4.md)**: Publication sur Google Play. Dépend de : TODO-2.1, TODO-5.1 à TODO-5.8, TODO-8.3.
 
 - [~] **<a id="todo-21dec26-12:04-49"></a>[TODO-21dec26-12:04-49](item/TODO-21dec26-12h04-49.md)**: Captures de tous les écrans de l’application pour les stores. Dépend de : aucune.
-- [ ] **<a id="todo-21dec26-12:15-827"></a>[TODO-21dec26-12:15-827](item/TODO-21dec26-12h15-827.md)**: Captures automatiques sur un émulateur Android. Dépend de : aucune.
+- [~] **<a id="todo-21dec26-12:15-827"></a>[TODO-21dec26-12:15-827](item/TODO-21dec26-12h15-827.md)**: Captures automatiques sur un émulateur Android. Dépend de : aucune.
 - [ ] **<a id="todo-21dec26-12:15-274"></a>[TODO-21dec26-12:15-274](item/TODO-21dec26-12h15-274.md)**: Captures automatiques sur le simulateur d’iPhone. Dépend de : aucune.
 
 ## 9. Évolutions futures
