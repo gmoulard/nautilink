@@ -5,7 +5,22 @@
 (function () {
   "use strict";
   var bloc = document.getElementById("notifications-navigateur");
-  if (!bloc) { return; }
+  if (!bloc) {
+    // Autres pages : l'abonnement déjà pris est renvoyé, pour que ce compte
+    // devienne le dernier connecté sur ce navigateur Internet (RG-BAT-08).
+    var script = document.currentScript;
+    if (!script || !("serviceWorker" in navigator)) { return; }
+    var racine = script.getAttribute("data-base");
+    navigator.serviceWorker.getRegistration(racine + "/")
+      .then(function (r) { return r && r.pushManager && r.pushManager.getSubscription(); })
+      .then(function (ab) {
+        if (ab) {
+          fetch(racine + "/notifications-navigateur", { method: "POST", credentials: "same-origin",
+            headers: { "Content-Type": "application/json" }, body: JSON.stringify(ab) });
+        }
+      });
+    return;
+  }
   var base = bloc.getAttribute("data-base"), cle = bloc.getAttribute("data-cle");
   var etat = bloc.querySelector("[data-etat]");
   var activer = bloc.querySelector("[data-activer]"), desactiver = bloc.querySelector("[data-desactiver]");

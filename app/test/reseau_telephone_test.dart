@@ -129,6 +129,22 @@ void main() {
     expect(d.erreurEnregistrement, isNotNull);
   });
 
+  test(
+    'changement de compte : même identifiant, sans refus (RG-BAT-08)',
+    () async {
+      final d = serveur.depot(session, base);
+      await d.ouvrir();
+      await d.connexion('marin@example.org', 'secret123');
+      final id = await session.appareilId();
+      await d.deconnecter();
+      serveur.appels.clear();
+      await d.connexion('autre@example.org', 'secret123');
+      expect(serveur.appels, contains('PUT /v1/appareils/$id'));
+      expect(await session.appareilId(), id);
+      expect(d.erreurEnregistrement, isNull);
+    },
+  );
+
   test('iPhone : rien n\'est choisi ; le choix est gardé et envoyé', () async {
     final d = serveur.depot(session, base, plateforme: 'ios');
     await d.ouvrir();

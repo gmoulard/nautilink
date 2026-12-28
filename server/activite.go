@@ -113,7 +113,7 @@ func (a *app) noterAction(ctx context.Context, action string) {
 func (a *app) noterActionDe(ctx context.Context, s *session, action string) {
 	if _, err := a.b.pool.Exec(ctx, `INSERT INTO actions_compte (utilisateur_id, action, support, session_id)
 		SELECT $1, $2, CASE WHEN $3 = 'mobile' THEN coalesce((SELECT ap.plateforme FROM sessions se
-			JOIN appareils ap ON ap.id = se.appareil_id WHERE se.id = $4::uuid), 'mobile') ELSE $3 END, $4::uuid
+			JOIN appareils ap ON ap.id = se.appareil_id AND ap.utilisateur_id = se.utilisateur_id WHERE se.id = $4::uuid), 'mobile') ELSE $3 END, $4::uuid
 		WHERE EXISTS (SELECT 1 FROM utilisateurs WHERE id = $1)`, s.utilisateur, action, s.support, s.id); err != nil {
 		log.Printf("action « %s » : %v", action, err)
 	}

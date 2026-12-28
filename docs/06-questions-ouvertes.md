@@ -8,15 +8,20 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
-### <a id="q-28dec26-08:32-718"></a>Q-28dec26-08:32-718 — Plusieurs comptes par téléphone : après la déconnexion
+### <a id="q-28dec26-14:54-798"></a>Q-28dec26-14:54-798 — Plusieurs comptes par téléphone : compte sans session sur le téléphone
 
-- Contexte : [D-28dec26-08:32-423](07-decisions.md#d-28dec26-08:32-423), TODO-28dec26-08:32-566. Quand le dernier compte connecté se déconnecte, à qui vont les notifications ?
-- **Proposition** (non validée) : à personne, jusqu'à la prochaine connexion.
+- Contexte : [RG-BAT-08](02-regles-metier.md#rg-bat-08). Le compte « d'avant » n'a en général plus de session sur le téléphone (on s'en est déconnecté pour changer de compte), et une session peut aussi expirer ou être fermée par un changement de mot de passe, sans « Se déconnecter » ; une déconnexion faite hors connexion n'arrive pas au serveur. Ce compte doit-il recevoir les notifications ?
+- **Proposition** (non validée) : oui, tant qu'aucun autre compte ne se connecte sur le téléphone (comportement actuel du serveur).
 
-### <a id="q-28dec26-08:32-143"></a>Q-28dec26-08:32-143 — Plusieurs comptes par téléphone : secret et navigateurs Internet
+### <a id="q-28dec26-14:54-151"></a>Q-28dec26-14:54-151 — Plusieurs comptes par téléphone : alerte SOS hors navigation
 
-- Contexte : TODO-28dec26-08:32-566, [D-429](07-decisions.md#d-429). Avec une fiche par couple téléphone et compte, le secret est-il encore exigé, et la règle du dernier compte vaut-elle aussi pour les abonnements de notification des navigateurs Internet ?
-- **Proposition** (non validée) : plus de reprise, donc secret sans usage ; même règle pour les navigateurs Internet.
+- Contexte : [D-28dec26-11:54-872](07-decisions.md#d-28dec26-11:54-872). Une alerte SOS envoyée sans navigation n'a pas de fin. Aujourd'hui, seule une navigation en cours garde un compte notifié après la connexion d'un autre.
+- **Proposition** (non validée) : compter l'alerte SOS hors navigation comme « en cours » pendant 24 heures.
+
+### <a id="q-28dec26-14:54-421"></a>Q-28dec26-14:54-421 — Plusieurs comptes par navigateur Internet : navigation en cours
+
+- Contexte : [RG-BAT-08](02-regles-metier.md#rg-bat-08). Le serveur ne sait pas sur quel navigateur Internet une navigation est menée.
+- **Proposition** (non validée) : (appliquée par le serveur 0.21.0, à confirmer) un compte qui a une navigation en cours reste notifié sur tous les navigateurs Internet où il est abonné.
 
 ### <a id="q-28dec26-08:47-121"></a>Q-28dec26-08:47-121 — Température de l'eau : licence d'Open-Meteo
 

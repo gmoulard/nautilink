@@ -123,23 +123,23 @@ func TestBateaux(t *testing.T) {
 
 	// RG-BAT-04 : un téléphone du compte se connecte à un autre compte ; il
 	// passe à ce compte, sans e-mail à l'ancien.
-	// D-429 : sans le secret du téléphone, ou avec un autre, la reprise est
-	// refusée avec un message clair, sans rien changer.
+	// RG-BAT-08 : sans le secret du téléphone, ou avec un autre, le compte
+	// qui s'y connecte a sa fiche, sans refus ni e-mail.
 	avant := len(e.courrier.recus)
 	for _, secret := range []any{nil, "un-autre-secret"} {
-		corps := map[string]any{"plateforme": "ios"}
+		corps := map[string]any{"plateforme": "ios", "nom": "iPhone de Paul"}
 		if secret != nil {
 			corps["secretAppareil"] = secret
 		}
-		if code, r := e.appel("PUT", "/appareils/"+appareil2, autre, corps); code != 403 || r["code"] != "telephone_autre_compte" {
-			t.Fatalf("reprise avec le secret %v : %d %v", secret, code, r)
+		if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, corps); code != 200 || ap["id"] != appareil2 {
+			t.Fatalf("autre compte avec le secret %v : %d %v", secret, code, ap)
 		}
 	}
-	if code, ap := e.appel("PUT", "/appareils/"+appareil2, autre, map[string]any{"plateforme": "ios", "nom": "iPhone de Paul", "secretAppareil": "secret-du-telephone-2"}); code != 200 || ap["id"] != appareil2 {
-		t.Fatalf("téléphone repris par un autre compte : %d %v", code, ap)
+	if n := e.compter("SELECT count(*) FROM appareils WHERE id = $1", appareil2); n != 2 {
+		t.Fatalf("fiches du téléphone : %d", n)
 	}
 	if len(e.courrier.recus) != avant {
-		t.Fatalf("e-mail envoyé à la reprise : %+v", e.courrier.recus[avant:])
+		t.Fatalf("e-mail envoyé : %+v", e.courrier.recus[avant:])
 	}
 
 	// RG-BAT-04 : le même jeton push sous un identifiant neuf quitte

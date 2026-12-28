@@ -454,9 +454,21 @@ func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m mes
 }
 
 // appareilsPush : téléphones et navigateurs Internet abonnés aux
-// notifications Web Push (plateforme « web », jeton : abonnement, webpush.go).
-const appareilsPush = `SELECT id::text AS id, plateforme, jeton_push, utilisateur_id FROM appareils
-	UNION ALL SELECT endpoint, 'web', endpoint || chr(10) || p256dh || chr(10) || auth, utilisateur_id FROM abonnements_web_push`
+// notifications Web Push (plateforme « web », jeton : abonnement, webpush.go)
+// à notifier (RG-BAT-08) : la fiche du dernier compte connecté, et celle d'un
+// compte qui a une navigation en cours sur ce téléphone (démarrée ou
+// rejointe). Un navigateur Internet n'est pas lié à une navigation : toute
+// navigation en cours du compte compte.
+const appareilsPush = `SELECT id::text AS id, plateforme, jeton_push, utilisateur_id FROM appareils f
+	WHERE NOT EXISTS (SELECT 1 FROM appareils x WHERE x.id = f.id AND (x.connecte_le, x.utilisateur_id) > (f.connecte_le, f.utilisateur_id))
+	OR EXISTS (SELECT 1 FROM navigations n WHERE n.navigateur_id = f.utilisateur_id AND n.fin_enregistree IS NULL
+		AND n.supprimee_le IS NULL AND (n.appareil_id = f.id
+		OR EXISTS (SELECT 1 FROM navigations_rejointes r WHERE r.navigation_id = n.id AND r.appareil_id = f.id)))
+	UNION ALL SELECT endpoint, 'web', endpoint || chr(10) || p256dh || chr(10) || auth, utilisateur_id FROM abonnements_web_push w
+	WHERE NOT EXISTS (SELECT 1 FROM abonnements_web_push x WHERE x.endpoint = w.endpoint
+		AND (x.connecte_le, x.utilisateur_id) > (w.connecte_le, w.utilisateur_id))
+	OR EXISTS (SELECT 1 FROM navigations n WHERE n.navigateur_id = w.utilisateur_id AND n.fin_enregistree IS NULL
+		AND n.supprimee_le IS NULL)`
 
 // oublierJetonPush : jeton refusé (application désinstallée, abonnement
 // du navigateur Internet retiré).

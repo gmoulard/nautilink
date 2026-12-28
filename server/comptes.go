@@ -719,6 +719,9 @@ func (a *app) routesComptes(mux *http.ServeMux, v string) {
 
 	mux.HandleFunc("DELETE "+v+"/sessions/courante", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 		// La file d'attente du téléphone n'est pas touchée (RG-CPT-08).
+		if err := a.quitterTelephone(r.Context(), s.id, s.utilisateur); err != nil {
+			return err
+		}
 		if _, err := a.b.pool.Exec(r.Context(), "DELETE FROM sessions WHERE id = $1", s.id); err != nil {
 			return err
 		}

@@ -1155,7 +1155,7 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 		if p.ChoisieSurCarte {
 			// Position choisie sur la carte faute de GPS (TODO-5.100, RG-WEB-05, D-212).
 			origine := ""
-			_ = a.b.pool.QueryRow(r.Context(), `SELECT ap.plateforme FROM sessions se JOIN appareils ap ON ap.id = se.appareil_id
+			_ = a.b.pool.QueryRow(r.Context(), `SELECT ap.plateforme FROM sessions se JOIN appareils ap ON ap.id = se.appareil_id AND ap.utilisateur_id = se.utilisateur_id
 				WHERE se.id = $1::uuid`, s.id).Scan(&origine)
 			if err := a.positionChoisieSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("alerteId"), origine, p); err != nil {
 				return err

@@ -951,6 +951,21 @@ var migrations = []string{
 		contenu bytea NOT NULL,
 		demande_le timestamptz NOT NULL
 	);`,
+	// Plusieurs comptes par téléphone (RG-BAT-08) : une fiche par couple
+	// téléphone (ou abonnement Web Push) et compte ; connecte_le : ordre des
+	// connexions ; les fiches existantes sont gardées. secret_empreinte,
+	// sans usage, reste en base.
+	`ALTER TABLE bateaux DROP CONSTRAINT IF EXISTS bateaux_appareil_associe_id_fkey;
+	ALTER TABLE navigations_rejointes DROP CONSTRAINT IF EXISTS navigations_rejointes_appareil_id_fkey;
+	ALTER TABLE appareils DROP CONSTRAINT appareils_pkey;
+	ALTER TABLE appareils ADD PRIMARY KEY (id, utilisateur_id);
+	ALTER TABLE appareils ADD COLUMN connecte_le timestamptz NOT NULL DEFAULT now();
+	UPDATE appareils SET connecte_le = mis_a_jour_le;
+	ALTER TABLE abonnements_web_push DROP CONSTRAINT abonnements_web_push_pkey;
+	ALTER TABLE abonnements_web_push ADD PRIMARY KEY (endpoint, utilisateur_id);
+	ALTER TABLE abonnements_web_push ADD COLUMN connecte_le timestamptz NOT NULL DEFAULT now();
+	UPDATE abonnements_web_push SET connecte_le = cree_le;
+	ALTER TABLE sessions ADD COLUMN abonnement_web text;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

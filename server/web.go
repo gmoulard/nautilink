@@ -414,6 +414,9 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 
 	mux.HandleFunc("POST "+c+"/deconnexion", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		if s != nil {
+			if err := a.quitterTelephone(r.Context(), s.id, s.utilisateur); err != nil {
+				return err
+			}
 			if _, err := a.b.pool.Exec(r.Context(), "DELETE FROM sessions WHERE id = $1", s.id); err != nil {
 				return err
 			}

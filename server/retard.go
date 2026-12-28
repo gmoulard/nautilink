@@ -281,9 +281,12 @@ func (a *app) prevenusDuRetard(ctx context.Context, n navLigne, d donneesSos, al
 	if garde != nil {
 		p = *garde
 		var lignes pgx.Rows
-		if lignes, err = a.b.pool.Query(ctx, `SELECT ap.id::text, ap.plateforme, ap.jeton_push, u.langue FROM appareils ap
-			JOIN utilisateurs u ON u.id = ap.utilisateur_id
-			WHERE ap.id::text = ANY($1) AND coalesce(ap.jeton_push, '') <> ''`, p.Telephones); err != nil {
+		if lignes, err = a.b.pool.Query(ctx, `SELECT DISTINCT ON (ap.id) ap.id, ap.plateforme, ap.jeton_push, u.langue
+			FROM (`+appareilsPush+`) ap JOIN utilisateurs u ON u.id = ap.utilisateur_id
+			WHERE ap.plateforme <> 'web' AND ap.id = ANY($1) AND coalesce(ap.jeton_push, '') <> ''
+			AND (EXISTS (SELECT 1 FROM acces ac WHERE ac.navigateur_id = $2 AND ac.ami_id = ap.utilisateur_id)
+				OR (SELECT count(*) FROM appareils x WHERE x.id::text = ap.id) = 1)
+			ORDER BY ap.id`, p.Telephones, n.navigateur); err != nil {
 			return
 		}
 		tels, err = pgx.CollectRows(lignes, lireTelephonePush)

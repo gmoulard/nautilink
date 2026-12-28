@@ -740,7 +740,6 @@ var anglais = map[string]string{
 	"Type de bateau invalide : voilier ou moteur.":                                "Invalid boat type: sailboat or motorboat.",
 	"Photo illisible.":                                                            "Unreadable photo.",
 	"La photo doit être au format JPEG.":                                          "The photo must be in JPEG format.",
-	"Ce téléphone est enregistré par un autre compte.":                            "This phone is registered by another account.",
 	"Seul le propriétaire du bateau peut le modifier.":                            "Only the boat's owner can edit it.",
 	"Ce téléphone n'est pas enregistré sur votre compte.":                         "This phone is not registered on your account.",
 	"Photo trop grosse (5 Mo au plus).":                                           "Photo too large (5 MB at most).",

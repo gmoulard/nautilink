@@ -3,9 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"crypto/subtle"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -170,9 +167,7 @@ func estUUID(s string) bool {
 // ------------------------------------------------------------------ appareils
 
 // enregistrerAppareil : téléphone de l'utilisateur, identifiant tiré par
-// l'application. Un téléphone enregistré par un autre compte passe au compte
-// qui s'y connecte : il est retiré des bateaux du premier compte, dont le
-// propriétaire est prévenu par e-mail (RG-BAT-04, D-107).
+// l'application ; une fiche par compte qui s'y connecte (RG-BAT-04, RG-BAT-08).
 func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c champs) (appareilJSON, error) {
 	var ap appareilJSON
 	if !estUUID(id) {
@@ -203,41 +198,26 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	if len(ap.Nom) > 100 || len(ap.VersionApplication) > 50 || (ap.JetonPush != nil && len(*ap.JetonPush) > 4096) {
 		return ap, errInvalide("Champ trop long.")
 	}
-	var secret string
-	if c.a("secretAppareil") {
-		if err := c.lire("secretAppareil", &secret); err != nil {
-			return ap, err
-		}
-		if len(secret) > 200 {
-			return ap, errInvalide("Champ trop long.")
-		}
-	}
-	empreinte := empreinteSecret(secret)
-	if err := a.reprendreAppareil(ctx, s.utilisateur, id, empreinte); err != nil {
-		return ap, err
-	}
-	var proprietaire string
-	err = a.b.pool.QueryRow(ctx, `INSERT INTO appareils (id, utilisateur_id, plateforme, nom, jeton_push, version_application, application, secret_empreinte)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		ON CONFLICT (id) DO UPDATE SET plateforme = EXCLUDED.plateforme, nom = EXCLUDED.nom,
+	// Le secret du téléphone (« secretAppareil »), que des applications
+	// installées envoient, est accepté et ignoré. Une fiche par couple
+	// téléphone et compte (RG-BAT-08) : ce compte devient le dernier connecté.
+	_, err = a.b.pool.Exec(ctx, `INSERT INTO appareils (id, utilisateur_id, plateforme, nom, jeton_push, version_application, application, operateur)
+		VALUES ($1, $2, $3, $4, $5, $6, $7,
+			coalesce((SELECT operateur FROM appareils WHERE id = $1 ORDER BY connecte_le DESC LIMIT 1), ''))
+		ON CONFLICT (id, utilisateur_id) DO UPDATE SET plateforme = EXCLUDED.plateforme, nom = EXCLUDED.nom,
 			jeton_push = EXCLUDED.jeton_push, version_application = EXCLUDED.version_application,
-			application = EXCLUDED.application, mis_a_jour_le = now(),
-			secret_empreinte = coalesce(appareils.secret_empreinte, EXCLUDED.secret_empreinte)
-			WHERE appareils.utilisateur_id = EXCLUDED.utilisateur_id
-		RETURNING utilisateur_id`, id, s.utilisateur, ap.Plateforme, ap.Nom, ap.JetonPush, ap.VersionApplication,
-		enBase(ap.Application), empreinte).Scan(&proprietaire)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return ap, errInterdit("interdit", "Ce téléphone est enregistré par un autre compte.")
-	}
+			application = EXCLUDED.application, mis_a_jour_le = now(), connecte_le = now()`,
+		id, s.utilisateur, ap.Plateforme, ap.Nom, ap.JetonPush, ap.VersionApplication, enBase(ap.Application))
 	if err != nil {
 		return ap, err
 	}
 	ap.ID = id
-	// Un jeton push ne reste que sur le dernier enregistrement qui l'envoie
-	// (RG-BAT-04) : l'ancien compte ne notifie plus ce téléphone.
+	// Un jeton push ne reste que sur le dernier identifiant de téléphone qui
+	// l'envoie (RG-BAT-04) ; il vaut pour toutes les fiches de ce téléphone,
+	// avec l'opérateur (RG-BAT-08).
 	if ap.JetonPush != nil && *ap.JetonPush != "" {
-		if _, err = a.b.pool.Exec(ctx, "UPDATE appareils SET jeton_push = NULL WHERE jeton_push = $1 AND id <> $2::uuid",
-			*ap.JetonPush, id); err != nil {
+		if _, err = a.b.pool.Exec(ctx, `UPDATE appareils SET jeton_push = CASE WHEN id = $2::uuid THEN $1 END
+			WHERE jeton_push = $1 OR id = $2::uuid`, *ap.JetonPush, id); err != nil {
 			return ap, err
 		}
 	}
@@ -245,7 +225,8 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 		if _, err = a.b.pool.Exec(ctx, "UPDATE appareils SET operateur = $2 WHERE id = $1", id, ap.Operateur); err != nil {
 			return ap, err
 		}
-	} else if err = a.b.pool.QueryRow(ctx, "SELECT operateur FROM appareils WHERE id = $1", id).Scan(&ap.Operateur); err != nil {
+	} else if err = a.b.pool.QueryRow(ctx, "SELECT operateur FROM appareils WHERE id = $1 AND utilisateur_id = $2",
+		id, s.utilisateur).Scan(&ap.Operateur); err != nil {
 		return ap, err
 	}
 	// La session de ce téléphone le connaît : elle n'expire pas pendant une
@@ -260,45 +241,36 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	return ap, err
 }
 
-// empreinteSecret : SHA-256 du secret tiré par le téléphone (D-429) ; nil
-// sans secret.
-func empreinteSecret(secret string) *string {
-	if secret == "" {
-		return nil
-	}
-	h := sha256.Sum256([]byte(secret))
-	e := hex.EncodeToString(h[:])
-	return &e
-}
-
-// errSecretAppareil : reprise d'un téléphone refusée (RG-BAT-04, D-429).
-var errSecretAppareil = errInterdit("telephone_autre_compte", "Ce téléphone est enregistré par un autre compte NautiLink. Pour l'utiliser avec ce compte, mettez à jour l'application NautiLink, puis connectez-vous de nouveau. Si le message reste, déconnectez-vous de l'autre compte sur ce téléphone, ou écrivez à contact@nautilink.org.")
-
-// reprendreAppareil : téléphone enregistré par un autre compte, repris par
-// [utilisateur] (RG-BAT-04). Seulement avec le secret tiré par ce téléphone,
-// celui gardé à son enregistrement ([empreinte], D-429) ; sans secret, refusé.
-func (a *app) reprendreAppareil(ctx context.Context, utilisateur, id string, empreinte *string) error {
-	tx, err := a.b.pool.Begin(ctx)
-	if err != nil {
+// quitterTelephone : déconnexion de la session [session] (RG-BAT-08). Si son
+// compte était le dernier connecté sur le téléphone, ou sur le navigateur
+// Internet, sa fiche passe derrière celle du compte connecté juste avant ;
+// sans autre compte, rien ne change.
+func (a *app) quitterTelephone(ctx context.Context, session, utilisateur string) error {
+	var appareil, abonnement *string
+	if err := a.b.pool.QueryRow(ctx, "SELECT appareil_id::text, abonnement_web FROM sessions WHERE id = $1",
+		session).Scan(&appareil, &abonnement); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
 		return err
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
-	var ancien string
-	var garde *string
-	err = tx.QueryRow(ctx, "SELECT utilisateur_id, secret_empreinte FROM appareils WHERE id = $1 FOR UPDATE", id).Scan(&ancien, &garde)
-	if errors.Is(err, pgx.ErrNoRows) || (err == nil && ancien == utilisateur) {
-		return nil
+	for _, f := range []struct {
+		table, cle string
+		valeur     *string
+	}{{"appareils", "id", appareil}, {"abonnements_web_push", "endpoint", abonnement}} {
+		if f.valeur == nil {
+			continue
+		}
+		if _, err := a.b.pool.Exec(ctx, `UPDATE `+f.table+` f SET connecte_le = p.connecte_le - interval '1 microsecond'
+			FROM (SELECT connecte_le FROM `+f.table+` WHERE `+f.cle+` = $1 AND utilisateur_id <> $2
+				ORDER BY connecte_le DESC LIMIT 1) p
+			WHERE f.`+f.cle+` = $1 AND f.utilisateur_id = $2
+			AND NOT EXISTS (SELECT 1 FROM `+f.table+` x WHERE x.`+f.cle+` = $1 AND x.connecte_le > f.connecte_le)`,
+			*f.valeur, utilisateur); err != nil {
+			return err
+		}
 	}
-	if err != nil {
-		return err
-	}
-	if empreinte == nil || garde == nil || subtle.ConstantTimeCompare([]byte(*empreinte), []byte(*garde)) != 1 {
-		return errSecretAppareil
-	}
-	if _, err := tx.Exec(ctx, "UPDATE appareils SET utilisateur_id = $2, mis_a_jour_le = now() WHERE id = $1", id, utilisateur); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
+	return nil
 }
 
 func (a *app) appareils(ctx context.Context, utilisateur string) ([]appareilJSON, error) {
