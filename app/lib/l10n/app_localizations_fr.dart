@@ -2950,4 +2950,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get curvesSourcePositions => 'positions';
+
+  @override
+  String get compassMention => 'Compas';
+
+  @override
+  String get compassNotAligned => 'Compas non recalé';
+
+  @override
+  String get compassSetting => 'Cap à la boussole';
+
+  @override
+  String get compassHint =>
+      'En attendant le GPS, ou à très faible vitesse, le cap vient de la boussole du téléphone. Réglage gardé sur cet appareil.';
 }

@@ -5,6 +5,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/cap_boussole.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/frequence_gps.dart';
 import '../reel/historique_vitesse.dart';
@@ -42,7 +43,11 @@ class VitesseCapScreen extends StatefulWidget {
     this.ventRecu,
     this.journal,
     this.boutonsDuBas = true,
+    this.boussole,
   });
+
+  /// Cap à la boussole (RG-NAV-90) ; vide : réglage désactivé.
+  final CapBoussole? boussole;
 
   /// Faux dans « Instruments » (RG-NAV-73) : ni « Retour » ni mode nuit en
   /// bas, ce sont ceux de la ligne du haut.
@@ -123,6 +128,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     super.initState();
     ecransGpsRapides.value++; // RG-NAV-70, D-447
     modeNuit.addListener(_changerNuit);
+    widget.boussole?.addListener(_changerNuit);
     unawaited(widget.ecranAllume(true));
     // Historiques refaits avec les mesures de la navigation (RG-NAV-67) :
     // la courbe de la vitesse garde deux heures au plus.
@@ -171,6 +177,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
     ecransGpsRapides.value--;
     unawaited(widget.ecranAllume(false));
     modeNuit.removeListener(_changerNuit);
+    widget.boussole?.removeListener(_changerNuit);
     _horloge?.cancel();
     _abonnement?.cancel();
     super.dispose();
@@ -327,13 +334,25 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
       ),
     );
     final pleineRoute = _page == _Page.route;
+    // Route de la boussole : celle du GPS, ou le cap « Compas » (RG-NAV-90).
+    final valeurRoute = _reactif.valeurA(maintenant);
+    final choisi = widget.boussole?.choisir(
+      maintenant,
+      valeurRoute.vitesseNoeuds,
+      valeurRoute.routeDegres,
+    );
+    final capAffiche = choisi == null ? valeurRoute.routeDegres : choisi.degres;
+    final mention = switch (choisi?.mention) {
+      MentionCap.compas => l.compassMention,
+      MentionCap.nonRecale => l.compassNotAligned,
+      _ => null,
+    };
     final ventDegres = (widget.ventRecu?.call()?['directionDegres'] as num?)
         ?.toDouble();
     final boussole = Center(
       child: Boussole(
         routes: [
-          for (final (_, f, _, _, _, bordee) in filtres)
-            (f.valeurA(maintenant).routeDegres, bordee),
+          for (final (_, _, _, _, _, bordee) in filtres) (capAffiche, bordee),
         ],
         couleurs: couleurs,
         transparente: true,
@@ -341,7 +360,7 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
         chiffre: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (etiquette, f, suffixe, _, _, _) in filtres) ...[
+            for (final (etiquette, _, suffixe, _, _, _) in filtres) ...[
               if (etiquette.isNotEmpty)
                 Text(
                   etiquette,
@@ -352,11 +371,21 @@ class _VitesseCapScreenState extends State<VitesseCapScreen> {
                   ),
                 ),
               Text(
-                routeDe(f),
+                route(capAffiche),
                 key: Key('route-valeur$suffixe'),
                 style: styleChiffre.copyWith(color: couleurs.chiffre),
               ),
             ],
+            if (mention != null)
+              Text(
+                mention,
+                key: const Key('mention-compas'),
+                style: TextStyle(
+                  color: couleurs.chiffre,
+                  fontWeight: _nuit ? FontWeight.w400 : FontWeight.bold,
+                  fontSize: 40,
+                ),
+              ),
           ],
         ),
       ),

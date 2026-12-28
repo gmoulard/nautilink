@@ -858,5 +858,9 @@
   "meteoLoading": "Caricamento del meteo…",
   "meteoOffline": "Non è stato possibile rilevare il meteo.",
   "curvesDiagnostic": "Incertezza: posizione ± {position} m, velocità ± {vitesse} m/s · Fonte: {source}",
-  "curvesSourcePositions": "posizioni"
+  "curvesSourcePositions": "posizioni",
+  "compassMention": "Bussola",
+  "compassNotAligned": "Bussola non allineata",
+  "compassSetting": "Prua dalla bussola",
+  "compassHint": "In attesa del GPS, o a velocità molto bassa, la prua viene dalla bussola del telefono. Impostazione salvata su questo apparecchio."
 }

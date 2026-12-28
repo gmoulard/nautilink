@@ -858,5 +858,9 @@
   "meteoLoading": "Wetter wird geladen…",
   "meteoOffline": "Das Wetter konnte nicht abgerufen werden.",
   "curvesDiagnostic": "Unsicherheit: Position ± {position} m, Geschwindigkeit ± {vitesse} m/s · Quelle: {source}",
-  "curvesSourcePositions": "Positionen"
+  "curvesSourcePositions": "Positionen",
+  "compassMention": "Kompass",
+  "compassNotAligned": "Kompass nicht abgeglichen",
+  "compassSetting": "Kurs per Kompass",
+  "compassHint": "Solange das GPS auf sich warten lässt oder bei sehr geringer Fahrt kommt der Kurs vom Kompass des Telefons. Die Einstellung bleibt auf diesem Gerät."
 }

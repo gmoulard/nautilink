@@ -231,6 +231,7 @@ Actions de la [feuille de route](TODO.md) faites, dont toutes les vérifications
 - [?] **<a id="todo-27dec26-22:16-861"></a>[TODO-27dec26-22:16-861](item/TODO-27dec26-22h16-861.md)**: Instrument « Météo » : ajouter le vent (force, rafales, direction) et la hauteur des vagues, serveur, application mobile et Web, d'après la [maquette](../etudes/maquette-instrument-meteo.png). Dépend de : aucune.
 - [?] **<a id="todo-27dec26-22:54-625"></a>[TODO-27dec26-22:54-625](item/TODO-27dec26-22h54-625.md)**: Instrument « Météo » affiché dès l'ouverture ([D-27dec26-22:54-625](../07-decisions.md#d-27dec26-22:54-625)). Dépend de : aucune. Reste : mesure du temps d'affichage à bord.
 - [?] **<a id="todo-27dec26-22:55-649"></a>[TODO-27dec26-22:55-649](item/TODO-27dec26-22h55-649.md)**: « Carte » : route à la voile en pointillés bleus jusqu'à la destination, bords selon le vent et la polaire, sans traverser les côtes. Dépend de : aucune.
+- [?] **<a id="todo-28dec26-19:46-798"></a>[TODO-28dec26-19:46-798](item/TODO-28dec26-19h46-798.md)**: Cap donné par la boussole du téléphone quand le GPS n'en donne pas. Dépend de : aucune. Règle : [RG-NAV-90](../02-regles-metier.md#rg-nav-90).
 
 ## 6. Étape 3 — Application web
 

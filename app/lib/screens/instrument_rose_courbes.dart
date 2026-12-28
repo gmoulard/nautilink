@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../depot/depot.dart';
+import '../reel/cap_boussole.dart';
 import '../reel/unite_vitesse.dart';
 import 'instrument_courbes.dart';
 import 'instrument_rose.dart';
@@ -24,7 +25,10 @@ class InstrumentRoseCourbes extends StatefulWidget {
     this.ventRecu,
     this.journal,
     this.aller,
+    this.boussole,
   });
+
+  final CapBoussole? boussole;
 
   final SourcePosition positions;
   final UniteVitesse unite;
@@ -70,6 +74,7 @@ class _InstrumentRoseCourbesState extends State<InstrumentRoseCourbes> {
     ventRecu: widget.ventRecu,
     journal: widget.journal,
     orientationGardee: _orientation,
+    boussole: widget.boussole,
   );
 
   Widget _courbes(VoidCallback toucher, {Key? key}) => InstrumentCourbes(

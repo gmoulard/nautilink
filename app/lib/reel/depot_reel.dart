@@ -1039,6 +1039,14 @@ class DepotReel extends Depot {
     _notifier();
   }
 
+  /// « Cap à la boussole » (RG-NAV-90).
+  bool get capBoussole => session.capBoussole;
+
+  Future<void> choisirCapBoussole(bool actif) async {
+    await session.choisirCapBoussole(actif);
+    _notifier();
+  }
+
   /// Taille maximale du cache des fonds de carte, en Mo (RG-PRM-13) ;
   /// appliquée au prochain démarrage de l'application.
   int get cacheCarteMo => session.cacheCarteMo ?? tailleCacheCarteParDefautMo;

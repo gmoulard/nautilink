@@ -2950,4 +2950,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get curvesSourcePositions => 'posizioni';
+
+  @override
+  String get compassMention => 'Bussola';
+
+  @override
+  String get compassNotAligned => 'Bussola non allineata';
+
+  @override
+  String get compassSetting => 'Prua dalla bussola';
+
+  @override
+  String get compassHint =>
+      'In attesa del GPS, o a velocità molto bassa, la prua viene dalla bussola del telefono. Impostazione salvata su questo apparecchio.';
 }

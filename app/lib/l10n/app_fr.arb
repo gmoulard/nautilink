@@ -981,5 +981,9 @@
   "meteoOffline": "La météo n'a pas pu être relevée.",
   "curvesDiagnostic": "Incertitude : position ± {position} m, vitesse ± {vitesse} m/s · Source : {source}",
   "@curvesDiagnostic": {"placeholders": {"position": {"type": "String"}, "vitesse": {"type": "String"}, "source": {"type": "String"}}},
-  "curvesSourcePositions": "positions"
+  "curvesSourcePositions": "positions",
+  "compassMention": "Compas",
+  "compassNotAligned": "Compas non recalé",
+  "compassSetting": "Cap à la boussole",
+  "compassHint": "En attendant le GPS, ou à très faible vitesse, le cap vient de la boussole du téléphone. Réglage gardé sur cet appareil."
 }

@@ -2954,4 +2954,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get curvesSourcePositions => 'posiciones';
+
+  @override
+  String get compassMention => 'Brújula';
+
+  @override
+  String get compassNotAligned => 'Brújula sin ajustar';
+
+  @override
+  String get compassSetting => 'Rumbo por brújula';
+
+  @override
+  String get compassHint =>
+      'Mientras se espera el GPS, o a muy baja velocidad, el rumbo lo da la brújula del teléfono. Ajuste guardado en este aparato.';
 }

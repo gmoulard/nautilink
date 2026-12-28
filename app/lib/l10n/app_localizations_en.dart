@@ -2937,4 +2937,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get curvesSourcePositions => 'positions';
+
+  @override
+  String get compassMention => 'Compass';
+
+  @override
+  String get compassNotAligned => 'Compass not aligned';
+
+  @override
+  String get compassSetting => 'Compass heading';
+
+  @override
+  String get compassHint =>
+      'While waiting for GPS, or at very low speed, the heading comes from the phone\'s compass. This setting is kept on this device.';
 }

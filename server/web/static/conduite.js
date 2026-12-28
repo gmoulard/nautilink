@@ -694,7 +694,6 @@
       function vitesseDe(g) { return Math.sqrt(g.nord * g.nord + g.est * g.est) / NOEUD * UNITES[choixUnite.value]; }
       function routeDe(g) { return g.route ? degres(Math.atan2(g.est, g.nord)) : null; }
       function texteVitesse(g) { var v = vitesseDe(g).toFixed(1); return anglais ? v : v.replace(".", ","); }
-      function texteRoute(g) { var r = routeDe(g); return r === null ? "—" : ("00" + Math.round(r) % 360).slice(-3); }
       function ecrire(zone, textes) { zone.textContent = textes[0]; }
       function choisis() { return filtres; }
 
@@ -814,6 +813,24 @@
         p.setAttribute("transform", "rotate(" + (route === null ? 0 : route) + ")");
       }
 
+      // Route sous « Route » et sur la boussole : celle du GPS, ou le cap
+      // « Compas » (RG-NAV-90, static/boussole.js). Les courbes gardent la
+      // route du GPS.
+      function ecrireCap() {
+        f = filtres[0];
+        var frais = f && f.heure !== null && Date.now() - f.heure <= PEREMPTION_MS;
+        var route = frais ? routeDe(f) : null;
+        var c = window.NautiBoussole ? window.NautiBoussole.choisir(Date.now(), frais ? vitesseDe(f) / UNITES[choixUnite.value] : null, route) : { cap: route, mention: null };
+        ecrire(valeurRoute, [c.cap === null ? "—" : ("00" + Math.round(c.cap) % 360).slice(-3)]);
+        pointer("#pointe-reactif", c.cap);
+        var mention = document.getElementById("route-mention");
+        var ecran = document.getElementById("instruments");
+        if (mention && ecran) {
+          mention.hidden = !c.mention;
+          mention.textContent = c.mention ? ecran.getAttribute(c.mention === "brut" ? "data-compas-brut" : "data-compas") : "";
+        }
+      }
+
       // « — » tant qu'aucune mesure n'est retenue ou si la dernière a plus
       // de 15 s ; route masquée sous 0,3 nœud.
       function afficher() {
@@ -822,8 +839,7 @@
         var vus = choisis();
         if (f.heure === null || Date.now() - f.heure > PEREMPTION_MS) {
           ecrire(valeurVitesse, ["—"]);
-          ecrire(valeurRoute, ["—"]);
-          pointer("#pointe-reactif", null);
+          ecrireCap();
           afficherVent();
           histoire.push({ t: Date.now(), v: null });
           dessinerGraphe();
@@ -831,8 +847,7 @@
           return;
         }
         ecrire(valeurVitesse, vus.map(texteVitesse));
-        ecrire(valeurRoute, vus.map(texteRoute));
-        pointer("#pointe-reactif", routeDe(filtres[0]));
+        ecrireCap();
         afficherVent();
         histoire.push({ t: Date.now(), v: [vitesseDe(filtres[0])] });
         dessinerGraphe();
@@ -934,7 +949,7 @@
       ecranVitesse.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") { fermer(); }
       });
-      instrumentsWeb.vitesse = { ouvrir: ouvrir, fermer: fermer, ecran: ecranVitesse };
+      instrumentsWeb.vitesse = { ouvrir: ouvrir, fermer: fermer, ecran: ecranVitesse, cap: ecrireCap };
       // Vitesse et route sans lissage (RG-NAV-44), reprises par « Rose » et
       // « Courbes » (RG-NAV-74, RG-NAV-75).
       instrumentsWeb.filtre = {

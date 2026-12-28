@@ -64,6 +64,10 @@
     vitesses = [];
     routes = [];
     gps = null;
+    if (window.NautiBoussole) { window.NautiBoussole.demarrer(function () {
+      dessiner();
+      if (panneaux[index].getAttribute("data-instrument") === "vitesse-cap" && outils.vitesse) { outils.vitesse.cap(); }
+    }); }
     var ms = F.mesures();
     debut = ms.length ? ms[0][0] : Date.now();
     var k = 0;
@@ -83,8 +87,12 @@
       gps = { t: p.timestamp, v: c.speed / (1852 / 3600), cap: typeof c.heading === "number" && c.heading >= 0 ? c.heading : null };
     }
     F.ajouter(filtre, p);
+    if (window.NautiBoussole && !F.perime(filtre, p.timestamp)) {
+      window.NautiBoussole.gps(p.timestamp, F.noeuds(filtre), F.route(filtre));
+    }
   }
   function arreter() {
+    if (window.NautiBoussole) { window.NautiBoussole.arreter(); }
     if (suivi !== null) { navigator.geolocation.clearWatch(suivi); suivi = null; }
     window.clearInterval(horloge);
   }
@@ -136,6 +144,10 @@
     texte.cap = el("text", { x: 0, y: -124, "font-size": 46, "class": "gras" }, rose);
     el("path", { "class": "coque", d: "M0 -92 C42 -66 56 -30 54 6 L48 70 C38 90 -38 90 -48 70 L-54 6 C-56 -30 -42 -66 0 -92 Z" }, rose);
     el("circle", { "class": "mat", cx: 0, cy: -62, r: 5 }, rose);
+    // Mention « Compas » sous le cap, par-dessus la coque (RG-NAV-90).
+    texte.fond = el("rect", { "class": "mention-fond", x: -40, y: -100, width: 80, height: 20, rx: 10 }, rose);
+    texte.fond.style.display = "none";
+    texte.mention = el("text", { x: 0, y: -90, "font-size": 13, "class": "gras mention-texte" }, rose);
     texte.allure = el("text", { x: 0, y: -40, "font-size": 16, "class": "gras" }, rose);
     texte.vitesse = el("text", { x: 0, y: 12, "font-size": 92, "class": "gras" }, rose);
     texte.unite = el("text", { x: 0, y: 64, "font-size": 15 }, rose);
@@ -155,6 +167,9 @@
     var maintenant = Date.now();
     var perime = F.perime(filtre, maintenant);
     var cap = perime ? null : F.route(filtre), noeuds = perime ? null : F.noeuds(filtre);
+    var choisi = window.NautiBoussole ? window.NautiBoussole.choisir(maintenant, noeuds, cap) : { cap: cap, mention: null };
+    cap = choisi.cap;
+    var mention = choisi.mention ? ecran.getAttribute(choisi.mention === "brut" ? "data-compas-brut" : "data-compas") : "";
     if (cap !== null) { orientation = cap; }
     var d = ventPrevu();
     var recu = document.querySelector("#vent-donnees [data-direction]");
@@ -176,13 +191,20 @@
     texte.vitesse.textContent = v;
     texte.vitesse.setAttribute("font-size", v.length > 3 ? Math.round(92 * 3 / v.length) : 92);
     texte.unite.textContent = F.unite();
+    texte.mention.textContent = mention;
+    texte.fond.style.display = mention ? "" : "none";
+    if (mention) {
+      var largeur = (texte.mention.getComputedTextLength ? texte.mention.getComputedTextLength() : mention.length * 7) + 14;
+      texte.fond.setAttribute("width", largeur);
+      texte.fond.setAttribute("x", -largeur / 2);
+    }
     var allure = "";
     if (d !== null && cap !== null) {
       var e = ((d - cap) % 360 + 360) % 360;
       allure = nomAllure(e > 180 ? e - 360 : e);
     }
     texte.allure.textContent = allure;
-    rose.setAttribute("aria-label", ecran.getAttribute("data-cap") + " " + texte.cap.textContent + ", " +
+    rose.setAttribute("aria-label", ecran.getAttribute("data-cap") + " " + texte.cap.textContent + (mention ? " " + mention : "") + ", " +
       ecran.getAttribute("data-vitesse") + " " + v + " " + F.unite() + (allure ? ", " + allure : ""));
   }
 

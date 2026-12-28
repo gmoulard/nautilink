@@ -1,4 +1,5 @@
 import CoreLocation
+import CoreMotion
 import Flutter
 import MessageUI
 import UIKit
@@ -8,6 +9,7 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let sms = SmsPrerempli()
   private let reprise = RepriseNavigation()
+  private let champ = ChampMagnetique()
 
   override func application(
     _ application: UIApplication,
@@ -21,6 +23,7 @@ import UserNotifications
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     sms.brancher(engineBridge.applicationRegistrar.messenger())
     reprise.brancher(engineBridge.applicationRegistrar.messenger())
+    champ.brancher(engineBridge.applicationRegistrar.messenger())
     // Alarme de batterie (RG-NAV-76) : charge en pour cent, -1 inconnue.
     FlutterMethodChannel(
       name: "fr.nautilink/batterie", binaryMessenger: engineBridge.applicationRegistrar.messenger()
@@ -33,6 +36,36 @@ import UserNotifications
       let n = UIDevice.current.batteryLevel
       resultat(n < 0 ? -1 : Int((n * 100).rounded()))
     }
+  }
+}
+
+/// Champ magnétique calibré du « Cap à la boussole » (RG-NAV-90), canal
+/// `fr.nautilink/champ-magnetique` (`lib/reel/cap_boussole.dart`) : x, y, z en
+/// microteslas, dans les axes du téléphone ; rien tant qu'iOS ne l'a pas
+/// calibré.
+final class ChampMagnetique: NSObject, FlutterStreamHandler {
+  private let mouvement = CMMotionManager()
+
+  func brancher(_ messager: FlutterBinaryMessenger) {
+    FlutterEventChannel(name: "fr.nautilink/champ-magnetique", binaryMessenger: messager)
+      .setStreamHandler(self)
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
+    -> FlutterError?
+  {
+    guard mouvement.isDeviceMotionAvailable else { return nil }
+    mouvement.deviceMotionUpdateInterval = 0.066
+    mouvement.startDeviceMotionUpdates(using: .xArbitraryCorrectedZVertical, to: .main) { m, _ in
+      guard let champ = m?.magneticField, champ.accuracy != .uncalibrated else { return }
+      events([champ.field.x, champ.field.y, champ.field.z])
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    mouvement.stopDeviceMotionUpdates()
+    return nil
   }
 }
 

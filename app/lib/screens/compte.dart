@@ -1085,6 +1085,17 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: (v) => depot.modifierParametres({'mignon': v}),
               ),
             ]),
+            // RG-NAV-90 : réglage gardé sur l'appareil.
+            bloc([
+              SwitchListTile(
+                key: const Key('settings-compass'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.compassSetting),
+                subtitle: Text(l.compassHint),
+                value: reel.capBoussole,
+                onChanged: reel.choisirCapBoussole,
+              ),
+            ]),
             // RG-IOS-08, D-21dec26-12:33-725 : « Toujours » refusée ou
             // retirée, une ligne qui ouvre les réglages de l'iPhone.
             if (reel.reprise != null) ReglageToujours(depot: reel),

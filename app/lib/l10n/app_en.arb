@@ -858,5 +858,9 @@
   "meteoLoading": "Loading the weather…",
   "meteoOffline": "The weather could not be read.",
   "curvesDiagnostic": "Uncertainty: position ± {position} m, speed ± {vitesse} m/s · Source: {source}",
-  "curvesSourcePositions": "positions"
+  "curvesSourcePositions": "positions",
+  "compassMention": "Compass",
+  "compassNotAligned": "Compass not aligned",
+  "compassSetting": "Compass heading",
+  "compassHint": "While waiting for GPS, or at very low speed, the heading comes from the phone's compass. This setting is kept on this device."
 }

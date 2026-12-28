@@ -5133,6 +5133,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'positions'**
   String get curvesSourcePositions;
+
+  /// No description provided for @compassMention.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compas'**
+  String get compassMention;
+
+  /// No description provided for @compassNotAligned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compas non recalé'**
+  String get compassNotAligned;
+
+  /// No description provided for @compassSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cap à la boussole'**
+  String get compassSetting;
+
+  /// No description provided for @compassHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attendant le GPS, ou à très faible vitesse, le cap vient de la boussole du téléphone. Réglage gardé sur cet appareil.'**
+  String get compassHint;
 }
 
 class _AppLocalizationsDelegate

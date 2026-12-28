@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
+import 'package:nautilink/reel/cap_boussole.dart';
 import 'package:nautilink/screens/instrument_courbes.dart';
 import 'package:nautilink/screens/instrument_rose.dart';
 import 'package:nautilink/screens/instrument_rose_courbes.dart';
@@ -10,9 +13,44 @@ import 'package:nautilink/screens/instruments.dart';
 
 import 'faux_serveur.dart';
 
+Widget appliBoussole(Widget corps) => MaterialApp(
+  locale: const Locale('fr'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: corps),
+);
+
 /// « Instruments » (RG-NAV-73), rose (RG-NAV-74) et courbes (RG-NAV-75) de
 /// « Rose & courbes », D-20dec26-17:58-54, D-20dec26-20:07-940.
 void main() {
+  testWidgets('« Cap à la boussole » : cap « Compas non recalé » en attendant '
+      'le GPS, puis la route (RG-NAV-90, TS-NAV-101)', (tester) async {
+    final gps = FauxGps();
+    final compas = StreamController<MesureBoussole>.broadcast();
+    final boussole = CapBoussole(gps, boussole: compas.stream);
+    addTearDown(boussole.dispose);
+    await tester.pumpWidget(
+      appliBoussole(InstrumentRose(positions: gps, boussole: boussole)),
+    );
+    PeintreRose peintre() =>
+        tester.widget<CustomPaint>(find.byKey(const Key('rose'))).painter!
+            as PeintreRose;
+    compas.add(MesureBoussole(DateTime.now(), 52, (0, 0, 9.81)));
+    await tester.pump();
+    await tester.pump();
+    expect(peintre().cap, '052');
+    expect(peintre().orientation, 52);
+    expect(peintre().mention, 'Compas non recalé');
+    gps.vitesses.add(
+      MesureVitesse(heure: DateTime.now(), metresParSeconde: 3, degres: 200),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(peintre().cap, '200');
+    expect(peintre().mention, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   Widget appli(Widget accueil) => MaterialApp(
     locale: const Locale('fr'),
     localizationsDelegates: const [

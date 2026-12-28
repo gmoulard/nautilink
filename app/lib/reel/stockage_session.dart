@@ -310,6 +310,12 @@ class StockageSession {
 
   /// Unité de la vitesse dans « Vitesse & cap » (RG-NAV-47), gardée sur le
   /// téléphone seulement ; vide : les nœuds.
+  /// « Cap à la boussole » (RG-NAV-90), gardé sur l'appareil.
+  static const _capBoussole = 'nautilink.capBoussole';
+  bool get capBoussole => _p.getBool(_capBoussole) ?? true;
+  Future<void> choisirCapBoussole(bool actif) =>
+      _p.setBool(_capBoussole, actif);
+
   static const _uniteVitesse = 'nautilink.uniteVitesse';
   String? get uniteVitesse => _p.getString(_uniteVitesse);
   Future<void> choisirUniteVitesse(String code) =>

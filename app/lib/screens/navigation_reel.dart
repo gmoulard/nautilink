@@ -14,6 +14,7 @@ import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/api.dart';
 import '../reel/conduite.dart';
+import '../reel/cap_boussole.dart';
 import '../reel/depot_reel.dart';
 import '../reel/meteo_instant.dart';
 import '../reel/file_attente.dart';
@@ -1611,7 +1612,11 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
     unawaited(releverUneFois(() => _meteoInstant(depot, id)));
   }
 
-  List<Instrument> _instruments(DepotReel depot, String navigationId) {
+  List<Instrument> _instruments(
+    DepotReel depot,
+    String navigationId,
+    CapBoussole? boussole,
+  ) {
     final c = depot.conduite;
     Map<String, Object?>? vent() => c.enCours?.dernierVent;
     List<MesureVitesse> journal() => depot.journalGps.pour(c.enCours?.id);
@@ -1625,6 +1630,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
         nom: (l) => l.instrumentRose,
         bordSeulement: true,
         construire: (_, aller) => InstrumentRoseCourbes(
+          boussole: boussole,
           positions: depot.positions,
           unite: depot.uniteVitesse,
           ventRecu: vent,
@@ -1636,6 +1642,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
         cle: 'vitesse-cap',
         nom: (l) => l.speedCourseButton,
         construire: (_, _) => VitesseCapScreen(
+          boussole: boussole,
           positions: depot.positions,
           unite: depot.uniteVitesse,
           ventRecu: vent,
@@ -1975,12 +1982,27 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
                                 label: l.instrumentsButton,
                                 onPressed: () {
                                   _prechargerMeteo(depot, n.id);
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => InstrumentsScreen(
-                                        instruments: _instruments(depot, n.id),
-                                      ),
-                                    ),
+                                  // RG-NAV-90 : écoutée tant que
+                                  // « Instruments » est ouvert.
+                                  final boussole = depot.capBoussole
+                                      ? CapBoussole(depot.positions)
+                                      : null;
+                                  unawaited(
+                                    Navigator.of(context)
+                                        .push(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) => InstrumentsScreen(
+                                              instruments: _instruments(
+                                                depot,
+                                                n.id,
+                                                boussole,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                        .whenComplete(
+                                          () => boussole?.dispose(),
+                                        ),
                                   );
                                 },
                               ),

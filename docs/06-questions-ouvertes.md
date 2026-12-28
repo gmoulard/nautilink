@@ -50,6 +50,18 @@ Aucune question ouverte.
 - Service des côtes : l'instance publique `overpass-api.de` convient à un usage faible (une requête à la fois, côtes gardées 30 jours, 2 000 requêtes par jour au plus) ; au-delà, il faudrait une instance à soi ou le fichier des côtes d'osmdata.openstreetmap.de.
 - Proposition (non validée) : garder ces valeurs et ce service pendant la bêta.
 
+### <a id="q-28dec26-22:21-109"></a>Q-28dec26-22:21-109 — Cap à la boussole : valeurs choisies sans décision
+
+- Priorité : avant de s'y fier à bord ([TODO-28dec26-19:46-798](todo/item/TODO-28dec26-19h46-798.md)).
+- Mises en œuvre ([RG-NAV-90](02-regles-metier.md#rg-nav-90)), non décidées :
+  - téléphone tenu pour déplacé quand, en moins de 2 secondes, la verticale tourne de plus de 30° ou le cap de la boussole de plus de 60° ; un repositionnement lent n'est pas détecté ;
+  - écart oublié aussi à la fermeture de « Instruments » (le téléphone a pu bouger sans qu'on le voie) ;
+  - direction visée par le téléphone : son haut quand il est à plat, son dos quand il est debout ; sur iPhone avec l'Application web, celle que donne le navigateur Internet ;
+  - boussole lissée sur environ une demi-seconde, tenue pour absente après 3 secondes sans mesure ;
+  - route « stable » : mesures des 10 dernières secondes, couvrant au moins 8 secondes pour apprendre l'écart ;
+  - GPS qui donne la vitesse mais pas la route : traité comme une mesure manquante, donc la boussole.
+- Proposition (non validée) : garder ces valeurs et les revoir après un essai à bord.
+
 ### <a id="q-137"></a>Q-137 — Valeurs de l'attente et du nouvel essai quand le serveur est chargé
 
 - Priorité : avant la montée en charge ([TODO-5.121](todo/TODO.md), [étude](etudes/banc-essai-charge.md#2-applications--attendre-et-réessayer)).

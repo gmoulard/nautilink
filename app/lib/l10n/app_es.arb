@@ -858,5 +858,9 @@
   "meteoLoading": "Cargando el tiempo…",
   "meteoOffline": "No se pudo leer la meteorología.",
   "curvesDiagnostic": "Incertidumbre: posición ± {position} m, velocidad ± {vitesse} m/s · Fuente: {source}",
-  "curvesSourcePositions": "posiciones"
+  "curvesSourcePositions": "posiciones",
+  "compassMention": "Brújula",
+  "compassNotAligned": "Brújula sin ajustar",
+  "compassSetting": "Rumbo por brújula",
+  "compassHint": "Mientras se espera el GPS, o a muy baja velocidad, el rumbo lo da la brújula del teléfono. Ajuste guardado en este aparato."
 }

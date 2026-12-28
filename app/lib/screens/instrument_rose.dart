@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/cap_boussole.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/journal_gps.dart';
 import '../reel/unite_vitesse.dart';
@@ -56,7 +57,11 @@ class InstrumentRose extends StatefulWidget {
     this.ventRecu,
     this.journal,
     this.orientationGardee,
+    this.boussole,
   });
+
+  /// Cap à la boussole (RG-NAV-90) ; vide : réglage désactivé.
+  final CapBoussole? boussole;
 
   final SourcePosition positions;
 
@@ -99,6 +104,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
   void initState() {
     super.initState();
     modeNuit.addListener(_changerNuit);
+    widget.boussole?.addListener(_changerNuit);
     final journal = widget.journal?.call() ?? const <MesureVitesse>[];
     rejouerMesures(
       journal,
@@ -119,6 +125,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
   @override
   void dispose() {
     modeNuit.removeListener(_changerNuit);
+    widget.boussole?.removeListener(_changerNuit);
     _horloge?.cancel();
     unawaited(_abonnement?.cancel());
     super.dispose();
@@ -129,7 +136,18 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     final l = AppLocalizations.of(context);
     final nuit = modeNuit.value;
     final valeur = _filtre.valeurA(DateTime.now());
-    final cap = valeur.routeDegres;
+    final maintenant = DateTime.now();
+    final choisi = widget.boussole?.choisir(
+      maintenant,
+      valeur.vitesseNoeuds,
+      valeur.routeDegres,
+    );
+    final cap = choisi == null ? valeur.routeDegres : choisi.degres;
+    final mention = switch (choisi?.mention) {
+      MentionCap.compas => l.compassMention,
+      MentionCap.nonRecale => l.compassNotAligned,
+      _ => null,
+    };
     if (cap != null) {
       _orientation = cap;
       widget.orientationGardee?.value = cap;
@@ -164,7 +182,8 @@ class _InstrumentRoseState extends State<InstrumentRose> {
     final unite = widget.unite.nom(l.knotsUnit);
     return Semantics(
       label:
-          '${l.curvesHeading} $texteCap, ${l.speedLabel} $vitesse $unite'
+          '${l.curvesHeading} $texteCap'
+          '${mention == null ? '' : ' $mention'}, ${l.speedLabel} $vitesse $unite'
           '${allure == null ? '' : ', $allure'}'
           ', ${l.wind} $forceVent, ${l.gust} $rafales',
       child: Center(
@@ -178,6 +197,7 @@ class _InstrumentRoseState extends State<InstrumentRose> {
                 orientation: _orientation,
                 lettres: [for (var i = 0; i < 16; i += 4) points[i]],
                 cap: texteCap,
+                mention: mention,
                 vitesse: vitesse,
                 unite: unite,
                 allure: allure,
@@ -202,6 +222,7 @@ class PeintreRose extends CustomPainter {
     required this.orientation,
     required this.lettres,
     required this.cap,
+    this.mention,
     required this.vitesse,
     required this.unite,
     required this.allure,
@@ -220,6 +241,10 @@ class PeintreRose extends CustomPainter {
 
   /// Textes du cap (« 045 » ou « — »), de la vitesse et de son unité.
   final String cap;
+
+  /// « Compas » ou « Compas non recalé » sous le cap (RG-NAV-90) ; vide
+  /// avec la route du GPS.
+  final String? mention;
   final String vitesse;
   final String unite;
 
@@ -483,6 +508,37 @@ class PeintreRose extends CustomPainter {
       5 * k,
       Paint()..color = nuit ? rougeNuit : NlColors.button,
     );
+    // Mention de la boussole sous le cap, par-dessus la coque (RG-NAV-90).
+    final m = mention;
+    if (m != null) {
+      final t = _texte(
+        m,
+        13 * k,
+        nuit ? FontWeight.w400 : FontWeight.w700,
+        nuit ? rougeNuit : const Color(0xFF8A5200),
+      );
+      final r = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: p(0, -90),
+          width: t.width + 14 * k,
+          height: 20 * k,
+        ),
+        Radius.circular(10 * k),
+      );
+      canvas.drawRRect(
+        r,
+        Paint()..color = nuit ? Colors.black : const Color(0xFFFFF3D6),
+      );
+      canvas.drawRRect(
+        r,
+        Paint()
+          ..color = nuit ? rougeNuit : const Color(0xFFB26A00)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = k,
+      );
+      t.paint(canvas, p(0, -90) - Offset(t.width / 2, t.height / 2));
+    }
+
     // Toujours une allure : « — » sans vent prévu ni cap connu.
     ecrire(allure ?? '—', p(0, -40), 16, graisse: poids, largeurMax: 96);
     ecrire(vitesse, p(0, 12), 92, graisse: poids, largeurMax: 100);
@@ -520,6 +576,7 @@ class PeintreRose extends CustomPainter {
       o.orientation != orientation ||
       !listEquals(o.lettres, lettres) ||
       o.cap != cap ||
+      o.mention != mention ||
       o.vitesse != vitesse ||
       o.unite != unite ||
       o.allure != allure ||

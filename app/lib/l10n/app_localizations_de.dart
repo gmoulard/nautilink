@@ -2950,4 +2950,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get curvesSourcePositions => 'Positionen';
+
+  @override
+  String get compassMention => 'Kompass';
+
+  @override
+  String get compassNotAligned => 'Kompass nicht abgeglichen';
+
+  @override
+  String get compassSetting => 'Kurs per Kompass';
+
+  @override
+  String get compassHint =>
+      'Solange das GPS auf sich warten lässt oder bei sehr geringer Fahrt kommt der Kurs vom Kompass des Telefons. Die Einstellung bleibt auf diesem Gerät.';
 }

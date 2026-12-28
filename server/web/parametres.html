@@ -40,6 +40,12 @@
   <h2>{{t "Mignon"}}</h2>
   <label class="case"><input type="checkbox" name="mignon" {{if .Mignon}}checked{{end}}><span>{{t "Mignon"}}</span></label>
   <p class="aide">{{t "Un petit personnage se balade sur les écrans ; touchez-le pour voir le suivant."}}</p>
+  {{/* RG-NAV-90 : gardé par ce navigateur Internet (static/boussole.js). */}}
+  <div id="reglage-boussole" hidden>
+    <h2>{{t "Cap à la boussole"}}</h2>
+    <label class="case"><input type="checkbox" id="cap-boussole"><span>{{t "Cap à la boussole"}}</span></label>
+    <p class="aide">{{t "En attendant le GPS, ou à très faible vitesse, le cap vient de la boussole du téléphone. Réglage gardé sur cet appareil."}}</p>
+  </div>
   <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
@@ -86,6 +92,7 @@
 </form>
 {{if .D.FondPerso}}<form method="post" action="{{.Base}}/parametres/fond-ecran/retrait"><button class="secondaire" type="submit">{{t "Revenir à l'image par défaut"}}</button></form>{{end}}
 </section>
+<script src="{{.Base}}/static/boussole.js"></script>
 {{template "bas" .}}
 
 {{/* Choix « Langue » (RG-PRM-03, D-231) : langue des pages de
