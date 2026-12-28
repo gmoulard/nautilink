@@ -235,7 +235,11 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		if err := tracer(r, s, "consultation", "utilisateurs", "", map[string]string{"recherche": d.Recherche, "abonnement": d.F["abonnement"]}); err != nil {
 			return err
 		}
-		d.Titre, d.D = "Utilisateurs", l
+		lignes, err := a.usageAdmin(r.Context(), l)
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "Utilisateurs", lignes
 		a.rendreAdmin(w, "admin-utilisateurs.html", d)
 		return nil
 	}))

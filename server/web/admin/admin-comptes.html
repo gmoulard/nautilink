@@ -4,7 +4,7 @@
 {{if .D}}
 <div class="defilement">
 <table class="empilable triable">
-  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col" data-tri="date">Créé le</th><th scope="col" data-tri="date">Dernière connexion</th><th scope="col" data-tri="date">Dernière activité</th><th scope="col">Abonnement</th><th scope="col" class="nombre" data-tri="nombre">Bateaux</th><th scope="col" class="nombre" data-tri="nombre">Contacts</th><th scope="col" class="nombre" data-tri="nombre">Navigations</th><th scope="col" data-tri="non">Détail</th></tr></thead>
+  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col" data-tri="date">Créé le</th><th scope="col" data-tri="date">Dernière connexion</th><th scope="col" data-tri="date">Dernière activité</th><th scope="col">Abonnement</th><th scope="col" class="nombre" data-tri="nombre">Bateaux</th><th scope="col" class="nombre" data-tri="nombre">Contacts</th><th scope="col" class="nombre" data-tri="nombre">Navigations</th><th scope="col">Applications</th><th scope="col" class="nombre" data-tri="nombre">Espace disque</th><th scope="col" data-tri="non">Détail</th></tr></thead>
   <tbody>
   {{range .D}}
   <tr><td data-label="Nom"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}">{{if .Nom}}{{.Nom}}{{else if .Libelle}}{{.Libelle}}{{else}}(sans nom){{end}}</a></td>
@@ -15,6 +15,7 @@
       <td data-label="Dernière activité" class="date" data-valeur="{{with .DerniereActivite}}{{.UTC.Format "2006-01-02T15:04:05"}}{{end}}">{{heureParis .DerniereActivite}}</td>
       <td data-label="Abonnement">{{if .Abonnement.Actif}}Jusqu'au {{.Abonnement.Fin.Format "02/01/2006"}} ({{canalAbonnement .Abonnement.Canal}}){{else if .Abonnement.Fin}}Terminé le {{.Abonnement.Fin.Format "02/01/2006"}}{{else}}Version gratuite{{end}}</td>
       <td data-label="Bateaux" class="nombre">{{.Bateaux}}</td><td data-label="Contacts" class="nombre">{{.Contacts}}</td><td data-label="Navigations" class="nombre">{{.Navigations}}</td>
+      <td data-label="Applications">{{.Applications}}</td><td data-label="Espace disque" class="nombre" data-valeur="{{.Espace}}">{{taille .Espace}}</td>
       <td data-label="Détail"><a class="lien" href="{{$.BaseAdmin}}/utilisateurs/{{.ID}}/activite">Activité</a></td></tr>
   {{end}}
   </tbody>

@@ -72,6 +72,10 @@ func TestAdminNavigations(t *testing.T) {
 	if rec := e.navigateur().envoyer("GET", adressePhoto, nil); rec.Code != http.StatusSeeOther {
 		t.Fatalf("photo sans connexion : %d", rec.Code)
 	}
+	page("/utilisateurs", "Espace disque", "Applications", ">NautiLink</td>", " Ko</td>")
+	if x := nomsApplications("nautilink,roadlink"); x != "NautiLink et Roadlink" {
+		t.Errorf("applications : %q", x)
+	}
 	page("/utilisateurs/"+idNav+"/navigations", "/nautilink-admin/navigations/"+id, "Voie d&#39;eau", "47.71234, -3.36789")
 	page("/navigations/"+id, "Journal de bord", "Voie d&#39;eau", "Cette navigation est en cours.", "Supprimer définitivement")
 	if c := e.compter("SELECT count(*) FROM journal_admin WHERE action = 'consultation' AND ressource = 'navigations'"); c != 5 {
