@@ -146,7 +146,6 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 
 ## 4. Étape 1 — Serveur
 - [~] **[TODO-22dec26-06:25-86](item/TODO-22dec26-06h25-86.md)**: Préparation trimestrielle automatique des grilles de couverture sur la machine Oracle (service `couverture` de `server/compose.oracle.yaml`, D-381) avec alerte en cas d'échec. Dépend de : TODO-22dec26-06:25-67, TODO-22dec26-06:25-132.
-- [~] **[TODO-22dec26-06:25-808](item/TODO-22dec26-06h25-808.md)**: Dalles de couverture : petit cache en mémoire, `ETag` lié au trimestre et zoom minimal (suite de D-22dec26-06:14-106). Dépend de : aucune (dalles à la demande faites, serveur 0.2.204).
 - [!] **<a id="todo-28dec26-08:32-566"></a>[TODO-28dec26-08:32-566](item/TODO-28dec26-08h32-566.md)**: Plusieurs comptes par téléphone, notifications au dernier compte connecté. Dépend de : TODO-21dec26-11:25-380. Bloqué par : questions Q-28dec26-08:32-718 et Q-28dec26-08:32-143.
 
 ## 5. Étape 2 — Android
