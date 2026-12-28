@@ -125,7 +125,9 @@ func nouvelleApp(cfg config, b *base) *app {
 	a.placesRoute = make(chan struct{}, 2)
 	if c, err := chargerCouvertures(cfg.Couverture); err != nil {
 		log.Printf("couverture du réseau mobile : %v", err)
-	} else {
+		a.couv = c
+	} else if c != nil {
+		log.Print(c.enService())
 		a.couv = c
 	}
 	return a

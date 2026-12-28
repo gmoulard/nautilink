@@ -163,9 +163,7 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 		// ouvre la page (?operateur=sfr ou MCC+MNC), sinon Orange.
 		q := r.URL.Query()
 		ch := choixCouverture{Operateur: reseauParDefaut(reseauDe(q.Get("operateur"))), Usage: usageInternet, Trous: true}
-		if a.couv != nil {
-			ch.Trimestre = a.couv.trimestre
-		}
+		ch.Trimestre = a.couv.trimestreServi()
 		for _, r := range reseauxCouverture {
 			ch.Operateurs = append(ch.Operateurs, operateurCarte(r))
 		}
@@ -189,9 +187,7 @@ func (a *app) routesWebCouverture(mux *http.ServeMux, c string) {
 			ch.Operateur, ch.Trous = n.CouvTelephone.ID, true
 			n.Carte.couvrir(d.Base, n.CouvTelephone, true)
 		}
-		if a.couv != nil {
-			ch.Trimestre = a.couv.trimestre
-		}
+		ch.Trimestre = a.couv.trimestreServi()
 		d.Titre, d.D = "Couverture du réseau mobile", donneesCouverture{n, ch}
 		origineSeulement(w)
 		a.rendre(w, "couverture.html", d)

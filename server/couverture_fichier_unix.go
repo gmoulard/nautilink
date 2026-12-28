@@ -14,3 +14,5 @@ import (
 func projeterFichier(f *os.File, taille int) ([]byte, error) {
 	return syscall.Mmap(int(f.Fd()), 0, taille, syscall.PROT_READ, syscall.MAP_SHARED)
 }
+
+func libererFichier(b []byte) { _ = syscall.Munmap(b) }

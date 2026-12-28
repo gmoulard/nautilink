@@ -42,6 +42,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 			return
 		case <-minute.C:
 		}
+		a.couv.relire() // nouveau trimestre des grilles de couverture
 		if !a.b.prete() {
 			continue
 		}

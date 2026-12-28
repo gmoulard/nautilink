@@ -38,9 +38,8 @@ func (c *couvertures) niveauMax(grilles []*grilleCouverture, lat, lon float64) i
 	return res
 }
 
-// Cache mémoire borné des dalles dessinées (TODO-22dec26-06:25-808). Il est
-// attaché à la structure des grilles : un nouveau trimestre recharge les
-// grilles, donc un cache neuf. Éviction dans l'ordre d'arrivée.
+// Cache mémoire borné des dalles dessinées (TODO-22dec26-06:25-808), vidé
+// quand les grilles sont relues (couvertures.relire). Éviction dans l'ordre d'arrivée.
 const dallesEnCacheMax = 400
 
 type cacheDallesCouv struct {
@@ -50,11 +49,21 @@ type cacheDallesCouv struct {
 	dessins int // dalles réellement dessinées (essais)
 }
 
+func (k *cacheDallesCouv) vider() {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.dalles, k.ordre = nil, nil
+}
+
 // dalleCouverture : dalle PNG, dessinée une seule fois tant qu'elle reste en cache.
 func (c *couvertures) dalleCouverture(reseau, usage string, z, x, y int) ([]byte, error) {
 	if c == nil {
 		return dessinerDalle(nil, reseau, usage, z, x, y)
 	}
+	// Grilles gardées jusqu'à la mise en cache : ni libérées en cours de
+	// dessin, ni ancienne dalle rangée dans le cache d'un nouveau trimestre.
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	cle := fmt.Sprintf("%s/%s/%d/%d/%d", reseau, usage, z, x, y)
 	c.cache.mu.Lock()
 	b, ok := c.cache.dalles[cle]
@@ -133,7 +142,7 @@ func dalleToucheGrilles(grilles []*grilleCouverture, sud, nord, ouest, est float
 // lecture publique (cartes, e-mails), cache long : les grilles changent au
 // plus chaque trimestre.
 func (a *app) routeDallesCouverture(w http.ResponseWriter, r *http.Request) {
-	if a.couv == nil {
+	if a.couv.sansCarte() {
 		http.NotFound(w, r)
 		return
 	}
@@ -153,7 +162,7 @@ func (a *app) routeDallesCouverture(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// ETag lié au trimestre : une dalle ne change que si les grilles changent.
-	etag := fmt.Sprintf("\"%s-%s-%s\"", strings.ReplaceAll(a.couv.trimestre, " ", ""), op+"-"+us, strings.Join([]string{r.PathValue("z"), r.PathValue("x"), strings.TrimSuffix(r.PathValue("y"), ".png")}, "-"))
+	etag := fmt.Sprintf("\"%s-%s-%s\"", strings.ReplaceAll(a.couv.trimestreServi(), " ", ""), op+"-"+us, strings.Join([]string{r.PathValue("z"), r.PathValue("x"), strings.TrimSuffix(r.PathValue("y"), ".png")}, "-"))
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", "public, max-age=2592000") // changent au plus chaque trimestre
 	if r.Header.Get("If-None-Match") == etag {

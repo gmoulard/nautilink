@@ -33,6 +33,10 @@ NAUTILINK_CHEMIN=/nautilink NAUTILINK_ADRESSE=:8081 \
 
 `NAUTILINK_OVERPASS` : service Overpass qui donne les côtes d'OpenStreetMap (RG-NAV-89) ; par défaut `https://overpass-api.de/api/interpreter`, « non » : pas de route en ligne. Le serveur doit pouvoir joindre cet hôte. Le vent demande le code d'accès Météo-France.
 
+## Grilles de couverture
+
+`NAUTILINK_COUVERTURE` : dossier des grilles (`<dossier>/courant/` s'il existe, sinon le dossier). Relu chaque minute, sans redémarrage, quand la version ou `trimestre.txt` change ; des grilles abîmées laissent les anciennes en service (ligne « relecture refusée » du journal). Voir `outils/couverture-mensuel.sh`.
+
 ## Essais
 
 - `go test ./...` : essais sans base, toujours joués.

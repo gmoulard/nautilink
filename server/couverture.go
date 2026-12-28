@@ -5,12 +5,14 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
+	"log"
 	"math"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Couverture du réseau mobile (RG-NOT-11, RG-NAV-58, RG-PRM-10, D-378 à
@@ -88,6 +90,7 @@ type grilleCouverture struct {
 	lignes     int
 	colonnes   int
 	cases      []byte
+	projetee   []byte // fichier projeté par ouvrirGrilleCouverture, à libérer
 }
 
 const signatureGrille = "NLCV1"
@@ -151,7 +154,7 @@ func ouvrirGrilleCouverture(chemin string) (*grilleCouverture, error) {
 	if err != nil {
 		return nil, err
 	}
-	g.cases = b[tailleEnteteGrille:]
+	g.projetee, g.cases = b, b[tailleEnteteGrille:]
 	return g, nil
 }
 
@@ -187,38 +190,150 @@ func (g *grilleCouverture) niveau(lat, lon float64) int {
 	return int(g.cases[i*g.colonnes+j])
 }
 
-// couvertures : grilles lues dans le dossier du service, par réseau et par usage.
+// couvertures : grilles lues dans le dossier du service, par réseau et par
+// usage. Elles sont relues à chaud quand le dossier change (relire) : mu
+// protège trimestre, grilles et cache, et les anciennes grilles ne sont
+// libérées qu'une fois leurs lectures finies.
 type couvertures struct {
+	mu        sync.RWMutex
 	trimestre string // « 2026 T2 »
 	grilles   map[string][]*grilleCouverture
 	cache     cacheDallesCouv // dalles dessinées (couverture_dalles.go)
+
+	dossier     string // NAUTILINK_COUVERTURE
+	etat, refus string // état du dossier en service, et dernier état refusé
 }
 
 func cleCouverture(reseau, usage string) string { return reseau + "/" + usage }
 
-// chargerCouvertures : lit <dossier>/trimestre.txt et les fichiers
-// <réseau>_<usage>*.grille ; dossier vide ou absent : nil (pas de carte).
+// sousDossierCourant : lien vers la version en service des grilles, remplacé
+// d'un bloc par outils/couverture-mensuel.sh ; sans lui, les grilles sont lues
+// directement dans le dossier.
+const sousDossierCourant = "courant"
+
+// versionGrilles : dossier à lire et son nom (« . » : le dossier lui-même).
+func versionGrilles(dossier string) (chemin, version string) {
+	cible, err := filepath.EvalSymlinks(filepath.Join(dossier, sousDossierCourant))
+	if err != nil {
+		return dossier, "."
+	}
+	return cible, filepath.Base(cible)
+}
+
+func lireTrimestre(chemin string) string {
+	b, _ := os.ReadFile(filepath.Join(chemin, "trimestre.txt"))
+	return strings.TrimSpace(string(b))
+}
+
+// chargerCouvertures : lit <dossier>[/courant]/trimestre.txt et les fichiers
+// <réseau>_<usage>*.grille ; dossier vide : nil (pas de carte). En cas
+// d'erreur, rend aussi des couvertures sans carte, pour une relecture
+// ultérieure.
 func chargerCouvertures(dossier string) (*couvertures, error) {
 	if dossier == "" {
 		return nil, nil
 	}
-	c := &couvertures{grilles: map[string][]*grilleCouverture{}}
-	if b, err := os.ReadFile(filepath.Join(dossier, "trimestre.txt")); err == nil {
-		c.trimestre = strings.TrimSpace(string(b))
+	c := &couvertures{dossier: dossier}
+	chemin, version := versionGrilles(dossier)
+	c.trimestre = lireTrimestre(chemin)
+	c.etat = version + " " + c.trimestre
+	g, err := lireGrilles(chemin)
+	if err != nil {
+		c.trimestre = ""
+		return c, err
 	}
+	c.grilles = g
+	return c, nil
+}
+
+func lireGrilles(chemin string) (map[string][]*grilleCouverture, error) {
+	grilles := map[string][]*grilleCouverture{}
 	for _, r := range reseauxCouverture {
 		for _, u := range []string{usageInternet, usageSms} {
-			fichiers, _ := filepath.Glob(filepath.Join(dossier, r+"_"+u+"*.grille"))
+			fichiers, _ := filepath.Glob(filepath.Join(chemin, r+"_"+u+"*.grille"))
 			for _, f := range fichiers {
 				g, err := ouvrirGrilleCouverture(f)
 				if err != nil {
+					libererGrilles(grilles)
 					return nil, fmt.Errorf("%s : %w", f, err)
 				}
-				c.grilles[cleCouverture(r, u)] = append(c.grilles[cleCouverture(r, u)], g)
+				grilles[cleCouverture(r, u)] = append(grilles[cleCouverture(r, u)], g)
 			}
 		}
 	}
-	return c, nil
+	return grilles, nil
+}
+
+func libererGrilles(grilles map[string][]*grilleCouverture) {
+	for _, l := range grilles {
+		for _, g := range l {
+			if g.projetee != nil {
+				libererFichier(g.projetee)
+				g.projetee, g.cases = nil, nil
+			}
+		}
+	}
+}
+
+// relire : quand la version ou le trimestre du dossier a changé, remplace les
+// grilles sans redémarrage et vide le cache des dalles. Des grilles abîmées ou
+// absentes laissent les anciennes en service. Appelée chaque minute par les
+// tâches de fond seulement (aucune route). Les messages sont attendus par
+// outils/couverture-mensuel.sh.
+func (c *couvertures) relire() {
+	if c == nil {
+		return
+	}
+	chemin, version := versionGrilles(c.dossier)
+	trimestre := lireTrimestre(chemin)
+	etat := version + " " + trimestre
+	if etat == c.etat || etat == c.refus {
+		return
+	}
+	grilles, err := lireGrilles(chemin)
+	if err == nil && (trimestre == "" || len(grilles) == 0) {
+		libererGrilles(grilles)
+		err = fmt.Errorf("trimestre.txt ou grilles absents")
+	}
+	if err != nil {
+		c.refus = etat
+		log.Printf("couverture du réseau mobile : relecture refusée (%s) : %v", version, err)
+		return
+	}
+	c.mu.Lock()
+	anciennes := c.grilles
+	c.grilles, c.trimestre = grilles, trimestre
+	c.cache.vider()
+	libererGrilles(anciennes)
+	c.mu.Unlock()
+	c.etat, c.refus = etat, ""
+	log.Print(c.enService())
+}
+
+// enService : ligne de journal des grilles servies.
+func (c *couvertures) enService() string {
+	version, trimestre, _ := strings.Cut(c.etat, " ")
+	return fmt.Sprintf("couverture du réseau mobile en service : %s (%s)", trimestre, version)
+}
+
+// trimestreServi : trimestre des grilles en service.
+func (c *couvertures) trimestreServi() string {
+	if c == nil {
+		return ""
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.trimestre
+}
+
+// sansCarte : aucune grille lue.
+func (c *couvertures) sansCarte() bool {
+	if c == nil {
+		return true
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return len(c.grilles) == 0
 }
 
 // niveauAu : niveau de couverture du réseau et de l'usage au point ;
@@ -227,6 +342,8 @@ func (c *couvertures) niveauAu(reseau, usage string, lat, lon float64) int {
 	if c == nil {
 		return niveauPasDeCarte
 	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	for _, g := range c.grilles[cleCouverture(reseau, usage)] {
 		if n := g.niveau(lat, lon); n != niveauPasDeCarte {
 			return n
@@ -308,9 +425,7 @@ func (c *couvertures) couvertureDe(operateur string, lat, lon, rayonKm float64) 
 		rs = []string{r}
 	}
 	out := couvertureJSON{RayonKm: rayonKm, Reseaux: []couvertureReseauJSON{}}
-	if c != nil {
-		out.Trimestre = c.trimestre
-	}
+	out.Trimestre = c.trimestreServi()
 	for _, r := range rs {
 		e := couvertureReseauJSON{Operateur: r,
 			Internet:  libelleNiveauAPI(c.niveauAu(r, usageInternet, lat, lon)),
@@ -361,9 +476,7 @@ func (a *app) routesCouverture(mux *http.ServeMux, v, racine string) {
 			Trimestre string   `json:"trimestre,omitempty"`
 			Reseaux   []reseau `json:"reseaux"`
 		}{Reseaux: []reseau{}}
-		if a.couv != nil {
-			out.Trimestre = a.couv.trimestre
-		}
+		out.Trimestre = a.couv.trimestreServi()
 		for _, rs := range reseauxCouverture {
 			i := a.couv.niveauAu(rs, usageInternet, lat, lon)
 			m := a.couv.niveauAu(rs, usageSms, lat, lon)

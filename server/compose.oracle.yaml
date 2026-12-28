@@ -107,8 +107,9 @@ services:
     # variable reste vide, la fonction est désactivée.
     volumes:
       - ./secrets:/run/secrets:ro
-      # Grilles de couverture de l'Arcep (D-22dec26-07:10-1), lues au démarrage ;
-      # remplacées chaque mois par outils/couverture-mensuel.sh (dossier ~/couverture-grilles).
+      # Grilles de couverture de l'Arcep (D-22dec26-07:10-1) : remplacées chaque mois
+      # par outils/couverture-mensuel.sh (dossier ~/couverture-grilles) et relues sans
+      # redémarrage (lien « courant »).
       - /home/ubuntu/couverture-grilles:/couverture:ro
     # Grilles de couverture décompressées, lues depuis le disque (D-27dec26-21:13-39) ; compressées,
     # elles prendraient environ 1,1 Go de cette limite.

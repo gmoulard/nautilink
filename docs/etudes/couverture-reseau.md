@@ -196,6 +196,8 @@ Comparaison sur `974_ZEOP_4G_data` (2026-12-24) : **dessinées dans le même cad
 
 Mémoire du serveur avec les grilles réelles (« 2026 T3 », relevé du 2026-12-22 sur la machine Oracle) : **1,13 Go**, limite du conteneur passée de 256 Mo à 1,8 Go. Une forme compacte des grilles (60 % de zéros) ou un `mmap` reste à étudier si cela gêne.
 
+**Mise en service d'un nouveau trimestre** ([D-28dec26-11:54-154](../07-decisions.md#d-28dec26-11:54-154)) : le script met les grilles dans un dossier `v-<date>` et déplace d'un bloc le lien `courant` ; le serveur le voit en moins d'une minute, relit les grilles sans redémarrage et l'écrit dans son journal. Essais : `outils/couverture/essai-mensuel.sh`, `server/couverture_relecture_test.go`.
+
 ### 8.2 Serveur
 
 - **Couverture au point** : `couvertureAu(lat, lon, operateur)` → niveau Internet, niveau SMS, trimestre ; `partCouverte(lat, lon, rayon, operateur)` → pourcentage des cases couvertes dans le cercle.

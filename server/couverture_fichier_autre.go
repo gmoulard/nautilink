@@ -13,3 +13,5 @@ func projeterFichier(f *os.File, taille int) ([]byte, error) {
 	_, err := io.ReadFull(io.NewSectionReader(f, 0, int64(taille)), b)
 	return b, err
 }
+
+func libererFichier([]byte) {}
