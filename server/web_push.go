@@ -34,18 +34,22 @@ func (a *app) routesWebPush(mux *http.ServeMux, c string) {
 			return nil
 		}
 		// Une fiche par navigateur Internet et compte ; ce compte devient le
-		// dernier connecté (RG-BAT-08). Les clés sont celles du navigateur.
-		if _, err := a.b.pool.Exec(r.Context(), `INSERT INTO abonnements_web_push (endpoint, utilisateur_id, p256dh, auth) VALUES ($1, $2, $3, $4)
-			ON CONFLICT (endpoint, utilisateur_id) DO UPDATE SET connecte_le = now()`,
-			ab.Endpoint, s.utilisateur, ab.Keys.P256dh, ab.Keys.Auth); err != nil {
-			return err
-		}
-		if _, err := a.b.pool.Exec(r.Context(), "UPDATE abonnements_web_push SET p256dh = $2, auth = $3 WHERE endpoint = $1",
-			ab.Endpoint, ab.Keys.P256dh, ab.Keys.Auth); err != nil {
+		// dernier connecté (RG-BAT-08). Seule sa fiche est écrite. Des
+		// notifications désactivées le restent jusqu'à « Activer ».
+		var desactive bool
+		if err := a.b.pool.QueryRow(r.Context(), `INSERT INTO abonnements_web_push AS w (endpoint, utilisateur_id, p256dh, auth) VALUES ($1, $2, $3, $4)
+			ON CONFLICT (endpoint, utilisateur_id) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth,
+				connecte_le = now(), quitte = false, desactive = w.desactive AND NOT $5
+			RETURNING desactive`, ab.Endpoint, s.utilisateur, ab.Keys.P256dh, ab.Keys.Auth,
+			r.URL.Query().Get("activer") == "1").Scan(&desactive); err != nil {
 			return err
 		}
 		if _, err := a.b.pool.Exec(r.Context(), "UPDATE sessions SET abonnement_web = $2 WHERE id = $1", s.id, ab.Endpoint); err != nil {
 			return err
+		}
+		if desactive { // 200 : désactivées pour ce compte ; 204 : actives
+			w.WriteHeader(http.StatusOK)
+			return nil
 		}
 		w.WriteHeader(http.StatusNoContent)
 		return nil
@@ -54,10 +58,21 @@ func (a *app) routesWebPush(mux *http.ServeMux, c string) {
 		var ab abonnementWeb
 		b, _ := io.ReadAll(io.LimitReader(r.Body, 8<<10))
 		_ = json.Unmarshal(b, &ab)
-		if _, err := a.b.pool.Exec(r.Context(), "DELETE FROM abonnements_web_push WHERE endpoint = $1 AND utilisateur_id = $2", ab.Endpoint, s.utilisateur); err != nil {
+		// 200 : un autre compte reste sur cet abonnement, le navigateur
+		// Internet reste abonné ; 204 : il peut se désabonner (RG-BAT-08).
+		var autres bool
+		if err := a.b.pool.QueryRow(r.Context(), `SELECT EXISTS (SELECT 1 FROM abonnements_web_push
+			WHERE endpoint = $1 AND utilisateur_id <> $2 AND NOT desactive)`, ab.Endpoint, s.utilisateur).Scan(&autres); err != nil {
 			return err
 		}
-		w.WriteHeader(http.StatusNoContent)
+		requete, code := "DELETE FROM abonnements_web_push WHERE endpoint = $1 AND (utilisateur_id = $2 OR desactive)", http.StatusNoContent
+		if autres {
+			requete, code = "UPDATE abonnements_web_push SET desactive = true WHERE endpoint = $1 AND utilisateur_id = $2", http.StatusOK
+		}
+		if _, err := a.b.pool.Exec(r.Context(), requete, ab.Endpoint, s.utilisateur); err != nil {
+			return err
+		}
+		w.WriteHeader(code)
 		return nil
 	}))
 }

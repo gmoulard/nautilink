@@ -252,12 +252,12 @@ func (a *app) notifierMaintenant(ctx context.Context, navigateur string, navigat
 	return nil
 }
 
-// telephonePush : téléphone à notifier et langue de son utilisateur.
-type telephonePush struct{ id, plateforme, jeton, langue string }
+// telephonePush : téléphone à notifier, compte destinataire et sa langue.
+type telephonePush struct{ id, plateforme, jeton, langue, compte string }
 
 func lireTelephonePush(l pgx.CollectableRow) (telephonePush, error) {
 	var d telephonePush
-	err := l.Scan(&d.id, &d.plateforme, &d.jeton, &d.langue)
+	err := l.Scan(&d.id, &d.plateforme, &d.jeton, &d.langue, &d.compte)
 	return d, err
 }
 
@@ -268,7 +268,7 @@ func (a *app) telephonesANotifier(ctx context.Context, navigateur string, naviga
 	if !ok {
 		return nil, fmt.Errorf("type inconnu %q", typ)
 	}
-	lignes, err := a.b.pool.Query(ctx, `SELECT DISTINCT ap.id, ap.plateforme, ap.jeton_push, u.langue
+	lignes, err := a.b.pool.Query(ctx, `SELECT DISTINCT ap.id, ap.plateforme, ap.jeton_push, u.langue, u.id::text
 		FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id JOIN (`+appareilsPush+`) ap ON ap.utilisateur_id = u.id
 		WHERE ac.navigateur_id = $1 AND u.id <> $1 AND coalesce(ap.jeton_push, '') <> '' AND `+col+`
 		AND (ac.perimetre = 'navigateur' OR ($2::uuid IS NOT NULL AND ac.navigation_id = $2::uuid))
@@ -289,7 +289,13 @@ func (a *app) notifierTelephones(ctx context.Context, dests []telephonePush, nav
 	if navigation != nil {
 		nav = *navigation
 	}
+	envoyes := map[telephonePush]bool{} // un seul envoi par téléphone et langue
 	for _, d := range dests {
+		d.compte = ""
+		if envoyes[d] {
+			continue
+		}
+		envoyes[d] = true
 		titre, corps := texte(d.langue)
 		err := a.push.envoyer(ctx, d.plateforme, d.jeton, messagePush{titre, corps, typ, nav})
 		if err == errJetonPerime {
@@ -455,20 +461,22 @@ func (a *app) notifierUtilisateur(ctx context.Context, utilisateur string, m mes
 
 // appareilsPush : téléphones et navigateurs Internet abonnés aux
 // notifications Web Push (plateforme « web », jeton : abonnement, webpush.go)
-// à notifier (RG-BAT-08) : la fiche du dernier compte connecté, et celle d'un
-// compte qui a une navigation en cours sur ce téléphone (démarrée ou
-// rejointe). Un navigateur Internet n'est pas lié à une navigation : toute
-// navigation en cours du compte compte.
+// à notifier (RG-BAT-08) : la fiche du dernier compte connecté (les comptes
+// déconnectés passant derrière les autres), et celle d'un compte qui a une
+// navigation en cours sur ce téléphone (démarrée ou rejointe). Un navigateur
+// Internet n'est pas lié à une navigation : toute navigation en cours du
+// compte compte ; un compte qui y a désactivé les notifications est ignoré.
 const appareilsPush = `SELECT id::text AS id, plateforme, jeton_push, utilisateur_id FROM appareils f
-	WHERE NOT EXISTS (SELECT 1 FROM appareils x WHERE x.id = f.id AND (x.connecte_le, x.utilisateur_id) > (f.connecte_le, f.utilisateur_id))
+	WHERE NOT EXISTS (SELECT 1 FROM appareils x WHERE x.id = f.id
+		AND (NOT x.quitte, x.connecte_le, x.utilisateur_id) > (NOT f.quitte, f.connecte_le, f.utilisateur_id))
 	OR EXISTS (SELECT 1 FROM navigations n WHERE n.navigateur_id = f.utilisateur_id AND n.fin_enregistree IS NULL
 		AND n.supprimee_le IS NULL AND (n.appareil_id = f.id
 		OR EXISTS (SELECT 1 FROM navigations_rejointes r WHERE r.navigation_id = n.id AND r.appareil_id = f.id)))
 	UNION ALL SELECT endpoint, 'web', endpoint || chr(10) || p256dh || chr(10) || auth, utilisateur_id FROM abonnements_web_push w
-	WHERE NOT EXISTS (SELECT 1 FROM abonnements_web_push x WHERE x.endpoint = w.endpoint
-		AND (x.connecte_le, x.utilisateur_id) > (w.connecte_le, w.utilisateur_id))
+	WHERE NOT w.desactive AND (NOT EXISTS (SELECT 1 FROM abonnements_web_push x WHERE x.endpoint = w.endpoint AND NOT x.desactive
+		AND (NOT x.quitte, x.connecte_le, x.utilisateur_id) > (NOT w.quitte, w.connecte_le, w.utilisateur_id))
 	OR EXISTS (SELECT 1 FROM navigations n WHERE n.navigateur_id = w.utilisateur_id AND n.fin_enregistree IS NULL
-		AND n.supprimee_le IS NULL)`
+		AND n.supprimee_le IS NULL))`
 
 // oublierJetonPush : jeton refusé (application désinstallée, abonnement
 // du navigateur Internet retiré).

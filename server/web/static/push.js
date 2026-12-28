@@ -1,7 +1,8 @@
 // Notifications du navigateur Internet (TODO-6.81, D-414) : « Activer »
 // demande l'autorisation au moment où elle sert, abonne le navigateur
 // Internet (service worker sw.js, clé VAPID du serveur) et envoie
-// l'abonnement au serveur ; « Désactiver » le retire.
+// l'abonnement au serveur ; « Désactiver » le retire pour ce compte, et ne
+// désabonne le navigateur Internet que s'il n'y reste aucun autre compte.
 (function () {
   "use strict";
   var bloc = document.getElementById("notifications-navigateur");
@@ -48,8 +49,10 @@
     dire(ab ? "actives" : (Notification.permission === "denied" ? "refusees" : "inactives"));
   }
   inscription.then(function (r) { return r.pushManager.getSubscription(); }).then(function (ab) {
-    if (ab) { envoyer("/notifications-navigateur", ab); }
     montrer(ab);
+    if (ab) {
+      envoyer("/notifications-navigateur", ab).then(function (r) { if (r.status === 200) { montrer(null); } });
+    }
   });
   activer.addEventListener("click", function () {
     Notification.requestPermission().then(function (p) {
@@ -57,14 +60,16 @@
       return inscription.then(function (r) {
         return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
       }).then(function (ab) {
-        return envoyer("/notifications-navigateur", ab).then(function () { montrer(ab); });
+        return envoyer("/notifications-navigateur?activer=1", ab).then(function () { montrer(ab); });
       });
     }).catch(function () { dire("erreur"); });
   });
   desactiver.addEventListener("click", function () {
     inscription.then(function (r) { return r.pushManager.getSubscription(); }).then(function (ab) {
       if (!ab) { montrer(null); return null; }
-      return envoyer("/notifications-navigateur/retrait", ab).then(function () { return ab.unsubscribe(); }).then(function () { montrer(null); });
+      return envoyer("/notifications-navigateur/retrait", ab)
+        .then(function (r) { return r.status === 204 ? ab.unsubscribe() : null; })
+        .then(function () { montrer(null); });
     });
   });
 })();

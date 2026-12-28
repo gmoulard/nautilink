@@ -37,6 +37,7 @@ type destinatairesRetard struct {
 	Emails     []string `json:"emails"`
 	Copie      string   `json:"copie"`      // adresse du navigateur
 	Telephones []string `json:"telephones"` // appareils notifiés
+	Comptes    []string `json:"comptes"`    // « appareil compte » notifiés (RG-BAT-08)
 	Sms        string   `json:"sms"`        // clé des SMS de l'alerte (cleSmsRetard)
 }
 
@@ -217,6 +218,7 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	prevenus := destinatairesRetard{Emails: dests, Copie: d.emailNav, Sms: cleSmsRetard(n.id, derniere)}
 	for _, x := range tels {
 		prevenus.Telephones = append(prevenus.Telephones, x.id)
+		prevenus.Comptes = append(prevenus.Comptes, x.id+" "+x.compte)
 	}
 	if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_destinataires = $2 WHERE id = $1", n.id, prevenus); err != nil {
 		return err
@@ -280,13 +282,18 @@ func (a *app) prevenusDuRetard(ctx context.Context, n navLigne, d donneesSos, al
 	}
 	if garde != nil {
 		p = *garde
+		// Listes gardées sans les comptes : les amis d'aujourd'hui.
+		filtre, valeur := "ap.id || ' ' || ap.utilisateur_id::text = ANY($2)", any(p.Comptes)
+		if len(p.Comptes) == 0 {
+			filtre = `(EXISTS (SELECT 1 FROM acces ac WHERE ac.navigateur_id = $2 AND ac.ami_id = ap.utilisateur_id)
+				OR (SELECT count(*) FROM appareils x WHERE x.id::text = ap.id) = 1)`
+			valeur = n.navigateur
+		}
 		var lignes pgx.Rows
-		if lignes, err = a.b.pool.Query(ctx, `SELECT DISTINCT ON (ap.id) ap.id, ap.plateforme, ap.jeton_push, u.langue
+		if lignes, err = a.b.pool.Query(ctx, `SELECT DISTINCT ON (ap.id) ap.id, ap.plateforme, ap.jeton_push, u.langue, u.id::text
 			FROM (`+appareilsPush+`) ap JOIN utilisateurs u ON u.id = ap.utilisateur_id
 			WHERE ap.plateforme <> 'web' AND ap.id = ANY($1) AND coalesce(ap.jeton_push, '') <> ''
-			AND (EXISTS (SELECT 1 FROM acces ac WHERE ac.navigateur_id = $2 AND ac.ami_id = ap.utilisateur_id)
-				OR (SELECT count(*) FROM appareils x WHERE x.id::text = ap.id) = 1)
-			ORDER BY ap.id`, p.Telephones, n.navigateur); err != nil {
+			AND `+filtre+` ORDER BY ap.id`, p.Telephones, valeur); err != nil {
 			return
 		}
 		tels, err = pgx.CollectRows(lignes, lireTelephonePush)

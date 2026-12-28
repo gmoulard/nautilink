@@ -206,7 +206,7 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 			coalesce((SELECT operateur FROM appareils WHERE id = $1 ORDER BY connecte_le DESC LIMIT 1), ''))
 		ON CONFLICT (id, utilisateur_id) DO UPDATE SET plateforme = EXCLUDED.plateforme, nom = EXCLUDED.nom,
 			jeton_push = EXCLUDED.jeton_push, version_application = EXCLUDED.version_application,
-			application = EXCLUDED.application, mis_a_jour_le = now(), connecte_le = now()`,
+			application = EXCLUDED.application, mis_a_jour_le = now(), connecte_le = now(), quitte = false`,
 		id, s.utilisateur, ap.Plateforme, ap.Nom, ap.JetonPush, ap.VersionApplication, enBase(ap.Application))
 	if err != nil {
 		return ap, err
@@ -241,10 +241,10 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	return ap, err
 }
 
-// quitterTelephone : déconnexion de la session [session] (RG-BAT-08). Si son
-// compte était le dernier connecté sur le téléphone, ou sur le navigateur
-// Internet, sa fiche passe derrière celle du compte connecté juste avant ;
-// sans autre compte, rien ne change.
+// quitterTelephone : déconnexion de la session [session] (RG-BAT-08). La
+// fiche du compte sur le téléphone, et sur le navigateur Internet, est marquée
+// « quitte » et passe derrière les autres jusqu'à sa prochaine connexion ;
+// sans autre compte encore connecté, rien ne change.
 func (a *app) quitterTelephone(ctx context.Context, session, utilisateur string) error {
 	var appareil, abonnement *string
 	if err := a.b.pool.QueryRow(ctx, "SELECT appareil_id::text, abonnement_web FROM sessions WHERE id = $1",
@@ -255,17 +255,15 @@ func (a *app) quitterTelephone(ctx context.Context, session, utilisateur string)
 		return err
 	}
 	for _, f := range []struct {
-		table, cle string
-		valeur     *string
-	}{{"appareils", "id", appareil}, {"abonnements_web_push", "endpoint", abonnement}} {
+		table, cle, autre string
+		valeur            *string
+	}{{"appareils", "id", "", appareil}, {"abonnements_web_push", "endpoint", " AND NOT x.desactive", abonnement}} {
 		if f.valeur == nil {
 			continue
 		}
-		if _, err := a.b.pool.Exec(ctx, `UPDATE `+f.table+` f SET connecte_le = p.connecte_le - interval '1 microsecond'
-			FROM (SELECT connecte_le FROM `+f.table+` WHERE `+f.cle+` = $1 AND utilisateur_id <> $2
-				ORDER BY connecte_le DESC LIMIT 1) p
-			WHERE f.`+f.cle+` = $1 AND f.utilisateur_id = $2
-			AND NOT EXISTS (SELECT 1 FROM `+f.table+` x WHERE x.`+f.cle+` = $1 AND x.connecte_le > f.connecte_le)`,
+		if _, err := a.b.pool.Exec(ctx, `UPDATE `+f.table+` f SET quitte = true
+			WHERE f.`+f.cle+` = $1 AND f.utilisateur_id = $2 AND EXISTS (SELECT 1 FROM `+f.table+` x
+				WHERE x.`+f.cle+` = $1 AND x.utilisateur_id <> $2 AND NOT x.quitte`+f.autre+`)`,
 			*f.valeur, utilisateur); err != nil {
 			return err
 		}

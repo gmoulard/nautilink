@@ -1,7 +1,10 @@
 package main
 
 import (
+	"encoding/json"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -103,5 +106,132 @@ func TestMigrationPlusieursComptes(t *testing.T) {
 	}
 	if n := e.compter("SELECT count(*) FROM appareils WHERE connecte_le = mis_a_jour_le AND secret_empreinte = 'x'"); n != 1 {
 		t.Fatalf("fiche existante : %d", n)
+	}
+}
+
+// TestDeconnexionCompteQuitte : RG-BAT-08 : un compte déconnecté ne redevient
+// pas destinataire, sauf s'il est le seul encore connecté.
+func TestDeconnexionCompteQuitte(t *testing.T) {
+	for _, cas := range []struct {
+		comptes, sorties []string
+		reste            string
+	}{
+		{[]string{"a", "b", "c"}, []string{"c", "b"}, "a"},
+		{[]string{"a", "b"}, []string{"b", "a"}, "a"},
+		{[]string{"a", "b", "c"}, []string{"a", "c"}, "b"},
+	} {
+		e := nouvelEssai(t)
+		tel, jetons := uuid(t), map[string]string{}
+		enregistrer := func(x string) {
+			t.Helper()
+			if code, r := e.appel("PUT", "/appareils/"+tel, jetons[x], map[string]any{"plateforme": "android", "jetonPush": "j"}); code != 200 {
+				t.Fatalf("enregistrement : %d %v", code, r)
+			}
+		}
+		for _, x := range cas.comptes {
+			jetons[x] = e.compte(x+"@exemple.org", x)
+			enregistrer(x)
+		}
+		for _, x := range cas.sorties {
+			if code, _ := e.appel("DELETE", "/sessions/courante", jetons[x], nil); code != 204 {
+				t.Fatal("déconnexion")
+			}
+		}
+		if c := e.cibles(); !slices.Equal(c, []string{cas.reste + "@exemple.org:" + tel}) {
+			t.Errorf("%v puis déconnexion de %v : %v", cas.comptes, cas.sorties, c)
+		}
+		if e.compter("SELECT count(*) FROM appareils WHERE quitte") == 0 {
+			t.Error("aucune fiche marquée")
+		}
+	}
+}
+
+// TestFinAlerteCompteDuTelephone : la fin de l'alerte de retard ne part pas à
+// un autre compte du téléphone, même ami, qui n'a pas reçu l'alerte.
+func TestFinAlerteCompteDuTelephone(t *testing.T) {
+	e, _, f, nav, id, _, t0 := navigationEnRetard(t)
+	var tel string
+	if err := e.a.b.pool.QueryRow(t.Context(), "SELECT id::text FROM appareils WHERE jeton_push = 'apns-anne'").Scan(&tel); err != nil {
+		t.Fatal(err)
+	}
+	zoe := e.compte("zoe@exemple.org", "Zoé")
+	e.suivre(nav, zoe, "zoe@exemple.org", "navigateur", "")
+	e.appel("PUT", "/appareils/"+tel, zoe, map[string]any{"plateforme": "ios", "jetonPush": "apns-anne"})
+	avant := f.nombre("POST /3/device/apns-anne")
+	p := position(uuid(t), t0.Add(62*time.Minute), 2, 47.1, -3.1)
+	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+p["id"].(string), nav, p); code != 201 {
+		t.Fatalf("position : %d %v", code, r)
+	}
+	e.sql("UPDATE evenements SET recu_le = $2 WHERE id = $1", p["id"], t0.Add(62*time.Minute))
+	e.jouerRetard(t0.Add(63 * time.Minute))
+	if n := f.nombre("POST /3/device/apns-anne") - avant; n != 0 {
+		t.Errorf("fin d'alerte envoyée au compte de Zoé : %d", n)
+	}
+}
+
+// TestFusionNavigationsRejointes : la fusion par lien n'efface que les
+// navigations rejointes du compte fusionné.
+func TestFusionNavigationsRejointes(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("x@exemple.org", "Xavier", "Alizé")
+	_, _, telB := e.marin("d@exemple.org", "Défaut", "Brise")
+	e.compte("k@exemple.org", "Karim")
+	autre, code, r := e.naviguer(nav, bateau, tel, time.Now().Add(-time.Hour), nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	e.sql("INSERT INTO navigations_rejointes (navigation_id, appareil_id) VALUES ($1, $2)", autre, telB)
+	var d, k string
+	if err := e.a.b.pool.QueryRow(t.Context(), `SELECT (SELECT id::text FROM utilisateurs WHERE email = 'd@exemple.org'),
+		(SELECT id::text FROM utilisateurs WHERE email = 'k@exemple.org')`).Scan(&d, &k); err != nil {
+		t.Fatal(err)
+	}
+	e.sql("UPDATE utilisateurs SET par_defaut = true WHERE id = $1", d)
+	if err := e.a.fusionner(t.Context(), d, k, true); err != nil {
+		t.Fatal(err)
+	}
+	if n := e.compter("SELECT count(*) FROM navigations_rejointes WHERE navigation_id = $1", autre); n != 1 {
+		t.Errorf("navigation rejointe d'un autre compte : %d", n)
+	}
+}
+
+// TestNotificationsWebParCompte : « Désactiver » ne coupe que le compte qui le
+// demande, et un compte ne réécrit pas les clés des autres (RG-BAT-08).
+func TestNotificationsWebParCompte(t *testing.T) {
+	e := nouvelEssai(t)
+	e.a.push = &envoiPush{vapid: cleVapidEssai(t), synchrone: true}
+	e.compte("a@exemple.org", "Anne")
+	e.compte("b@exemple.org", "Bruno")
+	a, b := e.webConnecte("a@exemple.org"), e.webConnecte("b@exemple.org")
+	const adresse = "https://fcm.googleapis.com/essai"
+	_, abA := nouveauNavigateurPush(t, adresse)
+	_, abB := nouveauNavigateurPush(t, adresse)
+	poster := func(n *navigateurWeb, chemin string, ab abonnementWeb) *httptest.ResponseRecorder {
+		t.Helper()
+		c, _ := json.Marshal(ab)
+		return n.envoyerCorps("POST", "/nautilink/notifications-navigateur"+chemin, strings.NewReader(string(c)), "application/json")
+	}
+	attendre := func(quand string, code, attendu int, comptes ...string) {
+		t.Helper()
+		var voulu []string
+		for _, x := range comptes {
+			voulu = append(voulu, x+"@exemple.org:"+adresse)
+		}
+		if code != attendu || !slices.Equal(e.cibles(), voulu) {
+			t.Fatalf("%s : %d %v, attendu %d %v", quand, code, e.cibles(), attendu, voulu)
+		}
+	}
+	attendre("abonnement d'Anne", poster(a, "", abA).Code, 204, "a")
+	attendre("abonnement de Bruno", poster(b, "", abB).Code, 204, "b")
+	if e.compter("SELECT count(*) FROM abonnements_web_push WHERE p256dh = $1", abA.Keys.P256dh) != 1 {
+		t.Fatal("clés d'Anne réécrites")
+	}
+	attendre("Bruno désactive", poster(b, "/retrait", abB).Code, 200, "a")
+	attendre("page suivante de Bruno", poster(b, "", abB).Code, 200, "a")
+	attendre("Bruno active", poster(b, "?activer=1", abB).Code, 204, "b")
+	attendre("Bruno désactive de nouveau", poster(b, "/retrait", abB).Code, 200, "a")
+	attendre("Anne désactive, dernière", poster(a, "/retrait", abA).Code, 204)
+	if e.compter("SELECT count(*) FROM abonnements_web_push") != 0 {
+		t.Fatal("fiches gardées après désabonnement")
 	}
 }

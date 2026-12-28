@@ -467,7 +467,8 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string, parLien bo
 	var etapes []string
 	if parLien {
 		etapes = append(etapes,
-			`DELETE FROM navigations_rejointes WHERE appareil_id IN (SELECT id FROM appareils WHERE utilisateur_id = $1)`,
+			`DELETE FROM navigations_rejointes WHERE appareil_id IN (SELECT id FROM appareils WHERE utilisateur_id = $1)
+				AND navigation_id IN (SELECT id FROM navigations WHERE navigateur_id = $1)`,
 			`DELETE FROM acces WHERE navigateur_id = $1`,
 			`DELETE FROM invitations WHERE navigateur_id = $1 AND acceptee_le IS NULL`,
 			`DELETE FROM appareils WHERE utilisateur_id = $1`)
@@ -499,7 +500,7 @@ func (a *app) fusionner(ctx context.Context, parDefaut, autre string, parLien bo
 		`DELETE FROM acces WHERE navigateur_id = ami_id`,
 		// Téléphone connu des deux comptes : une seule fiche, avec la
 		// connexion la plus récente (RG-BAT-08).
-		`UPDATE appareils k SET connecte_le = greatest(k.connecte_le, d.connecte_le) FROM appareils d
+		`UPDATE appareils k SET connecte_le = greatest(k.connecte_le, d.connecte_le), quitte = k.quitte AND d.quitte FROM appareils d
 			WHERE k.utilisateur_id = $2 AND d.utilisateur_id = $1 AND k.id = d.id`,
 		`DELETE FROM appareils d WHERE d.utilisateur_id = $1 AND EXISTS (SELECT 1 FROM appareils k
 			WHERE k.utilisateur_id = $2 AND k.id = d.id)`,
