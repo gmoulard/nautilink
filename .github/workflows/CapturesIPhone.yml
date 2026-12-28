@@ -1,0 +1,100 @@
+name: CapturesIPhone
+
+# Captures de tous les écrans de l'application sur un simulateur d'iPhone
+# (TODO-21dec26-12:15-274) : même parcours, même compte d'exemple et même GPS
+# simulé que « CapturesAndroid », sur la machine Mac de « AppIphoneIPA ».
+# Serveur NautiLink et PostgreSQL jetables sur la machine ; rien n'est envoyé
+# à la production ni à Apple, aucun secret.
+# Artefact « captures-iphone » : la galerie, avec app-store/ (1206 × 2622) à
+# copier dans docs/assets/app-store/.
+# Lancement manuel seulement (Actions → CapturesIPhone → Run workflow).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+  BASE: postgres://nautilink:essai@127.0.0.1:5432/nautilink?sslmode=disable
+
+jobs:
+  captures:
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
+        with:
+          xcode-version: '27'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # Pas de conteneur de service sur macOS : PostgreSQL par Homebrew.
+      - name: PostgreSQL jetable
+        run: |
+          brew install postgresql@17
+          bin="$(brew --prefix postgresql@17)/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/initdb" -D "$RUNNER_TEMP/base" -U nautilink --auth=trust -E UTF8 --locale=C
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/base" -o "-h 127.0.0.1 -p 5432" -l "$RUNNER_TEMP/base.log" -w start
+          "$bin/createdb" -h 127.0.0.1 -U nautilink nautilink
+      - name: Serveur local et compte d'exemple
+        env:
+          NAUTILINK_ADRESSE: ":8081"
+          NAUTILINK_CHEMIN: /nautilink
+          # Affichée dans les liens publics des captures ; rien n'y est envoyé.
+          NAUTILINK_ADRESSE_PUBLIQUE: https://app.nautilink.org/nautilink
+          NAUTILINK_NOMINATIM: https://nominatim.openstreetmap.org
+          NAUTILINK_OVERPASS: "non"
+          NAUTILINK_COPIE_FORUM: "-"
+        run: |
+          (cd server && go build -o "$RUNNER_TEMP/serveur" .)
+          NAUTILINK_BASE="$BASE" nohup "$RUNNER_TEMP/serveur" > "$RUNNER_TEMP/serveur.log" 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8081/nautilink/api/sante && break; sleep 1; done
+          python3 outils/captures/compte-exemple.py http://127.0.0.1:8081/nautilink/api "$BASE"
+      # iPhone 17 Pro (à défaut 16 Pro) : 1206 × 2622, la taille de l'App Store.
+      - name: Simulateur d'iPhone
+        run: |
+          udid=$(xcrun simctl create captures "iPhone 17 Pro" || xcrun simctl create captures "iPhone 16 Pro")
+          xcrun simctl bootstatus "$udid" -b
+          echo "NAUTILINK_SIMULATEUR=$udid" >> "$GITHUB_ENV"
+      # Installée d'avance : les autorisations se donnent avant le parcours.
+      - name: Préparation de l'application
+        working-directory: app
+        run: |
+          ./outils/copier-memo.sh
+          flutter pub get
+          flutter build ios --simulator --debug
+          xcrun simctl install "$NAUTILINK_SIMULATEUR" build/ios/iphonesimulator/Runner.app
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install pillow
+      - name: Captures sur le simulateur
+        run: >-
+          "$RUNNER_TEMP/venv/bin/python" outils/captures/capturer.py "$RUNNER_TEMP/captures" -d "$NAUTILINK_SIMULATEUR"
+          --dart-define=NAUTILINK_MODE=reel
+          --dart-define=NAUTILINK_LANG=fr
+          --dart-define=NAUTILINK_API=http://127.0.0.1:8081/nautilink/api
+          --dart-define=NAUTILINK_WEB=http://127.0.0.1:8081/nautilink
+          --dart-define=NAUTILINK_VERSION=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
+      - name: Galerie
+        if: always()
+        run: |
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
+          python3 outils/captures/galerie.py "$RUNNER_TEMP/captures" "galerie/captures-iphone-$version" "$version" iPhone
+      - name: Journal du serveur
+        if: failure()
+        run: tail -100 "$RUNNER_TEMP/serveur.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: captures-iphone
+          path: galerie
+          if-no-files-found: warn
+          retention-days: 30

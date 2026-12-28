@@ -1,6 +1,7 @@
-// Captures de tous les écrans sur un émulateur Android
-// (TODO-21dec26-12:15-827). La capture est prise par l'ordinateur qui lance
-// l'essai (outils/captures/capturer.py, « adb screencap ») : écran entier,
+// Captures de tous les écrans sur un émulateur Android ou un simulateur
+// d'iPhone (TODO-21dec26-12:15-827, TODO-21dec26-12:15-274). La capture est
+// prise par l'ordinateur qui lance l'essai (outils/captures/capturer.py,
+// « adb screencap » ou « simctl io screenshot ») : écran entier,
 // vues natives comprises (mémo, cartes, clavier). Voir outils/captures/.
 
 import 'package:flutter/foundation.dart';
