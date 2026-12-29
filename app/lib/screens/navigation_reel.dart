@@ -1667,6 +1667,7 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
         bordSeulement: true,
         toucherSuivant: false,
         construire: (_, _) => CarteCapScreen(
+          boussole: boussole,
           positions: depot.positions,
           journal: journal,
           retour: false,

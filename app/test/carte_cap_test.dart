@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
+import 'package:nautilink/reel/cap_boussole.dart';
 import 'package:nautilink/reel/point_destination.dart';
 import 'package:nautilink/reel/unite_vitesse.dart';
 import 'package:nautilink/screens/carte_cap.dart';
@@ -19,6 +22,37 @@ void main() {
   setUp(() {
     SeaMap.tilesEnabled = false;
     pointDestination.value = null;
+  });
+
+  testWidgets('« Carte » : trait du cap d’après la boussole à l’arrêt '
+      '(RG-NAV-90, TS-NAV-104)', (tester) async {
+    final gps = FauxGps();
+    final compas = StreamController<MesureBoussole>.broadcast();
+    final boussole = CapBoussole(gps, boussole: compas.stream);
+    addTearDown(boussole.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CarteCapScreen(positions: gps, boussole: boussole),
+      ),
+    );
+    gps.vitesses.add(
+      MesureVitesse(
+        heure: DateTime.now(),
+        metresParSeconde: 0,
+        degres: 0,
+        latitude: 47.38,
+        longitude: -2.95,
+      ),
+    );
+    compas.add(MesureBoussole(DateTime.now(), 52, (0, 0, 9.81)));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('carte-trait')), findsOneWidget);
+    expect(find.text('Compas non recalé'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   test('RG-NAV-82 : cap et distance par le grand cercle', () {

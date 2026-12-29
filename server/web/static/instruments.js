@@ -67,6 +67,7 @@
     if (window.NautiBoussole) { window.NautiBoussole.demarrer(function () {
       dessiner();
       if (panneaux[index].getAttribute("data-instrument") === "vitesse-cap" && outils.vitesse) { outils.vitesse.cap(); }
+      if (panneaux[index].getAttribute("data-instrument") === "carte" && outils.carte) { outils.carte.cap(); }
     }); }
     var ms = F.mesures();
     debut = ms.length ? ms[0][0] : Date.now();

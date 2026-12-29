@@ -822,6 +822,9 @@ html.nuit .instruments .tangage-courbe line, html.nuit .instruments .tangage-cou
 .nuit .instruments .rose text.mention-texte { fill: #E00000; }
 .vitesse-cap .mention-compas { font-size: 1.4rem; font-weight: 700; }
 .vitesse-cap .mention-compas[hidden] { display: none; }
+.carte-cap .mention-compas { position: absolute; left: 12px; bottom: 40px; margin: 0; padding: 4px 10px; border-radius: 10px; background: #fff; color: #0B2A55; font-weight: 700; z-index: 5; }
+.carte-cap .mention-compas[hidden] { display: none; }
+html.nuit .carte-cap .mention-compas { background: #000; color: #E00000; }
 .instruments .rose .bord { fill: none; stroke: #17A2B0; stroke-width: 2; }
 .instruments .rose .graduation { stroke: var(--texte); }
 .instruments .rose .tribord { fill: none; stroke: #2E9E44; stroke-width: 10; }

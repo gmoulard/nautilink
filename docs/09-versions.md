@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-29 | 0.22.0 | 0.2.69 | 0.27.0 | 0.0.50 | Cap à la boussole aussi sur « Carte » ([D-29dec26-16:57-819](07-decisions.md#d-29dec26-16:57-819)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-29 | 0.21.0 | 0.2.69 | 0.26.0 | 0.0.50 | Site : le lien « sa fiche sur Google Play » mène à la fiche ([D-29dec26-09:06-601](07-decisions.md#d-29dec26-09:06-601)). |
 | 2026-12-29 | 0.21.0 | 0.2.69 | 0.26.0 | 0.0.49 | Altitude du GPS sur le baromètre, pression du téléphone ramenée au niveau de la mer ([D-29dec26-07:26-144](07-decisions.md#d-29dec26-07:26-144)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-29 | 0.20.1 | 0.2.69 | 0.25.1 | 0.0.50 | Site : lien vers la fiche Google Play, « devenir testeur », statut « test fermé » ([D-29dec26-09:06-601](07-decisions.md#d-29dec26-09:06-601)). |

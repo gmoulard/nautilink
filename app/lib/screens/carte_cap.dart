@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/cap_boussole.dart';
 import '../reel/filtre_vitesse.dart';
 import '../reel/frequence_gps.dart';
 import '../reel/point_destination.dart';
@@ -28,6 +29,7 @@ import 'suivi_reel.dart' show MentionCarte, fondsEnCache;
 /// trait bleu avec le cap et la distance, glissé pour le déplacer.
 class CarteCapScreen extends StatefulWidget {
   const CarteCapScreen({
+    this.boussole,
     super.key,
     required this.positions,
     this.journal,
@@ -40,6 +42,10 @@ class CarteCapScreen extends StatefulWidget {
   /// Route à la voile jusqu'au point de destination (RG-NAV-89) ; nulle
   /// sans serveur.
   final Future<RouteVoile> Function(LatLng de, LatLng vers)? route;
+
+  /// Cap à la boussole (RG-NAV-90) ; vide : réglage désactivé.
+  final CapBoussole? boussole;
+
   final SourcePosition positions;
 
   /// Unité de vitesse choisie : celle de la distance au point (RG-NAV-82).
@@ -71,6 +77,8 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
 
   /// Couverture affichée ; masquée à l'ouverture (RG-NAV-65).
   bool _couverture = false;
+
+  void _tournerCap() => setState(() {});
 
   void _actualiser() {
     _demanderRoute();
@@ -196,6 +204,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
     super.initState();
     pointDestination.addListener(_actualiser);
     modeNuit.addListener(_actualiser);
+    widget.boussole?.addListener(_tournerCap);
     ecransGpsRapides.value++; // RG-NAV-70, D-447
     _abonnement = widget.positions.mesuresVitesse().listen((m) {
       _filtre.ajouter(m);
@@ -215,6 +224,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
     _attente?.cancel();
     pointDestination.removeListener(_actualiser);
     modeNuit.removeListener(_actualiser);
+    widget.boussole?.removeListener(_tournerCap);
     ecransGpsRapides.value--;
     unawaited(_abonnement?.cancel());
     super.dispose();
@@ -245,6 +255,19 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
     final p = _point;
     final destination = pointDestination.value;
     final nuit = modeNuit.value;
+    // Même choix du cap que les autres instruments (RG-NAV-90).
+    final v = _filtre.valeurA(DateTime.now());
+    final choisi = widget.boussole?.choisir(
+      DateTime.now(),
+      v.vitesseNoeuds,
+      v.routeDegres,
+    );
+    final cap = choisi == null ? _cap : choisi.degres;
+    final mention = switch (choisi?.mention) {
+      MentionCap.compas => l.compassMention,
+      MentionCap.nonRecale => l.compassNotAligned,
+      _ => null,
+    };
     // Cinq boutons de la même couleur (RG-NAV-65).
     final fond = nuit ? rougeNuit : NlColors.button;
     final encre = nuit ? Colors.black : Colors.white;
@@ -307,7 +330,7 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                       ),
                     ],
                   ),
-                _TraitCap(point: p, cap: _cap),
+                _TraitCap(point: p, cap: cap),
                 if (destination != null)
                   _TraitDestination(
                     point: p,
@@ -397,6 +420,31 @@ class _CarteCapScreenState extends State<CarteCapScreen> {
                         fontSize: 13,
                         color: nuit ? rougeNuit : NlColors.ink,
                       ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (p != null && mention != null)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(12, 12, 12, 40),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: nuit ? Colors.black : Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    mention,
+                    key: const Key('carte-compas'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: nuit ? rougeNuit : NlColors.ink,
                     ),
                   ),
                 ),

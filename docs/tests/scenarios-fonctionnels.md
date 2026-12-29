@@ -240,6 +240,7 @@ Les domaines prioritaires (SOS, modèle économique, partage) viennent en premie
 - **TS-NAV-101** ([RG-NAV-90](../02-regles-metier.md#rg-nav-90)) — Étant donné « Rose & courbes » ouvert, le téléphone fixé et la position du GPS pas encore arrivée, quand la boussole répond, alors son cap s'affiche avec « Compas non recalé », et la route du GPS le remplace dès qu'elle arrive au-dessus de 1,5 nœud.
 - **TS-NAV-102** ([RG-NAV-90](../02-regles-metier.md#rg-nav-90)) — Étant donné un écart appris au-dessus de 3 nœuds, quand le bateau passe sous 1 nœud, alors le cap s'affiche avec « Compas » ; entre 1 et 1,5 nœud, la route du GPS n'est gardée que si elle est cohérente ; réglage « Cap à la boussole » désactivé, rien ne change par rapport au GPS seul.
 - **TS-NAV-103** ([RG-NAV-91](../02-regles-metier.md#rg-nav-91)) — Étant donné un téléphone avec baromètre à 372 m, quand « Météo » est affiché et l'altitude du GPS connue, alors « 372 m » est en haut à droite du baromètre et la pression est ramenée au niveau de la mer ; sans altitude, la pression est dite non corrigée.
+- **TS-NAV-104** ([RG-NAV-90](../02-regles-metier.md#rg-nav-90)) — Étant donné « Carte » dans « Instruments » et le bateau sous 1 nœud, quand la boussole répond, alors le trait rouge suit son cap et la mention « Compas » ou « Compas non recalé » est affichée.
 
 ## 7. Journal de bord (RG-JRN)
 

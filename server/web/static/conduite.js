@@ -980,6 +980,8 @@
   if (ecranCarte && navigator.geolocation) {
     (function () {
       var T = 256, ZMIN = 3, ZMAX = 18, z = 13, pos = null, centre = null, cap = null, prec = null, suivi = null;
+      var vitesse = null, heure = 0, depart = null;
+      var mention = document.getElementById("carte-cap-mention");
       var fond = document.getElementById("carte-cap-fond");
       var trait = document.getElementById("carte-cap-trait");
       var ligne = trait.querySelector("line");
@@ -1170,18 +1172,32 @@
         });
         pts.push(qx.toFixed(1) + "," + qy.toFixed(1));
         trajet.setAttribute("points", pts.length > 1 ? pts.join(" ") : "");
-        if (cap === null) { trait.style.display = "none"; return; }
+        depart = [qx, qy, w, h];
+        dessinerTrait();
+      }
+      // Trait du cap : même choix que les autres instruments (RG-NAV-90).
+      function dessinerTrait() {
+        var frais = Date.now() - heure <= 15000, route = frais ? cap : null;
+        var choisi = window.NautiBoussole ? window.NautiBoussole.choisir(Date.now(), frais ? vitesse : null, route) : { cap: cap, mention: null };
+        var ecran = document.getElementById("instruments");
+        if (mention && ecran) {
+          mention.hidden = !choisi.mention || !pos;
+          mention.textContent = choisi.mention ? ecran.getAttribute(choisi.mention === "brut" ? "data-compas-brut" : "data-compas") : "";
+        }
+        if (!depart || !pos || choisi.cap === null) { trait.style.display = "none"; return; }
         trait.style.display = "";
-        var a = cap * Math.PI / 180, L = 2 * (w + h);
-        ligne.setAttribute("x1", qx);
-        ligne.setAttribute("y1", qy);
-        ligne.setAttribute("x2", qx + Math.sin(a) * L);
-        ligne.setAttribute("y2", qy - Math.cos(a) * L);
+        var a = choisi.cap * Math.PI / 180, L = 2 * (depart[2] + depart[3]);
+        ligne.setAttribute("x1", depart[0]);
+        ligne.setAttribute("y1", depart[1]);
+        ligne.setAttribute("x2", depart[0] + Math.sin(a) * L);
+        ligne.setAttribute("y2", depart[1] - Math.cos(a) * L);
       }
       function zoomer(dz) { z = Math.max(ZMIN, Math.min(ZMAX, z + dz)); dessiner(); }
       function recevoir(p) {
         var c = p.coords, m = { t: p.timestamp, la: c.latitude, lo: c.longitude };
         pos = [m.la, m.lo];
+        heure = Date.now();
+        vitesse = typeof c.speed === "number" && c.speed >= 0 ? c.speed * 3600 / 1852 : null;
         if (typeof c.speed === "number" && c.speed >= 0) {
           cap = typeof c.heading === "number" && c.heading >= 0 && !(c.heading === 0 && c.speed === 0) ? c.heading : null;
           prec = null;
@@ -1189,6 +1205,7 @@
           var p1 = prec.la * Math.PI / 180, p2 = m.la * Math.PI / 180, dl = (m.lo - prec.lo) * Math.PI / 180;
           var d = 6371000 * Math.hypot(p2 - p1, dl * Math.cos((p1 + p2) / 2));
           var v = d / ((m.t - prec.t) / 1000) * 3600 / 1852;
+          vitesse = v;
           cap = v >= 0.5 ? (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360 : null;
           prec = m;
         } else if (!prec) { prec = m; }
@@ -1286,7 +1303,7 @@
         fond.addEventListener(n, function (e) { delete doigts[e.pointerId]; ecart0 = ecart(); });
       });
       window.addEventListener("resize", function () { if (!ecranCarte.hidden) { dessiner(); } });
-      instrumentsWeb.carte = { ouvrir: ouvrirLaCarte, fermer: fermer, ecran: ecranCarte };
+      instrumentsWeb.carte = { ouvrir: ouvrirLaCarte, fermer: fermer, ecran: ecranCarte, cap: dessinerTrait };
     }());
   }
 
