@@ -94,7 +94,7 @@ Latest change of each component; the full history, in French, is in the "Version
 | Server (previous) | 0.7.3 (API 0.2.64) | "Rose": wind and gust speed at the top of the instrument ([RG-NAV-74](docs/02-regles-metier.md#rg-nav-74)) |
 | Mobile app (Android, iPhone) | 0.26.0 | GPS altitude on the barometer of the weather instrument ([RG-NAV-91](docs/02-regles-metier.md#rg-nav-91)) |
 | Mobile app (previous) | 0.6.80 | reminder under the sign-in and on "Forgotten password" for an account created with Google or Apple ([D-22dec26-07:20-318](docs/07-decisions.md#d-22dec26-07:20-318)); before: small green coverage button on the full-screen trip maps, unticked, hatching of the public map ([D-21dec26-12:06-873](docs/07-decisions.md#d-21dec26-12:06-873)); before: safety at sea memo in Spanish, Italian and German ([D-356](docs/07-decisions.md#d-356)) |
-| Presentation website | 0.0.49 | Free apps, no ads and photo retention highlighted below the home banner ([RG-ECO-16](docs/02-regles-metier.md#rg-eco-16)) |
+| Presentation website | 0.0.50 | “its Google Play page” link now opens the Google Play listing |
 | V0 demo | 0.0.1 (frozen, no longer published, D-228) | First demo, frozen at commit `8ac9c1a` |
 
 Compatibility between these versions and history: [docs/09-versions.md](docs/09-versions.md).
