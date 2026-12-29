@@ -54,6 +54,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 |------|---------|-----|-------------|------|---------------|
 | 2026-12-29 | 0.21.0 | 0.2.69 | 0.26.0 | 0.0.50 | Site : le lien « sa fiche sur Google Play » mène à la fiche ([D-29dec26-09:06-601](07-decisions.md#d-29dec26-09:06-601)). |
 | 2026-12-29 | 0.21.0 | 0.2.69 | 0.26.0 | 0.0.49 | Altitude du GPS sur le baromètre, pression du téléphone ramenée au niveau de la mer ([D-29dec26-07:26-144](07-decisions.md#d-29dec26-07:26-144)) ; aucun changement d'API, combinaisons compatibles. |
+| 2026-12-29 | 0.20.1 | 0.2.69 | 0.25.1 | 0.0.50 | Site : lien vers la fiche Google Play, « devenir testeur », statut « test fermé » ([D-29dec26-09:06-601](07-decisions.md#d-29dec26-09:06-601)). |
 | 2026-12-29 | 0.20.1 | 0.2.69 | 0.25.1 | 0.0.49 | Mignon crevette retiré ([D-29dec26-07:12-466](07-decisions.md#d-29dec26-07:12-466)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-28 | 0.20.0 | 0.2.69 | 0.25.0 | 0.0.49 | Cap à la boussole sur « Rose & courbes » et « Vitesse & cap », réglage « Cap à la boussole » ([D-28dec26-19:53-208](07-decisions.md#d-28dec26-19:53-208)) ; aucun changement d'API, combinaisons compatibles. |
 | 2026-12-28 | 0.19.0 | 0.2.69 | 0.24.0 | 0.0.49 | Espace administrateur, « Utilisateurs » : applications utilisées (NautiLink, Roadlink) et espace disque de chaque compte ([D-28dec26-07:18-888](07-decisions.md#d-28dec26-07:18-888)) ; aucun changement d'API, combinaisons compatibles. |
