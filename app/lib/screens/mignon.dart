@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../depot/depot.dart';
 import 'mode_nuit.dart';
 
-/// Les 14 mignons, dans l'ordre de passage, le même que sur l'Application web
+/// Les 13 mignons, dans l'ordre de passage, le même que sur l'Application web
 /// (RG-NAV-77) ; images tirées de `docs/etudes/mignons.html`.
 const mignons = [
   'poulpe',
@@ -16,7 +16,6 @@ const mignons = [
   'baleine',
   'tortue',
   'calamar',
-  'crevette',
   'oursin',
   'crabe',
   'kitesurf',

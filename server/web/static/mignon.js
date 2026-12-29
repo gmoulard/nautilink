@@ -8,7 +8,7 @@
   if (window.top !== window) { return; }
 
   var NOMS = ["poulpe", "hippocampe", "sousmarin", "poisson", "baleine", "tortue", "calamar",
-    "crevette", "oursin", "crabe", "kitesurf", "planche", "voilier", "plongeur"];
+    "oursin", "crabe", "kitesurf", "planche", "voilier", "plongeur"];
   var BOUTONS = "button, a[href], input, select, textarea, label, summary, [role=button]";
   var MARGE = 6;
   var dossier = document.currentScript.src.replace(/mignon\.js.*$/, "mignons/");

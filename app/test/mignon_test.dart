@@ -79,16 +79,16 @@ void main() {
   Rect mignon(WidgetTester tester) =>
       tester.getRect(find.byKey(const Key('mignon'))).deflate(margeMignon);
 
-  test('14 mignons, un par minute, d’après l’heure', () {
-    expect(mignons.toSet(), hasLength(14));
+  test('13 mignons, un par minute, d’après l’heure', () {
+    expect(mignons.toSet(), hasLength(13));
     final debut = DateTime.utc(2026, 12, 22);
     expect({
-      for (var m = 0; m < 14; m++) mignonDe(debut.add(Duration(minutes: m))),
-    }, hasLength(14));
-    // Même valeur que sur le Web : minutes depuis 1970, modulo 14.
+      for (var m = 0; m < 13; m++) mignonDe(debut.add(Duration(minutes: m))),
+    }, hasLength(13));
+    // Même valeur que sur le Web : minutes depuis 1970, modulo 13.
     expect(
       mignonDe(DateTime.fromMillisecondsSinceEpoch(15 * 60000)),
-      mignons[1],
+      mignons[2],
     );
   });
 
