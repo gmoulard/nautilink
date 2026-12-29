@@ -116,7 +116,11 @@ class MesureVitesse {
     this.longitude,
     this.precisionMetres,
     this.precisionVitesse,
+    this.altitude,
   });
+
+  /// Altitude au-dessus du niveau de la mer, en mètres (RG-NAV-91).
+  final double? altitude;
 
   /// Heure d'acquisition par le GPS : deux mesures à la même heure sont la
   /// même mesure.

@@ -140,6 +140,8 @@ class GpsTelephone implements SourcePosition {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return AndroidSettings(
         accuracy: precision,
+        // RG-NAV-91 : altitude au-dessus du niveau de la mer.
+        useMSLAltitude: true,
         intervalDuration: pas,
         foregroundNotificationConfig: premierPlan
             ? ForegroundNotificationConfig(
@@ -206,6 +208,7 @@ class GpsTelephone implements SourcePosition {
           precisionMetres: p.accuracy > 0 ? p.accuracy : null,
           // Android : 0 si inconnue ; iPhone : négative si inconnue.
           precisionVitesse: p.speedAccuracy > 0 ? p.speedAccuracy : null,
+          altitude: p.altitudeAccuracy > 0 ? p.altitude : null,
         ),
       );
     }
@@ -215,10 +218,17 @@ class GpsTelephone implements SourcePosition {
         if (ecransGpsRapides.value == 0) {
           try {
             final p = await Geolocator.getCurrentPosition(
-              locationSettings: LocationSettings(
-                accuracy: LocationAccuracy.bestForNavigation,
-                timeLimit: delaiAcquisition,
-              ),
+              locationSettings:
+                  !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+                  ? AndroidSettings(
+                      accuracy: LocationAccuracy.bestForNavigation,
+                      timeLimit: delaiAcquisition,
+                      useMSLAltitude: true,
+                    )
+                  : LocationSettings(
+                      accuracy: LocationAccuracy.bestForNavigation,
+                      timeLimit: delaiAcquisition,
+                    ),
             );
             if (ouvert) donner(p);
           } catch (e) {

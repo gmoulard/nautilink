@@ -1686,8 +1686,14 @@ class _NavigationReelScreenState extends State<_NavigationReel> {
       Instrument(
         cle: 'meteo',
         nom: (l) => l.instrumentMeteo,
-        construire: (_, _) =>
-            InstrumentMeteo(relever: () => _meteoInstant(depot, navigationId)),
+        construire: (_, _) => InstrumentMeteo(
+          relever: () => _meteoInstant(depot, navigationId),
+          altitudes: () => depot.positions
+              .mesuresVitesse()
+              .map((m) => m.altitude)
+              .where((h) => h != null)
+              .cast<double>(),
+        ),
       ),
     ];
   }

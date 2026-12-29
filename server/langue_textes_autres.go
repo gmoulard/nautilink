@@ -80,6 +80,7 @@ var textesAutres = []traduction{
 	{"Route à la voile indisponible : pas de réseau ou serveur injoignable.", "Ruta a vela no disponible: sin red o servidor inaccesible.", "Rotta a vela non disponibile: rete assente o server irraggiungibile.", "Segelroute nicht verfügbar: kein Netz oder Server nicht erreichbar."},
 	{"indisponible", "no disponible", "non disponibile", "nicht verfügbar"},
 	{"Pression indisponible", "Presión no disponible", "Pressione non disponibile", "Luftdruck nicht verfügbar"},
+	{"Altitude GPS", "Altitud GPS", "Altitudine GPS", "GPS-Höhe"},
 	{"Tendance indisponible", "Tendencia no disponible", "Tendenza non disponibile", "Tendenz nicht verfügbar"},
 	{"Stable", "Estable", "Stabile", "Gleichbleibend"},
 	{"Hausse lente", "Subida lenta", "In lento aumento", "Langsam steigend"},
@@ -1143,6 +1144,7 @@ func init() {
 	anglais["indisponible"] = "unavailable"
 	anglais["Pression indisponible"] = "Pressure unavailable"
 	anglais["Tendance indisponible"] = "Trend unavailable"
+	anglais["Altitude GPS"] = "GPS altitude"
 	anglais["Stable"] = "Steady"
 	anglais["Hausse lente"] = "Rising slowly"
 	anglais["Hausse rapide"] = "Rising fast"

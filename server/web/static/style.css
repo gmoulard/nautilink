@@ -740,6 +740,9 @@ html.nuit .instruments[data-pleine] .rose, html.nuit .instruments[data-pleine] .
 .instruments .meteo .barometre .unite { font-size: 12px; }
 .instruments .meteo .barometre .tempete { fill: #D94343; }
 .instruments .meteo .barometre .beau { fill: #0B7F86; }
+.instruments .meteo .barometre .altitude rect { fill: none; stroke: currentColor; stroke-opacity: .3; }
+.instruments .meteo .barometre .altitude text { font-size: 9px; }
+.instruments .meteo .barometre .altitude .metres { font-size: 16px; font-weight: 700; }
 .instruments .meteo .barometre line { stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
 .instruments .meteo .barometre circle { fill: currentColor; }
 .instruments .meteo .tendance { margin: 0; text-align: center; font-weight: 600; }

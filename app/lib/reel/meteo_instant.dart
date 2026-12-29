@@ -3,6 +3,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,6 +72,25 @@ Stream<double> pressionsReelles() =>
 /// Mesures du capteur, une par 10 minutes au plus, sur 3 heures, gardées tant
 /// que l'application reste ouverte.
 final historiquePression = <Pression>[];
+
+/// Altitudes du GPS des 10 dernières minutes (RG-NAV-91).
+final historiqueAltitude = <({DateTime heure, double metres})>[];
+
+/// Médiane des altitudes des 10 minutes avant [maintenant] ; nulle sans
+/// mesure.
+double? altitudeLissee(DateTime maintenant) {
+  historiqueAltitude.removeWhere(
+    (a) => maintenant.difference(a.heure) > const Duration(minutes: 10),
+  );
+  if (historiqueAltitude.isEmpty) return null;
+  final v = [for (final a in historiqueAltitude) a.metres]..sort();
+  return (v[(v.length - 1) ~/ 2] + v[v.length ~/ 2]) / 2;
+}
+
+/// Pression mesurée à [altitude] mètres, ramenée au niveau de la mer
+/// (RG-NAV-91).
+double pressionNiveauMer(double hpa, double altitude) =>
+    hpa / pow(1 - altitude.clamp(-500, 6000) / 44330, 5.255);
 
 /// Dernier relevé reçu, montré dès l'ouverture et quand le réseau manque.
 MeteoInstant? derniereMeteoInstant;

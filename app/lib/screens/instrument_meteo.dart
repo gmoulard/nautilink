@@ -21,7 +21,11 @@ class InstrumentMeteo extends StatefulWidget {
     required this.relever,
     this.capteur = pressionsReelles,
     this.maintenant = DateTime.now,
+    this.altitudes = Stream<double>.empty,
   });
+
+  /// Altitudes du GPS, en mètres au-dessus du niveau de la mer (RG-NAV-91).
+  final Stream<double> Function() altitudes;
 
   /// Météo à la position du moment ; nul sans position ou sans réseau.
   final Future<MeteoInstant?> Function() relever;
@@ -35,7 +39,7 @@ class InstrumentMeteo extends StatefulWidget {
 class _InstrumentMeteoState extends State<InstrumentMeteo> {
   static const _actualisation = Duration(minutes: 10);
 
-  StreamSubscription<double>? _abonnement;
+  StreamSubscription<double>? _abonnement, _gps;
   Timer? _horloge, _reprise;
   int _essais = 0;
   double? _capteur;
@@ -59,6 +63,11 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
     } catch (_) {
       // Aucun baromètre : pression de la météo.
     }
+    _gps = widget.altitudes().listen((metres) {
+      if (!mounted || !metres.isFinite) return;
+      historiqueAltitude.add((heure: widget.maintenant(), metres: metres));
+      setState(() {});
+    }, onError: (Object e) {});
     _horloge = Timer.periodic(
       const Duration(seconds: 30),
       (_) => _actualiser(),
@@ -123,6 +132,7 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
     _horloge?.cancel();
     _reprise?.cancel();
     _abonnement?.cancel();
+    _gps?.cancel();
     super.dispose();
   }
 
@@ -145,13 +155,21 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
     // Pression affichée, série de la courbe et sa source.
     final telephone = _capteur != null;
     final serieMeteo = m?.pressions ?? const <Pression>[];
-    final pression = _capteur ?? serieMeteo.lastOrNull?.hpa;
+    // RG-NAV-91 : seul le capteur est corrigé, la météo est déjà au niveau
+    // de la mer ; la même altitude pour toute la courbe.
+    final altitude = altitudeLissee(widget.maintenant());
+    double auNiveauMer(double hpa) =>
+        altitude == null ? hpa : pressionNiveauMer(hpa, altitude);
+    final pression = _capteur == null
+        ? serieMeteo.lastOrNull?.hpa
+        : auNiveauMer(_capteur!);
     var serie = serieMeteo;
     var source = l.meteoSourceWeather;
     if (telephone) {
       final s = [
-        ...historiquePression,
-        (heure: widget.maintenant(), hpa: _capteur!),
+        for (final p in historiquePression)
+          (heure: p.heure, hpa: auNiveauMer(p.hpa)),
+        (heure: widget.maintenant(), hpa: auNiveauMer(_capteur!)),
       ];
       // La courbe du capteur dès qu'elle remonte à 3 heures ; avant, celle
       // de la météo.
@@ -356,17 +374,58 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
       l.meteoWaterNone,
     ].join(' ');
 
+    // Altitude du GPS en haut à droite du baromètre (RG-NAV-91).
     final cadran = AspectRatio(
       aspectRatio: 300 / 210,
-      child: CustomPaint(
-        key: const Key('meteo-cadran'),
-        painter: _Cadran(
-          pression: pression,
-          valeur: pression == null ? '—' : _nombre(pression),
-          tempete: l.meteoStorm,
-          beau: l.meteoFair,
-          nuit: nuit,
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(
+            key: const Key('meteo-cadran'),
+            painter: _Cadran(
+              pression: pression,
+              valeur: pression == null ? '—' : _nombre(pression),
+              tempete: l.meteoStorm,
+              beau: l.meteoFair,
+              nuit: nuit,
+            ),
+          ),
+          Align(
+            alignment: Alignment.topRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.24,
+              heightFactor: 0.17,
+              child: FittedBox(
+                alignment: Alignment.topRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: decoration,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        l.meteoAltitude,
+                        style: TextStyle(color: discret, fontSize: 11),
+                      ),
+                      Text(
+                        altitude == null ? '—' : '${altitude.round()} m',
+                        key: const Key('meteo-altitude'),
+                        style: TextStyle(
+                          color: texte,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
     final tendanceEtCourbe = <Widget>[
@@ -382,6 +441,15 @@ class _InstrumentMeteoState extends State<InstrumentMeteo> {
           fontWeight: FontWeight.w600,
         ),
       ),
+      if (_capteur case final brute?)
+        Text(
+          altitude == null
+              ? l.meteoNotCorrected
+              : l.meteoSeaLevel(_nombre(brute)),
+          key: const Key('meteo-altitude-note'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: discret, fontSize: 12),
+        ),
       const SizedBox(height: 4),
       Container(
         height: 48,
@@ -649,13 +717,13 @@ class _Cadran extends CustomPainter {
     }
     ecrire(
       tempete,
-      const Offset(-104, -112),
+      const Offset(-112, -100),
       11,
       nuit ? rougeNuit : const Color(0xFFD94343),
     );
     ecrire(
       beau,
-      const Offset(104, -112),
+      const Offset(112, -84),
       11,
       nuit ? rougeNuit : NlColors.button,
     );

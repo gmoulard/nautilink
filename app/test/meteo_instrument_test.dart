@@ -43,7 +43,9 @@ void main() {
     WidgetTester tester, {
     MeteoInstant? meteo,
     Stream<double> Function()? capteur,
+    double? altitude,
   }) async {
+    historiqueAltitude.clear();
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('fr'),
@@ -59,6 +61,9 @@ void main() {
             relever: () async => meteo,
             capteur: capteur ?? () => Stream.error('aucun'),
             maintenant: () => maintenant,
+            altitudes: () => altitude == null
+                ? const Stream.empty()
+                : Stream.value(altitude),
           ),
         ),
       ),
@@ -163,5 +168,26 @@ void main() {
     await ouvrir(tester, capteur: () => Stream.value(1008.2));
     expect(texte(tester, 'meteo-tendance'), 'Tendance indisponible');
     expect(texte(tester, 'meteo-source'), endsWith('capteur du téléphone'));
+  });
+
+  testWidgets('altitude du GPS : pression au niveau de la mer (RG-NAV-91)', (
+    tester,
+  ) async {
+    await ouvrir(tester, capteur: () => Stream.value(969.5), altitude: 372);
+    expect(texte(tester, 'meteo-altitude'), '372 m');
+    expect(
+      texte(tester, 'meteo-altitude-note'),
+      'Au niveau de la mer · mesurée : 969,5 hPa',
+    );
+    expect(pressionNiveauMer(969.5, 372), closeTo(1013.4, 0.1));
+  });
+
+  testWidgets('sans altitude : pression non corrigée', (tester) async {
+    await ouvrir(tester, capteur: () => Stream.value(969.5));
+    expect(texte(tester, 'meteo-altitude'), '—');
+    expect(
+      texte(tester, 'meteo-altitude-note'),
+      'Pression non corrigée de l’altitude'.replaceAll('’', "'"),
+    );
   });
 }

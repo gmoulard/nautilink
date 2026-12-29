@@ -2938,6 +2938,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meteoWaterNone => 'Wassertemperatur: keine Quelle.';
 
   @override
+  String get meteoAltitude => 'GPS-Höhe';
+
+  @override
+  String meteoSeaLevel(String pression) {
+    return 'Auf Meereshöhe · gemessen: $pression hPa';
+  }
+
+  @override
+  String get meteoNotCorrected => 'Luftdruck nicht höhenkorrigiert';
+
+  @override
   String get meteoLoading => 'Wetter wird geladen…';
 
   @override

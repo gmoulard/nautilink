@@ -5110,6 +5110,24 @@ abstract class AppLocalizations {
   /// **'Température de l\'eau : aucune source.'**
   String get meteoWaterNone;
 
+  /// No description provided for @meteoAltitude.
+  ///
+  /// In fr, this message translates to:
+  /// **'Altitude GPS'**
+  String get meteoAltitude;
+
+  /// No description provided for @meteoSeaLevel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au niveau de la mer · mesurée : {pression} hPa'**
+  String meteoSeaLevel(String pression);
+
+  /// No description provided for @meteoNotCorrected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pression non corrigée de l\'altitude'**
+  String get meteoNotCorrected;
+
   /// No description provided for @meteoLoading.
   ///
   /// In fr, this message translates to:

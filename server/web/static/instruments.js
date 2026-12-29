@@ -79,10 +79,23 @@
     if (navigator.geolocation && window.isSecureContext !== false) {
       suivi = navigator.geolocation.watchPosition(recevoir, function () {}, { enableHighAccuracy: true, maximumAge: 0 });
     }
-    horloge = window.setInterval(function () { pousser(Date.now()); dessiner(); }, 1000);
+    horloge = window.setInterval(function () { pousser(Date.now()); dessiner(); dessinerAltitude(); }, 1000);
+  }
+  var altitudes = [];
+  function altitudeLissee() {
+    altitudes = altitudes.filter(function (a) { return Date.now() - a[0] <= 600000; });
+    if (!altitudes.length) { return null; }
+    var v = altitudes.map(function (a) { return a[1]; }).sort(function (a, b) { return a - b; });
+    return (v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2;
+  }
+  function dessinerAltitude() {
+    var h = altitudeLissee(), e = document.getElementById("barometre-altitude");
+    if (e) { e.textContent = h === null ? "—" : Math.round(h) + " m"; }
   }
   function recevoir(p) {
     var c = p.coords || {};
+    // RG-NAV-91 : altitude affichée sur le baromètre de « Météo ».
+    if (typeof c.altitude === "number" && isFinite(c.altitude)) { altitudes.push([p.timestamp, c.altitude]); }
     if (typeof c.speed === "number" && c.speed >= 0) {
       gps = { t: p.timestamp, v: c.speed / (1852 / 3600), cap: typeof c.heading === "number" && c.heading >= 0 ? c.heading : null };
     }
