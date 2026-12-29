@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — altitude sur le baromètre</title>
+<style>
+  :root{--fond:#F4FAFE;--surf:#fff;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2}
+  body{margin:0;background:#fff;color:#0B2A55;font-family:system-ui,sans-serif;padding:20px}
+  h1{font-size:20px;margin:0 0 4px}p{font-size:14px;color:#4A6380;max-width:700px}
+  .ctl{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:16px}
+  .tel{width:340px;background:var(--fond);color:var(--txt);border:2px solid var(--filet);border-radius:28px;padding-bottom:16px;overflow:hidden}
+  .tel.nuit{--fond:#000;--surf:#000;--txt:#E00000;--sec:#A00000;--filet:#600000}
+  .haut{display:flex;align-items:center;padding:10px 6px}.haut b{flex:1;text-align:center;font-size:18px}.haut span{width:40px;text-align:center;font-size:24px}
+  .baro{position:relative;text-align:center;padding-top:20px}
+  .alt{position:absolute;top:0;right:12px;text-align:right;background:var(--surf);border:1px solid var(--filet);border-radius:10px;padding:4px 10px;font-size:11px;color:var(--sec)}
+  .alt b{display:block;font-size:19px;color:var(--txt)}
+  .c{text-align:center;font-size:14px;margin:4px 14px}.s{font-size:12px;color:var(--sec)}
+  .cartes{display:flex;gap:8px;margin:10px 14px 0}.cartes div{flex:1;background:var(--surf);border:1px solid var(--filet);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--sec)}.cartes b{display:block;font-size:20px;color:var(--txt)}
+</style>
+</head>
+<body>
+<h1>Instrument « Météo » : altitude sur le baromètre — maquette</h1>
+<p>Maquette non validée, valeurs d'exemple. Nouveautés : l'altitude du GPS en haut à droite du baromètre, et la pression ramenée au niveau de la mer. Le reste de l'instrument est résumé.</p>
+<div class="ctl">
+  <label>Situation <select id="sit"><option value="lac">Lac Léman (372 m)</option><option value="mer">En mer (0 m)</option><option value="rien">Altitude GPS pas encore connue</option></select></label>
+  <label><input type="checkbox" id="nuit"> Mode nuit</label>
+</div>
+<div class="tel" id="tel">
+  <div class="haut"><span>←</span><span>‹</span><b>Météo</b><span>›</span><span>☾</span></div>
+  <div class="baro">
+    <div class="alt">Altitude GPS<b id="alt"></b></div>
+    <div id="cadran"></div>
+  </div>
+  <div class="c">→ Stable · +0,2 hPa / 3 h</div>
+  <div class="c s" id="note"></div>
+  <div class="cartes"><div>Vagues<b>0,2 m</b></div><div>Air<b>3,4°</b></div><div>Eau<b>indisp.</b></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+function dessine(){
+  const k=$('sit').value,n=$('nuit').checked;
+  $('tel').className='tel'+(n?' nuit':'');
+  const h={lac:372,mer:0,rien:null}[k], mesure=k==='mer'?1013.4:969.5;
+  const p=h===null?mesure:mesure/Math.pow(1-h/44330,5.255);
+  const f=v=>v.toFixed(1).replace('.',',');
+  $('alt').textContent=h===null?'—':h+' m';
+  $('note').textContent=h===null?'Pression non corrigée de l\'altitude':'Au niveau de la mer · mesurée : '+f(mesure)+' hPa';
+  const a=Math.max(-120,Math.min(120,(p-1000)/40*120));
+  let t='';[960,980,1000,1020,1040].forEach((v,i)=>{const r=(-120+i*60)*Math.PI/180;t+=`<text x="${Math.sin(r)*96}" y="${-Math.cos(r)*96+4}" font-size="11" fill="var(--sec)" text-anchor="middle">${v}</text>`});
+  $('cadran').innerHTML=`<svg width="290" height="209" viewBox="-150 -140 300 216">
+  <path d="M-104 60 A120 120 0 1 1 104 60" fill="none" stroke="${n?'#E00000':'#17A2B0'}" stroke-width="16" stroke-linecap="round"/>${t}
+  <text x="-112" y="-100" font-size="11" fill="${n?'#E00000':'#D32F2F'}" text-anchor="middle">Tempête</text><text x="112" y="-84" font-size="11" fill="${n?'#E00000':'#0B7F86'}" text-anchor="middle">Beau</text>
+  <g transform="rotate(${a})"><line y2="-82" stroke="var(--txt)" stroke-width="4" stroke-linecap="round"/></g><circle r="8" fill="var(--txt)"/>
+  <text y="48" font-size="34" font-weight="700" fill="var(--txt)" text-anchor="middle">${f(p)}</text><text y="66" font-size="12" fill="var(--sec)" text-anchor="middle">hPa</text></svg>`;
+}
+$('sit').onchange=$('nuit').onchange=dessine;dessine();
+</script>
+</body>
+</html>

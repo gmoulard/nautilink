@@ -123,6 +123,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-111 | Instrument « Météo » : vent et vagues (demande du 2026-12-27) | TODO-27dec26-22:16-861 | aucun | [?] |
 | LOT-112 | Instrument « Météo » affiché dès l'ouverture (demande du 2026-12-27) | TODO-27dec26-22:54-625 | aucun | [?] |
 | LOT-113 | Température de l'eau (Open-Meteo Marine et HTMNET) (demande du 2026-12-27) | TODO-27dec26-22:55-307 | aucun | [ ] |
+| LOT-119 | Altitude du GPS sur le baromètre (demande du 2026-12-29) | TODO-29dec26-07:23-105 | maquette à valider | [!] |
 | LOT-118 | Cap donné par la boussole du téléphone (demande du 2026-12-28) | TODO-28dec26-19:46-798 | aucun (D-28dec26-19:53-208) | [?] |
 | LOT-117 | Espace disque et applications par compte, administration (demande du 2026-12-28) | TODO-28dec26-07:18-888 | aucun | [?] |
 | LOT-116 | Fiche complète d'une navigation, administration (demande du 2026-12-28) | TODO-28dec26-00:10-537 | aucun | [?] |
@@ -178,6 +179,7 @@ Les actions précédentes sont réalisées : voir [Actions réalisées](Todo-don
 - [!] **<a id="todo-21dec26-11:25-297"></a>[TODO-21dec26-11:25-297](item/TODO-21dec26-11h25-297.md)**: Connexion Google de Roadlink sur Android refusée par Google. Dépend de : aucune. Bloqué par : réglage de la console Google Cloud, à faire par l'utilisateur.
 - [!] **<a id="todo-20dec26-23:58-704"></a>[TODO-20dec26-23:58-704](item/TODO-20dec26-23h58-704.md)**: Journal de bord sans coordonnées nues. Dépend de : aucune. Bloqué par : question : cacher aussi les positions sans nom autres qu'automatiques (début, fin, « Position ») ? Les automatiques le sont déjà (RG-JRN-13).
 - [ ] **<a id="todo-27dec26-22:55-307"></a>[TODO-27dec26-22:55-307](item/TODO-27dec26-22h55-307.md)**: Instrument « Météo » : température de l'eau, par HTMNET près de ses capteurs et Open-Meteo Marine ailleurs. Dépend de : aucune.
+- [!] **<a id="todo-29dec26-07:23-105"></a>[TODO-29dec26-07:23-105](item/TODO-29dec26-07h23-105.md)**: Altitude du GPS sur le baromètre de « Météo ». Dépend de : aucune. Bloqué par : [Q-29dec26-07:23-754](../06-questions-ouvertes.md#q-29dec26-07:23-754), maquette à valider.
 
 ## 6. Étape 3 — Application web
 

@@ -8,6 +8,14 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
+### <a id="q-29dec26-07:23-754"></a>Q-29dec26-07:23-754 — Altitude du GPS et pression du baromètre
+
+- Priorité : lancement.
+- Demande d'un utilisateur (lac Léman, 372 m) transmise le 2026-12-29 : la pression du capteur, non corrigée de l'altitude, est d'environ 44 hPa sous celle de la météo.
+- Demandé par le porteur du projet : prendre l'altitude du GPS et l'afficher en haut à droite du baromètre.
+- Maquette, non validée : [altitude sur le baromètre](etudes/maquette-altitude-barometre.html).
+- Proposition (non validée) : pression du capteur ramenée au niveau de la mer (P ÷ (1 − altitude ÷ 44 330)^5,255), courbe et tendance comprises ; altitude au-dessus du niveau de la mer (et non au-dessus de l'ellipsoïde, que Android donne par défaut : environ 50 m d'écart en France) ; altitude lissée (médiane sur 10 minutes), car l'altitude du GPS varie de plusieurs dizaines de mètres, soit quelques hPa, ce qui fausserait la tendance ; sans altitude, pression affichée telle quelle avec « Pression non corrigée de l'altitude » ; pression de la météo et Application web inchangées.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
