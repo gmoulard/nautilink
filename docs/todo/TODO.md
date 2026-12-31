@@ -123,6 +123,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-111 | Instrument « Météo » : vent et vagues (demande du 2026-12-27) | TODO-27dec26-22:16-861 | aucun | [?] |
 | LOT-112 | Instrument « Météo » affiché dès l'ouverture (demande du 2026-12-27) | TODO-27dec26-22:54-625 | aucun | [?] |
 | LOT-113 | Température de l'eau (Open-Meteo Marine et HTMNET) (demande du 2026-12-27) | TODO-27dec26-22:55-307 | aucun | [ ] |
+| LOT-120 | Délai entre deux positions GPS réglable (demande du 2026-12-31) | TODO-31dec26-17:50-170 | aucun (D-31dec26-17:50-602) | [?] |
 | LOT-119 | Altitude du GPS sur le baromètre (demande du 2026-12-29) | TODO-29dec26-07:23-105 | aucun (D-29dec26-07:26-144) | [?] |
 | LOT-118 | Cap donné par la boussole du téléphone (demande du 2026-12-28) | TODO-28dec26-19:46-798 | aucun (D-28dec26-19:53-208) | [?] |
 | LOT-117 | Espace disque et applications par compte, administration (demande du 2026-12-28) | TODO-28dec26-07:18-888 | aucun | [?] |

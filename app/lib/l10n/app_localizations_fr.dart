@@ -2189,7 +2189,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String frequencySeconds(int count) {
-    return '$count secondes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count secondes',
+      one: '1 seconde',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2974,4 +2980,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get compassHint =>
       'En attendant le GPS, ou à très faible vitesse, le cap vient de la boussole du téléphone. Réglage gardé sur cet appareil.';
+
+  @override
+  String get gpsDelayTitle => 'Positions GPS';
+
+  @override
+  String get gpsDelayHint =>
+      'Délai entre deux positions envoyées pendant une navigation. Vaut pour les navigations démarrées ensuite.';
+
+  @override
+  String get gpsCruise => 'Croisière';
+
+  @override
+  String get gpsCruiseHint => 'Économise la batterie';
+
+  @override
+  String get gpsNormal => 'Normal';
+
+  @override
+  String get gpsNormalHint => 'Réglage habituel';
+
+  @override
+  String get gpsRace => 'Régate';
+
+  @override
+  String get gpsRaceHint => 'Trace précise, batterie sollicitée';
+
+  @override
+  String get gpsCustom => 'Personnalisé';
+
+  @override
+  String get gpsCustomHint => 'Votre choix';
+
+  @override
+  String get gpsBatteryWarning =>
+      'Sous 1 minute, la batterie se vide beaucoup plus vite et l\'envoi consomme plus de données mobiles.';
 }

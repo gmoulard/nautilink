@@ -437,8 +437,8 @@ class ParametresGeneraux {
   final Map<String, bool> smsParType;
   final int frequenceParDefaut;
 
-  /// Fréquence des positions automatiques par défaut, en secondes : 30, 60,
-  /// 120 ou 300 (RG-PRM-12, D-372).
+  /// Délai entre deux positions automatiques, en secondes : de 1 à 3600
+  /// (RG-PRM-14).
   final int frequenceSecondes;
 
   static ParametresGeneraux? depuisJson(Object? j) {
@@ -456,7 +456,7 @@ class ParametresGeneraux {
       smsParType: types,
       frequenceParDefaut: (j['frequenceParDefaut'] as num?)?.toInt() ?? 5,
       frequenceSecondes: switch ((j['frequenceSecondes'] as num?)?.toInt()) {
-        final s? when const [30, 60, 120, 300].contains(s) => s,
+        final s? when s >= 1 && s <= 3600 => s,
         _ => 300,
       },
     );

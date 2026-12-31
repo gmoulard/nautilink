@@ -31,7 +31,21 @@
   <label class="case"><input type="checkbox" name="fin" {{if oui .Fin}}checked{{end}}><span>{{t "Fin de navigation"}}</span></label>
   {{end}}
   <p class="aide">{{t "Les SMS SOS partent toujours, quels que soient ces réglages."}}</p>
-  {{/* Plus de fréquence par défaut : 5 minutes pour tous (RG-PRM-12, D-409). */}}
+  {{/* RG-PRM-14 : délai entre deux positions ; static/delai-gps.js. */}}
+  <h2>{{t "Positions GPS"}}</h2>
+  <p class="aide">{{t "Délai entre deux positions envoyées pendant une navigation. Vaut pour les navigations démarrées ensuite."}}</p>
+  <div id="delai-gps" data-crans="{{$.D.Crans}}">
+  {{range $.D.Profils}}
+  <label class="case profil-gps"><input type="radio" name="profilGps" value="{{.Valeur}}" {{if .Choisi}}checked{{end}}><span><b>{{t .Nom}}</b> — {{.Delai}}<small>{{t .Aide}}</small></span></label>
+  {{end}}
+  <label class="case profil-gps"><input type="radio" name="profilGps" value="perso" {{if $.D.Perso}}checked{{end}}><span><b>{{t "Personnalisé"}}</b> — <output id="delai-perso">{{$.D.PersoDelai}}</output><small>{{t "Votre choix"}}</small></span></label>
+  <div id="barre-gps">
+    <input type="range" name="cranGps" min="0" max="{{$.D.DernierCran}}" step="1" value="{{$.D.Cran}}" aria-label="{{t "Personnalisé"}}">
+    <p class="aide bornes-gps"><span>1 s</span><span>1 h</span></p>
+  </div>
+  <p class="aide" id="alerte-gps">{{t "Sous 1 minute, la batterie se vide beaucoup plus vite et l'envoi consomme plus de données mobiles."}}</p>
+  <p class="aide">{{t "Sur le Web, les positions ne partent que si la page de la navigation reste ouverte."}}</p>
+  </div>
   <h2>{{t "Réseau mobile"}}</h2>
   {{/* RG-PRM-11, D-382 */}}
   <label class="case"><input type="checkbox" name="contribuerTrousReseau" {{if $.D.Trous}}checked{{end}}><span>{{t "Contribuer à la carte des trous de réseau"}}</span></label>
@@ -92,7 +106,7 @@
 </form>
 {{if .D.FondPerso}}<form method="post" action="{{.Base}}/parametres/fond-ecran/retrait"><button class="secondaire" type="submit">{{t "Revenir à l'image par défaut"}}</button></form>{{end}}
 </section>
-<script src="{{.Base}}/static/boussole.js"></script>
+<script src="{{.Base}}/static/boussole.js"></script><script src="{{.Base}}/static/delai-gps.js"></script>
 {{template "bas" .}}
 
 {{/* Choix « Langue » (RG-PRM-03, D-231) : langue des pages de

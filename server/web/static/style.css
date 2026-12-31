@@ -822,6 +822,10 @@ html.nuit .instruments .tangage-courbe line, html.nuit .instruments .tangage-cou
 .nuit .instruments .rose text.mention-texte { fill: #E00000; }
 .vitesse-cap .mention-compas { font-size: 1.4rem; font-weight: 700; }
 .vitesse-cap .mention-compas[hidden] { display: none; }
+.profil-gps small { display: block; font-weight: 400; opacity: 0.75; }
+#barre-gps input { width: 100%; }
+#barre-gps[hidden], #alerte-gps[hidden] { display: none; }
+.bornes-gps { display: flex; justify-content: space-between; margin: 0; }
 .carte-cap .mention-compas { position: absolute; left: 12px; bottom: 40px; margin: 0; padding: 4px 10px; border-radius: 10px; background: #fff; color: #0B2A55; font-weight: 700; z-index: 5; }
 .carte-cap .mention-compas[hidden] { display: none; }
 html.nuit .carte-cap .mention-compas { background: #000; color: #E00000; }

@@ -205,8 +205,16 @@ String fmtTime(DateTime t) =>
 const frequenceParDefautSecondes = 300;
 
 /// « 30 secondes », « 1 minute », « 5 minutes ».
-String libelleFrequenceSecondes(AppLocalizations l, int s) =>
-    s % 60 == 0 ? l.frequencyMinutes(s ~/ 60) : l.frequencySeconds(s);
+String libelleFrequenceSecondes(AppLocalizations l, int s) => s == 3600
+    ? l.frequencyHours(1)
+    : s % 60 == 0
+    ? l.frequencyMinutes(s ~/ 60)
+    : l.frequencySeconds(s);
+
+/// Valeurs de la barre « Personnalisé » (RG-PRM-14).
+const cransDelaiGps = [
+  1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1200, 1800, 2700, 3600, //
+];
 
 /// Fréquences de la démonstration, figée (D-144).
 const frequencies = [15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400];

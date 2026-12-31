@@ -51,7 +51,7 @@
   // localiser : fini(position) ou fini(null, cause), cause parmi celles
   // de « causes ». Fin de navigation (rapide, RG-NAV-84) : 5 secondes au plus,
   // et une position de moins de 2 minutes suffit.
-  function localiser(fini, rapide) {
+  function localiser(fini, rapide, age) {
     if (window.isSecureContext === false) {
       fini(null, "http");
       return;
@@ -63,7 +63,7 @@
     geo.getCurrentPosition(function (p) { fini(p); }, function (e) {
       var c = e && e.code;
       fini(null, c === 1 ? "refusee" : c === 3 ? "delai" : "systeme");
-    }, { enableHighAccuracy: true, timeout: rapide ? 5000 : 15000, maximumAge: rapide ? 120000 : 60000 });
+    }, { enableHighAccuracy: true, timeout: rapide ? 5000 : 15000, maximumAge: age !== undefined ? age : rapide ? 120000 : 60000 });
   }
 
   // Carte où choisir une position (RG-WEB-05, D-212) : fond OpenStreetMap
@@ -1357,8 +1357,12 @@
     auto.textContent = texte ? texte + " " + s : s;
   }
 
+  var acquisition = false;
   function envoyer() {
+    if (acquisition) { return; }
+    acquisition = true;
     localiser(function (p, erreur) {
+      acquisition = false;
       if (!p) {
         annoncer(causes[erreur] + (erreur === "refusee" || erreur === "http"
           ? tr(" Aucune position automatique n'est envoyée.", " No automatic position is sent.")
@@ -1389,7 +1393,7 @@
         annoncer(tr("Position non envoyée à ", "Position not sent at ") + heure() +
           tr(" (pas de connexion) : nouvel essai au prochain envoi.", " (no connection): new try at the next sending."));
       });
-    });
+    }, false, Math.min(60000, secondes * 500));
   }
 
   // Arrière-plan (RG-WEB-05, D-414, étude navigation-web-arriere-plan.md) :
@@ -1399,7 +1403,8 @@
   // premier plan.
   var dernierEnvoi = Date.now();
   function echeance() {
-    if (Date.now() - dernierEnvoi >= secondes * 1000) {
+    // Marge : la minuterie n'est pas exacte à la milliseconde.
+    if (Date.now() - dernierEnvoi >= secondes * 1000 - 250) {
       dernierEnvoi = Date.now();
       envoyer();
     }

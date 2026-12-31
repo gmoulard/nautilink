@@ -364,6 +364,9 @@ func frequenceSecondesDans(l string, s int) string {
 		return frequenceDans(l, s/60)
 	}
 	n := strconv.Itoa(s)
+	if s == 1 {
+		return enLangue(l, "1 seconde", "1 second", "1 segundo", "1 secondo", "1 Sekunde")
+	}
 	return enLangue(l, n+" secondes", n+" seconds", n+" segundos", n+" secondi", n+" Sekunden")
 }
 

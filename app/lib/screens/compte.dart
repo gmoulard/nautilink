@@ -18,6 +18,7 @@ import '../reel/unite_vitesse.dart';
 import '../theme.dart';
 import 'bateaux.dart';
 import 'corbeille.dart';
+import 'delai_gps_reglage.dart';
 import 'home.dart' show forumUrl;
 import 'compte_par_defaut.dart';
 import 'meteo.dart';
@@ -1070,6 +1071,14 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ]),
+            // RG-PRM-14 : délai entre deux positions.
+            bloc([
+              ReglageDelaiGps(
+                secondes: p.frequenceSecondes,
+                choisir: (s) =>
+                    depot.modifierParametres({'frequenceSecondes': s}),
+              ),
+            ]),
             // RG-PRM-10, D-379 : opérateur du téléphone, pour la couverture
             // du réseau mobile.
             if (reel.plateforme != null)

@@ -3793,7 +3793,7 @@ abstract class AppLocalizations {
   /// No description provided for @frequencySeconds.
   ///
   /// In fr, this message translates to:
-  /// **'{count} secondes'**
+  /// **'{count, plural, =1{1 seconde} other{{count} secondes}}'**
   String frequencySeconds(int count);
 
   /// No description provided for @positionFrequency.
@@ -5175,6 +5175,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En attendant le GPS, ou à très faible vitesse, le cap vient de la boussole du téléphone. Réglage gardé sur cet appareil.'**
   String get compassHint;
+
+  /// No description provided for @gpsDelayTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Positions GPS'**
+  String get gpsDelayTitle;
+
+  /// No description provided for @gpsDelayHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai entre deux positions envoyées pendant une navigation. Vaut pour les navigations démarrées ensuite.'**
+  String get gpsDelayHint;
+
+  /// No description provided for @gpsCruise.
+  ///
+  /// In fr, this message translates to:
+  /// **'Croisière'**
+  String get gpsCruise;
+
+  /// No description provided for @gpsCruiseHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économise la batterie'**
+  String get gpsCruiseHint;
+
+  /// No description provided for @gpsNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normal'**
+  String get gpsNormal;
+
+  /// No description provided for @gpsNormalHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglage habituel'**
+  String get gpsNormalHint;
+
+  /// No description provided for @gpsRace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régate'**
+  String get gpsRace;
+
+  /// No description provided for @gpsRaceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trace précise, batterie sollicitée'**
+  String get gpsRaceHint;
+
+  /// No description provided for @gpsCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnalisé'**
+  String get gpsCustom;
+
+  /// No description provided for @gpsCustomHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre choix'**
+  String get gpsCustomHint;
+
+  /// No description provided for @gpsBatteryWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous 1 minute, la batterie se vide beaucoup plus vite et l\'envoi consomme plus de données mobiles.'**
+  String get gpsBatteryWarning;
 }
 
 class _AppLocalizationsDelegate

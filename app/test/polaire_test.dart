@@ -35,11 +35,13 @@ void main() {
             .frequenceSecondes,
         120,
       );
-      expect(
-        ParametresGeneraux.depuisJson({'frequenceSecondes': 7})!
-            .frequenceSecondes,
-        300,
-      );
+      for (final (recu, lu) in [(1, 1), (3600, 3600), (0, 300), (3601, 300)]) {
+        expect(
+          ParametresGeneraux.depuisJson({'frequenceSecondes': recu})!
+              .frequenceSecondes,
+          lu,
+        );
+      }
     });
 
     test('position : vitesse et route envoyées seulement si connues', () {

@@ -15,6 +15,11 @@ type donneesParametres struct {
 	FondPerso bool        // fond d'écran personnel posé (RG-PRM-08)
 	Sites     []siteMeteo // site ouvert par « Météo » (RG-NAV-45, D-346)
 	Trous     bool        // « Contribuer à la carte des trous de réseau » (RG-PRM-11)
+	// Délai entre deux positions (RG-PRM-14).
+	Profils           []profilDelaiGps
+	Perso             bool
+	PersoDelai, Crans string
+	Cran, DernierCran int
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».
@@ -47,6 +52,7 @@ func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session,
 		return err
 	}
 	donnees := donneesParametres{P: p, FondPerso: d.FondPerso}
+	donnees.choisirDelaiGps(d.Langue, p.FrequenceSecondes)
 	if pr, err := a.profil(r.Context(), s.utilisateur); err == nil {
 		donnees.Trous = pr.ContribuerTrousReseau
 	} else {
@@ -67,6 +73,18 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 		f := formulaireEnChamps(r, map[string]string{"smsActifs": "case", "mignon": "case"})
 		f["smsParType"] = enJSON(formulaireEnChamps(r, map[string]string{"debut": "case",
 			"positionsManuelles": "case", "notes": "case", "photos": "case", "notesVocales": "case", "incidents": "case", "fin": "case"}))
+		// RG-PRM-14 : un profil, ou le cran de la barre « Personnalisé ».
+		if profil := r.FormValue("profilGps"); profil != "" {
+			secondes, _ := strconv.Atoi(profil)
+			if profil == "perso" {
+				if i, err := strconv.Atoi(r.FormValue("cranGps")); err == nil && i >= 0 && i < len(cransDelaiGps) {
+					secondes = cransDelaiGps[i]
+				}
+			}
+			if frequenceSecondesAdmise(secondes) {
+				f["frequenceSecondes"] = enJSON(secondes)
+			}
+		}
 		_, err := a.modifierParametres(r.Context(), s.utilisateur, f)
 		if err == nil { // RG-PRM-11 : réglage du compte
 			_, err = a.modifierProfil(r.Context(), s.utilisateur, champs{"contribuerTrousReseau": enJSON(r.FormValue("contribuerTrousReseau") != "")})
@@ -116,4 +134,36 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 		http.Redirect(w, r, c+"/parametres?ok=langue", http.StatusSeeOther)
 		return nil
 	}))
+}
+
+// profilDelaiGps : profil proposé dans « Paramètres » (RG-PRM-14).
+type profilDelaiGps struct {
+	Valeur, Nom, Aide, Delai string
+	Choisi                   bool
+}
+
+// choisirDelaiGps : profils, barre « Personnalisé » et libellés de ses crans.
+func (d *donneesParametres) choisirDelaiGps(l string, secondes int) {
+	d.Profils = []profilDelaiGps{
+		{Valeur: "900", Nom: "Croisière", Aide: "Économise la batterie"},
+		{Valeur: "300", Nom: "Normal", Aide: "Réglage habituel"},
+		{Valeur: "10", Nom: "Régate", Aide: "Trace précise, batterie sollicitée"},
+	}
+	perso := true
+	for i := range d.Profils {
+		s, _ := strconv.Atoi(d.Profils[i].Valeur)
+		d.Profils[i].Delai = frequenceSecondesDans(l, s)
+		if s == secondes {
+			d.Profils[i].Choisi, perso = true, false
+		}
+	}
+	d.Perso, d.PersoDelai, d.Cran = perso, frequenceSecondesDans(l, secondes), 8
+	libelles := make([]string, len(cransDelaiGps))
+	for i, s := range cransDelaiGps {
+		libelles[i] = frequenceSecondesDans(l, s)
+		if s <= secondes {
+			d.Cran = i
+		}
+	}
+	d.Crans, d.DernierCran = strings.Join(libelles, "|"), len(cransDelaiGps)-1
 }

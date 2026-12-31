@@ -632,7 +632,7 @@
   "limitEmails": "Limit of {n} e-mails per day reached: your friends get no more NautiLink e-mails for you today.",
   "@limitEmails": {"placeholders": {"n": {"type": "int"}}},
   "limitEmailsSms": "Text messages still go out.",
-  "frequencySeconds": "{count} seconds",
+  "frequencySeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
   "positionFrequency": "Position frequency",
   "positionFrequencyHelp": "The closer the positions, the more precise the speed polar, but the more the phone battery is used.",
   "engine": "Engine",
@@ -865,5 +865,16 @@
   "compassMention": "Compass",
   "compassNotAligned": "Compass not aligned",
   "compassSetting": "Compass heading",
-  "compassHint": "While waiting for GPS, or at very low speed, the heading comes from the phone's compass. This setting is kept on this device."
+  "compassHint": "While waiting for GPS, or at very low speed, the heading comes from the phone's compass. This setting is kept on this device.",
+  "gpsDelayTitle": "GPS positions",
+  "gpsDelayHint": "Time between two positions sent during a trip. Applies to trips started afterwards.",
+  "gpsCruise": "Cruising",
+  "gpsCruiseHint": "Saves battery",
+  "gpsNormal": "Normal",
+  "gpsNormalHint": "Usual setting",
+  "gpsRace": "Racing",
+  "gpsRaceHint": "Precise track, more battery used",
+  "gpsCustom": "Custom",
+  "gpsCustomHint": "Your choice",
+  "gpsBatteryWarning": "Below 1 minute, the battery drains much faster and sending uses more mobile data."
 }

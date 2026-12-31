@@ -24,14 +24,20 @@ func TestPolaireAPI(t *testing.T) {
 	e := nouvelEssai(t)
 	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
 
-	// Paramètres : fréquence par défaut 5 minutes pour tous ; celle d'une
-	// ancienne application est ignorée (RG-PRM-12, D-409).
+	// Paramètres : 5 minutes tant que rien n'est réglé, puis le délai choisi,
+	// de 1 seconde à 1 heure (RG-PRM-14).
 	if code, p := e.appel("GET", "/parametres", nav, nil); code != 200 || p["frequenceSecondes"] != 300.0 {
 		t.Fatalf("paramètres : %d %v", code, p)
 	}
-	for _, f := range []int{30, 45} {
-		if code, p := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceSecondes": f}); code != 200 || p["frequenceSecondes"] != 300.0 {
+	for _, f := range []int{1, 3600, 30} {
+		if code, p := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceSecondes": f}); code != 200 || p["frequenceSecondes"] != float64(f) {
 			t.Fatalf("fréquence %d s : %d %v", f, code, p)
+		}
+	}
+
+	for _, f := range []int{0, 3601} {
+		if code, p := e.appel("PATCH", "/parametres", nav, map[string]any{"frequenceSecondes": f}); code != 422 {
+			t.Fatalf("fréquence %d s acceptée : %d %v", f, code, p)
 		}
 	}
 
@@ -44,16 +50,16 @@ func TestPolaireAPI(t *testing.T) {
 		t.Fatalf("voile avec une virgule acceptée : %d", code)
 	}
 
-	// Une autre fréquence demandée est acceptée et sans effet (RG-NAV-05).
+	// La navigation garde le délai que suit l'application (RG-NAV-05).
 	t0 := time.Now().Add(-3 * time.Hour).Truncate(time.Hour)
 	id := uuid(t)
 	d := demarrage(bateau, tel, t0, 47.70, -3.36)
 	d["debut"].(map[string]any)["id"] = uuid(t)
 	d["frequenceSecondes"] = 30
-	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 || r["frequenceSecondes"] != 300.0 || r["frequenceMinutes"] != 5.0 {
+	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 || r["frequenceSecondes"] != 30.0 || r["frequenceMinutes"] != 1.0 {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
-	if code, r := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"frequenceSecondes": 120}); code != 200 || r["frequenceSecondes"] != 300.0 {
+	if code, r := e.appel("PATCH", "/navigations/"+id+"/parametres", nav, map[string]any{"frequenceSecondes": 120}); code != 200 || r["frequenceSecondes"] != 30.0 {
 		t.Fatalf("fréquence pendant la navigation : %d %v", code, r)
 	}
 

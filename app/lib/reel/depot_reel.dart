@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../data.dart' show frequenceParDefautSecondes;
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import 'api.dart';
@@ -628,7 +629,9 @@ class DepotReel extends Depot {
   void _attendreVent() {
     if (pasRelectureVent == null || _ferme) return;
     _relecturesVentRestantes = relecturesVent;
-    _planifierRelectureVent();
+    // Positions rapprochées (RG-PRM-14) : la relecture déjà prévue n'est pas
+    // repoussée.
+    if (_minuterieVent?.isActive != true) _planifierRelectureVent();
   }
 
   void _planifierRelectureVent() {
@@ -797,7 +800,7 @@ class DepotReel extends Depot {
     final avant = _quotaReluLe;
     if (!toutDeSuite &&
         avant != null &&
-        maintenant.difference(avant).abs() < conduite.frequence) {
+        maintenant.difference(avant).abs() < const Duration(minutes: 5)) {
       return;
     }
     _quotaReluLe = maintenant;
@@ -999,6 +1002,9 @@ class DepotReel extends Depot {
         bateauId: r.bateauId ?? '',
         bateauNom: r.bateauNom ?? '',
         debut: r.debut,
+        frequenceSecondes:
+            (detail['frequenceSecondes'] as num?)?.toInt() ??
+            frequenceParDefautSecondes,
         personnesABord:
             (detail['personnesABord'] as num?)?.toInt() ??
             session.dernierNombrePersonnes,
@@ -1298,6 +1304,9 @@ class DepotReel extends Depot {
     final n = await conduite.demarrer(
       bateau: bateau,
       personnesABord: personnesABord,
+      // RG-PRM-14 : délai réglé dans « Paramètres ».
+      frequenceSecondes:
+          this.parametres?.frequenceSecondes ?? frequenceParDefautSecondes,
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
       casesAmis: casesAmis,

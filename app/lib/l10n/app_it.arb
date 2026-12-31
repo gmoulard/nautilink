@@ -632,7 +632,7 @@
   "limitEmails": "Limite di {n} e-mail al giorno raggiunto: oggi i suoi amici non ricevono più e-mail NautiLink per lei.",
   "@limitEmails": {"placeholders": {"n": {"type": "int"}}},
   "limitEmailsSms": "Gli SMS partono comunque.",
-  "frequencySeconds": "{count} secondi",
+  "frequencySeconds": "{count, plural, =1{1 secondo} other{{count} secondi}}",
   "positionFrequency": "Frequenza delle posizioni",
   "positionFrequencyHelp": "Più le posizioni sono ravvicinate, più la polare delle velocità è precisa, ma più si consuma la batteria del telefono.",
   "engine": "Motore",
@@ -865,5 +865,16 @@
   "compassMention": "Bussola",
   "compassNotAligned": "Bussola non allineata",
   "compassSetting": "Prua dalla bussola",
-  "compassHint": "In attesa del GPS, o a velocità molto bassa, la prua viene dalla bussola del telefono. Impostazione salvata su questo apparecchio."
+  "compassHint": "In attesa del GPS, o a velocità molto bassa, la prua viene dalla bussola del telefono. Impostazione salvata su questo apparecchio.",
+  "gpsDelayTitle": "Posizioni GPS",
+  "gpsDelayHint": "Intervallo tra due posizioni inviate durante una navigazione. Vale per le navigazioni avviate dopo.",
+  "gpsCruise": "Crociera",
+  "gpsCruiseHint": "Risparmia batteria",
+  "gpsNormal": "Normale",
+  "gpsNormalHint": "Impostazione abituale",
+  "gpsRace": "Regata",
+  "gpsRaceHint": "Traccia precisa, più consumo di batteria",
+  "gpsCustom": "Personalizzato",
+  "gpsCustomHint": "A tua scelta",
+  "gpsBatteryWarning": "Sotto 1 minuto, la batteria si scarica molto più in fretta e l'invio consuma più dati mobili."
 }

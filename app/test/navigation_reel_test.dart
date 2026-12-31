@@ -357,6 +357,40 @@ void main() {
       expect([for (final e in positions) e['numeroOrdre']], [2, 3, 4, 5, 6]);
     });
 
+    test(
+      'délai de « Paramètres » suivi ; au journal du téléphone, une position '
+      'par minute au plus, toutes envoyées (RG-PRM-14)',
+      () async {
+        final d = await connecte();
+        await d.modifierParametres({'frequenceSecondes': 10});
+        final n = await demarrer(d);
+        expect(n.frequenceSecondes, 10);
+        expect(gps.frequenceSuivie, const Duration(seconds: 10));
+        for (var i = 0; i < 60; i++) {
+          heure = heure.add(const Duration(seconds: 10));
+          gps.position = positionEssai(heure);
+          await d.conduite.verifierPositionAutomatique();
+        }
+        await d.file.attendrePasse();
+        final envoyees = evenements().where(
+          (e) => e['type'] == 'position_automatique',
+        );
+        expect(envoyees.length, 60);
+        final gardees = d.conduite.enCours!.journal
+            .where((e) => e.type == 'position_automatique')
+            .toList();
+        expect(gardees.length, lessThanOrEqualTo(12));
+        expect(gardees.last.heure, heure);
+        expect(d.conduite.enCours!.dernierEnvoi, heure);
+        // Gardé sur le téléphone avec la navigation.
+        expect(
+          NavigationLocale.depuisJson(d.conduite.enCours!.versJson())!
+              .frequenceSecondes,
+          10,
+        );
+      },
+    );
+
     test('position enregistrée à la fréquence de la navigation et envoyée au serveur (RG-GPS-02, RG-GPS-03)', () async {
       final d = await connecte();
       await demarrer(d);

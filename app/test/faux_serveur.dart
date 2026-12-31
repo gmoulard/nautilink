@@ -159,6 +159,9 @@ class FauxServeurNautiLink {
   final alertesRecues = <String, Object?>{};
   final fichiers = <String, (String?, int)>{};
 
+  /// Délai entre deux positions réglé dans « Paramètres » (RG-PRM-14).
+  int? frequenceSecondes;
+
   /// Corps reçus par `PATCH /v1/navigations/{id}/parametres` (RG-NAV-42).
   final parametresRecus = <Map<String, Object?>>[];
 
@@ -968,8 +971,19 @@ class FauxServeurNautiLink {
       case ('DELETE', '/v1/fond-ecran'):
         fond = null;
         return reponse(204);
+      case ('PATCH', '/v1/parametres')
+          when r.body.contains('frequenceSecondes'):
+        frequenceSecondes =
+            (jsonDecode(r.body) as Map)['frequenceSecondes'] as int;
+        return reponse(200, {
+          'smsActifs': true,
+          'smsParType': smsParType,
+          'frequenceParDefaut': 60,
+          'frequenceSecondes': frequenceSecondes,
+        });
       case ('GET', '/v1/parametres'):
         return reponse(200, {
+          'frequenceSecondes': ?frequenceSecondes,
           if (fond != null) 'fondEcranVersion': '$versionFond',
           'smsActifs': true,
           'smsParType': smsParType,

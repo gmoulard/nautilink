@@ -106,6 +106,7 @@ class NavigationLocale {
     required this.bateauNom,
     required this.debut,
     required this.personnesABord,
+    this.frequenceSecondes = frequenceParDefautSecondes,
     this.destination,
     this.personnesAlertees = const [],
     this.personnesSms,
@@ -186,6 +187,10 @@ class NavigationLocale {
   String bateauId;
   String bateauNom;
   final DateTime debut;
+
+  /// Délai entre deux positions automatiques, en secondes (RG-NAV-05) :
+  /// celui de « Paramètres » au démarrage.
+  final int frequenceSecondes;
   int personnesABord;
   String? destination;
   List<String> personnesAlertees;
@@ -283,6 +288,7 @@ class NavigationLocale {
     'bateauNom': bateauNom,
     'debut': heureRfc3339(debut),
     'personnesABord': personnesABord,
+    'frequenceSecondes': frequenceSecondes,
     'destination': destination,
     'personnesAlertees': personnesAlertees,
     'personnesSms': ?personnesSms,
@@ -329,6 +335,9 @@ class NavigationLocale {
       bateauNom: (j['bateauNom'] as String?) ?? '',
       debut: debut,
       personnesABord: (j['personnesABord'] as num?)?.toInt() ?? 1,
+      frequenceSecondes:
+          (j['frequenceSecondes'] as num?)?.toInt() ??
+          frequenceParDefautSecondes,
       destination: j['destination'] as String?,
       personnesAlertees: [
         for (final p in (j['personnesAlertees'] as List?) ?? const [])
@@ -472,8 +481,9 @@ class ConduiteNavigation extends ChangeNotifier {
   final Duration? pasVerification;
 
   /// Intervalle entre deux positions automatiques de la navigation en
-  /// cours (RG-NAV-05) : 5 minutes.
-  Duration get frequence => const Duration(seconds: frequenceParDefautSecondes);
+  /// cours (RG-NAV-05).
+  Duration get frequence =>
+      Duration(seconds: _nav?.frequenceSecondes ?? frequenceParDefautSecondes);
 
   /// Avance tolérée sur l'heure d'une position automatique : le suivi du
   /// téléphone remet ses positions à peu près à la fréquence demandée ;
@@ -1118,12 +1128,34 @@ class ConduiteNavigation extends ChangeNotifier {
       dureeSecondes: dureeSecondes,
     );
     n.journal.add(local);
+    if (type == 'position_automatique') _alleger(n);
     // Reçu par le serveur avant d'être inscrit au journal du téléphone.
     if (_recusAvantJournal.remove(local.id)) _positionRecue(n, local);
     await _garder();
     _notifier();
     return 'evenement:${e['id']}';
   }
+
+  /// Au journal du téléphone, une position automatique par minute au plus,
+  /// et toujours la dernière : avec un délai court, le journal, réécrit en
+  /// entier à chaque position, deviendrait illisible. Toutes partent au
+  /// serveur.
+  void _alleger(NavigationLocale n) {
+    final autos = [
+      for (var i = n.journal.length - 1; i >= 0; i--)
+        if (n.journal[i].type == 'position_automatique') i,
+    ].take(3).toList();
+    if (autos.length < 3) return;
+    final avant = n.journal[autos[1]], ancienne = n.journal[autos[2]];
+    if (avant.heure.difference(ancienne.heure) >= const Duration(minutes: 1)) {
+      return;
+    }
+    n.journal.removeAt(autos[1]);
+    _alleges[avant.id] = avant;
+  }
+
+  /// Positions retirées du journal, pas encore reçues par le serveur.
+  final _alleges = <String, EvenementLocal>{};
 
   /// Événements reçus par le serveur avant leur inscription au journal.
   final _recusAvantJournal = <String>{};
@@ -1137,7 +1169,7 @@ class ConduiteNavigation extends ChangeNotifier {
     // Début parti après le lancement (sans réseau au départ).
     if (e.operation == 'demarrage') surVentAttendu?.call();
     if (e.operation != 'evenement') return;
-    EvenementLocal? local;
+    EvenementLocal? local = _alleges.remove(e.id);
     for (final j in n.journal) {
       if (j.id == e.id) local = j;
     }
@@ -1173,6 +1205,7 @@ class ConduiteNavigation extends ChangeNotifier {
   /// au retour de la connexion (RG-COM-06).
   Future<NavigationLocale> demarrer({
     required BateauNl bateau,
+    int frequenceSecondes = frequenceParDefautSecondes,
     required int personnesABord,
     required List<String> personnesAlertees,
     List<String>? personnesSms,
@@ -1199,8 +1232,7 @@ class ConduiteNavigation extends ChangeNotifier {
     // RG-NAV-35, RG-NAV-36 : chef de bord ; vide, le serveur prend le
     // nom du navigateur.
     final chef = chefDeBord?.trim();
-    // RG-NAV-05 : 5 minutes pour tous, sans choix. `frequenceMinutes` reste
-    // pour un serveur d'avant.
+    // RG-NAV-05 : `frequenceMinutes` reste pour un serveur d'avant.
     final contenu = <String, Object?>{
       'bateauId': bateau.id,
       'appareilId': await appareilId(),
@@ -1212,8 +1244,8 @@ class ConduiteNavigation extends ChangeNotifier {
           if (dest != null && dest.isNotEmpty) 'texte': dest,
           'position': ?destinationPosition?.versJson(),
         },
-      'frequenceMinutes': frequenceParDefautSecondes ~/ 60,
-      'frequenceSecondes': frequenceParDefautSecondes,
+      'frequenceMinutes': (frequenceSecondes + 59) ~/ 60,
+      'frequenceSecondes': frequenceSecondes,
       'parametres': ?parametres?.versJson(),
       'personnesABord': personnesABord,
       'personnesAlertees': personnesAlertees,
@@ -1250,6 +1282,7 @@ class ConduiteNavigation extends ChangeNotifier {
       bateauNom: bateau.nom,
       debut: debut,
       personnesABord: personnesABord,
+      frequenceSecondes: frequenceSecondes,
       destination: dest,
       destinationPosition: destinationPosition,
       personnesAlertees: personnesAlertees,

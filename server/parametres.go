@@ -27,9 +27,16 @@ const parametresNouveauCompte = `INSERT INTO parametres (utilisateur_id, sms_act
 // pour toutes les navigations (RG-NAV-05, D-342).
 const frequenceAutomatique = 5
 
-// frequenceSecondesParDefaut : la même en secondes. Plus de choix : toute
-// fréquence demandée par une application est ignorée (RG-NAV-05).
+// frequenceSecondesParDefaut : la même en secondes, tant que le compte n'a
+// rien réglé (RG-PRM-14).
 const frequenceSecondesParDefaut = 300
+
+// frequenceSecondesAdmise : délai choisi dans « Paramètres », de 1 seconde
+// à 1 heure (RG-PRM-14).
+func frequenceSecondesAdmise(s int) bool { return s >= 1 && s <= 3600 }
+
+// cransDelaiGps : valeurs de la barre « Personnalisé » (RG-PRM-14).
+var cransDelaiGps = []int{1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1200, 1800, 2700, 3600}
 
 // minutesDe : fréquence en minutes pour les anciennes applications, qui
 // ne lisent que frequenceMinutes : une minute au moins.
@@ -56,7 +63,7 @@ type parametresJSON struct {
 	PhotoEnMms         *bool          `json:"photoEnMms"`
 	FrequenceParDefaut *int           `json:"frequenceParDefaut"`
 	// FrequenceSecondes : fréquence par défaut des positions automatiques
-	// (RG-PRM-12, D-372) : 30, 60, 120 ou 300.
+	// (RG-PRM-14) : de 1 à 3600.
 	FrequenceSecondes int        `json:"frequenceSecondes"`
 	Mignon            bool       `json:"mignon"` // RG-NAV-77, coché par défaut
 	ModifieLe         *time.Time `json:"modifieLe,omitempty"`
@@ -101,9 +108,9 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = nil
 	}
-	// Fréquence par défaut : 5 minutes pour tous, plus de choix dans
-	// « Paramètres » (RG-PRM-12, D-409).
-	p.FrequenceSecondes = frequenceSecondesParDefaut
+	if !frequenceSecondesAdmise(p.FrequenceSecondes) { // aussi sans ligne
+		p.FrequenceSecondes = frequenceSecondesParDefaut
+	}
 	if err != nil {
 		return p, err
 	}
@@ -186,13 +193,18 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 			}
 		}
 	}
-	// frequenceParDefaut, en minutes, d'une ancienne application : ignorée
-	// (D-342). frequenceSecondes d'une application d'avant D-409 : ignorée
-	// aussi, la fréquence par défaut est 5 minutes pour tous (RG-PRM-12) ;
-	// elle se change pour une navigation dans « Paramètres navigation ».
-	f := frequenceAutomatique
+	// Délai entre deux positions (RG-PRM-14). frequenceParDefaut, en minutes,
+	// d'une ancienne application : ignorée (D-342).
+	if c.a("frequenceSecondes") {
+		if err := c.lire("frequenceSecondes", &p.FrequenceSecondes); err != nil {
+			return p, err
+		}
+		if !frequenceSecondesAdmise(p.FrequenceSecondes) {
+			return p, errInvalide("Champ « frequenceSecondes » : de 1 à 3600.")
+		}
+	}
+	f := minutesDe(p.FrequenceSecondes)
 	p.FrequenceParDefaut = &f
-	p.FrequenceSecondes = frequenceSecondesParDefaut
 	t := &p.SmsParType
 	if _, err := tx.Exec(ctx, `UPDATE parametres SET sms_actifs = $2, sms_debut = $3, sms_positions_automatiques = $4,
 		sms_positions_manuelles = $5, sms_notes = $6, sms_photos = $7, sms_notes_vocales = $8, sms_fin = $9,
