@@ -5,7 +5,7 @@
 # Construire (depuis la racine du dépôt) :
 #   docker build -t nautilink-couverture outils/couverture
 # Utiliser : voir outils/couverture/essai.sh
-FROM python:3.12-slim
+FROM python:3.15-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends p7zip-full curl ca-certificates time bash \
  && rm -rf /var/lib/apt/lists/* \
