@@ -11,7 +11,7 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 ### <a id="q-31dec26-17:23-870"></a>Q-31dec26-17:23-870 — Délai entre deux positions GPS réglable dans « Paramètres »
 
 - Demande de l'utilisateur du 2026-12-31 : choisir ce délai, de 1 seconde à 1 heure, sur l'application mobile et l'Application web ; aujourd'hui toujours 5 minutes ([RG-NAV-05](02-regles-metier.md#rg-nav-05), [D-20dec26-23:05-318](07-decisions.md#d-20dec26-23:05-318)).
-- [Maquette](etudes/maquette-delai-gps.html).
+- [Maquette](etudes/maquette-delai-gps.html) (A, curseur) et [variantes](etudes/maquette-delai-gps-variantes.html) : B profils, C liste déroulante, D boutons − et +, E valeur exacte.
 - Proposition (non validée) : curseur à crans (1, 2, 5, 10, 15, 30 s ; 1, 2, 5, 10, 15, 20, 30, 45 min ; 1 h), 5 minutes par défaut, rubrique « Positions GPS » au-dessus de « Réseau mobile » ; le délai vaut pour la saisie et l'envoi ; avertissement sous 1 minute.
 
 ## 2. Études techniques

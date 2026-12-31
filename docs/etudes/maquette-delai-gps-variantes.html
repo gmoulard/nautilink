@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — délai GPS, autres ergonomies</title>
+<style>
+  body{margin:0;background:#fff;color:#0B2A55;font-family:system-ui,sans-serif;padding:20px}
+  h1{font-size:20px;margin:0 0 4px}p.intro{font-size:14px;color:#4A6380;max-width:760px}
+  .ctl{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:16px;align-items:center}
+  .duo{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  h2.support{font-size:14px;margin:0 0 8px}
+  .ecran{--fond:#F4FAFE;--surf:#fff;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2;--bouton:#17A2B0;--alerte:#FFF4DC;background:var(--fond);color:var(--txt);border:2px solid var(--filet);overflow:hidden;padding-bottom:14px}
+  .nuit .ecran{--fond:#000;--surf:#000;--txt:#E00000;--sec:#A00000;--filet:#600000;--bouton:#E00000;--alerte:#200000}
+  .tel{width:330px;border-radius:28px}.web{width:470px;border-radius:10px}
+  .barre{padding:12px 16px;font-weight:700;font-size:17px;border-bottom:1px solid var(--filet);background:var(--surf)}
+  .bloc{margin:12px 14px 0;background:var(--surf);border:1px solid var(--filet);border-radius:14px;padding:12px 14px}
+  .bloc h3{margin:0 0 6px;font-size:16px}.aide{font-size:12.5px;color:var(--sec);margin:4px 0;line-height:1.4}
+  .pale{opacity:.45;font-size:14px}
+  .valeur{font-size:30px;font-weight:800;text-align:center;margin:6px 0 0}
+  input[type=range]{width:100%;accent-color:var(--bouton)}
+  .bornes{display:flex;justify-content:space-between;font-size:11px;color:var(--sec)}
+  .choix{display:flex;gap:6px;margin-top:10px}.choix button{flex:1;padding:7px 0;border:1px solid var(--filet);border-radius:999px;background:var(--surf);color:var(--txt);font:inherit;font-size:13px}
+  .choix button.on{background:var(--bouton);border-color:var(--bouton);color:#fff;font-weight:700}
+  .nuit .choix button.on{color:#000}
+  .alerte{background:var(--alerte);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+  .alerte[hidden]{display:none}
+  .enr{display:block;margin:12px 14px 0;width:calc(100% - 28px);padding:10px;border:0;border-radius:999px;background:var(--bouton);color:#fff;font-weight:700}
+  .nuit .enr{color:#000}
+
+  .duo{gap:22px}.tel{width:320px;border-radius:20px}.bloc{margin-top:14px}
+  .ligne{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--filet);border-radius:12px;margin-top:7px;cursor:pointer;width:100%;background:var(--surf);color:var(--txt);font:inherit;text-align:left}
+  .ligne.on{border:2px solid var(--bouton);padding:8px 9px}.ligne .ico{font-size:22px;width:28px;text-align:center}.ligne b{display:block;font-size:14px}.ligne small{color:var(--sec);font-size:12px}.ligne .v{margin-left:auto;font-weight:700;white-space:nowrap}
+  .pm{display:flex;align-items:center;gap:10px;margin:10px 0}.pm button{width:54px;height:54px;border-radius:50%;border:0;background:var(--bouton);color:#fff;font-size:28px}.pm div{flex:1;text-align:center;font-size:26px;font-weight:800}
+  select,input[type=number]{font:inherit;font-size:17px;padding:10px;border:1px solid var(--filet);border-radius:10px;background:var(--surf);color:var(--txt);width:100%;box-sizing:border-box}
+  .saisie{display:flex;gap:8px;margin-top:8px}.saisie input{flex:1}.saisie select{flex:1.4}
+  .nuit .pm button{color:#000}
+</style>
+</head>
+<body>
+<h1>Délai entre deux positions GPS — autres ergonomies</h1>
+<p class="intro">Chaque variante est la même sur l'application et sur le Web. De 1 seconde à 1 heure, 5 minutes par défaut. La variante A est le curseur de la première maquette.</p>
+<div class="ctl"><label><input type="checkbox" id="nuit"> Mode nuit</label></div>
+<div class="duo" id="duo">
+ <div><h2 class="support">B. Profils de navigation</h2><div class="ecran tel"><div class="bloc"><h3>Positions GPS</h3><div id="profils"></div></div></div></div>
+ <div><h2 class="support">C. Liste déroulante</h2><div class="ecran tel"><div class="bloc"><h3>Positions GPS</h3><p class="aide">Une position toutes les</p><select id="liste"></select><p class="aide" id="nb-liste"></p></div></div></div>
+ <div><h2 class="support">D. Boutons − et +</h2><div class="ecran tel"><div class="bloc"><h3>Positions GPS</h3><p class="aide">Une position toutes les</p><div class="pm"><button id="moins" aria-label="Plus court">−</button><div id="val"></div><button id="plus" aria-label="Plus long">+</button></div><p class="aide" id="nb-pm"></p></div></div></div>
+ <div><h2 class="support">E. Valeur exacte</h2><div class="ecran tel"><div class="bloc"><h3>Positions GPS</h3><p class="aide">Une position toutes les</p><div class="saisie"><input type="number" id="nombre" value="5" min="1" aria-label="Nombre"><select id="unite" aria-label="Unité"><option value="1">secondes</option><option value="60" selected>minutes</option><option value="3600">heure</option></select></div><p class="aide" id="nb-exact"></p></div></div></div>
+</div>
+<script>
+const $=x=>document.getElementById(x);
+const pas=[1,2,5,10,15,30,60,120,300,600,900,1200,1800,2700,3600];
+const nom=s=>s<60?s+(s>1?' secondes':' seconde'):s<3600?(s%60?Math.floor(s/60)+' min '+s%60+' s':(s/60)+(s>60?' minutes':' minute')):'1 heure';
+const court=s=>s<60?s+' s':s<3600?Math.round(s/60)+' min':'1 h';
+const parHeure=s=>{const n=Math.round(3600/s);return 'Soit '+n.toLocaleString('fr-FR')+' position'+(n>1?'s':'')+' par heure.'};
+const profils=[['⛵','Croisière','Économise la batterie',900],['🧭','Normal','Réglage actuel',300],['🏁','Régate','Trace précise, batterie sollicitée',10],['⚙️','Personnalisé','Votre choix',null]];
+let p=1,perso=60,c=300,d=8;
+function dessine(){
+  $('profils').innerHTML=profils.map(([i,n,t,s],k)=>`<button class="ligne ${k===p?'on':''}" data-k="${k}"><span class="ico">${i}</span><span><b>${n}</b><small>${t}</small></span><span class="v">${court(s??perso)}</span></button>`).join('')
+    +(p===3?`<select id="perso" aria-label="Délai personnalisé" style="margin-top:8px">${pas.map(s=>`<option value="${s}" ${s===perso?'selected':''}>${nom(s)}</option>`).join('')}</select>`:'')
+    +`<p class="aide">${parHeure(profils[p][3]??perso)}</p>`;
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{p=+b.dataset.k;dessine()});
+  if($('perso'))$('perso').onchange=e=>{perso=+e.target.value;dessine()};
+  $('liste').innerHTML=pas.map(s=>`<option value="${s}" ${s===c?'selected':''}>${nom(s)}${s===300?' (par défaut)':''}</option>`).join('');
+  $('nb-liste').textContent=parHeure(c);
+  $('val').textContent=nom(pas[d]);$('nb-pm').textContent=parHeure(pas[d]);
+  const brut=Math.round($('nombre').value*$('unite').value),s=Math.min(3600,Math.max(1,brut||1));
+  $('nb-exact').textContent=(brut!==s?'Choisissez entre 1 seconde et 1 heure. ':'')+nom(s)+'. '+parHeure(s);
+}
+$('liste').onchange=e=>{c=+e.target.value;dessine()};
+$('moins').onclick=()=>{d=Math.max(0,d-1);dessine()};$('plus').onclick=()=>{d=Math.min(pas.length-1,d+1);dessine()};
+$('nombre').oninput=$('unite').onchange=dessine;
+$('nuit').onchange=()=>{const n=$('nuit').checked;document.body.style.background=n?'#111':'#fff';$('duo').className='duo'+(n?' nuit':'')};
+dessine();
+</script>
+</body>
+</html>
