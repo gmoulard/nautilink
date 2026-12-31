@@ -159,7 +159,7 @@ services:
   # PostgreSQL (D-130). Cache de 1536 Mo : la mémoire utilisée reste au-dessus
   # de 20 % des 6 Go, seuil d'inactivité d'Oracle pour les machines gratuites.
   base:
-    image: postgres:16.6-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     command: ["postgres", "-c", "shared_buffers=1536MB", "-c", "effective_cache_size=3GB"]
     shm_size: 2g
@@ -190,7 +190,7 @@ services:
   # Une copie n'est gardée que si pg_restore sait la relire. Cache de la météo
   # laissé vide dans la copie : redemandé à Météo-France (D-27dec26-21:31-254).
   sauvegarde:
-    image: postgres:16.6-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     user: postgres
     init: true

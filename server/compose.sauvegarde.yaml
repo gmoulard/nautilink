@@ -88,7 +88,7 @@ services:
   copie:
     # Même version que le service « base » de server/compose.yaml : à changer
     # ensemble.
-    image: postgres:16.6-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     user: postgres
     init: true
