@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — délai entre deux positions GPS</title>
+<style>
+  body{margin:0;background:#fff;color:#0B2A55;font-family:system-ui,sans-serif;padding:20px}
+  h1{font-size:20px;margin:0 0 4px}p.intro{font-size:14px;color:#4A6380;max-width:760px}
+  .ctl{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:16px;align-items:center}
+  .duo{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  h2.support{font-size:14px;margin:0 0 8px}
+  .ecran{--fond:#F4FAFE;--surf:#fff;--txt:#0B2A55;--sec:#4A6380;--filet:#D6E6F2;--bouton:#17A2B0;--alerte:#FFF4DC;background:var(--fond);color:var(--txt);border:2px solid var(--filet);overflow:hidden;padding-bottom:14px}
+  .nuit .ecran{--fond:#000;--surf:#000;--txt:#E00000;--sec:#A00000;--filet:#600000;--bouton:#E00000;--alerte:#200000}
+  .tel{width:330px;border-radius:28px}.web{width:470px;border-radius:10px}
+  .barre{padding:12px 16px;font-weight:700;font-size:17px;border-bottom:1px solid var(--filet);background:var(--surf)}
+  .bloc{margin:12px 14px 0;background:var(--surf);border:1px solid var(--filet);border-radius:14px;padding:12px 14px}
+  .bloc h3{margin:0 0 6px;font-size:16px}.aide{font-size:12.5px;color:var(--sec);margin:4px 0;line-height:1.4}
+  .pale{opacity:.45;font-size:14px}
+  .valeur{font-size:30px;font-weight:800;text-align:center;margin:6px 0 0}
+  input[type=range]{width:100%;accent-color:var(--bouton)}
+  .bornes{display:flex;justify-content:space-between;font-size:11px;color:var(--sec)}
+  .choix{display:flex;gap:6px;margin-top:10px}.choix button{flex:1;padding:7px 0;border:1px solid var(--filet);border-radius:999px;background:var(--surf);color:var(--txt);font:inherit;font-size:13px}
+  .choix button.on{background:var(--bouton);border-color:var(--bouton);color:#fff;font-weight:700}
+  .nuit .choix button.on{color:#000}
+  .alerte{background:var(--alerte);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+  .alerte[hidden]{display:none}
+  .enr{display:block;margin:12px 14px 0;width:calc(100% - 28px);padding:10px;border:0;border-radius:999px;background:var(--bouton);color:#fff;font-weight:700}
+  .nuit .enr{color:#000}
+</style>
+</head>
+<body>
+<h1>« Paramètres » : délai entre deux positions GPS — maquette</h1>
+<p class="intro">Aujourd'hui : toujours 5 minutes (RG-NAV-05). Proposition : un curseur de 1 seconde à 1 heure, à la même place sur l'application et sur l'Application web, 5 minutes par défaut. Déplacez le curseur pour voir les valeurs et les avertissements.</p>
+<div class="ctl"><label><input type="checkbox" id="nuit"> Mode nuit</label></div>
+<div class="duo" id="duo"></div>
+<script>
+const pas=[1,2,5,10,15,30,60,120,300,600,900,1200,1800,2700,3600], rapides=[1,30,300,3600];
+let i=pas.indexOf(300);
+const court=s=>s<60?s+' s':s<3600?(s/60)+' min':'1 h';
+const long_=s=>s<60?s+(s>1?' secondes':' seconde'):s<3600?(s/60)+(s>60?' minutes':' minute'):'1 heure';
+function bloc(web){return `<div class="bloc"><h3>Positions GPS</h3>
+  <p class="aide">Délai entre deux positions envoyées pendant une navigation.</p>
+  <div class="valeur">${long_(pas[i])}</div>
+  <input type="range" min="0" max="${pas.length-1}" value="${i}" aria-label="Délai entre deux positions">
+  <div class="bornes"><span>1 s</span><span>1 h</span></div>
+  <div class="choix">${rapides.map(s=>`<button data-s="${s}" class="${s===pas[i]?'on':''}">${court(s)}</button>`).join('')}</div>
+  <p class="aide">Soit ${(3600/pas[i]).toLocaleString('fr-FR')} position${3600/pas[i]>1?'s':''} par heure de navigation.</p>
+  <div class="alerte" ${pas[i]<60?'':'hidden'}>Sous 1 minute, la batterie se vide beaucoup plus vite et l'envoi consomme plus de données mobiles.</div>
+  <div class="alerte" ${web&&pas[i]<300?'':'hidden'}>Sur le Web, les positions ne partent que si la page reste ouverte à l'écran.</div>
+</div>`}
+function dessine(){
+  $('duo').innerHTML=[['Application (Android, iPhone)','tel',false],['Application web','web',true]].map(([nom,c,web])=>`<div><h2 class="support">${nom}</h2><div class="ecran ${c}">
+    <div class="barre">← Paramètres</div>
+    <div class="bloc pale">SMS à vos amis …</div>
+    ${bloc(web)}
+    <div class="bloc pale">Réseau mobile …</div>
+    ${web?'<button class="enr">Enregistrer</button>':''}
+  </div></div>`).join('');
+  document.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{const k=[...document.querySelectorAll('input[type=range]')].indexOf(r);i=+r.value;dessine();document.querySelectorAll('input[type=range]')[k].focus()});
+  document.querySelectorAll('.choix button').forEach(b=>b.onclick=()=>{i=pas.indexOf(+b.dataset.s);dessine()});
+}
+function $(x){return document.getElementById(x)}
+$('nuit').onchange=()=>{document.body.style.background=$('nuit').checked?'#111':'#fff';$('duo').className='duo'+($('nuit').checked?' nuit':'')};
+dessine();
+</script>
+</body>
+</html>
