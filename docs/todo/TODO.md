@@ -113,7 +113,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo` (une ac
 | LOT-100 | Demande du 2026-12-22 : reprendre une navigation de la liste et la redémarrer | TODO-22dec26-05:59-529 | aucun (D-22dec26-07:05-412) | [?] |
 | LOT-101 | Demande du 2026-12-24 : photos enregistrées dans la galerie | TODO-24dec26-22:02-300 | aucun | [?] |
 | LOT-102 | Appareil, secret et connexion Google (signalements du 2026-12-21) | TODO-21dec26-11:25-380, TODO-21dec26-11:25-234, TODO-21dec26-11:25-297 | aucun | [!] |
-| LOT-103 | Kit de communication : captures des écrans | TODO-21dec26-12:04-876, TODO-21dec26-12:04-49, TODO-21dec26-12:15-827, TODO-21dec26-12:15-274 | aucun | [~] |
+| LOT-103 | Kit de communication : captures des écrans | TODO-21dec26-12:04-876, TODO-21dec26-12:04-49, TODO-21dec26-12:15-827, TODO-21dec26-12:15-274 | aucun | [~] session_01GwDBoYyWMTRSNzkUnsc1wA-lot103 · main · 2027-01-02 15:11 |
 | LOT-104 | Navigation : rose, lien public, journal, positions, polaires | TODO-20dec26-23:50-611, TODO-20dec26-23:50-612, TODO-20dec26-23:58-704, TODO-21dec26-00:05-318, TODO-21dec26-00:12-742 | aucun | [~] |
 | LOT-106 | Vitesse et cap absents sur quatre appareils sur cinq (essai en navigation du 2026-12-27) | TODO-27dec26-16:49-783, TODO-27dec26-16:49-713, TODO-27dec26-16:49-549 | aucun | [?] |
 | LOT-107 | Vitesse et cap du GPS sans amortisseur (demande du 2026-12-27) | TODO-27dec26-18:41-660 | LOT-106 | [?] |
